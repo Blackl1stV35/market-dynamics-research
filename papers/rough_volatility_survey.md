@@ -11,6 +11,18 @@ Labeling convention (per repo discipline):
 
 ---
 
+**ERRATUM (2026-08-02, added after `notes/problem2_hawkes_exponent_gap/attempt1.md` + its
+adversarial verification):** every claim below that the core Jaisson-Rosenbaum 2016 (arXiv
+1504.03100) scaling-limit theorem *requires* α ∈ (1/2, 1) is **wrong**, confirmed by direct
+verbatim re-reading of the source. JR2016's Theorem 3.1 (the integrated/counting-process
+scaling limit to a rough fractional diffusion) holds for **all** α ∈ (0,1) — it is Theorem
+3.2, which addresses only the *spot*-intensity derivative's differentiability/regularity,
+that needs α &gt; 1/2. The genuinely open residual problem for α ≤ 1/2 is narrower than this
+survey posed it (spot-process behavior and estimator interpretation, not the existence of a
+meaningful integrated limit) — see the attempt file for the corrected scoping and the results
+obtained under it. Left the body below unedited (rather than silently rewritten) so the error
+and its correction are both on the record.
+
 ## 0. Executive summary
 
 1. The *statistical signature* of roughness (apparent Hurst H ≈ 0.05–0.15 in realized-volatility
