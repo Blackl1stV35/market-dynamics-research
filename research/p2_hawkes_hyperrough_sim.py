@@ -263,7 +263,7 @@ if __name__ == "__main__":
     print("Var ratios per decade of T:", ratios, " predicted: ", 10 ** (1 - 2 * 0.30))
 
     print("=== spot variance scan (alpha=0.7 control), real windows w=20, predict Var = O(1) ===")
-    scan2 = spot_variance_scan(0.70, [3e2, 3e3, 3e4], 200, 1.0, 1.0, 20.0, 200)
+    scan2 = spot_variance_scan(0.70, [3e2, 3e3, 1e4], 200, 1.0, 1.0, 20.0, 200)
     print(json.dumps(scan2, indent=1))
 
     with open("p2_sim_results.json", "w") as f:

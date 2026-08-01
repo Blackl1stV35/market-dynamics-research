@@ -18,27 +18,34 @@ from math import gamma as G, sin, cos, pi
 
 
 class MLDensity:
-    """f^{alpha,lam} and F = int f via the spectral representation, on log grids."""
+    """f^{alpha,lam} and F = int f via the spectral representation.
+    Computed once on a dense master log-grid, then interpolated (log-log for f)."""
 
-    def __init__(self, alpha, lam, rmin=1e-8, rmax=1e12, nr=8000):
+    def __init__(self, alpha, lam, rmin=1e-9, rmax=1e12, nr=6000,
+                 umin=1e-9, umax=2e3, nu=4000):
         self.alpha, self.lam = alpha, lam
-        self.r = np.logspace(np.log10(rmin), np.log10(rmax), nr)
-        ra = self.r ** alpha
-        self.w = (lam * sin(pi * alpha) / pi) * ra / (
+        r = np.logspace(np.log10(rmin), np.log10(rmax), nr)
+        ra = r ** alpha
+        w = (lam * sin(pi * alpha) / pi) * ra / (
             lam ** 2 + 2 * lam * ra * cos(pi * alpha) + ra ** 2)
+        self.ug = np.logspace(np.log10(umin), np.log10(umax), nu)
+        fg = np.empty(nu)
+        Fg = np.empty(nu)
+        wr = w / r
+        for i0 in range(0, nu, 400):  # chunked broadcasting
+            uu = self.ug[i0:i0 + 400]
+            E = np.exp(-np.minimum(np.outer(uu, r), 700.0))
+            fg[i0:i0 + 400] = np.trapz(w * E, r, axis=1)
+            Fg[i0:i0 + 400] = np.trapz(wr * (1.0 - E), r, axis=1)
+        self._logu, self._logf, self._Fg = np.log(self.ug), np.log(fg), Fg
 
     def f(self, t):
         t = np.atleast_1d(np.asarray(t, dtype=float))
-        out = np.array([np.trapz(self.w * np.exp(-np.minimum(self.r * tt, 700.0)), self.r)
-                        for tt in t])
-        return out
+        return np.exp(np.interp(np.log(np.maximum(t, 1e-12)), self._logu, self._logf))
 
     def F(self, t):
         t = np.atleast_1d(np.asarray(t, dtype=float))
-        wr = self.w / self.r
-        out = np.array([np.trapz(wr * (-np.expm1(-np.minimum(self.r * tt, 700.0))), self.r)
-                        for tt in t])
-        return out
+        return np.interp(np.log(np.maximum(t, 1e-12)), self._logu, self._Fg)
 
 
 def variogram_I(ml, hs):

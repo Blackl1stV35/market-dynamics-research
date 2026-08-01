@@ -67,7 +67,7 @@
    "H_naive": -0.2,
    "rv_autocorr_slope": -0.7999898950129359,
    "rv_autocorr_slope_pred": -0.4,
-   "runtime_s": 0.7
+   "runtime_s": 0.6
   },
   {
    "label": "hyper-rough alpha=0.45",
@@ -243,7 +243,7 @@
     1.365,
     1.281
    ],
-   "runtime_s": 1.8
+   "runtime_s": 1.7
   },
   {
    "label": "exponent check alpha=0.30 T=1e6",
@@ -287,36 +287,53 @@
     1.132,
     1.208
    ],
-   "runtime_s": 0.8
+   "runtime_s": 0.9
   }
  ],
  "spot_scan_a03": [
   {
    "T": 1000.0,
    "var_C": 1.5234947802781849,
+   "P(C<0.1)": 0.32525,
+   "mean_counts_per_window": 2.04025,
    "n_events": 49845
   },
   {
    "T": 10000.0,
-   "var_C": 1.1939843110666088,
+   "var_C": 4.3855513619697595,
+   "P(C<0.1)": 0.659595,
+   "mean_counts_per_window": 0.831245,
    "n_events": 204953
   },
   {
    "T": 100000.0,
-   "var_C": 1.1679458160211638,
+   "var_C": 13.172480609156812,
+   "P(C<0.1)": 0.866608,
+   "mean_counts_per_window": 0.305477,
    "n_events": 744851
   }
  ],
  "spot_scan_a07": [
   {
    "T": 300.0,
-   "var_C": 1.4137804641414085,
+   "var_C": 1.030139655034626,
+   "P(C<0.1)": 0.08466666666666667,
+   "mean_counts_per_window": 19.322666666666667,
    "n_events": 63609
   },
   {
    "T": 3000.0,
-   "var_C": 0.8500294987567095,
+   "var_C": 0.9799922187449559,
+   "P(C<0.1)": 0.1058,
+   "mean_counts_per_window": 51.0634,
    "n_events": 1518882
+  },
+  {
+   "T": 10000.0,
+   "var_C": 0.9982152963371591,
+   "P(C<0.1)": 0.1065,
+   "mean_counts_per_window": 76.20202,
+   "n_events": 7421330
   }
  ]
 }
