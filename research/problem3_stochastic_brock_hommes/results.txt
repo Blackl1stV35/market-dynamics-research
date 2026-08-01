@@ -1,0 +1,140 @@
+================================================================================
+P1: Model N theory curves. R=1.5 g=2.0 rho=g/R=1.333333 R^2=2.25 d=1.0 c0=0.8 eta~N(0,1)
+    beta->inf limit: p=P(eta>d-c0)=0.4207, kappa_inf=log(1/p)/log(rho)=3.0094
+    beta    gamma(beta)   kappa(beta)
+     0.25   -0.43853     206.7685
+     0.50   -0.48699     57.1584
+     1.00   -0.62251     18.3578
+     2.00   -0.99212     7.8832
+     3.00   -1.42701     5.6734
+     4.00   -1.89122     4.7970
+     6.00   -2.85784     4.0662
+     8.00   -3.84655     3.7532
+    10.00   -4.84490     3.5816
+    15.00   -7.35841     3.3710
+    20.00   -9.88228     3.2733
+    40.00   -20.00417     3.1360
+================================================================================
+P2: Model N simulations (n=2e7 each). Hill vs predicted kappa.
+  beta=4.0 sig_eps=1.0: predicted kappa=4.7970 (gamma=-1.8912); escape=None
+    freezing check: D=-1 on 782/782 = 1.000000 of mature-large steps (|x|,lags>25, aligned)
+    Hill: {500: 4.766, 1000: 4.751, 2000: 4.73, 5000: 4.628, 10000: 4.68, 50000: 4.35}
+  [modelN beta=4.0 eps=1.0] exceedance counts (M : count : log10 P(|x|>M)):
+    M=        2.00  cnt=   5810076  log10P=  -0.537
+    M=        2.83  cnt=   3640005  log10P=  -0.740
+    M=        4.00  cnt=   2066755  log10P=  -0.986
+    M=        5.66  cnt=   1028604  log10P=  -1.289
+    M=        8.00  cnt=    427186  log10P=  -1.670
+    M=       11.31  cnt=    141382  log10P=  -2.151
+    M=       16.00  cnt=     36536  log10P=  -2.738
+    M=       22.63  cnt=      7843  log10P=  -3.407
+    M=       32.00  cnt=      1574  log10P=  -4.104
+    M=       45.25  cnt=       308  log10P=  -4.812
+    M=       64.00  cnt=        63  log10P=  -5.502
+    M=       90.51  cnt=        12  log10P=  -6.222
+    M=      128.00  cnt=         3  log10P=  -6.824
+  beta=10.0 sig_eps=1.0: predicted kappa=3.5816 (gamma=-4.8449); escape=None
+    freezing check: D=-1 on 3483/3483 = 1.000000 of mature-large steps (|x|,lags>25, aligned)
+    Hill: {500: 3.215, 1000: 3.27, 2000: 3.396, 5000: 3.491, 10000: 3.505, 50000: 3.473}
+  [modelN beta=10.0 eps=1.0] exceedance counts (M : count : log10 P(|x|>M)):
+    M=        2.00  cnt=   5992166  log10P=  -0.523
+    M=        2.83  cnt=   3919631  log10P=  -0.708
+    M=        4.00  cnt=   2379529  log10P=  -0.925
+    M=        5.66  cnt=   1305334  log10P=  -1.185
+    M=        8.00  cnt=    626578  log10P=  -1.504
+    M=       11.31  cnt=    256871  log10P=  -1.891
+    M=       16.00  cnt=     89675  log10P=  -2.348
+    M=       22.63  cnt=     27732  log10P=  -2.858
+    M=       32.00  cnt=      8201  log10P=  -3.387
+    M=       45.25  cnt=      2392  log10P=  -3.922
+    M=       64.00  cnt=       724  log10P=  -4.441
+    M=       90.51  cnt=       239  log10P=  -4.923
+    M=      128.00  cnt=        83  log10P=  -5.382
+    M=      181.02  cnt=        19  log10P=  -6.022
+    M=      256.00  cnt=         4  log10P=  -6.699
+    M=      362.04  cnt=         1  log10P=  -7.301
+  beta=10.0 sig_eps=0.5: predicted kappa=3.5816 (gamma=-4.8449); escape=None
+    freezing check: D=-1 on 274/274 = 1.000000 of mature-large steps (|x|,lags>25, aligned)
+    Hill: {500: 3.25, 1000: 3.403, 2000: 3.513, 5000: 3.55, 10000: 3.557, 50000: 3.52}
+  [modelN beta=10.0 eps=0.5] exceedance counts (M : count : log10 P(|x|>M)):
+    M=        2.00  cnt=   2378712  log10P=  -0.925
+    M=        2.83  cnt=   1303631  log10P=  -1.186
+    M=        4.00  cnt=    624820  log10P=  -1.505
+    M=        5.66  cnt=    254613  log10P=  -1.895
+    M=        8.00  cnt=     87914  log10P=  -2.357
+    M=       11.31  cnt=     26926  log10P=  -2.871
+    M=       16.00  cnt=      7838  log10P=  -3.407
+    M=       22.63  cnt=      2284  log10P=  -3.942
+    M=       32.00  cnt=       668  log10P=  -4.476
+    M=       45.25  cnt=       191  log10P=  -5.020
+    M=       64.00  cnt=        65  log10P=  -5.488
+    M=       90.51  cnt=        27  log10P=  -5.870
+    M=      128.00  cnt=        11  log10P=  -6.260
+    M=      181.02  cnt=         2  log10P=  -7.000
+    M=      256.00  cnt=         1  log10P=  -7.301
+================================================================================
+P3a: Model D R=1.1 g=1.18 (R^2=1.2100 > g: ergodic regime), beta=5, C=1, a*sig^2=1, n=4e6
+    max|x| over run = 39.077; escape=None
+    Hill (should be large/increasing => no power law): {500: 7.82, 1000: 7.659, 2000: 7.255, 5000: 6.499, 10000: 6.077}
+  [modelD ergodic] exceedance counts (M : count : log10 P(|x|>M)):
+    M=        2.00  cnt=   1119456  log10P=  -0.553
+    M=        2.83  cnt=    654393  log10P=  -0.786
+    M=        4.00  cnt=    320763  log10P=  -1.096
+    M=        5.66  cnt=    122145  log10P=  -1.515
+    M=        8.00  cnt=     33202  log10P=  -2.081
+    M=       11.31  cnt=      5706  log10P=  -2.846
+    M=       16.00  cnt=       573  log10P=  -3.844
+    M=       22.63  cnt=        34  log10P=  -5.071
+    M=       32.00  cnt=         9  log10P=  -5.648
+================================================================================
+P3b: Model D R=1.1 g=1.25 > R^2=1.2100 (but < 2R=2.2): bubble-cone start x=(50,44,38.7)
+    beta=0.0: escape_t=None max|x|=29.55
+    beta=0.25: escape_t=149 max|x|=1.136e+10
+    beta=1.0: escape_t=149 max|x|=1.136e+10
+    beta=5.0: escape_t=149 max|x|=1.136e+10
+  same params, start at origin, n=2e6 (does it find the cone?):
+    beta=1.0: escape_t=2725 max|x|=1.125e+10
+    beta=5.0: escape_t=1956 max|x|=1.088e+10
+================================================================================
+P4: Model N gamma(beta) scan, R=1.5 g=2.0 d=1.0 c0=2.0 (c0>d): look for gamma>0 window
+    beta= 0.00 gamma=-0.40547
+    beta= 0.50 gamma=-0.21506
+    beta= 1.00 gamma=-0.11917
+    beta= 1.50 gamma=-0.07873
+    beta= 2.00 gamma=-0.06863
+    beta= 2.50 gamma=-0.07566
+    beta= 3.00 gamma=-0.09289
+    beta= 3.50 gamma=-0.11656
+    beta= 4.00 gamma=-0.14447
+    beta= 4.50 gamma=-0.17532
+    beta= 5.00 gamma=-0.20827
+    beta= 5.50 gamma=-0.24277
+    beta= 6.00 gamma=-0.27845
+    beta= 6.50 gamma=-0.31503
+    beta= 7.00 gamma=-0.35234
+    beta= 7.50 gamma=-0.39022
+    beta= 8.00 gamma=-0.42857
+    beta= 8.50 gamma=-0.46731
+    beta= 9.00 gamma=-0.50637
+    beta= 9.50 gamma=-0.54570
+    beta=10.00 gamma=-0.58527
+    beta=10.50 gamma=-0.62503
+    beta=11.00 gamma=-0.66497
+    beta=11.50 gamma=-0.70505
+    beta=12.00 gamma=-0.74527
+    no gamma>0 window found for these params
+================================================================================
+P4-addendum: Model N instability window, R=1.5 g=2.0 d=1.0 c0=3.0 (c0>d), eta~N(0,1)
+  gamma(beta) sign changes at beta ~ [0.7, 33.6]  => gamma>0 window (0.7, 33.6)
+  beta=  0.5: gamma=-0.0499 kappa=6.2731
+  beta=  4.0: gamma=+0.2273 kappa=None(gamma>=0)
+  beta= 30.0: gamma=+0.0300 kappa=None(gamma>=0)
+  beta= 40.0: gamma=-0.0542 kappa=0.0140
+  sim beta=0.5: escape_t=None (cap 1e13)
+  sim beta=4.0: escape_t=147 (cap 1e13)
+  sim beta=30.0: escape_t=108 (cap 1e13)
+  sim beta=40.0: escape_t=415 (cap 1e13)
+  NOTE: beta=40 has gamma<0 (recurrent) but kappa=0.014 -- stationary tail index ~0.014
+  (infinite mean; kappa_inf=log(1/P(eta>-2))/log(rho)=0.081), so excursions cross any finite
+  cap: the sim 'escape' at beta=40 is a near-critical fat tail, not transience. Finite-cap
+  simulation cannot discriminate recurrence near the window edge, exactly as kappa->0+ predicts.
