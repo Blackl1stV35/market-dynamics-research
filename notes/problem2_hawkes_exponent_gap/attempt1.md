@@ -115,9 +115,12 @@ Extracted from the papers themselves (PDFs read in full for JR2016, JR2020):
 - **Horst–Xu–Zhang** (arXiv 2312.08784): weak convergence of the *intensity* process
   (spot), Skorokhod topology, normalization n^{2α−1} — **restricted to α ∈ (1/2,1)**,
   restriction stated as a standing assumption with no discussion of α ≤ 1/2.
-- **Abi Jaber et al. 2025** (arXiv 2503.16985): hyper-rough regime H ∈ (−1/2,0], kernel
-  t^{H−1/2} locally integrable but not square-integrable, X continuous, non-decreasing,
-  not absolutely... (they cite JR2020 for "the density process V ceases to exist");
+- **arXiv 2503.16985** ("From hyper roughness to jumps as H → −1/2", 2025): hyper-rough
+  regime H ∈ (−1/2,0], kernel t^{H−1/2} locally integrable but not square-integrable; its
+  introduction describes X as "continuous but no longer absolutely continuous", citing
+  JR2020 for "the density process V ceases to exist" — note JR2020's actual theorem is
+  only "not continuously differentiable", which is strictly weaker than non-a.c.; whether
+  non-absolute-continuity is proven anywhere needs verification (see §9.2). The paper
   proves the H → −1/2 endpoint degenerates to an inverse-Gaussian pure-jump Lévy process.
 - **Caravenna–Doney** (arXiv 1612.07635, EJP 2019): the strong renewal theorem
   u(x) ~ Cx^{α−1} holds unconditionally only for α > 1/2; for α ∈ (0,1/2] it requires a
@@ -297,7 +300,7 @@ Gaussian-type field with UV cutoff 1/T** (variance log T, covariance log 1/u). T
 the CIR-driven analogue of Neuman–Rosenbaum's result that recentered fBm H → 0 converges
 to a log-correlated field, and it connects the Hawkes microstructure boundary exactly to
 the multifractal/Gaussian-multiplicative-chaos description of volatility (Bacry–Muzy;
-"log S-fBM" of Peyrière–Bacry–Muzy school, arXiv 2201.09516) — at α = 1/2 volatility is
+"log S-fBM" of Wu–Muzy–Bacry, arXiv 2201.09516) — at α = 1/2 volatility is
 neither a process nor pure dust but (conjecturally, at the level of laws) an exponential-
 of-log-correlated-field object. Proving an actual functional limit theorem for the
 normalized fluctuation field at α = 1/2 (Gaussianity, or a CIR-flavored non-Gaussian
@@ -344,7 +347,7 @@ Exact evaluation (full Mittag-Leffler γ, quantum noise included;
 (`p2_hawkes_hyperrough_sim.py`; Δ = 0.02 of the mean-reversion time ≈ "1 day vs 2.5
 months"; ~10⁵ RV windows):
 
-| α | naive α−1/2 | chord Ĥ (exact model, lags 1–40) | chord Ĥ (simulated Hawkes) | GJR log-RV Ĥ (sim, q = 0.5/1/2/3) |
+| α | naive α−1/2 | chord Ĥ (exact model, lags 1–40) | chord Ĥ (simulated Hawkes, lags 1–50) | GJR log-RV Ĥ (sim, q = 0.5/1/2/3) |
 |---|---|---|---|---|
 | 0.30 | −0.20 | **0.051** | **0.051** | 0.036/0.029/0.011/0.006 |
 | 0.45 | −0.05 | **0.110** | **0.098** | 0.079/0.065/0.027/0.016 |
@@ -434,9 +437,11 @@ input (Hawkes cumulant trees / conditioned critical branching with α-stable age
    the two sub-problems (real-exponent affine transfer for L¹ kernels; conditioned
    cluster growth v^{2α}) are separated and individually attackable.
 2. **Singularity of dX for α < 1/2**: JR2020 prove only "not continuously
-   differentiable"; 2503.16985 paraphrases as "density ceases to exist". Open: is dX
-   a.s. singular w.r.t. Lebesgue (as the spike picture of Prop. 1 suggests), or a.c.
-   with an L¹∖L² density? Note Prop. 1 does *not* decide this (limit interchange).
+   differentiable"; 2503.16985's intro asserts non-absolute-continuity citing JR2020 —
+   first verify whether a non-a.c. proof exists anywhere (possibly Abi Jaber 2021); if
+   not, prove or refute it. Then the sharper question: is dX a.s. *singular* w.r.t.
+   Lebesgue (as the spike picture of Prop. 1 suggests), or a.c. with an L¹∖L² density?
+   Note Prop. 1 does *not* decide this (limit interchange).
    Candidate tool: small-ε asymptotics of E[e^{−(z/ε)ΔX_ε}] via the Riccati functional
    (a.c. ⟺ nondegenerate limit; singular ⟺ mass at 0 + heavy residue).
 3. **α = 1/2 fluctuation theorem** (§6): prove the log-correlated-field limit of the
