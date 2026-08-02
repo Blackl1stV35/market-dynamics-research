@@ -1,0 +1,114 @@
+{
+ "btc": {
+  "n_days": 2519,
+  "n_episode_days": 141,
+  "funding_mean_episode_annualized": 0.6403,
+  "funding_mean_rest_annualized": 0.0855,
+  "absfunding_mean_episode": 0.001756,
+  "absfunding_mean_rest": 0.000282,
+  "p_absfunding": 0.0005,
+  "sign_align_episode": 0.972,
+  "sign_align_rest": 0.588,
+  "p_align": 0.0105,
+  "episodes": [
+   {
+    "start": "2020-11-17",
+    "end": "2020-11-25",
+    "funding_ann": 0.536,
+    "mean_dev": 1.045
+   },
+   {
+    "start": "2020-12-16",
+    "end": "2021-01-20",
+    "funding_ann": 0.663,
+    "mean_dev": 1.454
+   },
+   {
+    "start": "2021-02-02",
+    "end": "2021-02-25",
+    "funding_ann": 1.057,
+    "mean_dev": 1.754
+   },
+   {
+    "start": "2021-03-07",
+    "end": "2021-03-22",
+    "funding_ann": 0.515,
+    "mean_dev": 1.853
+   },
+   {
+    "start": "2021-03-29",
+    "end": "2021-04-06",
+    "funding_ann": 0.683,
+    "mean_dev": 1.82
+   },
+   {
+    "start": "2021-04-08",
+    "end": "2021-04-17",
+    "funding_ann": 0.89,
+    "mean_dev": 1.823
+   },
+   {
+    "start": "2024-02-28",
+    "end": "2024-03-15",
+    "funding_ann": 0.511,
+    "mean_dev": 0.911
+   }
+  ]
+ },
+ "eth": {
+  "n_days": 2441,
+  "n_episode_days": 110,
+  "funding_mean_episode_annualized": 0.8094,
+  "funding_mean_rest_annualized": 0.1081,
+  "absfunding_mean_episode": 0.002248,
+  "absfunding_mean_rest": 0.000345,
+  "p_absfunding": 0.0005,
+  "sign_align_episode": 0.891,
+  "sign_align_rest": 0.66,
+  "p_align": 0.09,
+  "episodes": [
+   {
+    "start": "2021-01-03",
+    "end": "2021-01-10",
+    "funding_ann": 1.723,
+    "mean_dev": 1.689
+   },
+   {
+    "start": "2021-01-16",
+    "end": "2021-01-20",
+    "funding_ann": 1.073,
+    "mean_dev": 1.761
+   },
+   {
+    "start": "2021-02-02",
+    "end": "2021-02-22",
+    "funding_ann": 1.39,
+    "mean_dev": 1.988
+   },
+   {
+    "start": "2021-04-10",
+    "end": "2021-04-18",
+    "funding_ann": 1.122,
+    "mean_dev": 2.027
+   },
+   {
+    "start": "2021-04-26",
+    "end": "2021-05-18",
+    "funding_ann": 0.39,
+    "mean_dev": 2.316
+   },
+   {
+    "start": "2022-06-13",
+    "end": "2022-06-19",
+    "funding_ann": -0.077,
+    "mean_dev": 0.062
+   },
+   {
+    "start": "2024-03-01",
+    "end": "2024-03-15",
+    "funding_ann": 0.497,
+    "mean_dev": 0.888
+   }
+  ]
+ }
+}

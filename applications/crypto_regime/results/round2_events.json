@@ -1,0 +1,972 @@
+{
+ "pre_specified": {
+  "dating": {
+   "PS": {
+    "window": 243,
+    "min_cycle": 487,
+    "min_phase": 122,
+    "move_span": 30
+   },
+   "PS_half": {
+    "window": 121,
+    "min_cycle": 243,
+    "min_phase": 61,
+    "move_span": 30
+   }
+  },
+  "hit_rule": "episode day (>=5 consecutive days above pointwise wild cv95) within +/-30d of turn; sensitivities: +/-60d, wild cv99, iid cv95"
+ },
+ "btc": {
+  "PS": {
+   "events": [
+    {
+     "date": "2017-12-16",
+     "type": "P",
+     "close": 19102.66
+    },
+    {
+     "date": "2018-12-15",
+     "type": "T",
+     "close": 3211.72
+    },
+    {
+     "date": "2021-11-08",
+     "type": "P",
+     "close": 67525.83
+    },
+    {
+     "date": "2022-11-21",
+     "type": "T",
+     "close": 15781.29
+    },
+    {
+     "date": "2025-10-06",
+     "type": "P",
+     "close": 124658.54
+    }
+   ],
+   "scoring": {
+    "wild_cv95": {
+     "hits": 2,
+     "total": 5,
+     "peaks": "1/3",
+     "troughs": "1/2"
+    },
+    "detail_wild_cv95": [
+     {
+      "date": "2017-12-16",
+      "type": "P",
+      "close": 19102.66,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2017-11-13",
+        "end": "2018-01-15",
+        "episode_log_move": 0.739,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2018-12-15",
+      "type": "T",
+      "close": 3211.72,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2018-11-22",
+        "end": "2018-11-27",
+        "episode_log_move": -0.12,
+        "sign_congruent": true
+       },
+       {
+        "start": "2018-12-10",
+        "end": "2018-12-16",
+        "episode_log_move": -0.061,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2021-11-08",
+      "type": "P",
+      "close": 67525.83,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2022-11-21",
+      "type": "T",
+      "close": 15781.29,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2025-10-06",
+      "type": "P",
+      "close": 124658.54,
+      "hit": false,
+      "matching_episodes": []
+     }
+    ],
+    "wild_cv95_w60": {
+     "hits": 2,
+     "total": 5,
+     "peaks": "1/3",
+     "troughs": "1/2"
+    },
+    "wild_cv99": {
+     "hits": 1,
+     "total": 5,
+     "peaks": "1/3",
+     "troughs": "0/2"
+    },
+    "wild_cv99_w60": {
+     "hits": 1,
+     "total": 5,
+     "peaks": "1/3",
+     "troughs": "0/2"
+    },
+    "iid_cv95": {
+     "hits": 2,
+     "total": 5,
+     "peaks": "1/3",
+     "troughs": "1/2"
+    },
+    "iid_cv95_w60": {
+     "hits": 2,
+     "total": 5,
+     "peaks": "1/3",
+     "troughs": "1/2"
+    }
+   }
+  },
+  "PS_half": {
+   "events": [
+    {
+     "date": "2017-12-16",
+     "type": "P",
+     "close": 19102.66
+    },
+    {
+     "date": "2018-12-15",
+     "type": "T",
+     "close": 3211.72
+    },
+    {
+     "date": "2019-06-26",
+     "type": "P",
+     "close": 13093.8
+    },
+    {
+     "date": "2020-03-12",
+     "type": "T",
+     "close": 4800.0
+    },
+    {
+     "date": "2021-11-08",
+     "type": "P",
+     "close": 67525.83
+    },
+    {
+     "date": "2022-11-21",
+     "type": "T",
+     "close": 15781.29
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 73072.41
+    },
+    {
+     "date": "2024-09-06",
+     "type": "T",
+     "close": 53962.97
+    },
+    {
+     "date": "2025-10-06",
+     "type": "P",
+     "close": 124658.54
+    }
+   ],
+   "scoring": {
+    "wild_cv95": {
+     "hits": 4,
+     "total": 9,
+     "peaks": "3/5",
+     "troughs": "1/4"
+    },
+    "detail_wild_cv95": [
+     {
+      "date": "2017-12-16",
+      "type": "P",
+      "close": 19102.66,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2017-11-13",
+        "end": "2018-01-15",
+        "episode_log_move": 0.739,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2018-12-15",
+      "type": "T",
+      "close": 3211.72,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2018-11-22",
+        "end": "2018-11-27",
+        "episode_log_move": -0.12,
+        "sign_congruent": true
+       },
+       {
+        "start": "2018-12-10",
+        "end": "2018-12-16",
+        "episode_log_move": -0.061,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2019-06-26",
+      "type": "P",
+      "close": 13093.8,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2019-05-23",
+        "end": "2019-05-29",
+        "episode_log_move": 0.096,
+        "sign_congruent": true
+       },
+       {
+        "start": "2019-06-19",
+        "end": "2019-06-26",
+        "episode_log_move": 0.347,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2020-03-12",
+      "type": "T",
+      "close": 4800.0,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2021-11-08",
+      "type": "P",
+      "close": 67525.83,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2022-11-21",
+      "type": "T",
+      "close": 15781.29,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2024-03-13",
+      "type": "P",
+      "close": 73072.41,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2024-02-26",
+        "end": "2024-03-18",
+        "episode_log_move": 0.216,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2024-09-06",
+      "type": "T",
+      "close": 53962.97,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2025-10-06",
+      "type": "P",
+      "close": 124658.54,
+      "hit": false,
+      "matching_episodes": []
+     }
+    ],
+    "wild_cv95_w60": {
+     "hits": 4,
+     "total": 9,
+     "peaks": "3/5",
+     "troughs": "1/4"
+    },
+    "wild_cv99": {
+     "hits": 1,
+     "total": 9,
+     "peaks": "1/5",
+     "troughs": "0/4"
+    },
+    "wild_cv99_w60": {
+     "hits": 2,
+     "total": 9,
+     "peaks": "2/5",
+     "troughs": "0/4"
+    },
+    "iid_cv95": {
+     "hits": 4,
+     "total": 9,
+     "peaks": "3/5",
+     "troughs": "1/4"
+    },
+    "iid_cv95_w60": {
+     "hits": 4,
+     "total": 9,
+     "peaks": "3/5",
+     "troughs": "1/4"
+    }
+   }
+  },
+  "luck_baseline_wild_cv95": 0.309,
+  "false_alarms_wild_cv95": [
+   {
+    "start": "2015-11-01",
+    "end": "2015-11-09",
+    "days": 9,
+    "peak_stat": 2.376,
+    "peak_date": "2015-11-03"
+   },
+   {
+    "start": "2016-06-03",
+    "end": "2016-06-19",
+    "days": 17,
+    "peak_stat": 3.745,
+    "peak_date": "2016-06-16"
+   },
+   {
+    "start": "2016-12-21",
+    "end": "2017-01-04",
+    "days": 15,
+    "peak_stat": 3.01,
+    "peak_date": "2017-01-04"
+   },
+   {
+    "start": "2017-03-02",
+    "end": "2017-03-06",
+    "days": 5,
+    "peak_stat": 0.916,
+    "peak_date": "2017-03-03"
+   },
+   {
+    "start": "2017-05-06",
+    "end": "2017-06-13",
+    "days": 39,
+    "peak_stat": 2.47,
+    "peak_date": "2017-06-06"
+   },
+   {
+    "start": "2017-06-16",
+    "end": "2017-06-24",
+    "days": 9,
+    "peak_stat": 1.471,
+    "peak_date": "2017-06-20"
+   },
+   {
+    "start": "2017-08-11",
+    "end": "2017-09-09",
+    "days": 30,
+    "peak_stat": 1.733,
+    "peak_date": "2017-08-14"
+   },
+   {
+    "start": "2017-10-12",
+    "end": "2017-10-23",
+    "days": 12,
+    "peak_stat": 1.39,
+    "peak_date": "2017-10-14"
+   },
+   {
+    "start": "2017-10-25",
+    "end": "2017-11-11",
+    "days": 18,
+    "peak_stat": 1.628,
+    "peak_date": "2017-11-04"
+   },
+   {
+    "start": "2019-05-08",
+    "end": "2019-05-17",
+    "days": 10,
+    "peak_stat": 2.41,
+    "peak_date": "2019-05-15"
+   },
+   {
+    "start": "2020-11-16",
+    "end": "2020-11-25",
+    "days": 10,
+    "peak_stat": 1.573,
+    "peak_date": "2020-11-20"
+   },
+   {
+    "start": "2020-12-16",
+    "end": "2021-01-20",
+    "days": 36,
+    "peak_stat": 3.702,
+    "peak_date": "2021-01-08"
+   },
+   {
+    "start": "2021-02-03",
+    "end": "2021-05-11",
+    "days": 98,
+    "peak_stat": 2.169,
+    "peak_date": "2021-02-21"
+   },
+   {
+    "start": "2023-12-04",
+    "end": "2023-12-10",
+    "days": 7,
+    "peak_stat": 1.382,
+    "peak_date": "2023-12-05"
+   },
+   {
+    "start": "2024-11-19",
+    "end": "2024-11-24",
+    "days": 6,
+    "peak_stat": 1.519,
+    "peak_date": "2024-11-21"
+   }
+  ]
+ },
+ "eth": {
+  "PS": {
+   "events": [
+    {
+     "date": "2018-01-13",
+     "type": "P",
+     "close": 1388.02
+    },
+    {
+     "date": "2018-12-15",
+     "type": "T",
+     "close": 83.76
+    },
+    {
+     "date": "2021-11-08",
+     "type": "P",
+     "close": 4807.98
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 995.13
+    },
+    {
+     "date": "2024-03-11",
+     "type": "P",
+     "close": 4064.8
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 1473.41
+    },
+    {
+     "date": "2025-08-22",
+     "type": "P",
+     "close": 4832.07
+    }
+   ],
+   "scoring": {
+    "wild_cv95": {
+     "hits": 5,
+     "total": 7,
+     "peaks": "3/4",
+     "troughs": "2/3"
+    },
+    "detail_wild_cv95": [
+     {
+      "date": "2018-01-13",
+      "type": "P",
+      "close": 1388.02,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2017-12-16",
+        "end": "2017-12-21",
+        "episode_log_move": 0.136,
+        "sign_congruent": true
+       },
+       {
+        "start": "2018-01-01",
+        "end": "2018-01-15",
+        "episode_log_move": 0.521,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2018-12-15",
+      "type": "T",
+      "close": 83.76,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2018-11-22",
+        "end": "2018-11-27",
+        "episode_log_move": -0.128,
+        "sign_congruent": true
+       },
+       {
+        "start": "2018-11-29",
+        "end": "2018-12-19",
+        "episode_log_move": -0.178,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2021-11-08",
+      "type": "P",
+      "close": 4807.98,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2021-11-07",
+        "end": "2021-11-15",
+        "episode_log_move": -0.011,
+        "sign_congruent": false
+       }
+      ]
+     },
+     {
+      "date": "2022-06-18",
+      "type": "T",
+      "close": 995.13,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2022-06-12",
+        "end": "2022-06-18",
+        "episode_log_move": -0.366,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2024-03-11",
+      "type": "P",
+      "close": 4064.8,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2024-02-25",
+        "end": "2024-03-17",
+        "episode_log_move": 0.158,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2025-04-08",
+      "type": "T",
+      "close": 1473.41,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2025-08-22",
+      "type": "P",
+      "close": 4832.07,
+      "hit": false,
+      "matching_episodes": []
+     }
+    ],
+    "wild_cv95_w60": {
+     "hits": 5,
+     "total": 7,
+     "peaks": "3/4",
+     "troughs": "2/3"
+    },
+    "wild_cv99": {
+     "hits": 2,
+     "total": 7,
+     "peaks": "1/4",
+     "troughs": "1/3"
+    },
+    "wild_cv99_w60": {
+     "hits": 2,
+     "total": 7,
+     "peaks": "1/4",
+     "troughs": "1/3"
+    },
+    "iid_cv95": {
+     "hits": 4,
+     "total": 7,
+     "peaks": "2/4",
+     "troughs": "2/3"
+    },
+    "iid_cv95_w60": {
+     "hits": 4,
+     "total": 7,
+     "peaks": "2/4",
+     "troughs": "2/3"
+    }
+   }
+  },
+  "PS_half": {
+   "events": [
+    {
+     "date": "2016-12-05",
+     "type": "T",
+     "close": 6.75
+    },
+    {
+     "date": "2018-01-13",
+     "type": "P",
+     "close": 1388.02
+    },
+    {
+     "date": "2018-12-15",
+     "type": "T",
+     "close": 83.76
+    },
+    {
+     "date": "2019-06-26",
+     "type": "P",
+     "close": 339.39
+    },
+    {
+     "date": "2020-03-12",
+     "type": "T",
+     "close": 107.82
+    },
+    {
+     "date": "2021-11-08",
+     "type": "P",
+     "close": 4807.98
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 995.13
+    },
+    {
+     "date": "2023-04-16",
+     "type": "P",
+     "close": 2118.67
+    },
+    {
+     "date": "2023-10-12",
+     "type": "T",
+     "close": 1539.61
+    },
+    {
+     "date": "2024-03-11",
+     "type": "P",
+     "close": 4064.8
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 1473.41
+    },
+    {
+     "date": "2025-08-22",
+     "type": "P",
+     "close": 4832.07
+    }
+   ],
+   "scoring": {
+    "wild_cv95": {
+     "hits": 5,
+     "total": 12,
+     "peaks": "3/6",
+     "troughs": "2/6"
+    },
+    "detail_wild_cv95": [
+     {
+      "date": "2016-12-05",
+      "type": "T",
+      "close": 6.75,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2018-01-13",
+      "type": "P",
+      "close": 1388.02,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2017-12-16",
+        "end": "2017-12-21",
+        "episode_log_move": 0.136,
+        "sign_congruent": true
+       },
+       {
+        "start": "2018-01-01",
+        "end": "2018-01-15",
+        "episode_log_move": 0.521,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2018-12-15",
+      "type": "T",
+      "close": 83.76,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2018-11-22",
+        "end": "2018-11-27",
+        "episode_log_move": -0.128,
+        "sign_congruent": true
+       },
+       {
+        "start": "2018-11-29",
+        "end": "2018-12-19",
+        "episode_log_move": -0.178,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2019-06-26",
+      "type": "P",
+      "close": 339.39,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2020-03-12",
+      "type": "T",
+      "close": 107.82,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2021-11-08",
+      "type": "P",
+      "close": 4807.98,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2021-11-07",
+        "end": "2021-11-15",
+        "episode_log_move": -0.011,
+        "sign_congruent": false
+       }
+      ]
+     },
+     {
+      "date": "2022-06-18",
+      "type": "T",
+      "close": 995.13,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2022-06-12",
+        "end": "2022-06-18",
+        "episode_log_move": -0.366,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2023-04-16",
+      "type": "P",
+      "close": 2118.67,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2023-10-12",
+      "type": "T",
+      "close": 1539.61,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2024-03-11",
+      "type": "P",
+      "close": 4064.8,
+      "hit": true,
+      "matching_episodes": [
+       {
+        "start": "2024-02-25",
+        "end": "2024-03-17",
+        "episode_log_move": 0.158,
+        "sign_congruent": true
+       }
+      ]
+     },
+     {
+      "date": "2025-04-08",
+      "type": "T",
+      "close": 1473.41,
+      "hit": false,
+      "matching_episodes": []
+     },
+     {
+      "date": "2025-08-22",
+      "type": "P",
+      "close": 4832.07,
+      "hit": false,
+      "matching_episodes": []
+     }
+    ],
+    "wild_cv95_w60": {
+     "hits": 5,
+     "total": 12,
+     "peaks": "3/6",
+     "troughs": "2/6"
+    },
+    "wild_cv99": {
+     "hits": 2,
+     "total": 12,
+     "peaks": "1/6",
+     "troughs": "1/6"
+    },
+    "wild_cv99_w60": {
+     "hits": 2,
+     "total": 12,
+     "peaks": "1/6",
+     "troughs": "1/6"
+    },
+    "iid_cv95": {
+     "hits": 4,
+     "total": 12,
+     "peaks": "2/6",
+     "troughs": "2/6"
+    },
+    "iid_cv95_w60": {
+     "hits": 4,
+     "total": 12,
+     "peaks": "2/6",
+     "troughs": "2/6"
+    }
+   }
+  },
+  "luck_baseline_wild_cv95": 0.294,
+  "false_alarms_wild_cv95": [
+   {
+    "start": "2017-02-28",
+    "end": "2017-03-07",
+    "days": 8,
+    "peak_stat": 1.36,
+    "peak_date": "2017-03-03"
+   },
+   {
+    "start": "2017-03-11",
+    "end": "2017-03-17",
+    "days": 7,
+    "peak_stat": 4.7,
+    "peak_date": "2017-03-16"
+   },
+   {
+    "start": "2017-03-23",
+    "end": "2017-04-02",
+    "days": 11,
+    "peak_stat": 2.896,
+    "peak_date": "2017-03-24"
+   },
+   {
+    "start": "2017-04-12",
+    "end": "2017-07-14",
+    "days": 94,
+    "peak_stat": 3.821,
+    "peak_date": "2017-06-12"
+   },
+   {
+    "start": "2017-08-05",
+    "end": "2017-09-13",
+    "days": 40,
+    "peak_stat": 1.179,
+    "peak_date": "2017-08-30"
+   },
+   {
+    "start": "2017-10-12",
+    "end": "2017-10-17",
+    "days": 6,
+    "peak_stat": 0.558,
+    "peak_date": "2017-10-14"
+   },
+   {
+    "start": "2017-11-18",
+    "end": "2017-12-11",
+    "days": 24,
+    "peak_stat": 0.615,
+    "peak_date": "2017-11-24"
+   },
+   {
+    "start": "2018-09-08",
+    "end": "2018-09-12",
+    "days": 5,
+    "peak_stat": 1.114,
+    "peak_date": "2018-09-11"
+   },
+   {
+    "start": "2020-07-31",
+    "end": "2020-08-06",
+    "days": 7,
+    "peak_stat": 1.638,
+    "peak_date": "2020-08-01"
+   },
+   {
+    "start": "2020-08-13",
+    "end": "2020-08-17",
+    "days": 5,
+    "peak_stat": 1.114,
+    "peak_date": "2020-08-14"
+   },
+   {
+    "start": "2021-01-03",
+    "end": "2021-01-10",
+    "days": 8,
+    "peak_stat": 2.281,
+    "peak_date": "2021-01-06"
+   },
+   {
+    "start": "2021-01-16",
+    "end": "2021-01-20",
+    "days": 5,
+    "peak_stat": 1.445,
+    "peak_date": "2021-01-19"
+   },
+   {
+    "start": "2021-02-03",
+    "end": "2021-02-22",
+    "days": 20,
+    "peak_stat": 1.341,
+    "peak_date": "2021-02-19"
+   },
+   {
+    "start": "2021-03-07",
+    "end": "2021-03-21",
+    "days": 15,
+    "peak_stat": 0.955,
+    "peak_date": "2021-03-13"
+   },
+   {
+    "start": "2021-03-29",
+    "end": "2021-05-18",
+    "days": 51,
+    "peak_stat": 1.75,
+    "peak_date": "2021-05-11"
+   },
+   {
+    "start": "2021-09-01",
+    "end": "2021-09-06",
+    "days": 6,
+    "peak_stat": 0.706,
+    "peak_date": "2021-09-03"
+   }
+  ]
+ }
+}
