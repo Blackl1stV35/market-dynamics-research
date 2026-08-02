@@ -1,0 +1,19 @@
+{
+ "ES": {
+  "M": 300,
+  "rejections": 16,
+  "rate": 0.05333333333333334,
+  "ar1_phi": 0.7151469617439979,
+  "resid_var": 6.723381677117942e-06,
+  "passed": true
+ },
+ "GC": {
+  "M": 300,
+  "rejections": 18,
+  "rate": 0.06,
+  "ar1_phi": 0.9773099819292795,
+  "resid_var": 2.9018034156130702e-05,
+  "passed": true
+ },
+ "all_passed": true
+}
