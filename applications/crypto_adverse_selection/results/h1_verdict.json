@@ -1,0 +1,7 @@
+{
+  "n_cells": 8,
+  "n_negative_significant_p05": 0,
+  "n_negative_sign": 4,
+  "criterion": ">=5/8 significant AND >=6/8 negative-signed for 'H1 supported'",
+  "H1_supported": false
+}

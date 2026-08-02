@@ -1,0 +1,28 @@
+{
+  "T": 2500,
+  "n_sim": 200,
+  "n_reps_null": 400,
+  "buffer": 30,
+  "garch_calibration": [
+    0.05,
+    0.1,
+    0.88
+  ],
+  "innovations": "t5 (scaled)",
+  "funding_ar1_phi": 0.92,
+  "size_mc_se": 0.0154,
+  "by_horizon": {
+    "1": {
+      "empirical_size_circular_shift": 0.055,
+      "empirical_size_naive_ols": 0.05
+    },
+    "7": {
+      "empirical_size_circular_shift": 0.05,
+      "empirical_size_naive_ols": 0.27
+    },
+    "14": {
+      "empirical_size_circular_shift": 0.06,
+      "empirical_size_naive_ols": 0.315
+    }
+  }
+}
