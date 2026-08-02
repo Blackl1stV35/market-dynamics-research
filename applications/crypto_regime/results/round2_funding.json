@@ -1,0 +1,486 @@
+{
+ "pre_specified": {
+  "pre_window_days": 30,
+  "trailing_days": [
+   395,
+   31
+  ],
+  "E_threshold_fisher": 0.8,
+  "detector_primary": "wild_cv95 +/-30d hit (task 2)",
+  "detector_secondary": "iid_cv95 +/-30d hit (round-1 detector)"
+ },
+ "btc_wild_episodes_funding": [
+  {
+   "start": "2020-11-16",
+   "end": "2020-11-25",
+   "days": 10,
+   "peak_stat": 1.573,
+   "peak_date": "2020-11-20",
+   "funding_ann": 0.493
+  },
+  {
+   "start": "2020-12-16",
+   "end": "2021-01-20",
+   "days": 36,
+   "peak_stat": 3.702,
+   "peak_date": "2021-01-08",
+   "funding_ann": 0.663
+  },
+  {
+   "start": "2021-02-03",
+   "end": "2021-05-11",
+   "days": 98,
+   "peak_stat": 2.169,
+   "peak_date": "2021-02-21",
+   "funding_ann": 0.601
+  },
+  {
+   "start": "2023-12-04",
+   "end": "2023-12-10",
+   "days": 7,
+   "peak_stat": 1.382,
+   "peak_date": "2023-12-05",
+   "funding_ann": 0.155
+  },
+  {
+   "start": "2024-02-26",
+   "end": "2024-03-18",
+   "days": 22,
+   "peak_stat": 1.994,
+   "peak_date": "2024-03-13",
+   "funding_ann": 0.46
+  },
+  {
+   "start": "2024-11-19",
+   "end": "2024-11-24",
+   "days": 6,
+   "peak_stat": 1.519,
+   "peak_date": "2024-11-21",
+   "funding_ann": 0.145
+  }
+ ],
+ "eth_wild_episodes_funding": [
+  {
+   "start": "2020-07-31",
+   "end": "2020-08-06",
+   "days": 7,
+   "peak_stat": 1.638,
+   "peak_date": "2020-08-01",
+   "funding_ann": 0.702
+  },
+  {
+   "start": "2020-08-13",
+   "end": "2020-08-17",
+   "days": 5,
+   "peak_stat": 1.114,
+   "peak_date": "2020-08-14",
+   "funding_ann": 0.917
+  },
+  {
+   "start": "2021-01-03",
+   "end": "2021-01-10",
+   "days": 8,
+   "peak_stat": 2.281,
+   "peak_date": "2021-01-06",
+   "funding_ann": 1.723
+  },
+  {
+   "start": "2021-01-16",
+   "end": "2021-01-20",
+   "days": 5,
+   "peak_stat": 1.445,
+   "peak_date": "2021-01-19",
+   "funding_ann": 1.073
+  },
+  {
+   "start": "2021-02-03",
+   "end": "2021-02-22",
+   "days": 20,
+   "peak_stat": 1.341,
+   "peak_date": "2021-02-19",
+   "funding_ann": 1.398
+  },
+  {
+   "start": "2021-03-07",
+   "end": "2021-03-21",
+   "days": 15,
+   "peak_stat": 0.955,
+   "peak_date": "2021-03-13",
+   "funding_ann": 0.643
+  },
+  {
+   "start": "2021-03-29",
+   "end": "2021-05-18",
+   "days": 51,
+   "peak_stat": 1.75,
+   "peak_date": "2021-05-11",
+   "funding_ann": 0.584
+  },
+  {
+   "start": "2021-09-01",
+   "end": "2021-09-06",
+   "days": 6,
+   "peak_stat": 0.706,
+   "peak_date": "2021-09-03",
+   "funding_ann": 0.547
+  },
+  {
+   "start": "2021-11-07",
+   "end": "2021-11-15",
+   "days": 9,
+   "peak_stat": 0.672,
+   "peak_date": "2021-11-08",
+   "funding_ann": 0.177
+  },
+  {
+   "start": "2022-06-12",
+   "end": "2022-06-18",
+   "days": 7,
+   "peak_stat": 2.249,
+   "peak_date": "2022-06-18",
+   "funding_ann": -0.075
+  },
+  {
+   "start": "2024-02-25",
+   "end": "2024-03-17",
+   "days": 22,
+   "peak_stat": 2.03,
+   "peak_date": "2024-03-11",
+   "funding_ann": 0.46
+  }
+ ],
+ "events": [
+  {
+   "asset": "btc",
+   "date": "2020-03-12",
+   "type": "T",
+   "close": 4800.0,
+   "F_ann": 0.401,
+   "S": -0.401,
+   "E": 0.008,
+   "hit_wild": false,
+   "hit_iid": false,
+   "max_bsadf_window": -0.115,
+   "wild_cv95_at_max": 0.445
+  },
+  {
+   "asset": "btc",
+   "date": "2021-11-08",
+   "type": "P",
+   "close": 67525.83,
+   "F_ann": 0.319,
+   "S": 0.319,
+   "E": 0.601,
+   "hit_wild": false,
+   "hit_iid": false,
+   "max_bsadf_window": 0.427,
+   "wild_cv95_at_max": 0.676
+  },
+  {
+   "asset": "btc",
+   "date": "2022-11-21",
+   "type": "T",
+   "close": 15781.29,
+   "F_ann": -0.018,
+   "S": 0.018,
+   "E": 1.0,
+   "hit_wild": false,
+   "hit_iid": false,
+   "max_bsadf_window": 0.033,
+   "wild_cv95_at_max": 0.91
+  },
+  {
+   "asset": "btc",
+   "date": "2024-03-13",
+   "type": "P",
+   "close": 73072.41,
+   "F_ann": 0.344,
+   "S": 0.344,
+   "E": 1.0,
+   "hit_wild": true,
+   "hit_iid": true,
+   "max_bsadf_window": 1.994,
+   "wild_cv95_at_max": 0.939
+  },
+  {
+   "asset": "btc",
+   "date": "2024-09-06",
+   "type": "T",
+   "close": 53962.97,
+   "F_ann": 0.003,
+   "S": -0.003,
+   "E": 1.0,
+   "hit_wild": false,
+   "hit_iid": false,
+   "max_bsadf_window": -0.19,
+   "wild_cv95_at_max": 0.857
+  },
+  {
+   "asset": "btc",
+   "date": "2025-10-06",
+   "type": "P",
+   "close": 124658.54,
+   "F_ann": 0.059,
+   "S": 0.059,
+   "E": 0.476,
+   "hit_wild": false,
+   "hit_iid": false,
+   "max_bsadf_window": 0.108,
+   "wild_cv95_at_max": 0.533
+  },
+  {
+   "asset": "eth",
+   "date": "2020-03-12",
+   "type": "T",
+   "close": 107.82,
+   "F_ann": 0.605,
+   "S": -0.605,
+   "E": null,
+   "hit_wild": false,
+   "hit_iid": false,
+   "max_bsadf_window": 1.614,
+   "wild_cv95_at_max": 0.783
+  },
+  {
+   "asset": "eth",
+   "date": "2021-11-08",
+   "type": "P",
+   "close": 4807.98,
+   "F_ann": 0.31,
+   "S": 0.31,
+   "E": 0.482,
+   "hit_wild": true,
+   "hit_iid": false,
+   "max_bsadf_window": 0.672,
+   "wild_cv95_at_max": 0.573
+  },
+  {
+   "asset": "eth",
+   "date": "2022-06-18",
+   "type": "T",
+   "close": 995.13,
+   "F_ann": 0.021,
+   "S": -0.021,
+   "E": 0.863,
+   "hit_wild": true,
+   "hit_iid": true,
+   "max_bsadf_window": 2.249,
+   "wild_cv95_at_max": 1.201
+  },
+  {
+   "asset": "eth",
+   "date": "2023-04-16",
+   "type": "P",
+   "close": 2118.67,
+   "F_ann": 0.062,
+   "S": 0.062,
+   "E": 0.783,
+   "hit_wild": false,
+   "hit_iid": false,
+   "max_bsadf_window": -0.073,
+   "wild_cv95_at_max": 0.448
+  },
+  {
+   "asset": "eth",
+   "date": "2023-10-12",
+   "type": "T",
+   "close": 1539.61,
+   "F_ann": 0.035,
+   "S": -0.035,
+   "E": 0.777,
+   "hit_wild": false,
+   "hit_iid": false,
+   "max_bsadf_window": 0.116,
+   "wild_cv95_at_max": 0.943
+  },
+  {
+   "asset": "eth",
+   "date": "2024-03-11",
+   "type": "P",
+   "close": 4064.8,
+   "F_ann": 0.308,
+   "S": 0.308,
+   "E": 1.0,
+   "hit_wild": true,
+   "hit_iid": true,
+   "max_bsadf_window": 2.03,
+   "wild_cv95_at_max": 0.569
+  },
+  {
+   "asset": "eth",
+   "date": "2025-04-08",
+   "type": "T",
+   "close": 1473.41,
+   "F_ann": 0.022,
+   "S": -0.022,
+   "E": 0.97,
+   "hit_wild": false,
+   "hit_iid": false,
+   "max_bsadf_window": 0.767,
+   "wild_cv95_at_max": 0.945
+  },
+  {
+   "asset": "eth",
+   "date": "2025-08-22",
+   "type": "P",
+   "close": 4832.07,
+   "F_ann": 0.077,
+   "S": 0.077,
+   "E": 0.67,
+   "hit_wild": false,
+   "hit_iid": false,
+   "max_bsadf_window": 1.245,
+   "wild_cv95_at_max": 0.912
+  }
+ ],
+ "tests": {
+  "hit_wild_S_pooled": {
+   "n_hit": 4,
+   "n_miss": 10,
+   "mw_p_one_sided": 0.0529,
+   "auc": 0.8,
+   "hit_median": 0.309,
+   "miss_median": 0.007
+  },
+  "hit_wild_S_btc": {
+   "n_hit": 1,
+   "n_miss": 5,
+   "mw_p_one_sided": 0.1667,
+   "auc": 1.0,
+   "hit_median": 0.344,
+   "miss_median": 0.018
+  },
+  "hit_wild_S_eth": {
+   "n_hit": 3,
+   "n_miss": 5,
+   "mw_p_one_sided": 0.0714,
+   "auc": 0.867,
+   "hit_median": 0.308,
+   "miss_median": -0.022
+  },
+  "hit_wild_E_pooled": {
+   "n_hit": 4,
+   "n_miss": 9,
+   "mw_p_one_sided": 0.207,
+   "auc": 0.667,
+   "hit_median": 0.931,
+   "miss_median": 0.777
+  },
+  "hit_wild_E_btc": {
+   "n_hit": 1,
+   "n_miss": 5,
+   "mw_p_one_sided": 0.3333,
+   "auc": 0.8,
+   "hit_median": 1.0,
+   "miss_median": 0.601
+  },
+  "hit_wild_E_eth": {
+   "n_hit": 3,
+   "n_miss": 4,
+   "mw_p_one_sided": 0.4286,
+   "auc": 0.583,
+   "hit_median": 0.863,
+   "miss_median": 0.78
+  },
+  "hit_wild_fisher_E0.8": {
+   "table_[[extreme&hit,extreme&miss],[quiet&hit,quiet&miss]]": [
+    [
+     3,
+     3
+    ],
+    [
+     1,
+     6
+    ]
+   ],
+   "fisher_p_one_sided": 0.2168
+  },
+  "hit_iid_S_pooled": {
+   "n_hit": 3,
+   "n_miss": 11,
+   "mw_p_one_sided": 0.1456,
+   "auc": 0.727,
+   "hit_median": 0.308,
+   "miss_median": 0.018
+  },
+  "hit_iid_S_btc": {
+   "n_hit": 1,
+   "n_miss": 5,
+   "mw_p_one_sided": 0.1667,
+   "auc": 1.0,
+   "hit_median": 0.344,
+   "miss_median": 0.018
+  },
+  "hit_iid_S_eth": {
+   "n_hit": 2,
+   "n_miss": 6,
+   "mw_p_one_sided": 0.3214,
+   "auc": 0.667,
+   "hit_median": 0.143,
+   "miss_median": 0.02
+  },
+  "hit_iid_E_pooled": {
+   "n_hit": 3,
+   "n_miss": 10,
+   "mw_p_one_sided": 0.0559,
+   "auc": 0.833,
+   "hit_median": 1.0,
+   "miss_median": 0.724
+  },
+  "hit_iid_E_btc": {
+   "n_hit": 1,
+   "n_miss": 5,
+   "mw_p_one_sided": 0.3333,
+   "auc": 0.8,
+   "hit_median": 1.0,
+   "miss_median": 0.601
+  },
+  "hit_iid_E_eth": {
+   "n_hit": 2,
+   "n_miss": 5,
+   "mw_p_one_sided": 0.0952,
+   "auc": 0.9,
+   "hit_median": 0.931,
+   "miss_median": 0.777
+  },
+  "hit_iid_fisher_E0.8": {
+   "table_[[extreme&hit,extreme&miss],[quiet&hit,quiet&miss]]": [
+    [
+     3,
+     3
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "fisher_p_one_sided": 0.0699
+  }
+ },
+ "descriptive_contrasts": {
+  "btc_detected_2021JanFeb": {
+   "funding_ann": 0.846,
+   "E_vs_trailing_year": 1.0
+  },
+  "btc_missed_runup_2021SepNov": {
+   "funding_ann": 0.21,
+   "E_vs_trailing_year": 0.426
+  },
+  "btc_missed_runup_2025": {
+   "funding_ann": 0.072,
+   "E_vs_trailing_year": 0.592
+  },
+  "eth_detected_2021JanFeb": {
+   "funding_ann": 1.085,
+   "E_vs_trailing_year": 1.0
+  },
+  "eth_missed_runup_2021SepNov": {
+   "funding_ann": 0.204,
+   "E_vs_trailing_year": 0.345
+  },
+  "eth_missed_runup_2025": {
+   "funding_ann": 0.06,
+   "E_vs_trailing_year": 0.506
+  }
+ }
+}

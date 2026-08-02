@@ -1,5 +1,19 @@
 # Crypto regime dichotomy — methodology and first-pass empirics
 
+> **SUPERSEDED IN PART — see `round2_corrections.md` (2026-08-02).**
+> Adversarial verification (`VERIFICATION.md`) found the whole-sample "99%
+> rejection" below to be an artifact of an anti-conservative IID-bootstrap
+> null: under the fair wild-bootstrap null (HLST 2016) **BTC does not reject
+> at any conventional level (p = 0.155) and ETH rejects at 95% only
+> (p = 0.033)**. The §3.1 event table is replaced by pre-registered
+> symmetric scoring (58% primary-list hit rate vs a 30% luck baseline;
+> bull-tops ~55%, **bear-bottoms 3/10 = chance** — the sign-symmetry claim
+> is retracted, and "peak on the exact top day" is deleted as mechanical).
+> §3.4's funding check is downgraded to *suggestive* (AUC 0.80, p = 0.053,
+> not robust to a secular-decline control). This file is kept unchanged
+> below as the record of what round 1 claimed; do not cite its significance
+> numbers.
+
 Status: FIRST-PASS EMPIRICAL NOTE (exploratory, pre-adversarial-verification). 2026-08-02.
 Branch `applications/crypto-regime-dichotomy`. Theory being applied:
 `notes/problem3_stochastic_brock_hommes/attempt1.md` (Theorems A/B — adversarially

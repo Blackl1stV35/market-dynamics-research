@@ -1,0 +1,18 @@
+{
+ "T": 3000,
+ "n_sim": 60,
+ "n_boot": 60,
+ "garch": [
+  0.05,
+  0.1,
+  0.88
+ ],
+ "innov": "t5 (scaled)",
+ "empirical_size_iid_cv95": 0.567,
+ "empirical_size_wild_cv95": 0.083,
+ "size_mc_se": 0.028,
+ "gsadf_garch_null_q50_q95": [
+  2.798,
+  5.028
+ ]
+}
