@@ -1,0 +1,38 @@
+{
+ "btc": {
+  "n_windows": 111,
+  "lam_mechanical": 0.998103,
+  "g_hat_mean": 1.998,
+  "g_hat_range": [
+   1.9854,
+   2.0073
+  ],
+  "share_windows_g_gt_R2": 1.0,
+  "mean_root_data": 0.99896,
+  "mean_root_null_mean": 0.99797,
+  "mean_root_null_q95": 0.99966,
+  "g_null_mean": 1.9961,
+  "dsse_rel_data_mean": 0.0,
+  "dsse_rel_null_mean": 0.00018,
+  "dsse_rel_null_q95": 0.00077,
+  "share_windows_theta_pos": 0.0
+ },
+ "eth": {
+  "n_windows": 100,
+  "lam_mechanical": 0.998103,
+  "g_hat_mean": 1.995,
+  "g_hat_range": [
+   1.9744,
+   2.0062
+  ],
+  "share_windows_g_gt_R2": 1.0,
+  "mean_root_data": 0.99746,
+  "mean_root_null_mean": 0.99635,
+  "mean_root_null_q95": 0.99899,
+  "g_null_mean": 1.9929,
+  "dsse_rel_data_mean": 1e-05,
+  "dsse_rel_null_mean": 0.00023,
+  "dsse_rel_null_q95": 0.00095,
+  "share_windows_theta_pos": 0.01
+ }
+}
