@@ -1,0 +1,125 @@
+{
+ "CL": {
+  "n_rows": 9857,
+  "first": "1985-01-02",
+  "last": "2024-04-05",
+  "n_ltd_events": 471,
+  "max_calendar_gap_days": 7,
+  "frac_gaps_gt_5d": 0.00010146103896103897,
+  "spread_mean": 0.052106117479963444,
+  "spread_sd": 1.0292433485999746,
+  "dspread_rms": 0.8161296300539198,
+  "ltd_validation": {
+   "at_computed_LTD": {
+    "n": 471,
+    "intercept": 0.00504865599195385,
+    "slope": 0.9996780482550479,
+    "r2": 0.46037135186543354,
+    "med_abs_gap_minus_spread": 0.4400000000000013,
+    "med_abs_spread": 0.37999999999999545
+   },
+   "at_control_days": {
+    "n": 2355,
+    "intercept": -0.01783260362545694,
+    "slope": -0.001588940050394821,
+    "r2": 1.2791825342306495e-06,
+    "med_abs_gap_minus_spread": 0.6099999999999994,
+    "med_abs_spread": 0.37999999999999545
+   }
+  }
+ },
+ "HO": {
+  "n_rows": 7559,
+  "first": "1994-02-02",
+  "last": "2024-04-05",
+  "n_ltd_events": 362,
+  "max_calendar_gap_days": 7,
+  "frac_gaps_gt_5d": 0.00013231013495633765,
+  "spread_mean": -0.0031656303743881472,
+  "spread_sd": 0.04429027609530645,
+  "dspread_rms": 0.01418810051938737,
+  "ltd_validation": {
+   "at_computed_LTD": {
+    "n": 362,
+    "intercept": -0.0012082260341635261,
+    "slope": 0.8825357570274005,
+    "r2": 0.5995224248878913,
+    "med_abs_gap_minus_spread": 0.022499999999999964,
+    "med_abs_spread": 0.010000000000000009
+   },
+   "at_control_days": {
+    "n": 1810,
+    "intercept": 0.00014116790697216432,
+    "slope": -0.16383413766286478,
+    "r2": 0.022214480918442026,
+    "med_abs_gap_minus_spread": 0.019499999999999962,
+    "med_abs_spread": 0.009000000000000341
+   }
+  }
+ },
+ "RB": {
+  "n_rows": 4644,
+  "first": "2005-10-03",
+  "last": "2024-04-05",
+  "n_ltd_events": 222,
+  "max_calendar_gap_days": 5,
+  "frac_gaps_gt_5d": 0.0,
+  "spread_mean": -0.010939061154177436,
+  "spread_sd": 0.07523942364913906,
+  "dspread_rms": 0.021882633894577633,
+  "ltd_validation": {
+   "at_computed_LTD": {
+    "n": 222,
+    "intercept": -0.0016191344433200718,
+    "slope": 1.0268320653016598,
+    "r2": 0.7629556177018393,
+    "med_abs_gap_minus_spread": 0.031000000000000028,
+    "med_abs_spread": 0.03100000000000014
+   },
+   "at_control_days": {
+    "n": 1110,
+    "intercept": 0.002529907226153448,
+    "slope": 0.0039409834134652155,
+    "r2": 4.0080297710076707e-05,
+    "med_abs_gap_minus_spread": 0.040000000000000036,
+    "med_abs_spread": 0.02100000000000013
+   }
+  }
+ },
+ "NG": {
+  "n_rows": 7591,
+  "first": "1994-01-13",
+  "last": "2024-04-05",
+  "n_ltd_events": 363,
+  "max_calendar_gap_days": 7,
+  "frac_gaps_gt_5d": 0.00013175230566534913,
+  "spread_mean": 0.08278882887630089,
+  "spread_sd": 0.21458750591162423,
+  "dspread_rms": 0.0699298698198211,
+  "ltd_validation": {
+   "at_computed_LTD": {
+    "n": 363,
+    "intercept": -0.006612865276127052,
+    "slope": 0.8601217105194566,
+    "r2": 0.5678729869264901,
+    "med_abs_gap_minus_spread": 0.07600000000000007,
+    "med_abs_spread": 0.06499999999999995
+   },
+   "at_control_days": {
+    "n": 1815,
+    "intercept": -0.012690667497718935,
+    "slope": 0.057649902465255434,
+    "r2": 0.00447703737223859,
+    "med_abs_gap_minus_spread": 0.09999999999999964,
+    "med_abs_spread": 0.06700000000000017
+   }
+  }
+ },
+ "known_value_spot_checks": {
+  "CL_c1_2020-04-20_expect_-37.63": -37.63,
+  "CL_c2_2020-04-20_expect_20.43": 20.43,
+  "CL_c1_2020-04-21_expect_10.01": 10.01,
+  "CL_c1_2008-07-11_expect_145.08": 145.08,
+  "CL_c1_2016-02-11_expect_26.21": 26.21
+ }
+}
