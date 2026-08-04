@@ -18,25 +18,73 @@ expected, reportable outcome for the harder problems below — not a failure to 
 ## Applications (theory → real markets)
 
 - **Crypto regime dichotomy** (branch `applications/crypto-regime-dichotomy`,
-  `applications/crypto_regime/`): operationalizes Problem 3's g<R² ⟺ non-explosive-root
-  dichotomy via PSY BSADF on BTC/ETH 2015-2026. Adversarially verified 2026-08-02:
-  **DOWNGRADED — continue** (full report `applications/crypto_regime/VERIFICATION.md`).
-  Implementation, data provenance, honest misses, and the structural-NLS
-  identification-failure diagnosis all CONFIRMED; committed episode lists show no
-  quiet-period false alarms. But (i) the headline "GSADF rejects at 99% for both assets"
-  does NOT survive a volatility-clustering-robust (wild-bootstrap) null — BTC fails even
-  at 95% (3.745 vs wild q95 4.64), ETH marginal at 95% — the IID bootstrap preserved fat
-  tails but not vol clustering, the decisive feature; episode-level exceedance stays
-  2-3× nominal and ~6 of 12 table rows survive wild cv99; (ii) "peak on the exact top
-  day" is mechanical (BSADF peaks where the run-up is steepest) — zero evidential
-  weight; (iii) crash-side scoring is selective: 2 famous capitulations detected, but
-  COVID Mar-2020 / May-2021 / FTX Nov-2022 undetected and untabulated (2/5); (iv) the
-  funding check is near-tautological as run, though a verifier-added check found the
-  missed tops (Nov-2021, 2025) had funding of only +7-24% ann. vs +88-113% during
-  detected episodes — genuinely favorable to the "informative discrimination" reading of
-  the misses. Next round requires: wild-bootstrap cvs as primary, a pre-registered
-  independent event list scored symmetrically on both melt-up and crash sides, and
-  extension of the missed-top funding conditioning.
+  `applications/crypto_regime/`): operationalized Problem 3's g<R² ⟺ non-explosive-root
+  dichotomy via PSY BSADF on BTC/ETH 2015-2026, then on a 67-asset perp panel.
+  **STATUS 2026-08-04 after round-3 adversarial verification: CLOSED OUT AS NEGATIVE.
+  No round 4.**
+
+  *Round 1* (`methodology_and_firstpass.md`) → verified 2026-08-02 **DOWNGRADED**
+  (`VERIFICATION.md`): implementation, data provenance, honest misses and the
+  structural-NLS identification-failure diagnosis CONFIRMED; but the headline "GSADF
+  rejects at 99% for both assets" did not survive a volatility-clustering-robust null,
+  "peak on the exact top day" is mechanical, and crash-side scoring was selective
+  (COVID / May-2021 / FTX undetected and untabulated).
+
+  *Round 2* (`round2_corrections.md`, commit `1d34f4b`): retracted the 99% claims under a
+  wild (Rademacher) bootstrap null — BTC p = 0.155 (no rejection), ETH p = 0.033 (95%
+  only) — and demonstrated on synthetic GARCH data that round 1's IID null rejects a
+  TRUE null 57% of the time at nominal 5% (~11× over-rejection). Built a pre-registered
+  symmetric Bry–Boschan/Pagan–Sossounov event list: bull-top sensitivity 55-57% vs 30%
+  luck, **bear-bottom sensitivity exactly at chance** (sign-symmetric transience
+  retracted). Funding-extremity discrimination left as suggestive only (p = 0.053,
+  robustness variant p = 0.21).
+
+  *Round 3* (`round3_preregistration.md` @ `09e6275`, results `1ecc799`,
+  `round3_confirmatory.md`): the pre-registered confirmation round 2 demanded. Holdout =
+  all 67 Binance USDT perps onboarded ≤ 2020-12-31 (excl. BTC/ETH/DEFI); spec frozen and
+  committed 74 min before the first byte of data hit disk. **TEST B (implementability)
+  FAILS decisively and this is CONFIRMED**: 93 pre-registered short trades, mean net
+  −16.4% per 30-day hold (−10.6% if losses are capped at the 1× liquidation bound),
+  B1 p = 0.92, B2 p = 0.104, B3 fail; 7/93 trades exceed −100% of notional. Costs are
+  irrelevant to the failure (20 bp vs 50 bp round-trip moves the mean by 30 bp against a
+  −20.9% price term). The pre-declared ablation S5 (funding-only, BSADF conditions
+  dropped) does **better** (−11.7%), so the theory-derived component subtracts value; the
+  post-hoc long mirror loses to asset-and-year-matched random entry (+15.8% vs +27.0%,
+  p = 0.911); the pre-registered crash-tuned rule S2 lands below its matched luck
+  baseline (11.2% vs 13.4%); S3 replicates the bull/bear asymmetry out of sample
+  (peaks 18.6%, troughs 5.8% — under the 7.9% luck baseline).
+
+  *Round-3 adversarial verification, 2026-08-04* — **DOWNGRADED: Test B's negative
+  CONFIRMED; Test A's claimed PASS REFUTED as a composition artifact.** Pre-registration
+  timing, universe rule, detector causality (BSADF_t and wild-bootstrap cv95_t verified to
+  depend only on returns through t), data authenticity (prices match known history:
+  DOGE 0.744 on 2021-05-08, BNB 692.9 on 2021-05-10, ADA 3.105 on 2021-09-02, …) and
+  every reported number all reproduce exactly from the committed artifacts. But Test A's
+  S-statistic is sign-flipped by event type (S = +F at peaks, −F at troughs) while the
+  detector's hit rate is 3.2× higher at peaks than troughs, so hits are 78% peaks against
+  49% for misses — a Simpson's-paradox setup. Stratifying the comparison so that only
+  comparable events are compared kills it: van Elteren stratified by (45-day cluster ×
+  turning-point type) gives z = −0.325, **p = 0.63** (vs the unstratified p = 1.8×10⁻⁵);
+  permuting hit labels within cluster×type reproduces the observed AUC 0.666 with a null
+  mean of 0.6625, **p = 0.44**; peaks alone stratified by cluster p = 0.46, troughs alone
+  p = 0.79; A2's "6 of 6 positive clusters" becomes 2/5 (peaks, Wilcoxon p = 0.59) and
+  2/4 (troughs, p = 0.31). **There is no residual funding discrimination once type and
+  calendar period are controlled** — round 2's p = 0.053 carried the same confound, so
+  round 3 replicated an artifact, not a mechanism. Also noted: the universe rule reads a
+  *current* exchangeInfo snapshot, so fully delisted 2020-cohort perps (MATIC, SXP, TOMO,
+  …) were never candidates — the "no survivorship filter / zero exclusions" claim is
+  overstated, though the bias direction flatters the *short* rule and so leaves the
+  negative verdict conservative. Minor prose error: the 20 bp↔50 bp cost gap is 30 bp,
+  not the stated 10 bp.
+
+  **Verdict: not a real edge, statistically or economically. Close out.** Durable
+  outputs, all negative or methodological: round 1's identification result (with a
+  statistical fundamental only the explosive boundary is identified, not g's level);
+  round 2's ~11× over-rejection demonstration for IID-bootstrap PSY nulls; round 3's
+  clean pre-registered negative on tradeability, plus the demonstration that a
+  pre-registered test can still be structurally guaranteed to pass if its statistic is
+  not comparable across the strata it pools — the transferable method lesson is
+  **pre-register the stratification, not just the statistic and the threshold.**
 
 Problem 1 has a real external check available: the xauusd_system trading-project research
 (separate repo, `d:\xauusd_system\research\`) independently measured empirical
