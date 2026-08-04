@@ -1,0 +1,11 @@
+{
+ "symbol": "USDJPY",
+ "side": "BID",
+ "from": "2020-01-01",
+ "to": "2020-01-03",
+ "through": "2020-01-03",
+ "complete": true,
+ "n_records": 4320,
+ "empty_days": [],
+ "fail_days": []
+}
