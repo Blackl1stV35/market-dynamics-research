@@ -59,12 +59,31 @@ def month_iter(d0, d1):
             y, m = y + 1, 1
 
 
-def run(sym, side, d0, d1):
+def run(sym, side, d0, d1, only_months=None):
     OUTDIR.mkdir(parents=True, exist_ok=True)
+    out = OUTDIR / f"{sym}_{side}_h1.npz"
     keys, O, C, L, H = [], [], [], [], []
+    have = set()
+    if out.exists():                                    # resume
+        z = np.load(out)
+        keys, O, C, L, H = (list(z["key"]), list(z["o"]), list(z["c"]),
+                            list(z["l"]), list(z["h"]))
+        have = {(date.fromordinal(int(k) // 1440).year,
+                 date.fromordinal(int(k) // 1440).month) for k in keys}
+    missing = []
     for y, m in month_iter(d0, d1):
+        if (y, m) in have:
+            continue
+        if only_months and m not in only_months:
+            continue
         url = f"{BASE}/{sym}/{y}/{m - 1:02d}/{side}_candles_hour_1.bi5"
-        blob = fetch(url)
+        try:
+            blob = fetch(url)
+        except Exception as e:                           # noqa: BLE001
+            print(f"  {sym} {side} {y}-{m:02d}: FAIL {type(e).__name__}", flush=True)
+            missing.append(f"{y}-{m:02d}")
+            time.sleep(5.0)
+            continue
         if not blob:
             print(f"  {sym} {side} {y}-{m:02d}: EMPTY", flush=True)
             continue
@@ -78,12 +97,14 @@ def run(sym, side, d0, d1):
             keys.append(base + secs // 60)
             O.append(o); C.append(c); L.append(l); H.append(h)
         print(f"  {sym} {side} {y}-{m:02d}: {n} recs", flush=True)
+        np.savez_compressed(out, key=np.array(keys, dtype=np.int64),
+                            o=np.array(O, dtype=np.int32), c=np.array(C, dtype=np.int32),
+                            l=np.array(L, dtype=np.int32), h=np.array(H, dtype=np.int32))
         time.sleep(0.2)
-    out = OUTDIR / f"{sym}_{side}_h1.npz"
     np.savez_compressed(out, key=np.array(keys, dtype=np.int64),
                         o=np.array(O, dtype=np.int32), c=np.array(C, dtype=np.int32),
                         l=np.array(L, dtype=np.int32), h=np.array(H, dtype=np.int32))
-    print(f"{sym} {side} -> {out}  ({len(keys):,} hourly bars)", flush=True)
+    print(f"{sym} {side} -> {out}  ({len(keys):,} hourly bars, missing={missing})", flush=True)
 
 
 if __name__ == "__main__":
@@ -91,9 +112,12 @@ if __name__ == "__main__":
     ap.add_argument("--symbols", default="XAUUSD,USDJPY,GBPJPY")
     ap.add_argument("--from", dest="d0", default="2020-01-01")
     ap.add_argument("--to", dest="d1", default="2026-07-08")
+    ap.add_argument("--sides", default="BID,ASK")
+    ap.add_argument("--months", default="", help="e.g. 2,5,8,11 -- quarterly sampling")
     a = ap.parse_args()
     d0 = date(*map(int, a.d0.split("-")))
     d1 = date(*map(int, a.d1.split("-")))
+    om = {int(x) for x in a.months.split(",")} if a.months else None
     for sym in a.symbols.split(","):
-        for side in ("BID", "ASK"):
-            run(sym, side, d0, d1)
+        for side in a.sides.split(","):
+            run(sym, side, d0, d1, om)

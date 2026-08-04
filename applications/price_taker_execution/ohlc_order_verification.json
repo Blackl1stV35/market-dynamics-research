@@ -1,0 +1,145 @@
+{
+ "part_a_internal_consistency": {
+  "XAUUSD": {
+   "n_bars": 3395520,
+   "violations_declared_OHLC": {
+    "close_gt_high": 0.6258322731128074,
+    "close_lt_low": 0.0,
+    "open_gt_high": 0.32844453868626894,
+    "open_lt_low": 0.0,
+    "high_lt_low": 0.0
+   },
+   "violations_alt_OCLH": {
+    "close_gt_high": 0.0,
+    "close_lt_low": 0.0,
+    "open_gt_high": 0.0,
+    "open_lt_low": 0.0,
+    "high_lt_low": 0.0
+   }
+  },
+  "USDJPY": {
+   "n_bars": 2196000,
+   "violations_declared_OHLC": {
+    "close_gt_high": 0.4080969945355191,
+    "close_lt_low": 0.0,
+    "open_gt_high": 0.22460610200364298,
+    "open_lt_low": 0.0,
+    "high_lt_low": 0.0
+   },
+   "violations_alt_OCLH": {
+    "close_gt_high": 0.0,
+    "close_lt_low": 0.0,
+    "open_gt_high": 0.0,
+    "open_lt_low": 0.0,
+    "high_lt_low": 0.0
+   }
+  },
+  "GBPJPY": {
+   "n_bars": 2113920,
+   "violations_declared_OHLC": {
+    "close_gt_high": 0.5010473433242507,
+    "close_lt_low": 0.0,
+    "open_gt_high": 0.2654901793823797,
+    "open_lt_low": 0.0,
+    "high_lt_low": 0.0
+   },
+   "violations_alt_OCLH": {
+    "close_gt_high": 0.0,
+    "close_lt_low": 0.0,
+    "open_gt_high": 0.0,
+    "open_lt_low": 0.0,
+    "high_lt_low": 0.0
+   }
+  }
+ },
+ "part_b_direct_decode": {
+  "symbol": "USDJPY",
+  "day": "2022-07-14",
+  "match_rates": {
+   "csv_high_eq_raw_f2": 1.0,
+   "csv_close_eq_raw_f4": 1.0,
+   "csv_high_eq_raw_f4": 0.306944,
+   "csv_close_eq_raw_f2": 0.306944,
+   "csv_low_eq_raw_f3": 1.0,
+   "csv_open_eq_raw_f1": 1.0,
+   "n": 1440
+  },
+  "samples": [
+   {
+    "dt": "2022.07.14 00:00",
+    "raw_f1_f2_f3_f4": [
+     137.63,
+     137.69,
+     137.62,
+     137.7
+    ],
+    "csv_o_h_l_c": [
+     137.63,
+     137.69,
+     137.62,
+     137.7
+    ]
+   },
+   {
+    "dt": "2022.07.14 00:01",
+    "raw_f1_f2_f3_f4": [
+     137.68,
+     137.65,
+     137.64,
+     137.68
+    ],
+    "csv_o_h_l_c": [
+     137.68,
+     137.65,
+     137.64,
+     137.68
+    ]
+   },
+   {
+    "dt": "2022.07.14 00:02",
+    "raw_f1_f2_f3_f4": [
+     137.64,
+     137.66,
+     137.64,
+     137.68
+    ],
+    "csv_o_h_l_c": [
+     137.64,
+     137.66,
+     137.64,
+     137.68
+    ]
+   },
+   {
+    "dt": "2022.07.14 00:03",
+    "raw_f1_f2_f3_f4": [
+     137.66,
+     137.67,
+     137.66,
+     137.7
+    ],
+    "csv_o_h_l_c": [
+     137.66,
+     137.67,
+     137.66,
+     137.7
+    ]
+   },
+   {
+    "dt": "2022.07.14 00:04",
+    "raw_f1_f2_f3_f4": [
+     137.67,
+     137.65,
+     137.65,
+     137.68
+    ],
+    "csv_o_h_l_c": [
+     137.67,
+     137.65,
+     137.65,
+     137.68
+    ]
+   }
+  ]
+ }
+}

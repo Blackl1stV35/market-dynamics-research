@@ -64,18 +64,22 @@ def part_a():
     return res
 
 
-def part_b(sym="USDJPY", d=date(2021, 3, 3), n_show=5):
-    url = (f"https://datafeed.dukascopy.com/datafeed/{sym}/{d.year}/{d.month-1:02d}/"
-           f"{d.day:02d}/BID_candles_min_1.bi5")
-    blob = urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=120).read()
-    raw = lzma.decompress(blob)
+def part_b(sym="USDJPY", d=None, n_show=5):
+    """Direct field-by-field decode vs the CSV, using a locally cached M1 day
+    (data/price_taker/m1_sample/raw/{SYM}_BID_{date}.npy, columns key,f1,f2,f3,f4)
+    so the check is reproducible offline."""
+    cache = Path(__file__).resolve().parents[2] / "data" / "price_taker" / "m1_sample" / "raw"
+    files = sorted(cache.glob(f"{sym}_BID_*.npy"))
+    if not files:
+        raise FileNotFoundError(f"no cached M1 day for {sym}")
+    f0 = files[len(files) // 2] if d is None else cache / f"{sym}_BID_{d.isoformat()}.npy"
+    d = date.fromisoformat(f0.stem.split("_")[-1])
+    arr = np.load(f0)
     recs = {}
-    for i in range(len(raw) // 24):
-        secs, f1, f2, f3, f4 = struct.unpack_from(">IIIII", raw, i * 24)
-        if f2 == 0:
-            continue
-        m = secs // 60
-        recs[f"{d.year}.{d.month:02d}.{d.day:02d} {m//60:02d}:{m%60:02d}"] = (f1, f2, f3, f4)
+    for key, f1, f2, f3, f4 in arr:
+        m = int(key) % 1440
+        recs[f"{d.year}.{d.month:02d}.{d.day:02d} {m//60:02d}:{m%60:02d}"] = (
+            int(f1), int(f2), int(f3), int(f4))
     rows = []
     with open(SRC / FILES[sym]) as f:
         for row in csv.DictReader(f):

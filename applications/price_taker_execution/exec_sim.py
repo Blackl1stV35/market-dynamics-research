@@ -109,10 +109,29 @@ def simulate(bars, sigs, spread=None, commission=None, max_hold=MAX_HOLD,
     sl_px = entry - di * sl
     tp_px = entry + di * tp
 
+    outcome, exit_px, bars_held = barrier_scan(
+        high, low, close, spread, bi, di, entry, sl_px, tp_px, max_hold, batch_size)
+
+    pnl = di * (exit_px - entry)
+    if commission is not None:
+        pnl = pnl - commission[bi]
+    exit_bi = bi + bars_held
+    return {"entry_t": entry_t, "dir": di, "outcome": outcome, "pnl_px": pnl,
+            "regime": reg, "bars_held": bars_held, "entry_bi": bi, "exit_bi": exit_bi,
+            "entry_px": entry, "exit_px": exit_px}
+
+
+def barrier_scan(high, low, close, spread, bi, di, entry, sl_px, tp_px,
+                 max_hold=MAX_HOLD, batch_size=50_000):
+    """First-touch SL/TP/timeout scan over offsets 1..max_hold, SL wins ties.
+    Shorts are triggered on the ask (bid + spread), longs on the bid.
+    Identical control flow to fast_sim.simulate_trades_fast's inner loop."""
+    n = len(bi)
+    is_sell = (di < 0).astype(np.float32)
+    is_buy = di > 0
     outcome = np.zeros(n, dtype=np.int8)
     exit_px = np.empty(n, dtype=np.float32)
     bars_held = np.full(n, max_hold, dtype=np.int32)
-
     offsets = np.arange(1, max_hold + 1)
     for start in range(0, n, batch_size):
         end = min(start + batch_size, n)
@@ -152,14 +171,7 @@ def simulate(bars, sigs, spread=None, commission=None, max_hold=MAX_HOLD,
             ex[tmo] = close[j] + is_sell[start:end][tmo] * spread[j]
         exit_px[start:end] = ex
         bars_held[start:end] = np.where(has_hit, first_step + 1, max_hold)
-
-    pnl = di * (exit_px - entry)
-    if commission is not None:
-        pnl = pnl - commission[bi]
-    exit_bi = bi + bars_held
-    return {"entry_t": entry_t, "dir": di, "outcome": outcome, "pnl_px": pnl,
-            "regime": reg, "bars_held": bars_held, "entry_bi": bi, "exit_bi": exit_bi,
-            "entry_px": entry, "exit_px": exit_px}
+    return outcome, exit_px, bars_held
 
 
 def metrics(pnl):
