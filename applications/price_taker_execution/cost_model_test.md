@@ -35,10 +35,13 @@ by **9× to 27×** and flips the sign of the direction asymmetry the project pre
 | USDJPY | 1.0926 | **1.0095** | 0.005664 | **0.000614** | 9.2× |
 | GBPJPY | 1.0779 | **1.0029** | 0.006469 | **0.000256** | 25.3× |
 
-*(`as_is` reproduces `stage4_cost_adjusted.py` exactly: same trade counts —
-639,528 / 337,377 / 357,584 — and breakeven costs matching its published
-0.180049 / 0.005664 / 0.006470. Gate G-E1 confirms the simulator is byte-identical to
-`research/fast_sim.py` at zero spread.)*
+*(`as_is` reproduces `stage4_cost_adjusted.py`: trade counts 639,528 / 337,377 /
+357,584 against its 639,528 / 337,377 / 357,585 — see §6.8 for the one-trade GBPJPY
+boundary difference, which predates this work — and breakeven costs
+0.180034 / 0.005664 / 0.006469 against its published 0.180049 / 0.005664 / 0.006470.
+Gate G-E1 confirms this simulator reproduces `research/fast_sim.py` at zero spread with
+identical outcome vectors, identical `bars_held`, and a total-P&L difference of exactly
+0.0.)*
 
 So the honest answer to the stage-1 question — *is USDJPY's rejection an artefact of
 an assumed cost number?* — is: **no. It is the apparent USDJPY edge that was the
@@ -51,6 +54,35 @@ type and no broker that closes a 6.5× gap.
 **Verdict: NO CHANGE — stay paused, for a strictly stronger reason than before.**
 The pre-registered gate G-D3 fires: the corrected reading removes essentially all of
 the edge, so cost modelling is no longer the binding question for this signal engine.
+
+### 0.1 Direct answers to the two questions asked
+
+**(a) Does restricting to historically lower-cost sessions improve cost-adjusted
+PF/Sharpe meaningfully?** No — and the *shape* of the answer is the informative part.
+The best pre-registered session variant on the primary target (USDJPY, corrected
+reading, spread + commission) lifts profit factor from 0.7994 to 0.8660 while
+discarding 81 % of trades; the implementable rollover filter (S2) is worth +0.025 PF.
+More tellingly, the variant that helps most is **S4, the London/NY overlap — the most
+liquid and cheapest window — while S5, "avoid the thin Asian session", makes things
+worse than trading everything.** If cost were binding, avoiding the expensive hours
+would help. It does not. Whatever S4 is selecting, it is signal, not cost.
+
+**(b) Does a realistic limit-order policy help enough to matter?** The mechanism is
+real, was measured, and decomposes cleanly — but no. On USDJPY the spread capture
+(+0.071 PF) is slightly *less* than the adverse selection it buys (−0.074 PF), for a
+net −0.003 at a 59 % fill rate. On XAUUSD the capture does win (+0.110 vs −0.039, net
+**+0.071 PF**) — the single largest favourable effect found anywhere in this stage —
+and it moves profit factor from 0.8143 to 0.8853 while filling only 32 % of signals.
+It needed +0.19.
+
+**The measured cost model is not uniformly harsher than the flat assumption — it is
+more accurate, in both directions.** For USDJPY the real time-varying ECN spread is
+*cheaper* than the assumed 0.015 flat (PF 0.9790 vs 0.8662 on the program's own
+`as_is` data), which is exactly what stage 1 predicted; the assumption was wrong.
+But commission (mean 0.0081 for USDJPY at 0.01 lots — larger than the spread itself)
+puts it straight back, and the corrected columns remove the edge it was competing
+against. Getting the cost right mattered; it just did not matter enough, because the
+edge was not there.
 
 ---
 
@@ -108,10 +140,16 @@ concurrency. The addendum's substitute is used instead:
 **The measured shape is the headline feature of the cost model** — and it confirms
 stage 1's prediction that the structure is keyed on New York time, sharply:
 
-| Φ by NY hour | 08 | 11 | 15 | 16 | **17** | 18 | 19 | 22 |
-|---|---|---|---|---|---|---|---|---|
-| USDJPY | 0.74 | 0.69 | 0.78 | 1.12 | **5.04** | 1.86 | 1.17 | 0.79 |
-| XAUUSD | 0.92 | 0.89 | 0.88 | 0.98 | **2.03** | 1.50 | 1.41 | 0.90 |
+| Φ by NY hour | 08 | 11 | 15 | 16 | **17** | 18 | 19 | 22 | peak bucket |
+|---|---|---|---|---|---|---|---|---|---|
+| USDJPY | 0.74 | 0.69 | 0.78 | 1.12 | **5.04** | 1.86 | 1.17 | 0.79 | 17:00 NY, 6.99× |
+| XAUUSD | 0.92 | 0.89 | 0.88 | 0.98 | **2.03** | 1.50 | 1.41 | 0.90 | 17:00 NY, 2.03× |
+| GBPJPY | 0.74 | 0.75 | 0.81 | 1.13 | **4.34** | 1.89 | 1.45 | 0.79 | 17:05 NY, 5.66× |
+
+The level factor moves too, and by more than a flat number can express: USDJPY's
+modelled mean spread runs 0.0044 (2020–21) → 0.0097 (2022) → 0.0083 (2023) → 0.0091
+(2024) → 0.0071 (2026), i.e. a **2.2× swing across the backtest window** against a
+single assumed 0.015.
 
 USDJPY's single worst 5-minute bucket is **17:00–17:05 NY at 6.99× the daily mean**;
 its cheapest hour is 11:00 NY at 0.69×, a **7.3× intraday range**. XAUUSD's range is
@@ -227,18 +265,20 @@ existed. Two notes on implementability that the pre-registration did not make:
 ### 3.1 The model, applied — USDJPY
 
 Fit quality first, since everything after it depends on it: shape from 40 M1 sample
-days (30 fit / 10 held out), `k = 1.179`, level from 22 quarterly months. On the
-**held-out** days the model's day-mean spread is **+1.4 %** off the measured one and
-the per-minute correlation is **0.831**. Applied across all 2.2 M bars it gives mean
-0.007499, median 0.005880, p95 0.018087 — against stage 1's independent 10-day
-measured mean of 0.00790. So the series is real and it is not a fit artefact.
+days (30 fit / 10 held out), `k = 1.179`, level from 26 quarterly months (full
+2020–2026 coverage, no gaps). On the **held-out** days the model's day-mean spread is
+**+1.4 %** off the measured one and the per-minute correlation is **0.831**. Applied
+across all 2.2 M bars it gives mean 0.007339, median 0.005647, p95 0.017808 — against
+stage 1's independent 10-day measured mean of 0.00790. So the series is real and it is
+not a fit artefact.
 
 Two structural numbers worth stating before the tables:
 
-* **Realised spread cost per trade = 0.007407**, against a mean modelled spread of
-  0.007703 at the entry bar. So the barrier-shift mechanism of §1.1 costs ≈ 0.96 of
+* **Realised spread cost per trade = 0.007264**, against a mean modelled spread of
+  0.007544 at the entry bar. So the barrier-shift mechanism of §1.1 costs ≈ 0.96 of
   one spread on average — stage 1's "one spread, not two" is confirmed *in the mean*,
-  even though the mechanism is not a subtraction.
+  even though the mechanism is not a subtraction and the per-trade distribution is
+  quite different.
 * **Mean commission = 0.008100 — larger than the spread itself**, and 13× the
   corrected breakeven edge of 0.000614. For USDJPY at 0.01 lots the ECN commission,
   not the spread, is the dominant execution cost.
@@ -250,14 +290,14 @@ Profit factor; **bold** marks the best variant in each row.
 | reading / tier | S0 all | S1 no-roll-cross | S2 no-roll-window | S3 liquid day | S4 NY/LDN overlap | S5 avoid Asia |
 |---|---|---|---|---|---|---|
 | trades kept | 100 % | 96.1 % | 92.9 % | 55.1 % | 18.6 % | 61.3 % |
-| `as_is`, T0 | 0.9769 | 0.9921 | 1.0025 | 0.9857 | **1.0394** | 0.9529 |
-| `as_is`, T1 | 0.8623 | 0.8777 | 0.8880 | 0.8758 | **0.9456** | 0.8422 |
-| **corrected, T0** | 0.9013 | 0.9170 | 0.9271 | 0.9035 | **0.9486** | 0.8709 |
-| **corrected, T1 (primary)** | 0.7977 | 0.8135 | 0.8233 | 0.8048 | **0.8647** | 0.7719 |
+| `as_is`, T0 | 0.9790 | 0.9938 | 1.0042 | 0.9873 | **1.0405** | 0.9550 |
+| `as_is`, T1 | 0.8640 | 0.8791 | 0.8894 | 0.8772 | **0.9467** | 0.8441 |
+| **corrected, T0** | 0.9032 | 0.9186 | 0.9287 | 0.9051 | **0.9501** | 0.8730 |
+| **corrected, T1 (primary)** | 0.7994 | 0.8148 | 0.8248 | 0.8062 | **0.8660** | 0.7736 |
 
 For reference the program's own flat "typical" cost gives PF 0.8662 (`as_is`) —
 i.e. **the real, time-varying spread is materially *cheaper* than the flat assumption**
-(T0 `as_is` PF 0.9769 vs 0.8662), exactly as stage 1 predicted. Modelling cost
+(T0 `as_is` PF 0.9790 vs 0.8662), exactly as stage 1 predicted. Modelling cost
 properly *does* move the number, and it moves it in the strategy's favour. It still
 does not reach 1.0, and once commission is charged it lands back where the flat
 assumption had it.
@@ -265,15 +305,15 @@ assumption had it.
 **Reading the session results honestly:**
 
 * The pre-registered gate is not approached anywhere. The primary cell (corrected, T1,
-  S0) is **PF 0.7977, Sharpe −2.95, 0 of 7 years ≥ 1.0, bootstrap P(Sharpe ≤ 0) =
+  S0) is **PF 0.7994, Sharpe −2.92, 0 of 7 years ≥ 1.0, bootstrap P(Sharpe ≤ 0) =
   1.0000**. F1, F2 and F3 all fail by wide margins.
-* The single best cell in the whole table, `as_is` + T0 + S4 = **1.0394**, is the one
+* The single best cell in the whole table, `as_is` + T0 + S4 = **1.0405**, is the one
   a search would have found: it requires believing the swapped columns *and* paying no
   commission *and* keeping only 18.6 % of trades. Even then it fails F1 (needs ≥ 1.05
-  at T1, actual 0.9456) and F2 (5 of 7 years, needs 6). It is reported because the
+  at T1, actual 0.9467) and F2 (5 of 7 years, needs 6). It is reported because the
   pre-registration requires all variants to be shown, not because it means anything.
 * The rollover filters behave exactly as the cost model predicts and are worth almost
-  nothing: S2 (the implementable one) buys +0.026 PF for a 7 % reduction in trades.
+  nothing: S2 (the implementable one) buys +0.025 PF for a 7 % reduction in trades.
   That is below the pre-registered "meaningful" threshold in the only sense that
   matters — it does not cross 1.0.
 * **The ordering of the session variants is itself evidence against a cost story.**
@@ -290,13 +330,61 @@ off, i.e. the most generous possible reading):
 
 | α (fraction of the real ECN spread) | 0.00 | 0.05 | 0.10 | 0.25 | 0.50 | 1.00 |
 |---|---|---|---|---|---|---|
-| USDJPY PF, `as_is` | 1.0926 | 1.0864 | 1.0804 | 1.0625 | 1.0331 | 0.9769 |
-| **USDJPY PF, corrected** | **1.0095** | **1.0039** | **0.9983** | 0.9819 | 0.9545 | 0.9013 |
+| USDJPY PF, `as_is` | 1.0926 | 1.0865 | 1.0806 | 1.0631 | 1.0341 | 0.9790 |
+| **USDJPY PF, corrected** | **1.0095** | **1.0041** | **0.9985** | 0.9824 | 0.9555 | 0.9032 |
 
-Break-even sits at **α ≈ 0.08**: execution would have to cost roughly **one twelfth of
-a real ECN spread, with zero commission**, for this signal to break even before any
+Break-even sits at **α ≈ 0.09**: execution would have to cost roughly **one eleventh
+of a real ECN spread, with zero commission**, for this signal to break even before any
 risk adjustment. No order type, session, venue or broker offers that. This single row
 is the cleanest statement of why the cost side is closed.
+
+### 3.4 The negative controls
+
+XAUUSD and GBPJPY were pre-declared to fail at every variant and tier, with the
+explicit clause that a control *passing* would be read as a defect in the machinery.
+Neither passes.
+
+**XAUUSD** (spread model: 26 sample days, held-out day-mean bias −9.2 %, per-minute
+correlation 0.670 — a weaker fit than USDJPY's, worth stating; modelled spread mean
+0.4607 against stage 1's measured 0.4884):
+
+| reading / tier | S0 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| `as_is`, T0 | 0.8890 | 0.9050 | 0.9311 | **1.0502** | 0.9082 |
+| `as_is`, T1 | 0.8484 | 0.8655 | 0.8942 | **1.0188** | 0.8695 |
+| **corrected, T0** | 0.8185 | 0.8358 | 0.8533 | **0.9650** | 0.8298 |
+| **corrected, T1 (primary)** | 0.7821 | 0.8002 | 0.8203 | **0.9368** | 0.7953 |
+
+α-sweep, corrected: 1.0031 → 0.9929 at α = 0.05, i.e. break-even below **3 %** of a
+real ECN spread. The primary cell is PF 0.7821, Sharpe −3.28, 0/7 years, bootstrap
+P(Sharpe ≤ 0) = 1.0000.
+
+**GBPJPY** (24 sample days, held-out bias −6.0 %, per-minute correlation 0.830, 18
+quarterly months — the sparsest level coverage of the three, flagged; modelled spread
+mean 0.02454 against stage 1's measured 0.02819):
+
+| reading / tier | S0 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| `as_is`, T0 | 0.8286 | 0.8891 | 0.8876 | **0.9374** | 0.8094 |
+| `as_is`, T1 | 0.7426 | 0.7984 | 0.8023 | **0.8583** | 0.7292 |
+| **corrected, T0** | 0.7695 | 0.8261 | 0.8241 | **0.8675** | 0.7511 |
+| **corrected, T1 (primary)** | 0.6915 | 0.7438 | 0.7465 | **0.7957** | 0.6783 |
+
+Nothing anywhere near 1.0 on any reading, tier or session; α-sweep break-even below
+2 % of a real ECN spread. GBPJPY was already rejected and stays rejected, now by a
+much larger margin. Its passive-entry results mirror XAUUSD's (W=1 lifts T0 PF from
+0.7724 to 0.8382 at a 35.1 % fill rate: capture +0.132, selection −0.066, net +0.066 —
+the capture-beats-selection regime again, and again far too small).
+
+The `as_is` + S4 cells (1.0502 / 1.0188) are the closest anything comes to the gate,
+and they fail F1 (needs ≥ 1.05 at **T1**; actual 1.0188) and F2 (3 of 7 years) — so
+the control clause is not triggered. But the *pattern* is informative and it recurs on
+both symbols: **the London/NY-overlap window improves things on every reading and
+every tier, while "avoid the thin Asian session" makes things worse.** If execution
+cost were the binding constraint, dropping the expensive hours would be what helps.
+It is not what helps. S4 is selecting a better *signal*, not a cheaper *execution* —
+which is a finding about the signal side, and one that this stage deliberately did not
+set out to test and does not have the pre-registration to claim.
 
 ---
 
@@ -342,6 +430,27 @@ is worth marginally more than the spread. A passive policy would also change the
 strategy's character — 41 % of signals never fill at W=1 — for a net PF change of
 −0.003.
 
+**XAUUSD is the one place where the passive lever genuinely pays — and it is still
+nowhere near enough.** Market-order reference T0 PF 0.8143; passive W=1 gives
+**0.8853**, a net **+0.071 PF**, because on the wide-spread instrument the capture
+(+0.110) exceeds the selection cost (−0.039):
+
+| policy | fill rate | PF T0 | PF T1 | market-order PF on filled subset | capture | adverse selection | net |
+|---|---|---|---|---|---|---|---|
+| W=1 | 32.1 % | **0.8853** | 0.8597 | 0.7756 | +0.110 | −0.039 | **+0.071** |
+| W=3 | 51.2 % | 0.8547 | 0.8254 | 0.7312 | +0.124 | −0.083 | +0.040 |
+| W=5 | 59.4 % | 0.8457 | 0.8149 | 0.7171 | +0.129 | −0.097 | +0.031 |
+| W=10 | 69.2 % | 0.8349 | 0.8027 | 0.7004 | +0.135 | −0.114 | +0.021 |
+
+So the lever is real, it behaves exactly as microstructure theory says it should
+(capture grows slowly with time-in-force, selection grows faster, net decays), and it
+is worth **at most +0.07 profit factor on a number that needs +0.19 to reach 1.0** —
+while discarding two thirds of the signals. The honest summary of Test B is: *the
+mechanism is confirmed and quantified; the magnitude is an order too small.*
+
+(Trade counts in Test B are 10 lower than elsewhere — the fill search needs
+`MAX_HOLD + max W` bars of look-ahead rather than `MAX_HOLD`.)
+
 ---
 
 ## 5. Exploratory (not pre-registered): the long side
@@ -369,6 +478,18 @@ Adding the pre-registered session filters on top (best: S4, T1 PF 0.9565) does n
 close it either. **Nothing survives.** The exploratory cut is reported as a null, not
 as a lead.
 
+On XAUUSD the same cut is worse still — corrected long-only T0 PF 0.8594, T1 0.8228,
+0/7 years, bootstrap P(Sharpe ≤ 0) = 1.0000 — and note that the direction flip does
+*not* mean "the long side works": under the corrected reading XAUUSD's per-trade long
+edge (+0.1277) is genuinely positive but is 3.6× smaller than the spread it must pay
+(0.461). Both sides lose; the longs merely lose less. On GBPJPY the corrected split is
+essentially flat (long T0 0.7650, short T0 0.7704) and both are hopeless.
+
+**Full grid of every cut computed in this stage, primary tier (corrected, T1),
+best cell per symbol:** USDJPY 0.8660 (S4), XAUUSD 0.9368 (S4), GBPJPY 0.7957 (S4).
+The gate needs 1.05. Nothing in this stage produces a number that would change a
+decision.
+
 ---
 
 ## 6. Threats to validity
@@ -395,7 +516,13 @@ as a lead.
 6. **Entry-at-signal-bar-close is inherited unchanged** from the program and is
    optimistic. All comparisons here are like-for-like, so it cannot explain a
    difference between configurations.
-7. **`as_is` GBPJPY trade count is 357,584 here versus 357,585** in
+7. **The controls' Test-B and exploratory numbers were computed on a slightly earlier
+   spread fit** than their §3.4 tables: the last quarterly hourly months for XAUUSD and
+   GBPJPY landed after those runs. Each result JSON embeds the fit it used, so the
+   difference is auditable; its direction is *favourable to the strategy* (the earlier
+   XAUUSD fit under-charged the true spread by 9.2 % on held-out days, the later one
+   over-charges by 4.4 %), so nothing in the verdict depends on it.
+8. **`as_is` GBPJPY trade count is 357,584 here versus 357,585** in
    `stage4_cost_adjusted_results.json` — a one-trade boundary difference between
    `fast_sim`'s array path and stage 4's streaming path, present before this work
    (gate G-E1 shows this simulator matches `fast_sim` exactly).
@@ -434,7 +561,45 @@ here; 4–7 were surfaced in stage 1 and are unchanged.
 
 ---
 
-## 8. Artifacts and reproduction
+## 8. What this changes about implementability
+
+**For this thread:** the cost side is closed. It was worth opening — the flat
+assumptions really were wrong, in both directions, and the corrected cost model moves
+USDJPY's `as_is` profit factor from 0.8662 to 0.9790 — but the levers the brief asked
+about are quantified and both are an order of magnitude too small: the best
+implementable session filter is worth +0.025 PF, the best passive-entry policy +0.071
+PF, against a shortfall of 0.19–0.31. And the α-sweep closes the question in general
+rather than variant by variant: **execution would have to cost under a tenth of a real
+ECN spread with zero commission**, which is not a thing a retail price taker can buy.
+
+**For the trading project:** the actionable item is not a cost change, it is a data
+fix. `download_dukascopy.py` must be corrected and **every bar file regenerated**,
+after which every backtest, the actor training, and the buy-side stop widening all
+need re-running from scratch. Until that happens, no number produced by that project —
+including the "stay paused" analysis itself, and including this document's `as_is`
+column — is measuring what it claims to measure. The correct order is: fix the
+downloader → regenerate bars → re-run the replay to regenerate signals → retrain →
+re-run Phase 1/Phase 2 → *then* apply this stage's cost model, which is drop-in
+(`exec_sim.simulate(bars, sigs, spread=model.spread_for_keys(bar_keys), commission=…)`).
+
+**Does the fix create hope?** It should not be read that way. The corrected reading is
+what the *simulation* would have done; the signals themselves were generated from the
+same corrupted series (§2.3), so a clean rebuild could land anywhere. What can be said
+is narrow and worth saying: the specific reason this program has been giving for
+"stay paused" — that measured edge is the same order as realistic cost — survives, but
+the measured edge in that comparison was 9–27× too large, so the true gap is far wider
+than believed, and the conclusion is much more robust than the reasoning that produced
+it.
+
+**Recommended stage 3 (if any):** none on the cost side. The one genuinely open
+question this stage surfaced is on the signal side and is not this thread's to answer:
+the London/NY-overlap window (S4) improves every symbol on every reading and every
+tier, which a cost story cannot explain. That is a pre-registerable hypothesis for
+someone else, on freshly regenerated data.
+
+---
+
+## 9. Artifacts and reproduction
 
 | file | what |
 |---|---|
