@@ -1,0 +1,18 @@
+Route A (quadrature)
+   G( 0.25) = 0.001598   (large-rho asymptote rho/pi = 0.079577)
+   G( 0.50) = 0.011571   (large-rho asymptote rho/pi = 0.159155)
+   G( 1.00) = 0.068310   (large-rho asymptote rho/pi = 0.318310)
+   G( 2.00) = 0.284203   (large-rho asymptote rho/pi = 0.636620)
+   G( 4.00) = 0.851218   (large-rho asymptote rho/pi = 1.273240)
+   G( 8.00) = 2.086061   (large-rho asymptote rho/pi = 2.546479)
+
+   c0 = 0.027201   at theta* = 0.0860
+   coercivity ratio = 1 - Theta*L1*T*c0
+     Theta=1.0, L1=1.0:   T_c = 1/(Theta L1 c0) =   36.763    ratio at T=3: 0.9184
+     Theta=1.0, L1=2.0:   T_c = 1/(Theta L1 c0) =   18.382    ratio at T=3: 0.8368
+     Theta=2.0, L1=2.0:   T_c = 1/(Theta L1 c0) =    9.191    ratio at T=3: 0.6736
+     Theta=1.0, L1=5.0:   T_c = 1/(Theta L1 c0) =    7.353    ratio at T=3: 0.5920
+
+Route B (direct Monte Carlo, independent of the conditioning algebra)
+   c0 (MC) = 0.027272   at theta* = 0.0800
+   relative difference vs Route A = 0.2596%

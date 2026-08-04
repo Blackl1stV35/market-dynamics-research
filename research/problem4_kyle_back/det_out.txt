@@ -1,0 +1,37 @@
+==============================================================================
+VALIDATION: frozen coefficients must show ZERO determinant sign changes
+==============================================================================
+  T=  1.0 n=5  (ab,be,th)=(1.0,1.0,0.0):  sign changes = 0   min log|det| =    -7.27
+  T=  1.0 n=5  (ab,be,th)=(1.0,1.0,1.0):  sign changes = 0   min log|det| =    -7.27
+  T=  1.0 n=5  (ab,be,th)=(0.6,0.9,-0.8):  sign changes = 0   min log|det| =    -2.64
+  T=  3.0 n=5  (ab,be,th)=(1.0,1.0,0.0):  sign changes = 1   min log|det| =   -26.25
+  T=  3.0 n=5  (ab,be,th)=(1.0,1.0,1.0):  sign changes = 1   min log|det| =   -26.25
+  T=  3.0 n=5  (ab,be,th)=(0.6,0.9,-0.8):  sign changes = 0   min log|det| =    -6.58
+  T=  3.0 n=6  (ab,be,th)=(1.0,1.0,0.0):  sign changes = 3   min log|det| =     -inf
+  T=  3.0 n=6  (ab,be,th)=(1.0,1.0,1.0):  sign changes = 3   min log|det| =     -inf
+  T=  3.0 n=6  (ab,be,th)=(0.6,0.9,-0.8):  sign changes = 0   min log|det| =   -12.00
+  T=  6.0 n=6  (ab,be,th)=(1.0,1.0,0.0):  sign changes = 3   min log|det| =     -inf
+  T=  6.0 n=6  (ab,be,th)=(1.0,1.0,1.0):  sign changes = 3   min log|det| =     -inf
+  T=  6.0 n=6  (ab,be,th)=(0.6,0.9,-0.8):  sign changes = 0   min log|det| =   -19.47
+  T= 12.0 n=7  (ab,be,th)=(1.0,1.0,0.0):  sign changes = 1   min log|det| =   -97.97
+  T= 12.0 n=7  (ab,be,th)=(1.0,1.0,1.0):  sign changes = 1   min log|det| =   -97.97
+  T= 12.0 n=7  (ab,be,th)=(0.6,0.9,-0.8):  sign changes = 0   min log|det| =   -84.07
+
+==============================================================================
+TEST: adapted coefficients (alphabar>=0 -- no-bluffing sign IN FORCE)
+==============================================================================
+  T=  1.0 n=5 dt=0.200:  draws with a determinant sign change = 0 / 25
+  T=  3.0 n=5 dt=0.600:  draws with a determinant sign change = 0 / 25
+  T=  3.0 n=6 dt=0.500:  draws with a determinant sign change = 4 / 20
+  T=  6.0 n=6 dt=1.000:  draws with a determinant sign change = 18 / 20
+  T= 12.0 n=6 dt=2.000:  draws with a determinant sign change = 20 / 20
+  T= 24.0 n=6 dt=4.000:  draws with a determinant sign change = 20 / 20
+
+  RESULT: 62 adapted draws produced a sign change.
+   first hit at T=3.0, n=6;  bisected lambda* = 0.943555893113
+   sigma_min = 7.744e-16  (sigma_max = 1.635, cond = 2.11e+15)
+   ||Phi(d,s)|| / ||(d,s)|| = 1.484e-15
+   admissibility: min alphabar = 0.0228 (>=0), max = 0.9361 (<=1)
+   min h = 1.0031 (>=1, proven)
+   max |zeta| = 0.3277
+   ||d||^2/||(d,s)||^2 = 0.9710,  max|e| = 0.7858
