@@ -73,7 +73,7 @@ real, was measured, and decomposes cleanly — but no. On USDJPY the spread capt
 net −0.003 at a 59 % fill rate. On XAUUSD the capture does win (+0.110 vs −0.039, net
 **+0.071 PF**) — the single largest favourable effect found anywhere in this stage —
 and it moves profit factor from 0.8143 to 0.8853 while filling only 32 % of signals.
-It needed +0.19.
+It needed +0.20.
 
 **The measured cost model is not uniformly harsher than the flat assumption — it is
 more accurate, in both directions.** For USDJPY the real time-varying ECN spread is
@@ -344,40 +344,40 @@ XAUUSD and GBPJPY were pre-declared to fail at every variant and tier, with the
 explicit clause that a control *passing* would be read as a defect in the machinery.
 Neither passes.
 
-**XAUUSD** (spread model: 26 sample days, held-out day-mean bias −9.2 %, per-minute
-correlation 0.670 — a weaker fit than USDJPY's, worth stating; modelled spread mean
-0.4607 against stage 1's measured 0.4884):
+**XAUUSD** (spread model: 26 sample days, held-out day-mean bias +4.4 %, per-minute
+correlation 0.670 — a weaker fit than USDJPY's, worth stating; 27 quarterly months;
+modelled spread mean 0.5070 against stage 1's measured 0.4884):
 
 | reading / tier | S0 | S2 | S3 | S4 | S5 |
 |---|---|---|---|---|---|
-| `as_is`, T0 | 0.8890 | 0.9050 | 0.9311 | **1.0502** | 0.9082 |
-| `as_is`, T1 | 0.8484 | 0.8655 | 0.8942 | **1.0188** | 0.8695 |
-| **corrected, T0** | 0.8185 | 0.8358 | 0.8533 | **0.9650** | 0.8298 |
-| **corrected, T1 (primary)** | 0.7821 | 0.8002 | 0.8203 | **0.9368** | 0.7953 |
+| `as_is`, T0 | 0.8710 | 0.8881 | 0.9153 | **1.0368** | 0.8908 |
+| `as_is`, T1 | 0.8313 | 0.8494 | 0.8791 | **1.0059** | 0.8529 |
+| **corrected, T0** | 0.8021 | 0.8203 | 0.8385 | **0.9522** | 0.8138 |
+| **corrected, T1 (primary)** | 0.7665 | 0.7854 | 0.8062 | **0.9243** | 0.7801 |
 
-α-sweep, corrected: 1.0031 → 0.9929 at α = 0.05, i.e. break-even below **3 %** of a
-real ECN spread. The primary cell is PF 0.7821, Sharpe −3.28, 0/7 years, bootstrap
+α-sweep, corrected: 1.0031 → 0.9918 at α = 0.05, i.e. break-even below **3 %** of a
+real ECN spread. The primary cell is PF 0.7665, Sharpe −3.57, 0/7 years, bootstrap
 P(Sharpe ≤ 0) = 1.0000.
 
-**GBPJPY** (24 sample days, held-out bias −6.0 %, per-minute correlation 0.830, 18
-quarterly months — the sparsest level coverage of the three, flagged; modelled spread
-mean 0.02454 against stage 1's measured 0.02819):
+**GBPJPY** (25 sample days, held-out bias +6.4 %, per-minute correlation 0.843, 25
+quarterly months; modelled spread mean 0.02730 against stage 1's measured 0.02819):
 
 | reading / tier | S0 | S2 | S3 | S4 | S5 |
 |---|---|---|---|---|---|
-| `as_is`, T0 | 0.8286 | 0.8891 | 0.8876 | **0.9374** | 0.8094 |
-| `as_is`, T1 | 0.7426 | 0.7984 | 0.8023 | **0.8583** | 0.7292 |
-| **corrected, T0** | 0.7695 | 0.8261 | 0.8241 | **0.8675** | 0.7511 |
-| **corrected, T1 (primary)** | 0.6915 | 0.7438 | 0.7465 | **0.7957** | 0.6783 |
+| `as_is`, T0 | 0.8046 | 0.8673 | 0.8668 | **0.9199** | 0.7860 |
+| `as_is`, T1 | 0.7214 | 0.7790 | 0.7836 | **0.8423** | 0.7085 |
+| **corrected, T0** | 0.7472 | 0.8060 | 0.8049 | **0.8513** | 0.7292 |
+| **corrected, T1 (primary)** | 0.6717 | 0.7258 | 0.7293 | **0.7809** | 0.6589 |
 
 Nothing anywhere near 1.0 on any reading, tier or session; α-sweep break-even below
-2 % of a real ECN spread. GBPJPY was already rejected and stays rejected, now by a
-much larger margin. Its passive-entry results mirror XAUUSD's (W=1 lifts T0 PF from
+2 % of a real ECN spread (corrected: 1.0029 at α = 0, 0.9880 at α = 0.05). GBPJPY was
+already rejected and stays rejected, now by a much larger margin. Its passive-entry results mirror XAUUSD's (W=1 lifts T0 PF from
 0.7724 to 0.8382 at a 35.1 % fill rate: capture +0.132, selection −0.066, net +0.066 —
-the capture-beats-selection regime again, and again far too small).
+the capture-beats-selection regime again, and again far too small; those runs used the
+earlier fit, §6.7).
 
-The `as_is` + S4 cells (1.0502 / 1.0188) are the closest anything comes to the gate,
-and they fail F1 (needs ≥ 1.05 at **T1**; actual 1.0188) and F2 (3 of 7 years) — so
+The `as_is` + S4 cells (1.0368 / 1.0059) are the closest anything comes to the gate,
+and they fail F1 (needs ≥ 1.05 at **T1**; actual 1.0059) and F2 (3 of 7 years) — so
 the control clause is not triggered. But the *pattern* is informative and it recurs on
 both symbols: **the London/NY-overlap window improves things on every reading and
 every tier, while "avoid the thin Asian session" makes things worse.** If execution
@@ -433,7 +433,9 @@ strategy's character — 41 % of signals never fill at W=1 — for a net PF chan
 **XAUUSD is the one place where the passive lever genuinely pays — and it is still
 nowhere near enough.** Market-order reference T0 PF 0.8143; passive W=1 gives
 **0.8853**, a net **+0.071 PF**, because on the wide-spread instrument the capture
-(+0.110) exceeds the selection cost (−0.039):
+(+0.110) exceeds the selection cost (−0.039). (These control runs used the earlier
+spread fit — §6.7 — so their reference 0.8143 differs slightly from §3.4's final
+0.8021; every comparison inside the table is against that same reference.)
 
 | policy | fill rate | PF T0 | PF T1 | market-order PF on filled subset | capture | adverse selection | net |
 |---|---|---|---|---|---|---|---|
@@ -485,9 +487,9 @@ edge (+0.1277) is genuinely positive but is 3.6× smaller than the spread it mus
 (0.461). Both sides lose; the longs merely lose less. On GBPJPY the corrected split is
 essentially flat (long T0 0.7650, short T0 0.7704) and both are hopeless.
 
-**Full grid of every cut computed in this stage, primary tier (corrected, T1),
-best cell per symbol:** USDJPY 0.8660 (S4), XAUUSD 0.9368 (S4), GBPJPY 0.7957 (S4).
-The gate needs 1.05. Nothing in this stage produces a number that would change a
+**Best cell per symbol at the primary tier (corrected, T1) across every pre-registered
+cut computed in this stage:** USDJPY 0.8660 (S4), XAUUSD 0.9243 (S4), GBPJPY 0.7809
+(S4). The gate needs 1.05. Nothing in this stage produces a number that would change a
 decision.
 
 ---
@@ -502,7 +504,7 @@ decision.
    limiting forced the level series onto four months per year (Feb/May/Aug/Nov), with
    nearest-month lookup in between. This matters at the ~10 % level for a quantity
    that is 6–110× the edge; it cannot change any verdict here.
-3. **Φ is estimated from 40 (USDJPY) / 26 (XAUUSD) sample days**, with every 4th held
+3. **Φ is estimated from 40 (USDJPY) / 26 (XAUUSD) / 25 (GBPJPY) sample days**, with every 4th held
    out for validation. It is a conditional *mean* shape: per-minute spread dispersion
    and news spikes are averaged, which slightly *understates* cost, since a spike that
    trips a barrier is not recoverable by averaging.
@@ -517,11 +519,14 @@ decision.
    optimistic. All comparisons here are like-for-like, so it cannot explain a
    difference between configurations.
 7. **The controls' Test-B and exploratory numbers were computed on a slightly earlier
-   spread fit** than their §3.4 tables: the last quarterly hourly months for XAUUSD and
-   GBPJPY landed after those runs. Each result JSON embeds the fit it used, so the
-   difference is auditable; its direction is *favourable to the strategy* (the earlier
-   XAUUSD fit under-charged the true spread by 9.2 % on held-out days, the later one
-   over-charges by 4.4 %), so nothing in the verdict depends on it.
+   spread fit** than their §3.4 session tables: the last quarterly hourly months for
+   XAUUSD and GBPJPY landed while those runs were in flight, and §3.4 was regenerated
+   afterwards. Each result JSON embeds the fit it used, so the difference is auditable;
+   its direction is *favourable to the strategy* (the earlier XAUUSD fit under-charged
+   the true spread by 9.2 % on held-out days, the final one over-charges by 4.4 %), so
+   the Test-B control numbers are if anything slightly optimistic and nothing in the
+   verdict depends on it. USDJPY — the primary target — is internally consistent: its
+   cost, limit-order and exploratory runs all used the final 26-month fit.
 8. **`as_is` GBPJPY trade count is 357,584 here versus 357,585** in
    `stage4_cost_adjusted_results.json` — a one-trade boundary difference between
    `fast_sim`'s array path and stage 4's streaming path, present before this work
@@ -568,7 +573,7 @@ assumptions really were wrong, in both directions, and the corrected cost model 
 USDJPY's `as_is` profit factor from 0.8662 to 0.9790 — but the levers the brief asked
 about are quantified and both are an order of magnitude too small: the best
 implementable session filter is worth +0.025 PF, the best passive-entry policy +0.071
-PF, against a shortfall of 0.19–0.31. And the α-sweep closes the question in general
+PF, against a shortfall of 0.13–0.33. And the α-sweep closes the question in general
 rather than variant by variant: **execution would have to cost under a tenth of a real
 ECN spread with zero commission**, which is not a thing a retail price taker can buy.
 
