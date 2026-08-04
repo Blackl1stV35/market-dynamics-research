@@ -32,7 +32,7 @@ Applications live on their own branches and are **not** allowed to feed back int
 
 | app | question | status |
 |---|---|---|
-| `applications/horizon_orderflow` (branch `applications/horizon-structure-orderflow`) | P1's fast layer predicts the first momentum→reversal flip at h₁\* ≈ τ_m (attempt1 eq. 4.1), with attempt2 Thm 6 making that particular flip unconditionally masking-proof. Binance klines carry a *genuine* signed order-flow field (`takerBuyBaseAssetVolume` — aggressor side from the matching engine, not a tick-rule proxy), so τ_m is measurable for the first time in this program. Does the predicted flip match the real one? | stage-1 scoping **NO-GO** 2026-08-04 (pre-registered rule frozen in `measure_real.py`'s header before the real data was touched). See `applications/horizon_orderflow/scoping.md` |
+| `applications/horizon_orderflow` (branch `applications/horizon-structure-orderflow`) | P1's fast layer predicts the first momentum→reversal flip at h₁\* ≈ τ_m (attempt1 eq. 4.1), with attempt2 Thm 6 making that particular flip unconditionally masking-proof. Binance klines carry a *genuine* signed order-flow field (`takerBuyBaseAssetVolume` — aggressor side from the matching engine, not a tick-rule proxy), so τ_m is measurable for the first time in this program. Does the predicted flip match the real one? | stage-1 scoping **NO-GO** 2026-08-04; **adversarially verified 2026-08-04: CONFIRMED** — NO-GO stands and is strengthened; one supporting ground downgraded, one pre-declared diagnostic missing from the writeup. See `applications/horizon_orderflow/scoping.md` |
 
 **The horizon/order-flow stage-1 NO-GO (2026-08-04), in brief.** 4 y of 1-minute
 BTCUSDT + ETHUSDT (1,769,843 contiguous minutes each).
@@ -83,7 +83,91 @@ theory's sub-τ_m leakage band, far below the daily-to-yearly flips the theory t
 explicitly declined to claim M1 support. The theory's target regime (days–years, equities)
 remains untested; the useful finding is that the one asset class with freely available
 genuine signed order flow is not a viable venue for testing it, and exactly why.
-*Not yet adversarially verified.*
+
+**Adversarial verification of the stage-1 scoping (2026-08-04): CONFIRMED.** The NO-GO
+stands and is strengthened; the stage-2 skip was correct. What was independently checked
+and reproduced:
+
+- *Data provenance — clean.* `data/crypto_m1/*.npz` re-fetched live from
+  `GET /api/v3/klines` at 3 random windows × 5 bars × 2 symbols: **exact match** on
+  close, volume, `takerBuyBaseVolume`, quoteVolume and numTrades. 2,103,761 rows each,
+  a single 81-min outage, `takerBuy ≤ volume` everywhere, taker-buy share
+  mean 0.486 (BTC) / 0.497 (ETH), sd 0.215. This is genuine aggressor-side flow, not an
+  accidental proxy: corr(q_t, r_t) = **0.408 (BTC) / 0.377 (ETH)** contemporaneously and
+  0.011 / 0.004 at lag 1 — the signature of real trade direction, and nothing a tick
+  rule applied to these same bars could have produced.
+- *τ_m / γ — reproduced from scratch.* An independent implementation (no shared code)
+  reproduces the flow-sign ACF to the digit (BTC ρ_q = .1209/.0408/.0128/.0038/.00111 at
+  lags 1/10/120/720/46080) and **γ = 0.575 (BTC) / 0.620 (ETH)** over lags 1–512. Every
+  entry of the γ, τ_m, τ_G, (F3), h₁\*, sensitivity, ρ(ℓ) and flip tables in `scoping.md`
+  reproduces from the committed JSON. The "62 of 62 horizons ρ<0, ℓ = 1…1940" (BTC) and
+  "31 of 31, ℓ = 1…85" (ETH) counts are exact.
+- *The comparison was fair.* Units are minutes on both sides; the measured object is
+  attempt1 Definition 1 verbatim; the flip compared to h₁\* is a **momentum→reversal**
+  flip on both sides, so no direction was swapped to gain a match. The one favourable
+  coincidence available (ETH h₁\*(ACF) = 92 vs a measured flip at 87) was found by the
+  attempt itself and explicitly **refused** as the wrong-direction flip. The kernel
+  constants match attempt2 Lemma 2 to 10⁻¹⁰, and (4.1) reproduces attempt1's own
+  worked value (3.708 vs its 3.7).
+- *Ground (ii) survives its own escape hatch.* Independent sweep over 125 (γ, τ_m, τ_G)
+  combinations confirms θ(ω) > 0 at high frequency in both orderings. The only escape —
+  pushing the momentum band above the 1-minute Nyquist — needs **τ_m < 1.63 min**, versus
+  a smallest estimate anywhere in the run of 199 min. Closed.
+- *(P1) correction — independently re-derived and correct.* p_obs = p + ε with ε i.i.d.
+  gives C_obs(1) = C(1) − σ_ε², weight ℓ − |1−ℓ| = 1 at every ℓ, hence a constant −σ_ε²
+  under A. A real and useful erratum to `attempt1.md` §2.
+- *No implementable edge, and none is claimed.* The largest |ρ(ℓ)| anywhere is 0.053 at
+  ℓ ≈ 1295 min, i.e. a **gross** 12.4 bp per round trip against ~20 bp round-trip spot
+  taker fees, from an in-sample t ≈ −2 estimate on one 3.4-y window with no OOS split.
+  Where the statistics are actually strong (ℓ = 5–31, |t| = 3–4.5) the gross edge is
+  0.2–0.5 bp, two orders below any realistic cost.
+
+Required corrections (none overturns the verdict):
+
+1. **A pre-declared diagnostic is missing from `scoping.md`.** `measure_real.py`'s header
+   promised to report "the flip of the flow-driven component |T|²S_qq alone". It was
+   computed and stored (`real_results.json` → `residual.A_flow_flips`) and never appears
+   in the writeup: the flow-driven part of returns **does** carry a short-horizon
+   momentum band, flipping momentum→reversal at ℓ ≈ **3.07 min (BTC) / 4.13 min (ETH)**.
+   Verified real, not a coherence-bias artifact — the sign is unchanged across
+   nperseg 2¹⁷ → 2¹² (26 → 863 Welch segments) and under explicit
+   |S_rq|² − S_rr S_qq/nseg debiasing. This is the only qualitatively theory-favourable
+   result in the run and it must be reported. It does **not** rescue the theory — the
+   flip sits 1.5–4.5 decades below every h₁\* prediction (d ≥ 3.7 at best) — so including
+   it makes the quantitative mismatch worse, not better. But §6/§7's flat "the initial
+   momentum band ... does not exist" needs the qualifier **"in total returns"**.
+2. **Ground (iii) is downgraded from independent-and-sufficient to suggestive.** §4 says
+   "τ_G, β — not measurable at all" (rms 0.665, τ_G at its bound) and then ground (iii)
+   uses β = 0.536 to declare (F3) violated by 2.4×. Both cannot hold. Worse: the fitted
+   G_∞ collapses to ≈ 0 in `fit_T_wmax1`, so (F2) degenerates to a pure power law with no
+   permanent-impact plateau — only G_∞τ_G^β is identified, and the τ_G = 10⁶ fed into
+   (4.1) is arbitrary rather than merely uncertain. Grounds (i) and (ii) are unaffected
+   and each is independently sufficient.
+3. **"No exponential cutoff in the data" is not established** (the load-bearing claim,
+   "τ_m is unidentifiable", is). The full-sample pedestal (ρ_q ≈ 0.0011 out to 32 d) is
+   the same size as the estimator's own demeaning bias; within 45-day chunks the flow ACF
+   goes *negative* beyond ~8000 min (t = −5.7 BTC / −2.8 ETH). The two estimators are
+   biased in opposite directions and bracket the truth — which widens the admissible τ_m
+   range rather than narrowing it, so this strengthens ground (i).
+4. **The pre-registration is not independently verifiable.** Everything landed in a single
+   commit (`b446f8c`) and `measure_real.py`'s mtime is one minute before
+   `real_results.json`; there is no timestamped artifact showing the frozen rule predates
+   the run. Immaterial here — an unverifiable pre-registration inflates the risk of a
+   spurious GO, not of a NO-GO, and the primary trigger (no momentum band exists at all)
+   is threshold-free. Future applications should commit the header separately.
+5. Cosmetic: §0 says "four years" where 3.36 contiguous years are analysed (the §2 table
+   is correct); the "all four calendar years" stability claim holds for BTC but not ETH
+   (2024 is positive at ℓ = 2) — `scoping.md` says "BTC's A(ℓ)" correctly, downstream
+   summaries dropped the qualifier; and the "|" separator in §6's ETH ρ-row sits at
+   1585 | 1753 rather than at ETH's actual first flip (87).
+
+Untouched by all of this: `attempt1.md` Lemma 1, Prop 2, Prop 4 and the band-slope
+results, and the whole of `attempt2_masking_lemma.md`. The two citations the scoping
+leans on (attempt2 Thm 6 for masking-immunity of h₁\*, Cor 3.3 for monotone ⟹
+constant-sign A) were checked against the text on `attempts/problem1-masking-lemma` and
+are accurate, as is the correction of the task brief's framing (attempt1 §6 and its §6
+table both make h₁\* momentum→reversal; the reversal→momentum flip is h₂\*, which depends
+on τ_c, κ_f, τ_f and is not derivable from order flow).
 
 ## Process per problem
 
