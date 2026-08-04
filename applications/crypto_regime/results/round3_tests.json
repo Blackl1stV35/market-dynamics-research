@@ -1,0 +1,250 @@
+{
+ "n_assets": 67,
+ "n_events_total": 471,
+ "n_events_with_funding": 471,
+ "TEST_A": {
+  "A1_pooled_mw": {
+   "n_hit": 59,
+   "n_miss": 412,
+   "method": "asymptotic",
+   "mean_S_hit": 0.3184,
+   "mean_S_miss": 0.1096,
+   "median_S_hit": 0.1793,
+   "median_S_miss": 0.0328,
+   "auc": 0.666,
+   "p_one_sided": 0.0,
+   "pass": true
+  },
+  "A2_cluster_wilcoxon": {
+   "n_clusters_used": 6,
+   "n_clusters_total": 7,
+   "median_d": 0.1325,
+   "mean_d": 0.1783,
+   "frac_d_positive": 1.0,
+   "p_one_sided": 0.0156,
+   "pass": true,
+   "clusters": [
+    {
+     "cluster": 0,
+     "span": "2020-08-01..2020-11-04",
+     "n_hit": 1,
+     "n_miss": 12,
+     "mean_S_hit": 0.4953,
+     "mean_S_miss": 0.0375,
+     "d": 0.4579
+    },
+    {
+     "cluster": 1,
+     "span": "2020-12-23..2022-01-16",
+     "n_hit": 21,
+     "n_miss": 69,
+     "mean_S_hit": 0.6476,
+     "mean_S_miss": 0.4075,
+     "d": 0.2401
+    },
+    {
+     "cluster": 2,
+     "span": "2022-03-31..2022-06-18",
+     "n_hit": 2,
+     "n_miss": 22,
+     "mean_S_hit": 0.0401,
+     "mean_S_miss": -0.0626,
+     "d": 0.1027
+    },
+    {
+     "cluster": 3,
+     "span": "2022-08-13..2024-04-22",
+     "n_hit": 11,
+     "n_miss": 170,
+     "mean_S_hit": 0.2456,
+     "mean_S_miss": 0.1206,
+     "d": 0.1251
+    },
+    {
+     "cluster": 5,
+     "span": "2024-11-04..2025-04-16",
+     "n_hit": 21,
+     "n_miss": 66,
+     "mean_S_hit": 0.1,
+     "mean_S_miss": 0.096,
+     "d": 0.004
+    },
+    {
+     "cluster": 6,
+     "span": "2025-06-09..2026-04-01",
+     "n_hit": 3,
+     "n_miss": 35,
+     "mean_S_hit": -0.065,
+     "mean_S_miss": -0.2048,
+     "d": 0.1399
+    }
+   ]
+  },
+  "TEST_A_pass": true
+ },
+ "TEST_B": {
+  "n_trades": 93,
+  "n_assets": 36,
+  "first_entry": "2020-08-05",
+  "last_entry": "2024-12-07",
+  "mean_gross_short": -0.20906,
+  "mean_funding_recv": 0.0484,
+  "mean_net_primary_30bp": -0.16365,
+  "median_net_primary_30bp": -0.0011,
+  "win_rate": 0.495,
+  "std_net": 0.62363,
+  "B1_block_bootstrap": {
+   "lower_95_one_sided": -0.3859,
+   "p_one_sided": 0.9195,
+   "pass": false
+  },
+  "B3_magnitude_gate": {
+   "threshold": 0.01,
+   "mean_net": -0.16365,
+   "lower_bound_positive": false,
+   "pass": false
+  },
+  "mean_net_optimistic_20bp": -0.16265,
+  "mean_net_stressed_50bp": -0.16565,
+  "S4_decomposition": {
+   "mean_price_component": -0.20906,
+   "mean_funding_carry": 0.0484,
+   "by_year": {
+    "2020": {
+     "n": 2,
+     "mean_net": 0.27435,
+     "mean_price": 0.25282,
+     "mean_carry": 0.02454
+    },
+    "2021": {
+     "n": 80,
+     "mean_net": -0.22293,
+     "mean_price": -0.27595,
+     "mean_carry": 0.05602
+    },
+    "2023": {
+     "n": 4,
+     "mean_net": 0.13335,
+     "mean_price": 0.17775,
+     "mean_carry": -0.0414
+    },
+    "2024": {
+     "n": 7,
+     "mean_net": 0.21893,
+     "mean_price": 0.20241,
+     "mean_carry": 0.01951
+    }
+   }
+  },
+  "B2_placebo": {
+   "n_matched": 93,
+   "signal_mean_net": -0.16365,
+   "placebo_mean_net_mean": -0.27291,
+   "placebo_mean_net_q95": -0.12986,
+   "p_one_sided": 0.1039,
+   "pass": false
+  },
+  "TEST_B_pass": false
+ },
+ "S5_funding_only_ablation": {
+  "n_trades": 842,
+  "n_assets": 67,
+  "first_entry": "2020-01-28",
+  "last_entry": "2025-11-10",
+  "mean_gross_short": -0.14886,
+  "mean_funding_recv": 0.03484,
+  "mean_net_primary_30bp": -0.11702,
+  "median_net_primary_30bp": 0.08551,
+  "win_rate": 0.571,
+  "std_net": 0.71197,
+  "B1_block_bootstrap": {
+   "lower_95_one_sided": -0.2682,
+   "p_one_sided": 0.9008,
+   "pass": false
+  },
+  "B3_magnitude_gate": {
+   "threshold": 0.01,
+   "mean_net": -0.11702,
+   "lower_bound_positive": false,
+   "pass": false
+  },
+  "mean_net_optimistic_20bp": -0.11602,
+  "mean_net_stressed_50bp": -0.11902,
+  "S4_decomposition": {
+   "mean_price_component": -0.14886,
+   "mean_funding_carry": 0.03484,
+   "by_year": {
+    "2020": {
+     "n": 176,
+     "mean_net": -0.12151,
+     "mean_price": -0.14484,
+     "mean_carry": 0.02633
+    },
+    "2021": {
+     "n": 471,
+     "mean_net": -0.19393,
+     "mean_price": -0.23582,
+     "mean_carry": 0.04489
+    },
+    "2023": {
+     "n": 34,
+     "mean_net": 0.12596,
+     "mean_price": 0.11964,
+     "mean_carry": 0.00932
+    },
+    "2024": {
+     "n": 154,
+     "mean_net": 0.06394,
+     "mean_price": 0.04688,
+     "mean_carry": 0.02007
+    },
+    "2025": {
+     "n": 7,
+     "mean_net": 0.00921,
+     "mean_price": -0.00905,
+     "mean_carry": 0.02125
+    }
+   }
+  }
+ },
+ "S1_gsadf": {
+  "n_assets": 67,
+  "n_reject_5pct": 15,
+  "expected_by_chance": 3.35,
+  "binomial_p_one_sided_IGNORING_cross_asset_dependence": 0.0,
+  "median_p": 0.243,
+  "assets_rejecting": [
+   "AVAXUSDT",
+   "BCHUSDT",
+   "BNBUSDT",
+   "CRVUSDT",
+   "DASHUSDT",
+   "EGLDUSDT",
+   "ETCUSDT",
+   "IOSTUSDT",
+   "IOTAUSDT",
+   "MKRUSDT",
+   "XLMUSDT",
+   "XRPUSDT",
+   "YFIUSDT",
+   "ZECUSDT",
+   "ZRXUSDT"
+  ]
+ },
+ "S2_crash_rule_min2days": {
+  "trough_hits_primary_rule": "13/224",
+  "trough_rate_primary": 0.058,
+  "trough_hits_crash_rule": "25/224",
+  "trough_rate_crash_rule": 0.112
+ },
+ "S3_hit_rates": {
+  "pooled": "59/471",
+  "pooled_rate": 0.125,
+  "peaks": "46/247",
+  "peak_rate": 0.186,
+  "troughs": "13/224",
+  "trough_rate": 0.058,
+  "luck_baseline_mean": 0.079,
+  "binomial_p_vs_luck_IGNORING_dependence": 0.0003
+ }
+}

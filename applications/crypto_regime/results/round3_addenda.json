@@ -1,0 +1,46 @@
+{
+ "S2_fixed_matched_baseline": {
+  "note": "mechanical fix: the >=2-day crash rule must be scored against the >=2-day luck baseline, not the >=5-day one",
+  "luck_baseline_min5": 0.0786,
+  "luck_baseline_min2": 0.1339,
+  "trough_rate_primary_min5": 0.058,
+  "trough_rate_crash_min2": 0.1116,
+  "binom_p_troughs_min5_vs_matched": 0.9022,
+  "binom_p_troughs_min2_vs_matched": 0.8607
+ },
+ "POSTHOC_mirror_long_rule": {
+  "WARNING": "POST-HOC SIGN FLIP. The pre-registered direction was SHORT. This is reported only to show the flip is not a hidden edge.",
+  "n_trades": 93,
+  "mean_net_long": 0.15765,
+  "median_net_long": -0.0049,
+  "block_boot_lower_95": -0.03492,
+  "matched_placebo_mean_net_long": 0.2701,
+  "p_signal_beats_placebo_one_sided": 0.911
+ },
+ "POSTHOC_short_rule_pathology": {
+  "n_trades": 93,
+  "n_trades_worse_than_minus_100pct": 7,
+  "worst_trade": -2.869,
+  "share_of_trades_in_2021": 0.86,
+  "mean_net_short": -0.16365,
+  "median_net_short": -0.0011,
+  "mean_net_short_excluding_2021": 0.20112,
+  "n_trades_excluding_2021": 13
+ },
+ "POSTHOC_forward_return_vs_placebo": {
+  "note": "how much LOWER is the 30d forward price return after a signal than after a random entry in the same asset-year",
+  "mean_fwd_after_signal": 0.20906,
+  "mean_fwd_after_placebo": 0.29545,
+  "differential": -0.08639,
+  "p_one_sided_signal_lower": 0.1614
+ },
+ "A1_exact_pvalue": {
+  "p": 1.780702603546841e-05,
+  "U": 16197.0
+ },
+ "A2_note": {
+  "n_clusters": 6,
+  "min_attainable_p_with_6_clusters": 0.0156,
+  "comment": "A2 passed at 6/6 positive, i.e. exactly the floor of the signed-rank test at n=6. It has no margin: one negative cluster would have given p=0.109 and failed."
+ }
+}

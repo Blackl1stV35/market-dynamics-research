@@ -1,0 +1,7913 @@
+{
+ "config": {
+  "n_wild": 500,
+  "w_min": 90,
+  "min_episode": 5,
+  "min_episode_crash": 2,
+  "dating": {
+   "window": 121,
+   "min_cycle": 243,
+   "min_phase": 61,
+   "move_span": 30
+  },
+  "seed0": 20260804
+ },
+ "assets": {
+  "BCHUSDT": {
+   "symbol": "BCHUSDT",
+   "n_bars": 2421,
+   "first": "2019-12-19",
+   "last": "2026-08-04",
+   "gsadf_obs": 4.843,
+   "gsadf_wild_p": 0.0499,
+   "gsadf_wild_q95": 4.741,
+   "share_days_above_cv95": 0.0339,
+   "cv95_mc_se_median": 0.073,
+   "episodes_cv95_min5": [
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-27",
+     "days": 7,
+     "peak_stat": 0.787,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2022-01-30",
+     "end": "2022-02-03",
+     "days": 5,
+     "peak_stat": 0.555,
+     "peak_date": "2022-02-02"
+    },
+    {
+     "start": "2022-06-22",
+     "end": "2022-07-17",
+     "days": 26,
+     "peak_stat": 1.31,
+     "peak_date": "2022-06-28"
+    },
+    {
+     "start": "2026-05-27",
+     "end": "2026-06-14",
+     "days": 19,
+     "peak_stat": 4.843,
+     "peak_date": "2026-06-05"
+    },
+    {
+     "start": "2026-06-16",
+     "end": "2026-06-28",
+     "days": 13,
+     "peak_stat": 1.617,
+     "peak_date": "2026-06-18"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-27",
+     "days": 7,
+     "peak_stat": 0.787,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2022-01-30",
+     "end": "2022-02-03",
+     "days": 5,
+     "peak_stat": 0.555,
+     "peak_date": "2022-02-02"
+    },
+    {
+     "start": "2022-06-13",
+     "end": "2022-06-16",
+     "days": 4,
+     "peak_stat": 1.585,
+     "peak_date": "2022-06-16"
+    },
+    {
+     "start": "2022-06-22",
+     "end": "2022-07-17",
+     "days": 26,
+     "peak_stat": 1.31,
+     "peak_date": "2022-06-28"
+    },
+    {
+     "start": "2026-05-27",
+     "end": "2026-06-14",
+     "days": 19,
+     "peak_stat": 4.843,
+     "peak_date": "2026-06-05"
+    },
+    {
+     "start": "2026-06-16",
+     "end": "2026-06-28",
+     "days": 13,
+     "peak_stat": 1.617,
+     "peak_date": "2026-06-18"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-09-23",
+     "type": "T",
+     "close": 207.98
+    },
+    {
+     "date": "2021-05-11",
+     "type": "P",
+     "close": 1549.01
+    },
+    {
+     "date": "2022-11-09",
+     "type": "T",
+     "close": 89.03
+    },
+    {
+     "date": "2024-04-06",
+     "type": "P",
+     "close": 694.35
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 269.07
+    },
+    {
+     "date": "2026-01-03",
+     "type": "P",
+     "close": 654.19
+    }
+   ],
+   "secs": 524.1
+  },
+  "XRPUSDT": {
+   "symbol": "XRPUSDT",
+   "n_bars": 2403,
+   "first": "2020-01-06",
+   "last": "2026-08-04",
+   "gsadf_obs": 6.0,
+   "gsadf_wild_p": 0.018,
+   "gsadf_wild_q95": 5.207,
+   "share_days_above_cv95": 0.0458,
+   "cv95_mc_se_median": 0.079,
+   "episodes_cv95_min5": [
+    {
+     "start": "2020-08-01",
+     "end": "2020-08-08",
+     "days": 8,
+     "peak_stat": 1.963,
+     "peak_date": "2020-08-03"
+    },
+    {
+     "start": "2024-11-18",
+     "end": "2024-12-26",
+     "days": 39,
+     "peak_stat": 6.0,
+     "peak_date": "2024-12-02"
+    },
+    {
+     "start": "2025-01-01",
+     "end": "2025-02-04",
+     "days": 35,
+     "peak_stat": 2.208,
+     "peak_date": "2025-01-17"
+    },
+    {
+     "start": "2025-02-13",
+     "end": "2025-02-17",
+     "days": 5,
+     "peak_stat": 0.971,
+     "peak_date": "2025-02-15"
+    },
+    {
+     "start": "2025-07-17",
+     "end": "2025-07-22",
+     "days": 6,
+     "peak_stat": 1.781,
+     "peak_date": "2025-07-17"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-08-01",
+     "end": "2020-08-08",
+     "days": 8,
+     "peak_stat": 1.963,
+     "peak_date": "2020-08-03"
+    },
+    {
+     "start": "2020-08-16",
+     "end": "2020-08-17",
+     "days": 2,
+     "peak_stat": 0.814,
+     "peak_date": "2020-08-17"
+    },
+    {
+     "start": "2020-11-23",
+     "end": "2020-11-24",
+     "days": 2,
+     "peak_stat": 4.651,
+     "peak_date": "2020-11-24"
+    },
+    {
+     "start": "2022-05-11",
+     "end": "2022-05-12",
+     "days": 2,
+     "peak_stat": 1.684,
+     "peak_date": "2022-05-12"
+    },
+    {
+     "start": "2024-11-18",
+     "end": "2024-12-26",
+     "days": 39,
+     "peak_stat": 6.0,
+     "peak_date": "2024-12-02"
+    },
+    {
+     "start": "2025-01-01",
+     "end": "2025-02-04",
+     "days": 35,
+     "peak_stat": 2.208,
+     "peak_date": "2025-01-17"
+    },
+    {
+     "start": "2025-02-13",
+     "end": "2025-02-17",
+     "days": 5,
+     "peak_stat": 0.971,
+     "peak_date": "2025-02-15"
+    },
+    {
+     "start": "2025-02-19",
+     "end": "2025-02-20",
+     "days": 2,
+     "peak_stat": 0.896,
+     "peak_date": "2025-02-19"
+    },
+    {
+     "start": "2025-07-17",
+     "end": "2025-07-22",
+     "days": 6,
+     "peak_stat": 1.781,
+     "peak_date": "2025-07-17"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-12-30",
+     "type": "T",
+     "close": 0.2113
+    },
+    {
+     "date": "2021-04-14",
+     "type": "P",
+     "close": 1.8385
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 0.3072
+    },
+    {
+     "date": "2023-07-19",
+     "type": "P",
+     "close": 0.8193
+    },
+    {
+     "date": "2024-07-07",
+     "type": "T",
+     "close": 0.4194
+    },
+    {
+     "date": "2025-07-22",
+     "type": "P",
+     "close": 3.5533
+    }
+   ],
+   "secs": 514.5
+  },
+  "LTCUSDT": {
+   "symbol": "LTCUSDT",
+   "n_bars": 2400,
+   "first": "2020-01-09",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.161,
+   "gsadf_wild_p": 0.511,
+   "gsadf_wild_q95": 3.757,
+   "share_days_above_cv95": 0.0126,
+   "cv95_mc_se_median": 0.08,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-01-06",
+     "end": "2021-01-10",
+     "days": 5,
+     "peak_stat": 1.384,
+     "peak_date": "2021-01-09"
+    },
+    {
+     "start": "2021-02-13",
+     "end": "2021-02-19",
+     "days": 7,
+     "peak_stat": 1.049,
+     "peak_date": "2021-02-17"
+    },
+    {
+     "start": "2021-05-05",
+     "end": "2021-05-09",
+     "days": 5,
+     "peak_stat": 0.792,
+     "peak_date": "2021-05-09"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-01-06",
+     "end": "2021-01-10",
+     "days": 5,
+     "peak_stat": 1.384,
+     "peak_date": "2021-01-09"
+    },
+    {
+     "start": "2021-02-13",
+     "end": "2021-02-19",
+     "days": 7,
+     "peak_stat": 1.049,
+     "peak_date": "2021-02-17"
+    },
+    {
+     "start": "2021-05-05",
+     "end": "2021-05-09",
+     "days": 5,
+     "peak_stat": 0.792,
+     "peak_date": "2021-05-09"
+    },
+    {
+     "start": "2022-06-12",
+     "end": "2022-06-14",
+     "days": 3,
+     "peak_stat": 1.118,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2024-12-05",
+     "end": "2024-12-06",
+     "days": 2,
+     "peak_stat": 1.77,
+     "peak_date": "2024-12-05"
+    },
+    {
+     "start": "2026-06-05",
+     "end": "2026-06-06",
+     "days": 2,
+     "peak_stat": 1.922,
+     "peak_date": "2026-06-06"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-09",
+     "type": "P",
+     "close": 388.49
+    },
+    {
+     "date": "2022-06-13",
+     "type": "T",
+     "close": 43.44
+    },
+    {
+     "date": "2023-07-02",
+     "type": "P",
+     "close": 113.63
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 58.81
+    },
+    {
+     "date": "2024-03-29",
+     "type": "P",
+     "close": 109.14
+    },
+    {
+     "date": "2024-08-07",
+     "type": "T",
+     "close": 55.96
+    },
+    {
+     "date": "2025-01-17",
+     "type": "P",
+     "close": 137.02
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 69.12
+    }
+   ],
+   "secs": 507.1
+  },
+  "TRXUSDT": {
+   "symbol": "TRXUSDT",
+   "n_bars": 2394,
+   "first": "2020-01-15",
+   "last": "2026-08-04",
+   "gsadf_obs": 3.074,
+   "gsadf_wild_p": 0.3952,
+   "gsadf_wild_q95": 5.106,
+   "share_days_above_cv95": 0.0286,
+   "cv95_mc_se_median": 0.076,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-04-12",
+     "end": "2021-04-18",
+     "days": 7,
+     "peak_stat": 1.873,
+     "peak_date": "2021-04-15"
+    },
+    {
+     "start": "2024-02-15",
+     "end": "2024-03-04",
+     "days": 19,
+     "peak_stat": 1.004,
+     "peak_date": "2024-02-27"
+    },
+    {
+     "start": "2026-05-16",
+     "end": "2026-05-27",
+     "days": 12,
+     "peak_stat": 0.881,
+     "peak_date": "2026-05-26"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-08-16",
+     "end": "2020-08-18",
+     "days": 3,
+     "peak_stat": 1.917,
+     "peak_date": "2020-08-17"
+    },
+    {
+     "start": "2021-04-03",
+     "end": "2021-04-06",
+     "days": 4,
+     "peak_stat": 2.068,
+     "peak_date": "2021-04-05"
+    },
+    {
+     "start": "2021-04-12",
+     "end": "2021-04-18",
+     "days": 7,
+     "peak_stat": 1.873,
+     "peak_date": "2021-04-15"
+    },
+    {
+     "start": "2022-01-24",
+     "end": "2022-01-25",
+     "days": 2,
+     "peak_stat": 0.486,
+     "peak_date": "2022-01-24"
+    },
+    {
+     "start": "2023-10-31",
+     "end": "2023-11-02",
+     "days": 3,
+     "peak_stat": 0.874,
+     "peak_date": "2023-11-01"
+    },
+    {
+     "start": "2023-11-10",
+     "end": "2023-11-13",
+     "days": 4,
+     "peak_stat": 1.289,
+     "peak_date": "2023-11-11"
+    },
+    {
+     "start": "2024-02-15",
+     "end": "2024-03-04",
+     "days": 19,
+     "peak_stat": 1.004,
+     "peak_date": "2024-02-27"
+    },
+    {
+     "start": "2024-03-06",
+     "end": "2024-03-09",
+     "days": 4,
+     "peak_stat": 0.445,
+     "peak_date": "2024-03-06"
+    },
+    {
+     "start": "2026-05-08",
+     "end": "2026-05-11",
+     "days": 4,
+     "peak_stat": 0.312,
+     "peak_date": "2026-05-08"
+    },
+    {
+     "start": "2026-05-16",
+     "end": "2026-05-27",
+     "days": 12,
+     "peak_stat": 0.881,
+     "peak_date": "2026-05-26"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-04-15",
+     "type": "P",
+     "close": 0.16456
+    },
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 0.05042
+    },
+    {
+     "date": "2022-05-08",
+     "type": "P",
+     "close": 0.08796
+    },
+    {
+     "date": "2022-11-17",
+     "type": "T",
+     "close": 0.05002
+    },
+    {
+     "date": "2024-12-03",
+     "type": "P",
+     "close": 0.43347
+    },
+    {
+     "date": "2026-02-05",
+     "type": "T",
+     "close": 0.26865
+    }
+   ],
+   "secs": 517.0
+  },
+  "ETCUSDT": {
+   "symbol": "ETCUSDT",
+   "n_bars": 2393,
+   "first": "2020-01-16",
+   "last": "2026-08-04",
+   "gsadf_obs": 5.602,
+   "gsadf_wild_p": 0.002,
+   "gsadf_wild_q95": 3.865,
+   "share_days_above_cv95": 0.0195,
+   "cv95_mc_se_median": 0.079,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-04-15",
+     "end": "2021-04-23",
+     "days": 9,
+     "peak_stat": 2.552,
+     "peak_date": "2021-04-16"
+    },
+    {
+     "start": "2021-04-26",
+     "end": "2021-05-18",
+     "days": 23,
+     "peak_stat": 5.602,
+     "peak_date": "2021-05-06"
+    },
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-27",
+     "days": 7,
+     "peak_stat": 0.831,
+     "peak_date": "2022-01-22"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-13",
+     "end": "2021-02-14",
+     "days": 2,
+     "peak_stat": 2.026,
+     "peak_date": "2021-02-13"
+    },
+    {
+     "start": "2021-04-15",
+     "end": "2021-04-23",
+     "days": 9,
+     "peak_stat": 2.552,
+     "peak_date": "2021-04-16"
+    },
+    {
+     "start": "2021-04-26",
+     "end": "2021-05-18",
+     "days": 23,
+     "peak_stat": 5.602,
+     "peak_date": "2021-05-06"
+    },
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-27",
+     "days": 7,
+     "peak_stat": 0.831,
+     "peak_date": "2022-01-22"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-08-01",
+     "type": "P",
+     "close": 7.837
+    },
+    {
+     "date": "2020-09-21",
+     "type": "T",
+     "close": 4.808
+    },
+    {
+     "date": "2021-05-06",
+     "type": "P",
+     "close": 133.969
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 13.654
+    },
+    {
+     "date": "2022-08-13",
+     "type": "P",
+     "close": 43.537
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 14.705
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 38.33
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 14.067
+    }
+   ],
+   "secs": 516.1
+  },
+  "LINKUSDT": {
+   "symbol": "LINKUSDT",
+   "n_bars": 2392,
+   "first": "2020-01-17",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.63,
+   "gsadf_wild_p": 0.2435,
+   "gsadf_wild_q95": 3.384,
+   "share_days_above_cv95": 0.0139,
+   "cv95_mc_se_median": 0.078,
+   "episodes_cv95_min5": [
+    {
+     "start": "2020-08-06",
+     "end": "2020-08-20",
+     "days": 15,
+     "peak_stat": 2.63,
+     "peak_date": "2020-08-15"
+    },
+    {
+     "start": "2023-11-05",
+     "end": "2023-11-12",
+     "days": 8,
+     "peak_stat": 2.399,
+     "peak_date": "2023-11-11"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-07-14",
+     "end": "2020-07-17",
+     "days": 4,
+     "peak_stat": 1.909,
+     "peak_date": "2020-07-15"
+    },
+    {
+     "start": "2020-08-06",
+     "end": "2020-08-20",
+     "days": 15,
+     "peak_stat": 2.63,
+     "peak_date": "2020-08-15"
+    },
+    {
+     "start": "2023-11-05",
+     "end": "2023-11-12",
+     "days": 8,
+     "peak_stat": 2.399,
+     "peak_date": "2023-11-11"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-09",
+     "type": "P",
+     "close": 52.311
+    },
+    {
+     "date": "2023-06-19",
+     "type": "T",
+     "close": 5.129
+    },
+    {
+     "date": "2024-03-10",
+     "type": "P",
+     "close": 21.703
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 9.477
+    },
+    {
+     "date": "2024-12-15",
+     "type": "P",
+     "close": 29.257
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 10.918
+    },
+    {
+     "date": "2025-08-22",
+     "type": "P",
+     "close": 26.8
+    }
+   ],
+   "secs": 506.7
+  },
+  "XLMUSDT": {
+   "symbol": "XLMUSDT",
+   "n_bars": 2389,
+   "first": "2020-01-20",
+   "last": "2026-08-04",
+   "gsadf_obs": 7.923,
+   "gsadf_wild_p": 0.024,
+   "gsadf_wild_q95": 6.63,
+   "share_days_above_cv95": 0.0061,
+   "cv95_mc_se_median": 0.075,
+   "episodes_cv95_min5": [
+    {
+     "start": "2024-11-21",
+     "end": "2024-11-25",
+     "days": 5,
+     "peak_stat": 7.923,
+     "peak_date": "2024-11-23"
+    },
+    {
+     "start": "2024-11-28",
+     "end": "2024-12-02",
+     "days": 5,
+     "peak_stat": 4.064,
+     "peak_date": "2024-11-29"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2024-11-21",
+     "end": "2024-11-25",
+     "days": 5,
+     "peak_stat": 7.923,
+     "peak_date": "2024-11-23"
+    },
+    {
+     "start": "2024-11-28",
+     "end": "2024-12-02",
+     "days": 5,
+     "peak_stat": 4.064,
+     "peak_date": "2024-11-29"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-11",
+     "type": "P",
+     "close": 0.73593
+    },
+    {
+     "date": "2022-12-31",
+     "type": "T",
+     "close": 0.07105
+    },
+    {
+     "date": "2023-07-20",
+     "type": "P",
+     "close": 0.16314
+    },
+    {
+     "date": "2024-07-07",
+     "type": "T",
+     "close": 0.0839
+    },
+    {
+     "date": "2024-12-01",
+     "type": "P",
+     "close": 0.56164
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 0.22101
+    }
+   ],
+   "secs": 504.1
+  },
+  "ADAUSDT": {
+   "symbol": "ADAUSDT",
+   "n_bars": 2378,
+   "first": "2020-01-31",
+   "last": "2026-08-04",
+   "gsadf_obs": 3.495,
+   "gsadf_wild_p": 0.0758,
+   "gsadf_wild_q95": 3.666,
+   "share_days_above_cv95": 0.0717,
+   "cv95_mc_se_median": 0.079,
+   "episodes_cv95_min5": [
+    {
+     "start": "2020-06-03",
+     "end": "2020-06-08",
+     "days": 6,
+     "peak_stat": -0.116,
+     "peak_date": "2020-06-04"
+    },
+    {
+     "start": "2021-02-05",
+     "end": "2021-05-18",
+     "days": 103,
+     "peak_stat": 2.733,
+     "peak_date": "2021-02-10"
+    },
+    {
+     "start": "2023-11-08",
+     "end": "2023-11-12",
+     "days": 5,
+     "peak_stat": 1.992,
+     "peak_date": "2023-11-10"
+    },
+    {
+     "start": "2023-12-05",
+     "end": "2023-12-14",
+     "days": 10,
+     "peak_stat": 3.293,
+     "peak_date": "2023-12-13"
+    },
+    {
+     "start": "2024-11-19",
+     "end": "2024-11-24",
+     "days": 6,
+     "peak_stat": 3.495,
+     "peak_date": "2024-11-23"
+    },
+    {
+     "start": "2024-11-27",
+     "end": "2024-12-08",
+     "days": 12,
+     "peak_stat": 2.373,
+     "peak_date": "2024-12-02"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-06-03",
+     "end": "2020-06-08",
+     "days": 6,
+     "peak_stat": -0.116,
+     "peak_date": "2020-06-04"
+    },
+    {
+     "start": "2021-02-05",
+     "end": "2021-05-18",
+     "days": 103,
+     "peak_stat": 2.733,
+     "peak_date": "2021-02-10"
+    },
+    {
+     "start": "2023-11-08",
+     "end": "2023-11-12",
+     "days": 5,
+     "peak_stat": 1.992,
+     "peak_date": "2023-11-10"
+    },
+    {
+     "start": "2023-11-18",
+     "end": "2023-11-20",
+     "days": 3,
+     "peak_stat": 1.021,
+     "peak_date": "2023-11-19"
+    },
+    {
+     "start": "2023-12-05",
+     "end": "2023-12-14",
+     "days": 10,
+     "peak_stat": 3.293,
+     "peak_date": "2023-12-13"
+    },
+    {
+     "start": "2024-11-10",
+     "end": "2024-11-11",
+     "days": 2,
+     "peak_stat": 2.402,
+     "peak_date": "2024-11-11"
+    },
+    {
+     "start": "2024-11-15",
+     "end": "2024-11-16",
+     "days": 2,
+     "peak_stat": 2.497,
+     "peak_date": "2024-11-16"
+    },
+    {
+     "start": "2024-11-19",
+     "end": "2024-11-24",
+     "days": 6,
+     "peak_stat": 3.495,
+     "peak_date": "2024-11-23"
+    },
+    {
+     "start": "2024-11-27",
+     "end": "2024-12-08",
+     "days": 12,
+     "peak_stat": 2.373,
+     "peak_date": "2024-12-02"
+    },
+    {
+     "start": "2026-06-04",
+     "end": "2026-06-06",
+     "days": 3,
+     "peak_stat": 3.075,
+     "peak_date": "2026-06-05"
+    },
+    {
+     "start": "2026-06-24",
+     "end": "2026-06-25",
+     "days": 2,
+     "peak_stat": 0.84,
+     "peak_date": "2026-06-25"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 1.0534
+    },
+    {
+     "date": "2021-09-03",
+     "type": "P",
+     "close": 2.967
+    },
+    {
+     "date": "2022-12-29",
+     "type": "T",
+     "close": 0.2436
+    },
+    {
+     "date": "2023-04-15",
+     "type": "P",
+     "close": 0.4525
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 0.2419
+    },
+    {
+     "date": "2024-03-11",
+     "type": "P",
+     "close": 0.7766
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 0.3117
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 1.2288
+    },
+    {
+     "date": "2025-06-22",
+     "type": "T",
+     "close": 0.5415
+    },
+    {
+     "date": "2025-08-17",
+     "type": "P",
+     "close": 0.9607
+    }
+   ],
+   "secs": 506.6
+  },
+  "XMRUSDT": {
+   "symbol": "XMRUSDT",
+   "n_bars": 2375,
+   "first": "2020-02-03",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.024,
+   "gsadf_wild_p": 0.7565,
+   "gsadf_wild_q95": 4.458,
+   "share_days_above_cv95": 0.0105,
+   "cv95_mc_se_median": 0.078,
+   "episodes_cv95_min5": [
+    {
+     "start": "2025-05-09",
+     "end": "2025-05-26",
+     "days": 18,
+     "peak_stat": 2.024,
+     "peak_date": "2025-05-21"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-08-05",
+     "end": "2020-08-08",
+     "days": 4,
+     "peak_stat": 0.776,
+     "peak_date": "2020-08-06"
+    },
+    {
+     "start": "2025-05-09",
+     "end": "2025-05-26",
+     "days": 18,
+     "peak_stat": 2.024,
+     "peak_date": "2025-05-21"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-09",
+     "type": "P",
+     "close": 484.49
+    },
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 182.69
+    },
+    {
+     "date": "2022-04-21",
+     "type": "P",
+     "close": 278.45
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 104.15
+    },
+    {
+     "date": "2023-01-29",
+     "type": "P",
+     "close": 186.14
+    },
+    {
+     "date": "2024-02-06",
+     "type": "T",
+     "close": 105.62
+    },
+    {
+     "date": "2026-01-14",
+     "type": "P",
+     "close": 710.77
+    }
+   ],
+   "secs": 496.4
+  },
+  "DASHUSDT": {
+   "symbol": "DASHUSDT",
+   "n_bars": 2374,
+   "first": "2020-02-04",
+   "last": "2026-08-04",
+   "gsadf_obs": 4.485,
+   "gsadf_wild_p": 0.0359,
+   "gsadf_wild_q95": 4.255,
+   "share_days_above_cv95": 0.0066,
+   "cv95_mc_se_median": 0.085,
+   "episodes_cv95_min5": [
+    {
+     "start": "2024-12-01",
+     "end": "2024-12-08",
+     "days": 8,
+     "peak_stat": 4.485,
+     "peak_date": "2024-12-05"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2024-12-01",
+     "end": "2024-12-08",
+     "days": 8,
+     "peak_stat": 4.485,
+     "peak_date": "2024-12-05"
+    },
+    {
+     "start": "2025-11-02",
+     "end": "2025-11-04",
+     "days": 3,
+     "peak_stat": 3.882,
+     "peak_date": "2025-11-03"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-11-03",
+     "type": "T",
+     "close": 64.32
+    },
+    {
+     "date": "2021-05-06",
+     "type": "P",
+     "close": 443.84
+    },
+    {
+     "date": "2022-11-09",
+     "type": "T",
+     "close": 32.13
+    },
+    {
+     "date": "2023-02-27",
+     "type": "P",
+     "close": 74.26
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 24.71
+    },
+    {
+     "date": "2024-12-05",
+     "type": "P",
+     "close": 64.91
+    },
+    {
+     "date": "2025-06-22",
+     "type": "T",
+     "close": 18.28
+    },
+    {
+     "date": "2025-11-04",
+     "type": "P",
+     "close": 120.68
+    }
+   ],
+   "secs": 497.1
+  },
+  "ZECUSDT": {
+   "symbol": "ZECUSDT",
+   "n_bars": 2373,
+   "first": "2020-02-05",
+   "last": "2026-08-04",
+   "gsadf_obs": 4.217,
+   "gsadf_wild_p": 0.0439,
+   "gsadf_wild_q95": 4.003,
+   "share_days_above_cv95": 0.0307,
+   "cv95_mc_se_median": 0.087,
+   "episodes_cv95_min5": [
+    {
+     "start": "2025-10-01",
+     "end": "2025-10-06",
+     "days": 6,
+     "peak_stat": 3.579,
+     "peak_date": "2025-10-04"
+    },
+    {
+     "start": "2025-10-09",
+     "end": "2025-10-14",
+     "days": 6,
+     "peak_stat": 4.217,
+     "peak_date": "2025-10-11"
+    },
+    {
+     "start": "2025-10-24",
+     "end": "2025-11-30",
+     "days": 38,
+     "peak_stat": 3.814,
+     "peak_date": "2025-11-07"
+    },
+    {
+     "start": "2025-12-27",
+     "end": "2026-01-07",
+     "days": 12,
+     "peak_stat": 1.468,
+     "peak_date": "2025-12-29"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-08-05",
+     "end": "2020-08-06",
+     "days": 2,
+     "peak_stat": 0.882,
+     "peak_date": "2020-08-05"
+    },
+    {
+     "start": "2025-10-01",
+     "end": "2025-10-06",
+     "days": 6,
+     "peak_stat": 3.579,
+     "peak_date": "2025-10-04"
+    },
+    {
+     "start": "2025-10-09",
+     "end": "2025-10-14",
+     "days": 6,
+     "peak_stat": 4.217,
+     "peak_date": "2025-10-11"
+    },
+    {
+     "start": "2025-10-20",
+     "end": "2025-10-21",
+     "days": 2,
+     "peak_stat": 2.189,
+     "peak_date": "2025-10-20"
+    },
+    {
+     "start": "2025-10-24",
+     "end": "2025-11-30",
+     "days": 38,
+     "peak_stat": 3.814,
+     "peak_date": "2025-11-07"
+    },
+    {
+     "start": "2025-12-27",
+     "end": "2026-01-07",
+     "days": 12,
+     "peak_stat": 1.468,
+     "peak_date": "2025-12-29"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-07",
+     "type": "P",
+     "close": 320.33
+    },
+    {
+     "date": "2024-07-05",
+     "type": "T",
+     "close": 18.28
+    },
+    {
+     "date": "2024-12-02",
+     "type": "P",
+     "close": 74.72
+    },
+    {
+     "date": "2025-03-10",
+     "type": "T",
+     "close": 29.15
+    },
+    {
+     "date": "2025-11-16",
+     "type": "P",
+     "close": 698.69
+    },
+    {
+     "date": "2026-03-07",
+     "type": "T",
+     "close": 197.13
+    }
+   ],
+   "secs": 528.1
+  },
+  "XTZUSDT": {
+   "symbol": "XTZUSDT",
+   "n_bars": 2372,
+   "first": "2020-02-06",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.438,
+   "gsadf_wild_p": 0.9022,
+   "gsadf_wild_q95": 3.862,
+   "share_days_above_cv95": 0.0035,
+   "cv95_mc_se_median": 0.081,
+   "episodes_cv95_min5": [],
+   "episodes_cv95_min2": [
+    {
+     "start": "2026-06-28",
+     "end": "2026-06-30",
+     "days": 3,
+     "peak_stat": 0.885,
+     "peak_date": "2026-06-30"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-08-12",
+     "type": "P",
+     "close": 4.371
+    },
+    {
+     "date": "2020-12-23",
+     "type": "T",
+     "close": 1.817
+    },
+    {
+     "date": "2021-10-03",
+     "type": "P",
+     "close": 8.715
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 0.624
+    },
+    {
+     "date": "2024-12-07",
+     "type": "P",
+     "close": 1.794
+    },
+    {
+     "date": "2025-04-16",
+     "type": "T",
+     "close": 0.491
+    }
+   ],
+   "secs": 531.0
+  },
+  "ATOMUSDT": {
+   "symbol": "ATOMUSDT",
+   "n_bars": 2371,
+   "first": "2020-02-07",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.285,
+   "gsadf_wild_p": 0.4391,
+   "gsadf_wild_q95": 3.482,
+   "share_days_above_cv95": 0.0158,
+   "cv95_mc_se_median": 0.082,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-02-11",
+     "end": "2021-02-21",
+     "days": 11,
+     "peak_stat": 2.168,
+     "peak_date": "2021-02-16"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-11",
+     "end": "2021-02-21",
+     "days": 11,
+     "peak_stat": 2.168,
+     "peak_date": "2021-02-16"
+    },
+    {
+     "start": "2022-05-11",
+     "end": "2022-05-13",
+     "days": 3,
+     "peak_stat": 2.285,
+     "peak_date": "2022-05-12"
+    },
+    {
+     "start": "2022-06-11",
+     "end": "2022-06-14",
+     "days": 4,
+     "peak_stat": 1.131,
+     "peak_date": "2022-06-14"
+    },
+    {
+     "start": "2022-06-16",
+     "end": "2022-06-18",
+     "days": 3,
+     "peak_stat": 0.973,
+     "peak_date": "2022-06-18"
+    },
+    {
+     "start": "2023-09-11",
+     "end": "2023-09-12",
+     "days": 2,
+     "peak_stat": 0.595,
+     "peak_date": "2023-09-11"
+    },
+    {
+     "start": "2024-12-06",
+     "end": "2024-12-08",
+     "days": 3,
+     "peak_stat": 1.254,
+     "peak_date": "2024-12-06"
+    },
+    {
+     "start": "2026-07-31",
+     "end": "2026-08-01",
+     "days": 2,
+     "peak_stat": 0.491,
+     "peak_date": "2026-07-31"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-06-22",
+     "type": "T",
+     "close": 8.99
+    },
+    {
+     "date": "2021-09-19",
+     "type": "P",
+     "close": 44.27
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 6.076
+    },
+    {
+     "date": "2022-09-16",
+     "type": "P",
+     "close": 16.582
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 6.261
+    },
+    {
+     "date": "2024-03-06",
+     "type": "P",
+     "close": 14.235
+    },
+    {
+     "date": "2025-03-10",
+     "type": "T",
+     "close": 3.577
+    }
+   ],
+   "secs": 524.9
+  },
+  "BNBUSDT": {
+   "symbol": "BNBUSDT",
+   "n_bars": 2368,
+   "first": "2020-02-10",
+   "last": "2026-08-04",
+   "gsadf_obs": 6.263,
+   "gsadf_wild_p": 0.01,
+   "gsadf_wild_q95": 4.995,
+   "share_days_above_cv95": 0.0641,
+   "cv95_mc_se_median": 0.083,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-02-08",
+     "end": "2021-03-24",
+     "days": 45,
+     "peak_stat": 6.263,
+     "peak_date": "2021-02-19"
+    },
+    {
+     "start": "2021-03-26",
+     "end": "2021-05-18",
+     "days": 54,
+     "peak_stat": 2.595,
+     "peak_date": "2021-04-12"
+    },
+    {
+     "start": "2024-02-25",
+     "end": "2024-03-04",
+     "days": 9,
+     "peak_stat": 1.203,
+     "peak_date": "2024-02-28"
+    },
+    {
+     "start": "2024-03-06",
+     "end": "2024-03-18",
+     "days": 13,
+     "peak_stat": 3.606,
+     "peak_date": "2024-03-13"
+    },
+    {
+     "start": "2024-06-04",
+     "end": "2024-06-09",
+     "days": 6,
+     "peak_stat": 0.942,
+     "peak_date": "2024-06-06"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-05",
+     "end": "2021-02-06",
+     "days": 2,
+     "peak_stat": 1.993,
+     "peak_date": "2021-02-06"
+    },
+    {
+     "start": "2021-02-08",
+     "end": "2021-03-24",
+     "days": 45,
+     "peak_stat": 6.263,
+     "peak_date": "2021-02-19"
+    },
+    {
+     "start": "2021-03-26",
+     "end": "2021-05-18",
+     "days": 54,
+     "peak_stat": 2.595,
+     "peak_date": "2021-04-12"
+    },
+    {
+     "start": "2024-02-25",
+     "end": "2024-03-04",
+     "days": 9,
+     "peak_stat": 1.203,
+     "peak_date": "2024-02-28"
+    },
+    {
+     "start": "2024-03-06",
+     "end": "2024-03-18",
+     "days": 13,
+     "peak_stat": 3.606,
+     "peak_date": "2024-03-13"
+    },
+    {
+     "start": "2024-03-28",
+     "end": "2024-03-31",
+     "days": 4,
+     "peak_stat": 1.766,
+     "peak_date": "2024-03-29"
+    },
+    {
+     "start": "2024-04-10",
+     "end": "2024-04-11",
+     "days": 2,
+     "peak_stat": 1.276,
+     "peak_date": "2024-04-10"
+    },
+    {
+     "start": "2024-06-04",
+     "end": "2024-06-09",
+     "days": 6,
+     "peak_stat": 0.942,
+     "peak_date": "2024-06-06"
+    },
+    {
+     "start": "2025-09-20",
+     "end": "2025-09-21",
+     "days": 2,
+     "peak_stat": 0.956,
+     "peak_date": "2025-09-20"
+    },
+    {
+     "start": "2025-10-06",
+     "end": "2025-10-08",
+     "days": 3,
+     "peak_stat": 1.944,
+     "peak_date": "2025-10-07"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-03",
+     "type": "P",
+     "close": 676.967
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 196.8
+    },
+    {
+     "date": "2022-11-04",
+     "type": "P",
+     "close": 354.36
+    },
+    {
+     "date": "2023-10-12",
+     "type": "T",
+     "close": 205.29
+    },
+    {
+     "date": "2024-12-07",
+     "type": "P",
+     "close": 750.33
+    },
+    {
+     "date": "2025-03-10",
+     "type": "T",
+     "close": 531.25
+    },
+    {
+     "date": "2025-10-08",
+     "type": "P",
+     "close": 1306.84
+    }
+   ],
+   "secs": 537.1
+  },
+  "ONTUSDT": {
+   "symbol": "ONTUSDT",
+   "n_bars": 2367,
+   "first": "2020-02-11",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.094,
+   "gsadf_wild_p": 0.5988,
+   "gsadf_wild_q95": 4.013,
+   "share_days_above_cv95": 0.0018,
+   "cv95_mc_se_median": 0.087,
+   "episodes_cv95_min5": [],
+   "episodes_cv95_min2": [],
+   "events_PS_half": [
+    {
+     "date": "2020-08-22",
+     "type": "P",
+     "close": 0.9186
+    },
+    {
+     "date": "2020-12-23",
+     "type": "T",
+     "close": 0.4085
+    },
+    {
+     "date": "2021-05-09",
+     "type": "P",
+     "close": 2.6936
+    },
+    {
+     "date": "2022-12-28",
+     "type": "T",
+     "close": 0.1484
+    },
+    {
+     "date": "2023-04-16",
+     "type": "P",
+     "close": 0.3036
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 0.1498
+    },
+    {
+     "date": "2024-04-22",
+     "type": "P",
+     "close": 0.4651
+    },
+    {
+     "date": "2026-03-08",
+     "type": "T",
+     "close": 0.0391
+    },
+    {
+     "date": "2026-04-01",
+     "type": "P",
+     "close": 0.1113
+    }
+   ],
+   "secs": 529.0
+  },
+  "IOTAUSDT": {
+   "symbol": "IOTAUSDT",
+   "n_bars": 2366,
+   "first": "2020-02-12",
+   "last": "2026-08-04",
+   "gsadf_obs": 4.587,
+   "gsadf_wild_p": 0.02,
+   "gsadf_wild_q95": 4.064,
+   "share_days_above_cv95": 0.0215,
+   "cv95_mc_se_median": 0.078,
+   "episodes_cv95_min5": [
+    {
+     "start": "2020-08-10",
+     "end": "2020-08-17",
+     "days": 8,
+     "peak_stat": 1.029,
+     "peak_date": "2020-08-15"
+    },
+    {
+     "start": "2021-02-10",
+     "end": "2021-02-22",
+     "days": 13,
+     "peak_stat": 3.075,
+     "peak_date": "2021-02-13"
+    },
+    {
+     "start": "2021-04-13",
+     "end": "2021-04-18",
+     "days": 6,
+     "peak_stat": 1.336,
+     "peak_date": "2021-04-16"
+    },
+    {
+     "start": "2022-05-09",
+     "end": "2022-05-13",
+     "days": 5,
+     "peak_stat": 2.482,
+     "peak_date": "2022-05-11"
+    },
+    {
+     "start": "2024-12-01",
+     "end": "2024-12-08",
+     "days": 8,
+     "peak_stat": 4.587,
+     "peak_date": "2024-12-03"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-08-10",
+     "end": "2020-08-17",
+     "days": 8,
+     "peak_stat": 1.029,
+     "peak_date": "2020-08-15"
+    },
+    {
+     "start": "2021-02-10",
+     "end": "2021-02-22",
+     "days": 13,
+     "peak_stat": 3.075,
+     "peak_date": "2021-02-13"
+    },
+    {
+     "start": "2021-04-10",
+     "end": "2021-04-11",
+     "days": 2,
+     "peak_stat": 1.065,
+     "peak_date": "2021-04-10"
+    },
+    {
+     "start": "2021-04-13",
+     "end": "2021-04-18",
+     "days": 6,
+     "peak_stat": 1.336,
+     "peak_date": "2021-04-16"
+    },
+    {
+     "start": "2022-05-09",
+     "end": "2022-05-13",
+     "days": 5,
+     "peak_stat": 2.482,
+     "peak_date": "2022-05-11"
+    },
+    {
+     "start": "2024-12-01",
+     "end": "2024-12-08",
+     "days": 8,
+     "peak_stat": 4.587,
+     "peak_date": "2024-12-03"
+    },
+    {
+     "start": "2026-06-28",
+     "end": "2026-06-29",
+     "days": 2,
+     "peak_stat": 0.713,
+     "peak_date": "2026-06-29"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-04-16",
+     "type": "P",
+     "close": 2.5145
+    },
+    {
+     "date": "2023-10-12",
+     "type": "T",
+     "close": 0.1388
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 0.4162
+    },
+    {
+     "date": "2024-11-04",
+     "type": "T",
+     "close": 0.1032
+    },
+    {
+     "date": "2024-12-04",
+     "type": "P",
+     "close": 0.4949
+    }
+   ],
+   "secs": 523.5
+  },
+  "BATUSDT": {
+   "symbol": "BATUSDT",
+   "n_bars": 2365,
+   "first": "2020-02-13",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.819,
+   "gsadf_wild_p": 0.7126,
+   "gsadf_wild_q95": 3.79,
+   "share_days_above_cv95": 0.0132,
+   "cv95_mc_se_median": 0.081,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-03-16",
+     "end": "2021-03-21",
+     "days": 6,
+     "peak_stat": 1.819,
+     "peak_date": "2021-03-17"
+    },
+    {
+     "start": "2021-04-08",
+     "end": "2021-04-17",
+     "days": 10,
+     "peak_stat": 1.284,
+     "peak_date": "2021-04-09"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-11",
+     "end": "2021-02-13",
+     "days": 3,
+     "peak_stat": 1.792,
+     "peak_date": "2021-02-12"
+    },
+    {
+     "start": "2021-03-16",
+     "end": "2021-03-21",
+     "days": 6,
+     "peak_stat": 1.819,
+     "peak_date": "2021-03-17"
+    },
+    {
+     "start": "2021-03-28",
+     "end": "2021-03-30",
+     "days": 3,
+     "peak_stat": 0.945,
+     "peak_date": "2021-03-30"
+    },
+    {
+     "start": "2021-04-01",
+     "end": "2021-04-02",
+     "days": 2,
+     "peak_stat": 0.923,
+     "peak_date": "2021-04-02"
+    },
+    {
+     "start": "2021-04-04",
+     "end": "2021-04-06",
+     "days": 3,
+     "peak_stat": 1.052,
+     "peak_date": "2021-04-06"
+    },
+    {
+     "start": "2021-04-08",
+     "end": "2021-04-17",
+     "days": 10,
+     "peak_stat": 1.284,
+     "peak_date": "2021-04-09"
+    },
+    {
+     "start": "2024-12-03",
+     "end": "2024-12-04",
+     "days": 2,
+     "peak_stat": 1.364,
+     "peak_date": "2024-12-03"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-11-03",
+     "type": "T",
+     "close": 0.1809
+    },
+    {
+     "date": "2021-11-27",
+     "type": "P",
+     "close": 1.7655
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 0.1602
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 0.3764
+    },
+    {
+     "date": "2025-06-22",
+     "type": "T",
+     "close": 0.1121
+    },
+    {
+     "date": "2025-12-11",
+     "type": "P",
+     "close": 0.2793
+    }
+   ],
+   "secs": 540.0
+  },
+  "VETUSDT": {
+   "symbol": "VETUSDT",
+   "n_bars": 2364,
+   "first": "2020-02-14",
+   "last": "2026-08-04",
+   "gsadf_obs": 3.618,
+   "gsadf_wild_p": 0.0798,
+   "gsadf_wild_q95": 3.927,
+   "share_days_above_cv95": 0.0449,
+   "cv95_mc_se_median": 0.082,
+   "episodes_cv95_min5": [
+    {
+     "start": "2020-07-05",
+     "end": "2020-07-19",
+     "days": 15,
+     "peak_stat": 2.465,
+     "peak_date": "2020-07-08"
+    },
+    {
+     "start": "2021-03-26",
+     "end": "2021-03-30",
+     "days": 5,
+     "peak_stat": 0.623,
+     "peak_date": "2021-03-26"
+    },
+    {
+     "start": "2021-04-04",
+     "end": "2021-05-11",
+     "days": 38,
+     "peak_stat": 2.184,
+     "peak_date": "2021-04-18"
+    },
+    {
+     "start": "2023-12-19",
+     "end": "2023-12-30",
+     "days": 12,
+     "peak_stat": 1.989,
+     "peak_date": "2023-12-25"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-06-10",
+     "end": "2020-06-13",
+     "days": 4,
+     "peak_stat": 0.865,
+     "peak_date": "2020-06-12"
+    },
+    {
+     "start": "2020-07-05",
+     "end": "2020-07-19",
+     "days": 15,
+     "peak_stat": 2.465,
+     "peak_date": "2020-07-08"
+    },
+    {
+     "start": "2021-03-20",
+     "end": "2021-03-22",
+     "days": 3,
+     "peak_stat": 0.848,
+     "peak_date": "2021-03-21"
+    },
+    {
+     "start": "2021-03-26",
+     "end": "2021-03-30",
+     "days": 5,
+     "peak_stat": 0.623,
+     "peak_date": "2021-03-26"
+    },
+    {
+     "start": "2021-04-01",
+     "end": "2021-04-02",
+     "days": 2,
+     "peak_stat": 0.579,
+     "peak_date": "2021-04-02"
+    },
+    {
+     "start": "2021-04-04",
+     "end": "2021-05-11",
+     "days": 38,
+     "peak_stat": 2.184,
+     "peak_date": "2021-04-18"
+    },
+    {
+     "start": "2021-05-13",
+     "end": "2021-05-16",
+     "days": 4,
+     "peak_stat": 0.657,
+     "peak_date": "2021-05-14"
+    },
+    {
+     "start": "2022-01-22",
+     "end": "2022-01-24",
+     "days": 3,
+     "peak_stat": 0.719,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2023-06-15",
+     "end": "2023-06-18",
+     "days": 4,
+     "peak_stat": 0.558,
+     "peak_date": "2023-06-16"
+    },
+    {
+     "start": "2023-12-12",
+     "end": "2023-12-14",
+     "days": 3,
+     "peak_stat": 1.484,
+     "peak_date": "2023-12-13"
+    },
+    {
+     "start": "2023-12-19",
+     "end": "2023-12-30",
+     "days": 12,
+     "peak_stat": 1.989,
+     "peak_date": "2023-12-25"
+    },
+    {
+     "start": "2024-12-02",
+     "end": "2024-12-03",
+     "days": 2,
+     "peak_stat": 3.618,
+     "peak_date": "2024-12-03"
+    },
+    {
+     "start": "2026-06-05",
+     "end": "2026-06-06",
+     "days": 2,
+     "peak_stat": 1.307,
+     "peak_date": "2026-06-05"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-08-09",
+     "type": "P",
+     "close": 0.021957
+    },
+    {
+     "date": "2020-11-03",
+     "type": "T",
+     "close": 0.00926
+    },
+    {
+     "date": "2021-04-18",
+     "type": "P",
+     "close": 0.254002
+    },
+    {
+     "date": "2023-06-16",
+     "type": "T",
+     "close": 0.01468
+    },
+    {
+     "date": "2024-03-02",
+     "type": "P",
+     "close": 0.05141
+    },
+    {
+     "date": "2024-11-04",
+     "type": "T",
+     "close": 0.019368
+    },
+    {
+     "date": "2024-12-03",
+     "type": "P",
+     "close": 0.077861
+    }
+   ],
+   "secs": 541.1
+  },
+  "NEOUSDT": {
+   "symbol": "NEOUSDT",
+   "n_bars": 2361,
+   "first": "2020-02-17",
+   "last": "2026-08-04",
+   "gsadf_obs": 3.237,
+   "gsadf_wild_p": 0.1776,
+   "gsadf_wild_q95": 4.177,
+   "share_days_above_cv95": 0.0185,
+   "cv95_mc_se_median": 0.079,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-04-14",
+     "end": "2021-04-21",
+     "days": 8,
+     "peak_stat": 2.044,
+     "peak_date": "2021-04-18"
+    },
+    {
+     "start": "2021-05-05",
+     "end": "2021-05-09",
+     "days": 5,
+     "peak_stat": 1.158,
+     "peak_date": "2021-05-06"
+    },
+    {
+     "start": "2025-04-02",
+     "end": "2025-04-07",
+     "days": 6,
+     "peak_stat": 1.49,
+     "peak_date": "2025-04-02"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-13",
+     "end": "2021-02-14",
+     "days": 2,
+     "peak_stat": 1.123,
+     "peak_date": "2021-02-14"
+    },
+    {
+     "start": "2021-04-14",
+     "end": "2021-04-21",
+     "days": 8,
+     "peak_stat": 2.044,
+     "peak_date": "2021-04-18"
+    },
+    {
+     "start": "2021-05-01",
+     "end": "2021-05-03",
+     "days": 3,
+     "peak_stat": 0.968,
+     "peak_date": "2021-05-02"
+    },
+    {
+     "start": "2021-05-05",
+     "end": "2021-05-09",
+     "days": 5,
+     "peak_stat": 1.158,
+     "peak_date": "2021-05-06"
+    },
+    {
+     "start": "2023-11-05",
+     "end": "2023-11-06",
+     "days": 2,
+     "peak_stat": 2.717,
+     "peak_date": "2023-11-05"
+    },
+    {
+     "start": "2025-04-02",
+     "end": "2025-04-07",
+     "days": 6,
+     "peak_stat": 1.49,
+     "peak_date": "2025-04-02"
+    },
+    {
+     "start": "2026-06-27",
+     "end": "2026-06-28",
+     "days": 2,
+     "peak_stat": 0.538,
+     "peak_date": "2026-06-27"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-12-23",
+     "type": "T",
+     "close": 13.449
+    },
+    {
+     "date": "2021-05-06",
+     "type": "P",
+     "close": 122.889
+    },
+    {
+     "date": "2022-12-28",
+     "type": "T",
+     "close": 6.062
+    },
+    {
+     "date": "2023-02-20",
+     "type": "P",
+     "close": 14.603
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 6.597
+    },
+    {
+     "date": "2024-12-03",
+     "type": "P",
+     "close": 26.136
+    },
+    {
+     "date": "2025-04-02",
+     "type": "T",
+     "close": 4.603
+    },
+    {
+     "date": "2025-08-24",
+     "type": "P",
+     "close": 7.746
+    }
+   ],
+   "secs": 538.4
+  },
+  "QTUMUSDT": {
+   "symbol": "QTUMUSDT",
+   "n_bars": 2358,
+   "first": "2020-02-20",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.488,
+   "gsadf_wild_p": 0.3792,
+   "gsadf_wild_q95": 3.823,
+   "share_days_above_cv95": 0.011,
+   "cv95_mc_se_median": 0.08,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-04-05",
+     "end": "2021-04-21",
+     "days": 17,
+     "peak_stat": 1.491,
+     "peak_date": "2021-04-08"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-08-16",
+     "end": "2020-08-17",
+     "days": 2,
+     "peak_stat": 0.39,
+     "peak_date": "2020-08-17"
+    },
+    {
+     "start": "2021-04-05",
+     "end": "2021-04-21",
+     "days": 17,
+     "peak_stat": 1.491,
+     "peak_date": "2021-04-08"
+    },
+    {
+     "start": "2021-05-07",
+     "end": "2021-05-09",
+     "days": 3,
+     "peak_stat": 1.293,
+     "peak_date": "2021-05-07"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-09",
+     "type": "P",
+     "close": 27.376
+    },
+    {
+     "date": "2022-12-31",
+     "type": "T",
+     "close": 1.83
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 5.481
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 1.99
+    },
+    {
+     "date": "2024-12-03",
+     "type": "P",
+     "close": 5.738
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 1.702
+    },
+    {
+     "date": "2025-08-24",
+     "type": "P",
+     "close": 3.098
+    }
+   ],
+   "secs": 537.1
+  },
+  "IOSTUSDT": {
+   "symbol": "IOSTUSDT",
+   "n_bars": 2357,
+   "first": "2020-02-21",
+   "last": "2026-08-04",
+   "gsadf_obs": 4.44,
+   "gsadf_wild_p": 0.0359,
+   "gsadf_wild_q95": 3.966,
+   "share_days_above_cv95": 0.0309,
+   "cv95_mc_se_median": 0.083,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-02-17",
+     "end": "2021-02-24",
+     "days": 8,
+     "peak_stat": 2.189,
+     "peak_date": "2021-02-22"
+    },
+    {
+     "start": "2021-04-12",
+     "end": "2021-04-21",
+     "days": 10,
+     "peak_stat": 0.919,
+     "peak_date": "2021-04-15"
+    },
+    {
+     "start": "2024-12-01",
+     "end": "2024-12-06",
+     "days": 6,
+     "peak_stat": 2.638,
+     "peak_date": "2024-12-03"
+    },
+    {
+     "start": "2026-07-05",
+     "end": "2026-08-04",
+     "days": 31,
+     "peak_stat": 0.701,
+     "peak_date": "2026-07-29"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-01-14",
+     "end": "2021-01-15",
+     "days": 2,
+     "peak_stat": 4.44,
+     "peak_date": "2021-01-15"
+    },
+    {
+     "start": "2021-02-12",
+     "end": "2021-02-13",
+     "days": 2,
+     "peak_stat": 1.454,
+     "peak_date": "2021-02-13"
+    },
+    {
+     "start": "2021-02-17",
+     "end": "2021-02-24",
+     "days": 8,
+     "peak_stat": 2.189,
+     "peak_date": "2021-02-22"
+    },
+    {
+     "start": "2021-04-12",
+     "end": "2021-04-21",
+     "days": 10,
+     "peak_stat": 0.919,
+     "peak_date": "2021-04-15"
+    },
+    {
+     "start": "2021-09-04",
+     "end": "2021-09-06",
+     "days": 3,
+     "peak_stat": 0.911,
+     "peak_date": "2021-09-06"
+    },
+    {
+     "start": "2021-09-08",
+     "end": "2021-09-09",
+     "days": 2,
+     "peak_stat": 1.11,
+     "peak_date": "2021-09-08"
+    },
+    {
+     "start": "2024-12-01",
+     "end": "2024-12-06",
+     "days": 6,
+     "peak_stat": 2.638,
+     "peak_date": "2024-12-03"
+    },
+    {
+     "start": "2026-07-05",
+     "end": "2026-08-04",
+     "days": 31,
+     "peak_stat": 0.701,
+     "peak_date": "2026-07-29"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-11-04",
+     "type": "T",
+     "close": 0.004305
+    },
+    {
+     "date": "2021-09-09",
+     "type": "P",
+     "close": 0.080558
+    },
+    {
+     "date": "2022-12-29",
+     "type": "T",
+     "close": 0.006628
+    },
+    {
+     "date": "2023-02-20",
+     "type": "P",
+     "close": 0.014359
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 0.006715
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 0.014183
+    },
+    {
+     "date": "2024-11-04",
+     "type": "T",
+     "close": 0.004235
+    },
+    {
+     "date": "2024-12-03",
+     "type": "P",
+     "close": 0.011491
+    }
+   ],
+   "secs": 498.0
+  },
+  "THETAUSDT": {
+   "symbol": "THETAUSDT",
+   "n_bars": 2261,
+   "first": "2020-05-27",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.901,
+   "gsadf_wild_p": 0.1218,
+   "gsadf_wild_q95": 3.317,
+   "share_days_above_cv95": 0.0576,
+   "cv95_mc_se_median": 0.08,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-02-15",
+     "end": "2021-02-22",
+     "days": 8,
+     "peak_stat": 0.854,
+     "peak_date": "2021-02-19"
+    },
+    {
+     "start": "2021-03-01",
+     "end": "2021-05-11",
+     "days": 72,
+     "peak_stat": 2.329,
+     "peak_date": "2021-03-23"
+    },
+    {
+     "start": "2023-11-08",
+     "end": "2023-11-12",
+     "days": 5,
+     "peak_stat": 2.379,
+     "peak_date": "2023-11-10"
+    },
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-18",
+     "days": 16,
+     "peak_stat": 2.901,
+     "peak_date": "2024-03-11"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-12-25",
+     "end": "2020-12-26",
+     "days": 2,
+     "peak_stat": 2.631,
+     "peak_date": "2020-12-26"
+    },
+    {
+     "start": "2020-12-31",
+     "end": "2021-01-03",
+     "days": 4,
+     "peak_stat": 2.615,
+     "peak_date": "2021-01-02"
+    },
+    {
+     "start": "2021-02-12",
+     "end": "2021-02-13",
+     "days": 2,
+     "peak_stat": 0.803,
+     "peak_date": "2021-02-13"
+    },
+    {
+     "start": "2021-02-15",
+     "end": "2021-02-22",
+     "days": 8,
+     "peak_stat": 0.854,
+     "peak_date": "2021-02-19"
+    },
+    {
+     "start": "2021-03-01",
+     "end": "2021-05-11",
+     "days": 72,
+     "peak_stat": 2.329,
+     "peak_date": "2021-03-23"
+    },
+    {
+     "start": "2023-06-13",
+     "end": "2023-06-14",
+     "days": 2,
+     "peak_stat": 0.692,
+     "peak_date": "2023-06-14"
+    },
+    {
+     "start": "2023-11-08",
+     "end": "2023-11-12",
+     "days": 5,
+     "peak_stat": 2.379,
+     "peak_date": "2023-11-10"
+    },
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-18",
+     "days": 16,
+     "peak_stat": 2.901,
+     "peak_date": "2024-03-11"
+    },
+    {
+     "start": "2024-12-05",
+     "end": "2024-12-06",
+     "days": 2,
+     "peak_stat": 1.362,
+     "peak_date": "2024-12-06"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-04-16",
+     "type": "P",
+     "close": 14.2172
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 0.5647
+    },
+    {
+     "date": "2024-03-11",
+     "type": "P",
+     "close": 3.4691
+    },
+    {
+     "date": "2024-11-04",
+     "type": "T",
+     "close": 1.0202
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 3.1523
+    }
+   ],
+   "secs": 468.1
+  },
+  "ALGOUSDT": {
+   "symbol": "ALGOUSDT",
+   "n_bars": 2241,
+   "first": "2020-06-16",
+   "last": "2026-08-04",
+   "gsadf_obs": 3.488,
+   "gsadf_wild_p": 0.1058,
+   "gsadf_wild_q95": 3.919,
+   "share_days_above_cv95": 0.0242,
+   "cv95_mc_se_median": 0.075,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-02-08",
+     "end": "2021-02-15",
+     "days": 8,
+     "peak_stat": 3.01,
+     "peak_date": "2021-02-12"
+    },
+    {
+     "start": "2023-06-10",
+     "end": "2023-06-15",
+     "days": 6,
+     "peak_stat": 0.935,
+     "peak_date": "2023-06-10"
+    },
+    {
+     "start": "2023-12-09",
+     "end": "2023-12-14",
+     "days": 6,
+     "peak_stat": 1.698,
+     "peak_date": "2023-12-14"
+    },
+    {
+     "start": "2023-12-21",
+     "end": "2023-12-29",
+     "days": 9,
+     "peak_stat": 1.63,
+     "peak_date": "2023-12-22"
+    },
+    {
+     "start": "2024-11-28",
+     "end": "2024-12-08",
+     "days": 11,
+     "peak_stat": 3.488,
+     "peak_date": "2024-11-29"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-08",
+     "end": "2021-02-15",
+     "days": 8,
+     "peak_stat": 3.01,
+     "peak_date": "2021-02-12"
+    },
+    {
+     "start": "2021-02-17",
+     "end": "2021-02-19",
+     "days": 3,
+     "peak_stat": 1.177,
+     "peak_date": "2021-02-18"
+    },
+    {
+     "start": "2023-06-10",
+     "end": "2023-06-15",
+     "days": 6,
+     "peak_stat": 0.935,
+     "peak_date": "2023-06-10"
+    },
+    {
+     "start": "2023-12-09",
+     "end": "2023-12-14",
+     "days": 6,
+     "peak_stat": 1.698,
+     "peak_date": "2023-12-14"
+    },
+    {
+     "start": "2023-12-21",
+     "end": "2023-12-29",
+     "days": 9,
+     "peak_stat": 1.63,
+     "peak_date": "2023-12-22"
+    },
+    {
+     "start": "2024-03-12",
+     "end": "2024-03-13",
+     "days": 2,
+     "peak_stat": 0.786,
+     "peak_date": "2024-03-12"
+    },
+    {
+     "start": "2024-11-23",
+     "end": "2024-11-24",
+     "days": 2,
+     "peak_stat": 2.531,
+     "peak_date": "2024-11-23"
+    },
+    {
+     "start": "2024-11-28",
+     "end": "2024-12-08",
+     "days": 11,
+     "peak_stat": 3.488,
+     "peak_date": "2024-11-29"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 0.6952
+    },
+    {
+     "date": "2021-09-12",
+     "type": "P",
+     "close": 2.3792
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 0.0885
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 0.3189
+    },
+    {
+     "date": "2024-11-04",
+     "type": "T",
+     "close": 0.1091
+    },
+    {
+     "date": "2024-12-07",
+     "type": "P",
+     "close": 0.5098
+    }
+   ],
+   "secs": 461.5
+  },
+  "ZILUSDT": {
+   "symbol": "ZILUSDT",
+   "n_bars": 2239,
+   "first": "2020-06-18",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.449,
+   "gsadf_wild_p": 0.3533,
+   "gsadf_wild_q95": 3.528,
+   "share_days_above_cv95": 0.0195,
+   "cv95_mc_se_median": 0.079,
+   "episodes_cv95_min5": [
+    {
+     "start": "2020-12-22",
+     "end": "2021-01-01",
+     "days": 11,
+     "peak_stat": 2.449,
+     "peak_date": "2020-12-26"
+    },
+    {
+     "start": "2021-02-09",
+     "end": "2021-02-21",
+     "days": 13,
+     "peak_stat": 1.208,
+     "peak_date": "2021-02-13"
+    },
+    {
+     "start": "2024-12-02",
+     "end": "2024-12-08",
+     "days": 7,
+     "peak_stat": 2.434,
+     "peak_date": "2024-12-03"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-12-22",
+     "end": "2021-01-01",
+     "days": 11,
+     "peak_stat": 2.449,
+     "peak_date": "2020-12-26"
+    },
+    {
+     "start": "2021-02-09",
+     "end": "2021-02-21",
+     "days": 13,
+     "peak_stat": 1.208,
+     "peak_date": "2021-02-13"
+    },
+    {
+     "start": "2024-12-02",
+     "end": "2024-12-08",
+     "days": 7,
+     "peak_stat": 2.434,
+     "peak_date": "2024-12-03"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-04-16",
+     "type": "P",
+     "close": 0.23711
+    },
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 0.05333
+    },
+    {
+     "date": "2022-04-01",
+     "type": "P",
+     "close": 0.18456
+    },
+    {
+     "date": "2022-12-31",
+     "type": "T",
+     "close": 0.01583
+    },
+    {
+     "date": "2023-02-23",
+     "type": "P",
+     "close": 0.03538
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 0.01505
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 0.04054
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 0.01235
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 0.03597
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 0.00961
+    }
+   ],
+   "secs": 462.9
+  },
+  "KNCUSDT": {
+   "symbol": "KNCUSDT",
+   "n_bars": 2235,
+   "first": "2020-06-22",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.81,
+   "gsadf_wild_p": 0.6886,
+   "gsadf_wild_q95": 3.522,
+   "share_days_above_cv95": 0.007,
+   "cv95_mc_se_median": 0.075,
+   "episodes_cv95_min5": [
+    {
+     "start": "2024-12-03",
+     "end": "2024-12-08",
+     "days": 6,
+     "peak_stat": 1.494,
+     "peak_date": "2024-12-04"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2024-03-13",
+     "end": "2024-03-14",
+     "days": 2,
+     "peak_stat": 1.81,
+     "peak_date": "2024-03-14"
+    },
+    {
+     "start": "2024-12-03",
+     "end": "2024-12-08",
+     "days": 6,
+     "peak_stat": 1.494,
+     "peak_date": "2024-12-04"
+    },
+    {
+     "start": "2026-01-31",
+     "end": "2026-02-01",
+     "days": 2,
+     "peak_stat": 0.993,
+     "peak_date": "2026-01-31"
+    },
+    {
+     "start": "2026-02-23",
+     "end": "2026-02-24",
+     "days": 2,
+     "peak_stat": 0.945,
+     "peak_date": "2026-02-24"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-11-04",
+     "type": "T",
+     "close": 0.70641
+    },
+    {
+     "date": "2021-04-10",
+     "type": "P",
+     "close": 3.78879
+    },
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 1.165
+    },
+    {
+     "date": "2022-04-27",
+     "type": "P",
+     "close": 5.561
+    },
+    {
+     "date": "2022-12-31",
+     "type": "T",
+     "close": 0.4562
+    },
+    {
+     "date": "2024-03-14",
+     "type": "P",
+     "close": 1.1251
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 0.2718
+    },
+    {
+     "date": "2025-07-12",
+     "type": "P",
+     "close": 0.6179
+    }
+   ],
+   "secs": 461.2
+  },
+  "ZRXUSDT": {
+   "symbol": "ZRXUSDT",
+   "n_bars": 2233,
+   "first": "2020-06-24",
+   "last": "2026-08-04",
+   "gsadf_obs": 5.025,
+   "gsadf_wild_p": 0.006,
+   "gsadf_wild_q95": 3.915,
+   "share_days_above_cv95": 0.0089,
+   "cv95_mc_se_median": 0.077,
+   "episodes_cv95_min5": [
+    {
+     "start": "2024-03-10",
+     "end": "2024-03-18",
+     "days": 9,
+     "peak_stat": 5.025,
+     "peak_date": "2024-03-14"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-11",
+     "end": "2021-02-14",
+     "days": 4,
+     "peak_stat": 2.069,
+     "peak_date": "2021-02-11"
+    },
+    {
+     "start": "2023-11-13",
+     "end": "2023-11-15",
+     "days": 3,
+     "peak_stat": 1.809,
+     "peak_date": "2023-11-13"
+    },
+    {
+     "start": "2024-03-10",
+     "end": "2024-03-18",
+     "days": 9,
+     "peak_stat": 5.025,
+     "peak_date": "2024-03-14"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-11-04",
+     "type": "T",
+     "close": 0.3174
+    },
+    {
+     "date": "2021-04-13",
+     "type": "P",
+     "close": 2.3011
+    },
+    {
+     "date": "2022-12-31",
+     "type": "T",
+     "close": 0.1476
+    },
+    {
+     "date": "2023-04-04",
+     "type": "P",
+     "close": 0.332
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 0.158
+    },
+    {
+     "date": "2024-03-16",
+     "type": "P",
+     "close": 1.3597
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 0.2606
+    },
+    {
+     "date": "2024-12-08",
+     "type": "P",
+     "close": 0.7649
+    }
+   ],
+   "secs": 473.3
+  },
+  "COMPUSDT": {
+   "symbol": "COMPUSDT",
+   "n_bars": 2227,
+   "first": "2020-06-30",
+   "last": "2026-08-04",
+   "gsadf_obs": 3.535,
+   "gsadf_wild_p": 0.0958,
+   "gsadf_wild_q95": 4.058,
+   "share_days_above_cv95": 0.0182,
+   "cv95_mc_se_median": 0.075,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-02-04",
+     "end": "2021-02-14",
+     "days": 11,
+     "peak_stat": 1.976,
+     "peak_date": "2021-02-05"
+    },
+    {
+     "start": "2022-06-12",
+     "end": "2022-06-19",
+     "days": 8,
+     "peak_stat": 1.487,
+     "peak_date": "2022-06-18"
+    },
+    {
+     "start": "2024-12-02",
+     "end": "2024-12-08",
+     "days": 7,
+     "peak_stat": 3.535,
+     "peak_date": "2024-12-04"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-04",
+     "end": "2021-02-14",
+     "days": 11,
+     "peak_stat": 1.976,
+     "peak_date": "2021-02-05"
+    },
+    {
+     "start": "2022-01-27",
+     "end": "2022-01-28",
+     "days": 2,
+     "peak_stat": 0.458,
+     "peak_date": "2022-01-27"
+    },
+    {
+     "start": "2022-01-30",
+     "end": "2022-01-31",
+     "days": 2,
+     "peak_stat": 0.525,
+     "peak_date": "2022-01-30"
+    },
+    {
+     "start": "2022-06-12",
+     "end": "2022-06-19",
+     "days": 8,
+     "peak_stat": 1.487,
+     "peak_date": "2022-06-18"
+    },
+    {
+     "start": "2024-02-28",
+     "end": "2024-03-02",
+     "days": 4,
+     "peak_stat": 1.824,
+     "peak_date": "2024-02-28"
+    },
+    {
+     "start": "2024-12-02",
+     "end": "2024-12-08",
+     "days": 7,
+     "peak_stat": 3.535,
+     "peak_date": "2024-12-04"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-11-03",
+     "type": "T",
+     "close": 87.49
+    },
+    {
+     "date": "2021-05-11",
+     "type": "P",
+     "close": 855.06
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 28.67
+    },
+    {
+     "date": "2023-02-20",
+     "type": "P",
+     "close": 57.99
+    },
+    {
+     "date": "2023-06-11",
+     "type": "T",
+     "close": 26.16
+    },
+    {
+     "date": "2024-03-01",
+     "type": "P",
+     "close": 95.16
+    },
+    {
+     "date": "2024-08-07",
+     "type": "T",
+     "close": 37.31
+    },
+    {
+     "date": "2024-12-04",
+     "type": "P",
+     "close": 120.39
+    },
+    {
+     "date": "2026-02-11",
+     "type": "T",
+     "close": 15.84
+    }
+   ],
+   "secs": 474.0
+  },
+  "OMGUSDT": {
+   "symbol": "OMGUSDT",
+   "n_bars": 2225,
+   "first": "2020-07-02",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.102,
+   "gsadf_wild_p": 0.9321,
+   "gsadf_wild_q95": 3.484,
+   "share_days_above_cv95": 0.0014,
+   "cv95_mc_se_median": 0.072,
+   "episodes_cv95_min5": [],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-10-03",
+     "end": "2021-10-04",
+     "days": 2,
+     "peak_stat": 1.102,
+     "peak_date": "2021-10-03"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-12-23",
+     "type": "T",
+     "close": 2.3315
+    },
+    {
+     "date": "2021-11-04",
+     "type": "P",
+     "close": 19.1551
+    },
+    {
+     "date": "2022-12-19",
+     "type": "T",
+     "close": 0.958
+    },
+    {
+     "date": "2023-03-19",
+     "type": "P",
+     "close": 2.291
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 0.4235
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 1.3205
+    },
+    {
+     "date": "2024-09-01",
+     "type": "T",
+     "close": 0.1984
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 0.5993
+    }
+   ],
+   "secs": 471.3
+  },
+  "DOGEUSDT": {
+   "symbol": "DOGEUSDT",
+   "n_bars": 2217,
+   "first": "2020-07-10",
+   "last": "2026-08-04",
+   "gsadf_obs": 4.62,
+   "gsadf_wild_p": 0.0758,
+   "gsadf_wild_q95": 4.857,
+   "share_days_above_cv95": 0.0348,
+   "cv95_mc_se_median": 0.078,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-04-14",
+     "end": "2021-05-11",
+     "days": 28,
+     "peak_stat": 1.578,
+     "peak_date": "2021-04-16"
+    },
+    {
+     "start": "2021-05-13",
+     "end": "2021-05-18",
+     "days": 6,
+     "peak_stat": 1.051,
+     "peak_date": "2021-05-14"
+    },
+    {
+     "start": "2024-11-08",
+     "end": "2024-12-08",
+     "days": 31,
+     "peak_stat": 4.62,
+     "peak_date": "2024-11-12"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-04-14",
+     "end": "2021-05-11",
+     "days": 28,
+     "peak_stat": 1.578,
+     "peak_date": "2021-04-16"
+    },
+    {
+     "start": "2021-05-13",
+     "end": "2021-05-18",
+     "days": 6,
+     "peak_stat": 1.051,
+     "peak_date": "2021-05-14"
+    },
+    {
+     "start": "2023-12-08",
+     "end": "2023-12-10",
+     "days": 3,
+     "peak_stat": 1.164,
+     "peak_date": "2023-12-08"
+    },
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04",
+     "days": 2,
+     "peak_stat": 3.341,
+     "peak_date": "2024-03-04"
+    },
+    {
+     "start": "2024-11-08",
+     "end": "2024-12-08",
+     "days": 31,
+     "peak_stat": 4.62,
+     "peak_date": "2024-11-12"
+    },
+    {
+     "start": "2026-06-30",
+     "end": "2026-07-01",
+     "days": 2,
+     "peak_stat": 0.38,
+     "peak_date": "2026-06-30"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-07",
+     "type": "P",
+     "close": 0.691522
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 0.05287
+    },
+    {
+     "date": "2022-11-01",
+     "type": "P",
+     "close": 0.142
+    },
+    {
+     "date": "2023-10-12",
+     "type": "T",
+     "close": 0.05785
+    },
+    {
+     "date": "2024-03-31",
+     "type": "P",
+     "close": 0.22024
+    },
+    {
+     "date": "2024-09-06",
+     "type": "T",
+     "close": 0.09244
+    },
+    {
+     "date": "2024-12-08",
+     "type": "P",
+     "close": 0.46673
+    }
+   ],
+   "secs": 472.8
+  },
+  "KAVAUSDT": {
+   "symbol": "KAVAUSDT",
+   "n_bars": 2199,
+   "first": "2020-07-28",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.317,
+   "gsadf_wild_p": 0.9102,
+   "gsadf_wild_q95": 3.927,
+   "share_days_above_cv95": 0.0398,
+   "cv95_mc_se_median": 0.078,
+   "episodes_cv95_min5": [
+    {
+     "start": "2024-12-03",
+     "end": "2024-12-08",
+     "days": 6,
+     "peak_stat": 1.3,
+     "peak_date": "2024-12-04"
+    },
+    {
+     "start": "2026-01-29",
+     "end": "2026-03-01",
+     "days": 32,
+     "peak_stat": 1.222,
+     "peak_date": "2026-02-24"
+    },
+    {
+     "start": "2026-07-24",
+     "end": "2026-08-04",
+     "days": 12,
+     "peak_stat": 0.561,
+     "peak_date": "2026-08-01"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-11-04",
+     "end": "2020-11-05",
+     "days": 2,
+     "peak_stat": -0.21,
+     "peak_date": "2020-11-04"
+    },
+    {
+     "start": "2021-02-11",
+     "end": "2021-02-13",
+     "days": 3,
+     "peak_stat": 1.242,
+     "peak_date": "2021-02-12"
+    },
+    {
+     "start": "2022-12-30",
+     "end": "2023-01-02",
+     "days": 4,
+     "peak_stat": 0.856,
+     "peak_date": "2023-01-01"
+    },
+    {
+     "start": "2024-08-04",
+     "end": "2024-08-05",
+     "days": 2,
+     "peak_stat": 1.196,
+     "peak_date": "2024-08-05"
+    },
+    {
+     "start": "2024-12-03",
+     "end": "2024-12-08",
+     "days": 6,
+     "peak_stat": 1.3,
+     "peak_date": "2024-12-04"
+    },
+    {
+     "start": "2025-12-18",
+     "end": "2025-12-21",
+     "days": 4,
+     "peak_stat": 1.182,
+     "peak_date": "2025-12-18"
+    },
+    {
+     "start": "2025-12-23",
+     "end": "2025-12-26",
+     "days": 4,
+     "peak_stat": 0.939,
+     "peak_date": "2025-12-23"
+    },
+    {
+     "start": "2026-01-29",
+     "end": "2026-03-01",
+     "days": 32,
+     "peak_stat": 1.222,
+     "peak_date": "2026-02-24"
+    },
+    {
+     "start": "2026-04-05",
+     "end": "2026-04-06",
+     "days": 2,
+     "peak_stat": 0.76,
+     "peak_date": "2026-04-05"
+    },
+    {
+     "start": "2026-06-28",
+     "end": "2026-06-30",
+     "days": 3,
+     "peak_stat": 0.648,
+     "peak_date": "2026-06-30"
+    },
+    {
+     "start": "2026-07-13",
+     "end": "2026-07-14",
+     "days": 2,
+     "peak_stat": 0.494,
+     "peak_date": "2026-07-14"
+    },
+    {
+     "start": "2026-07-17",
+     "end": "2026-07-20",
+     "days": 4,
+     "peak_stat": 0.491,
+     "peak_date": "2026-07-17"
+    },
+    {
+     "start": "2026-07-24",
+     "end": "2026-08-04",
+     "days": 12,
+     "peak_stat": 0.561,
+     "peak_date": "2026-08-01"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2020-12-23",
+     "type": "T",
+     "close": 1.2618
+    },
+    {
+     "date": "2021-08-23",
+     "type": "P",
+     "close": 8.714
+    },
+    {
+     "date": "2023-01-01",
+     "type": "T",
+     "close": 0.5361
+    },
+    {
+     "date": "2023-05-23",
+     "type": "P",
+     "close": 1.1791
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 0.565
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 1.1152
+    },
+    {
+     "date": "2024-09-06",
+     "type": "T",
+     "close": 0.2776
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 0.7161
+    }
+   ],
+   "secs": 465.7
+  },
+  "BANDUSDT": {
+   "symbol": "BANDUSDT",
+   "n_bars": 2198,
+   "first": "2020-07-29",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.727,
+   "gsadf_wild_p": 0.6866,
+   "gsadf_wild_q95": 3.755,
+   "share_days_above_cv95": 0.0047,
+   "cv95_mc_se_median": 0.075,
+   "episodes_cv95_min5": [],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-11-02",
+     "end": "2020-11-05",
+     "days": 4,
+     "peak_stat": -0.482,
+     "peak_date": "2020-11-04"
+    },
+    {
+     "start": "2024-12-03",
+     "end": "2024-12-06",
+     "days": 4,
+     "peak_stat": 1.098,
+     "peak_date": "2024-12-04"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-04-16",
+     "type": "P",
+     "close": 20.9922
+    },
+    {
+     "date": "2022-10-20",
+     "type": "T",
+     "close": 1.0225
+    },
+    {
+     "date": "2022-11-05",
+     "type": "P",
+     "close": 2.7779
+    },
+    {
+     "date": "2023-08-17",
+     "type": "T",
+     "close": 0.9623
+    },
+    {
+     "date": "2024-03-10",
+     "type": "P",
+     "close": 2.7621
+    },
+    {
+     "date": "2024-07-05",
+     "type": "T",
+     "close": 0.9332
+    },
+    {
+     "date": "2024-12-08",
+     "type": "P",
+     "close": 2.2873
+    }
+   ],
+   "secs": 477.9
+  },
+  "RLCUSDT": {
+   "symbol": "RLCUSDT",
+   "n_bars": 2196,
+   "first": "2020-07-31",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.749,
+   "gsadf_wild_p": 0.6846,
+   "gsadf_wild_q95": 3.601,
+   "share_days_above_cv95": 0.0104,
+   "cv95_mc_se_median": 0.077,
+   "episodes_cv95_min5": [
+    {
+     "start": "2022-01-22",
+     "end": "2022-01-27",
+     "days": 6,
+     "peak_stat": 0.587,
+     "peak_date": "2022-01-22"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2022-01-22",
+     "end": "2022-01-27",
+     "days": 6,
+     "peak_stat": 0.587,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2024-02-19",
+     "end": "2024-02-22",
+     "days": 4,
+     "peak_stat": 1.628,
+     "peak_date": "2024-02-22"
+    },
+    {
+     "start": "2024-02-28",
+     "end": "2024-03-01",
+     "days": 3,
+     "peak_stat": 1.203,
+     "peak_date": "2024-02-29"
+    },
+    {
+     "start": "2024-08-04",
+     "end": "2024-08-05",
+     "days": 2,
+     "peak_stat": 0.807,
+     "peak_date": "2024-08-05"
+    },
+    {
+     "start": "2024-12-04",
+     "end": "2024-12-06",
+     "days": 3,
+     "peak_stat": 1.082,
+     "peak_date": "2024-12-05"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-10",
+     "type": "P",
+     "close": 11.5714
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 0.6162
+    },
+    {
+     "date": "2023-02-07",
+     "type": "P",
+     "close": 2.2554
+    },
+    {
+     "date": "2023-10-13",
+     "type": "T",
+     "close": 0.9387
+    },
+    {
+     "date": "2024-03-09",
+     "type": "P",
+     "close": 4.6164
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 1.2683
+    },
+    {
+     "date": "2024-12-05",
+     "type": "P",
+     "close": 2.8974
+    }
+   ],
+   "secs": 481.8
+  },
+  "WAVESUSDT": {
+   "symbol": "WAVESUSDT",
+   "n_bars": 2184,
+   "first": "2020-08-12",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.689,
+   "gsadf_wild_p": 0.6986,
+   "gsadf_wild_q95": 3.483,
+   "share_days_above_cv95": 0.0234,
+   "cv95_mc_se_median": 0.061,
+   "episodes_cv95_min5": [
+    {
+     "start": "2020-11-18",
+     "end": "2020-12-07",
+     "days": 20,
+     "peak_stat": 1.689,
+     "peak_date": "2020-11-23"
+    },
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-25",
+     "days": 5,
+     "peak_stat": 1.344,
+     "peak_date": "2022-01-24"
+    },
+    {
+     "start": "2022-12-28",
+     "end": "2023-01-05",
+     "days": 9,
+     "peak_stat": 0.794,
+     "peak_date": "2022-12-30"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-11-18",
+     "end": "2020-12-07",
+     "days": 20,
+     "peak_stat": 1.689,
+     "peak_date": "2020-11-23"
+    },
+    {
+     "start": "2020-12-12",
+     "end": "2020-12-14",
+     "days": 3,
+     "peak_stat": 0.683,
+     "peak_date": "2020-12-13"
+    },
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-25",
+     "days": 5,
+     "peak_stat": 1.344,
+     "peak_date": "2022-01-24"
+    },
+    {
+     "start": "2022-03-29",
+     "end": "2022-04-01",
+     "days": 4,
+     "peak_stat": 1.223,
+     "peak_date": "2022-03-31"
+    },
+    {
+     "start": "2022-12-16",
+     "end": "2022-12-19",
+     "days": 4,
+     "peak_stat": 0.777,
+     "peak_date": "2022-12-16"
+    },
+    {
+     "start": "2022-12-28",
+     "end": "2023-01-05",
+     "days": 9,
+     "peak_stat": 0.794,
+     "peak_date": "2022-12-30"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2022-03-31",
+     "type": "P",
+     "close": 54.401
+    },
+    {
+     "date": "2023-01-01",
+     "type": "T",
+     "close": 1.307
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 4.5468
+    },
+    {
+     "date": "2024-06-07",
+     "type": "T",
+     "close": 1.2664
+    }
+   ],
+   "secs": 482.5
+  },
+  "MKRUSDT": {
+   "symbol": "MKRUSDT",
+   "n_bars": 2183,
+   "first": "2020-08-13",
+   "last": "2026-08-04",
+   "gsadf_obs": 4.393,
+   "gsadf_wild_p": 0.014,
+   "gsadf_wild_q95": 3.747,
+   "share_days_above_cv95": 0.0182,
+   "cv95_mc_se_median": 0.078,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-01-06",
+     "end": "2021-01-10",
+     "days": 5,
+     "peak_stat": 4.393,
+     "peak_date": "2021-01-09"
+    },
+    {
+     "start": "2021-02-05",
+     "end": "2021-02-21",
+     "days": 17,
+     "peak_stat": 1.801,
+     "peak_date": "2021-02-05"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-01-06",
+     "end": "2021-01-10",
+     "days": 5,
+     "peak_stat": 4.393,
+     "peak_date": "2021-01-09"
+    },
+    {
+     "start": "2021-01-13",
+     "end": "2021-01-14",
+     "days": 2,
+     "peak_stat": 1.819,
+     "peak_date": "2021-01-14"
+    },
+    {
+     "start": "2021-02-05",
+     "end": "2021-02-21",
+     "days": 17,
+     "peak_stat": 1.801,
+     "peak_date": "2021-02-05"
+    },
+    {
+     "start": "2021-04-27",
+     "end": "2021-04-28",
+     "days": 2,
+     "peak_stat": 0.723,
+     "peak_date": "2021-04-27"
+    },
+    {
+     "start": "2021-04-30",
+     "end": "2021-05-03",
+     "days": 4,
+     "peak_stat": 1.128,
+     "peak_date": "2021-05-03"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-03",
+     "type": "P",
+     "close": 5992.85
+    },
+    {
+     "date": "2023-01-03",
+     "type": "T",
+     "close": 504.2
+    },
+    {
+     "date": "2024-04-04",
+     "type": "P",
+     "close": 3956.9
+    },
+    {
+     "date": "2025-02-06",
+     "type": "T",
+     "close": 900.3
+    },
+    {
+     "date": "2025-07-27",
+     "type": "P",
+     "close": 2318.0
+    }
+   ],
+   "secs": 480.8
+  },
+  "SNXUSDT": {
+   "symbol": "SNXUSDT",
+   "n_bars": 2182,
+   "first": "2020-08-14",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.33,
+   "gsadf_wild_p": 0.9122,
+   "gsadf_wild_q95": 4.135,
+   "share_days_above_cv95": 0.0201,
+   "cv95_mc_se_median": 0.08,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-01-04",
+     "end": "2021-01-20",
+     "days": 17,
+     "peak_stat": 1.247,
+     "peak_date": "2021-01-13"
+    },
+    {
+     "start": "2021-02-08",
+     "end": "2021-02-21",
+     "days": 14,
+     "peak_stat": 1.003,
+     "peak_date": "2021-02-12"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-01-04",
+     "end": "2021-01-20",
+     "days": 17,
+     "peak_stat": 1.247,
+     "peak_date": "2021-01-13"
+    },
+    {
+     "start": "2021-02-04",
+     "end": "2021-02-06",
+     "days": 3,
+     "peak_stat": 1.008,
+     "peak_date": "2021-02-05"
+    },
+    {
+     "start": "2021-02-08",
+     "end": "2021-02-21",
+     "days": 14,
+     "peak_stat": 1.003,
+     "peak_date": "2021-02-12"
+    },
+    {
+     "start": "2024-12-03",
+     "end": "2024-12-04",
+     "days": 2,
+     "peak_stat": 1.113,
+     "peak_date": "2024-12-04"
+    },
+    {
+     "start": "2024-12-06",
+     "end": "2024-12-08",
+     "days": 3,
+     "peak_stat": 1.33,
+     "peak_date": "2024-12-08"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-02-12",
+     "type": "P",
+     "close": 27.21
+    },
+    {
+     "date": "2021-06-25",
+     "type": "T",
+     "close": 5.806
+    },
+    {
+     "date": "2022-04-01",
+     "type": "P",
+     "close": 7.714
+    },
+    {
+     "date": "2022-12-29",
+     "type": "T",
+     "close": 1.428
+    },
+    {
+     "date": "2024-03-25",
+     "type": "P",
+     "close": 5.109
+    },
+    {
+     "date": "2024-08-07",
+     "type": "T",
+     "close": 1.204
+    },
+    {
+     "date": "2024-12-08",
+     "type": "P",
+     "close": 3.386
+    },
+    {
+     "date": "2025-06-22",
+     "type": "T",
+     "close": 0.506
+    },
+    {
+     "date": "2025-10-13",
+     "type": "P",
+     "close": 2.289
+    }
+   ],
+   "secs": 508.3
+  },
+  "DOTUSDT": {
+   "symbol": "DOTUSDT",
+   "n_bars": 2174,
+   "first": "2020-08-22",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.271,
+   "gsadf_wild_p": 0.521,
+   "gsadf_wild_q95": 4.0,
+   "share_days_above_cv95": 0.0403,
+   "cv95_mc_se_median": 0.082,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-02-08",
+     "end": "2021-03-23",
+     "days": 44,
+     "peak_stat": 1.711,
+     "peak_date": "2021-02-20"
+    },
+    {
+     "start": "2021-03-26",
+     "end": "2021-04-17",
+     "days": 23,
+     "peak_stat": 0.667,
+     "peak_date": "2021-04-05"
+    },
+    {
+     "start": "2024-12-02",
+     "end": "2024-12-08",
+     "days": 7,
+     "peak_stat": 1.778,
+     "peak_date": "2024-12-04"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-08",
+     "end": "2021-03-23",
+     "days": 44,
+     "peak_stat": 1.711,
+     "peak_date": "2021-02-20"
+    },
+    {
+     "start": "2021-03-26",
+     "end": "2021-04-17",
+     "days": 23,
+     "peak_stat": 0.667,
+     "peak_date": "2021-04-05"
+    },
+    {
+     "start": "2022-06-12",
+     "end": "2022-06-13",
+     "days": 2,
+     "peak_stat": 0.55,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2023-12-08",
+     "end": "2023-12-10",
+     "days": 3,
+     "peak_stat": 1.646,
+     "peak_date": "2023-12-10"
+    },
+    {
+     "start": "2024-12-02",
+     "end": "2024-12-08",
+     "days": 7,
+     "peak_stat": 1.778,
+     "peak_date": "2024-12-04"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 10.952
+    },
+    {
+     "date": "2021-11-04",
+     "type": "P",
+     "close": 53.879
+    },
+    {
+     "date": "2022-12-28",
+     "type": "T",
+     "close": 4.284
+    },
+    {
+     "date": "2023-02-20",
+     "type": "P",
+     "close": 7.554
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 3.646
+    },
+    {
+     "date": "2024-03-14",
+     "type": "P",
+     "close": 11.567
+    },
+    {
+     "date": "2024-11-04",
+     "type": "T",
+     "close": 3.749
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 10.682
+    }
+   ],
+   "secs": 481.7
+  },
+  "SKLUSDT": {
+   "symbol": "SKLUSDT",
+   "n_bars": 2066,
+   "first": "2020-12-08",
+   "last": "2026-08-04",
+   "gsadf_obs": 4.178,
+   "gsadf_wild_p": 0.0758,
+   "gsadf_wild_q95": 4.703,
+   "share_days_above_cv95": 0.0192,
+   "cv95_mc_se_median": 0.077,
+   "episodes_cv95_min5": [
+    {
+     "start": "2022-01-21",
+     "end": "2022-02-03",
+     "days": 14,
+     "peak_stat": 0.862,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2026-06-25",
+     "end": "2026-07-02",
+     "days": 8,
+     "peak_stat": 0.656,
+     "peak_date": "2026-06-30"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-03-11",
+     "end": "2021-03-14",
+     "days": 4,
+     "peak_stat": 1.322,
+     "peak_date": "2021-03-12"
+    },
+    {
+     "start": "2022-01-21",
+     "end": "2022-02-03",
+     "days": 14,
+     "peak_stat": 0.862,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2023-12-27",
+     "end": "2023-12-28",
+     "days": 2,
+     "peak_stat": 1.593,
+     "peak_date": "2023-12-27"
+    },
+    {
+     "start": "2024-01-02",
+     "end": "2024-01-04",
+     "days": 3,
+     "peak_stat": 1.735,
+     "peak_date": "2024-01-04"
+    },
+    {
+     "start": "2024-07-04",
+     "end": "2024-07-05",
+     "days": 2,
+     "peak_stat": 0.893,
+     "peak_date": "2024-07-05"
+    },
+    {
+     "start": "2024-11-29",
+     "end": "2024-11-30",
+     "days": 2,
+     "peak_stat": 1.206,
+     "peak_date": "2024-11-29"
+    },
+    {
+     "start": "2026-06-25",
+     "end": "2026-07-02",
+     "days": 8,
+     "peak_stat": 0.656,
+     "peak_date": "2026-06-30"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2022-12-31",
+     "type": "T",
+     "close": 0.01987
+    },
+    {
+     "date": "2023-02-20",
+     "type": "P",
+     "close": 0.06095
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 0.01998
+    },
+    {
+     "date": "2024-03-29",
+     "type": "P",
+     "close": 0.12516
+    },
+    {
+     "date": "2024-09-06",
+     "type": "T",
+     "close": 0.02925
+    },
+    {
+     "date": "2024-11-30",
+     "type": "P",
+     "close": 0.08027
+    }
+   ],
+   "secs": 470.4
+  },
+  "YFIUSDT": {
+   "symbol": "YFIUSDT",
+   "n_bars": 2165,
+   "first": "2020-08-31",
+   "last": "2026-08-04",
+   "gsadf_obs": 7.455,
+   "gsadf_wild_p": 0.004,
+   "gsadf_wild_q95": 4.84,
+   "share_days_above_cv95": 0.0212,
+   "cv95_mc_se_median": 0.073,
+   "episodes_cv95_min5": [
+    {
+     "start": "2022-06-01",
+     "end": "2022-06-06",
+     "days": 6,
+     "peak_stat": 0.856,
+     "peak_date": "2022-06-01"
+    },
+    {
+     "start": "2022-06-08",
+     "end": "2022-06-23",
+     "days": 16,
+     "peak_stat": 1.837,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2023-11-11",
+     "end": "2023-11-17",
+     "days": 7,
+     "peak_stat": 7.455,
+     "peak_date": "2023-11-16"
+    },
+    {
+     "start": "2024-12-04",
+     "end": "2024-12-08",
+     "days": 5,
+     "peak_stat": 4.11,
+     "peak_date": "2024-12-06"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2022-05-26",
+     "end": "2022-05-29",
+     "days": 4,
+     "peak_stat": 1.388,
+     "peak_date": "2022-05-27"
+    },
+    {
+     "start": "2022-06-01",
+     "end": "2022-06-06",
+     "days": 6,
+     "peak_stat": 0.856,
+     "peak_date": "2022-06-01"
+    },
+    {
+     "start": "2022-06-08",
+     "end": "2022-06-23",
+     "days": 16,
+     "peak_stat": 1.837,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2023-11-11",
+     "end": "2023-11-17",
+     "days": 7,
+     "peak_stat": 7.455,
+     "peak_date": "2023-11-16"
+    },
+    {
+     "start": "2024-12-04",
+     "end": "2024-12-08",
+     "days": 5,
+     "peak_stat": 4.11,
+     "peak_date": "2024-12-06"
+    },
+    {
+     "start": "2026-06-05",
+     "end": "2026-06-06",
+     "days": 2,
+     "peak_stat": 1.885,
+     "peak_date": "2026-06-05"
+    },
+    {
+     "start": "2026-06-27",
+     "end": "2026-06-28",
+     "days": 2,
+     "peak_stat": 0.661,
+     "peak_date": "2026-06-28"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-11",
+     "type": "P",
+     "close": 82799.8
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 4370.0
+    },
+    {
+     "date": "2023-03-02",
+     "type": "P",
+     "close": 10571.0
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 4907.0
+    },
+    {
+     "date": "2023-11-17",
+     "type": "P",
+     "close": 14553.0
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 4417.0
+    }
+   ],
+   "secs": 507.0
+  },
+  "BALUSDT": {
+   "symbol": "BALUSDT",
+   "n_bars": 2164,
+   "first": "2020-09-01",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.462,
+   "gsadf_wild_p": 0.6986,
+   "gsadf_wild_q95": 3.012,
+   "share_days_above_cv95": 0.0101,
+   "cv95_mc_se_median": 0.076,
+   "episodes_cv95_min5": [
+    {
+     "start": "2023-06-12",
+     "end": "2023-06-16",
+     "days": 5,
+     "peak_stat": 0.465,
+     "peak_date": "2023-06-14"
+    },
+    {
+     "start": "2024-12-04",
+     "end": "2024-12-08",
+     "days": 5,
+     "peak_stat": 1.405,
+     "peak_date": "2024-12-08"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-10",
+     "end": "2021-02-13",
+     "days": 4,
+     "peak_stat": 1.462,
+     "peak_date": "2021-02-12"
+    },
+    {
+     "start": "2023-06-12",
+     "end": "2023-06-16",
+     "days": 5,
+     "peak_stat": 0.465,
+     "peak_date": "2023-06-14"
+    },
+    {
+     "start": "2024-12-04",
+     "end": "2024-12-08",
+     "days": 5,
+     "peak_stat": 1.405,
+     "peak_date": "2024-12-08"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-03",
+     "type": "P",
+     "close": 72.179
+    },
+    {
+     "date": "2021-06-26",
+     "type": "T",
+     "close": 15.169
+    },
+    {
+     "date": "2022-04-08",
+     "type": "P",
+     "close": 20.232
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 3.941
+    },
+    {
+     "date": "2023-02-20",
+     "type": "P",
+     "close": 7.546
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 2.947
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 6.047
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 0.781
+    }
+   ],
+   "secs": 511.1
+  },
+  "CRVUSDT": {
+   "symbol": "CRVUSDT",
+   "n_bars": 2164,
+   "first": "2020-09-01",
+   "last": "2026-08-04",
+   "gsadf_obs": 4.244,
+   "gsadf_wild_p": 0.014,
+   "gsadf_wild_q95": 3.525,
+   "share_days_above_cv95": 0.0121,
+   "cv95_mc_se_median": 0.08,
+   "episodes_cv95_min5": [
+    {
+     "start": "2024-11-30",
+     "end": "2024-12-15",
+     "days": 16,
+     "peak_stat": 4.244,
+     "peak_date": "2024-12-04"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2022-06-16",
+     "end": "2022-06-19",
+     "days": 4,
+     "peak_stat": 1.243,
+     "peak_date": "2022-06-18"
+    },
+    {
+     "start": "2024-11-30",
+     "end": "2024-12-15",
+     "days": 16,
+     "peak_stat": 4.244,
+     "peak_date": "2024-12-04"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-04-15",
+     "type": "P",
+     "close": 4.032
+    },
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 1.278
+    },
+    {
+     "date": "2022-01-03",
+     "type": "P",
+     "close": 6.507
+    },
+    {
+     "date": "2022-11-21",
+     "type": "T",
+     "close": 0.5
+    },
+    {
+     "date": "2023-02-20",
+     "type": "P",
+     "close": 1.269
+    },
+    {
+     "date": "2023-09-12",
+     "type": "T",
+     "close": 0.401
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 0.864
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 0.209
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 1.249
+    }
+   ],
+   "secs": 503.6
+  },
+  "TRBUSDT": {
+   "symbol": "TRBUSDT",
+   "n_bars": 2162,
+   "first": "2020-09-03",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.73,
+   "gsadf_wild_p": 0.3134,
+   "gsadf_wild_q95": 4.05,
+   "share_days_above_cv95": 0.0164,
+   "cv95_mc_se_median": 0.08,
+   "episodes_cv95_min5": [
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-27",
+     "days": 7,
+     "peak_stat": 0.806,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2023-10-25",
+     "end": "2023-11-01",
+     "days": 8,
+     "peak_stat": 2.086,
+     "peak_date": "2023-10-25"
+    },
+    {
+     "start": "2023-11-03",
+     "end": "2023-11-08",
+     "days": 6,
+     "peak_stat": 1.772,
+     "peak_date": "2023-11-08"
+    },
+    {
+     "start": "2023-12-21",
+     "end": "2023-12-31",
+     "days": 11,
+     "peak_stat": 1.692,
+     "peak_date": "2023-12-30"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-27",
+     "days": 7,
+     "peak_stat": 0.806,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2023-09-15",
+     "end": "2023-09-16",
+     "days": 2,
+     "peak_stat": 2.73,
+     "peak_date": "2023-09-15"
+    },
+    {
+     "start": "2023-10-25",
+     "end": "2023-11-01",
+     "days": 8,
+     "peak_stat": 2.086,
+     "peak_date": "2023-10-25"
+    },
+    {
+     "start": "2023-11-03",
+     "end": "2023-11-08",
+     "days": 6,
+     "peak_stat": 1.772,
+     "peak_date": "2023-11-08"
+    },
+    {
+     "start": "2023-12-21",
+     "end": "2023-12-31",
+     "days": 11,
+     "peak_stat": 1.692,
+     "peak_date": "2023-12-30"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-09",
+     "type": "P",
+     "close": 145.761
+    },
+    {
+     "date": "2022-05-12",
+     "type": "T",
+     "close": 8.23
+    },
+    {
+     "date": "2022-08-22",
+     "type": "P",
+     "close": 45.22
+    },
+    {
+     "date": "2023-06-10",
+     "type": "T",
+     "close": 8.66
+    },
+    {
+     "date": "2023-12-30",
+     "type": "P",
+     "close": 259.89
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 46.046
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 94.628
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 20.489
+    }
+   ],
+   "secs": 564.3
+  },
+  "RUNEUSDT": {
+   "symbol": "RUNEUSDT",
+   "n_bars": 2161,
+   "first": "2020-09-04",
+   "last": "2026-08-04",
+   "gsadf_obs": 3.14,
+   "gsadf_wild_p": 0.1198,
+   "gsadf_wild_q95": 3.56,
+   "share_days_above_cv95": 0.0681,
+   "cv95_mc_se_median": 0.076,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-01-29",
+     "end": "2021-02-05",
+     "days": 8,
+     "peak_stat": 1.187,
+     "peak_date": "2021-02-01"
+    },
+    {
+     "start": "2021-02-08",
+     "end": "2021-02-13",
+     "days": 6,
+     "peak_stat": 1.005,
+     "peak_date": "2021-02-08"
+    },
+    {
+     "start": "2021-02-16",
+     "end": "2021-02-24",
+     "days": 9,
+     "peak_stat": 0.769,
+     "peak_date": "2021-02-20"
+    },
+    {
+     "start": "2021-03-01",
+     "end": "2021-03-22",
+     "days": 22,
+     "peak_stat": 0.645,
+     "peak_date": "2021-03-11"
+    },
+    {
+     "start": "2021-03-26",
+     "end": "2021-04-23",
+     "days": 29,
+     "peak_stat": 1.182,
+     "peak_date": "2021-04-14"
+    },
+    {
+     "start": "2021-05-03",
+     "end": "2021-05-18",
+     "days": 16,
+     "peak_stat": 0.809,
+     "peak_date": "2021-05-03"
+    },
+    {
+     "start": "2023-11-03",
+     "end": "2023-11-20",
+     "days": 18,
+     "peak_stat": 3.14,
+     "peak_date": "2023-11-17"
+    },
+    {
+     "start": "2023-11-28",
+     "end": "2023-12-10",
+     "days": 13,
+     "peak_stat": 2.147,
+     "peak_date": "2023-12-02"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-01-29",
+     "end": "2021-02-05",
+     "days": 8,
+     "peak_stat": 1.187,
+     "peak_date": "2021-02-01"
+    },
+    {
+     "start": "2021-02-08",
+     "end": "2021-02-13",
+     "days": 6,
+     "peak_stat": 1.005,
+     "peak_date": "2021-02-08"
+    },
+    {
+     "start": "2021-02-16",
+     "end": "2021-02-24",
+     "days": 9,
+     "peak_stat": 0.769,
+     "peak_date": "2021-02-20"
+    },
+    {
+     "start": "2021-03-01",
+     "end": "2021-03-22",
+     "days": 22,
+     "peak_stat": 0.645,
+     "peak_date": "2021-03-11"
+    },
+    {
+     "start": "2021-03-26",
+     "end": "2021-04-23",
+     "days": 29,
+     "peak_stat": 1.182,
+     "peak_date": "2021-04-14"
+    },
+    {
+     "start": "2021-04-30",
+     "end": "2021-05-01",
+     "days": 2,
+     "peak_stat": 0.69,
+     "peak_date": "2021-04-30"
+    },
+    {
+     "start": "2021-05-03",
+     "end": "2021-05-18",
+     "days": 16,
+     "peak_stat": 0.809,
+     "peak_date": "2021-05-03"
+    },
+    {
+     "start": "2023-06-12",
+     "end": "2023-06-15",
+     "days": 4,
+     "peak_stat": 1.206,
+     "peak_date": "2023-06-14"
+    },
+    {
+     "start": "2023-08-18",
+     "end": "2023-08-21",
+     "days": 4,
+     "peak_stat": 1.48,
+     "peak_date": "2023-08-20"
+    },
+    {
+     "start": "2023-11-03",
+     "end": "2023-11-20",
+     "days": 18,
+     "peak_stat": 3.14,
+     "peak_date": "2023-11-17"
+    },
+    {
+     "start": "2023-11-28",
+     "end": "2023-12-10",
+     "days": 13,
+     "peak_stat": 2.147,
+     "peak_date": "2023-12-02"
+    },
+    {
+     "start": "2026-05-08",
+     "end": "2026-05-11",
+     "days": 4,
+     "peak_stat": 1.037,
+     "peak_date": "2026-05-11"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-18",
+     "type": "P",
+     "close": 20.316
+    },
+    {
+     "date": "2023-06-14",
+     "type": "T",
+     "close": 0.796
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 10.61
+    },
+    {
+     "date": "2024-08-07",
+     "type": "T",
+     "close": 2.936
+    },
+    {
+     "date": "2024-12-08",
+     "type": "P",
+     "close": 7.556
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 0.993
+    }
+   ],
+   "secs": 566.1
+  },
+  "SUSHIUSDT": {
+   "symbol": "SUSHIUSDT",
+   "n_bars": 2161,
+   "first": "2020-09-04",
+   "last": "2026-08-04",
+   "gsadf_obs": 3.183,
+   "gsadf_wild_p": 0.1717,
+   "gsadf_wild_q95": 3.873,
+   "share_days_above_cv95": 0.0439,
+   "cv95_mc_se_median": 0.078,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-01-04",
+     "end": "2021-01-10",
+     "days": 7,
+     "peak_stat": 0.503,
+     "peak_date": "2021-01-09"
+    },
+    {
+     "start": "2021-01-12",
+     "end": "2021-01-20",
+     "days": 9,
+     "peak_stat": 1.081,
+     "peak_date": "2021-01-16"
+    },
+    {
+     "start": "2021-01-22",
+     "end": "2021-01-26",
+     "days": 5,
+     "peak_stat": 0.883,
+     "peak_date": "2021-01-24"
+    },
+    {
+     "start": "2021-01-28",
+     "end": "2021-03-23",
+     "days": 55,
+     "peak_stat": 1.477,
+     "peak_date": "2021-02-04"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-01-04",
+     "end": "2021-01-10",
+     "days": 7,
+     "peak_stat": 0.503,
+     "peak_date": "2021-01-09"
+    },
+    {
+     "start": "2021-01-12",
+     "end": "2021-01-20",
+     "days": 9,
+     "peak_stat": 1.081,
+     "peak_date": "2021-01-16"
+    },
+    {
+     "start": "2021-01-22",
+     "end": "2021-01-26",
+     "days": 5,
+     "peak_stat": 0.883,
+     "peak_date": "2021-01-24"
+    },
+    {
+     "start": "2021-01-28",
+     "end": "2021-03-23",
+     "days": 55,
+     "peak_stat": 1.477,
+     "peak_date": "2021-02-04"
+    },
+    {
+     "start": "2021-04-14",
+     "end": "2021-04-15",
+     "days": 2,
+     "peak_stat": 0.081,
+     "peak_date": "2021-04-14"
+    },
+    {
+     "start": "2022-06-13",
+     "end": "2022-06-14",
+     "days": 2,
+     "peak_stat": 0.743,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2023-06-10",
+     "end": "2023-06-12",
+     "days": 3,
+     "peak_stat": 1.054,
+     "peak_date": "2023-06-11"
+    },
+    {
+     "start": "2024-12-07",
+     "end": "2024-12-08",
+     "days": 2,
+     "peak_stat": 3.183,
+     "peak_date": "2024-12-08"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-03-13",
+     "type": "P",
+     "close": 22.8176
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 0.929
+    },
+    {
+     "date": "2022-11-04",
+     "type": "P",
+     "close": 1.979
+    },
+    {
+     "date": "2023-10-18",
+     "type": "T",
+     "close": 0.53
+    },
+    {
+     "date": "2024-03-11",
+     "type": "P",
+     "close": 2.0799
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 0.499
+    },
+    {
+     "date": "2024-12-08",
+     "type": "P",
+     "close": 2.6669
+    },
+    {
+     "date": "2025-04-06",
+     "type": "T",
+     "close": 0.4882
+    }
+   ],
+   "secs": 571.2
+  },
+  "EGLDUSDT": {
+   "symbol": "EGLDUSDT",
+   "n_bars": 2151,
+   "first": "2020-09-14",
+   "last": "2026-08-04",
+   "gsadf_obs": 3.55,
+   "gsadf_wild_p": 0.0279,
+   "gsadf_wild_q95": 3.219,
+   "share_days_above_cv95": 0.0859,
+   "cv95_mc_se_median": 0.081,
+   "episodes_cv95_min5": [
+    {
+     "start": "2020-12-15",
+     "end": "2020-12-22",
+     "days": 8,
+     "peak_stat": 1.664,
+     "peak_date": "2020-12-19"
+    },
+    {
+     "start": "2021-01-04",
+     "end": "2021-01-11",
+     "days": 8,
+     "peak_stat": 1.242,
+     "peak_date": "2021-01-06"
+    },
+    {
+     "start": "2021-01-13",
+     "end": "2021-04-21",
+     "days": 99,
+     "peak_stat": 3.55,
+     "peak_date": "2021-02-09"
+    },
+    {
+     "start": "2021-04-26",
+     "end": "2021-05-06",
+     "days": 11,
+     "peak_stat": 0.188,
+     "peak_date": "2021-04-27"
+    },
+    {
+     "start": "2021-09-09",
+     "end": "2021-09-16",
+     "days": 8,
+     "peak_stat": 1.271,
+     "peak_date": "2021-09-14"
+    },
+    {
+     "start": "2021-11-20",
+     "end": "2021-11-25",
+     "days": 6,
+     "peak_stat": 0.7,
+     "peak_date": "2021-11-22"
+    },
+    {
+     "start": "2022-06-10",
+     "end": "2022-06-14",
+     "days": 5,
+     "peak_stat": 1.862,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2024-12-03",
+     "end": "2024-12-08",
+     "days": 6,
+     "peak_stat": 1.687,
+     "peak_date": "2024-12-03"
+    },
+    {
+     "start": "2026-06-21",
+     "end": "2026-06-28",
+     "days": 8,
+     "peak_stat": 0.741,
+     "peak_date": "2026-06-25"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2020-12-15",
+     "end": "2020-12-22",
+     "days": 8,
+     "peak_stat": 1.664,
+     "peak_date": "2020-12-19"
+    },
+    {
+     "start": "2021-01-04",
+     "end": "2021-01-11",
+     "days": 8,
+     "peak_stat": 1.242,
+     "peak_date": "2021-01-06"
+    },
+    {
+     "start": "2021-01-13",
+     "end": "2021-04-21",
+     "days": 99,
+     "peak_stat": 3.55,
+     "peak_date": "2021-02-09"
+    },
+    {
+     "start": "2021-04-26",
+     "end": "2021-05-06",
+     "days": 11,
+     "peak_stat": 0.188,
+     "peak_date": "2021-04-27"
+    },
+    {
+     "start": "2021-09-05",
+     "end": "2021-09-06",
+     "days": 2,
+     "peak_stat": 0.165,
+     "peak_date": "2021-09-06"
+    },
+    {
+     "start": "2021-09-09",
+     "end": "2021-09-16",
+     "days": 8,
+     "peak_stat": 1.271,
+     "peak_date": "2021-09-14"
+    },
+    {
+     "start": "2021-11-20",
+     "end": "2021-11-25",
+     "days": 6,
+     "peak_stat": 0.7,
+     "peak_date": "2021-11-22"
+    },
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-24",
+     "days": 4,
+     "peak_stat": 0.867,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2022-06-10",
+     "end": "2022-06-14",
+     "days": 5,
+     "peak_stat": 1.862,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2023-09-10",
+     "end": "2023-09-13",
+     "days": 4,
+     "peak_stat": 0.708,
+     "peak_date": "2023-09-11"
+    },
+    {
+     "start": "2024-12-03",
+     "end": "2024-12-08",
+     "days": 6,
+     "peak_stat": 1.687,
+     "peak_date": "2024-12-03"
+    },
+    {
+     "start": "2026-06-21",
+     "end": "2026-06-28",
+     "days": 8,
+     "peak_stat": 0.741,
+     "peak_date": "2026-06-25"
+    },
+    {
+     "start": "2026-06-30",
+     "end": "2026-07-02",
+     "days": 3,
+     "peak_stat": 0.702,
+     "peak_date": "2026-06-30"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-06-22",
+     "type": "T",
+     "close": 59.64
+    },
+    {
+     "date": "2021-11-22",
+     "type": "P",
+     "close": 490.63
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 22.69
+    },
+    {
+     "date": "2024-03-14",
+     "type": "P",
+     "close": 75.4
+    }
+   ],
+   "secs": 562.9
+  },
+  "SOLUSDT": {
+   "symbol": "SOLUSDT",
+   "n_bars": 2151,
+   "first": "2020-09-14",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.857,
+   "gsadf_wild_p": 0.2914,
+   "gsadf_wild_q95": 5.248,
+   "share_days_above_cv95": 0.1538,
+   "cv95_mc_se_median": 0.075,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-02-08",
+     "end": "2021-03-03",
+     "days": 24,
+     "peak_stat": 1.731,
+     "peak_date": "2021-02-24"
+    },
+    {
+     "start": "2021-03-06",
+     "end": "2021-03-24",
+     "days": 19,
+     "peak_stat": 0.771,
+     "peak_date": "2021-03-11"
+    },
+    {
+     "start": "2021-03-26",
+     "end": "2021-05-18",
+     "days": 54,
+     "peak_stat": 1.409,
+     "peak_date": "2021-04-25"
+    },
+    {
+     "start": "2021-08-27",
+     "end": "2021-09-19",
+     "days": 24,
+     "peak_stat": 2.477,
+     "peak_date": "2021-09-08"
+    },
+    {
+     "start": "2021-10-20",
+     "end": "2021-10-26",
+     "days": 7,
+     "peak_stat": 0.337,
+     "peak_date": "2021-10-25"
+    },
+    {
+     "start": "2021-10-28",
+     "end": "2021-11-17",
+     "days": 21,
+     "peak_stat": 0.418,
+     "peak_date": "2021-11-06"
+    },
+    {
+     "start": "2022-01-24",
+     "end": "2022-01-28",
+     "days": 5,
+     "peak_stat": 0.998,
+     "peak_date": "2022-01-24"
+    },
+    {
+     "start": "2023-10-31",
+     "end": "2023-11-15",
+     "days": 16,
+     "peak_stat": 2.857,
+     "peak_date": "2023-11-10"
+    },
+    {
+     "start": "2023-12-07",
+     "end": "2024-01-21",
+     "days": 46,
+     "peak_stat": 2.588,
+     "peak_date": "2023-12-25"
+    },
+    {
+     "start": "2024-01-26",
+     "end": "2024-04-11",
+     "days": 77,
+     "peak_stat": 1.746,
+     "peak_date": "2024-03-17"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-08",
+     "end": "2021-03-03",
+     "days": 24,
+     "peak_stat": 1.731,
+     "peak_date": "2021-02-24"
+    },
+    {
+     "start": "2021-03-06",
+     "end": "2021-03-24",
+     "days": 19,
+     "peak_stat": 0.771,
+     "peak_date": "2021-03-11"
+    },
+    {
+     "start": "2021-03-26",
+     "end": "2021-05-18",
+     "days": 54,
+     "peak_stat": 1.409,
+     "peak_date": "2021-04-25"
+    },
+    {
+     "start": "2021-08-27",
+     "end": "2021-09-19",
+     "days": 24,
+     "peak_stat": 2.477,
+     "peak_date": "2021-09-08"
+    },
+    {
+     "start": "2021-10-20",
+     "end": "2021-10-26",
+     "days": 7,
+     "peak_stat": 0.337,
+     "peak_date": "2021-10-25"
+    },
+    {
+     "start": "2021-10-28",
+     "end": "2021-11-17",
+     "days": 21,
+     "peak_stat": 0.418,
+     "peak_date": "2021-11-06"
+    },
+    {
+     "start": "2022-01-24",
+     "end": "2022-01-28",
+     "days": 5,
+     "peak_stat": 0.998,
+     "peak_date": "2022-01-24"
+    },
+    {
+     "start": "2022-06-12",
+     "end": "2022-06-14",
+     "days": 3,
+     "peak_stat": 1.106,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2023-10-31",
+     "end": "2023-11-15",
+     "days": 16,
+     "peak_stat": 2.857,
+     "peak_date": "2023-11-10"
+    },
+    {
+     "start": "2023-12-02",
+     "end": "2023-12-03",
+     "days": 2,
+     "peak_stat": 1.046,
+     "peak_date": "2023-12-02"
+    },
+    {
+     "start": "2023-12-07",
+     "end": "2024-01-21",
+     "days": 46,
+     "peak_stat": 2.588,
+     "peak_date": "2023-12-25"
+    },
+    {
+     "start": "2024-01-26",
+     "end": "2024-04-11",
+     "days": 77,
+     "peak_stat": 1.746,
+     "peak_date": "2024-03-17"
+    },
+    {
+     "start": "2024-11-17",
+     "end": "2024-11-19",
+     "days": 3,
+     "peak_stat": 0.72,
+     "peak_date": "2024-11-18"
+    },
+    {
+     "start": "2024-11-21",
+     "end": "2024-11-24",
+     "days": 4,
+     "peak_stat": 1.008,
+     "peak_date": "2024-11-21"
+    },
+    {
+     "start": "2026-06-05",
+     "end": "2026-06-06",
+     "days": 2,
+     "peak_stat": 0.916,
+     "peak_date": "2026-06-06"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-11-06",
+     "type": "P",
+     "close": 258.336
+    },
+    {
+     "date": "2022-12-29",
+     "type": "T",
+     "close": 9.614
+    },
+    {
+     "date": "2025-01-18",
+     "type": "P",
+     "close": 261.9
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 105.32
+    },
+    {
+     "date": "2025-09-18",
+     "type": "P",
+     "close": 247.34
+    }
+   ],
+   "secs": 633.3
+  },
+  "ICXUSDT": {
+   "symbol": "ICXUSDT",
+   "n_bars": 2150,
+   "first": "2020-09-15",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.71,
+   "gsadf_wild_p": 0.2156,
+   "gsadf_wild_q95": 3.521,
+   "share_days_above_cv95": 0.033,
+   "cv95_mc_se_median": 0.079,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-02-10",
+     "end": "2021-02-22",
+     "days": 13,
+     "peak_stat": 2.71,
+     "peak_date": "2021-02-18"
+    },
+    {
+     "start": "2021-03-27",
+     "end": "2021-04-06",
+     "days": 11,
+     "peak_stat": 1.121,
+     "peak_date": "2021-03-31"
+    },
+    {
+     "start": "2021-04-08",
+     "end": "2021-04-17",
+     "days": 10,
+     "peak_stat": 0.539,
+     "peak_date": "2021-04-09"
+    },
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-28",
+     "days": 8,
+     "peak_stat": 0.788,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2024-12-01",
+     "end": "2024-12-08",
+     "days": 8,
+     "peak_stat": 2.151,
+     "peak_date": "2024-12-03"
+    },
+    {
+     "start": "2026-07-27",
+     "end": "2026-08-04",
+     "days": 9,
+     "peak_stat": 0.495,
+     "peak_date": "2026-07-29"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-10",
+     "end": "2021-02-22",
+     "days": 13,
+     "peak_stat": 2.71,
+     "peak_date": "2021-02-18"
+    },
+    {
+     "start": "2021-03-27",
+     "end": "2021-04-06",
+     "days": 11,
+     "peak_stat": 1.121,
+     "peak_date": "2021-03-31"
+    },
+    {
+     "start": "2021-04-08",
+     "end": "2021-04-17",
+     "days": 10,
+     "peak_stat": 0.539,
+     "peak_date": "2021-04-09"
+    },
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-28",
+     "days": 8,
+     "peak_stat": 0.788,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2024-12-01",
+     "end": "2024-12-08",
+     "days": 8,
+     "peak_stat": 2.151,
+     "peak_date": "2024-12-03"
+    },
+    {
+     "start": "2026-07-23",
+     "end": "2026-07-25",
+     "days": 3,
+     "peak_stat": 0.318,
+     "peak_date": "2026-07-24"
+    },
+    {
+     "start": "2026-07-27",
+     "end": "2026-08-04",
+     "days": 9,
+     "peak_stat": 0.495,
+     "peak_date": "2026-07-29"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-03-31",
+     "type": "P",
+     "close": 3.0438
+    },
+    {
+     "date": "2022-12-30",
+     "type": "T",
+     "close": 0.1413
+    },
+    {
+     "date": "2023-04-05",
+     "type": "P",
+     "close": 0.3953
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 0.1531
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 0.3781
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 0.0753
+    },
+    {
+     "date": "2025-06-09",
+     "type": "P",
+     "close": 0.1758
+    }
+   ],
+   "secs": 560.1
+  },
+  "STORJUSDT": {
+   "symbol": "STORJUSDT",
+   "n_bars": 2149,
+   "first": "2020-09-16",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.894,
+   "gsadf_wild_p": 0.6267,
+   "gsadf_wild_q95": 3.6,
+   "share_days_above_cv95": 0.0029,
+   "cv95_mc_se_median": 0.076,
+   "episodes_cv95_min5": [
+    {
+     "start": "2026-07-31",
+     "end": "2026-08-04",
+     "days": 5,
+     "peak_stat": 1.01,
+     "peak_date": "2026-08-04"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2026-07-31",
+     "end": "2026-08-04",
+     "days": 5,
+     "peak_stat": 1.01,
+     "peak_date": "2026-08-04"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-03-27",
+     "type": "P",
+     "close": 3.1378
+    },
+    {
+     "date": "2023-09-01",
+     "type": "T",
+     "close": 0.2211
+    },
+    {
+     "date": "2023-12-17",
+     "type": "P",
+     "close": 1.0613
+    },
+    {
+     "date": "2024-08-04",
+     "type": "T",
+     "close": 0.3089
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 0.7255
+    }
+   ],
+   "secs": 616.2
+  },
+  "BLZUSDT": {
+   "symbol": "BLZUSDT",
+   "n_bars": 2148,
+   "first": "2020-09-17",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.393,
+   "gsadf_wild_p": 0.8004,
+   "gsadf_wild_q95": 3.69,
+   "share_days_above_cv95": 0.0,
+   "cv95_mc_se_median": 0.064,
+   "episodes_cv95_min5": [],
+   "episodes_cv95_min2": [],
+   "events_PS_half": [
+    {
+     "date": "2021-03-27",
+     "type": "P",
+     "close": 0.55254
+    },
+    {
+     "date": "2023-06-18",
+     "type": "T",
+     "close": 0.04886
+    },
+    {
+     "date": "2024-04-12",
+     "type": "P",
+     "close": 0.45612
+    },
+    {
+     "date": "2024-12-21",
+     "type": "T",
+     "close": 0.06758
+    }
+   ],
+   "secs": 643.0
+  },
+  "UNIUSDT": {
+   "symbol": "UNIUSDT",
+   "n_bars": 2147,
+   "first": "2020-09-18",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.044,
+   "gsadf_wild_p": 0.4032,
+   "gsadf_wild_q95": 3.134,
+   "share_days_above_cv95": 0.0544,
+   "cv95_mc_se_median": 0.075,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-01-24",
+     "end": "2021-02-27",
+     "days": 35,
+     "peak_stat": 2.044,
+     "peak_date": "2021-01-30"
+    },
+    {
+     "start": "2021-03-01",
+     "end": "2021-03-23",
+     "days": 23,
+     "peak_stat": 1.046,
+     "peak_date": "2021-03-07"
+    },
+    {
+     "start": "2021-03-29",
+     "end": "2021-04-23",
+     "days": 26,
+     "peak_stat": 0.389,
+     "peak_date": "2021-04-12"
+    },
+    {
+     "start": "2021-04-25",
+     "end": "2021-05-14",
+     "days": 20,
+     "peak_stat": 0.385,
+     "peak_date": "2021-04-28"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-01-17",
+     "end": "2021-01-18",
+     "days": 2,
+     "peak_stat": 0.602,
+     "peak_date": "2021-01-18"
+    },
+    {
+     "start": "2021-01-24",
+     "end": "2021-02-27",
+     "days": 35,
+     "peak_stat": 2.044,
+     "peak_date": "2021-01-30"
+    },
+    {
+     "start": "2021-03-01",
+     "end": "2021-03-23",
+     "days": 23,
+     "peak_stat": 1.046,
+     "peak_date": "2021-03-07"
+    },
+    {
+     "start": "2021-03-29",
+     "end": "2021-04-23",
+     "days": 26,
+     "peak_stat": 0.389,
+     "peak_date": "2021-04-12"
+    },
+    {
+     "start": "2021-04-25",
+     "end": "2021-05-14",
+     "days": 20,
+     "peak_stat": 0.385,
+     "peak_date": "2021-04-28"
+    },
+    {
+     "start": "2024-12-06",
+     "end": "2024-12-08",
+     "days": 3,
+     "peak_stat": 1.466,
+     "peak_date": "2024-12-08"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-04",
+     "type": "P",
+     "close": 43.1352
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 3.638
+    },
+    {
+     "date": "2024-03-06",
+     "type": "P",
+     "close": 15.417
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 5.361
+    },
+    {
+     "date": "2024-12-08",
+     "type": "P",
+     "close": 18.613
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 4.772
+    },
+    {
+     "date": "2025-08-13",
+     "type": "P",
+     "close": 12.132
+    }
+   ],
+   "secs": 619.4
+  },
+  "AVAXUSDT": {
+   "symbol": "AVAXUSDT",
+   "n_bars": 2142,
+   "first": "2020-09-23",
+   "last": "2026-08-04",
+   "gsadf_obs": 4.49,
+   "gsadf_wild_p": 0.0359,
+   "gsadf_wild_q95": 4.19,
+   "share_days_above_cv95": 0.0634,
+   "cv95_mc_se_median": 0.077,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-01-14",
+     "end": "2021-01-26",
+     "days": 13,
+     "peak_stat": 3.156,
+     "peak_date": "2021-01-16"
+    },
+    {
+     "start": "2021-02-03",
+     "end": "2021-02-21",
+     "days": 19,
+     "peak_stat": 4.49,
+     "peak_date": "2021-02-10"
+    },
+    {
+     "start": "2021-08-20",
+     "end": "2021-08-29",
+     "days": 10,
+     "peak_stat": 2.815,
+     "peak_date": "2021-08-24"
+    },
+    {
+     "start": "2021-11-11",
+     "end": "2021-11-25",
+     "days": 15,
+     "peak_stat": 0.615,
+     "peak_date": "2021-11-22"
+    },
+    {
+     "start": "2021-11-27",
+     "end": "2021-12-01",
+     "days": 5,
+     "peak_stat": 0.277,
+     "peak_date": "2021-11-29"
+    },
+    {
+     "start": "2022-06-11",
+     "end": "2022-06-22",
+     "days": 12,
+     "peak_stat": 1.367,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2023-09-21",
+     "end": "2023-09-25",
+     "days": 5,
+     "peak_stat": 0.258,
+     "peak_date": "2023-09-21"
+    },
+    {
+     "start": "2023-12-05",
+     "end": "2024-01-04",
+     "days": 31,
+     "peak_stat": 2.851,
+     "peak_date": "2023-12-10"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-01-14",
+     "end": "2021-01-26",
+     "days": 13,
+     "peak_stat": 3.156,
+     "peak_date": "2021-01-16"
+    },
+    {
+     "start": "2021-02-03",
+     "end": "2021-02-21",
+     "days": 19,
+     "peak_stat": 4.49,
+     "peak_date": "2021-02-10"
+    },
+    {
+     "start": "2021-08-20",
+     "end": "2021-08-29",
+     "days": 10,
+     "peak_stat": 2.815,
+     "peak_date": "2021-08-24"
+    },
+    {
+     "start": "2021-09-04",
+     "end": "2021-09-05",
+     "days": 2,
+     "peak_stat": 0.77,
+     "peak_date": "2021-09-05"
+    },
+    {
+     "start": "2021-09-16",
+     "end": "2021-09-19",
+     "days": 4,
+     "peak_stat": 0.982,
+     "peak_date": "2021-09-17"
+    },
+    {
+     "start": "2021-11-07",
+     "end": "2021-11-09",
+     "days": 3,
+     "peak_stat": 0.239,
+     "peak_date": "2021-11-08"
+    },
+    {
+     "start": "2021-11-11",
+     "end": "2021-11-25",
+     "days": 15,
+     "peak_stat": 0.615,
+     "peak_date": "2021-11-22"
+    },
+    {
+     "start": "2021-11-27",
+     "end": "2021-12-01",
+     "days": 5,
+     "peak_stat": 0.277,
+     "peak_date": "2021-11-29"
+    },
+    {
+     "start": "2022-05-26",
+     "end": "2022-05-27",
+     "days": 2,
+     "peak_stat": 1.289,
+     "peak_date": "2022-05-27"
+    },
+    {
+     "start": "2022-06-11",
+     "end": "2022-06-22",
+     "days": 12,
+     "peak_stat": 1.367,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2023-09-21",
+     "end": "2023-09-25",
+     "days": 5,
+     "peak_stat": 0.258,
+     "peak_date": "2023-09-21"
+    },
+    {
+     "start": "2023-11-17",
+     "end": "2023-11-19",
+     "days": 3,
+     "peak_stat": 2.388,
+     "peak_date": "2023-11-17"
+    },
+    {
+     "start": "2023-12-05",
+     "end": "2024-01-04",
+     "days": 31,
+     "peak_stat": 2.851,
+     "peak_date": "2023-12-10"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-02-10",
+     "type": "P",
+     "close": 54.9172
+    },
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 9.616
+    },
+    {
+     "date": "2021-11-22",
+     "type": "P",
+     "close": 134.884
+    },
+    {
+     "date": "2023-01-01",
+     "type": "T",
+     "close": 10.86
+    },
+    {
+     "date": "2023-02-03",
+     "type": "P",
+     "close": 21.375
+    },
+    {
+     "date": "2023-09-24",
+     "type": "T",
+     "close": 8.775
+    },
+    {
+     "date": "2024-03-18",
+     "type": "P",
+     "close": 60.696
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 19.527
+    },
+    {
+     "date": "2024-12-08",
+     "type": "P",
+     "close": 54.024
+    },
+    {
+     "date": "2025-04-06",
+     "type": "T",
+     "close": 16.032
+    },
+    {
+     "date": "2025-09-18",
+     "type": "P",
+     "close": 35.193
+    }
+   ],
+   "secs": 613.4
+  },
+  "FTMUSDT": {
+   "symbol": "FTMUSDT",
+   "n_bars": 2141,
+   "first": "2020-09-24",
+   "last": "2026-08-04",
+   "gsadf_obs": 3.365,
+   "gsadf_wild_p": 0.0659,
+   "gsadf_wild_q95": 3.436,
+   "share_days_above_cv95": 0.0936,
+   "cv95_mc_se_median": 0.069,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-01-27",
+     "end": "2021-03-23",
+     "days": 56,
+     "peak_stat": 3.365,
+     "peak_date": "2021-01-28"
+    },
+    {
+     "start": "2021-03-28",
+     "end": "2021-04-20",
+     "days": 24,
+     "peak_stat": 0.599,
+     "peak_date": "2021-03-29"
+    },
+    {
+     "start": "2021-04-28",
+     "end": "2021-05-11",
+     "days": 14,
+     "peak_stat": 0.682,
+     "peak_date": "2021-05-01"
+    },
+    {
+     "start": "2021-09-03",
+     "end": "2021-09-15",
+     "days": 13,
+     "peak_stat": 2.392,
+     "peak_date": "2021-09-09"
+    },
+    {
+     "start": "2021-10-07",
+     "end": "2021-10-14",
+     "days": 8,
+     "peak_stat": 0.982,
+     "peak_date": "2021-10-08"
+    },
+    {
+     "start": "2021-10-16",
+     "end": "2021-11-09",
+     "days": 25,
+     "peak_stat": 0.873,
+     "peak_date": "2021-10-26"
+    },
+    {
+     "start": "2022-06-10",
+     "end": "2022-06-18",
+     "days": 9,
+     "peak_stat": 0.989,
+     "peak_date": "2022-06-12"
+    },
+    {
+     "start": "2023-01-31",
+     "end": "2023-02-04",
+     "days": 5,
+     "peak_stat": 1.593,
+     "peak_date": "2023-02-03"
+    },
+    {
+     "start": "2023-12-21",
+     "end": "2023-12-27",
+     "days": 7,
+     "peak_stat": 1.5,
+     "peak_date": "2023-12-25"
+    },
+    {
+     "start": "2024-03-18",
+     "end": "2024-03-29",
+     "days": 12,
+     "peak_stat": 1.694,
+     "peak_date": "2024-03-20"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-01-27",
+     "end": "2021-03-23",
+     "days": 56,
+     "peak_stat": 3.365,
+     "peak_date": "2021-01-28"
+    },
+    {
+     "start": "2021-03-28",
+     "end": "2021-04-20",
+     "days": 24,
+     "peak_stat": 0.599,
+     "peak_date": "2021-03-29"
+    },
+    {
+     "start": "2021-04-28",
+     "end": "2021-05-11",
+     "days": 14,
+     "peak_stat": 0.682,
+     "peak_date": "2021-05-01"
+    },
+    {
+     "start": "2021-09-03",
+     "end": "2021-09-15",
+     "days": 13,
+     "peak_stat": 2.392,
+     "peak_date": "2021-09-09"
+    },
+    {
+     "start": "2021-10-07",
+     "end": "2021-10-14",
+     "days": 8,
+     "peak_stat": 0.982,
+     "peak_date": "2021-10-08"
+    },
+    {
+     "start": "2021-10-16",
+     "end": "2021-11-09",
+     "days": 25,
+     "peak_stat": 0.873,
+     "peak_date": "2021-10-26"
+    },
+    {
+     "start": "2022-05-10",
+     "end": "2022-05-13",
+     "days": 4,
+     "peak_stat": 2.256,
+     "peak_date": "2022-05-11"
+    },
+    {
+     "start": "2022-06-10",
+     "end": "2022-06-18",
+     "days": 9,
+     "peak_stat": 0.989,
+     "peak_date": "2022-06-12"
+    },
+    {
+     "start": "2023-01-31",
+     "end": "2023-02-04",
+     "days": 5,
+     "peak_stat": 1.593,
+     "peak_date": "2023-02-03"
+    },
+    {
+     "start": "2023-12-21",
+     "end": "2023-12-27",
+     "days": 7,
+     "peak_stat": 1.5,
+     "peak_date": "2023-12-25"
+    },
+    {
+     "start": "2024-03-07",
+     "end": "2024-03-08",
+     "days": 2,
+     "peak_stat": 1.244,
+     "peak_date": "2024-03-07"
+    },
+    {
+     "start": "2024-03-18",
+     "end": "2024-03-29",
+     "days": 12,
+     "peak_stat": 1.694,
+     "peak_date": "2024-03-20"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 0.15981
+    },
+    {
+     "date": "2022-01-16",
+     "type": "P",
+     "close": 3.3067
+    },
+    {
+     "date": "2022-11-21",
+     "type": "T",
+     "close": 0.1689
+    },
+    {
+     "date": "2023-02-03",
+     "type": "P",
+     "close": 0.6333
+    },
+    {
+     "date": "2023-10-18",
+     "type": "T",
+     "close": 0.1755
+    },
+    {
+     "date": "2024-03-22",
+     "type": "P",
+     "close": 1.145
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 0.2916
+    },
+    {
+     "date": "2024-12-15",
+     "type": "P",
+     "close": 1.4321
+    }
+   ],
+   "secs": 551.7
+  },
+  "ENJUSDT": {
+   "symbol": "ENJUSDT",
+   "n_bars": 2136,
+   "first": "2020-09-29",
+   "last": "2026-08-04",
+   "gsadf_obs": 3.852,
+   "gsadf_wild_p": 0.1118,
+   "gsadf_wild_q95": 4.577,
+   "share_days_above_cv95": 0.0425,
+   "cv95_mc_se_median": 0.084,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-03-02",
+     "end": "2021-05-09",
+     "days": 69,
+     "peak_stat": 2.741,
+     "peak_date": "2021-03-15"
+    },
+    {
+     "start": "2024-03-09",
+     "end": "2024-03-13",
+     "days": 5,
+     "peak_stat": 1.208,
+     "peak_date": "2024-03-11"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-03-02",
+     "end": "2021-05-09",
+     "days": 69,
+     "peak_stat": 2.741,
+     "peak_date": "2021-03-15"
+    },
+    {
+     "start": "2022-05-11",
+     "end": "2022-05-12",
+     "days": 2,
+     "peak_stat": 1.697,
+     "peak_date": "2022-05-12"
+    },
+    {
+     "start": "2022-06-13",
+     "end": "2022-06-14",
+     "days": 2,
+     "peak_stat": 0.656,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2024-03-09",
+     "end": "2024-03-13",
+     "days": 5,
+     "peak_stat": 1.208,
+     "peak_date": "2024-03-11"
+    },
+    {
+     "start": "2024-12-04",
+     "end": "2024-12-06",
+     "days": 3,
+     "peak_stat": 1.448,
+     "peak_date": "2024-12-04"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-11-24",
+     "type": "P",
+     "close": 4.484
+    },
+    {
+     "date": "2022-12-30",
+     "type": "T",
+     "close": 0.2371
+    },
+    {
+     "date": "2023-02-23",
+     "type": "P",
+     "close": 0.5457
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 0.2062
+    },
+    {
+     "date": "2024-03-11",
+     "type": "P",
+     "close": 0.6619
+    },
+    {
+     "date": "2024-08-07",
+     "type": "T",
+     "close": 0.12553
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 0.3784
+    },
+    {
+     "date": "2026-03-07",
+     "type": "T",
+     "close": 0.01764
+    }
+   ],
+   "secs": 549.4
+  },
+  "FLMUSDT": {
+   "symbol": "FLMUSDT",
+   "n_bars": 2136,
+   "first": "2020-09-29",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.314,
+   "gsadf_wild_p": 0.9501,
+   "gsadf_wild_q95": 3.915,
+   "share_days_above_cv95": 0.0093,
+   "cv95_mc_se_median": 0.074,
+   "episodes_cv95_min5": [
+    {
+     "start": "2025-04-04",
+     "end": "2025-04-08",
+     "days": 5,
+     "peak_stat": 1.095,
+     "peak_date": "2025-04-04"
+    },
+    {
+     "start": "2025-04-13",
+     "end": "2025-04-17",
+     "days": 5,
+     "peak_stat": 1.252,
+     "peak_date": "2025-04-13"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-11",
+     "end": "2021-02-14",
+     "days": 4,
+     "peak_stat": 1.314,
+     "peak_date": "2021-02-13"
+    },
+    {
+     "start": "2024-12-03",
+     "end": "2024-12-04",
+     "days": 2,
+     "peak_stat": 0.858,
+     "peak_date": "2024-12-03"
+    },
+    {
+     "start": "2025-04-04",
+     "end": "2025-04-08",
+     "days": 5,
+     "peak_stat": 1.095,
+     "peak_date": "2025-04-04"
+    },
+    {
+     "start": "2025-04-13",
+     "end": "2025-04-17",
+     "days": 5,
+     "peak_stat": 1.252,
+     "peak_date": "2025-04-13"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-04-06",
+     "type": "P",
+     "close": 1.1045
+    },
+    {
+     "date": "2023-08-17",
+     "type": "T",
+     "close": 0.0529
+    },
+    {
+     "date": "2024-04-08",
+     "type": "P",
+     "close": 0.1536
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 0.0453
+    },
+    {
+     "date": "2024-12-08",
+     "type": "P",
+     "close": 0.1062
+    },
+    {
+     "date": "2025-11-21",
+     "type": "T",
+     "close": 0.0082
+    }
+   ],
+   "secs": 551.1
+  },
+  "RENUSDT": {
+   "symbol": "RENUSDT",
+   "n_bars": 2122,
+   "first": "2020-10-13",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.639,
+   "gsadf_wild_p": 0.6906,
+   "gsadf_wild_q95": 3.677,
+   "share_days_above_cv95": 0.0039,
+   "cv95_mc_se_median": 0.061,
+   "episodes_cv95_min5": [],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-18",
+     "end": "2021-02-19",
+     "days": 2,
+     "peak_stat": 1.639,
+     "peak_date": "2021-02-19"
+    },
+    {
+     "start": "2022-01-22",
+     "end": "2022-01-24",
+     "days": 3,
+     "peak_stat": 0.856,
+     "peak_date": "2022-01-22"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-02-19",
+     "type": "P",
+     "close": 1.76401
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 0.04118
+    },
+    {
+     "date": "2024-03-14",
+     "type": "P",
+     "close": 0.11396
+    },
+    {
+     "date": "2024-11-04",
+     "type": "T",
+     "close": 0.03045
+    },
+    {
+     "date": "2024-11-24",
+     "type": "P",
+     "close": 0.05448
+    }
+   ],
+   "secs": 543.6
+  },
+  "KSMUSDT": {
+   "symbol": "KSMUSDT",
+   "n_bars": 2121,
+   "first": "2020-10-14",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.966,
+   "gsadf_wild_p": 0.2056,
+   "gsadf_wild_q95": 3.896,
+   "share_days_above_cv95": 0.0423,
+   "cv95_mc_se_median": 0.077,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-02-15",
+     "end": "2021-02-22",
+     "days": 8,
+     "peak_stat": 0.941,
+     "peak_date": "2021-02-17"
+    },
+    {
+     "start": "2021-03-15",
+     "end": "2021-04-11",
+     "days": 28,
+     "peak_stat": 0.871,
+     "peak_date": "2021-03-29"
+    },
+    {
+     "start": "2022-02-20",
+     "end": "2022-02-27",
+     "days": 8,
+     "peak_stat": 0.897,
+     "peak_date": "2022-02-24"
+    },
+    {
+     "start": "2022-10-21",
+     "end": "2022-10-28",
+     "days": 8,
+     "peak_stat": 0.275,
+     "peak_date": "2022-10-24"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-15",
+     "end": "2021-02-22",
+     "days": 8,
+     "peak_stat": 0.941,
+     "peak_date": "2021-02-17"
+    },
+    {
+     "start": "2021-03-10",
+     "end": "2021-03-13",
+     "days": 4,
+     "peak_stat": 0.541,
+     "peak_date": "2021-03-11"
+    },
+    {
+     "start": "2021-03-15",
+     "end": "2021-04-11",
+     "days": 28,
+     "peak_stat": 0.871,
+     "peak_date": "2021-03-29"
+    },
+    {
+     "start": "2021-04-14",
+     "end": "2021-04-17",
+     "days": 4,
+     "peak_stat": 0.036,
+     "peak_date": "2021-04-15"
+    },
+    {
+     "start": "2022-01-26",
+     "end": "2022-01-28",
+     "days": 3,
+     "peak_stat": 0.634,
+     "peak_date": "2022-01-26"
+    },
+    {
+     "start": "2022-01-30",
+     "end": "2022-01-31",
+     "days": 2,
+     "peak_stat": 0.531,
+     "peak_date": "2022-01-31"
+    },
+    {
+     "start": "2022-02-02",
+     "end": "2022-02-03",
+     "days": 2,
+     "peak_stat": 0.346,
+     "peak_date": "2022-02-02"
+    },
+    {
+     "start": "2022-02-20",
+     "end": "2022-02-27",
+     "days": 8,
+     "peak_stat": 0.897,
+     "peak_date": "2022-02-24"
+    },
+    {
+     "start": "2022-05-11",
+     "end": "2022-05-12",
+     "days": 2,
+     "peak_stat": 1.271,
+     "peak_date": "2022-05-12"
+    },
+    {
+     "start": "2022-06-11",
+     "end": "2022-06-14",
+     "days": 4,
+     "peak_stat": 1.128,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2022-07-10",
+     "end": "2022-07-13",
+     "days": 4,
+     "peak_stat": 0.528,
+     "peak_date": "2022-07-11"
+    },
+    {
+     "start": "2022-10-21",
+     "end": "2022-10-28",
+     "days": 8,
+     "peak_stat": 0.275,
+     "peak_date": "2022-10-24"
+    },
+    {
+     "start": "2022-10-31",
+     "end": "2022-11-03",
+     "days": 4,
+     "peak_stat": 0.296,
+     "peak_date": "2022-11-02"
+    },
+    {
+     "start": "2023-01-01",
+     "end": "2023-01-02",
+     "days": 2,
+     "peak_stat": 0.384,
+     "peak_date": "2023-01-01"
+    },
+    {
+     "start": "2023-12-25",
+     "end": "2023-12-26",
+     "days": 2,
+     "peak_stat": 2.966,
+     "peak_date": "2023-12-25"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-14",
+     "type": "P",
+     "close": 597.89
+    },
+    {
+     "date": "2023-01-01",
+     "type": "T",
+     "close": 22.44
+    },
+    {
+     "date": "2023-02-19",
+     "type": "P",
+     "close": 45.53
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 16.83
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 60.09
+    },
+    {
+     "date": "2024-11-04",
+     "type": "T",
+     "close": 14.96
+    },
+    {
+     "date": "2024-11-23",
+     "type": "P",
+     "close": 49.476
+    }
+   ],
+   "secs": 548.4
+  },
+  "NEARUSDT": {
+   "symbol": "NEARUSDT",
+   "n_bars": 2120,
+   "first": "2020-10-15",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.675,
+   "gsadf_wild_p": 0.2435,
+   "gsadf_wild_q95": 3.664,
+   "share_days_above_cv95": 0.0236,
+   "cv95_mc_se_median": 0.078,
+   "episodes_cv95_min5": [
+    {
+     "start": "2023-12-23",
+     "end": "2023-12-27",
+     "days": 5,
+     "peak_stat": 2.675,
+     "peak_date": "2023-12-25"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-01-17",
+     "end": "2021-01-18",
+     "days": 2,
+     "peak_stat": 0.268,
+     "peak_date": "2021-01-17"
+    },
+    {
+     "start": "2021-02-12",
+     "end": "2021-02-13",
+     "days": 2,
+     "peak_stat": 0.758,
+     "peak_date": "2021-02-12"
+    },
+    {
+     "start": "2021-03-11",
+     "end": "2021-03-14",
+     "days": 4,
+     "peak_stat": 0.702,
+     "peak_date": "2021-03-13"
+    },
+    {
+     "start": "2021-09-07",
+     "end": "2021-09-10",
+     "days": 4,
+     "peak_stat": 1.655,
+     "peak_date": "2021-09-08"
+    },
+    {
+     "start": "2022-06-12",
+     "end": "2022-06-14",
+     "days": 3,
+     "peak_stat": 0.824,
+     "peak_date": "2022-06-14"
+    },
+    {
+     "start": "2022-11-20",
+     "end": "2022-11-22",
+     "days": 3,
+     "peak_stat": 1.058,
+     "peak_date": "2022-11-20"
+    },
+    {
+     "start": "2022-12-18",
+     "end": "2022-12-19",
+     "days": 2,
+     "peak_stat": 0.697,
+     "peak_date": "2022-12-19"
+    },
+    {
+     "start": "2023-12-08",
+     "end": "2023-12-10",
+     "days": 3,
+     "peak_stat": 1.304,
+     "peak_date": "2023-12-10"
+    },
+    {
+     "start": "2023-12-23",
+     "end": "2023-12-27",
+     "days": 5,
+     "peak_stat": 2.675,
+     "peak_date": "2023-12-25"
+    },
+    {
+     "start": "2024-03-11",
+     "end": "2024-03-14",
+     "days": 4,
+     "peak_stat": 2.137,
+     "peak_date": "2024-03-14"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-03-13",
+     "type": "P",
+     "close": 7.4075
+    },
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 1.6772
+    },
+    {
+     "date": "2022-01-14",
+     "type": "P",
+     "close": 20.1838
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 0.986
+    },
+    {
+     "date": "2024-03-14",
+     "type": "P",
+     "close": 8.874
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 3.522
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 8.029
+    },
+    {
+     "date": "2026-02-11",
+     "type": "T",
+     "close": 0.961
+    }
+   ],
+   "secs": 572.9
+  },
+  "AAVEUSDT": {
+   "symbol": "AAVEUSDT",
+   "n_bars": 2119,
+   "first": "2020-10-16",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.513,
+   "gsadf_wild_p": 0.7465,
+   "gsadf_wild_q95": 3.428,
+   "share_days_above_cv95": 0.0212,
+   "cv95_mc_se_median": 0.082,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-01-14",
+     "end": "2021-01-20",
+     "days": 7,
+     "peak_stat": 0.294,
+     "peak_date": "2021-01-18"
+    },
+    {
+     "start": "2021-01-23",
+     "end": "2021-02-21",
+     "days": 30,
+     "peak_stat": 1.387,
+     "peak_date": "2021-02-05"
+    },
+    {
+     "start": "2024-12-12",
+     "end": "2024-12-16",
+     "days": 5,
+     "peak_stat": 1.513,
+     "peak_date": "2024-12-13"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-01-14",
+     "end": "2021-01-20",
+     "days": 7,
+     "peak_stat": 0.294,
+     "peak_date": "2021-01-18"
+    },
+    {
+     "start": "2021-01-23",
+     "end": "2021-02-21",
+     "days": 30,
+     "peak_stat": 1.387,
+     "peak_date": "2021-02-05"
+    },
+    {
+     "start": "2024-12-12",
+     "end": "2024-12-16",
+     "days": 5,
+     "peak_stat": 1.513,
+     "peak_date": "2024-12-13"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-18",
+     "type": "P",
+     "close": 627.87
+    },
+    {
+     "date": "2022-06-18",
+     "type": "T",
+     "close": 49.59
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 142.81
+    },
+    {
+     "date": "2024-07-07",
+     "type": "T",
+     "close": 78.23
+    },
+    {
+     "date": "2024-12-23",
+     "type": "P",
+     "close": 383.43
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 125.26
+    },
+    {
+     "date": "2025-08-23",
+     "type": "P",
+     "close": 357.77
+    }
+   ],
+   "secs": 569.6
+  },
+  "FILUSDT": {
+   "symbol": "FILUSDT",
+   "n_bars": 2119,
+   "first": "2020-10-16",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.886,
+   "gsadf_wild_p": 0.1896,
+   "gsadf_wild_q95": 3.797,
+   "share_days_above_cv95": 0.0621,
+   "cv95_mc_se_median": 0.08,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-03-25",
+     "end": "2021-04-21",
+     "days": 28,
+     "peak_stat": 2.886,
+     "peak_date": "2021-03-31"
+    },
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-30",
+     "days": 10,
+     "peak_stat": 1.395,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2022-03-13",
+     "end": "2022-03-18",
+     "days": 6,
+     "peak_stat": 0.227,
+     "peak_date": "2022-03-15"
+    },
+    {
+     "start": "2022-06-07",
+     "end": "2022-07-29",
+     "days": 53,
+     "peak_stat": 1.252,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2024-11-30",
+     "end": "2024-12-08",
+     "days": 9,
+     "peak_stat": 2.071,
+     "peak_date": "2024-12-04"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-03-25",
+     "end": "2021-04-21",
+     "days": 28,
+     "peak_stat": 2.886,
+     "peak_date": "2021-03-31"
+    },
+    {
+     "start": "2021-04-26",
+     "end": "2021-04-28",
+     "days": 3,
+     "peak_stat": 0.539,
+     "peak_date": "2021-04-26"
+    },
+    {
+     "start": "2021-04-30",
+     "end": "2021-05-03",
+     "days": 4,
+     "peak_stat": 0.573,
+     "peak_date": "2021-04-30"
+    },
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-30",
+     "days": 10,
+     "peak_stat": 1.395,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2022-02-02",
+     "end": "2022-02-03",
+     "days": 2,
+     "peak_stat": 0.483,
+     "peak_date": "2022-02-02"
+    },
+    {
+     "start": "2022-03-13",
+     "end": "2022-03-18",
+     "days": 6,
+     "peak_stat": 0.227,
+     "peak_date": "2022-03-15"
+    },
+    {
+     "start": "2022-03-20",
+     "end": "2022-03-21",
+     "days": 2,
+     "peak_stat": 0.076,
+     "peak_date": "2022-03-20"
+    },
+    {
+     "start": "2022-05-27",
+     "end": "2022-05-29",
+     "days": 3,
+     "peak_stat": 0.932,
+     "peak_date": "2022-05-27"
+    },
+    {
+     "start": "2022-06-07",
+     "end": "2022-07-29",
+     "days": 53,
+     "peak_stat": 1.252,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2023-11-12",
+     "end": "2023-11-13",
+     "days": 2,
+     "peak_stat": 1.28,
+     "peak_date": "2023-11-12"
+    },
+    {
+     "start": "2024-11-30",
+     "end": "2024-12-08",
+     "days": 9,
+     "peak_stat": 2.071,
+     "peak_date": "2024-12-04"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-03-31",
+     "type": "P",
+     "close": 190.997
+    },
+    {
+     "date": "2022-12-19",
+     "type": "T",
+     "close": 2.811
+    },
+    {
+     "date": "2023-02-20",
+     "type": "P",
+     "close": 8.539
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 3.023
+    },
+    {
+     "date": "2024-03-08",
+     "type": "P",
+     "close": 11.47
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 3.235
+    },
+    {
+     "date": "2024-12-04",
+     "type": "P",
+     "close": 8.091
+    }
+   ],
+   "secs": 561.6
+  },
+  "LRCUSDT": {
+   "symbol": "LRCUSDT",
+   "n_bars": 2116,
+   "first": "2020-10-19",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.806,
+   "gsadf_wild_p": 0.2435,
+   "gsadf_wild_q95": 4.275,
+   "share_days_above_cv95": 0.0745,
+   "cv95_mc_se_median": 0.077,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-11-08",
+     "end": "2021-11-17",
+     "days": 10,
+     "peak_stat": 2.806,
+     "peak_date": "2021-11-09"
+    },
+    {
+     "start": "2024-12-02",
+     "end": "2024-12-08",
+     "days": 7,
+     "peak_stat": 2.257,
+     "peak_date": "2024-12-04"
+    },
+    {
+     "start": "2026-04-05",
+     "end": "2026-08-04",
+     "days": 122,
+     "peak_stat": 0.368,
+     "peak_date": "2026-04-05"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-11-08",
+     "end": "2021-11-17",
+     "days": 10,
+     "peak_stat": 2.806,
+     "peak_date": "2021-11-09"
+    },
+    {
+     "start": "2021-11-23",
+     "end": "2021-11-25",
+     "days": 3,
+     "peak_stat": 1.418,
+     "peak_date": "2021-11-23"
+    },
+    {
+     "start": "2021-11-27",
+     "end": "2021-11-29",
+     "days": 3,
+     "peak_stat": 0.901,
+     "peak_date": "2021-11-27"
+    },
+    {
+     "start": "2024-03-11",
+     "end": "2024-03-14",
+     "days": 4,
+     "peak_stat": 1.78,
+     "peak_date": "2024-03-14"
+    },
+    {
+     "start": "2024-12-02",
+     "end": "2024-12-08",
+     "days": 7,
+     "peak_stat": 2.257,
+     "peak_date": "2024-12-04"
+    },
+    {
+     "start": "2026-04-05",
+     "end": "2026-08-04",
+     "days": 122,
+     "peak_stat": 0.368,
+     "peak_date": "2026-04-05"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 0.18781
+    },
+    {
+     "date": "2021-11-24",
+     "type": "P",
+     "close": 3.41928
+    },
+    {
+     "date": "2022-12-31",
+     "type": "T",
+     "close": 0.1875
+    },
+    {
+     "date": "2023-02-18",
+     "type": "P",
+     "close": 0.45
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 0.161
+    },
+    {
+     "date": "2024-03-14",
+     "type": "P",
+     "close": 0.5397
+    },
+    {
+     "date": "2024-11-04",
+     "type": "T",
+     "close": 0.10968
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 0.32015
+    },
+    {
+     "date": "2026-03-22",
+     "type": "T",
+     "close": 0.02281
+    }
+   ],
+   "secs": 565.8
+  },
+  "RSRUSDT": {
+   "symbol": "RSRUSDT",
+   "n_bars": 2116,
+   "first": "2020-10-19",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.183,
+   "gsadf_wild_p": 0.487,
+   "gsadf_wild_q95": 3.613,
+   "share_days_above_cv95": 0.0025,
+   "cv95_mc_se_median": 0.078,
+   "episodes_cv95_min5": [],
+   "episodes_cv95_min2": [
+    {
+     "start": "2023-06-10",
+     "end": "2023-06-11",
+     "days": 2,
+     "peak_stat": 0.931,
+     "peak_date": "2023-06-11"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-04-16",
+     "type": "P",
+     "close": 0.111217
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 0.001691
+    },
+    {
+     "date": "2024-03-26",
+     "type": "P",
+     "close": 0.012538
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 0.003441
+    },
+    {
+     "date": "2024-12-03",
+     "type": "P",
+     "close": 0.025889
+    }
+   ],
+   "secs": 552.9
+  },
+  "OCEANUSDT": {
+   "symbol": "OCEANUSDT",
+   "n_bars": 2101,
+   "first": "2020-11-03",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.065,
+   "gsadf_wild_p": 0.4271,
+   "gsadf_wild_q95": 4.0,
+   "share_days_above_cv95": 0.007,
+   "cv95_mc_se_median": 0.064,
+   "episodes_cv95_min5": [],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-11",
+     "end": "2021-02-13",
+     "days": 3,
+     "peak_stat": 0.77,
+     "peak_date": "2021-02-12"
+    },
+    {
+     "start": "2023-02-05",
+     "end": "2023-02-08",
+     "days": 4,
+     "peak_stat": 1.846,
+     "peak_date": "2023-02-07"
+    },
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04",
+     "days": 2,
+     "peak_stat": 1.472,
+     "peak_date": "2024-03-03"
+    },
+    {
+     "start": "2024-03-09",
+     "end": "2024-03-10",
+     "days": 2,
+     "peak_stat": 2.065,
+     "peak_date": "2024-03-09"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-04-08",
+     "type": "P",
+     "close": 1.84185
+    },
+    {
+     "date": "2022-11-21",
+     "type": "T",
+     "close": 0.11943
+    },
+    {
+     "date": "2023-02-07",
+     "type": "P",
+     "close": 0.52112
+    },
+    {
+     "date": "2023-10-18",
+     "type": "T",
+     "close": 0.277
+    },
+    {
+     "date": "2024-03-28",
+     "type": "P",
+     "close": 1.4402
+    },
+    {
+     "date": "2024-06-18",
+     "type": "T",
+     "close": 0.5123
+    }
+   ],
+   "secs": 440.5
+  },
+  "BELUSDT": {
+   "symbol": "BELUSDT",
+   "n_bars": 2086,
+   "first": "2020-11-18",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.462,
+   "gsadf_wild_p": 0.6727,
+   "gsadf_wild_q95": 5.378,
+   "share_days_above_cv95": 0.0065,
+   "cv95_mc_se_median": 0.078,
+   "episodes_cv95_min5": [],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-04-07",
+     "end": "2021-04-08",
+     "days": 2,
+     "peak_stat": 0.068,
+     "peak_date": "2021-04-07"
+    },
+    {
+     "start": "2022-01-24",
+     "end": "2022-01-27",
+     "days": 4,
+     "peak_stat": 0.537,
+     "peak_date": "2022-01-24"
+    },
+    {
+     "start": "2024-03-13",
+     "end": "2024-03-15",
+     "days": 3,
+     "peak_stat": 0.699,
+     "peak_date": "2024-03-13"
+    },
+    {
+     "start": "2024-04-09",
+     "end": "2024-04-10",
+     "days": 2,
+     "peak_stat": 2.132,
+     "peak_date": "2024-04-09"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-04-07",
+     "type": "P",
+     "close": 5.49842
+    },
+    {
+     "date": "2022-05-12",
+     "type": "T",
+     "close": 0.2428
+    },
+    {
+     "date": "2022-06-07",
+     "type": "P",
+     "close": 1.8058
+    },
+    {
+     "date": "2023-08-31",
+     "type": "T",
+     "close": 0.5104
+    },
+    {
+     "date": "2024-04-09",
+     "type": "P",
+     "close": 2.0945
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 0.3484
+    },
+    {
+     "date": "2025-02-27",
+     "type": "P",
+     "close": 1.0507
+    }
+   ],
+   "secs": 439.0
+  },
+  "AXSUSDT": {
+   "symbol": "AXSUSDT",
+   "n_bars": 2084,
+   "first": "2020-11-20",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.474,
+   "gsadf_wild_p": 0.8064,
+   "gsadf_wild_q95": 3.929,
+   "share_days_above_cv95": 0.0486,
+   "cv95_mc_se_median": 0.081,
+   "episodes_cv95_min5": [
+    {
+     "start": "2021-03-10",
+     "end": "2021-03-21",
+     "days": 12,
+     "peak_stat": 1.474,
+     "peak_date": "2021-03-14"
+    },
+    {
+     "start": "2021-08-10",
+     "end": "2021-09-06",
+     "days": 28,
+     "peak_stat": 0.75,
+     "peak_date": "2021-08-13"
+    },
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-29",
+     "days": 9,
+     "peak_stat": 1.318,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2022-10-20",
+     "end": "2022-10-24",
+     "days": 5,
+     "peak_stat": 0.629,
+     "peak_date": "2022-10-24"
+    },
+    {
+     "start": "2022-10-28",
+     "end": "2022-11-03",
+     "days": 7,
+     "peak_stat": 0.169,
+     "peak_date": "2022-11-02"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2021-02-18",
+     "end": "2021-02-19",
+     "days": 2,
+     "peak_stat": 0.466,
+     "peak_date": "2021-02-18"
+    },
+    {
+     "start": "2021-03-10",
+     "end": "2021-03-21",
+     "days": 12,
+     "peak_stat": 1.474,
+     "peak_date": "2021-03-14"
+    },
+    {
+     "start": "2021-03-29",
+     "end": "2021-03-30",
+     "days": 2,
+     "peak_stat": 0.612,
+     "peak_date": "2021-03-30"
+    },
+    {
+     "start": "2021-07-27",
+     "end": "2021-07-28",
+     "days": 2,
+     "peak_stat": 0.873,
+     "peak_date": "2021-07-27"
+    },
+    {
+     "start": "2021-08-04",
+     "end": "2021-08-05",
+     "days": 2,
+     "peak_stat": 0.425,
+     "peak_date": "2021-08-04"
+    },
+    {
+     "start": "2021-08-10",
+     "end": "2021-09-06",
+     "days": 28,
+     "peak_stat": 0.75,
+     "peak_date": "2021-08-13"
+    },
+    {
+     "start": "2021-09-08",
+     "end": "2021-09-09",
+     "days": 2,
+     "peak_stat": 0.081,
+     "peak_date": "2021-09-09"
+    },
+    {
+     "start": "2021-09-11",
+     "end": "2021-09-12",
+     "days": 2,
+     "peak_stat": 0.051,
+     "peak_date": "2021-09-12"
+    },
+    {
+     "start": "2021-10-01",
+     "end": "2021-10-03",
+     "days": 3,
+     "peak_stat": 0.403,
+     "peak_date": "2021-10-03"
+    },
+    {
+     "start": "2021-11-06",
+     "end": "2021-11-07",
+     "days": 2,
+     "peak_stat": 0.05,
+     "peak_date": "2021-11-07"
+    },
+    {
+     "start": "2022-01-21",
+     "end": "2022-01-29",
+     "days": 9,
+     "peak_stat": 1.318,
+     "peak_date": "2022-01-22"
+    },
+    {
+     "start": "2022-02-02",
+     "end": "2022-02-03",
+     "days": 2,
+     "peak_stat": 0.559,
+     "peak_date": "2022-02-03"
+    },
+    {
+     "start": "2022-06-12",
+     "end": "2022-06-14",
+     "days": 3,
+     "peak_stat": 0.832,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2022-10-20",
+     "end": "2022-10-24",
+     "days": 5,
+     "peak_stat": 0.629,
+     "peak_date": "2022-10-24"
+    },
+    {
+     "start": "2022-10-28",
+     "end": "2022-11-03",
+     "days": 7,
+     "peak_stat": 0.169,
+     "peak_date": "2022-11-02"
+    },
+    {
+     "start": "2023-06-12",
+     "end": "2023-06-15",
+     "days": 4,
+     "peak_stat": 0.908,
+     "peak_date": "2023-06-14"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-11-07",
+     "type": "P",
+     "close": 160.3
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 4.126
+    },
+    {
+     "date": "2024-03-12",
+     "type": "P",
+     "close": 12.692
+    },
+    {
+     "date": "2024-09-06",
+     "type": "T",
+     "close": 4.2
+    },
+    {
+     "date": "2024-12-04",
+     "type": "P",
+     "close": 9.571
+    },
+    {
+     "date": "2025-12-31",
+     "type": "T",
+     "close": 0.804
+    },
+    {
+     "date": "2026-01-23",
+     "type": "P",
+     "close": 2.92
+    }
+   ],
+   "secs": 438.2
+  },
+  "ALPHAUSDT": {
+   "symbol": "ALPHAUSDT",
+   "n_bars": 2081,
+   "first": "2020-11-23",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.63,
+   "gsadf_wild_p": 0.6707,
+   "gsadf_wild_q95": 3.347,
+   "share_days_above_cv95": 0.0236,
+   "cv95_mc_se_median": 0.076,
+   "episodes_cv95_min5": [
+    {
+     "start": "2022-01-22",
+     "end": "2022-02-03",
+     "days": 13,
+     "peak_stat": 0.818,
+     "peak_date": "2022-01-24"
+    },
+    {
+     "start": "2022-02-20",
+     "end": "2022-02-27",
+     "days": 8,
+     "peak_stat": 0.661,
+     "peak_date": "2022-02-21"
+    },
+    {
+     "start": "2022-03-07",
+     "end": "2022-03-17",
+     "days": 11,
+     "peak_stat": 0.585,
+     "peak_date": "2022-03-13"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2022-01-22",
+     "end": "2022-02-03",
+     "days": 13,
+     "peak_stat": 0.818,
+     "peak_date": "2022-01-24"
+    },
+    {
+     "start": "2022-02-20",
+     "end": "2022-02-27",
+     "days": 8,
+     "peak_stat": 0.661,
+     "peak_date": "2022-02-21"
+    },
+    {
+     "start": "2022-03-07",
+     "end": "2022-03-17",
+     "days": 11,
+     "peak_stat": 0.585,
+     "peak_date": "2022-03-13"
+    },
+    {
+     "start": "2022-06-13",
+     "end": "2022-06-14",
+     "days": 2,
+     "peak_stat": 0.733,
+     "peak_date": "2022-06-13"
+    },
+    {
+     "start": "2022-06-16",
+     "end": "2022-06-18",
+     "days": 3,
+     "peak_stat": 0.788,
+     "peak_date": "2022-06-18"
+    },
+    {
+     "start": "2024-03-11",
+     "end": "2024-03-13",
+     "days": 3,
+     "peak_stat": 0.541,
+     "peak_date": "2024-03-11"
+    },
+    {
+     "start": "2025-07-03",
+     "end": "2025-07-04",
+     "days": 2,
+     "peak_stat": 1.63,
+     "peak_date": "2025-07-04"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2023-01-01",
+     "type": "T",
+     "close": 0.06437
+    },
+    {
+     "date": "2023-02-21",
+     "type": "P",
+     "close": 0.15348
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 0.0678
+    },
+    {
+     "date": "2024-03-11",
+     "type": "P",
+     "close": 0.19996
+    },
+    {
+     "date": "2024-08-05",
+     "type": "T",
+     "close": 0.04746
+    },
+    {
+     "date": "2024-12-08",
+     "type": "P",
+     "close": 0.13295
+    },
+    {
+     "date": "2025-07-04",
+     "type": "T",
+     "close": 0.0101
+    }
+   ],
+   "secs": 435.4
+  },
+  "ZENUSDT": {
+   "symbol": "ZENUSDT",
+   "n_bars": 2080,
+   "first": "2020-11-24",
+   "last": "2026-08-04",
+   "gsadf_obs": 2.408,
+   "gsadf_wild_p": 0.4212,
+   "gsadf_wild_q95": 3.899,
+   "share_days_above_cv95": 0.0065,
+   "cv95_mc_se_median": 0.08,
+   "episodes_cv95_min5": [],
+   "episodes_cv95_min2": [
+    {
+     "start": "2022-01-22",
+     "end": "2022-01-25",
+     "days": 4,
+     "peak_stat": 0.382,
+     "peak_date": "2022-01-24"
+    },
+    {
+     "start": "2023-11-07",
+     "end": "2023-11-10",
+     "days": 4,
+     "peak_stat": 1.573,
+     "peak_date": "2023-11-08"
+    },
+    {
+     "start": "2024-12-24",
+     "end": "2024-12-26",
+     "days": 3,
+     "peak_stat": 2.408,
+     "peak_date": "2024-12-24"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-14",
+     "type": "P",
+     "close": 148.518
+    },
+    {
+     "date": "2023-06-11",
+     "type": "T",
+     "close": 6.012
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 17.281
+    },
+    {
+     "date": "2024-06-18",
+     "type": "T",
+     "close": 6.291
+    },
+    {
+     "date": "2024-12-25",
+     "type": "P",
+     "close": 38.896
+    },
+    {
+     "date": "2025-09-25",
+     "type": "T",
+     "close": 6.246
+    },
+    {
+     "date": "2025-11-01",
+     "type": "P",
+     "close": 20.065
+    }
+   ],
+   "secs": 423.7
+  },
+  "GRTUSDT": {
+   "symbol": "GRTUSDT",
+   "n_bars": 2055,
+   "first": "2020-12-19",
+   "last": "2026-08-04",
+   "gsadf_obs": 3.397,
+   "gsadf_wild_p": 0.0798,
+   "gsadf_wild_q95": 3.812,
+   "share_days_above_cv95": 0.0244,
+   "cv95_mc_se_median": 0.075,
+   "episodes_cv95_min5": [
+    {
+     "start": "2022-06-16",
+     "end": "2022-06-20",
+     "days": 5,
+     "peak_stat": 0.8,
+     "peak_date": "2022-06-16"
+    },
+    {
+     "start": "2022-06-28",
+     "end": "2022-07-08",
+     "days": 11,
+     "peak_stat": 0.644,
+     "peak_date": "2022-07-01"
+    },
+    {
+     "start": "2022-07-11",
+     "end": "2022-07-17",
+     "days": 7,
+     "peak_stat": 0.594,
+     "peak_date": "2022-07-12"
+    },
+    {
+     "start": "2026-07-29",
+     "end": "2026-08-04",
+     "days": 7,
+     "peak_stat": 0.626,
+     "peak_date": "2026-08-01"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2022-06-12",
+     "end": "2022-06-14",
+     "days": 3,
+     "peak_stat": 0.702,
+     "peak_date": "2022-06-14"
+    },
+    {
+     "start": "2022-06-16",
+     "end": "2022-06-20",
+     "days": 5,
+     "peak_stat": 0.8,
+     "peak_date": "2022-06-16"
+    },
+    {
+     "start": "2022-06-28",
+     "end": "2022-07-08",
+     "days": 11,
+     "peak_stat": 0.644,
+     "peak_date": "2022-07-01"
+    },
+    {
+     "start": "2022-07-11",
+     "end": "2022-07-17",
+     "days": 7,
+     "peak_stat": 0.594,
+     "peak_date": "2022-07-12"
+    },
+    {
+     "start": "2022-07-25",
+     "end": "2022-07-26",
+     "days": 2,
+     "peak_stat": 0.287,
+     "peak_date": "2022-07-25"
+    },
+    {
+     "start": "2023-02-05",
+     "end": "2023-02-07",
+     "days": 3,
+     "peak_stat": 3.397,
+     "peak_date": "2023-02-07"
+    },
+    {
+     "start": "2024-12-05",
+     "end": "2024-12-06",
+     "days": 2,
+     "peak_stat": 0.908,
+     "peak_date": "2024-12-06"
+    },
+    {
+     "start": "2026-07-29",
+     "end": "2026-08-04",
+     "days": 7,
+     "peak_stat": 0.626,
+     "peak_date": "2026-08-01"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-07-20",
+     "type": "T",
+     "close": 0.49152
+    },
+    {
+     "date": "2021-11-09",
+     "type": "P",
+     "close": 1.21029
+    },
+    {
+     "date": "2022-11-21",
+     "type": "T",
+     "close": 0.05376
+    },
+    {
+     "date": "2023-02-07",
+     "type": "P",
+     "close": 0.20862
+    },
+    {
+     "date": "2023-10-19",
+     "type": "T",
+     "close": 0.07757
+    },
+    {
+     "date": "2024-03-09",
+     "type": "P",
+     "close": 0.45245
+    },
+    {
+     "date": "2024-08-07",
+     "type": "T",
+     "close": 0.12858
+    },
+    {
+     "date": "2024-12-06",
+     "type": "P",
+     "close": 0.33718
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 0.07173
+    }
+   ],
+   "secs": 384.7
+  },
+  "1INCHUSDT": {
+   "symbol": "1INCHUSDT",
+   "n_bars": 2049,
+   "first": "2020-12-25",
+   "last": "2026-08-04",
+   "gsadf_obs": 1.92,
+   "gsadf_wild_p": 0.477,
+   "gsadf_wild_q95": 3.285,
+   "share_days_above_cv95": 0.0117,
+   "cv95_mc_se_median": 0.076,
+   "episodes_cv95_min5": [
+    {
+     "start": "2023-06-10",
+     "end": "2023-06-15",
+     "days": 6,
+     "peak_stat": 1.137,
+     "peak_date": "2023-06-10"
+    },
+    {
+     "start": "2024-12-02",
+     "end": "2024-12-08",
+     "days": 7,
+     "peak_stat": 1.92,
+     "peak_date": "2024-12-08"
+    }
+   ],
+   "episodes_cv95_min2": [
+    {
+     "start": "2022-06-13",
+     "end": "2022-06-14",
+     "days": 2,
+     "peak_stat": 0.676,
+     "peak_date": "2022-06-14"
+    },
+    {
+     "start": "2023-06-10",
+     "end": "2023-06-15",
+     "days": 6,
+     "peak_stat": 1.137,
+     "peak_date": "2023-06-10"
+    },
+    {
+     "start": "2023-11-10",
+     "end": "2023-11-12",
+     "days": 3,
+     "peak_stat": 0.633,
+     "peak_date": "2023-11-12"
+    },
+    {
+     "start": "2024-12-02",
+     "end": "2024-12-08",
+     "days": 7,
+     "peak_stat": 1.92,
+     "peak_date": "2024-12-08"
+    },
+    {
+     "start": "2026-06-05",
+     "end": "2026-06-06",
+     "days": 2,
+     "peak_stat": 1.107,
+     "peak_date": "2026-06-05"
+    }
+   ],
+   "events_PS_half": [
+    {
+     "date": "2021-05-08",
+     "type": "P",
+     "close": 7.4909
+    },
+    {
+     "date": "2022-12-30",
+     "type": "T",
+     "close": 0.3764
+    },
+    {
+     "date": "2023-02-21",
+     "type": "P",
+     "close": 0.6846
+    },
+    {
+     "date": "2023-09-11",
+     "type": "T",
+     "close": 0.224
+    },
+    {
+     "date": "2024-03-13",
+     "type": "P",
+     "close": 0.6849
+    },
+    {
+     "date": "2025-04-08",
+     "type": "T",
+     "close": 0.154
+    },
+    {
+     "date": "2025-07-14",
+     "type": "P",
+     "close": 0.3527
+    }
+   ],
+   "secs": 378.2
+  }
+ }
+}

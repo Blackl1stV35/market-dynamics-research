@@ -1,0 +1,610 @@
+{
+ "rule": "USDT PERPETUAL, onboardDate <= 2020-12-31, excl BTCUSDT/ETHUSDT/DEFIUSDT, SETTLING kept",
+ "fetched_utc": "2026-08-04T13:08:37.089385+00:00",
+ "symbols": [
+  {
+   "symbol": "BCHUSDT",
+   "onboard": "2019-12-19",
+   "status": "TRADING",
+   "n_bars": 2421,
+   "first": "2019-12-19",
+   "last": "2026-08-04",
+   "n_funding": 7260
+  },
+  {
+   "symbol": "XRPUSDT",
+   "onboard": "2020-01-06",
+   "status": "TRADING",
+   "n_bars": 2403,
+   "first": "2020-01-06",
+   "last": "2026-08-04",
+   "n_funding": 7207
+  },
+  {
+   "symbol": "LTCUSDT",
+   "onboard": "2020-01-09",
+   "status": "TRADING",
+   "n_bars": 2400,
+   "first": "2020-01-09",
+   "last": "2026-08-04",
+   "n_funding": 7198
+  },
+  {
+   "symbol": "TRXUSDT",
+   "onboard": "2020-01-15",
+   "status": "TRADING",
+   "n_bars": 2394,
+   "first": "2020-01-15",
+   "last": "2026-08-04",
+   "n_funding": 7180
+  },
+  {
+   "symbol": "ETCUSDT",
+   "onboard": "2020-01-16",
+   "status": "TRADING",
+   "n_bars": 2393,
+   "first": "2020-01-16",
+   "last": "2026-08-04",
+   "n_funding": 7177
+  },
+  {
+   "symbol": "LINKUSDT",
+   "onboard": "2020-01-17",
+   "status": "TRADING",
+   "n_bars": 2392,
+   "first": "2020-01-17",
+   "last": "2026-08-04",
+   "n_funding": 7174
+  },
+  {
+   "symbol": "XLMUSDT",
+   "onboard": "2020-01-20",
+   "status": "TRADING",
+   "n_bars": 2389,
+   "first": "2020-01-20",
+   "last": "2026-08-04",
+   "n_funding": 7167
+  },
+  {
+   "symbol": "ADAUSDT",
+   "onboard": "2020-01-31",
+   "status": "TRADING",
+   "n_bars": 2378,
+   "first": "2020-01-31",
+   "last": "2026-08-04",
+   "n_funding": 7136
+  },
+  {
+   "symbol": "XMRUSDT",
+   "onboard": "2020-02-03",
+   "status": "TRADING",
+   "n_bars": 2375,
+   "first": "2020-02-03",
+   "last": "2026-08-04",
+   "n_funding": 7127
+  },
+  {
+   "symbol": "DASHUSDT",
+   "onboard": "2020-02-04",
+   "status": "TRADING",
+   "n_bars": 2374,
+   "first": "2020-02-04",
+   "last": "2026-08-04",
+   "n_funding": 7120
+  },
+  {
+   "symbol": "ZECUSDT",
+   "onboard": "2020-02-05",
+   "status": "TRADING",
+   "n_bars": 2373,
+   "first": "2020-02-05",
+   "last": "2026-08-04",
+   "n_funding": 7120
+  },
+  {
+   "symbol": "XTZUSDT",
+   "onboard": "2020-02-06",
+   "status": "TRADING",
+   "n_bars": 2372,
+   "first": "2020-02-06",
+   "last": "2026-08-04",
+   "n_funding": 8297
+  },
+  {
+   "symbol": "ATOMUSDT",
+   "onboard": "2020-02-07",
+   "status": "TRADING",
+   "n_bars": 2371,
+   "first": "2020-02-07",
+   "last": "2026-08-04",
+   "n_funding": 7113
+  },
+  {
+   "symbol": "BNBUSDT",
+   "onboard": "2020-02-10",
+   "status": "TRADING",
+   "n_bars": 2368,
+   "first": "2020-02-10",
+   "last": "2026-08-04",
+   "n_funding": 7102
+  },
+  {
+   "symbol": "ONTUSDT",
+   "onboard": "2020-02-11",
+   "status": "TRADING",
+   "n_bars": 2367,
+   "first": "2020-02-11",
+   "last": "2026-08-04",
+   "n_funding": 8230
+  },
+  {
+   "symbol": "IOTAUSDT",
+   "onboard": "2020-02-12",
+   "status": "TRADING",
+   "n_bars": 2366,
+   "first": "2020-02-12",
+   "last": "2026-08-04",
+   "n_funding": 7096
+  },
+  {
+   "symbol": "BATUSDT",
+   "onboard": "2020-02-13",
+   "status": "TRADING",
+   "n_bars": 2365,
+   "first": "2020-02-13",
+   "last": "2026-08-04",
+   "n_funding": 7093
+  },
+  {
+   "symbol": "VETUSDT",
+   "onboard": "2020-02-14",
+   "status": "TRADING",
+   "n_bars": 2364,
+   "first": "2020-02-14",
+   "last": "2026-08-04",
+   "n_funding": 7090
+  },
+  {
+   "symbol": "NEOUSDT",
+   "onboard": "2020-02-17",
+   "status": "TRADING",
+   "n_bars": 2361,
+   "first": "2020-02-17",
+   "last": "2026-08-04",
+   "n_funding": 7081
+  },
+  {
+   "symbol": "QTUMUSDT",
+   "onboard": "2020-02-20",
+   "status": "TRADING",
+   "n_bars": 2358,
+   "first": "2020-02-20",
+   "last": "2026-08-04",
+   "n_funding": 7074
+  },
+  {
+   "symbol": "IOSTUSDT",
+   "onboard": "2020-02-21",
+   "status": "TRADING",
+   "n_bars": 2357,
+   "first": "2020-02-21",
+   "last": "2026-08-04",
+   "n_funding": 7069
+  },
+  {
+   "symbol": "THETAUSDT",
+   "onboard": "2020-05-27",
+   "status": "TRADING",
+   "n_bars": 2261,
+   "first": "2020-05-27",
+   "last": "2026-08-04",
+   "n_funding": 6783
+  },
+  {
+   "symbol": "ALGOUSDT",
+   "onboard": "2020-06-16",
+   "status": "TRADING",
+   "n_bars": 2241,
+   "first": "2020-06-16",
+   "last": "2026-08-04",
+   "n_funding": 6725
+  },
+  {
+   "symbol": "ZILUSDT",
+   "onboard": "2020-06-18",
+   "status": "TRADING",
+   "n_bars": 2239,
+   "first": "2020-06-18",
+   "last": "2026-08-04",
+   "n_funding": 7434
+  },
+  {
+   "symbol": "KNCUSDT",
+   "onboard": "2020-06-22",
+   "status": "TRADING",
+   "n_bars": 2235,
+   "first": "2020-06-22",
+   "last": "2026-08-04",
+   "n_funding": 6703
+  },
+  {
+   "symbol": "ZRXUSDT",
+   "onboard": "2020-06-24",
+   "status": "TRADING",
+   "n_bars": 2233,
+   "first": "2020-06-24",
+   "last": "2026-08-04",
+   "n_funding": 7480
+  },
+  {
+   "symbol": "COMPUSDT",
+   "onboard": "2020-06-30",
+   "status": "TRADING",
+   "n_bars": 2227,
+   "first": "2020-06-30",
+   "last": "2026-08-04",
+   "n_funding": 6679
+  },
+  {
+   "symbol": "OMGUSDT",
+   "onboard": "2020-07-02",
+   "status": "SETTLING",
+   "n_bars": 2225,
+   "first": "2020-07-02",
+   "last": "2026-08-04",
+   "n_funding": 5448
+  },
+  {
+   "symbol": "DOGEUSDT",
+   "onboard": "2020-07-10",
+   "status": "TRADING",
+   "n_bars": 2217,
+   "first": "2020-07-10",
+   "last": "2026-08-04",
+   "n_funding": 6649
+  },
+  {
+   "symbol": "KAVAUSDT",
+   "onboard": "2020-07-28",
+   "status": "TRADING",
+   "n_bars": 2199,
+   "first": "2020-07-28",
+   "last": "2026-08-04",
+   "n_funding": 8145
+  },
+  {
+   "symbol": "BANDUSDT",
+   "onboard": "2020-07-29",
+   "status": "TRADING",
+   "n_bars": 2198,
+   "first": "2020-07-29",
+   "last": "2026-08-04",
+   "n_funding": 6592
+  },
+  {
+   "symbol": "RLCUSDT",
+   "onboard": "2020-07-31",
+   "status": "TRADING",
+   "n_bars": 2196,
+   "first": "2020-07-31",
+   "last": "2026-08-04",
+   "n_funding": 6586
+  },
+  {
+   "symbol": "WAVESUSDT",
+   "onboard": "2020-08-12",
+   "status": "SETTLING",
+   "n_bars": 2184,
+   "first": "2020-08-12",
+   "last": "2026-08-04",
+   "n_funding": 5317
+  },
+  {
+   "symbol": "MKRUSDT",
+   "onboard": "2020-08-13",
+   "status": "SETTLING",
+   "n_bars": 2183,
+   "first": "2020-08-13",
+   "last": "2026-08-04",
+   "n_funding": 5557
+  },
+  {
+   "symbol": "SNXUSDT",
+   "onboard": "2020-08-14",
+   "status": "TRADING",
+   "n_bars": 2182,
+   "first": "2020-08-14",
+   "last": "2026-08-04",
+   "n_funding": 6544
+  },
+  {
+   "symbol": "DOTUSDT",
+   "onboard": "2020-08-22",
+   "status": "TRADING",
+   "n_bars": 2174,
+   "first": "2020-08-22",
+   "last": "2026-08-04",
+   "n_funding": 6524
+  },
+  {
+   "symbol": "SKLUSDT",
+   "onboard": "2020-08-24",
+   "status": "TRADING",
+   "n_bars": 2066,
+   "first": "2020-12-08",
+   "last": "2026-08-04",
+   "n_funding": 7140
+  },
+  {
+   "symbol": "YFIUSDT",
+   "onboard": "2020-08-31",
+   "status": "TRADING",
+   "n_bars": 2165,
+   "first": "2020-08-31",
+   "last": "2026-08-04",
+   "n_funding": 6493
+  },
+  {
+   "symbol": "BALUSDT",
+   "onboard": "2020-09-01",
+   "status": "SETTLING",
+   "n_bars": 2164,
+   "first": "2020-09-01",
+   "last": "2026-08-04",
+   "n_funding": 5257
+  },
+  {
+   "symbol": "CRVUSDT",
+   "onboard": "2020-09-01",
+   "status": "TRADING",
+   "n_bars": 2164,
+   "first": "2020-09-01",
+   "last": "2026-08-04",
+   "n_funding": 6490
+  },
+  {
+   "symbol": "TRBUSDT",
+   "onboard": "2020-09-03",
+   "status": "TRADING",
+   "n_bars": 2162,
+   "first": "2020-09-03",
+   "last": "2026-08-04",
+   "n_funding": 9565
+  },
+  {
+   "symbol": "RUNEUSDT",
+   "onboard": "2020-09-04",
+   "status": "TRADING",
+   "n_bars": 2161,
+   "first": "2020-09-04",
+   "last": "2026-08-04",
+   "n_funding": 6481
+  },
+  {
+   "symbol": "SUSHIUSDT",
+   "onboard": "2020-09-04",
+   "status": "TRADING",
+   "n_bars": 2161,
+   "first": "2020-09-04",
+   "last": "2026-08-04",
+   "n_funding": 6481
+  },
+  {
+   "symbol": "EGLDUSDT",
+   "onboard": "2020-09-14",
+   "status": "TRADING",
+   "n_bars": 2151,
+   "first": "2020-09-14",
+   "last": "2026-08-04",
+   "n_funding": 6453
+  },
+  {
+   "symbol": "SOLUSDT",
+   "onboard": "2020-09-14",
+   "status": "TRADING",
+   "n_bars": 2151,
+   "first": "2020-09-14",
+   "last": "2026-08-04",
+   "n_funding": 6528
+  },
+  {
+   "symbol": "ICXUSDT",
+   "onboard": "2020-09-15",
+   "status": "TRADING",
+   "n_bars": 2150,
+   "first": "2020-09-15",
+   "last": "2026-08-04",
+   "n_funding": 6921
+  },
+  {
+   "symbol": "STORJUSDT",
+   "onboard": "2020-09-16",
+   "status": "TRADING",
+   "n_bars": 2149,
+   "first": "2020-09-16",
+   "last": "2026-08-04",
+   "n_funding": 7237
+  },
+  {
+   "symbol": "BLZUSDT",
+   "onboard": "2020-09-17",
+   "status": "SETTLING",
+   "n_bars": 2148,
+   "first": "2020-09-17",
+   "last": "2026-08-04",
+   "n_funding": 7133
+  },
+  {
+   "symbol": "UNIUSDT",
+   "onboard": "2020-09-18",
+   "status": "TRADING",
+   "n_bars": 2147,
+   "first": "2020-09-18",
+   "last": "2026-08-04",
+   "n_funding": 6442
+  },
+  {
+   "symbol": "AVAXUSDT",
+   "onboard": "2020-09-23",
+   "status": "TRADING",
+   "n_bars": 2142,
+   "first": "2020-09-23",
+   "last": "2026-08-04",
+   "n_funding": 6426
+  },
+  {
+   "symbol": "FTMUSDT",
+   "onboard": "2020-09-24",
+   "status": "SETTLING",
+   "n_bars": 2141,
+   "first": "2020-09-24",
+   "last": "2026-08-04",
+   "n_funding": 5190
+  },
+  {
+   "symbol": "ENJUSDT",
+   "onboard": "2020-09-29",
+   "status": "TRADING",
+   "n_bars": 2136,
+   "first": "2020-09-29",
+   "last": "2026-08-04",
+   "n_funding": 7093
+  },
+  {
+   "symbol": "FLMUSDT",
+   "onboard": "2020-09-29",
+   "status": "SETTLING",
+   "n_bars": 2136,
+   "first": "2020-09-29",
+   "last": "2026-08-04",
+   "n_funding": 8483
+  },
+  {
+   "symbol": "RENUSDT",
+   "onboard": "2020-10-13",
+   "status": "SETTLING",
+   "n_bars": 2122,
+   "first": "2020-10-13",
+   "last": "2026-08-04",
+   "n_funding": 5131
+  },
+  {
+   "symbol": "KSMUSDT",
+   "onboard": "2020-10-14",
+   "status": "TRADING",
+   "n_bars": 2121,
+   "first": "2020-10-14",
+   "last": "2026-08-04",
+   "n_funding": 6361
+  },
+  {
+   "symbol": "NEARUSDT",
+   "onboard": "2020-10-15",
+   "status": "TRADING",
+   "n_bars": 2120,
+   "first": "2020-10-15",
+   "last": "2026-08-04",
+   "n_funding": 6360
+  },
+  {
+   "symbol": "AAVEUSDT",
+   "onboard": "2020-10-16",
+   "status": "TRADING",
+   "n_bars": 2119,
+   "first": "2020-10-16",
+   "last": "2026-08-04",
+   "n_funding": 6355
+  },
+  {
+   "symbol": "FILUSDT",
+   "onboard": "2020-10-16",
+   "status": "TRADING",
+   "n_bars": 2119,
+   "first": "2020-10-16",
+   "last": "2026-08-04",
+   "n_funding": 6355
+  },
+  {
+   "symbol": "LRCUSDT",
+   "onboard": "2020-10-19",
+   "status": "SETTLING",
+   "n_bars": 2116,
+   "first": "2020-10-19",
+   "last": "2026-08-04",
+   "n_funding": 6662
+  },
+  {
+   "symbol": "RSRUSDT",
+   "onboard": "2020-10-19",
+   "status": "TRADING",
+   "n_bars": 2116,
+   "first": "2020-10-19",
+   "last": "2026-08-04",
+   "n_funding": 6346
+  },
+  {
+   "symbol": "OCEANUSDT",
+   "onboard": "2020-11-03",
+   "status": "SETTLING",
+   "n_bars": 2101,
+   "first": "2020-11-03",
+   "last": "2026-08-04",
+   "n_funding": 5070
+  },
+  {
+   "symbol": "BELUSDT",
+   "onboard": "2020-11-18",
+   "status": "TRADING",
+   "n_bars": 2086,
+   "first": "2020-11-18",
+   "last": "2026-08-04",
+   "n_funding": 6256
+  },
+  {
+   "symbol": "AXSUSDT",
+   "onboard": "2020-11-20",
+   "status": "TRADING",
+   "n_bars": 2084,
+   "first": "2020-11-20",
+   "last": "2026-08-04",
+   "n_funding": 7002
+  },
+  {
+   "symbol": "ALPHAUSDT",
+   "onboard": "2020-11-23",
+   "status": "SETTLING",
+   "n_bars": 2081,
+   "first": "2020-11-23",
+   "last": "2026-08-04",
+   "n_funding": 5296
+  },
+  {
+   "symbol": "ZENUSDT",
+   "onboard": "2020-11-24",
+   "status": "TRADING",
+   "n_bars": 2080,
+   "first": "2020-11-24",
+   "last": "2026-08-04",
+   "n_funding": 6238
+  },
+  {
+   "symbol": "GRTUSDT",
+   "onboard": "2020-12-18",
+   "status": "TRADING",
+   "n_bars": 2055,
+   "first": "2020-12-19",
+   "last": "2026-08-04",
+   "n_funding": 6163
+  },
+  {
+   "symbol": "1INCHUSDT",
+   "onboard": "2020-12-25",
+   "status": "TRADING",
+   "n_bars": 2049,
+   "first": "2020-12-25",
+   "last": "2026-08-04",
+   "n_funding": 6144
+  }
+ ],
+ "failed": []
+}
