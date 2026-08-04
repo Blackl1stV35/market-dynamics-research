@@ -23,6 +23,22 @@ consistent with these numbers when fed that market's own order-flow/impact param
 This is a validation target, not the research goal itself — the two repos stay logically
 separate.
 
+## Applications
+
+Spin-offs that ask whether a closed/confirmed problem — or a structural gap this program
+keeps tripping over — buys anything operational. Same process: cheap scoping gate first,
+adversarial verification of the scoping result, and a negative answer is a reportable
+outcome. Applications live on their own branches and are **not** allowed to feed back into
+`notes/`/`papers/` claims without their own verification. The five earlier applied threads
+(`crypto-regime-dichotomy`, `crypto-adverse-selection`, `futures-execution-rigidity`,
+`horizon-structure-orderflow`, `volatility-forecasting-rough-vol`) each carry their own
+Applications row on their own branch; all five tested the **signal** side and all five came
+back negative or non-implementable.
+
+| app | question | status |
+|---|---|---|
+| `applications/price_taker_execution` (branch `applications/price-taker-execution-cost`) | The **cost** side, for a genuine price taker (small retail market orders crossing the spread — not a market maker, not an impact-generating strategic trader; the earlier execution threads modelled those two). Every cost figure used anywhere in this program is a flat assumed round-trip scalar ($0.35 XAUUSD, 1.5 pips USDJPY, …). Real spread varies by session and around the daily rollover, and a trader free to choose *when* to act has degrees of freedom a flat number cannot see. Is there real data to model it, and does modelling it properly change any conclusion? | stage-1 data feasibility **GO** 2026-08-05 — see `applications/price_taker_execution/data_feasibility.md`. Dukascopy publishes `ASK_candles_min_1.bi5` at the identical path where `d:\xauusd_system\download_dukascopy.py` already pulls `BID_…`, so a row-for-row-alignable, minute-resolution real spread series exists for XAUUSD/USDJPY/GBPJPY across the entire 2020–2026 backtest window and has never been used. Verified live: 1440 bid + 1440 ask records on every one of 10 sample days × 3 symbols, both window edges (2020-01-02, 2026-08-03) intact, zero non-positive spreads. Candle-derived spread validated against full-day tick data (bias +0.25%/−0.13%/−0.68%, per-hour agreement within ±8.3%). Time variation is real and large and is keyed on **New York** time, not UTC (the widest hour moves 21h→22h UTC between EDT and EST): the 17:00 NY rollover hour costs 3× (XAUUSD) to 17× (USDJPY) the normal quote, while variation *within* the liquid day is only ~17%. Measured spread vs the program's own breakeven costs shows the flat assumptions were wrong in **both** directions — XAUUSD's real spread roughly doubled 2020-2024 → 2025-2026 (understated), USDJPY's real median is 0.003–0.008 against an assumed 0.015 (overstated 2–4×). Open item: Dukascopy is an ECN, the account's broker is HF Markets — decision-critical for USDJPY only. Stage 2 pre-registration required before any download. |
+
 ## Process per problem
 
 1. Attempt (Fable-5 agent): real construction/proof attempt, full literature grounding,
