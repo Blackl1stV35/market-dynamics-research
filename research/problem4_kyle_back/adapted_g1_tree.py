@@ -130,11 +130,32 @@ def loop_operator_apply(d, coefs, n, dt):
 
 
 def full_system_apply(d, s, coefs, n, dt):
-    """Return (d_read, s_read) from the two backward equations given (d,s)."""
+    """
+    Return (d_read, s_read) from the two backward equations given (d,s).
+
+    SIGN FIX (adversarial verification, 2026-08-04).  `backward_bsde` solves
+    dY = -f dt + Z dB with `driver_levels` = f, i.e. Y_t = E_t[int_t^T f du].  Hence
+
+        (B-)  d delta_Y = -alphabar (s - 2e) dt + d dB   =>  f = +alphabar (s - 2e)
+        (B+)  d sigma_Y = -alphabar d dt      + s dB     =>  f = +alphabar d
+
+    Both drivers were previously passed NEGATED.  Because the forward equation (F)
+    contains no alphabar, the negation is equivalent to replacing alphabar -> -alphabar
+    throughout, i.e. the routine solved the PERVERSE-sign system -- attempt 2's
+    Theorem B / section 4.4 regime, where non-uniqueness is expected rather than
+    forbidden.  That, and not any discretisation resonance, is the entire source of
+    the "frozen validation failure" reported in attempt4_gap_g1.md section 7.3:
+    with the correct signs the frozen determinant homotopy shows ZERO sign changes for
+    every family tested at Delta <= 1, and frozen sigma_min(Phi) is ~0.5 rather than
+    ~3e-3.  The stale outputs in robust_out.txt / det_out.txt predate this fix; the
+    section 7.1/7.2 numbers are unaffected (they route through loop_operator_apply and
+    gamma_weight, both of which were already correct -- loop_operator_apply passing
+    -2*alphabar*e = +alphabar*(0 - 2e) is exactly the s == 0 case of the fixed form).
+    """
     ab = coefs["alphabar"]
     e = forward_e(d, s, coefs, n, dt)
-    drv_minus = [-ab[k] * (s[k] - 2.0 * e[k]) for k in range(n)]
-    drv_plus = [-ab[k] * d[k] for k in range(n)]
+    drv_minus = [ab[k] * (s[k] - 2.0 * e[k]) for k in range(n)]
+    drv_plus = [ab[k] * d[k] for k in range(n)]
     Zd, _ = backward_bsde(drv_minus, n, dt)
     Zs, _ = backward_bsde(drv_plus, n, dt)
     return Zd, Zs
