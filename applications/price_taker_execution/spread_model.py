@@ -158,7 +158,10 @@ def fit_level(sym, sample, fit_days):
     hk, hs = load_hourly_spread(sym)
     if hk is None:
         return None, None, {"error": "no hourly files"}
-    # k = (M1 whole-day mean spread) / (hour-close mean spread) on the same days
+    # k = (M1 whole-day MEAN spread) / (hour-close MEDIAN spread) on the same days.
+    # The median is used on the hourly side because exactly one of the 24 hour-closes
+    # lands on the rollover peak, giving that minute 1/24 weight instead of ~1/1440
+    # and inflating the hourly mean several-fold; the median is immune to it.
     ratios = []
     hday = hk // 1440
     for d in fit_days:
@@ -171,7 +174,7 @@ def fit_level(sym, sample, fit_days):
         m = hday == o
         if m.sum() < 12:
             continue
-        ratios.append(float(spr.mean()) / float(hs[m].mean()))
+        ratios.append(float(spr.mean()) / float(np.median(hs[m])))
     k = float(np.median(ratios)) if ratios else 1.0
     months = {}
     ym = np.array([(date.fromordinal(int(o)).year, date.fromordinal(int(o)).month)
@@ -182,7 +185,7 @@ def fit_level(sym, sample, fit_days):
     for (y, m) in {tuple(x) for x in ym}:
         sel = (keys_ym[:, 0] == y) & (keys_ym[:, 1] == m)
         if sel.sum() >= 24:
-            months[(int(y), int(m))] = float(hs[sel].mean()) * k
+            months[(int(y), int(m))] = float(np.median(hs[sel])) * k
     return months, k, {"k_bias": k, "n_ratio_days": len(ratios),
                        "n_months": len(months),
                        "hourly_bars": int(len(hk))}
