@@ -23,6 +23,114 @@ consistent with these numbers when fed that market's own order-flow/impact param
 This is a validation target, not the research goal itself — the two repos stay logically
 separate.
 
+## Applications
+
+Spin-offs that ask whether a closed/confirmed problem buys anything operational. Same
+process: cheap scoping gate first, adversarial verification of the scoping result, and a
+negative answer is a reportable outcome. Applications live on their own branches and are
+**not** allowed to feed back into `notes/`/`papers/` claims without their own verification.
+
+| app | question | status |
+|---|---|---|
+| `applications/vol_forecasting` (branch `applications/volatility-forecasting-rough-vol`) | does the P2-corrected hyper-rough machinery, aggregated at the daily/multi-day scale where P2 says the integrated object is the only honest observable, forecast near-term realized variance beyond GARCH(1,1)/EWMA — and beyond the standards that actually matter (HAR, RFSV, a nonparametric-ACF BLUP)? | stage-1 scoping **NO-GO**, adversarially verified 2026-08-04: **CONFIRMED headline, narrative DOWNGRADED in 3 places, no implementable edge.** See `applications/vol_forecasting/scoping.md` |
+
+**Verification of the vol-forecasting stage-1 NO-GO (2026-08-04).**
+
+*Design.* Honours P2's constraints literally and correctly: only integrated (daily) RV is
+used, because P2 Prop. 1 says no spot variance exists for α ≤ 1/2 — which is also, on the
+theory's own terms, why the short-intraday-window local-Hurst route was always dead; and the
+forecaster is built from γ(u) = ∫f^{α,λ}(v)f^{α,λ}(v+u)dv rather than from an H, because
+P2 §5 shows H = α−1/2 is a two-point-function exponent, not a Hölder exponent. Implementation
+re-derived and checked: spectral form S(ω)=|λ/(λ+(iω)^α)|², one-day Fejér factor
+2(1−cos ω)/ω², alias-fold-then-rFFT (a correct discrete aliasing of the daily-sampled
+increment spectrum), and the lognormal level→log ACF map ρ_log = log(1+ρ_lev(e^{σ²}−1))/σ²
+are all correct as coded.
+
+*Out-of-sample discipline: CLEAN.* Expanding window, every model re-estimated every 126 days
+on data strictly up to the forecast origin, targets strictly in the future, in-block staleness
+conservative (never anti-conservative). Bias corrections are the loss-optimal in-space shifts
+computed **in-sample only** (QLIKE: b = log mean(y/e^f); log-MSE: mean(log y − f)) and applied
+identically to every model. No look-ahead found anywhere: HAR's rolling(5)/(22), the EWMA and
+GARCH recursions and the 100-lag design matrix are all strictly backward-looking; the HAR
+direct-h-step fit rows terminate at train_end−1. Independent leakage probe on the saved OOS
+series: for every model corr(f_t, y_{t+1}) < corr(f_t, y_t) with monotone decay into
+corr(f_t, y_{t+2}) — the signature of causal forecasts, not leaking ones. All reported numbers
+(12×8 QLIKE and log-MSE cells, every DM statistic, all 12 encompassing t-stats, forecast
+correlations, fitted parameters, GJR Ĥ) reproduce **exactly** from the committed artifacts.
+
+*The negative result is real and robust.* The theory forecast is best in **0 of 12**
+symbol×horizon cells under QLIKE; added jointly to {HAR, RFSV, AR-BLUP} it has **0 of 12**
+significant positive coefficients, with the 12 HAC t-statistics centred at −0.67 (largest
+positive +1.21) at n up to 2529 — a null that more data sharpens rather than moves. The
+encompassing test is demonstrably powered: the nonparametric-ACF control does add to HAR at
+t = +19.7/+9.1/+5.8 on BTC. The α ≤ 0.45 (actually-hyper-rough) variant has 3 significant
+coefficients, **all negative**. The `ar_yw` empirical-ACF BLUP is the right load-bearing
+control and its inclusion is what makes the result interpretable.
+
+*DOWNGRADED (1) — the one "technically yes" is mostly an unfair baseline.* `ewma_path`
+returns σ²_t (F_{t−1}-measurable) and is consumed at origin t without the one-step update, so
+the EWMA baseline never sees RV_t while HAR, RFSV, the BLUPs and GARCH all see time-t
+information. (GARCH is correctly stepped forward via `gnext`; only EWMA is misaligned.)
+Re-running EWMA with the correct information set: the claimed margin **+4.4% to +28.2% QLIKE
+collapses to −3.7% to +9.3%**, significant wins 4 → 2, better-in 11/12 → 10/12. Direction of
+the error flatters the theory model, so the NO-GO is strengthened, not threatened.
+
+*DOWNGRADED (2) — §5's stated mechanism is not established, and the specific claim is wrong.*
+"Deep hyper-rough and ordinary rough produce the same forecast / α has no forecasting
+footprint" rests only on forecast **correlations** (0.89–0.99), which cannot see amplitude;
+`diagnose.py`'s own output records sd_ratio(α=0.15 / α=0.70) = **0.42–0.90**, i.e. same shape,
+very different scale. A proper loss-based test (full expanding-window OOS at fixed
+α ∈ {0.15,…,0.90}, each with its own refit λ and nugget) gives a QLIKE spread across α of
+**1.8%–71%** (XAUUSD h=5: 0.1424 at α=0.70 vs 0.2437 at α=0.15); DM α=0.15 vs α=0.70 is
+significant in 5/12 cells; the deep-hyper-rough forecast adds significantly to the
+ordinary-rough one in 4/12 (t up to +5.6). So α **is** identified out of sample. The correct
+negative statement is not "α is invisible at daily aggregation" but "**the loss-optimal α is
+0.30–0.70 in 11 of 12 cells and α = 0.15 is the single worst choice in 6 of 12 — daily RV
+actively disfavours the deep hyper-rough band**". The appeal to P2 Prop. 1(iii) ("the whitening theorem is a no-forecasting
+theorem") is a plausible reading, not something this evidence derives; it should not be
+promoted to `notes/` on the strength of these numbers.
+
+*DOWNGRADED (3) — the one claimed positive side-result compares the wrong columns.*
+`gjr_hurst` implements the log-RV q-moment estimator at q = 2; the like-for-like entry in
+P2 §7 is the **GJR log-RV** column (Ĥ = 0.011 at α=0.30, 0.027 at α=0.45, 0.088 at the
+α=0.70 *non*-hyper-rough control), not the linear-RV chord column (0.051/0.110) that
+scoping.md compares against. Measured Ĥ therefore sits **at or above the ordinary-rough
+control**, 3–13× the hyper-rough prediction; and real Ĥ is flat-to-increasing in q
+(XAUUSD 0.140/0.141/0.144/0.147; BTC 0.076/0.079/0.084/0.087) whereas P2's hyper-rough
+simulations show the strongly decreasing ζ_q/q (0.036→0.006 at α=0.3) that §7 calls the
+burst/multifractal signature. With P2 §7 caveat (b) (proxy noise biases Ĥ toward ~0.1) this
+is at best neutral; read straight it agrees with DOWNGRADE (2) and with the free-α ACF fits
+(α̂ = 0.49–0.95) that daily RV prefers ordinary-rough. **Not free corroboration of P2 §7.**
+
+*Data-quality flag.* Only 2 of the 4 series are calendar-contiguous. XAUUSD (98.7% of
+index-adjacent rows are one business day apart) and BTC (essentially 100%) are clean; USDJPY
+(83.3%, max gap 24d) and GBPJPY (81.5%, max gap 39d) are not, and neither contains a single
+contiguous business-day run of ≥60 days — the source M1 exports hold 1251/1214 weekday
+sessions where XAUUSD holds 1689, and the ≥100-move filter removes ~13% more. Every
+lag-indexed object (100-lag BLUP, HAR rolling(5)/(22), the empirical ACF, the GJR Ĥ) treats
+index lag as calendar lag, so those two series carry a systematic time-axis distortion; the
+GBPJPY Ĥ = 0.211 that tops the claimed range is on the worst-affected one. The verdict is
+unaffected — the null holds cleanly on the two contiguous series alone (encompassing t =
+0.13/0.37/−1.54 on XAUUSD, 1.21/−1.41/−0.53 on BTC) — but "four independent series" should
+read "two clean, two damaged". (Also minor: "log-MSE ranks the same models the same way" is
+inaccurate — under log-MSE the α≤0.45 variant is best in 3 of 12 cells vs 1 under QLIKE;
+immaterial, since its encompassing coefficients there are insignificant or negative.)
+
+*Stage-2 decision: reasonable, and better supported than the report argues.* Zero best-cells,
+zero positive incremental information against the standard toolkit with t-statistics centred
+on zero at large n, and — from the verification's own α-scan — a hyper-rough band that the
+data actively disfavours. Building a pre-registered stage-2 pipeline on this would have been
+unjustified. The two data traps recorded in scoping.md §2 (MT5 1440-bar padding manufacturing
+~340 phantom Sunday sessions per symbol; the 2017-04-15 Coinbase low = 0.06 tick inflating
+BTC mean daily vol to 11.7%) are real and worth keeping.
+
+**No implementable edge exists in this application.** Nothing here was carried to a trading
+rule, correctly — and there is no forecasting improvement to monetise if it had been. If the
+branch is written up at all, the finding is the *disconnect* (microstructural α and the daily
+RV forecasting problem are causally decoupled at the observation scale, with HAR/RFSV already
+spanning what survives), stated as an empirical result rather than as a corollary of P2
+Prop. 1(iii) — and per scoping.md §7 that belongs in `notes/`, not in `applications/`.
+
 ## Process per problem
 
 1. Attempt (Fable-5 agent): real construction/proof attempt, full literature grounding,
