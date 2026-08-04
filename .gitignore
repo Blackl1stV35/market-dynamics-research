@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .venv/
+
+# stage-2 raw market data (hundreds of MB, regenerable via applications/price_taker_execution/download_bid_ask_m1.py)
+data/price_taker/*.bin
