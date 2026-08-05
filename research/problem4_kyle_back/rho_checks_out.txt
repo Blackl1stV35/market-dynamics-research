@@ -1,0 +1,33 @@
+========================================================================================
+M6  Girsanov representation for U: nonlinear Riccati  vs  LINEAR Q-recursion
+========================================================================================
+  Th=1 L1=1 T= 3 n= 200 (Delta=0.0150) : max|U_Riccati - U_Qlinear| = 4.441e-16   U_0 = -1.827231 (<=0: True)
+  Th=1 L1=1 T= 3 n= 400 (Delta=0.0075) : max|U_Riccati - U_Qlinear| = 0.000e+00   U_0 = -1.849425 (<=0: True)
+  Th=1 L1=1 T= 3 n= 800 (Delta=0.0037) : max|U_Riccati - U_Qlinear| = 1.554e-15   U_0 = -1.903304 (<=0: True)
+  Th=1 L1=1 T=12 n= 400 (Delta=0.0300) : max|U_Riccati - U_Qlinear| = 8.882e-16   U_0 = -3.003360 (<=0: True)
+  Th=2 L1=2 T= 6 n= 600 (Delta=0.0100) : max|U_Riccati - U_Qlinear| = 2.220e-16   U_0 = -1.439225 (<=0: True)
+  Th=1 L1=5 T= 6 n= 800 (Delta=0.0075) : max|U_Riccati - U_Qlinear| = 1.332e-15   U_0 = -2.549434 (<=0: True)
+
+========================================================================================
+M7  Prop 5.2 family: certificate sign change at T_c = 36.7634 vs min rho
+========================================================================================
+    c0 = 0.0272009793, theta* = 0.086103, T_c = 36.7634
+  T =  10.000 : cert(tree) =   0.7239   cert(closed) =   0.7280   min rho = 1.216560241   max rho =   4.840
+  T =  20.000 : cert(tree) =   0.4478   cert(closed) =   0.4560   min rho = 1.433120482   max rho =   8.681
+  T =  30.000 : cert(tree) =   0.1717   cert(closed) =   0.1840   min rho = 1.649680723   max rho =  12.521
+  T =  36.000 : cert(tree) =   0.0061   cert(closed) =   0.0208   min rho = 1.779616867   max rho =  14.825
+  T =  36.763 : cert(tree) =  -0.0150   cert(closed) =  -0.0000   min rho = 1.796149076   max rho =  15.118
+  T =  38.000 : cert(tree) =  -0.0492   cert(closed) =  -0.0336   min rho = 1.822928916   max rho =  15.593
+  T =  45.000 : cert(tree) =  -0.2424   cert(closed) =  -0.2240   min rho = 1.974521084   max rho =  18.281
+  T =  60.000 : cert(tree) =  -0.6566   cert(closed) =  -0.6321   min rho = 2.299361446   max rho =  24.042
+  T = 100.000 : cert(tree) =  -1.7610   cert(closed) =  -1.7201   min rho = 3.165602410   max rho =  39.403
+
+========================================================================================
+M8  FULL system: is S = s/e ever near 2?  structured stress families
+========================================================================================
+  Th=1 L1=1 T=12 n=300 : max S over structured families =   0.4131   (min rho = 1.000000000)
+  Th=1 L1=1 T=40 n=400 : max S over structured families =   0.4140   (min rho = 1.000000000)
+  Th=2 L1=2 T=20 n=400 : max S over structured families =   0.4121   (min rho = 1.000000000)
+  Th=1 L1=5 T=20 n=500 : max S over structured families =   0.0263   (min rho = 1.000000000)
+  Th=5 L1=5 T=20 n=600 : max S over structured families =   0.4532   (min rho = 1.000119491)
+

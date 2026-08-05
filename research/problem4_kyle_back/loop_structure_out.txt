@@ -1,0 +1,18 @@
+============================================================================================================
+L1  is (I - T) self-adjoint / a multiplication operator?   n = 9, path-dependent tree
+============================================================================================================
+  FROZEN (0.8,0.9,0.3) T=2     : ||M-M^T||_max = 0.000e+00   max off-diag = 0.000e+00   coercivity c =   1.0000   sigma_min(I-T) =  1.0000   min rho = 1.000000
+  FROZEN (0.8,0.9,0.0) T=2     : ||M-M^T||_max = 0.000e+00   max off-diag = 0.000e+00   coercivity c =   1.0000   sigma_min(I-T) =  1.0000   min rho = 1.000000
+  ADAPTED random #0  T=2       : ||M-M^T||_max = 1.022e-01   max off-diag = 1.165e-01   coercivity c =   0.9897   sigma_min(I-T) =  0.9902   min rho = 1.000000
+  ADAPTED random #1  T=2       : ||M-M^T||_max = 4.677e-02   max off-diag = 7.710e-02   coercivity c =   0.9930   sigma_min(I-T) =  0.9934   min rho = 1.000000
+  ADAPTED random #2  T=2       : ||M-M^T||_max = 6.490e-02   max off-diag = 1.098e-01   coercivity c =   0.9956   sigma_min(I-T) =  0.9958   min rho = 1.000000
+  FROZEN (0.8,0.9,0.3) T=3     : ||M-M^T||_max = 0.000e+00   max off-diag = 0.000e+00   coercivity c =   1.0000   sigma_min(I-T) =  1.0000   min rho = 1.000000
+  FROZEN (0.8,0.9,0.0) T=3     : ||M-M^T||_max = 0.000e+00   max off-diag = 0.000e+00   coercivity c =   1.0000   sigma_min(I-T) =  1.0000   min rho = 1.000000
+  ADAPTED random #0  T=3       : ||M-M^T||_max = 9.668e-02   max off-diag = 1.551e-01   coercivity c =   0.9906   sigma_min(I-T) =  0.9918   min rho = 1.000000
+  ADAPTED random #1  T=3       : ||M-M^T||_max = 1.060e-01   max off-diag = 1.400e-01   coercivity c =   0.9863   sigma_min(I-T) =  0.9874   min rho = 1.000000
+  ADAPTED random #2  T=3       : ||M-M^T||_max = 9.292e-02   max off-diag = 1.353e-01   coercivity c =   0.9926   sigma_min(I-T) =  0.9930   min rho = 1.000000
+
+  Reading: for frozen data M is symmetric AND diagonal to machine precision
+  (multiplication by h), so c = min h = sigma_min.  For adapted data M is
+  visibly non-symmetric and strongly off-diagonal, c and sigma_min separate,
+  and min rho stays >= 1 regardless (Theorem 2.2).

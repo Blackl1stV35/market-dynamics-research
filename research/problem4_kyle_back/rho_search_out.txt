@@ -1,0 +1,21 @@
+============================================================================================
+S1  FULL system adversarial search.  mode='rho': minimise min rho ; mode='S': maximise max S
+    (H2) beta in [0,L1], (H3) alphabar in [0,Th] -- the no-bluffing sign is IN FORCE
+============================================================================================
+  mode=rho Th=1 L1=1 T= 6 n= 60 (Delta=0.1000, 900 moves, 1 accepted) : best =   1.00000000   [min rho = 1.000000000, max rho =    2.421, S in (-0.174, 0.158)]
+  mode=rho Th=1 L1=1 T=20 n= 80 (Delta=0.2500, 700 moves, 1 accepted) : best =   1.00000000   [min rho = 1.000000000, max rho =    3.411, S in (-0.495, 0.427)]
+  mode=rho Th=2 L1=2 T=20 n=100 (Delta=0.2000, 500 moves, 1 accepted) : best =   1.00000000   [min rho = 1.000000000, max rho =    5.451, S in (-0.938, 1.256)]
+  mode=rho Th=1 L1=1 T=40 n=100 (Delta=0.4000, 400 moves, 1 accepted) : best =   1.00000000   [min rho = 1.000000000, max rho =    3.737, S in (-0.654, 0.613)]
+  mode=rho Th=2 L1=2 T=40 n=120 : initialisation failed
+  mode=S   Th=1 L1=1 T= 6 n= 60 (Delta=0.1000, 900 moves, 152 accepted) : best =   0.20582681   [min rho = 1.000000000, max rho =    2.408, S in (-0.165, 0.206)]
+  mode=S   Th=1 L1=1 T=20 n= 80 (Delta=0.2500, 700 moves, 30 accepted) : best =   0.48569126   [min rho = 1.000000000, max rho =    3.411, S in (-0.496, 0.486)]
+  mode=S   Th=2 L1=2 T=20 n=100 (Delta=0.2000, 500 moves, 6 accepted) : best =   1.28887228   [min rho = 1.000000000, max rho =    5.451, S in (-0.938, 1.289)]
+  mode=S   Th=1 L1=1 T=40 n=100 (Delta=0.4000, 400 moves, 44 accepted) : best =   0.61384060   [min rho = 1.000000000, max rho =    3.737, S in (-0.654, 0.614)]
+  mode=S Th=2 L1=2 T=40 n=120 : initialisation failed
+
+  Delta-refinement of the S>2 reading at Th=L1=2, T=20:
+    n= 40 : failed
+    n= 60 : failed
+    n=100 (Delta=0.2000) : max S =   1.2575   min rho = 1.000091112
+    n=160 (Delta=0.1250) : max S =   1.0969   min rho = 1.000000000
+    n=240 (Delta=0.0833) : max S =   0.7206   min rho = 1.000000000

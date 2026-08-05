@@ -1,0 +1,46 @@
+====================================================================================
+M1  d-loop, Markov-adapted random coefficients, FINE Delta and LONG horizons
+====================================================================================
+  Th=1 L1=1 T=  3 n= 300 (Delta=0.0100) draws=40 : min rho = 1.000000072813  max rho =     1.966  fails=0
+  Th=1 L1=1 T= 12 n= 600 (Delta=0.0200) draws=30 : min rho = 1.000000005347  max rho =     2.601  fails=0
+  Th=1 L1=1 T= 40 n= 800 (Delta=0.0500) draws=20 : min rho = 1.000000005822  max rho =     2.889  fails=0
+  Th=1 L1=1 T=100 n=1000 (Delta=0.1000) draws=12 : min rho = 1.000000306066  max rho =     3.248  fails=0
+  Th=2 L1=2 T= 40 n=1200 (Delta=0.0333) draws=10 : min rho = 1.000000055139  max rho =     3.390  fails=0
+  Th=1 L1=5 T= 40 n=1600 (Delta=0.0250) draws= 8 : min rho = 1.000000041727  max rho =    15.972  fails=0
+  Th=3 L1=3 T= 60 n=2000 (Delta=0.0300) draws= 5 : min rho = 1.000000033552  max rho =     4.280  fails=0
+
+====================================================================================
+M2  Delta-refinement of the sub-1 readings seen on the coarse path-dependent tree
+====================================================================================
+  n=   10 Delta=0.6000 : min rho = 1.000211788176   fails=6
+  n=   20 Delta=0.3000 : min rho = 1.000000252926   fails=0
+  n=   40 Delta=0.1500 : min rho = 1.000038978095   fails=0
+  n=   80 Delta=0.0750 : min rho = 1.000001452787   fails=0
+  n=  160 Delta=0.0375 : min rho = 1.000005292676   fails=0
+  n=  320 Delta=0.0187 : min rho = 1.000000320952   fails=0
+  n=  640 Delta=0.0094 : min rho = 1.000000106537   fails=0
+  n= 1280 Delta=0.0047 : min rho = 1.000000003049   fails=0
+
+====================================================================================
+M4  FULL two-sector system: min rho and range of S = s/e (rho>=1 iff abar(2-S) mass >=0)
+====================================================================================
+  frozen check (abar,beta,thetabar)=(0.7,0.9,-0.4): min rho=1.009376860 max rho=1.955405  S in [0.00e+00, 0.00e+00]  max|W|=0.00e+00
+  Th=1 L1=1 T= 3 n=200 draws=20 : min rho = 1.000000554625   S in [-0.0531, 0.0521]  fails=0
+  Th=1 L1=1 T=12 n=300 draws=15 : min rho = 1.000000071759   S in [-0.1490, 0.1450]  fails=0
+  Th=1 L1=1 T=40 n=400 draws=10 : min rho = 1.000001591067   S in [-0.3618, 0.3370]  fails=0
+  Th=2 L1=2 T=12 n=400 draws=10 : min rho = 1.000000436876   S in [-0.4147, 0.4143]  fails=0
+  Th=1 L1=5 T=12 n=500 draws= 8 : min rho = 1.000000331781   S in [-0.2414, 0.2219]  fails=0
+
+====================================================================================
+M3  Prop 5.2 family: certificate  vs  min rho, INCLUDING the optimal theta*=0.0861
+    (attempt 4 could not resolve theta* on its coarse tree)
+====================================================================================
+    c0 = 0.0272009793 at theta* = 0.086103 ;  T_c = 1/(Th L1 c0) = 36.7634 at Th=L1=1
+  Th=1 L1=1 T=  3 theta=0.2500 n=200 : cert(tree) =    0.9405  cert(closed) =    0.9399   min rho = 1.000001895890  max rho =   1.9130
+  Th=1 L1=1 T= 12 theta=0.2500 n=200 : cert(tree) =    0.7622  cert(closed) =    0.7595   min rho = 1.000007583559  max rho =   4.6520
+  Th=1 L1=1 T= 40 theta=0.2500 n=200 : cert(tree) =    0.2073  cert(closed) =    0.1984   min rho = 1.000025278529  max rho =  13.1733
+  Th=1 L1=1 T= 40 theta=0.0861 n=232 : cert(tree) =   -0.1044  cert(closed) =   -0.0880   min rho = 1.866240963873  max rho =  16.3611
+  Th=1 L1=1 T= 60 theta=0.0861 n=232 : cert(tree) =   -0.6566  cert(closed) =   -0.6321   min rho = 2.299361445809  max rho =  24.0417
+  Th=1 L1=1 T=100 theta=0.0861 n=232 : cert(tree) =   -1.7610  cert(closed) =   -1.7201   min rho = 3.165602409682  max rho =  39.4028
+  Th=2 L1=2 T= 40 theta=0.0861 n=232 : cert(tree) =   -3.4175  cert(closed) =   -3.3522   min rho = 4.464963855492  max rho =  62.4445
+

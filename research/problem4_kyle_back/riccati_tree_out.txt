@@ -1,0 +1,19 @@
+==============================================================================
+EXP 1  frozen validation:  rho  ==  h = 1 + beta*Gamma   (d-loop Riccati)
+==============================================================================
+  Th=1 L1=1 T= 3 n=10 :  max|rho - h| = 2.220e-16   max|uhat| = 0.00e+00   min rho = 1.000000  max rho = 1.9273
+  Th=1 L1=1 T=12 n=10 :  max|rho - h| = 4.441e-16   max|uhat| = 0.00e+00   min rho = 1.000000  max rho = 2.2020
+  Th=2 L1=2 T= 3 n=10 :  max|rho - h| = 2.220e-16   max|uhat| = 0.00e+00   min rho = 1.000000  max rho = 1.9273
+  Th=1 L1=1 T= 3 n=14 :  max|rho - h| = 4.441e-16   max|uhat| = 0.00e+00   min rho = 1.000000  max rho = 1.9355
+
+==============================================================================
+EXP 4  Proposition 5.2's certificate-reversing family:
+       certificate <(I-T)d,d>/||d||^2  vs   min rho   vs  sigma_min(I-T)
+       (thetabar=0, beta = L1 on [0,theta T), d == 1, abar = Th*1{e_t D_t < 0})
+==============================================================================
+  Th=1 L1=1 T= 3 theta=0.2500 :  cert(tree) =   0.9665   cert(closed form) =   0.9399   min rho = 1.000000000   max rho =   1.096   sigma_min(I-T) = 0.4646
+  Th=1 L1=2 T= 3 theta=0.2500 :  cert(tree) =   0.9330   cert(closed form) =   0.8798   min rho = 1.000000000   max rho =   1.175   sigma_min(I-T) = 0.3099
+  Th=2 L1=2 T= 3 theta=0.2500 :  cert(tree) =   0.8659   cert(closed form) =   0.7595   min rho = 1.000000000   max rho =   1.285   sigma_min(I-T) = 0.2106
+  Th=1 L1=1 T= 6 theta=0.2500 :  cert(tree) =   0.9330   cert(closed form) =   0.8798   min rho = 1.000000000   max rho =   1.175   sigma_min(I-T) = 0.3099
+  [c0 = 0.0272009790, T_c = 1/(Th L1 c0) = 36.7634 at Th=L1=1]
+
