@@ -32,7 +32,7 @@ Applications live on their own branches and are **not** allowed to feed back int
 
 | app | question | status |
 |---|---|---|
-| `applications/horizon_orderflow` (branch `applications/horizon-structure-orderflow`) | P1's fast layer predicts the first momentum→reversal flip at h₁\* ≈ τ_m (attempt1 eq. 4.1), with attempt2 Thm 6 making that particular flip unconditionally masking-proof. Binance klines carry a *genuine* signed order-flow field (`takerBuyBaseAssetVolume` — aggressor side from the matching engine, not a tick-rule proxy), so τ_m is measurable for the first time in this program. Does the predicted flip match the real one? | stage-1 scoping **NO-GO** 2026-08-04; **adversarially verified 2026-08-04: CONFIRMED** — NO-GO stands and is strengthened; one supporting ground downgraded, one pre-declared diagnostic missing from the writeup. See `applications/horizon_orderflow/scoping.md` |
+| `applications/horizon_orderflow` (branch `applications/horizon-structure-orderflow`) | P1's fast layer predicts the first momentum→reversal flip at h₁\* ≈ τ_m (attempt1 eq. 4.1), with attempt2 Thm 6 making that particular flip unconditionally masking-proof. Binance klines carry a *genuine* signed order-flow field (`takerBuyBaseAssetVolume` — aggressor side from the matching engine, not a tick-rule proxy), so τ_m is measurable for the first time in this program. Does the predicted flip match the real one? | stage-1 scoping **NO-GO** 2026-08-04; **adversarially verified 2026-08-04: CONFIRMED** — NO-GO stands and is strengthened; one supporting ground downgraded, one pre-declared diagnostic missing from the writeup. See `applications/horizon_orderflow/scoping.md`. **Follow-up scoping gate 2026-08-06 (branch `applications/orderflow-lowcap-scoping`): NO-GO** — the "less algorithmically efficient market" escape route is closed; see `applications/orderflow_lowcap_scoping.md` and the summary below |
 
 **The horizon/order-flow stage-1 NO-GO (2026-08-04), in brief.** 4 y of 1-minute
 BTCUSDT + ETHUSDT (1,769,843 contiguous minutes each).
@@ -168,6 +168,55 @@ constant-sign A) were checked against the text on `attempts/problem1-masking-lem
 are accurate, as is the correction of the task brief's framing (attempt1 §6 and its §6
 table both make h₁\* momentum→reversal; the reversal→momentum flip is h₂\*, which depends
 on τ_c, κ_f, τ_f and is not derivable from order flow).
+
+**The low-cap follow-up scoping gate (2026-08-06): NO-GO, premise refuted with the sign
+reversed.** `applications/orderflow_lowcap_scoping.md`, branch
+`applications/orderflow-lowcap-scoping`. The stage-1 run left one live escape route: its
+only theory-favourable finding — a momentum→reversal flip at 3.07 (BTC) / 4.13 (ETH) min
+in the **flow-driven component** of returns — was real but economically small, and the
+natural conjecture was that BTC/ETH are simply the most algorithmically efficient crypto
+markets, so a thinner pair would have a higher flow-driven share of return variance and a
+correspondingly larger effect. Tested on 2 y of 1-minute Binance USDT-M **perpetual**
+data (1,051,199 minutes per symbol, zero gaps, identical sample) against five candidates
+screened live for size, age and *observed* cost (1000PEPE, LINK, XMR, ARB, NEAR;
+64–453× smaller than ETH by 24-h volume; round-trip cost 10.3–15.9 bp = 2×0.05 % taker +
+one measured spread), reusing `horizon_orderflow/core.py` unmodified.
+
+*The gate fails, backwards.* Debiased flow share (Welch 2¹², 512 segments): BTC **0.246**,
+ETH **0.231** vs candidates **0.168–0.210** — every candidate LOWER, ratios 0.70–0.88 —
+and across the seven symbols the share is *positively* rank-correlated with 24-h volume
+(Spearman **+0.714**). Robust to: three definitions of signed flow (imbalance ratio, raw
+signed volume — gap *wider*, 0.40 vs 0.21–0.30 — and sign only), two Welch resolutions,
+coherence debiasing, restriction to periods < 10 min where the band lives, bar aggregation
+to 5/15/60 min (kills the errors-in-variables story: the ratio stays 0.53–0.88 with no
+trend toward 1), and half-year sub-periods (a candidate beats the BTC/ETH mean in 2 of 20
+cells, both by < 3 %). The obvious explanation is refuted too: BTC-beta residualisation
+*lowers* every alt's share (ETH 0.231→0.080, ARB 0.168→0.093), i.e. at 1-minute scale the
+market factor is the most flow-coherent part of an alt's return, not exogenous dilution.
+
+*Two further corrections.* (1) **The prior branch's flow-driven band was never priced**;
+the "≈2× too weak" figure (12.4 bp vs ~20 bp) is its *total-return* number at ℓ ≈ 1295 min,
+three decades above the 3–4 min flip. Priced here for the first time, the flow-driven band
+is **0.05–0.29 bp against 10.0–15.9 bp of real cost — 36–200× short, not 2×** (consistent
+with that branch's own 0.082/0.242 bp total-return figures at ℓ = 2/5 min, recomputed from
+its committed JSON). (2) **The lever has a hard ceiling**: `edge_bp` scales linearly in the
+flow share, which is bounded by 1, so raising it from 0.24 to 1.0 buys ≈ 4.1× against a
+36–200× shortfall — the premise could not have worked even had it been true. And the
+signature is not universal: XMR and NEAR show **no** flow-driven momentum band at any
+horizon or setting, and where a band exists in the candidates it is statistically null
+(12-chunk |t| ≤ 1.32 at ℓ = 3 min).
+
+*Kept regardless of the verdict.* The stage-1 flow-band finding **replicates out-of-venue**
+(perp flip 1.81 / 1.82 min for BTC/ETH, robust to nperseg and debiasing, vs 3.07 / 4.13 on
+spot) — it is real. And a small reusable stylised fact: the flow-driven share of 1-minute
+return variance runs 0.168 → 0.246 across 2.5 decades of market size, *rising* with
+liquidity, stable to hourly aggregation, and not a market-factor artifact — the opposite of
+the folk intuition that thin markets are more mechanically flow-driven. Flagged so it is
+not mined later: total-return A(ℓ) at ℓ ≈ 3–5 days looks 3–5× better on the low-caps
+(edge/cost 5.3–7.8 vs BTC 2.0), but that rests on 71–111 non-overlapping windows,
+in-sample, over 7 symbols × 90 horizons with no multiple-testing control, and lives three
+decades above the band this theory speaks to — it is a different project, not this
+hypothesis succeeding.
 
 ## Process per problem
 

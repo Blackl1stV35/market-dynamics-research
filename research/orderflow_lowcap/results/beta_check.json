@@ -1,0 +1,44 @@
+{
+ "BTCUSDT": {
+  "beta": 1.0,
+  "r2_on_btc": 1.0,
+  "share_raw": 0.2460540168253373,
+  "share_btc_residualised": NaN
+ },
+ "ETHUSDT": {
+  "beta": 1.164125943540458,
+  "r2_on_btc": 0.628702007648523,
+  "share_raw": 0.23121768752658375,
+  "share_btc_residualised": 0.08000675073859835
+ },
+ "1000PEPEUSDT": {
+  "beta": 1.6224349385588086,
+  "r2_on_btc": 0.41298593004863526,
+  "share_raw": 0.1829163431720297,
+  "share_btc_residualised": 0.091272508051882
+ },
+ "LINKUSDT": {
+  "beta": 1.3572366445104527,
+  "r2_on_btc": 0.47330957280172903,
+  "share_raw": 0.16926761431229415,
+  "share_btc_residualised": 0.0786372374476496
+ },
+ "XMRUSDT": {
+  "beta": 0.5383387683202766,
+  "r2_on_btc": 0.08547546198547906,
+  "share_raw": 0.19180633210615894,
+  "share_btc_residualised": 0.1790342352151365
+ },
+ "ARBUSDT": {
+  "beta": 1.4560184741651048,
+  "r2_on_btc": 0.39539747407612846,
+  "share_raw": 0.16797921639905897,
+  "share_btc_residualised": 0.0928979832376496
+ },
+ "NEARUSDT": {
+  "beta": 1.4299102461371858,
+  "r2_on_btc": 0.3886965603095468,
+  "share_raw": 0.2101566102168576,
+  "share_btc_residualised": 0.13525457597676
+ }
+}
