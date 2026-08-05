@@ -10,7 +10,7 @@ This file is the compressed executive view.
 | 1 | Horizon-structure theorem | most tractable | **PARTIAL, strong** — no-go theorem + fast-layer formula CONFIRMED; one honest open remainder (a masking counterexample, precisely stated) |
 | 2 | Hawkes exponent gap (rough vol) | crisp | **CONFIRMED, with a bonus** — corrected a real citation error in the original survey; empirical reconciliation genuinely computed and matched |
 | 3 | Brock-Hommes ergodicity | under-explored | **PARTIAL, strong** — full ergodic/transient dichotomy proven; a genuine folk-belief ("switching+noise→fat tails") proven FALSE for the canonical model |
-| 4 | Kyle-Back uniqueness | concrete | **PARTIAL** — frozen-linear theory now complete and provably sharp (round 2); real nonlinear problem (OP-A/OP-B) still open, with the exact remaining fence identified |
+| 4 | Kyle-Back uniqueness | concrete | **PARTIAL** — frozen-linear theory complete and provably sharp (round 2); OP-A/OP-B still open. *See the 2026-08-06 addendum below: rounds 3–7 have since proven all-horizon rigidity conditional on a decoupling field, and then proven that the field itself ceases to exist at a finite horizon — so the architecture is horizon-capped and OP-A is open beyond it, not false there.* |
 | 5 | N-player execution rigidity | genuinely deep | **CONFIRMED** — full convex-cost rigidity theorem, extending a 2026 published result from the quadratic case to the general convex case |
 | 6 | Volterra pathwise uniqueness | genuinely deep | **STILL OPEN, as expected** — two new confirmed theorems (one answering a question the source paper posed as open), problem genuinely harder than 1-4 |
 
@@ -50,6 +50,40 @@ real open mathematics — not because the attempts were weak, but because (per t
 survey's own depth ratings) these were flagged low-probability-of-clean-win going in. That
 calibration held. "Still open, here's the exact fence" was the correct outcome for the hardest
 targets, and is now a documented, precise fence rather than a vague one.
+
+## Addendum 2026-08-06 — Problem 4 after rounds 2–7 (this file otherwise describes round 1)
+
+The Problem 4 row above and "next steps" item 2 below are round-1/round-2 vintage and are now
+stale. Six further attempt→adversarial-verification cycles (rounds 2–7, full record in
+`ROADMAP.md` row 4) have moved OP-A to the following state, which is **not** a resolution of
+Kyle–Back uniqueness and is not claimed as one:
+
+- **Proven, unconditionally, at the adapted symmetric freeze:** ρ ≥ 1 for the full two-sector
+  system at every horizon (round 6, Thm 2.3 — confirmed twice, including an independent PDE
+  proof by maximum principle), and rigidity (no multiplicity) at **every horizon at which a
+  bounded decoupling field exists** (round 5, Thm 5.3).
+- **Proven negatively (round 7, confirmed here):** such a field does **not** exist beyond a
+  finite, coefficient-dependent horizon. On explicit coefficients admissible under the
+  standing hypotheses — including the no-bluffing sign — the field blows up at T ≈ 3.07
+  (Θ = 2, L₁ = 4), and the same construction driven to its optimum reaches T ≈ 0.27 at
+  Θ = L₁ = 8. The mechanism is a damped-wave instability of the constraint {ρ < ∞} in which
+  the symmetric sector supplies an *undamped* companion to a damped variable; it is a
+  transversal crossing of a constraint by a perfectly regular flow, not a PDE singularity.
+- **Therefore:** the decoupling-field architecture is horizon-capped as a matter of the
+  object, not of the technique — no repair of the existence step can complete it. **Beyond
+  that horizon uniqueness is *unaddressed*, not false.** No second equilibrium has been
+  constructed at any point in this thread, and none is visible.
+- **Two caveats that keep this short of a resolution.** (i) The counterexample lives in the
+  *hypothesis class* the architecture is formulated in; nothing characterises which coefficient
+  families actually arise from a pair of Kyle–Back equilibria, so a class-level counterexample
+  cannot by itself decide the model. (ii) It kills the *Markov* field, and [QZ]'s own abstract
+  warns that their unique small-time equilibrium "may not be Markovian" — so excluding a
+  non-Markov solution of the Riccati system is a real remaining question, not a formality.
+
+Honest one-line status: **OP-A remains open, but the fence has moved from "which lemma is
+missing" to "this architecture provably cannot reach global horizons, and a different one is
+needed".** Next-steps item 2 below ("resolving G2 would close OP-A") was already refuted in
+round 3 and should be read as superseded.
 
 ## Process note
 

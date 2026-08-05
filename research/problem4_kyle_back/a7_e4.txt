@@ -1,0 +1,13 @@
+====================================================================================================
+E4  Controls and severity scan, all in n-coordinates.
+====================================================================================================
+   (a) the two round-6 controls on the SS4.4 family:
+       thetabar=0.3 : V crosses 0 at tau* = 20.3229
+       thetabar=0.0 : min V = 0.071175 at tau=60 (rho_max = 14.05) -- no blow-up
+   (b) severity scan (single cosine mode), verify6 V5's families:
+       Th=2 L1=2 thb=+1 (k^2T/2=1.5 at T=6) : tau*=3.3554 | tau*=3.3556
+       Th=2 L1=5 thb=+0.5 (k^2T/2=1 at T=4) : tau*=2.3790 | tau*=2.3793
+       Th=3 L1=1 thb=-1 (k^2T/2=1.5 at T=6) : minV=0.4366@tau=18 | minV=0.4366@tau=18
+       Th=1 L1=1 thb=+0.6 (k^2T/2=1.5 at T=20) : tau*=12.7114 | tau*=12.7120
+       Th=2 L1=2 thb=+1 (k^2T/2=1.5 at T=20) : tau*=4.2577 | tau*=4.2581
+
