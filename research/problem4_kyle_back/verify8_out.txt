@@ -1,0 +1,92 @@
+============================================================================
+V1 -- Lemma B in the (e,d,s) parametrisation, drift(Lam) - M nu
+============================================================================
+  [b0 = 0]
+    integrand(Lam1) - nu1                    : 0
+    integrand(Lam2) - nu2                    : 0
+    drift(Lam1) - (M11 nu1 + M12 nu2)        : 0
+    drift(Lam2) - (M21 nu1 + M22 nu2)        : 0
+  [b0 free]
+    integrand(Lam1) - nu1                    : 0
+    integrand(Lam2) - nu2                    : 0
+    drift(Lam1) - (M11 nu1 + M12 nu2)        : 0
+    drift(Lam2) - (M21 nu1 + M22 nu2)        : 0
+
+============================================================================
+V2 -- Lemma A run backwards (solve for u,w, compare with (Qb))
+============================================================================
+  [b0 = 0]
+    u(solved) - u(Qb)                        : 0
+    w(solved) - w(Qb)                        : 0
+    (B-) integrand residual                  : 0
+    (B+) integrand residual                  : 0
+    flow exponent well-posed iff V bounded   : D,A involve V=1/rho only
+  [b0 free]
+    u(solved) - u(Qb)                        : 0
+    w(solved) - w(Qb)                        : 0
+    (B-) integrand residual                  : 0
+    (B+) integrand residual                  : 0
+    flow exponent well-posed iff V bounded   : D,A involve V=1/rho only
+
+============================================================================
+V3 -- M(b0) - M(0)  (the note claims M is literally b0-free)
+============================================================================
+⎡0  0⎤
+⎢    ⎥
+⎣0  0⎦
+
+============================================================================
+V5 -- delta_0 table recomputed + step 3/4 inequalities at delta_0
+============================================================================
+  Th   L1      C1    C2    C3     LY      delta0  selfmap  contrY  contrZ  1/2400(Th+L1)^2
+   1    1    6.00   5.0   1.5      8   4.167e-04     True   0.012   0.298        1.042e-04
+   2    1   16.00  10.0   1.5     16   1.042e-04     True   0.007   0.281        4.630e-05
+   1    2    5.00   5.0   3.0     16   4.167e-04     True   0.022   0.332        4.630e-05
+   2    4   10.00  10.0   6.0     64   1.042e-04     True   0.022   0.332        1.157e-05
+   3    3   18.00  15.0   4.5     72   4.630e-05     True   0.012   0.298        1.157e-05
+   8    8   48.00  40.0  12.0    512   6.510e-06     True   0.012   0.298        1.628e-06
+
+============================================================================
+V4 -- Lemma 4.1 growth constants, independent implementation
+============================================================================
+   Th    L1   max|f|/bnd  max|dyf|/bnd  max L1|U|   min rho   max rho
+    1     1       0.8598        0.2477     1.0000    0.5014    1.4980
+    2     1       0.8722        0.3709     1.0000    0.5014    1.4980
+    1     2       0.8587        0.2660     1.0000    0.5014    1.4980
+    2     4       0.8587        0.2660     1.0000    0.5014    1.4980
+    3     3       0.8598        0.2477     1.0000    0.5014    1.4980
+    8     8       0.8598        0.2477     1.0000    0.5014    1.4980
+  0.5     5       0.8554        0.3218     1.0000    0.5014    1.4980
+    5   0.5       0.9322        0.4935     1.0000    0.5014    1.4980
+
+============================================================================
+V6 -- independent non-recombining tree (coefs = functionals of B, max B, min B)
+============================================================================
+  n      dt    res(F)   res(B-)   res(B+) |   Lam own  Lam cross Lam ctrl30%    min rho
+  8  0.1250  5.94e-17  6.59e-02  2.19e-02 |  0.00e+00   1.64e-14    3.03e-01  1.0041604
+ 10  0.1000  1.20e-16  5.74e-02  1.94e-02 |  0.00e+00   2.31e-14    2.89e-01  1.0020587
+ 12  0.0833  1.21e-16  5.07e-02  1.74e-02 |  0.00e+00   1.81e-14    2.81e-01  1.0009948
+ 14  0.0714  1.22e-16  4.54e-02  1.58e-02 |  0.00e+00   2.12e-14    2.77e-01  1.0005046
+
+============================================================================
+V7 -- ASYMMETRIC-FREEZE AUDIT (attempt 8 Cor 2.7 / attempt 4 Cor 2.4 premise)
+============================================================================
+  sym (F) integrand - beta d/2                 : 0
+  sym (F) drift + (kappa e + thbar beta s/2)   : 0
+  sym (B-) drift + abar(s-2e)                  : 0
+  sym (B+) drift + abar d                      : 0
+  relax backward only: (B-) residual           : -alpha_plus*d
+  relax backward only: (B+) residual           : alpha_plus*(2*e - s)
+  Concrete admissible asymmetric point v=(1,-1), Xtilde=(0.6,0.4),
+  theta=(1,-0.5), beta=(1,0.7), alpha=(0.8,-0.3):
+    (F) integrand      : 51*d/125 - 111*e/250 + 9*s/125
+    (F) drift          : -174*d/625 + 339*e/1250 - 216*s/625
+    (B-) drift         : -d/4 + 11*e/10 - 11*s/20
+    (B+) drift         : -11*d/20 + e/2 - s/4
+  attempt 8 SS1.1 assumes  (F) integrand = b0 e + beta d / 2   (no s-term),
+                           (F) drift     = -(kappa e + thbar beta s / 2) (no d-term),
+                           (B-) drift    = -abar (s - 2e),
+                           (B+) drift    = -abar d.
+  At a GENERAL freeze point all four acquire extra terms; b0 is one of four
+  asymmetry channels, not the only one.  Cor 2.7 therefore closes the
+  b0-extension of the SYMMETRIC freeze, not "the asymmetric freeze".

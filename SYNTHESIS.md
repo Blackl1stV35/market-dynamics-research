@@ -51,10 +51,10 @@ survey's own depth ratings) these were flagged low-probability-of-clean-win goin
 calibration held. "Still open, here's the exact fence" was the correct outcome for the hardest
 targets, and is now a documented, precise fence rather than a vague one.
 
-## Addendum 2026-08-06 — Problem 4 after rounds 2–7 (this file otherwise describes round 1)
+## Addendum 2026-08-06 — Problem 4 after rounds 2–8 (this file otherwise describes round 1)
 
 The Problem 4 row above and "next steps" item 2 below are round-1/round-2 vintage and are now
-stale. Six further attempt→adversarial-verification cycles (rounds 2–7, full record in
+stale. Seven further attempt→adversarial-verification cycles (rounds 2–8, full record in
 `ROADMAP.md` row 4) have moved OP-A to the following state, which is **not** a resolution of
 Kyle–Back uniqueness and is not claimed as one:
 
@@ -76,14 +76,40 @@ Kyle–Back uniqueness and is not claimed as one:
 - **Two caveats that keep this short of a resolution.** (i) The counterexample lives in the
   *hypothesis class* the architecture is formulated in; nothing characterises which coefficient
   families actually arise from a pair of Kyle–Back equilibria, so a class-level counterexample
-  cannot by itself decide the model. (ii) It kills the *Markov* field, and [QZ]'s own abstract
+  cannot by itself decide the model. (ii) It killed the *Markov* field, and [QZ]'s own abstract
   warns that their unique small-time equilibrium "may not be Markovian" — so excluding a
-  non-Markov solution of the Riccati system is a real remaining question, not a formality.
+  non-Markov solution of the Riccati system was a real remaining question, not a formality.
+  **Round 8 closed caveat (ii); caveat (i) stands.**
+- **Round 8 (attempt 8, verified 2026-08-06): the non-Markov question is settled where it was
+  askable, and it settles *against* the architecture.** Composing two lemmas built in earlier
+  rounds for unrelated purposes — round 6's "a Riccati field manufactures a solution of the
+  linear system with a strictly positive forward flow" and round 5's "for *any* solution of the
+  linear system and *any* admissible field the verification process Λ solves a linear BSDE with
+  zero terminal value" — gives a four-line proof that **the admissible Riccati solution is
+  unique whenever it exists**, with no Markov and no sign hypothesis (Theorem 2.4). Verified
+  independently: the identity holds with the forward variable carried as a free symbol, so the
+  "no residual forward-variable dependence" step is not an artifact of the note's change of
+  unknowns. Consequence: round 7's blow-up is a **non-existence result in every solution class**,
+  not merely for Markov fields — the non-Markov class inherits the failure rather than rescuing
+  it. Also proven: a Banach fixed point giving a family-uniform existence horizon
+  `δ₀ ≥ 1/(2400(Θ+L₁)²)` (honestly *below* [QZ]'s own δ\*, but supplying a *field*, which [QZ]
+  do not), and a three-way dichotomy for what failure of the field can mean — one branch of
+  which would be genuine multiplicity. **Two verification downgrades:** the round's claim to have
+  closed the *asymmetric freeze* does not survive — re-deriving the N=2 difference system at a
+  general freeze point shows the extra `b₀ e dB` term is one of four asymmetry channels, not the
+  only one, so that residue is restored (a mis-identification inherited from round 4, whose own
+  theorem is unaffected); and "unconditional rigidity on `[0,δ₀]`" is PROVEN-modulo one
+  BMO-class energy estimate, because the fixed point delivers `Z ∈ BMO` where the uniqueness and
+  rigidity theorems want `Z ∈ L^∞`.
 
 Honest one-line status: **OP-A remains open, but the fence has moved from "which lemma is
-missing" to "this architecture provably cannot reach global horizons, and a different one is
-needed".** Next-steps item 2 below ("resolving G2 would close OP-A") was already refuted in
-round 3 and should be read as superseded.
+missing" to "this architecture provably cannot reach global horizons *in any solution class*,
+and a different one is needed".** Next-steps item 2 below ("resolving G2 would close OP-A") was
+already refuted in round 3 and should be read as superseded. The sharpest live target is now
+round 8's §5 dichotomy: decide whether the τ\* crossing is a conjugate point (in the
+finite-dimensional analogue it always is, which would make round 7's theorem a *multiplicity*
+theorem in disguise) or an explosion of the forward flow (which carries no information about
+equilibrium uniqueness). The note labels it OPEN and gives evidence in both directions.
 
 ## Process note
 
