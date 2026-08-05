@@ -3,11 +3,11 @@
 **Date:** 2026-08-06. **Status:** attempt (pre-verification). Labels PROVEN /
 PROVEN-modulo (cited-standard or explicitly flagged hypothesis) / NUMERICAL / OPEN, as in
 attempts 1–7. Code (all new this round, in `research/problem4_kyle_back/`):
-`a8_symbolic.py` (sympy verification of the two lemmas that compose into Theorem 1, at
-both freeze points → `a8_symbolic_out.txt`), `a8_uniqueness.py` (non-recombining
-path-dependent tree: Lemma A/Lemma B convergence, the discrete second root, the
-branch-flip multiplicity hunt, Theorem 4's growth constants and horizon, the Picard map
-→ `a8_uniqueness_out.txt`).
+`a8_symbolic.py` (sympy verification of Lemmas 2.1 and 2.2, the two lemmas that compose
+into Theorem 2.4, at both freeze points → `a8_symbolic_out.txt`), `a8_uniqueness.py`
+(non-recombining path-dependent tree: Lemma 2.1/2.2 convergence, the discrete second root,
+the branch-flip multiplicity hunt, Theorem 4.2's growth constants and horizon, the Picard
+map → `a8_uniqueness_out.txt`).
 
 **Task, as handed over by attempt 7 and its adversarial verification.** Decide whether a
 genuinely non-Markov (path-dependent) object can break, or rescue, the architecture.
