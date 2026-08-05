@@ -1,0 +1,153 @@
+#### L1 dispersion window
+====================================================================================================
+L1  Linear dispersion: is 'underdamped AND relatively growing' reachable inside (H1)?
+    need  |kappa|/(2 sqrt(a th)) < k < sqrt(|kappa|),  kappa = th(th-b)
+====================================================================================================
+    Theta  a     b     th    k     kappa   omega   lam_m  lam_p  growth  half-period
+    2      2     4     1     1.4   -3.000  1.2923  3.000  2.480  +0.520   2.431   OK
+    2      2     4     1     1.2   -3.000  0.7937  3.000  2.220  +0.780   3.958   OK
+    2      2     4     1     1.6   -3.000  1.6941  3.000  2.780  +0.220   1.854   OK
+    1      1     2     0.5   0.7   -0.750  0.3231  0.750  0.620  +0.130   9.724   OK
+    2      2     3     1     1.2   -2.000  1.3711  2.000  1.720  +0.280   2.291   OK
+    2      1     4     1     1.4   -3.000  0.0000  3.000  2.480  +0.520   inf   --
+    2      2     8     1     2.4   -7.000  0.0000  7.000  6.380  +0.620   inf   --
+    3      3     5     1.5   2     -5.250  3.3331  5.250  4.625  +0.625   0.943   OK
+
+
+#### L2 two-stage construction, nonlinear
+====================================================================================================
+L2  Full NONLINEAR n-system from the manufactured initial data (V = v0(1+eta cos kx), P=0)
+    Prediction: V crosses 0 at tau ~ ln(1/eta)/growth, modulo the half-cycle phase.
+====================================================================================================
+    kappa=-3.000  omega=1.2923  lam_m=3.000  lam_p=2.480  growth=+0.520  half-period=2.431
+      v0=1e-02 eta=0.300 : tau* =   1.5669 (N=64)    1.5717 (N=128)    [linear-amplitude estimate 2.32]
+      v0=1e-02 eta=0.100 : tau* =   3.8327 (N=64)    3.8376 (N=128)    [linear-amplitude estimate 4.43]
+      v0=1e-02 eta=0.030 : tau* =   6.2135 (N=64)    6.2190 (N=128)    [linear-amplitude estimate 6.74]
+      v0=1e-02 eta=0.010 : tau* =   8.6920 (N=64)    none   (N=128)    [linear-amplitude estimate 8.86]
+      v0=1e-03 eta=0.300 : tau* =   1.5571 (N=64)    1.5618 (N=128)    [linear-amplitude estimate 2.32]
+      v0=1e-03 eta=0.100 : tau* =   3.8255 (N=64)    3.8302 (N=128)    [linear-amplitude estimate 4.43]
+      v0=1e-03 eta=0.030 : tau* =   6.2072 (N=64)    6.2151 (N=128)    [linear-amplitude estimate 6.74]
+      v0=1e-03 eta=0.010 : tau* =   none   (N=64)    none   (N=128)    [linear-amplitude estimate 8.86]
+
+
+#### L4 admissibility budget
+====================================================================================================
+L4  Admissibility of the stage-2 coefficient that manufactures (V_0, P=0).
+    On [t1,T] the field is frozen: V = 1/(1+b*Gamma), Gamma = abar2 (1-e^{-kappa tau2})/kappa,
+    so abar2(x) = |kappa| Gamma(x) / (e^{|kappa| tau2} - 1) with Gamma = (1/V_0 - 1)/b.
+    Need 0 <= abar2 <= Theta.
+====================================================================================================
+      v0=1e-02 eta=0.100 : max Gamma =      27.53  ->  tau2 >= 1.2482 gives max abar2 = Theta = 2
+      v0=1e-02 eta=0.010 : max Gamma =      25.00  ->  tau2 >= 1.2169 gives max abar2 = Theta = 2
+      v0=1e-03 eta=0.100 : max Gamma =     277.53  ->  tau2 >= 2.0113 gives max abar2 = Theta = 2
+      v0=1e-03 eta=0.010 : max Gamma =     252.28  ->  tau2 >= 1.9795 gives max abar2 = Theta = 2
+      v0=1e-04 eta=0.100 : max Gamma =    2777.53  ->  tau2 >= 2.7783 gives max abar2 = Theta = 2
+      v0=1e-04 eta=0.010 : max Gamma =    2525.00  ->  tau2 >= 2.7466 gives max abar2 = Theta = 2
+    (tau2 is the length of stage 2; total horizon T = tau2 + tau*.)
+
+
+#### L5 sign falsifications
+    (a) thetabar = 0  -> no coupling at all -> V must stay positive.
+    (b) thetabar < 0  -> real eigenvalues (no oscillation); the coupled pair is then
+        exponentially unstable instead (one root  -k^2/2 + sqrt(|th*a|)k > 0 for small k),
+        so the outcome is regime-dependent, not oscillatory.
+====================================================================================================
+      thetabar=+1 eta=0.10 (kappa=-3.00, discriminant 6.680) : V crosses 0 at tau* = 3.8290
+      thetabar=+1 eta=0.01 (kappa=-3.00, discriminant 6.680) : no crossing to tau=40 (min V = 4.041e-14)
+      thetabar=+0 eta=0.10 (kappa=-0.00, discriminant 0.000) : no crossing to tau=40 (min V = 7.576e-04)
+      thetabar=+0 eta=0.01 (kappa=-0.00, discriminant 0.000) : no crossing to tau=40 (min V = 7.576e-04)
+      thetabar=-1 eta=0.10 (kappa=+5.00, discriminant -40.680) : no crossing to tau=40 (min V = 3.846e-01)
+      thetabar=-1 eta=0.01 (kappa=+5.00, discriminant -40.680) : no crossing to tau=40 (min V = 3.846e-01)
+
+
+#### L7 k-threshold, n-solver (superseded by L9: the 'none' rows are round-off floor)
+====================================================================================================
+L7  The k-threshold tested IN THE REGIME WHERE IT IS DERIVED: abar = a CONSTANT.
+    Theorem 4.1 gives lam_1 = k^2/2 + |kappa|/2 (oscillatory case) so the criterion
+    lam_1 < lam_m = |kappa| reads exactly k^2 < |kappa|.  For (a,b,th) = (2,4,1),
+    |kappa| = 3 and the predicted threshold is k* = sqrt(3) = 1.7321.
+====================================================================================================
+      k=0.8000 (k^2=0.6400, lam_1=1.820 vs lam_m=3.000) : predicted blow-up      got tau* =   1.3584 /   1.3622
+      k=1.2000 (k^2=1.4400, lam_1=2.220 vs lam_m=3.000) : predicted blow-up      got tau* =   1.3435 /   1.3458
+      k=1.4000 (k^2=1.9600, lam_1=2.480 vs lam_m=3.000) : predicted blow-up      got tau* =   1.5669 /   1.5717
+      k=1.6000 (k^2=2.5600, lam_1=2.780 vs lam_m=3.000) : predicted blow-up      got tau* =   4.8254 /   4.8295
+      k=1.7000 (k^2=2.8900, lam_1=2.945 vs lam_m=3.000) : predicted blow-up      got none / none
+      k=1.7500 (k^2=3.0625, lam_1=3.031 vs lam_m=3.000) : predicted NO blow-up   got none / none
+
+#### L8 end-to-end in the original (U,W) coordinates
+====================================================================================================
+L8  END-TO-END check of Theorem 5.2's family, in the ORIGINAL (U,W) coordinates.
+    Stage 2 (tau <= tau2): abar = abar2(B_t1), F_{t1}-measurable and t-constant, so the
+      field is FROZEN:  U = -2 Gamma,  W = 0,  Gamma = abar2 (1-e^{-kappa tau2})/kappa.
+    Stage 1 (tau > tau2): abar = a constant.  Markov, initial data U(tau2,.) = -2 Gamma(x).
+    Admissibility of abar2 is checked explicitly.  Blow-up = rho -> infinity.
+====================================================================================================
+    v0=1e-02 eta=0.30 tau2=1.50 : max abar2 = 1.1952 (need <= Theta = 2) OK
+        N=128 : rho blows up at tau* = 3.0697  (T = tau* , t1 = T - 1.50)
+        N=256 : rho blows up at tau* = 3.0721  (T = tau* , t1 = T - 1.50)
+    v0=1e-02 eta=0.30 tau2=2.00 : max abar2 = 0.2644 (need <= Theta = 2) OK
+        N=128 : rho blows up at tau* = 3.5697  (T = tau* , t1 = T - 2.00)
+        N=256 : rho blows up at tau* = 3.5721  (T = tau* , t1 = T - 2.00)
+    v0=1e-02 eta=0.10 tau2=2.00 : max abar2 = 0.2052 (need <= Theta = 2) OK
+        N=128 : rho blows up at tau* = 5.8386  (T = tau* , t1 = T - 2.00)
+        N=256 : rho blows up at tau* = 5.8390  (T = tau* , t1 = T - 2.00)
+    v0=1e-03 eta=0.30 tau2=2.20 : max abar2 = 1.4585 (need <= Theta = 2) OK
+        N=128 : rho blows up at tau* = 3.7599  (T = tau* , t1 = T - 2.20)
+        N=256 : rho blows up at tau* = 3.7622  (T = tau* , t1 = T - 2.20)
+
+
+#### L9 k-threshold, cancellation-free (V,P) solver, eta=0.3
+====================================================================================================
+L9  The k-threshold, retested with the cancellation-free (V,P) solver.
+    (a,b,th) = (2,4,1): |kappa| = 3, predicted threshold k* = sqrt(3) = 1.7321,
+    predicted growth rate of the RELATIVE perturbation = |kappa| - k^2/2 - |kappa|/2.
+    Reported: tau* if V crosses 0; otherwise the terminal relative amplitude
+    (mean V - min V)/mean V, which must stay < 1 forever iff there is no blow-up.
+====================================================================================================
+      k=1.2000 (k^2=1.4400) growth=+0.7800, predicted blow-up     : tau*=  1.3452 | tau*=  1.3462
+      k=1.4000 (k^2=1.9600) growth=+0.5200, predicted blow-up     : tau*=  1.5705 | tau*=  1.5726
+      k=1.6000 (k^2=2.5600) growth=+0.2200, predicted blow-up     : tau*=  4.8284 | tau*=  4.8303
+
+#### L9b same, near and above k*, eta=0.3
+L9b  cancellation-free (V,P) test near and above k* = sqrt(3) = 1.7321, coarse grid, long T
+   k=1.7000 (k^2=2.8900) growth=+0.0550 predicted blow-up    N= 48 : tau*=17.8541
+   k=1.7000 (k^2=2.8900) growth=+0.0550 predicted blow-up    N= 96 : tau*=17.9033
+   k=1.7321 (k^2=3.0002) growth=-0.0001 predicted NO blow-up N= 48 : tau*=23.9332
+   k=1.7321 (k^2=3.0002) growth=-0.0001 predicted NO blow-up N= 96 : tau*=23.9584
+   k=1.8000 (k^2=3.2400) growth=-0.1200 predicted NO blow-up N= 48 : tau*=23.7696
+   k=1.8000 (k^2=3.2400) growth=-0.1200 predicted NO blow-up N= 96 : tau*=23.8038
+   k=2.0000 (k^2=4.0000) growth=-0.5000 predicted NO blow-up N= 48 : tau*=24.4269
+   k=2.0000 (k^2=4.0000) growth=-0.5000 predicted NO blow-up N= 96 : tau*=24.1681
+   k=2.5000 (k^2=6.2500) growth=-1.6250 predicted NO blow-up N= 48 : tau*=23.9061
+   k=2.5000 (k^2=6.2500) growth=-1.6250 predicted NO blow-up N= 96 : tau*=23.5687
+
+#### L9c THE THRESHOLD TEST, eta=0.03
+L9c  THE DECISIVE THRESHOLD TEST: cancellation-free (V,P) solver, small eta = 0.03
+     (at eta = 0.3 the non-normal transient amplifies the mode by a factor of a few,
+      which masks the threshold; the theorem is an eta -> 0 statement.)
+     (a,b,th) = (2,4,1): |kappa| = 3, predicted k* = 1.7321.
+   k=1.5000 (k^2=2.2500) growth=+0.3750 predicted blow-up    : tau*=   9.413 | tau*=   9.414
+   k=1.6000 (k^2=2.5600) growth=+0.2200 predicted blow-up    : tau*=  14.411 | tau*=  15.851
+   k=1.7000 (k^2=2.8900) growth=+0.0550 predicted blow-up    : tau*=  25.040 | tau*=  24.173
+   k=1.7321 (k^2=3.0002) growth=-0.0001 predicted NO blow-up : tau*=  25.901 | tau*=  25.100
+   k=1.8000 (k^2=3.2400) growth=-0.1200 predicted NO blow-up : tau*=  24.761 | tau*=  24.445
+   k=1.9000 (k^2=3.6100) growth=-0.3050 predicted NO blow-up : tau*=  24.643 | tau*=  24.667
+
+#### DIAGNOSTIC of the near-threshold rows (mode amplitudes vs tau; the sampling at dtau=3.33 aliases the oscillation of period pi/omega=1.67, which is why the printed A grows at 0.0655 rather than the envelope rate 0.055)
+k=1.60 growth=0.2200  tau*=14.411927112092766
+   tau      V0(mean)     |V1|        A=2|V1|/V0   pred A       |P1|/|V1|
+     0.00  1.0000e-02  3.0000e-04  0.060000   0.030000   0.000
+     3.33  4.4007e-07  3.6757e-08  0.167053   0.062458   1.710
+     6.67  1.9690e-11  2.9319e-12  0.297809   0.130033   3.232
+    10.00  8.8096e-16  1.1333e-16  0.257296   0.270721   7.627
+    13.33  3.9417e-20  9.0758e-21  0.460509   0.563622   5.019
+k=1.70 growth=0.0550  tau*=25.74026724770438
+   tau      V0(mean)     |V1|        A=2|V1|/V0   pred A       |P1|/|V1|
+     0.00  1.0000e-02  3.0000e-04  0.060000   0.030000   0.000
+     3.33  4.4071e-07  1.6290e-08  0.073928   0.036036   0.107
+     6.67  1.9747e-11  9.0980e-13  0.092147   0.043287   0.221
+    10.00  8.8480e-16  5.0727e-17  0.114663   0.051997   0.328
+    13.33  3.9645e-20  2.8238e-21  0.142452   0.062459   0.432
+    16.67  1.7764e-24  1.5695e-25  0.176704   0.075027   0.531
+    20.00  7.9595e-29  8.7105e-30  0.218870   0.090123   0.626
+    23.33  3.5665e-33  4.8290e-34  0.270804   0.108256   0.721

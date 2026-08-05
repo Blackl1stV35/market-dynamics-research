@@ -1,0 +1,14 @@
+====================================================================================================
+L4  Admissibility of the stage-2 coefficient that manufactures (V_0, P=0).
+    On [t1,T] the field is frozen: V = 1/(1+b*Gamma), Gamma = abar2 (1-e^{-kappa tau2})/kappa,
+    so abar2(x) = |kappa| Gamma(x) / (e^{|kappa| tau2} - 1) with Gamma = (1/V_0 - 1)/b.
+    Need 0 <= abar2 <= Theta.
+====================================================================================================
+      v0=1e-02 eta=0.100 : max Gamma =      27.53  ->  tau2 >= 1.2482 gives max abar2 = Theta = 2
+      v0=1e-02 eta=0.010 : max Gamma =      25.00  ->  tau2 >= 1.2169 gives max abar2 = Theta = 2
+      v0=1e-03 eta=0.100 : max Gamma =     277.53  ->  tau2 >= 2.0113 gives max abar2 = Theta = 2
+      v0=1e-03 eta=0.010 : max Gamma =     252.28  ->  tau2 >= 1.9795 gives max abar2 = Theta = 2
+      v0=1e-04 eta=0.100 : max Gamma =    2777.53  ->  tau2 >= 2.7783 gives max abar2 = Theta = 2
+      v0=1e-04 eta=0.010 : max Gamma =    2525.00  ->  tau2 >= 2.7466 gives max abar2 = Theta = 2
+    (tau2 is the length of stage 2; total horizon T = tau2 + tau*.)
+

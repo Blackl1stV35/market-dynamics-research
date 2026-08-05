@@ -1,0 +1,68 @@
+#### E1 equivalence
+====================================================================================================
+E1  EQUIVALENCE of the n-system with attempt 6's (U,W) system
+    compare rho = 1/V from the n-solver against rho = 1 - L1 U/2 from the (U,W) solver
+====================================================================================================
+   Th=1 L1=1 thb=+0.6 T=4 p=1 N=128 : rel err rho = 7.996e-05   rel err W = 1.619e-04   (max rho = 4.106, min n^i = 5.802e-01)
+   Th=1 L1=1 thb=+0.6 T=4 p=1 N=256 : rel err rho = 1.999e-05   rel err W = 4.046e-05   (max rho = 4.105, min n^i = 5.802e-01)
+   Th=2 L1=1 thb=-0.8 T=3 p=1 N=128 : rel err rho = 3.541e-05   rel err W = 1.625e-04   (max rho = 2.068, min n^i = 1.200e-01)
+   Th=2 L1=1 thb=-0.8 T=3 p=1 N=256 : rel err rho = 8.852e-06   rel err W = 4.060e-05   (max rho = 2.068, min n^i = 1.200e-01)
+   Th=1 L1=3 thb=+0.5 T=2 p=1 N=128 : rel err rho = 5.426e-04   rel err W = 9.033e-04   (max rho = 13.53, min n^i = 7.921e-01)
+   Th=1 L1=3 thb=+0.5 T=2 p=1 N=256 : rel err rho = 1.357e-04   rel err W = 2.257e-04   (max rho = 13.53, min n^i = 7.921e-01)
+   Th=2 L1=2 thb=+1 T=2 p=1 N=128 : rel err rho = 5.445e-04   rel err W = 1.440e-04   (max rho = 9.86, min n^i = 8.384e-01)
+   Th=2 L1=2 thb=+1 T=2 p=1 N=256 : rel err rho = 1.361e-04   rel err W = 3.599e-05   (max rho = 9.859, min n^i = 8.384e-01)
+   Th=2 L1=1 thb=+0.3 T=12 p=4 N=128 : rel err rho = 5.817e-04   rel err W = 2.825e-04   (max rho = 9.087, min n^i = 7.669e-01)
+   Th=2 L1=1 thb=+0.3 T=12 p=4 N=256 : rel err rho = 1.454e-04   rel err W = 7.053e-05   (max rho = 9.087, min n^i = 7.669e-01)
+
+   Both solvers discretise DIFFERENT equations (nonlinearity in different places);
+   agreement to discretisation error confirms the change of variables is exact.
+   min n^i >= 0 is attempt 6 Thm 2.3 (iii)+(iv) in the new coordinates.
+
+
+#### E2 blow-up in n-coordinates
+====================================================================================================
+E2  The attempt-6 SS4.4 blow-up family in n-coordinates (Th=2, L1=1, thb=0.3,
+    abar = Th((1+cos kx)/2)^4, k = 2/sqrt(22) FIXED as the round-6 verifier froze it).
+    The n-system is bounded, so it does not 'die': it either keeps V > 0 or crosses 0.
+====================================================================================================
+   N=256 : min_x V reaches 0 at tau* = 20.3229   (dVmin/dtau at crossing = -0.008576)
+        tau=  0.00  minV= 1.0000e+00  rho_max= 1.0000e+00  m in [+0.0000,+0.0000]  m_x in [+0.0000,+0.0000]  S in [0,0]
+   N=512 : min_x V reaches 0 at tau* = 20.3231   (dVmin/dtau at crossing = -0.008575)
+        tau=  0.00  minV= 1.0000e+00  rho_max= 1.0000e+00  m in [+0.0000,+0.0000]  m_x in [+0.0000,+0.0000]  S in [0,0]
+
+
+#### E3 grid refinement
+====================================================================================================
+E3  Grid refinement of tau* and of the crossing slope.  A genuine continuum
+    transversal crossing shows tau* and dV/dtau|_0 both converging.
+====================================================================================================
+   N= 128  dx=0.1151 : tau* = 20.3217   slope = -0.00858
+   N= 192  dx=0.0767 : tau* = 20.3226   slope = -0.00858   d(tau*) = +0.0009
+   N= 256  dx=0.0576 : tau* = 20.3229   slope = -0.00858   d(tau*) = +0.0003
+   N= 384  dx=0.0384 : tau* = 20.3231   slope = -0.00858   d(tau*) = +0.0002
+   N= 512  dx=0.0288 : tau* = 20.3231   slope = -0.00857   d(tau*) = +0.0001
+   N= 768  dx=0.0192 : tau* = 20.3232   slope = -0.00857   d(tau*) = +0.0001
+
+#### E5 local structure (stopped after the two informative rows)
+====================================================================================================
+E5  Local structure at the crossing (N=512): profiles just before tau*.
+====================================================================================================
+   tau* = 20.3231
+   tau= 10.162 (0.500 tau*): minV=1.20896e-01  rho=8.2715e+00  at x=+0.000 | m=+0.00000 m_x=+0.17022  S=1.408 | width of {V<2 minV} = 8.317
+   tau= 16.259 (0.800 tau*): minV=7.20360e-02  rho=1.3882e+01  at x=-7.368 | m=+0.00000 m_x=-0.11723  S=-1.6273 | width of {V<2 minV} = 14.735
+   tau= 18.291 (0.900 tau*): minV=2.51949e-02  rho=3.9691e+01  at x=-7.368 | m=+0.00000 m_x=-0.09893  S=-3.9265 | width of {V<2 minV} = 7.109
+
+#### E7 structure at the crossing
+====================================================================================================
+E7  Structure AT the crossing: is it a transversal zero of a regular solution?
+    At V=0 the V-equation reduces EXACTLY to  V_tau = 1/2 V_xx + 1/2 thetabar P_x
+    (all abar-terms carry a factor V).  Check that identity at the crossing point,
+    and check the large-beta slaving ratio 2 beta V / P_x.
+====================================================================================================
+   SS4.4 family       N=256 tau*= 20.3229 | at argmin x=-7.368: V=8.731e-05  V_xx=+0.00720  P_x=-0.08127   1/2V_xx+1/2*thb*P_x = -0.008590   dVmin/dtau = -0.008576   2*beta*V/P_x = -0.0021
+   SS4.4 family       N=512 tau*= 20.3231 | at argmin x=-7.368: V=8.730e-05  V_xx=+0.00720  P_x=-0.08127   1/2V_xx+1/2*thb*P_x = -0.008589   dVmin/dtau = -0.008575   2*beta*V/P_x = -0.0021
+   severity (2,2,1)   N=256 tau*=  3.3554 | at argmin x=-4.443: V=1.145e-04  V_xx=+0.03129  P_x=-0.16772   1/2V_xx+1/2*thb*P_x = -0.068216   dVmin/dtau = -0.068139   2*beta*V/P_x = -0.0027
+   severity (2,2,1)   N=512 tau*=  3.3556 | at argmin x=-4.443: V=1.145e-04  V_xx=+0.03130  P_x=-0.16770   1/2V_xx+1/2*thb*P_x = -0.068203   dVmin/dtau = -0.068120   2*beta*V/P_x = -0.0027
+   severity (2,5,0.5) N=256 tau*=  2.3790 | at argmin x=-4.443: V=3.282e-05  V_xx=+0.00476  P_x=-0.11974   1/2V_xx+1/2*thb*P_x = -0.027556   dVmin/dtau = -0.027539   2*beta*V/P_x = -0.0027
+   severity (2,5,0.5) N=512 tau*=  2.3793 | at argmin x=-4.443: V=3.281e-05  V_xx=+0.00476  P_x=-0.11971   1/2V_xx+1/2*thb*P_x = -0.027549   dVmin/dtau = -0.027528   2*beta*V/P_x = -0.0027
+

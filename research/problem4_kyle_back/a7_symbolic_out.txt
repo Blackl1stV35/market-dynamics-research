@@ -1,0 +1,6 @@
+residual of the U-equation : 0
+residual of the W-equation : 0
+check  rho = 1 - b U / 2      : 0
+check  S   = m_x / V          : 0
+check  b*m = n2 - n1          : 0
+check  lam = +V_x/V = -(log rho)_x: 0
