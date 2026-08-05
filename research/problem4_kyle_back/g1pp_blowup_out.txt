@@ -1,0 +1,43 @@
+================================================================================================
+A6-B1/B2  horizon scan and Delta-stability of the failure time-to-maturity (thetabar=0.3)
+================================================================================================
+  T=16.0 :  n= 670 ok  max rho=     14.5      n=1340 ok  max rho=     15.7   
+  T=18.0 :  n= 670 ok  max rho=     27.3      n=1340 ok  max rho=     31.4   
+  T=20.0 :  n= 670 ok  max rho=     78.0      n=1340 ok  max rho=    107.7   
+  T=21.0 :  n= 670 ok  max rho=    260.1      n=1340 ok  max rho=   1095.0   
+  T=22.0 :  n= 670 FAIL at tau=20.26          n=1340 FAIL at tau=20.29       
+  T=23.0 :  n= 670 FAIL at tau=20.32          n=1340 FAIL at tau=20.37       
+  T=24.0 :  n= 670 FAIL at tau=20.42          n=1340 FAIL at tau=20.47       
+  T=26.0 :  n= 670 FAIL at tau=20.64          n=1340 FAIL at tau=20.68       
+  T=30.0 :  n= 670 FAIL at tau=21.13          n=1340 FAIL at tau=21.18       
+
+  Reading: max rho grows SUPER-exponentially as T -> ~21.5 (14.5, 27.3, 78.0, 260.1 at
+  n=670; 15.7, 31.4, 107.7, 1095.0 at n=1340 for T=16,18,20,21), and beyond that the sweep
+  dies at a time-to-maturity that is stable in Delta to 0.05 and nearly stable in T.
+  That is the signature of a genuine blow-up rho -> +infinity at a finite critical
+  horizon, not of a lattice artefact (which would move with Delta).
+
+================================================================================================
+A6-B3  mechanism: d-loop vs full system, and the role of thetabar (i.e. of A = kappa + th b S/2)
+================================================================================================
+  thetabar=0.3  (kappa = -0.210)
+    T=16.0 : full max rho=     15.7        d-loop max rho=     32.5     
+    T=20.0 : full max rho=    107.7        d-loop max rho=     59.6     
+    T=22.0 : full FAIL at tau=20.29        d-loop max rho=     81.4     
+    T=26.0 : full FAIL at tau=20.68        d-loop max rho=    154.9     
+    T=30.0 : full FAIL at tau=21.18        d-loop max rho=    302.7     
+  thetabar=0.0  (kappa = -0.000)
+    T=16.0 : full max rho=      6.3        d-loop max rho=      9.3     
+    T=20.0 : full max rho=      7.1        d-loop max rho=     10.9     
+    T=22.0 : full max rho=      7.5        d-loop max rho=     11.6     
+    T=26.0 : full max rho=      8.3        d-loop max rho=     13.1     
+    T=30.0 : full max rho=      9.1        d-loop max rho=     14.6     
+
+  Reading: with thetabar = 0.3 the d-loop stays finite at every T tested (32.5, 59.6,
+  81.4, 154.9, 302.7 -- smooth exponential growth) while the FULL system dies at T >= 22.
+  With thetabar = 0, A = kappa + thetabar beta S / 2 vanishes identically, the S-feedback
+  into the forward flow is switched off, and BOTH systems stay bounded and grow slowly.
+  So the blow-up is a genuine two-sector effect carried by the term thetabar beta S / 2 --
+  the one channel through which the symmetric sector acts on the decoupled flow, and the
+  one channel the d-loop does not have.
+

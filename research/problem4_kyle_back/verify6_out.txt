@@ -1,0 +1,94 @@
+============================================================================================================
+V1  Theorem 2.3:  U = -(G1+G2),  W = G2-G1  by independent FD + independent Feynman-Kac
+============================================================================================================
+  Th=1.0 L1=1.0 thb=+0.6 T=4.0 N=128 : max|U+(G1+G2)|=6.217e-15  max|W-(G2-G1)|=3.053e-15   max U=-3.078e+00  min G^i=1.513e+00  min rho=1.000000000
+  Th=1.0 L1=1.0 thb=+0.6 T=4.0 N=256 : max|U+(G1+G2)|=1.332e-14  max|W-(G2-G1)|=4.274e-15   max U=-3.078e+00  min G^i=1.513e+00  min rho=1.000000000
+  Th=1.0 L1=1.0 thb=+0.0 T=4.0 N=128 : max|U+(G1+G2)|=7.105e-15  max|W-(G2-G1)|=1.443e-15   max U=-1.475e+00  min G^i=7.245e-01  min rho=1.000000000
+  Th=1.0 L1=1.0 thb=+0.0 T=4.0 N=256 : max|U+(G1+G2)|=7.105e-15  max|W-(G2-G1)|=2.338e-15   max U=-1.475e+00  min G^i=7.245e-01  min rho=1.000000000
+  Th=2.0 L1=1.0 thb=-0.8 T=3.0 N=128 : max|U+(G1+G2)|=1.554e-15  max|W-(G2-G1)|=1.249e-15   max U=-2.815e-01  min G^i=1.374e-01  min rho=1.000000000
+  Th=2.0 L1=1.0 thb=-0.8 T=3.0 N=256 : max|U+(G1+G2)|=3.109e-15  max|W-(G2-G1)|=1.277e-15   max U=-2.815e-01  min G^i=1.374e-01  min rho=1.000000000
+  Th=1.0 L1=3.0 thb=+0.5 T=2.0 N=128 : max|U+(G1+G2)|=5.329e-15  max|W-(G2-G1)|=4.330e-15   max U=-3.052e+00  min G^i=1.516e+00  min rho=1.000000000
+  Th=1.0 L1=3.0 thb=+0.5 T=2.0 N=256 : max|U+(G1+G2)|=5.329e-15  max|W-(G2-G1)|=5.385e-15   max U=-3.054e+00  min G^i=1.517e+00  min rho=1.000000000
+  Th=2.0 L1=2.0 thb=+1.0 T=2.0 N=128 : max|U+(G1+G2)|=1.066e-14  max|W-(G2-G1)|=4.413e-15   max U=-7.632e+00  min G^i=3.744e+00  min rho=1.000000000
+  Th=2.0 L1=2.0 thb=+1.0 T=2.0 N=256 : max|U+(G1+G2)|=1.421e-14  max|W-(G2-G1)|=6.495e-15   max U=-7.633e+00  min G^i=3.745e+00  min rho=1.000000000
+
+  (machine precision is EXPECTED and is itself the point: summing/differencing the two
+   g-equations reproduces the (U,W) equations exactly, the only step being
+   U_x + lam U = V U_x, i.e. Lemma 2.2's  beta D U/2 + uhat = uhat V.  Since g^i >= 0
+   by the parabolic maximum principle (source abar >= 0, zero initial data), this is a
+   second, purely PDE proof of Theorem 2.3 in the Markov case.)
+
+============================================================================================================
+V2  CONTROL (not run by the attempt): can this machinery produce rho < 1 at all?
+    (H3) on: abar = Th(1+cos)/2 >= 0.   (H3) OFF: abar = Th cos, sign-changing.
+============================================================================================================
+  Th=1 L1=1 thb=+0.6 T=4 (H3) on  N=256 : ok   min rho=1.000000000  max rho=4.105  max U=+0.000e+00
+  Th=1 L1=1 thb=+0.6 T=4 (H3) on  N=512 : ok   min rho=1.000000000  max rho=4.105  max U=+0.000e+00
+  Th=1 L1=1 thb=+0.6 T=4 (H3) OFF N=256 : FAIL tau=1.203  min rho=-0.01373  max rho=1.931  max U=+1.997e+00  min S=-177.6
+  Th=1 L1=1 thb=+0.6 T=4 (H3) OFF N=512 : FAIL tau=1.204  min rho=-0.0006239  max rho=1.931  max U=+1.999e+00  min S=-151.5
+  Th=2 L1=2 thb=+1 T=6 (H3) on  N=256 : FAIL tau=3.359  min rho=-5.625e+04  max rho=1.669e+06  max U=+0.000e+00  min S=-8.569e+04
+  Th=2 L1=2 thb=+1 T=6 (H3) on  N=512 : FAIL tau=3.357  min rho=-2.098e+06  max rho=1.54e+07  max U=+0.000e+00  min S=-7.705e+05
+  Th=2 L1=2 thb=+1 T=6 (H3) OFF N=256 : FAIL tau=0.239  min rho=-0.000948  max rho=2.029  max U=+9.999e-01  min S=-1.423
+  Th=2 L1=2 thb=+1 T=6 (H3) OFF N=512 : FAIL tau=0.239  min rho=-5.772e-05  max rho=2.029  max U=+9.999e-01  min S=-1.461
+  Th=1 L1=1 thb=+0 T=10 (H3) on  N=256 : ok   min rho=1.000000000  max rho=6.302  max U=+0.000e+00
+  Th=1 L1=1 thb=+0 T=10 (H3) on  N=512 : ok   min rho=1.000000000  max rho=6.302  max U=+0.000e+00
+  Th=1 L1=1 thb=+0 T=10 (H3) OFF N=256 : FAIL tau=1.162  min rho=-8.525e-05  max rho=2.021  max U=+2.000e+00  min S=-6.055
+  Th=1 L1=1 thb=+0 T=10 (H3) OFF N=512 : FAIL tau=1.162  min rho=-1.664e-05  max rho=2.021  max U=+2.000e+00  min S=-8.022
+
+  Reading: with (H3) in force max U = 0.000e+00 in every run and any failure is rho -> +inf;
+  with (H3) dropped U rises to +2 and rho reaches 0 within tau ~ 0.24-1.2 at both grids.
+  So 'min rho = 1' is a real consequence of the sign hypothesis, not a floor of the scheme.
+
+============================================================================================================
+V3  Prop 3.1 FALSIFICATION test (attempt 6 checklist item 8; NOT run by the attempt)
+    abar = Th(1 - sin kx)/2  ->  d^2/dx^2(abar^2)|_0 = +Th^2 k^2/2  ->  predicted
+    coefficient of tau^2 is NEGATIVE:  -Th^2 k^2 / 4 = -0.25 at Th = k = 1.
+============================================================================================================
+  tau=0.050 : S/tau^2 = -0.224669 (n=400)   -0.225500 (n=800)
+  tau=0.100 : S/tau^2 = -0.203665 (n=400)   -0.204405 (n=800)
+  tau=0.200 : S/tau^2 = -0.168019 (n=400)   -0.168611 (n=800)
+  tau=0.400 : S/tau^2 = -0.116361 (n=400)   -0.116754 (n=800)
+  linear-in-tau extrapolation of the n=800 column to tau=0: -0.2466   (predicted -0.2500)
+
+============================================================================================================
+V4  Prop 3.3 (S <= 2 REFUTED) re-solved by independent FD, and placed EXACTLY on
+    Prop 3.2's slice beta = thetabar = 0, where S <= 2 IS a theorem for Markov abar.
+============================================================================================================
+  (a) the note's own parameters (L1 = 0.1, i.e. OFF the slice):
+     eps=2.00 : max S =   2.2225 (N=1500)    2.2223 (N=3000)   min rho = 1.000000000   [tree: 2.23]
+     eps=1.00 : max S =   3.6674 (N=1500)    3.6672 (N=3000)   min rho = 1.000000000   [tree: 3.69]
+     eps=0.50 : max S =   5.3552 (N=1500)    5.3557 (N=3000)   min rho = 1.000000000   [tree: 5.37]
+     eps=0.25 : max S =   6.9425 (N=1500)    6.9449 (N=3000)   min rho = 1.000000000   [tree: 6.99]
+  (b) the SAME switching structure ON the slice (L1 = 0), where S = 2-(n1+n2) is exact:
+     eps=2.00 : max S =   2.2655 (N=1500)    2.2654 (N=3000)   [N=6000 run separately: 2.2654 / 3.7667 / 5.6763 / 7.6227]
+     eps=1.00 : max S =   3.7667 (N=1500)    3.7667 (N=3000)   [N=6000 run separately: 2.2654 / 3.7667 / 5.6763 / 7.6227]
+     eps=0.50 : max S =   5.6754 (N=1500)    5.6761 (N=3000)   [N=6000 run separately: 2.2654 / 3.7667 / 5.6763 / 7.6227]
+     eps=0.25 : max S =   7.6163 (N=1500)    7.6215 (N=3000)   [N=6000 run separately: 2.2654 / 3.7667 / 5.6763 / 7.6227]
+  (c) MARKOV control on the same slice (must satisfy S <= 2 by Prop 3.2):
+     eps=2.00 : max S =   0.8830
+     eps=1.00 : max S =   0.9193
+     eps=0.50 : max S =   0.9290
+     eps=0.25 : max S =   0.9310
+
+============================================================================================================
+V5  SS4.4 blow-up: independent FD, FIXED coefficient family (the note retunes k with T),
+    both controls, and a severity scan at other (Theta, L1, thetabar).
+============================================================================================================
+  T=16.0  full th=0.3: rmax=    12.6  |  full th=0  : rmax=     6.8
+  T=20.0  full th=0.3: rmax=   335.6  |  full th=0  : rmax=     7.3
+  T=21.0  full th=0.3: FAIL tau=20.33  |  full th=0  : rmax=     7.4
+  T=22.0  full th=0.3: FAIL tau=20.33  |  full th=0  : rmax=     7.5
+  T=24.0  full th=0.3: FAIL tau=20.33  |  full th=0  : rmax=     7.8
+  T=26.0  full th=0.3: FAIL tau=20.33  |  full th=0  : rmax=     8.1
+  T=30.0  full th=0.3: FAIL tau=20.33  |  full th=0  : rmax=     8.7
+  -> with k FIXED the failure time-to-maturity is exactly T-independent (tau* = 20.33),
+     and thetabar = 0 removes the effect, reproducing the note's control.
+
+  severity scan (single cosine mode, y = k^2T/2 as shown):
+    Th=2 L1=2 thb=+1 T=6 N=256 : FAIL tau=3.359  (max rho reached 1.67e+06, max U = +0.000e+00, min S = -8.569e+04)
+    Th=2 L1=2 thb=+1 T=6 N=512 : FAIL tau=3.357  (max rho reached 1.54e+07, max U = +0.000e+00, min S = -7.705e+05)
+    Th=2 L1=5 thb=+0.5 T=4 N=256 : FAIL tau=2.383  (max rho reached 1.93e+10, max U = +0.000e+00, min S = -2.597e+08)
+    Th=2 L1=5 thb=+0.5 T=4 N=512 : FAIL tau=2.380  (max rho reached 7.37e+10, max U = +0.000e+00, min S = -9.943e+08)
+    Th=3 L1=1 thb=-1 T=6 N=256 : ok  max rho=2.29  min rho=1.000000000
+    Th=3 L1=1 thb=-1 T=6 N=512 : ok  max rho=2.29  min rho=1.000000000
+

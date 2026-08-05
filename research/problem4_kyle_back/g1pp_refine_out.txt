@@ -1,0 +1,26 @@
+================================================================================================
+A6-R1  Delta-refinement of S5's adversarial MARKOV optimum (max S = 2.2411 at n=700)
+================================================================================================
+  clipped n=   700 Delta=0.02857 : max S = 2.241124   min rho = 1.0000000000   max U = 0.000e+00
+  clipped n=  1400 Delta=0.01429 : max S = 2.225604   min rho = 1.0000000000   max U = 0.000e+00
+  clipped n=  2800 Delta=0.00714 : max S = 2.218752   min rho = 1.0000000000   max U = 0.000e+00
+
+  smooth  n=   700 Delta=0.02857 : max S = 2.232690   min rho = 1.0000005109   max U = -2.044e-06
+  smooth  n=  1400 Delta=0.01429 : max S = 2.219593   min rho = 1.0000002551   max U = -1.021e-06
+  smooth  n=  2800 Delta=0.00714 : max S = 2.212961   min rho = 1.0000001276   max U = -5.103e-07
+
+================================================================================================
+A6-R2  S4's failures: refine at fixed T to separate field blow-up from scheme breakdown
+================================================================================================
+  T=  20 n=   670 Delta=0.02985 : min U =     -154.096  max rho =       78.048  max S = 1.4210  min rho = 1.000000000
+  T=  20 n=  1340 Delta=0.01493 : min U =     -213.403  max rho =      107.701  max S = 1.4210  min rho = 1.000000000
+  T=  20 n=  2680 Delta=0.00746 : min U =     -287.203  max rho =      144.601  max S = 1.4210  min rho = 1.000000000
+
+  T=  30 n=   670 Delta=0.04478 : FAILED (rho collapse (new) layer 198)
+  T=  30 n=  1340 Delta=0.02239 : FAILED (rho collapse (new) layer 394)
+  T=  30 n=  2680 Delta=0.01119 : FAILED (rho collapse (new) layer 786)
+
+  T=  40 n=   670 Delta=0.05970 : FAILED (rho collapse (new) layer 293)
+  T=  40 n=  1340 Delta=0.02985 : FAILED (rho collapse (new) layer 586)
+  T=  40 n=  2680 Delta=0.01493 : FAILED (rho collapse (new) layer 1170)
+
