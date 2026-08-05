@@ -1,0 +1,58 @@
+==========================================================================
+SYMMETRIC freeze (b0 = 0)
+==========================================================================
+-- L1  Lemma A (a Riccati field manufactures a system solution)
+   residual (F) drift            : 0
+   residual (F) integrand        : 0
+   residual (B-) drift           : 0
+   residual (B-) integrand       : 0
+   residual (B+) drift           : 0
+   residual (B+) integrand       : 0
+-- L2  Lemma B (verification identity, arbitrary system solution)
+   residual integrand(Lam1) - nu1    : 0
+   residual integrand(Lam2) - nu2    : 0
+   residual d/de drift(Lam1)         : 0
+   residual d/de drift(Lam2)         : 0
+   residual M-reconstruction err     : 0
+-- L3  the drift matrix M  (dLam = M nu dt + nu dB), entries in
+       U, W, uh, wh, V = 1/rho, abar, beta, thbar, b0 only:
+⎡β⋅(-U⋅W⋅β⋅th̅ + 2⋅W⋅a̅ + 2⋅uh)  U⋅β⋅th̅    ⎤
+⎢────────────────────────────  ────── - a̅⎥
+⎢        2⋅(U⋅β - 2)             2       ⎥
+⎢                                        ⎥
+⎢     2  2                               ⎥
+⎢    W ⋅β ⋅th̅                            ⎥
+⎢  - ──────── + 2⋅a̅ + β⋅wh               ⎥
+⎢       2                        W⋅β⋅th̅  ⎥
+⎢  ───────────────────────       ──────  ⎥
+⎣          U⋅β - 2                 2     ⎦
+
+==========================================================================
+ASYMMETRIC freeze (b0 free)
+==========================================================================
+-- L1  Lemma A (a Riccati field manufactures a system solution)
+   residual (F) drift            : 0
+   residual (F) integrand        : 0
+   residual (B-) drift           : 0
+   residual (B-) integrand       : 0
+   residual (B+) drift           : 0
+   residual (B+) integrand       : 0
+-- L2  Lemma B (verification identity, arbitrary system solution)
+   residual integrand(Lam1) - nu1    : 0
+   residual integrand(Lam2) - nu2    : 0
+   residual d/de drift(Lam1)         : 0
+   residual d/de drift(Lam2)         : 0
+   residual M-reconstruction err     : 0
+-- L3  the drift matrix M  (dLam = M nu dt + nu dB), entries in
+       U, W, uh, wh, V = 1/rho, abar, beta, thbar, b0 only:
+⎡β⋅(-U⋅W⋅β⋅th̅ + 2⋅W⋅a̅ + 2⋅uh)  U⋅β⋅th̅    ⎤
+⎢────────────────────────────  ────── - a̅⎥
+⎢        2⋅(U⋅β - 2)             2       ⎥
+⎢                                        ⎥
+⎢     2  2                               ⎥
+⎢    W ⋅β ⋅th̅                            ⎥
+⎢  - ──────── + 2⋅a̅ + β⋅wh               ⎥
+⎢       2                        W⋅β⋅th̅  ⎥
+⎢  ───────────────────────       ──────  ⎥
+⎣          U⋅β - 2                 2     ⎦
+
