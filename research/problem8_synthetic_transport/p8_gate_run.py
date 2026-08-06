@@ -155,11 +155,18 @@ def cmd_pc():
 
 
 # ------------------------------------------------------------------ dev / §7.4
-def cmd_dev(epochs=40, rung="mid", seed=0, n_ev=6000, n_paths=256):
+def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256):
     """Train the default-rung generator on the development region and run the
-    gates that require a real trained generator."""
-    bars = D.load_bars()
+    gates that require a real trained generator.
+
+    Only the development region is loaded.  Holding all 3.46 M bars alongside a
+    CUDA context is what got the first attempt OS-killed on this 7.9 GB machine
+    (see gate_stage_results.md §7)."""
+    import gc
+    bars = D.load_bars(hi=D.DEV_BLOCKS * D.H)
     s = W.Series(bars, "BTCUSDT")
+    del bars
+    gc.collect()
     ev_all = s.event_blocks(0, D.DEV_BLOCKS)
     cut = ev_all.size - n_ev                      # last n_ev dev blocks = held out
     tr_hi = int(ev_all[cut])
@@ -281,7 +288,7 @@ def cmd_dev(epochs=40, rung="mid", seed=0, n_ev=6000, n_paths=256):
     boot = [kurt(realret[rng.integers(0, realret.size, realret.size)]) for _ in range(200)]
     absim = np.concatenate(acf_sim)
     acf_s = np.mean([acf(absim[k], 10) for k in range(0, absim.shape[0], 97)], axis=0)
-    lrm = np.abs(np.diff(np.log(bars["close"][: D.DEV_BLOCKS * D.H])))
+    lrm = np.abs(np.diff(s.logc))
     acf_r = acf(lrm, 10)
     nn_s = np.concatenate(nn_sim); nn_h = np.concatenate(nn_hold)
     res["fidelity"] = {
@@ -332,7 +339,10 @@ def cmd_dev(epochs=40, rung="mid", seed=0, n_ev=6000, n_paths=256):
 # ------------------------------------------------------------------ V0 / V1
 def _synth_run(bars, name, *, tr_months=24, oos_months, epochs, rung, seed,
                n_paths=256, chunks=20, mag_stride=1):
+    import gc
     s = W.Series(bars, name)
+    bars.clear()
+    gc.collect()
     tr_hi = D.BLOCKS_PER_MONTH * tr_months
     oos_hi = tr_hi + D.BLOCKS_PER_MONTH * oos_months
     t0 = time.time()
@@ -429,34 +439,40 @@ def cmd_v3(reps=4000, n=6570, alpha=0.10, batches=20):
     except Exception:
         a_s, a_e, z_inf = 0.3, 0.0, 1.3
     from scipy.stats import t as tdist
+    from scipy.signal import lfilter
     rng = np.random.default_rng(0)
     res = {"phi_s": a_s, "phi_e": a_e, "measured_inflation": z_inf,
-            "n": n, "batches": batches, "nominal": 1 - alpha, "cases": []}
+           "n": n, "batches": batches, "nominal": 1 - alpha, "cases": []}
+    burn = 200
+    tq = tdist.ppf(1 - alpha / 2, batches - 1)
+    zq = 1.6448536269514722
+    m = n // batches
     for beta in (0.0, 0.03):
-        cov_bm, cov_naive, wid = 0, 0, []
-        for _ in range(reps):
-            es = rng.standard_normal(n + 200)
-            ee = rng.standard_normal(n + 200)
-            s = np.empty(n + 200); e = np.empty(n + 200)
-            s[0], e[0] = es[0], ee[0]
-            for i in range(1, n + 200):
-                s[i] = a_s * s[i - 1] + np.sqrt(1 - a_s ** 2) * es[i]
-                e[i] = a_e * e[i - 1] + np.sqrt(1 - a_e ** 2) * ee[i]
-            s, e = s[200:], e[200:]
-            y = beta * s + e
-            sc = s - s.mean()
-            bh = float((sc * y).mean() / (sc * sc).mean())
-            z = sc * (y - bh * sc)
-            m = n // batches
-            bm = np.array([z[k * m:(k + 1) * m].mean() for k in range(batches)])
-            se = bm.std(ddof=1) / np.sqrt(batches) / float((sc * sc).mean())
-            tq = tdist.ppf(1 - alpha / 2, batches - 1)
+        cov_bm = cov_naive = 0
+        wid = []
+        for c in range(0, reps, 250):          # vectorised in blocks, RAM-bounded
+            r = min(250, reps - c)
+            sA = lfilter([np.sqrt(1 - a_s ** 2)], [1, -a_s],
+                         rng.standard_normal((r, n + burn)), axis=1)[:, burn:]
+            eA = lfilter([np.sqrt(1 - a_e ** 2)], [1, -a_e],
+                         rng.standard_normal((r, n + burn)), axis=1)[:, burn:]
+            y = beta * sA + eA
+            sc = sA - sA.mean(1, keepdims=True)
+            v = (sc * sc).mean(1)
+            bh = (sc * y).mean(1) / v
+            z = sc * (y - bh[:, None] * sc)
+            bm = z[:, : m * batches].reshape(r, batches, m).mean(2)
+            se = bm.std(1, ddof=1) / np.sqrt(batches) / v
             lo, hi = bh - tq * se, bh + tq * se
-            cov_bm += int(lo <= beta <= hi)
-            wid.append(hi - lo)
-            se_n = PL.nw_se(z, 2) / float((sc * sc).mean())
-            zq = 1.6448536269514722
-            cov_naive += int(bh - zq * se_n <= beta <= bh + zq * se_n)
+            cov_bm += int(((lo <= beta) & (beta <= hi)).sum())
+            wid.extend((hi - lo).tolist())
+            g0 = (z ** 2).mean(1)
+            acc = g0.copy()
+            for l in (1, 2):
+                acc = acc + 2.0 * (1 - l / 3.0) * (z[:, l:] * z[:, :-l]).mean(1)
+            se_n = np.sqrt(np.maximum(acc, 1e-300) / n) / v
+            cov_naive += int(((bh - zq * se_n <= beta)
+                              & (beta <= bh + zq * se_n)).sum())
         res["cases"].append({"beta": beta, "coverage_batchmeans": cov_bm / reps,
                              "coverage_hac_normal": cov_naive / reps,
                              "mean_width": float(np.mean(wid))})

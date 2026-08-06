@@ -42,15 +42,17 @@ class Series:
 
     def __init__(self, bars: dict, name: str = "?"):
         self.name = name
-        self.bars = bars
         self.fine = D.fine_channels(bars)                     # (n, 6) float32
         self.read = D.block_readouts(bars)                    # (nb, 4) float32
         self.paths = D.block_paths(bars)                      # (nb, 60) float32
+        # logc stays float64: log-prices are ~10.3 and the differences of interest
+        # are ~1e-3, so float32 would carry ~0.1 % error on every return.
         self.logc = np.log(bars["close"].astype(np.float64))
-        self.ms = bars["open_ms"]
+        self.ms = np.ascontiguousarray(bars["open_ms"])
         self.n = self.logc.size
         self.nb = self.read.shape[0]
         self.sig = np.maximum(self.fine[:, 3].astype(np.float64), SIG_FLOOR)
+        self.close = np.ascontiguousarray(bars["close"])
 
     # ------------------------------------------------------------------ grids
     def event_blocks(self, lo_blk: int, hi_blk: int) -> np.ndarray:

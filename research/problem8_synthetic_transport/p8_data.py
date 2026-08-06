@@ -50,9 +50,17 @@ OOS_BLOCKS = OOS_MONTHS * BLOCKS_PER_MONTH          # 6,570
 
 
 # --------------------------------------------------------------------------- raw
-def load_bars(symbol="BTCUSDT", tag="perp_1m"):
+def load_bars(symbol="BTCUSDT", tag="perp_1m", lo=0, hi=None):
+    """Load bars, optionally only the bar range [lo, hi).
+
+    The range argument is a RAM measure, not a convenience: the machine this runs
+    on has 7.9 GB total with ~0.5 GB typically free, and holding all 3.46 M bars
+    plus their derived channels alongside a CUDA context is what killed the first
+    attempt at the gate stage (silent OS kill, no traceback)."""
     z = np.load(DATA / f"{symbol}_{tag}.npz")
-    return {k: z[k] for k in z.files}
+    if lo == 0 and hi is None:
+        return {k: z[k] for k in z.files}
+    return {k: np.ascontiguousarray(z[k][lo:hi]) for k in z.files}
 
 
 # --------------------------------------------------------------------------- QC

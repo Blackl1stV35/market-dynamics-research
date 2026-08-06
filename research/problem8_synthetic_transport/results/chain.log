@@ -1,1 +1,4 @@
 [23:57:10] dev bins=16 device=cuda kw={'epochs': 40, 'n_ev': 3000}
+[00:04:03] v3 bins=16 device=cuda kw={}
+[00:05:27] v0 bins=16 device=cuda kw={}
+[00:05:27] V0 DGP oracle rho=0.0818
