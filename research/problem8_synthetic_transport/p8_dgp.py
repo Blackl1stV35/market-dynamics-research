@@ -67,24 +67,38 @@ def garch(n_blocks: int, seed: int = 0, omega=None, alpha=0.06, beta=0.93,
     return _dress(r, seed)
 
 
-def planted(n_blocks: int, seed: int = 0, rho: float = 0.05, sigma: float = 9.0e-4,
-            kappa: float = 0.8, p_switch: float = 0.04) -> dict:
-    """V0 recovery DGP.  Returns bars plus the latent regime under key '_regime'
-    is NOT provided -- the pipeline must find it; use `planted_oracle` for the
-    analytic reference."""
+def planted(n_blocks: int, seed: int = 0, rho: float = 0.08, sigma: float = 9.0e-4,
+            tent: float = 0.30, p_switch: float = 0.04) -> dict:
+    """V0 recovery DGP: the conditional LAW shifts one block before the MEAN does.
+
+    Latent regime R_b in {-1,+1}, persistent.  Block b's within-block path gets a
+    symmetric tent-shaped drift, +tent*sigma per minute for the first half and
+    -tent*sigma for the second half, with the sign of R_b.  That leaves block b's
+    total return exactly unchanged in distribution (the tent sums to zero) and its
+    realised volatility unchanged in expectation to first order (the tent enters
+    the sum of squares as tent^2, sign-free), so the regime is visible ONLY in the
+    SHAPE of the path -- precisely the frozen readout's third coordinate, the
+    normalised signed path area.  Block b+1's *mean* is then mu*R_b.
+
+    So a simulator that gets the conditional law right sees the mean shift one
+    block before it arrives, and the planted correlation is controllable:
+    corr(R_b, Y_{b+1}) = rho/sqrt(rho^2+1) ~ rho by construction.
+
+    The first version of this DGP planted the regime in the innovations' skew;
+    it is recorded here as a rejected design because the skew of 60 samples is
+    almost invisible to any mean-type readout (measured corr(area_b, R_b) = 0.09),
+    so the gate would have been testing the DGP rather than the pipeline."""
     rng = np.random.default_rng(seed)
     R = np.empty(n_blocks, dtype=np.int8)
     R[0] = 1 if rng.random() < 0.5 else -1
     for b in range(1, n_blocks):
         R[b] = -R[b - 1] if rng.random() < p_switch else R[b - 1]
     mu = rho * sigma * np.sqrt(H)                     # per-block drift
-    w = np.abs(rng.standard_normal((n_blocks, H)))
-    w = (w - w.mean()) / w.std()
+    shp = np.ones(H); shp[H // 2:] = -1.0
     e = rng.standard_normal((n_blocks, H))
-    shape = np.sqrt(max(1.0 - kappa ** 2, 0.0)) * e + kappa * R[:, None] * w
     drift = np.zeros((n_blocks, H))
     drift[1:] = mu / H * R[:-1, None]                 # block b's mean uses R_{b-1}
-    lr = (sigma * shape + drift).reshape(-1)
+    lr = (sigma * e + sigma * tent * R[:, None] * shp[None, :] + drift).reshape(-1)
     d = _dress(lr, seed)
     d["_R"] = R.astype(np.float64)
     d["_mu"] = np.array([mu])

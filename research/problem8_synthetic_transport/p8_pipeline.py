@@ -70,6 +70,9 @@ def nw_se(x: np.ndarray, lag: int = 2) -> float:
 
 def p1(y: np.ndarray, f: np.ndarray, s: np.ndarray, lag: int = 2) -> dict:
     """OLS of the baseline's forecast error on the signal (design §5.1 P1)."""
+    m = np.isfinite(y) & np.isfinite(f) & np.isfinite(s)
+    if not m.all():
+        y, f, s = y[m], f[m], s[m]
     e = y - f
     sc = s - s.mean()
     v = float((sc ** 2).mean())
@@ -84,6 +87,9 @@ def p1(y: np.ndarray, f: np.ndarray, s: np.ndarray, lag: int = 2) -> dict:
 def delta_r2_oos(y, f, s, burn: int = 500) -> float:
     """OOS R^2 gain of f + beta_hat*s over f, with beta estimated recursively on
     strictly prior events only (design §5.1 P2)."""
+    m = np.isfinite(y) & np.isfinite(f) & np.isfinite(s)
+    if not m.all():
+        y, f, s = y[m], f[m], s[m]
     n = y.size
     if n <= burn + 50:
         return float("nan")
@@ -106,7 +112,7 @@ def delta_r2_oos(y, f, s, burn: int = 500) -> float:
 def run(series: W.Series, tr: tuple, oos: tuple, *, rung="mid", seed=0, epochs=12,
         stride=15, n_paths=256, ode=8, device="cuda", chunk=64, models=None,
         keep_paths=0, log=None, sigma_smooth=TR.SIGMA_SMOOTH, aw_bins=None,
-        train_D=True):
+        train_D=True, mag_stride=1):
     """tr, oos: (lo_block, hi_block) half-open block ranges."""
     t_tr = series.train_t(tr[0], tr[1], stride)
     nval = max(256, t_tr.size // 10)
@@ -155,10 +161,13 @@ def run(series: W.Series, tr: tuple, oos: tuple, *, rung="mid", seed=0, epochs=1
         out["s_minus_lrv"][i:j] = torch.log(
             sim_read[:, :, 1].mean(1).clamp_min(1e-12)).cpu().numpy()
         rp = torch.from_numpy(series.nu_paths(bb)).to(device) / sig[:, None, None]
-        kw = {} if aw_bins is None else {"bins": aw_bins}
-        out["s_mag"][i:j] = TR.aw2_smoothed(P.contiguous(), rp.contiguous(),
-                                            sigma=sigma_smooth, seed=seed + i,
-                                            **kw).cpu().numpy()
+        if (i // chunk) % mag_stride == 0:
+            kw = {} if aw_bins is None else {"bins": aw_bins}
+            out["s_mag"][i:j] = TR.aw2_smoothed(P.contiguous(), rp.contiguous(),
+                                                sigma=sigma_smooth, seed=seed + i,
+                                                **kw).cpu().numpy()
+        else:
+            out["s_mag"][i:j] = np.nan
         out["sig"][i:j] = sig.cpu().numpy()
         if Dm is not None:
             qr, qv, _, _ = Dm.predict(batch)

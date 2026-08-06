@@ -1,0 +1,572 @@
+"""Problem 8 -- the gate-stage driver.
+
+Sub-commands, each writing results/gate_<name>.json so a crash loses at most one
+stage (the previous attempt at this work was lost to an uncommitted state):
+
+  ladder   capacity selection on the DEVELOPMENT REGION only (design §3.3/§6.1)
+  pc       §7.3 positive control: HAR-RV (arm E) must beat arm U on MAG, on real
+           data, before any DIR read-out.  No GPU.
+  dev      train the default-rung generator on the development region and run
+           everything that needs a real trained generator:
+             §7.4 fidelity gate, V2c-real (the decisive half of the stop
+             condition), the n_eff / trigger-(iii) measurement, and the serial
+             structure V3 needs.
+  v0       recovery gate on the planted-effect DGP
+  v1       size + sharp control on GARCH(1,1)
+  v3       interval coverage, driven by the serial structure measured in `dev`
+  v4       surrogate size (N1/N2) + the shared-generator shortcut's inflation
+
+Resource discipline (6-core / 7.3 GB / GTX 1650): one process, no worker pools,
+float32, OOS processed in chunks so the (E, N, 60) path tensor is never
+materialised for a whole fold.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+import time
+
+import numpy as np
+import torch
+
+import p8_data as D
+import p8_dgp as DGP
+import p8_gen as G
+import p8_pipeline as PL
+import p8_transport as TR
+import p8_windows as W
+
+OUT = pathlib.Path(__file__).resolve().parent / "results"
+OUT.mkdir(exist_ok=True)
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+
+RHO_FLOOR = 0.025
+ALPHA = 0.0125                     # Holm-adjusted level, design §5.1
+N_EFF_DESIGN = 23_652              # design §6.3, BTCUSDT pooled
+N_POOLED = 39_420
+HAIRCUT_DESIGN = 0.6
+NEFF_REQ_RHO03 = 12_390            # design §7.6(iii)
+
+
+def _now():
+    return time.strftime("%H:%M:%S")
+
+
+def save(name, obj):
+    p = OUT / f"gate_{name}.json"
+    p.write_text(json.dumps(obj, indent=2, default=float))
+    print(f"[{_now()}] wrote {p}", flush=True)
+
+
+def power(rho, n_eff, alpha=ALPHA):
+    from scipy.stats import norm
+    zc = norm.ppf(1 - alpha / 2)
+    d = abs(rho) * np.sqrt(n_eff)
+    return float(1 - norm.cdf(zc - d) + norm.cdf(-zc - d))
+
+
+def acf(x, lags=10):
+    x = np.asarray(x, float)
+    x = x - x.mean()
+    v = float((x * x).mean())
+    return [float((x[l:] * x[:-l]).mean() / max(v, 1e-300)) for l in range(1, lags + 1)]
+
+
+def neff_from(z, lags=10):
+    """Effective sample size of the mean of z (the tested moment s_t * e_t)."""
+    a = acf(z, lags)
+    f = 1.0 + 2.0 * sum((1.0 - (l + 1) / (lags + 1)) * a[l] for l in range(lags))
+    f = max(f, 1e-3)
+    return {"acf": a, "inflation": float(f), "haircut": float(1.0 / f),
+            "n": int(len(z)), "n_eff": float(len(z) / f)}
+
+
+# ------------------------------------------------------------------ ladder
+def cmd_ladder(epochs=10, seeds=(0, 1), rungs=("small", "mid", "large")):
+    bars = D.load_bars()
+    s = W.Series(bars, "BTCUSDT")
+    t_all = s.train_t(0, D.DEV_BLOCKS, 15)
+    nval = t_all.size // 10
+    t_fit, t_val = t_all[:-nval], t_all[-nval:]
+    res = {"epochs": epochs, "n_fit": int(t_fit.size), "n_val": int(t_val.size),
+           "runs": []}
+    for rung in rungs:
+        for arm in ("S", "D"):
+            for sd in (seeds if rung != "large" else seeds[:1]):
+                m = G.GenS(rung) if arm == "S" else G.GenD(rung)
+                npar = G.n_params(m)
+                t0 = time.time()
+                h = G.train(m, s, t_fit, epochs=epochs, seed=sd, device=DEVICE,
+                            val_t=t_val)
+                dt = time.time() - t0
+                r = {"rung": rung, "arm": arm, "seed": sd, "params": npar,
+                     "params_per_indep_sample": npar / D.DEV_BLOCKS,
+                     "sec": dt, "sec_per_epoch": dt / epochs,
+                     "val": h[-1]["val"], "train": h[-1]["train"],
+                     "val_curve": [x["val"] for x in h]}
+                res["runs"].append(r)
+                print(f"[{_now()}] ladder {rung:6s} {arm} seed{sd} params={npar:,} "
+                      f"val={r['val']:.5f} {dt/60:.1f} min", flush=True)
+                del m
+                torch.cuda.empty_cache()
+                save("ladder", res)
+    best = {}
+    for arm in ("S", "D"):
+        rows = [r for r in res["runs"] if r["arm"] == arm]
+        by = {}
+        for r in rows:
+            by.setdefault(r["rung"], []).append(r["val"])
+        best[arm] = {k: float(np.mean(v)) for k, v in by.items()}
+        best[arm + "_argmin"] = min(by, key=lambda k: float(np.mean(by[k])))
+    res["summary"] = best
+    save("ladder", res)
+    return res
+
+
+# ------------------------------------------------------------------ §7.3
+def cmd_pc():
+    """Positive control: HAR-RV must beat the unconditional floor by a large,
+    unambiguous margin on the MAG family.  Development region only."""
+    bars = D.load_bars()
+    s = W.Series(bars, "BTCUSDT")
+    b = s.event_blocks(0, D.DEV_BLOCKS)
+    cut = int(b.size * 0.75)
+    b_tr, b_te = b[:cut], b[cut:]
+    fit = PL.fit_econ(s, b_tr)
+    ap = PL.apply_econ(s, b_te, fit)
+    y = s.targets(b_te)["logrv"]
+    sse_u = float(((y - ap["U_lrv"]) ** 2).sum())
+    sse_e = float(((y - ap["E_lrv"]) ** 2).sum())
+    r2 = 1 - sse_e / sse_u
+    # DIR floor for comparison: AR(1) vs unconditional
+    yd = s.targets(b_te)["ret"]
+    r2d = 1 - float(((yd - ap["E_ret"]) ** 2).sum()) / float(((yd - ap["U_ret"]) ** 2).sum())
+    d = np.array((y - ap["U_lrv"]) ** 2 - (y - ap["E_lrv"]) ** 2)
+    t = float(d.mean() / (d.std() / np.sqrt(d.size)))
+    res = {"n_train_blocks": int(b_tr.size), "n_test_blocks": int(b_te.size),
+           "MAG_R2_HARRV_vs_U": r2, "MAG_dm_t": t,
+           "DIR_R2_AR1_vs_U": r2d,
+           "har_coef": list(map(float, fit["har"])),
+           "pass": bool(r2 > 0.30 and t > 10.0)}
+    print(json.dumps(res, indent=2), flush=True)
+    save("pc", res)
+    return res
+
+
+# ------------------------------------------------------------------ dev / §7.4
+def cmd_dev(epochs=40, rung="mid", seed=0, n_ev=6000, n_paths=256):
+    """Train the default-rung generator on the development region and run the
+    gates that require a real trained generator."""
+    bars = D.load_bars()
+    s = W.Series(bars, "BTCUSDT")
+    ev_all = s.event_blocks(0, D.DEV_BLOCKS)
+    cut = ev_all.size - n_ev                      # last n_ev dev blocks = held out
+    tr_hi = int(ev_all[cut])
+    t_fit = s.train_t(0, tr_hi, 15)
+    nval = t_fit.size // 10
+    t_fit, t_val = t_fit[:-nval], t_fit[-nval:]
+    S = G.GenS(rung)
+    Dm = G.GenD(rung)
+    t0 = time.time()
+    hs = G.train(S, s, t_fit, epochs=epochs, seed=seed, device=DEVICE, val_t=t_val)
+    ts = time.time() - t0
+    t0 = time.time()
+    hd = G.train(Dm, s, t_fit, epochs=epochs, seed=seed, device=DEVICE, val_t=t_val)
+    td = time.time() - t0
+    print(f"[{_now()}] dev train S {ts/60:.1f} min, D {td/60:.1f} min", flush=True)
+    S.eval(); Dm.eval()
+
+    b_te = ev_all[cut:]
+    res = {"rung": rung, "epochs": epochs, "n_train_anchors": int(t_fit.size),
+           "sec_train_S": ts, "sec_train_D": td, "n_eval_events": int(b_te.size),
+           "params_S": G.n_params(S), "params_D": G.n_params(Dm),
+           "val_S": hs[-1]["val"], "val_D": hd[-1]["val"]}
+
+    # ---- signals, twice, with independent sampling seeds (V2c-real) ----
+    sig = {k: np.empty(b_te.size) for k in
+           ("s_dir_a", "s_dir_b", "s_mag_a", "s_mag_b", "s_static", "s_minus",
+            "D_ret", "D_lrv", "sigma")}
+    ker_sim, ker_real = [], []
+    acf_sim, nn_sim, nn_hold = [], [], []
+    train_paths = torch.from_numpy(s.paths[ev_all[:cut][-4000:]]).to(DEVICE)
+    train_paths = train_paths / train_paths.std(dim=1, keepdim=True).clamp_min(1e-12)
+    ga = torch.Generator(device=DEVICE).manual_seed(1000)
+    gb = torch.Generator(device=DEVICE).manual_seed(2000)
+    t0 = time.time()
+    CH = 64
+    for i in range(0, b_te.size, CH):
+        j = min(i + CH, b_te.size)
+        bb = b_te[i:j]
+        batch = s.batch(W.Series.t_of_block(bb), device=DEVICE, want_target=False)
+        sg = batch["sig"]
+        real_read = torch.from_numpy(s.nu(bb)).to(DEVICE)
+        rp = torch.from_numpy(s.nu_paths(bb)).to(DEVICE) / sg[:, None, None]
+        for tag, gg in (("a", ga), ("b", gb)):
+            P = S.sample(batch, n_paths, 8, gg, chunk=16)
+            Praw = P * sg[:, None, None]
+            sr = W.readout(Praw)
+            sd_, _, _ = TR.s_dir(sr, real_read)
+            sig[f"s_dir_{tag}"][i:j] = sd_.cpu().numpy()
+            sig[f"s_mag_{tag}"][i:j] = TR.aw2_smoothed(
+                P.contiguous(), rp.contiguous(), sigma=SIGMA,
+                bins=BINS, seed=1234 + i).cpu().numpy()
+            if tag == "a":
+                sig["s_static"][i:j] = TR.s_static(sr, real_read).cpu().numpy()
+                nsd = real_read[:, :, 0].std(1).clamp_min(1e-12)
+                sig["s_minus"][i:j] = (sr[:, :, 0].mean(1) / nsd).cpu().numpy()
+                if i < 64 * 24:                      # fidelity subsample
+                    ker_sim.append(sr[:, :, 0].cpu().numpy())
+                    st = torch.diff(P, dim=2, prepend=torch.zeros_like(P[:, :, :1]))
+                    st = st.reshape(-1, D.H)
+                    a = np.abs(st.cpu().numpy())
+                    acf_sim.append(a)
+                    pn = P / P.std(dim=2, keepdim=True).clamp_min(1e-12)
+                    fl = pn.reshape(-1, D.H)[::7]
+                    dd = torch.cdist(fl, train_paths).min(1).values
+                    nn_sim.append(dd.cpu().numpy())
+                    hp = rp / rp.std(dim=2, keepdim=True).clamp_min(1e-12)
+                    dh = torch.cdist(hp.reshape(-1, D.H)[::5], train_paths).min(1).values
+                    nn_hold.append(dh.cpu().numpy())
+        qr, qv, _, _ = Dm.predict(batch)
+        sig["D_ret"][i:j] = (qr * sg).cpu().numpy()
+        sig["D_lrv"][i:j] = (qv + torch.log(sg)).cpu().numpy()
+        sig["sigma"][i:j] = sg.cpu().numpy()
+        del P, Praw, sr, rp
+    res["sec_signals"] = time.time() - t0
+    print(f"[{_now()}] dev signals {(res['sec_signals'])/60:.1f} min", flush=True)
+
+    # ---- V2c-real: attenuation at the design's operating point ----
+    # nu_t is DATA (design §4: the empirical law of the K=128 realised blocks),
+    # so the only Monte-Carlo error is the N-sampling of mu_hat_t.  Two
+    # independent path draws against the same F_t isolate it exactly.
+    nu = s.nu(b_te)
+    xz = ((nu[:, -1, 0] - nu[:, :, 0].mean(1))
+          / np.maximum(nu[:, :, 0].std(1), 1e-12)).astype(np.float64)
+    for nm in ("s_dir", "s_mag"):
+        a, b_ = sig[f"{nm}_a"], sig[f"{nm}_b"]
+        d = a - b_
+        sn = float(d.std() / np.sqrt(2.0))
+        st = float(np.sqrt(max(0.5 * (a.var() + b_.var()) - sn ** 2, 0.0)))
+        lam = st / np.sqrt(st ** 2 + sn ** 2) if st > 0 else 0.0
+        # split the signal into the part a trailing-state regressor already
+        # carries (x_t's z-score, which arm D also sees) and the rest
+        c = 0.5 * (a + b_)
+        X = np.stack([np.ones_like(xz), xz], 1)
+        rs = c - X @ np.linalg.lstsq(X, c, rcond=None)[0]
+        so = float(np.sqrt(max(rs.var() - 0.5 * sn ** 2, 0.0)))
+        lo = so / np.sqrt(so ** 2 + sn ** 2) if so > 0 else 0.0
+        res[f"v2c_real_{nm}"] = {
+            "sd_total": float(0.5 * (a.std() + b_.std())),
+            "sigma_noise_MC": sn, "sigma_signal": st, "lambda_att": float(lam),
+            "rho_floor_attenuated": float(RHO_FLOOR * lam),
+            "pass": bool(RHO_FLOOR * lam >= 0.0217),
+            "corr_two_draws": float(np.corrcoef(a, b_)[0, 1]),
+            "corr_with_x_t_zscore": float(np.corrcoef(c, xz)[0, 1]),
+            "sigma_signal_orthogonal_to_x_t": so,
+            "lambda_att_orthogonal": float(lo),
+            "rho_floor_attenuated_orthogonal": float(RHO_FLOOR * lo)}
+
+    # ---- §7.4 fidelity ----
+    simret = np.concatenate(ker_sim).reshape(-1)
+    realret = s.read[b_te, 0].astype(np.float64)
+    realret = realret / realret.std()
+    sk = simret / simret.std()
+
+    def kurt(x):
+        return float(((x - x.mean()) ** 4).mean() / ((x - x.mean()) ** 2).mean() ** 2)
+
+    ku_s, ku_r = kurt(sk), kurt(realret)
+    rng = np.random.default_rng(5)
+    boot = [kurt(realret[rng.integers(0, realret.size, realret.size)]) for _ in range(200)]
+    absim = np.concatenate(acf_sim)
+    acf_s = np.mean([acf(absim[k], 10) for k in range(0, absim.shape[0], 97)], axis=0)
+    lrm = np.abs(np.diff(np.log(bars["close"][: D.DEV_BLOCKS * D.H])))
+    acf_r = acf(lrm, 10)
+    nn_s = np.concatenate(nn_sim); nn_h = np.concatenate(nn_hold)
+    res["fidelity"] = {
+        "kurt_sim": ku_s, "kurt_real": ku_r, "kurt_ratio": ku_s / ku_r,
+        "kurt_real_boot_ci": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
+        "acf_absret_sim": list(map(float, acf_s)), "acf_absret_real": acf_r,
+        "acf_sim_positive_all10": bool(np.all(np.array(acf_s) > 0)),
+        "nn_sim_to_train_median": float(np.median(nn_s)),
+        "nn_holdout_to_train_median": float(np.median(nn_h)),
+        "nn_ratio": float(np.median(nn_s) / max(np.median(nn_h), 1e-12)),
+        "pass_kurt": bool(0.5 <= ku_s / ku_r <= 2.0),
+        "pass_memorisation": bool(np.median(nn_s) >= 0.85 * np.median(nn_h)),
+    }
+    res["fidelity"]["pass"] = bool(res["fidelity"]["pass_kurt"]
+                                   and res["fidelity"]["pass_memorisation"])
+
+    # ---- n_eff / trigger (iii) ----
+    y = s.targets(b_te)
+    e_dir = y["ret"] - sig["D_ret"]
+    e_mag = y["logrv"] - sig["D_lrv"]
+    res["neff"] = {
+        "DIR": neff_from((sig["s_dir_a"] - sig["s_dir_a"].mean()) * e_dir),
+        "MAG": neff_from((sig["s_mag_a"] - sig["s_mag_a"].mean()) * e_mag),
+        "acf_s_dir": acf(sig["s_dir_a"], 10),
+        "acf_s_mag": acf(sig["s_mag_a"], 10),
+        "acf_e_dir": acf(e_dir, 10),
+        "design_haircut": HAIRCUT_DESIGN,
+    }
+    for f in ("DIR", "MAG"):
+        h = res["neff"][f]["haircut"]
+        res["neff"][f]["n_eff_pooled_implied"] = float(N_POOLED * h)
+        res["neff"][f]["pass"] = bool(N_POOLED * h >= NEFF_REQ_RHO03)
+
+    # dev-region signal statistics, for V3 and for the record
+    res["dev_signal_stats"] = {
+        k: {"mean": float(sig[k].mean()), "sd": float(sig[k].std())}
+        for k in ("s_dir_a", "s_mag_a", "s_static", "s_minus")}
+    res["dev_p1_diagnostic"] = {
+        "DIR:S_vs_D": PL.p1(y["ret"], sig["D_ret"], sig["s_dir_a"]),
+        "MAG:S_vs_D": PL.p1(y["logrv"], sig["D_lrv"], sig["s_mag_a"]),
+    }
+    torch.save({"S": S.state_dict(), "D": Dm.state_dict()}, OUT / "dev_models.pt")
+    np.savez_compressed(OUT / "dev_signals.npz", **sig, blocks=b_te)
+    save("dev", res)
+    return res
+
+
+# ------------------------------------------------------------------ V0 / V1
+def _synth_run(bars, name, *, tr_months=24, oos_months, epochs, rung, seed,
+               n_paths=256, chunks=20, mag_stride=1):
+    s = W.Series(bars, name)
+    tr_hi = D.BLOCKS_PER_MONTH * tr_months
+    oos_hi = tr_hi + D.BLOCKS_PER_MONTH * oos_months
+    t0 = time.time()
+    r = PL.run(s, (0, tr_hi), (tr_hi, oos_hi), rung=rung, seed=seed,
+               epochs=epochs, n_paths=n_paths, device=DEVICE, aw_bins=BINS,
+               sigma_smooth=SIGMA, mag_stride=mag_stride)
+    sec = time.time() - t0
+    out = {"sec": sec, "n_oos": int(r["blocks"].size),
+           "summary": PL.summarise(r),
+           "val_S": r["hist_S"][-1]["val"] if r["hist_S"] else None,
+           "val_D": r["hist_D"][-1]["val"] if r["hist_D"] else None}
+    # split into non-overlapping sub-samples: many quasi-independent draws
+    n = r["blocks"].size
+    m = n // chunks
+    sub = {}
+    for fam, y, f, sg in (("DIR", r["y_ret"], r["D_ret"], r["s_dir"]),
+                          ("DIR_vs_E", r["y_ret"], r["E_ret"], r["s_dir"]),
+                          ("MAG", r["y_lrv"], r["D_lrv"], r["s_mag"]),
+                          ("MAG_vs_E", r["y_lrv"], r["E_lrv"], r["s_mag"])):
+        ts = [PL.p1(y[k * m:(k + 1) * m], f[k * m:(k + 1) * m], sg[k * m:(k + 1) * m])
+              for k in range(chunks)]
+        sub[fam] = {"t": [x["t"] for x in ts], "rho": [x["rho"] for x in ts],
+                    "mean_t": float(np.mean([x["t"] for x in ts])),
+                    "sd_t": float(np.std([x["t"] for x in ts], ddof=1)),
+                    "frac_abs_t_gt_1p96": float(np.mean(
+                        [abs(x["t"]) > 1.96 for x in ts])),
+                    "frac_abs_t_gt_2p498": float(np.mean(
+                        [abs(x["t"]) > 2.498 for x in ts]))}
+    out["subsamples"] = sub
+    out["arrays"] = {k: r[k] for k in ("s_dir", "s_mag", "y_ret", "y_lrv",
+                                       "D_ret", "D_lrv", "E_ret", "E_lrv")}
+    return out
+
+
+def cmd_v0(rho=0.08, tent=0.5, oos_months=18, epochs=14, rung="mid", seed=0,
+           mag_stride=4):
+    nb = D.BLOCKS_PER_MONTH * (24 + oos_months) + 200
+    bars = DGP.planted(nb, seed=seed, rho=rho, tent=tent)
+    orc = DGP.planted_oracle(bars)
+    print(f"[{_now()}] V0 DGP oracle rho={orc['oracle_rho']:.4f}", flush=True)
+    r = _synth_run(bars, "V0", oos_months=oos_months, epochs=epochs, rung=rung,
+                   seed=seed, mag_stride=mag_stride)
+    a = r.pop("arrays")
+    z = (a["s_dir"] - a["s_dir"].mean()) * (a["y_ret"] - a["E_ret"])
+    ne = neff_from(z)
+    res = {"planted_rho": rho, "tent": tent, "oracle": orc, "epochs": epochs, "rung": rung,
+           "sec": r["sec"], "n_oos": r["n_oos"], "summary": r["summary"],
+           "subsamples": r["subsamples"], "neff": ne}
+    for tag, key in (("vs_E", "DIR:S_vs_E"), ("vs_D", "DIR:S_vs_D"),
+                     ("Sminus_vs_E", "DIR:Sminus_vs_E"),
+                     ("Sstatic_vs_E", "DIR:Sstatic_vs_E")):
+        st = r["summary"].get(key)
+        if st:
+            res[f"power_{tag}"] = power(st["rho"], N_EFF_DESIGN)
+    res["pass"] = bool(res.get("power_vs_E", 0.0) >= 0.80)
+    print(json.dumps({k: v for k, v in res.items() if k != "subsamples"},
+                     indent=2, default=float), flush=True)
+    save("v0", res)
+    return res
+
+
+def cmd_v1(oos_months=18, epochs=14, rung="mid", seed=0, mag_stride=4):
+    nb = D.BLOCKS_PER_MONTH * (24 + oos_months) + 200
+    bars = DGP.garch(nb, seed=seed)
+    r = _synth_run(bars, "V1", oos_months=oos_months, epochs=epochs, rung=rung,
+                   seed=seed, mag_stride=mag_stride)
+    a = r.pop("arrays")
+    res = {"epochs": epochs, "rung": rung, "sec": r["sec"], "n_oos": r["n_oos"],
+           "summary": r["summary"], "subsamples": r["subsamples"]}
+    dirs = r["summary"]["DIR:S_vs_D"]
+    dire = r["summary"]["DIR:S_vs_E"]
+    mag = r["summary"]["MAG:S_vs_E"]
+    magd = r["summary"]["MAG:S_vs_D"]
+    res["DIR_size_pooled_t"] = [dirs["t"], dire["t"]]
+    res["MAG_power_pooled_t"] = [magd["t"], mag["t"]]
+    res["pass_DIR_size"] = bool(r["subsamples"]["DIR"]["frac_abs_t_gt_1p96"] <= 0.15
+                                and abs(dirs["rho"]) < 0.03)
+    res["pass_MAG_detect"] = bool(abs(mag["t"]) > 4.0)
+    res["pass"] = bool(res["pass_DIR_size"] and res["pass_MAG_detect"])
+    print(json.dumps({k: v for k, v in res.items() if k != "subsamples"},
+                     indent=2, default=float), flush=True)
+    save("v1", res)
+    return res
+
+
+# ------------------------------------------------------------------ V3
+def cmd_v3(reps=4000, n=6570, alpha=0.10, batches=20):
+    """Batch-means Student-t coverage under the measured serial geometry."""
+    try:
+        dev = json.loads((OUT / "gate_dev.json").read_text())
+        a_s = dev["neff"]["acf_s_dir"][0]
+        a_e = dev["neff"]["acf_e_dir"][0]
+        z_inf = dev["neff"]["DIR"]["inflation"]
+    except Exception:
+        a_s, a_e, z_inf = 0.3, 0.0, 1.3
+    from scipy.stats import t as tdist
+    rng = np.random.default_rng(0)
+    res = {"phi_s": a_s, "phi_e": a_e, "measured_inflation": z_inf,
+            "n": n, "batches": batches, "nominal": 1 - alpha, "cases": []}
+    for beta in (0.0, 0.03):
+        cov_bm, cov_naive, wid = 0, 0, []
+        for _ in range(reps):
+            es = rng.standard_normal(n + 200)
+            ee = rng.standard_normal(n + 200)
+            s = np.empty(n + 200); e = np.empty(n + 200)
+            s[0], e[0] = es[0], ee[0]
+            for i in range(1, n + 200):
+                s[i] = a_s * s[i - 1] + np.sqrt(1 - a_s ** 2) * es[i]
+                e[i] = a_e * e[i - 1] + np.sqrt(1 - a_e ** 2) * ee[i]
+            s, e = s[200:], e[200:]
+            y = beta * s + e
+            sc = s - s.mean()
+            bh = float((sc * y).mean() / (sc * sc).mean())
+            z = sc * (y - bh * sc)
+            m = n // batches
+            bm = np.array([z[k * m:(k + 1) * m].mean() for k in range(batches)])
+            se = bm.std(ddof=1) / np.sqrt(batches) / float((sc * sc).mean())
+            tq = tdist.ppf(1 - alpha / 2, batches - 1)
+            lo, hi = bh - tq * se, bh + tq * se
+            cov_bm += int(lo <= beta <= hi)
+            wid.append(hi - lo)
+            se_n = PL.nw_se(z, 2) / float((sc * sc).mean())
+            zq = 1.6448536269514722
+            cov_naive += int(bh - zq * se_n <= beta <= bh + zq * se_n)
+        res["cases"].append({"beta": beta, "coverage_batchmeans": cov_bm / reps,
+                             "coverage_hac_normal": cov_naive / reps,
+                             "mean_width": float(np.mean(wid))})
+    res["pass"] = bool(all(0.85 <= c["coverage_batchmeans"] <= 0.95
+                           for c in res["cases"]))
+    print(json.dumps(res, indent=2), flush=True)
+    save("v3", res)
+    return res
+
+
+# ------------------------------------------------------------------ V4
+def cmd_v4(n_retrain=12, n_shared=12, n_n2=8, oos_months=9, epochs=8,
+           rung="small", seed=0, n_paths=256):
+    nb = D.BLOCKS_PER_MONTH * (24 + oos_months) + 200
+    base = DGP.martingale(nb, seed=seed)
+    res = {"rung": rung, "epochs": epochs, "oos_months": oos_months,
+           "n_retrain": n_retrain, "n_shared": n_shared, "n_n2": n_n2,
+           "dgp": "martingale (i.i.d. Gaussian minute returns)"}
+
+    def stat(bars, sd, models=None, want_models=False):
+        s = W.Series(bars, "V4")
+        tr_hi = D.BLOCKS_PER_MONTH * 24
+        r = PL.run(s, (0, tr_hi), (tr_hi, tr_hi + D.BLOCKS_PER_MONTH * oos_months),
+                   rung=rung, seed=sd, epochs=epochs, n_paths=n_paths,
+                   device=DEVICE, models=models, aw_bins=BINS,
+                   sigma_smooth=SIGMA)
+        o = {"DIR": PL.p1(r["y_ret"], r["D_ret"], r["s_dir"]),
+             "DIR_E": PL.p1(r["y_ret"], r["E_ret"], r["s_dir"]),
+             "MAG": PL.p1(r["y_lrv"], r["D_lrv"], r["s_mag"])}
+        return (o, r["models"]) if want_models else o
+
+    t0 = time.time()
+    res["real"], _ = stat(base, seed, want_models=True)
+    res["sec_per_run"] = time.time() - t0
+    print(f"[{_now()}] V4 real t={res['real']['DIR']['t']:+.3f} "
+          f"({res['sec_per_run']/60:.1f} min/run)", flush=True)
+    save("v4", res)
+
+    res["n1_retrained"] = []
+    shared_models = None
+    for i in range(n_retrain):
+        sur = DGP.n1_block_permute(base, seed=9000 + i)
+        o, mo = stat(sur, seed + 100 + i, want_models=True)
+        res["n1_retrained"].append(o)
+        if i == 0:
+            shared_models, shared_bars = mo, sur
+        print(f"[{_now()}] V4 N1 retrain {i} t={o['DIR']['t']:+.3f}", flush=True)
+        save("v4", res)
+
+    res["n1_shared"] = []
+    for i in range(n_shared):
+        o = stat(shared_bars, seed + 500 + i, models=shared_models)
+        res["n1_shared"].append(o)
+        print(f"[{_now()}] V4 N1 shared {i} t={o['DIR']['t']:+.3f}", flush=True)
+        save("v4", res)
+
+    res["n2"] = []
+    for i in range(n_n2):
+        sur = DGP.n2_phase_randomise(base, seed=7000 + i)
+        o = stat(sur, seed + 300 + i)
+        res["n2"].append(o)
+        print(f"[{_now()}] V4 N2 {i} t={o['DIR']['t']:+.3f}", flush=True)
+        save("v4", res)
+
+    def agg(rows, key="DIR"):
+        b = np.array([r[key]["beta"] for r in rows])
+        t = np.array([r[key]["t"] for r in rows])
+        rho = np.array([r[key]["rho"] for r in rows])
+        return {"n": len(rows), "beta_mean": float(b.mean()), "beta_sd": float(b.std(ddof=1)),
+                "t_mean": float(t.mean()), "t_sd": float(t.std(ddof=1)),
+                "rho_mean": float(rho.mean()), "rho_sd": float(rho.std(ddof=1)),
+                "frac_abs_t_gt_1p96": float(np.mean(np.abs(t) > 1.96))}
+
+    res["agg"] = {k: agg(res[k]) for k in ("n1_retrained", "n1_shared", "n2")
+                  if res[k]}
+    if res["n1_retrained"] and res["n1_shared"]:
+        res["shared_generator_variance_inflation"] = (
+            res["agg"]["n1_shared"]["beta_sd"] / res["agg"]["n1_retrained"]["beta_sd"])
+    nb_ = np.array([r["DIR"]["beta"] for r in res["n1_retrained"]])
+    res["surrogate_p_of_real"] = float(
+        (1 + np.sum(np.abs(nb_) >= abs(res["real"]["DIR"]["beta"]))) / (1 + nb_.size))
+    res["pass"] = bool(res["agg"]["n1_retrained"]["frac_abs_t_gt_1p96"] <= 0.25
+                       and abs(res["agg"]["n1_retrained"]["t_mean"]) < 1.0)
+    print(json.dumps({k: v for k, v in res.items()
+                      if k in ("agg", "surrogate_p_of_real",
+                               "shared_generator_variance_inflation", "pass")},
+                     indent=2, default=float), flush=True)
+    save("v4", res)
+    return res
+
+
+# ------------------------------------------------------------------ entry
+def _frozen():
+    """Bin count and smoothing width are selected by gate V2 on synthetic ground
+    truth and frozen here for every downstream stage."""
+    try:
+        j = json.loads((OUT / "gate_v2.json").read_text())
+        return int(j["bins_selected"]), float(j["sigma_selected"])
+    except Exception:
+        return TR.N_BINS, TR.SIGMA_SMOOTH
+
+
+BINS, SIGMA = _frozen()
+
+if __name__ == "__main__":
+    cmd = sys.argv[1]
+    kw = {}
+    for a in sys.argv[2:]:
+        k, v = a.split("=")
+        kw[k] = int(v) if v.lstrip("-").isdigit() else (
+            float(v) if v.replace(".", "").isdigit() else v)
+    print(f"[{_now()}] {cmd} bins={BINS} device={DEVICE} kw={kw}", flush=True)
+    globals()[f"cmd_{cmd}"](**kw)

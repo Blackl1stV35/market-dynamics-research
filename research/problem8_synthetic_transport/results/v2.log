@@ -1,0 +1,44 @@
+V2a(joint) N=   64 K=   32 bias=+0.02925 sd=0.54478 rmse=0.54557
+V2a(joint) N=  128 K=   64 bias=-0.01119 sd=0.46991 rmse=0.47005
+V2a(joint) N=  256 K=  128 bias=+0.00645 sd=0.32944 rmse=0.32951
+V2a(joint) N=  512 K=  256 bias=+0.00299 sd=0.28867 rmse=0.28869
+V2a(joint) N= 1024 K=  512 bias=-0.01997 sd=0.24719 rmse=0.24799
+V2a joint-sample rate gamma=0.298
+V2a(K=128) N=   32 bias=-0.02268 sd=0.63433 rmse=0.63473 sig_sd=0.2526
+V2a(K=128) N=   64 bias=-0.00217 sd=0.49959 rmse=0.49960 sig_sd=0.2526
+V2a(K=128) N=  128 bias=-0.02262 sd=0.45095 rmse=0.45152 sig_sd=0.2526
+V2a(K=128) N=  256 bias=+0.00645 sd=0.32944 rmse=0.32951 sig_sd=0.2526
+V2a(K=128) N=  512 bias=-0.00994 sd=0.30913 rmse=0.30929 sig_sd=0.2526
+V2a(K=128) N= 1024 bias=-0.01505 sd=0.26791 rmse=0.26833 sig_sd=0.2526
+V2a fixed-K rate gamma=0.250
+D:\market-dynamics-research\research\problem8_synthetic_transport\p8_gate_v2.py:149: RuntimeWarning: divide by zero encountered in divide
+  "rel_bias": float(v.mean() / tgt - 1.0),
+D:\market-dynamics-research\research\problem8_synthetic_transport\p8_gate_v2.py:150: RuntimeWarning: divide by zero encountered in divide
+  "rel_sd": float(v.std() / tgt)}
+V2b bins=  8 sig=0.00 floor=   74.48 +-  6.71  res(10%)=  1.58 res(25%)=  6.30 res(40%)= 14.96 relbias@1.4=-0.403
+V2b bins=  8 sig=0.25 floor=   76.83 +-  5.36  res(10%)=  1.99 res(25%)=  6.55 res(40%)= 18.44 relbias@1.4=-0.400
+V2b bins=  8 sig=0.50 floor=   80.58 +-  5.96  res(10%)=  1.03 res(25%)=  4.21 res(40%)= 10.01 relbias@1.4=-0.521
+V2b bins= 12 sig=0.00 floor=  106.19 +- 13.88  res(10%)=  0.30 res(25%)=  3.10 res(40%)=  9.40 relbias@1.4=-0.192
+V2b bins= 12 sig=0.25 floor=  101.65 +-  8.90  res(10%)=  1.24 res(25%)=  5.40 res(40%)= 14.51 relbias@1.4=-0.212
+V2b bins= 12 sig=0.50 floor=  103.06 +-  5.84  res(10%)=  1.89 res(25%)=  7.48 res(40%)= 20.16 relbias@1.4=-0.246
+V2b bins= 16 sig=0.00 floor=  113.10 +-  8.40  res(10%)=  2.46 res(25%)=  9.90 res(40%)= 22.30 relbias@1.4=+0.026
+V2b bins= 16 sig=0.25 floor=  120.79 +- 16.01  res(10%)=  0.71 res(25%)=  3.91 res(40%)= 10.22 relbias@1.4=-0.029
+V2b bins= 16 sig=0.50 floor=  120.81 +-  6.01  res(10%)=  2.68 res(25%)= 10.52 res(40%)= 24.75 relbias@1.4=-0.080
+V2b bins= 24 sig=0.00 floor=  142.01 +- 16.00  res(10%)=  1.44 res(25%)=  5.75 res(40%)= 10.85 relbias@1.4=+0.078
+V2b bins= 24 sig=0.25 floor=  150.22 +- 14.69  res(10%)=  1.05 res(25%)=  5.40 res(40%)= 10.81 relbias@1.4=+0.055
+V2b bins= 24 sig=0.50 floor=  158.45 +-  9.85  res(10%)=  2.41 res(25%)=  8.35 res(40%)= 17.01 relbias@1.4=+0.113
+V2b bins= 32 sig=0.00 floor=  162.15 +- 14.26  res(10%)=  1.76 res(25%)=  5.62 res(40%)= 10.97 relbias@1.4=+0.088
+V2b bins= 32 sig=0.25 floor=  183.94 +- 24.48  res(10%)=  0.82 res(25%)=  3.12 res(40%)=  6.14 relbias@1.4=+0.141
+V2b bins= 32 sig=0.50 floor=  197.03 +- 18.31  res(10%)=  1.51 res(25%)=  4.50 res(40%)=  8.74 relbias@1.4=+0.220
+V2b selected bins=16 sigma=0.5
+V2b monotone corr=0.9831
+V2b gamma_bias=1.034 gamma_sd=0.203
+V2c(toy) {"sigma_s_toy": 0.2526397705078125, "sigma_noise": 0.32944434881210327, "lambda_att": 0.6085313129204829, "rho_floor_attenuated": 0.015213282823012073}
+{
+  "V2a_joint_rate_pass": false,
+  "V2b_bias_pass": true,
+  "V2b_resolves_25pct_at_2sd": true,
+  "V2b_monotone_pass": false,
+  "V2c_toy_pass": false,
+  "V2_pass_pending_real_v2c": false
+}
