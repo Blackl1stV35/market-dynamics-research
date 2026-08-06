@@ -1,0 +1,8 @@
+{
+ "symbol": "FILUSDT",
+ "adjustedFundingRateCap": "0.02000000",
+ "adjustedFundingRateFloor": "-0.02000000",
+ "fundingIntervalHours": 8,
+ "disclaimer": false,
+ "updateTime": 1760927722257
+}

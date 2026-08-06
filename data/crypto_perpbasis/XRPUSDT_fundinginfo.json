@@ -1,0 +1,8 @@
+{
+ "symbol": "XRPUSDT",
+ "adjustedFundingRateCap": "0.00375",
+ "adjustedFundingRateFloor": "-0.00375",
+ "fundingIntervalHours": 8,
+ "disclaimer": true,
+ "updateTime": null
+}
