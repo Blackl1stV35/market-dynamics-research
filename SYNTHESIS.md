@@ -14,7 +14,7 @@ This file is the compressed executive view.
 | 4 | Kyle-Back uniqueness | concrete | **PARTIAL** — frozen-linear theory now complete and provably sharp (round 2); real nonlinear problem (OP-A/OP-B) still open, with the exact remaining fence identified |
 | 5 | N-player execution rigidity | genuinely deep | **CONFIRMED** — full convex-cost rigidity theorem, extending a 2026 published result from the quadratic case to the general convex case |
 | 6 | Volterra pathwise uniqueness | genuinely deep | **STILL OPEN, as expected** — two new confirmed theorems (one answering a question the source paper posed as open), problem genuinely harder than 1-4 |
-| 7 | Break-even data span for OU stat-arb (survey area #6) | high tractability | **SOLVED (a),(b); (c) as a sketch; (d) REFUTED-as-posed and restated** — the strongest single result in the programme: an explicit, adversarially verified `1/T` law for the plug-in Bertram policy. Priority for the *oracle-side* closed forms lost to a contemporaneous preprint (see below); the estimation layer is untouched by anyone. **Pre-registered real-data test run 2026-08-06: REFUTING of the OU model's applicability to NYMEX calendar spreads (not of the theorem), with the failure cleanly attributed to mis-specification by a matched-OU control** |
+| 7 | Break-even data span for OU stat-arb (survey area #6) | high tractability | **SOLVED (a),(b); (c) as a sketch; (d) REFUTED-as-posed and restated** — the strongest single result in the programme: an explicit, adversarially verified `1/T` law for the plug-in Bertram policy. Priority for the *oracle-side* closed forms lost to a contemporaneous preprint (see below); the estimation layer is untouched by anyone. **Pre-registered real-data test run 2026-08-06 and then adversarially verified the same day: every number reproduces (byte-exactly from the frozen seed) and there is no look-ahead, but the verdict is DOWNGRADED from REFUTING to a NO-GO on the instrument — the PnL rule deletes the monthly roll increment, which carries 124 % of HO's, 93 % of RB's and 55 % of NG's measured mean reversion, so the traded series is a unit-root process in all four cases and the test could not bear on OP1's applicability** |
 
 **Zero refutations across all seven.** Every verification pass found real content to confirm and real gaps to
 report; none of the seven attempts turned out to be hollow or fabricated. Three attempts (2, 4, 7)
@@ -86,6 +86,17 @@ claimed for any of them.** No theorem in problem 7 depends on this (Amaral has n
 at all), but the write-up was wrong about what the cited paper contains. Rule going forward: for any
 citation that bears on a *priority* claim, fetch and read the appendices, not just the abstract.
 
+**Sharpened again 2026-08-06 by the verification of problem 7's applied test: a control exonerates
+only the features it actually varies.** The test's matched-OU control was used to clear `τ`, the
+anchors, the costs, the estimator *and the contract-handover accounting* "by construction". It
+could not clear the last of those, because a pure OU puts ~5 % of its increment variance on
+handover days while the real spreads put 39–78 % there — and, more importantly, because in the
+control those days carry innovations whereas in the data they carry the reversion. Rule going
+forward: before writing "exonerated by construction", list every pipeline element the claim covers
+and check, element by element, that the control actually differs from the data in that dimension.
+Corollary: **always test the series that generates PnL, not the series you fitted the model to** —
+here they differ by one deleted increment per month, and that difference is the whole result.
+
 ## Natural next steps (not started, listed for whoever picks this up)
 
 1. Problem 1's masking counterexample → the missing two-sided Tauberian lemma.
@@ -97,33 +108,57 @@ citation that bears on a *priority* claim, fetch and read the appendices, not ju
 4. Problem 1's validation bridge to xauusd_system's measured crossover horizons needs
    per-instrument τ_m (sign-autocorrelation cutoff) measurements that don't currently exist in
    either repo.
-5. **Problem 7's mis-specification item — sharpened, and enlarged, by the real-data test.**
+5. **Problem 7's mis-specification item — still hedge-ratio error, after a detour.**
    Theorem 4 shows that mis-*estimating* a correctly specified OU spread can only shrink the edge,
    never reverse it, and part (d) shows selection over a larger universe helps rather than hurts.
    That eliminates two of the standard explanations for observed edge decay and leaves
    mis-*specification* carrying most of the weight. The pre-registered real-data test
-   (`applications/problem7_statarb_test_results.md`, 2026-08-06) then **narrowed where that weight
-   sits, against the repo's own prior expectation**: it was run on four NYMEX front calendar
-   spreads with contractual `(+1, −1)` weights — **no hedge ratio anywhere** — and the OU
-   specification still failed decisively on three of four. So cointegration-vector error is *not*
-   the whole of the open item; the univariate spread dynamics are. The two measurable culprits are
-   a band-crossing rate 4–16× below what the matched OU implies (so the ergodic rate never runs
-   over a realistic horizon), and an exact OU MLE that returns `ρ̂ ≥ 1` on 50–81 % of the very
-   training windows the theorem tells the trader to use.
+   (`applications/problem7_statarb_test_results.md`, 2026-08-06) was run on four NYMEX front
+   calendar spreads with contractual `(+1, −1)` weights — no hedge ratio anywhere — and reported
+   that the OU specification failed anyway, concluding that the open item was therefore *larger*
+   than `η`-error. **The adversarial verification the same day withdrew that conclusion** (ROADMAP,
+   OP1 real-data verification row): the test's PnL rule zeroes the increment on contract-handover
+   days, and that increment is where essentially all of these spreads' measured mean reversion
+   lives (`β` on non-handover days is +0.005 for HO and −0.003 for RB, against −0.55 and −0.64 on
+   handover days), so the series that generates PnL fails to reject a unit root in all four
+   instruments (ADF p = 0.13–0.92) even though the modelled level rejects at p ≤ 1e-4. The test
+   removed one modelled-vs-traded wedge and introduced another. **Hedge-ratio (cointegration-vector)
+   error therefore remains the sharpest open item.** What the test did leave behind, unaffected: a
+   band-crossing rate 4–16× below what the matched OU implies (so the ergodic rate never runs over
+   a realistic horizon), and an exact OU MLE that returns `ρ̂ ≥ 1` on 50–81 % of the very training
+   windows the theorem tells the trader to use.
 6. Problem 7's smaller residues, in decreasing tractability: rolling re-estimation (should beat the
    frozen-policy minimax constant); the finite-trading-horizon start-up correction; the exponential
    tail rate `λ` of the demeaned Dickey–Fuller functional analytically (measured 0.239 ± 0.003,
    plain-BM heuristic 1/4); the extreme-value law of the near-unit-root OU MLE (the missing piece
    for a sharp `N*`); uniformity of the `1/T` remainder as `c ↓ 0`.
-7. **A real applied test now exists — and has been run.** `applications/problem7_statarb_test_results.md`
-   (pre-registered, frozen before any PnL was computed): **REFUTING of the model's applicability,
-   not of the theorem**, on NYMEX CL/HO/RB/NG front calendar spreads. Pooled realised rate is
-   negative at all 8 training spans while the identical pipeline on matched OU paths is positive in
-   999/999 draws, so the failure localises cleanly to the specification. Two by-products worth
-   reusing anywhere: `ŝ_MLE/ŝ_sample` (null = 1 under a true OU, measured 1 124–1 608 here) is a
-   free pre-trade specification test; and on a martingale placebo the realised rate *improves* with
-   training span 66.5 % of the time, so "more data helped" is not by itself evidence of a `1/T`
-   estimation-error law. The same test on the xauusd_system data remains open and is now cheap —
-   the machinery is in `research/problem7_statarb/p7_realtest_*.py` and is DGP-agnostic. Carry the
-   original caveat (the theorem is about the expected long-run rate, not the dispersion of realised
-   PnL over a finite horizon) plus the new one: check the band-crossing rate first.
+7. **A real applied test now exists, has been run, and has been adversarially verified.**
+   `applications/problem7_statarb_test_results.md` (pre-registered, frozen before any PnL was
+   computed) reported **REFUTING of the model's applicability** on NYMEX CL/HO/RB/NG front calendar
+   spreads. The verification pass (§10 of that file;
+   `research/problem7_statarb/p7_realtest_adversarial_verify.py`) reproduces every number —
+   including the committed null draws byte-exactly from the frozen seed — finds no look-ahead and a
+   conservative cost model, and confirms the pre-data synthetic null validation was genuine. It
+   then **downgrades the verdict on three grounds**: (a) the PnL rule deletes the contract-handover
+   increment, which carries 124 % of HO's, 93 % of RB's and 55 % of NG's mean reversion (7 % of
+   CL's — and CL is the one instrument that makes money), so the traded series is a
+   unit-root process (ADF p = 0.13–0.92) and the matched-OU control could not exonerate the one
+   pipeline element that mattered — a control that differs from a pure OU *only* in where the
+   reversion sits reproduces the loss; (b) the pre-registered REFUTING criterion fires only because
+   the batch-means construction silently discards the most recent (and profitable) third of CL's
+   anchors (execution was faithful to the literal frozen rule, but the rule floor-divides) — under
+   any batching that uses every anchor it fires 0 of 8, making the verdict AMBIGUOUS; and
+   (c) one instrument supplies 91 % of the pooled statistic and the pooled result is not
+   significantly below the martingale placebo (p = 0.16–0.23). **Read it as a NO-GO on rolled
+   futures calendar spreads — which it robustly is, three of four losing money before costs — not
+   as evidence about OP1.** Two by-products survive untouched and are worth reusing anywhere:
+   `ŝ_MLE/ŝ_sample` (null = 1 under a true OU, measured 1 124–1 608 here) as a free pre-trade
+   specification test; and the finding that on a martingale placebo the realised rate *improves*
+   with training span 66.5 % of the time, so "more data helped" is not by itself evidence of a
+   `1/T` estimation-error law. The same test on the xauusd_system data remains open and is now
+   cheap — the machinery in `research/problem7_statarb/p7_realtest_*.py` is DGP-agnostic — but run
+   it only on a **continuously quoted** series with no re-basing, and gate first on (i) a
+   significantly negative loading of the *PnL-bearing* increment on the lagged signal and (ii) a
+   band-crossing count within ~2× of `κτ/(√(2π)G(a*(c)))`. Carry the original caveat too: the
+   theorem is about the expected long-run rate, not the dispersion of realised PnL over a finite
+   horizon.

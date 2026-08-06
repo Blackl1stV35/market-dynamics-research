@@ -9,6 +9,23 @@ Corollaries 5–7), adversarially verified 2026-08-06 — not re-derived and not
 **Scripts:** `research/problem7_statarb/p7_realtest_*.py`.
 **Raw output:** `applications/problem7_statarb/results/*.json`, `*.npz`, `*.log`.
 
+> **ADVERSARIALLY VERIFIED 2026-08-06 — VERDICT: DOWNGRADED.** Every number in this document
+> reproduces, including from code that shares nothing with the run (§10 below), and the
+> committed null draws are bit-identical to a re-run from the frozen seed. But three findings
+> materially weaken the headline and one of them reverses the central attribution:
+> **(A)** the series that generates PnL is *not* the series the stationarity gate was applied
+> to, and it fails to reject a unit root in all four instruments — the monthly contract-handover
+> increment that the primary PnL rule **deletes** carries 124 % of HO's, 93 % of RB's and 55 %
+> of NG's measured mean reversion (and only 7 % of CL's, the one instrument that makes money),
+> so the failure is not attributable to "the univariate spread dynamics";
+> **(B)** the pre-registered REFUTING criterion fires only because the N1 batch construction
+> silently discards the most recent third of CL's anchors — with every anchor used it fires at
+> 0 of 8, and the mechanically correct verdict becomes **AMBIGUOUS**;
+> **(C)** against the pre-registration's own *primary* null the result is not significantly
+> below the martingale placebo either (pooled p = 0.16–0.23), and 91 % of the pooled statistic
+> is one instrument. Full detail, and what survives untouched, in **§10**. Independent rebuild:
+> `research/problem7_statarb/p7_realtest_adversarial_verify.py`.
+
 ---
 
 ## 0. What was run
@@ -547,8 +564,276 @@ worth repeating because the headline is a refutation.
 | `research/problem7_statarb/p7_realtest_episodes.py` | anchor-level and by-year loss attribution |
 | `research/problem7_statarb/p7_realtest_n3_sensitivity.py` | OU band under four reversion-speed matches |
 | `research/problem7_statarb/p7_realtest_report.py` | renders the committed JSON as the tables above |
+| `research/problem7_statarb/p7_realtest_adversarial_verify.py` | **the adversarial verification pass of §10** — independent rebuild (no `engine.py`, quadrature `a*`, loop backtest), the modelled-vs-traded series decomposition, the N1 batching audit, the negative-direction placebo p, byte-reproducibility of the null draws, and the roll-reverting control DGP |
+| `research/problem7_statarb/p7_realtest_adversarial_verify_doc.py` | asserts every number quoted in §10 against the committed JSON (the §10 analogue of `p7_realtest_verify_doc.py`) — passes |
 | `applications/problem7_statarb/results/*.json`, `*.npz`, `*.log` | every number in this document, including the ones that do not support the theory |
+| `applications/problem7_statarb/results/adversarial_verification.json`, `.log` | every number in §10 |
 
 *The post-hoc hold-out diagnostics in `diagnostics.json` (`DB`, `DE`) were computed **after** the
 primary statistics were frozen, and are labelled as such in the script. They inform the
 attribution; none of them enters the decision rule.*
+
+---
+
+## 10. Adversarial verification (2026-08-06) — **DOWNGRADED**
+
+*Added by the verification pass, after the run above was committed at `14284c2`. The original text
+of §§0–9 is not edited; this section stands beside it.
+Script: `research/problem7_statarb/p7_realtest_adversarial_verify.py`
+(+ `results/adversarial_verification.{json,log}`).*
+
+### 10.1 What reproduces (everything)
+
+The reproduction half of the verification script imports nothing from `engine.py` or
+`p7_realtest_lib.py`: it re-reads the four CSVs, re-types the §6 cost model and the §3 screening
+constants **from the pre-registration text**, obtains `a*(c)` by direct quadrature of
+`∫₀^a e^{u²/2}du` plus bisection (neither `dawsn` nor `erfi`), and runs a plain Python-loop
+backtest written from §5. It is a *third* independent implementation, after
+`p7_realtest_crosscheck.py`'s.
+
+| checked | result |
+|---|---|
+| the whole `ρ̂(T)` table of §2, four instruments × 8 spans, and the pooled row | reproduced to every printed digit |
+| anchor counts 211/145/62/146 = 564 | exact |
+| gross PnL, total cost, trades/yr, fraction of time in market (§3(i)) | exact |
+| observed reversals per `τ` (2.7/1.3/3.7/5.5) and the OU-predicted 10.0/44.3, 11.4/17.7, 46.0/22.8, 36.5/49.3 | exact |
+| `a*(c)` = 0.436/0.537/0.366/0.267 and the whole §6 cost table | exact |
+| §5.3 Lemma-2 divergence: median `ŝ_MLE/ŝ_sample` 1 124 / 1 608, `frac(ρ̂ ≥ 1)` 0.502 / 0.814, all quantiles | exact |
+| N2 `frac(slope < 0) = 0.6647`, quantiles −0.407/−0.062/+0.290; N3 `frac(ρ̄ > 0) = 1.000`, `frac(slope < 0) = 1.000`; pooled slope +0.03483, p 0.283 / 0.718 | exact |
+| P1/P3/P4 statistics, placebo size 0.049, N3 SSE-winner counts, the 16-arm robustness table | exact |
+| `p7_realtest_verify_doc.py` | passes |
+| **byte-reproducibility**: N2 and N3 replications 0 and 5 re-run from the frozen seed `20260807` | `max abs(recomputed − committed) = 0.000e+00` |
+
+**No look-ahead was found.** Screening constants (`s`, `κ_eff`) come from the chronologically first
+40 %; the T-grid choice used them and is disclosed; the handover flag is calendar-known. The
+`get_sample` centring is a genuine no-op — the independent rebuild uses the **uncentred raw** series
+and returns identical numbers. **The cost model is conservative, not optimistic**: HO/RB are charged
+the $0.001/gal EIA publication grid, ten times the $0.0001/gal contract tick. **The null validation
+was real**, not assumed: §8's V0–V4 ran on synthetic ground truth before any PnL existed, and V2
+caught and rejected a genuinely anti-conservative interval (percentile block bootstrap, coverage
+0.64–0.79 against nominal 0.90) rather than shipping it.
+
+### 10.2 Downgrade A — the traded series is not the modelled series, and it is a unit-root process
+
+This is the one that reverses the attribution.
+
+§3 gated the instrument on an ADF test of the level `b = c2 − c1`. But §5's primary handover rule
+**sets `Δb` to zero on handover days**, so the series that actually produces PnL is
+`g_t = b₀ + Σ Δb·1{not handover}`. On the held-out sample `g` **fails to reject a unit root in all
+four instruments**:
+
+| | CL | HO | RB | NG |
+|---|---|---|---|---|
+| ADF p, **modelled** level `b` | 4.6e-12 | 2.3e-06 | 3.7e-08 | 9.1e-15 |
+| ADF p, **traded** series `g` | **0.216** | **0.923** | **0.734** | **0.132** |
+| total change of `b` over the hold-out | +0.39 | −0.02 | −0.24 | +0.03 |
+| total change of `g` over the hold-out | **−14.40** | **−1.40** | **−0.82** | **−6.15** |
+
+The level is stationary; the tradeable stream is a random walk with a large drift, equal and
+opposite to the cumulative roll jump. Decomposing the conditional mean
+`E[Δb_t | b_{t−1}] = α_c + β_c(b_{t−1} − μ)` by day type (held-out sample):
+
+The day-weighted reversion splits as `(n_h β_h + n_nh β_nh)/n`, and only the second term reaches
+PnL:
+
+| | `β` non-handover (t) | `β` handover (t) | share carried by the roll | reversion **delivered to PnL** | `ρ̂(T=1000)` |
+|---|---|---|---|---|---|
+| CL | **−0.3446** (−33.5) | −0.526 (−16.0) | 0.071 | **+0.93** | **+0.0045** |
+| NG | −0.0192 (−6.2) | −0.476 (−8.5) | 0.553 | **+0.45** | −0.0027 |
+| RB | −0.0026 (−0.95) | −0.636 (−9.4) | 0.925 | **+0.075** | −0.0039 |
+| HO | **+0.0053 (+1.30)** | −0.545 (−27.5) | 1.237 | **−0.24** | **−0.0231** |
+
+For HO the tradeable increment has **no reversion at all** (the point estimate is positive); for RB
+it is indistinguishable from zero. The ordering of that column is exactly the ordering of the
+realised result across all four instruments. Only CL — which keeps 93 % of its reversion in
+tradeable increments — makes money.
+
+*Two readings of `β_handover ≈ −0.5`, and it does not matter which is right.* Either the level
+genuinely reverts at the roll, or `b` carries a pair-specific component that is re-drawn each month,
+which mechanically induces a negative coefficient of size `Var(pair-specific)/Var(b)` when the
+*next* pair's spread is regressed on *this* pair's level. On the second reading the ADF rejection on
+`b` is itself substantially a re-basing artifact. Both readings give the same operative conclusion:
+**that reversion is not available to a position holder**, and the §3 gate did not distinguish them.
+(The regressor is demeaned by the full-sample mean, which is fine for a diagnostic and would not be
+for a strategy.)
+
+**Why the N3 control cannot exonerate the handover rule.** A pure OU puts ≈ 4.8 % of its increment
+variance on handover days (measured 0.041–0.052). The real spreads put **3.9 / 38.5 / 77.8 /
+58.1 %** there (CL/HO/RB/NG). More important than the share is the *kind*: in N3 the handover days
+carry ordinary innovations; in the data they carry the reversion. N3 deletes ~5 % of its own signal
+where the live run deletes 124 % of HO's, 93 % of RB's and 55 % of NG's (7 % of CL's). The missing
+control is a DGP that is exactly
+stationary and rejects a unit root but whose reversion sits where the PnL rule deletes it. Fitting
+each instrument's own two-channel conditional mean above and running the identical pipeline, 200
+draws:
+
+| median `ρ̄` | `T=40` | `T=1000` | `frac` of draws > 0 |
+|---|---|---|---|
+| N3 as executed, HO | +0.0127 | +0.0173 | 1.000 |
+| **roll-reverting control, HO** | **−0.0124** | **−0.0145** | **0.045–0.085** |
+| real, HO | −0.0199 | −0.0231 | — |
+
+That control rejects a unit root at a median ADF `p = 1.4e-15` and matches HO's level sd to 20 %.
+Swapping *only* the location of the reversion — nothing else in the pipeline, the calibration, or
+the cost model — moves the control from `+0.0173` to `−0.0145`, i.e. across **77–79 %** of the
+distance to the observed value, and from 100 % of draws positive to 4.5–8.5 %. (Reported in full, including where it does not work: for RB the same control lands near 0 rather
+than −0.0039; for NG it over-shoots to +0.012…+0.015; for CL it over-shoots wildly, to ≈ +0.58,
+because CL's fitted `β_non-handover = −0.345` — a 2-day half-life, driven largely by the April-2020
+episode — makes a linear DGP with that slope enormously profitable. A linear two-channel
+conditional mean is a crude model of a real spread and this is not a claim that the DGP *is* the
+data. The claim is narrower and sufficient: the feature N3 omits is decisive, and HO — the
+instrument that supplies 91 % of the pooled statistic — is reproduced by it.)
+
+**Two consequences.**
+
+1. **§5's justification for the whole design does not hold.** The pre-registration says the forced
+   terminal liquidation is "what makes prediction (i) non-vacuous", because "every *completed*
+   half-cycle is deterministically profitable for **any** price path whatever, since both fills lie
+   outside the band (`gross ≥ 2H > c̃`)". Under the handover rule that is **false**: a completed
+   half-cycle earns `2H` *minus* whatever part of the move arrived on a deleted day. Measured
+   directly, the deleted term is larger in magnitude than the entire result for every instrument —
+   per 504-day window 1.15–2.73 (CL), 0.28–0.30 (HO), 0.42–0.68 (RB), 0.79–0.94 (NG), against gross
+   PnL of +0.70…+1.54, −0.18…−0.23, −0.03…−0.10, −0.14…−0.24. Theorem 4's mechanism was verified on
+   the *band* — `2H > c̃` holds in every cell of the full run (the quoted `H/c̃ ∈ [2.7, 16.2]` is
+   the range over the 384 cross-checked cells; over the whole run it is 0.93–56.3, minimum
+   `2H/c̃ = 1.86`) — but Theorem 4's *PnL* guarantee never applied to what was measured.
+2. **§3's own soundness argument was falsifiable on the screening sample, and is false.** §3
+   concludes "the handover is a Lévy-type innovation, **not** a drifting mean — which is what makes
+   the PnL rule in §5 sound", from the *unconditional* mean of the jump (t ≤ 1.82). The moment that
+   matters is the *conditional* one, and on the screening sample it is decisive: `β_handover` =
+   −0.565 / −0.544 / −0.616 / −0.225 with t = −17.5 / −17.5 / −8.5 / −5.3, against
+   `β_non-handover` = −0.042 / +0.010 / +0.006 / −0.054. A Lévy-type innovation would have the two
+   equal. This was computable inside the pre-registration's own screening allowance, before the
+   grid was frozen.
+
+### 10.3 Downgrade B — the REFUTING criterion fires on a batching truncation
+
+The REFUTING branch is "pooled `ρ̄(T) ≤ 0` **with the N1 90 % CI excluding positive values** at
+≥ 5 of 8 spans". N1 is a non-overlapping batch-means Student-`t` with `block = min(72, n//2)`,
+`n_b = n // block`. For CL, `n = 211` gives `block = 72`, `n_b = 2` — **144 anchors used, 67
+silently discarded**, and those 67 are the *most recent* third:
+
+| | anchors | used | dropped | dates dropped | mean `ρ̂` dropped (T=40 / 1000) | mean `ρ̂` kept |
+|---|---|---|---|---|---|---|
+| CL | 211 | 144 | **67** | 2016-10-05 … 2022-04-04 | **+0.0174 / +0.0220** | −0.0072 / −0.0036 |
+| HO | 145 | 144 | 1 | | | |
+| NG | 146 | 144 | 2 | | | |
+| RB | 62 | 62 | 0 | | | |
+
+CL is a *losing* instrument over 2004–2016 and a strongly winning one over 2016–2022; the batching
+keeps the first and drops the second. The interval is consequently centred on **−0.0077**, not on
+the pooled statistic `ρ̄ = −0.0058` the criterion is about. Recomputed with batches that use
+**every** anchor:
+
+| N1 construction | centre (T=40) | 90 % CI upper (T=40) | spans excluding positive |
+|---|---|---|---|
+| as implemented (`halves_D1`) | −0.00769 | −0.00087 | **8 / 8** |
+| all anchors, 2 batches/inst | −0.00581 | **+0.00140** | **0 / 8** |
+| all anchors, 3 batches/inst | −0.00578 | +0.00112 | **0 / 8** |
+| all anchors, 4 batches/inst | −0.00578 | +0.00095 | **0 / 8** |
+| all anchors, 5 batches/inst | −0.00580 | +0.00070 | **0 / 8** |
+
+The literal frozen `block = 72` variant truncates identically (and additionally drops RB), which is
+why §0's "the verdict is the same under both" is true but not reassuring: both share the
+truncation. **The execution is faithful to the literal frozen rule** — §8b does say "block = 72
+anchors, `n_b = 2` per instrument", and `211 // 72 = 2`. Two things follow anyway. First, §0's
+description of the D1 construction as "the construction §8b validated (**two non-overlapping
+halves**) applied to the sample that exists" is inaccurate for CL: two halves of 211 are 105 and
+106, not two blocks of 72 out of 211. Second, and decisively, **the REFUTING label is an artifact of
+which anchors the frozen batching happens to discard, not a property of the statistic it is meant to
+bound.** Under any batching that uses all the anchors, neither REFUTING branch fires (N1 0/8; P2a
+`p = 0.283`) and CONFIRMING still fails on all four of its criteria — **i.e. the verdict is
+AMBIGUOUS**, the outcome §7 designates for "anything else".
+
+A related flaw in the frozen document, not in its execution: §7 states "**Primary significance null
+is N2 for every test**; N1 supplies interval estimates and is secondary", and then writes the
+REFUTING branch in terms of N1. A secondary interval decided the headline.
+
+### 10.4 Downgrade C — one instrument, and not significantly worse than the placebo
+
+**(a) The pooled statistic is HO.** `ρ̂` is scaled by each instrument's *screening-period* sd, and
+the hold-out period is 2.48× / 2.45× / 1.17× / 1.02× more volatile than the screening period for
+CL/HO/RB/NG. HO therefore supplies **91.4 %** of the pooled `ρ̄`. §2 does report the hold-out-sd
+rescaling (pooled −0.00286…−0.00340, reproduced exactly), under which HO still supplies **69.2 %**.
+The REFUTING branch, unlike the CONFIRMING branch, carries no "≥ 3 of 4 instruments" requirement.
+
+**(b) The result is not significantly negative against the primary null.** The write-up reports
+`p(placebo ≥ real)` (0.78–0.84, "not significantly positive"). The quantity a refutation needs is
+the other side, and it is not reported:
+
+| `p(placebo ≤ real)` | T=40 | T=100 | T=250 | T=1000 |
+|---|---|---|---|---|
+| **pooled** | 0.219 | 0.234 | 0.191 | **0.159** |
+| CL | 0.522 | 0.540 | 0.522 | 0.487 |
+| HO | **0.027** | **0.029** | **0.031** | **0.018** |
+| RB | 0.317 | 0.382 | 0.190 | 0.220 |
+| NG | 0.267 | 0.241 | 0.214 | 0.189 |
+
+Against the pre-registration's own primary null the pooled realised rate is **indistinguishable
+from an increment-permuted series with no mean reversion at all, in either direction**. Only HO is
+significantly worse than its own placebo.
+
+### 10.5 Minor
+
+* **Undisclosed micro-deviation (D7).** §5 specifies that the primary estimator's `κ̂` be computed
+  "from the lag-1 autocorrelation over **non-handover pairs only**"; `engine.fit_window_moment` uses
+  all pairs. Immaterial — by Theorem 1 the policy never touches `κ̂`, and no reported statistic uses
+  this `κ̂` — but it belongs in the deviation list.
+* **One inert screening leak.** `screen.py` computes `mean_abs_dspread_handover` /
+  `_other` over the **whole** series rather than the first 40 %, contrary to §3's "no diagnostic
+  below was computed on [the held-out 60 %]". Neither quantity appears in the pre-registration's
+  §3 table, in any decision, or anywhere downstream (`grep` finds no other reference), so nothing
+  rests on it — but the discipline statement is not literally true. Every other screening statistic
+  checked does slice to `[:sn]`.
+* **Screening scripts confirmed PnL-free**, as §3 claims: they compute `a*(c)`, `𝒜` and `T*`
+  (deterministic oracle-side functions of the published cost, no data), and no backtest.
+
+### 10.6 What survives untouched
+
+* **The engineering.** Three independent implementations agree to 2e-14; the committed JSON is
+  byte-reproducible from the frozen seed; the doc-verification script passes; no look-ahead; a
+  conservative published cost model; a synthetic-ground-truth null validation run *before* the data,
+  which found and fixed a real coverage failure.
+* **The methodological by-product of §3(ii)** — on an increment-permuted martingale placebo the
+  fitted slope is negative in **66.5 %** of runs, so "more data helped" is not evidence of a `1/T`
+  estimation-error law. Reproduced exactly (0.6647). Untouched by everything above, and the most
+  transferable result in the document.
+* **The `ŝ_MLE/ŝ_sample` specification test** (§7 point 5) and the **band-crossing-rate gate**
+  (§7 point 3). Both reproduce exactly, and both would in fact have caught the failure identified
+  in §10.2 — the band-crossing ratio of 0.06–0.27 is the same fact seen from the trading side.
+* **The economics, for this instrument class.** With a conservative cost model, three of four NYMEX
+  front calendar spreads lose money *before* costs under a plug-in Bertram band: net −$10 806 (HO),
+  −$5 610 (RB), −$2 913 (NG) and +$1 127 (CL) per contract per 504-day window at `T = 1000`.
+
+### 10.7 What does not survive
+
+* **"The failure localises to the OU specification; the pipeline is exonerated by construction."**
+  It is not exonerated: the one pipeline element that mattered was never varied in the control
+  (§10.2). The failure localises to a *rolled-futures artifact* — the quoted level's mean reversion
+  is largely a monthly re-basing no position holder can capture — not to "the univariate spread
+  dynamics".
+* **"The open item is strictly larger than `η`-error" (§7 point 2, `SYNTHESIS.md` next-step 5).**
+  This does not follow. The test removed the hedge-ratio confound and then introduced a different,
+  undeclared confound of the same type: a wedge between the modelled series and the traded series.
+  **Hedge-ratio error remains the sharpest open item; this test did not bear on it.**
+* **"Corollary 6's attribution logic is CONFIRMED as an empirical instrument."** The chain ran but
+  landed on the wrong term, because one of its eliminating controls was not matched on the feature
+  that decided the outcome. The correct, weaker statement: Corollary 6 is only as sharp as the
+  *matching* of the control.
+
+### 10.8 What a genuine test of OP1 would need
+
+1. **Gate on the tradeable increment, not the quoted level.** Regress the *PnL-bearing* increment on
+   the lagged signal and require a significantly negative loading. All four instruments here fail
+   that gate; three fail it already on the screening sample.
+2. **Gate on band crossings, not e-foldings** — §7 point 3's own diagnostic. Here the realised count
+   is 4–16× short of `κτ/(√(2π)G(a*(c)))`, so the ergodic rate never runs.
+3. **An instrument with no re-basing.** A continuously quoted single series — a microstructure
+   mid-price gap (Amaral's regime, `κ` in minutes, horizons in days), or a spot instrument — so that
+   the modelled and traded series coincide by construction. Rolled futures spreads are structurally
+   unsuitable and that exclusion should be pre-registered next time.
+4. **Enough independent windows to reject with.** ~35 effectively independent 2-year windows across
+   four correlated markets is not enough for a level statistic — which is exactly why the interval
+   construction ended up deciding the verdict.
+5. **A per-instrument requirement in the REFUTING branch**, symmetric with CONFIRMING's "≥ 3 of 4",
+   so a single instrument cannot carry 91 % of a pooled decision.
