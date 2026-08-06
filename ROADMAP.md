@@ -23,6 +23,83 @@ consistent with these numbers when fed that market's own order-flow/impact param
 This is a validation target, not the research goal itself — the two repos stay logically
 separate.
 
+## Applications
+
+Spin-offs that ask whether a closed/confirmed problem buys anything operational. Same
+process: cheap scoping gate first, and a negative answer is a reportable outcome.
+Applications live on their own branches and are **not** allowed to feed back into
+`notes/`/`papers/` claims without their own verification.
+
+| app | question | status |
+|---|---|---|
+| `applications/problem6_roughvol_scoping.md` (branch `applications/problem6-roughvol-scoping`) | P6's confirmed residue is a *foundational* result — Thm A (separation only at the boundary), Thm B (the zero set contains no interval), Cor B′ (fat-Cantor: closed, nowhere dense, positive Lebesgue measure) — so is there any honest falsifiable implication at all, and if so does real high-frequency data support it? First applied test ever run against problem 6. | scoping **NO-GO** 2026-08-06 — a real testable implication exists and was tested; it fails on **identification**, not on data. See `applications/problem6_roughvol_scoping.md` and the summary below |
+
+**The problem-6 scoping NO-GO (2026-08-06), in brief.** 7 Binance 1-minute series already
+in-repo (BTC, ETH, XMR, NEAR, LINK, ARB, 1000PEPE; 1,051,200 minutes each,
+2024-08-01 → 2026-07-31, 24/7 so calendar time = trading time), plus a rough-Heston SVE
+simulator on a 1-minute grid.
+
+*The implication, honestly derived.* Three of the four confirmed results are about solution
+**uniqueness**, which has no empirical content. The only empirically loaded object is where
+the process spends its time. Combining Cor B′ (this repo, CONFIRMED) with the
+citation-audited Bourdon–Jeannin Thm 3 atom bound gives a large, falsifiable claim:
+**P(V_t = 0) ≥ 0.120 per day** at the published SPX-style calibration (H, ν, v₀, κ, θ̄) =
+(0.10, 0.30, 0.04, 0.30, 0.04), rising to **0.576** at H = 0.05 (FGW's own Table 1 reads
+0.72–0.95 there) — the calibrated rough-Heston variance process is *exactly zero* for a large
+fraction of calendar time, on a nowhere-dense positive-measure set, which boundary-free models
+(rough Bergomi, log-normal/Markovian SV) cannot produce.
+
+*Branch (b) — options/variance swaps — is dead by theorem, not by data cost.* New corollary,
+immediate from **Theorem B**: a.s. `∫_{t₁}^{t₂} V ds > 0` for *every* interval, so
+`t ↦ ∫₀^t V` is a.s. strictly increasing and the spot atom induces **no** atom in any traded
+payoff (variance swaps, VIX-type indices, vanillas — all functionals of integrated variance).
+`P(V_t = 0) ≥ 0.12` per day coexists with `P(IV = 0) = 0` for every contract ever written.
+The contrast is exact and is the point: classical CIR with b = 0 *is* absorbed, its zero set
+*is* an interval, and a variance swap *does* see it — Theorem B says the fractional memory
+removes precisely the tradeable version of the pathology. Corollary: P1's contested region is
+unobservable in derivatives markets.
+
+*Branch (a) — realised variance — was tested and fails on identification.* Naively it looks
+decisive: at Δ = 60 min, rough Heston (H = 0.10, ν = 0.30) puts 9.5% of windows below 0.1×
+the local median against 0.9% (BTC) / 0.4% (ETH) — a 10–25× gap in the predicted direction,
+and the simulator's 20.1% boundary occupation is consistent with BJ's 12% lower bound, so the
+atom is not a scheme invention. **But ν sets the atom and the overall RV dispersion at once.**
+Writing `x = v₀/ν²` (with θ̄ = v₀), the BJ exponent is exactly linear in x while the
+excursion scale off the boundary goes as 1/x, giving a parameter-free trade-off
+`s(Δ) = C₁C₂/(−log P_atom)`: a bigger atom forces faster excursions off it. Matching each real
+series' own dispersion (q25) and reading the scale-free left-tail curvature, the 10× gap
+collapses to **data/model = 1.04–1.37× on q05/q25 across all 7 series, against a 1.44×
+path-bootstrap band on the model's own statistic** — inside the noise floor, and comparable
+both to the spread across the 7 real assets and to the swing a *boundary-free* control shows
+from an unrelated knob (log-vol persistence alone moves the same statistic 0.468 → 0.429 at
+BTC's dispersion). On q01/q25 the residual is 1.12–2.66× against a 1.96× band, 5 of 7 series
+inside. The residual is consistently in the model-rejecting direction (clearest on the two
+cleanest, most liquid series, BTC and ETH) — recorded honestly, but 1.3× against a 1.44× band
+is not a finding.
+
+*And the data selects the empty corner.* Inverting the dispersion match, real crypto RV
+implies ν ≈ 0.14–0.21 (H = 0.10), where the BJ atom is **0.0001–0.015 per day** — two to
+three orders of magnitude below the published-calibration value. The data does not reject the
+fat-Cantor boundary so much as decline to visit it.
+
+*Two by-products worth keeping.* (1) **A numerical warning**: the standard truncated-Euler SVE
+scheme is *not converged* in boundary occupation — median(V)/θ̄ = 0.742 / 0.364 / 0.274 at
+dt = 4 / 2 / 1 min over a fixed horizon, drifting monotonically. So a pre-registered test
+could not even state its model side to better than ~2× without solving a numerical problem
+that is open in exactly P1's regime (the numerical counterpart of attempt1 §5.4-#6). The
+drift direction is favourable to the naive comparison, so the null conclusion is safe.
+(2) **A flagged hook, not a result**: option-implied ν for rough Heston is typically 0.3–0.4;
+crypto realised-variance dispersion implies ≈ 0.2. Turning that into a claim needs a real
+option calibration on the same instrument — the expensive stage 2 this gate declined.
+
+*Scope, stated narrowly.* Nothing here bears on P1 itself in either direction: whether the
+equation has a unique strong solution is unaffected by whether it describes any market. The
+result bears only on whether resolving P1 would *matter* outside the mathematics — and §2's
+corollary plus the ν-inversion say it would not. This is now the **second** rough-volatility
+application to close NO-GO for a structural reason (P2: whitening under aggregation; P6:
+parameter non-identification at the boundary), and both failures are at the edge of the
+observable window rather than in the modelling.
+
 ## Process per problem
 
 1. Attempt (Fable-5 agent): real construction/proof attempt, full literature grounding,
