@@ -4,6 +4,17 @@
 Target: `papers/statistical_arbitrage_survey.md` §4, OP1(a)–(d).
 Scripts: `research/problem7_statarb/op1_*.py` (all results reproducible from the committed JSON).
 
+> **Adversarially verified 2026-08-06.** Verdict and full evidence chain: the problem-7 row of
+> `ROADMAP.md`. Independent rebuild: `research/problem7_statarb/verify_attempt1_part{A,B,C}.py`
+> (imports nothing from `op1_*.py`). Summary: **nothing REFUTED**; Lemma 1, Theorems 1–4,
+> Lemma 2, Corollaries 5–7 and the (d) refutation all CONFIRMED, part (c) confirmed as a sketch,
+> (d′) PARTIAL as claimed. Two DOWNGRADES, both citation-characterisation, neither touching a
+> theorem: the Amaral erratum in §11 and the Holý–Černý symmetry erratum in §4 below. Three
+> internal nits recorded in the ROADMAP row (§6 lists *five* surviving explanations while §10.5
+> says "four"; hypothesis (H1) should be stated with *truncated* moments, which is what the proof
+> of Theorem 3 actually uses; the `2A−c>0` claim over 3.6M draws was verified analytically and by
+> the verifier, but the committed T3 script records only `frac(R≤0)`).
+
 **Verdict up front.** Parts (a), (b), (c) are **SOLVED**, with explicit constants, a matching
 lower bound, and numerical confirmation to ~1% at every tested configuration. Part (d) is
 **REFUTED as posed** and replaced by a corrected statement that is **PARTIAL** (structure
@@ -188,9 +199,14 @@ what the policy needs. What it needs is `s`, and (§5) it needs it only to secon
 `Φ_α = K(d − n G'(α))/d²`, `Φ_β = K(−d + n G'(β))/d²`. Both vanish iff
 `G'(α) = G'(β)` and `d = nG'(α)`, i.e. `β = −α` and `2G(a) = (2a−c)e^{a²/2}`, which is the
 first-order condition `c = 2a − 2D(a)`. (In particular the optimum over *all* `(α,β)` is
-automatically symmetric — this is an independent proof of a fact Holý–Černý infer from contour
-plots, their §4.3 "The shape of contour lines … suggests that … the symmetry condition is
-satisfied".) At a critical point the second derivatives simplify to
+automatically symmetric — an analytic proof of a fact Holý–Černý state without proof.)
+[**VERIFIER'S ERRATUM 2026-08-06:** the original text here attributed the symmetry to Holý–Černý's
+contour plots, quoting their §4.3. Read verbatim, they state `b* = −a*` for the *unconstrained*
+problem (4) as already known — "The optimal solution (a\*, b\*) is known to satisfy the property
+b\* = −a\*", their §3 — and the contour-plot sentence belongs to the *risk-constrained* problem
+(6): "The shape of contour lines from Figure 5 suggests that **even in case (6)**, the symmetry
+condition is satisfied." The ellipsis in the original quotation hid "even in case (6)". The proof
+above is correct and is still worth having, but it is not filling the gap originally described.] At a critical point the second derivatives simplify to
 ```
 Φ_αα = −K n G''(α)/d² ,   Φ_ββ = −K n·(−G''(β))/d² ,   Φ_αβ = K(n_α d_β − n_β d_α)/d² ,
 ```
@@ -717,6 +733,26 @@ never reached numerically (the library design runs out of extreme-tail resolutio
   the priority question the survey left open; (ii) Amaral's paper contains **no** estimation
   error, no plug-in analysis, and no data-span requirement — he treats `α` and `s_G` as known —
   so OP1 remains open at the point this note attacks it.
+
+  > **VERIFIER'S ERRATUM (2026-08-06, adversarial pass).** This bullet was written from the
+  > abstract; the full PDF was fetched and read during verification and the characterisation is
+  > materially incomplete. Amaral's **Appendix B** contains the *exact* results, not only the
+  > asymptote: *Prop. B.1* gives `E_{−θ}[T_{+θ}] = (√(2π)/α)∫₀^u e^{x²/2}dx = (π/α)erfi(u/√2)`
+  > from the scale/speed densities — by exactly the `N(x)+N(−x)=1` telescoping used in Lemma 1
+  > above, in the symmetric case — and *Prop. B.2* gives the unique root of
+  > `u − γ = √2 D(u/√2)`, `γ = φ/s_G`, which is **verbatim** the survey's closed form (B)
+  > `c = 2a − 2D(a)`, with `R̃(θ_D) = αs_G√(2/π)e^{−u_D²/2}` stated as **exact at that root** =
+  > **verbatim** closed form (C). Amaral labels his eq. (3.7) as "the large-threshold asymptote of
+  > an exact first-order condition in the Dawson function, solved in Appendix B" in his own
+  > introduction, and explicitly discards it below `γ ≈ 0.28` — so the `X3` cross-check's "89%
+  > apart at `c = 0.1`" is measuring a formula its author already excludes there. Two corrections
+  > follow: (1) the survey's open priority question for (A), (B), (C) is **settled — priority is
+  > not available for any of them**; (2) Theorem 1's "not stated in the literature" is weakened,
+  > since Amaral's parametrisation by the single ratio `γ = φ/s_G` makes the *policy* half of
+  > `s`-sufficiency (`θ* = s_G u*(φ/s_G) = q(s)`) manifest — Corollary 1.1 and the whole
+  > estimation-theoretic content remain new. Point (ii) of this bullet stands and was
+  > re-confirmed: Amaral has **no** estimator, distribution, rate or break-even, so OP1 itself is
+  > untouched.
 * **Yu (2012), *J. Econometrics* 169(1) 114–122** (the `O(1/T)` bias). *Not fetched* — taken from
   the survey. It is **not load-bearing**: Theorem 3 shows the bias contributes nothing at order
   `1/T`. For the record I re-derived the continuous-record known-`µ` constant analytically

@@ -1,0 +1,26 @@
+D:\market-dynamics-research\research\problem7_statarb\verify_attempt1_partB.py:57: RuntimeWarning: divide by zero encountered in log
+  _LA, _LC = np.log(_AG), np.log(_CG)
+
+====================================================================================================
+B5  part (d): null lemma, tail rate lambda, and the null trade-count SCALING
+
+  B5a  E[gross PnL] = 0 for a driftless random-walk spread with a fixed band
+    T=  100 tau=  100 c= 0.05: E[gross]=+0.01323 +-0.02184 (+0.61 se), E[net]=-0.12910  -(c/2)E[units]=-0.14233  med H=0.956
+    T=  100 tau=  400 c= 0.05: E[gross]=-0.00321 +-0.04373 (-0.07 se), E[net]=-0.29103  -(c/2)E[units]=-0.28782  med H=0.956
+    T=  400 tau=  100 c= 0.20: E[gross]=-0.00826 +-0.02175 (-0.38 se), E[net]=-0.31262  -(c/2)E[units]=-0.30436  med H=2.417
+
+  B5b  right-tail rate lambda of T*kappa_hat under the null (random walk)
+    T=   50: median=  4.384  q99=  21.164  lambda(mean-excess)=0.2352  lambda(survival-fit)=0.2201
+    T=  100: median=  4.371  q99=  20.875  lambda(mean-excess)=0.2417  lambda(survival-fit)=0.2434
+    T=  200: median=  4.351  q99=  20.855  lambda(mean-excess)=0.2416  lambda(survival-fit)=0.2416
+
+  B5c  null trade count vs x = sigma0 sqrt(tau)/H   (note claims 'of order x';
+       a random walk crosses a band of half-width H about x^2 times)
+    H= 0.25:  x = sqrt(tau)/H =  17.889   E[units] =    12.700   E[units]/x =    0.710   E[units]/x^2 =   0.0397
+    H= 0.50:  x = sqrt(tau)/H =   8.944   E[units] =     6.688   E[units]/x =    0.748   E[units]/x^2 =   0.0836
+    H= 1.00:  x = sqrt(tau)/H =   4.472   E[units] =     3.442   E[units]/x =    0.770   E[units]/x^2 =   0.1721
+    H= 2.00:  x = sqrt(tau)/H =   2.236   E[units] =     1.689   E[units]/x =    0.755   E[units]/x^2 =   0.3378
+    H= 4.00:  x = sqrt(tau)/H =   1.118   E[units] =     0.763   E[units]/x =    0.682   E[units]/x^2 =   0.6104
+    ==> log-log slope of E[units] vs x  =  1.0099   (1.0 would confirm the note, 2.0 refutes it)
+
+written to D:\market-dynamics-research\research\problem7_statarb\verify_attempt1_partB_results_B5.json

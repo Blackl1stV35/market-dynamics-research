@@ -116,6 +116,22 @@ essentially explicit. All are verified to machine precision against the series
 > An identity at the optimum, **not** an asymptotic: `ln Π*(c) + a*(c)²/2 = ln√(2/π)` holds to
 > 4 decimals at every `c` from 0.001 to 10 in the verification run.
 
+> **ERRATUM (added 2026-08-06 by the adversarial verification of OP1 attempt 1 — the priority
+> question below is now SETTLED, against this survey).** All three of (A), (B) and (C) are in the
+> literature independently. **Amaral, arXiv:2608.00885, "Optimal Trading of Microstructure Mean
+> Reversion" (1 Aug 2026), Appendix B** — full PDF fetched and read — contains: *Prop. B.1*,
+> `E_{−θ}[T_{+θ}] = (√(2π)/α)∫₀^u e^{x²/2}dx = (π/α)erfi(u/√2)`, i.e. (A) in the symmetric case,
+> derived from the scale and speed densities; and *Prop. B.2*, the unique root of
+> `u − γ = √2 D(u/√2)` with `γ = φ/s_G` and `D` = Dawson — which is **verbatim (B)**,
+> `c = 2a − 2D(a)` — together with `R̃(θ_D) = α s_G √(2/π) e^{−u_D²/2}` stated as **exact at that
+> root**, i.e. **verbatim (C)**. Amaral's main-text band equation `θ*(θ*−φ) = s_G²` is, in his own
+> words, "the large-threshold asymptote of an exact first-order condition in the Dawson function,
+> solved in Appendix B". **Priority for (A), (B), (C) is therefore not available and must not be
+> claimed.** Nothing downstream changes: OP1 needs only that the formulas are correct, Amaral's
+> paper contains no estimator, no sampling distribution, no rate and no break-even, and the
+> *asymmetric* cycle-time identity that the OP1 attempt actually uses (its Lemma 1, `α ≠ −β`) is
+> still outside Amaral's symmetric Prop. B.1.
+
 **Priority caveat (important, and honest).** (B) and (C) are one-line consequences of (A), and (A) is
 published. Bertram (2010)'s own abstract states that *"an exact analytic solution [is] obtained for
 the case of maximising the expected return"* — a phrase I could **not** resolve, because *Physica A*

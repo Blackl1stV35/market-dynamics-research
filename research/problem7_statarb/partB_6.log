@@ -1,0 +1,18 @@
+D:\market-dynamics-research\research\problem7_statarb\verify_attempt1_partB.py:57: RuntimeWarning: divide by zero encountered in log
+  _LA, _LC = np.log(_AG), np.log(_CG)
+
+====================================================================================================
+B6  part (d): is expected selected-basket PnL monotone increasing in N?
+    pool = pi0 nulls (random walks) + (1-pi0) OU(kappa_sig); select top-k by kappa_hat
+    kT_sig= 10.0  N=    30:  E[PnL/name] =    0.395 +- 0.294   null fraction of selection = 0.956
+    kT_sig= 10.0  N=   300:  E[PnL/name] =    1.496 +- 0.309   null fraction of selection = 0.878
+    kT_sig= 10.0  N=  3000:  E[PnL/name] =    2.690 +- 0.318   null fraction of selection = 0.822
+    kT_sig= 10.0  N= 10000:  E[PnL/name] =    2.721 +- 0.314   null fraction of selection = 0.816
+
+    kT_sig= 20.0  N=    30:  E[PnL/name] =    0.482 +- 0.310   null fraction of selection = 0.949
+    kT_sig= 20.0  N=   300:  E[PnL/name] =    8.284 +- 0.390   null fraction of selection = 0.615
+    kT_sig= 20.0  N=  3000:  E[PnL/name] =   14.791 +- 0.372   null fraction of selection = 0.315
+    kT_sig= 20.0  N= 10000:  E[PnL/name] =   16.264 +- 0.329   null fraction of selection = 0.236
+
+
+written to D:\market-dynamics-research\research\problem7_statarb\verify_attempt1_partB_results_B6.json

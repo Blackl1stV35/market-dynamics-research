@@ -11,8 +11,12 @@ T2b  equivalently Hess_{(A,m)} = -Q Pi* I_2 : Phi_AA = Phi_mm = -Q Pi*, Phi_Am =
 T2c  Psi'(1) = a* - c a*'(c) = a* - c/(a*(2a*-c)), where Psi(rho) = rho a*(c/rho);
      and Psi'(1) = d/ds [ s a*(c_tilde/s) ] |_{s=1}.
 T2d  the envelope identity  d/drho [ Phi(Psi(rho),0;c) ] |_{rho=1} = 0.
-T2e  A_rel(c) = Q(c)[Psi'(c)^2/4 + 1]  and its asymptotics  A_rel -> 1 (c->0),
-     A_rel ~ 1 + c^2/4 (c->inf).
+T2e  A_rel(c) = Q(c)[Psi'(c)^2/4 + 1]  and its asymptotics
+     A_rel = 1 + (4/9) a*(c)^2 + O(a*^4)  (c->0)   and   A_rel = 2 + c^2/4 + O(c^-2) (c->inf).
+     [The two asymptotic labels printed by N3 below were mis-stated in the original commit
+      (1/3 instead of 4/9; 1+c^2/4 instead of 2+c^2/4) and were corrected by the adversarial
+      verification pass 2026-08-06.  No stored number changes: the JSON records A_rel itself.
+      The note's own statements (attempt1.md Cor. 7) and op1_tables.py were already correct.]
 
 Routes: sympy (symbolic differentiation of the exact expression) + high-accuracy
 numerical differentiation with mpmath-free central differences on the closed forms.
@@ -131,10 +135,10 @@ print("    (dR/drho at rho=1 must be 0 to numerical-differentiation accuracy: en
 print("\nN3  asymptotics of A_rel(c)")
 for c in (1e-4, 1e-3, 1e-2, 1e-1):
     print(f"    c={c:8.1e}  A_rel={A_rel(c):.8f}   (-> 1 as c->0; "
-          f"1 + (3c/2)^(2/3)/3 = {1 + (1.5*c)**(2/3)/3:.8f})")
+          f"1 + (4/9)a*^2 = {1 + 4*a_star(c)**2/9:.8f})")
 for c in (10.0, 20.0, 50.0, 100.0, 400.0):
-    print(f"    c={c:8.1f}  A_rel={A_rel(c):.6f}   1+c^2/4 = {1+c*c/4:.6f}   "
-          f"ratio = {A_rel(c)/(1+c*c/4):.6f}")
+    print(f"    c={c:8.1f}  A_rel={A_rel(c):.6f}   2+c^2/4 = {2+c*c/4:.6f}   "
+          f"ratio = {A_rel(c)/(2+c*c/4):.6f}")
 out["N3_asymptotics"] = {
     "small_c": [{"c": c, "A_rel": float(A_rel(c))} for c in (1e-4, 1e-3, 1e-2, 1e-1)],
     "large_c": [{"c": c, "A_rel": float(A_rel(c)), "ratio_to_1_plus_c2_4":

@@ -1,0 +1,44 @@
+================================================================================================
+C1  is 0 < Phi(A,m;c) <= Pi*(c) for every A > c/2, every m?
+    c=  0.01: Pi* = 0.77379263   sup Phi = 0.77379257  at (A,m)=(0.24800097975000002, 0.0)   sup/Pi* - 1 = -7.06e-08
+    c=  0.30: Pi* = 0.57999447   sup Phi = 0.57999431  at (A,m)=(0.7980009459999999, 0.0)   sup/Pi* - 1 = -2.85e-07
+    c=  1.00: Pi* = 0.35872219   sup Phi = 0.35872210  at (A,m)=(1.26500093625, 0.0)   sup/Pi* - 1 = -2.52e-07
+    c=  3.00: Pi* = 0.08629639   sup Phi = 0.08629639  at (A,m)=(2.10900094925, 0.0)   sup/Pi* - 1 = -2.12e-08
+    c=  8.00: Pi* = 0.00009483   sup Phi = 0.00009483  at (A,m)=(4.252000979, 0.0)   sup/Pi* - 1 = -2.13e-06
+
+================================================================================================
+C2  scan for a SECOND stationary point of Phi in (alpha,beta)
+    c= 0.30: optimum at (0.7987,-0.7987); smallest |grad Phi| anywhere else on the grid = 1.468e-12 at (8.150,0.149)  [median |grad| = 1.479e-05]
+    c= 1.00: optimum at (1.2644,-1.2644); smallest |grad Phi| anywhere else on the grid = 7.892e-14 at (8.500,0.499)  [median |grad| = 5.822e-06]
+    c= 3.00: optimum at (2.1091,-2.1091); smallest |grad Phi| anywhere else on the grid = 8.705e-18 at (9.500,1.499)  [median |grad| = 1.079e-07]
+
+================================================================================================
+C3  large-cost calendar form  T*(delta) = (1/delta)[2/kappa + c_tilde^2/(2 sigma^2)]
+    kappa= 1.0 sigma= 1.00 c~= 5.00 -> c=   7.071  A=    14.511  T*=    145.11  large-c form=    145.00  ratio=0.9992
+    kappa= 0.2 sigma= 0.02 c~= 0.05 -> c=   1.581  A=     2.429  T*=    121.47  large-c form=    131.25  ratio=1.0805
+    kappa= 2.0 sigma= 0.50 c~= 2.00 -> c=   8.000  A=    18.006  T*=     90.03  large-c form=     90.00  ratio=0.9997
+
+C4  worked calibrations (reproducing the note's table)
+     half-life  sig/day  c_tilde         s        c     A(c)   T* days
+           5.0   0.0100   0.0005   0.01899   0.0263   1.0533      76.0
+           5.0   0.0100   0.0020   0.01899   0.1053   1.1414      82.3
+           5.0   0.0100   0.0050   0.01899   0.2633   1.2808      92.4
+          21.0   0.0100   0.0020   0.03892   0.0514   1.0848     328.7
+           1.0   0.0100   0.0020   0.00849   0.2355   1.2575      18.1
+
+================================================================================================
+C5  is A(c)/Q(c) <= 1 + (sup Psi')^2/4 = 1.2216 everywhere?
+    max_c A/Q = 1.221638  at c = 3.04145   (bound quoted in the note: 1.2216)
+    corresponding max s-hat-channel share = 18.14%  (note: 18.1%)
+
+================================================================================================
+C6  hypothesis (H1) stress: do E[u^2], E[u^4] of u = s_hat/s - 1 exist?
+    (tail exponent of s_hat, from the empirical survival function; xi <= 2 => E[u^2]=inf)
+    T=   25: #(rho_hat >= 1) =      0/400000   max(s_hat/s) =      2.15  q99.9 =   1.460   Hill tail index = 22.314
+    T=   50: #(rho_hat >= 1) =      0/400000   max(s_hat/s) =      1.54  q99.9 =   1.317   Hill tail index = 32.441
+    T=  100: #(rho_hat >= 1) =      0/400000   max(s_hat/s) =      1.34  q99.9 =   1.225   Hill tail index = 45.632
+    (a Hill index near or below 2 means E[u^2] does not exist for that T -- the
+     literal form of hypothesis (H1) then needs truncated moments, which is what the
+     proof of Theorem 3 actually uses on the event E_eps.)
+
+written to D:\market-dynamics-research\research\problem7_statarb\verify_attempt1_partC_results.json

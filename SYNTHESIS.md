@@ -1,6 +1,7 @@
-# Synthesis — round 1 results across all 6 open problems
+# Synthesis — results across the surveyed open problems
 
-2026-08-02. Full detail and verification chains in `ROADMAP.md` and `notes/*/attempt*.md`.
+2026-08-02 (problems 1–6); **updated 2026-08-06** with survey area #6 / problem 7.
+Full detail and verification chains in `ROADMAP.md` and `notes/*/attempt*.md`.
 This file is the compressed executive view.
 
 ## Scorecard
@@ -13,11 +14,13 @@ This file is the compressed executive view.
 | 4 | Kyle-Back uniqueness | concrete | **PARTIAL** — frozen-linear theory now complete and provably sharp (round 2); real nonlinear problem (OP-A/OP-B) still open, with the exact remaining fence identified |
 | 5 | N-player execution rigidity | genuinely deep | **CONFIRMED** — full convex-cost rigidity theorem, extending a 2026 published result from the quadratic case to the general convex case |
 | 6 | Volterra pathwise uniqueness | genuinely deep | **STILL OPEN, as expected** — two new confirmed theorems (one answering a question the source paper posed as open), problem genuinely harder than 1-4 |
+| 7 | Break-even data span for OU stat-arb (survey area #6) | high tractability | **SOLVED (a),(b); (c) as a sketch; (d) REFUTED-as-posed and restated** — the strongest single result in the programme: an explicit, adversarially verified `1/T` law for the plug-in Bertram policy. Priority for the *oracle-side* closed forms lost to a contemporaneous preprint (see below); the estimation layer is untouched by anyone |
 
-**Zero refutations.** Every verification pass found real content to confirm and real gaps to
-report; none of the six attempts turned out to be hollow or fabricated. Two attempts (2, 4)
+**Zero refutations across all seven.** Every verification pass found real content to confirm and real gaps to
+report; none of the seven attempts turned out to be hollow or fabricated. Three attempts (2, 4, 7)
 found and fixed real errors made earlier in this same research program (a misread theorem in
-the original survey; an incomplete proof in round 1 of problem 4) — the self-correction
+the original survey; an incomplete proof in round 1 of problem 4; three of the statistical-arbitrage
+survey's own expectations about the *shape* of the OP1 answer) — the self-correction
 worked as designed, not just the initial-attempt machinery.
 
 ## What's genuinely new here (novel, checked, citable)
@@ -42,6 +45,18 @@ worked as designed, not just the initial-attempt machinery.
   process (the boundary zero-set contains no interval; it's a positive-measure fat-Cantor set
   when it occurs), one of which directly answers a question the source paper's own conclusion
   posed as open.
+- **Problem 7**: the first estimation-error theory for an optimal mean-reversion trading policy.
+  A plug-in Bertram trader who has seen a training span `T` earns
+  `R = Π̃*·[1 − 𝒜(c,κΔ)/(κT)] + O(T⁻²)`, with `𝒜 = Q(c)[¼Ψ′(c)²φ_s + φ_μ]` fully elementary,
+  matched by a first-order minimax lower bound with the same constant. Three structural
+  consequences, all verified twice with independent code and all *opposite* to what the survey
+  expected: the notorious upward bias of `κ̂` costs **nothing** at order `1/T` (the trader sits at
+  the peak, so the envelope theorem kills every first-order term); the binding parameter is the
+  long-run **mean**, not the reversion speed (the `ŝ` channel is ≤18.1% of the shortfall at every
+  cost level); and enlarging a pairs search universe **helps** rather than hurts until `N` is
+  exponentially large in `κT`. Plus `2A − c = 2ρD(a*(ĉ)) > 0` almost surely — the plug-in band can
+  never close inside the round-trip cost, so no amount of estimation error on a correctly specified
+  OU spread can flip the sign of the edge.
 
 ## What stayed open, honestly
 
@@ -59,6 +74,18 @@ was trusted — this caught zero fabrications, but did catch several real paraph
 errors, which were corrected rather than ignored. This citation-first discipline should carry
 forward to any future round.
 
+**Sharpened 2026-08-06 by problem 7: reading a paper's abstract is not reading the paper.** The
+OP1 attempt cited Amaral (arXiv:2608.00885, 1 Aug 2026) from its abstract and concluded that his
+threshold equation was only the large-cost asymptote of the exact one. His **Appendix B** — found
+by the verification pass, not the attempt — contains the exact first-order condition
+`c = 2a − 2D(a)` and the exact rate identity `Π* = √(2/π)e^{−a*²/2}` verbatim, and he says in his
+own introduction that the main-text band equation is the asymptote of it. Consequence: the priority
+question the statistical-arbitrage survey left open for its three "re-derived, not claimed" closed
+forms is now settled — **all three are in the literature independently, and priority should not be
+claimed for any of them.** No theorem in problem 7 depends on this (Amaral has no estimation theory
+at all), but the write-up was wrong about what the cited paper contains. Rule going forward: for any
+citation that bears on a *priority* claim, fetch and read the appendices, not just the abstract.
+
 ## Natural next steps (not started, listed for whoever picks this up)
 
 1. Problem 1's masking counterexample → the missing two-sided Tauberian lemma.
@@ -70,3 +97,19 @@ forward to any future round.
 4. Problem 1's validation bridge to xauusd_system's measured crossover horizons needs
    per-instrument τ_m (sign-autocorrelation cutoff) measurements that don't currently exist in
    either repo.
+5. **Problem 7's hedge-ratio (`η`) error — now the sharpest open item in the whole programme.**
+   Theorem 4 shows that mis-*estimating* a correctly specified OU spread can only shrink the edge,
+   never reverse it, and part (d) shows selection over a larger universe helps rather than hurts.
+   That eliminates two of the standard explanations for observed edge decay and leaves
+   mis-*specification* — dominated by cointegration-vector error, which Holý–Černý flagged as
+   "deserving further investigation" and nobody has touched — carrying most of the weight.
+6. Problem 7's smaller residues, in decreasing tractability: rolling re-estimation (should beat the
+   frozen-policy minimax constant); the finite-trading-horizon start-up correction; the exponential
+   tail rate `λ` of the demeaned Dickey–Fuller functional analytically (measured 0.239 ± 0.003,
+   plain-BM heuristic 1/4); the extreme-value law of the near-unit-root OU MLE (the missing piece
+   for a sharp `N*`); uniformity of the `1/T` remainder as `c ↓ 0`.
+7. **A real applied test now exists.** Problem 7's `κT*(δ) = 𝒜(c)/δ` is directly checkable against
+   the xauusd_system data: fit an OU spread, vary the training span, and measure realised
+   out-of-sample rate against the predicted `Π̃*[1 − 𝒜/(κT)]` curve. Caveat to carry: the theorem
+   is about the expected long-run rate, not about the dispersion of realised PnL over a finite
+   trading horizon.
