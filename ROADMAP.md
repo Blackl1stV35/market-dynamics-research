@@ -43,7 +43,109 @@ arbitrage), plus a fourth sub-area found while reading — relative arbitrage in
 theory (Fernholz–Karatzas–Ruf, Larsson–Ruf).
 
 Four new open problems proposed and ranked; **top recommendation OP1** (break-even data-span theorem
-for OU statistical arbitrage). Not yet attempted — this row records the survey only.
+for OU statistical arbitrage).
+
+### OP1 attempt 1 — 2026-08-06, `notes/problem7_statistical_arbitrage/attempt1.md`
+
+**(a),(b),(c) SOLVED with explicit matching constants; (d) REFUTED as posed and restated
+(PARTIAL).** Not yet adversarially verified.
+
+- **Lemma 1 (PROVEN, 3 independent numerical routes).** For `dY=−Ydt+√2dB` and *any* `α>β`, the
+  full-cycle time is `E[T](α,β) = √(2π)(G(α)−G(β))`, `G(a)=∫₀^a e^{u²/2}du`. The two one-sided
+  passage integrals telescope. This is the closed form of Bertram's series (his Thm 1 as restated
+  verbatim in Holý–Černý), proved from the scale/speed measure rather than pattern-matched; it is
+  what makes an *asymmetric* (mis-centred) plug-in policy tractable. Checks: vs Bertram's series
+  ≤7.8e-16; vs independent two-sided quadrature ≤6.0e-13; vs direct MC of the traded OU, `O(√dt)`.
+- **Theorem 1 (`s`-sufficiency).** The plug-in policy — and hence the realised rate — depends on
+  `(κ̂,μ̂,σ̂)` only through `(ŝ,μ̂)` with `ŝ=σ̂/√(2κ̂)` the *stationary standard deviation*.
+  Invariant under `(κ̂,σ̂)→(λ²κ̂,λσ̂)`. Verified as an identity to 6.7e-16. Not in the literature:
+  Holý–Černý write both ingredients in their eqs (8)–(9) and then study `τ` and `σ²`
+  mis-specification as two separate experiments.
+- **Theorem 2 (isotropy).** `∇²_{(α,β)}Φ` at the optimum `= −(QΠ*/2)·I₂` **exactly**, with
+  `Q(c)=a*/D*=2a*/(2a*−c)`; equivalently `Φ_AA=Φ_mm=−QΠ*`, `Φ_Am=0`. Proved by hand and
+  symbolically in sympy (residual exactly the zero matrix once `G(a)=√(π/2)erfi(a/√2)` is
+  identified), numerically ≤9.3e-8. Also re-proves analytically that the optimum over all `(α,β)`
+  is symmetric (Holý–Černý infer this from contour plots).
+- **Theorem 3 = OP1(a).** `R = Π̃*(c̃)[1 − 𝒜(c,κΔ)/(κT)] + O(T⁻²)` with
+  `𝒜 = Q(c)[¼Ψ′(c)²φ_s(κΔ) + φ_μ(κΔ)]`, `Ψ′(c)=a*−c/(a*(2a*−c))`, `φ_s(x)=x coth x`,
+  `φ_μ(x)=(x/2)coth(x/2)`. Two structural corrections to what the survey expected:
+  **(i) the `O(1/T)` upward bias of `κ̂` contributes NOTHING at order `1/T`** — the plug-in
+  trader sits at the peak of the profit-vs-threshold curve, so the envelope theorem annihilates
+  every first-order term, bias included. The entire shortfall is curvature × variance.
+  **(ii) Corollary 5: `sup_c Ψ′(c) = 0.941569` (at `c=3.0385`), so the `ŝ` channel is ≤18.1% of
+  `𝒜` at EVERY cost level** — the binding constraint is the long-run **mean** `μ̂`, not the
+  reversion speed. `Var(μ̂)/s² = 4·Var(ln ŝ)` exactly, and the `ŝ` sensitivity is damped by `Ψ′²`.
+  MC: 120 000 reps × 30 cells, `𝒜_emp/𝒜 → 0.976–0.994` at `κT=400`, residual halving with `T`
+  (confirming `O(T⁻²)`); Richardson `2𝒜_emp(2T)−𝒜_emp(T)` = 1.3363/1.3080/1.3281/1.3146 vs
+  `𝒜=1.3191` (all within 1.7σ).
+  Supporting **Lemma 2** (exact, verified): `Var(log ŝ)=Δcoth(κΔ)/(2T)`,
+  `Var(μ̂)/s²=Δcoth(κΔ/2)/T`; the sample sd is first-order efficient for `s` at every `Δ`.
+- **Theorem 4 (self-protection).** `2A−c = 2ρD(a*(ĉ)) > 0` almost surely, so the realised rate is
+  strictly positive for **every** training span, however short — the plug-in band never closes
+  inside the round-trip cost. Hence the `h=0` break-even span is 0. Verified over 3.6M draws
+  (float64 underflows in the far tail were each re-checked in 60-digit arithmetic: positive, down
+  to `log₁₀Φ ≈ −3.9e5`). **Corollary 6 sharpens the survey's central methodological finding**:
+  neither costs alone nor costs + plug-in estimation error on a correctly specified single OU
+  spread can kill the edge, so "the edge died" must be (i) mis-specification (dominated by
+  hedge-ratio error), (ii) selection over a pool containing non-mean-reverting candidates,
+  (iii) finite trading horizon, or (iv) a hurdle rate.
+- **OP1(b).** `κT*(δ) = 𝒜(c)/δ`; `𝒜(c)=1+(4/9)(3c/2)^{2/3}+…` (small `c`), `=c²/4+2+O(c⁻²)`
+  (large `c`) — confirming the survey's `κT*≍c²` conjecture and fixing the constant. In calendar
+  time for large `c`, `T*(δ)=(1/δ)[2/κ + c̃²/(2σ²)]`, the cost term being **`κ`-free**. Exact
+  (non-asymptotic) break-even tabulated: `𝒜/δ` is conservative, exact to 3% at `δ=2%`, 13–20%
+  high at `δ=10%`. **Practical punchline, and a second correction to the survey**: at realistic
+  costs `𝒜≈1`, so `κT*≈1/δ` — a 5-day-half-life spread at 20bp needs ≈82 trading days for a 10%
+  shortfall, not the 5.7 years the survey's §1.1.5 `±10%`-on-`κ` argument suggests (≈18× less).
+- **OP1(c).** Local-asymptotic-minimax lower bound with the **same constant** `𝒜(c)`, via
+  LAN + van Trees on the 2-d functional `(s·a*(c̃/s), μ)` with `I(s)=2κT/s²`, `I(μ)=κT/(2s²)`,
+  cross term 0. So the plug-in MLE Bertram policy is first-order minimax optimal: no Bayesian,
+  robust or shrinkage rule improves the leading term (and dim 2 < 3 rules out Stein). Scope: frozen
+  policies, threshold class, first order only.
+- **OP1(d) — REFUTED as posed.** Theorem 4 makes it impossible: in a pure-OU pool every selected
+  spread has an a.s. positive rate, so no selection rule can produce a negative expectation. The
+  phenomenon needs a **null** (non-mean-reverting) component. **Lemma 9 (null lemma, exact)**: for
+  a martingale spread `E[PnL] = −(c̃/2)E[units traded] < 0` (verified: the gross term measures
+  `0.009±0.018`, `0.024±0.036`, `−0.011±0.018`). Null bleed scales as
+  `c̃^{2/3}σ^{1/3}τ^{1/2}T^{−1/3}` — the same cube-root cost law, by a different route. Null
+  tail: `Tκ̂ ⇒` a Dickey–Fuller functional, `T`-invariant (medians 4.379/4.357/4.341 at
+  `T=50/100/200`), exponential right tail rate **λ ≈ 0.239** measured (heuristic `1/4` from the
+  `∫W²` small-ball rate `e^{−1/8ε}`). A Gaussian-max race against the signal side would give
+  `ln N_cross ≈ 0.61·κT`, but that heuristic **fails at moderate `κT`** (the near-unit-root OU MLE
+  is strongly right-skewed: measured `max Tκ̂` over 10³ signals at `κT=10` is 46.4, vs 24.5
+  predicted) so it is only a lower bracket. **The simulated basket PnL is monotone INCREASING in
+  `N` over five to six decades** for any distinguishable signal — direct simulation
+  (`κT=20`: 1.30 → 17.87 as `N`: 30 → 10⁴) and an order-statistics resampling design up to
+  `N = 10⁹` (`κT=10`: −0.22 → 4.94 as `N`: 10 → 10⁶, null fraction falling 1.00 → 0.66) — because
+  the per-null bleed (~0.3) is 30–100× smaller than the per-signal gain (~15–22). **`N*` was never
+  reached numerically.** Honest headline, opposite to the folklore the survey tried to formalise:
+  **at fixed span, enlarging the search universe helps until `N` is exponentially large in `κT`**;
+  what kills a pairs programme is `π₀→1` (no real cointegration in the universe) and `κT ≲ 5`
+  (spreads indistinguishable from random walks — the null's own median `Tκ̂` is 4.36). The
+  pure-null pool does show a genuine but *weak, logarithmic* winner's curse:
+  `E[PnL]` = −0.099 (N=10) → −0.406 (N=10⁶), about −0.06 per decade.
+- **Citation audit.** Holý–Černý arXiv:2102.04160 fetched and read in full: the survey's
+  characterisation is CONFIRMED verbatim (Assumption 4 title and text; §5.2 is three figures of
+  deterministic comparative statics at six hand-picked wrong parameter values; no estimator, no
+  distribution, no rate, no break-even, no Hessian, no `s`-sufficiency). **New citation found
+  during the attempt: Amaral, arXiv:2608.00885 (1 Aug 2026)**, "Optimal Trading of Microstructure
+  Mean Reversion", independently obtains `R* = α s√(2/π)e^{−θ*²/2s²}` with `θ*(θ*−φ)=s²` — which
+  translates to `a(a−c/2)=1`, exactly the **large-cost asymptotic** of the exact Bertram condition
+  `c=2a−2D(a)` (agree to 1.5e-3 relative at `c=10`, 89% apart at `c=0.1`). Relevant to the
+  survey's unresolved priority question for closed form (C); contains no estimation error, so OP1
+  is untouched by it. Yu (2012) not fetched and **not load-bearing** (Thm 3 kills the bias term);
+  the known-`µ` continuous-record bias `2/T` was re-derived here analytically and `≈4.2/T`
+  measured for unknown `µ`.
+- **Also found (Remark 4.1):** Theorem 4 is load-bearing on the trader knowing their own cost
+  `c̃` exactly. Planning with `c̃_b < c̃_true` makes `2A − c_true` negative whenever
+  `c̃_true > 2H`, so **under-estimating one's own cost is the one failure mode that can flip the
+  sign** rather than merely shrink the edge — qualitatively unlike mis-estimating `(κ,μ,σ)`.
+- **Open after this attempt**: `λ` analytically (demeaned DF small-ball); the extreme-value law of
+  the near-unit-root OU MLE (the missing ingredient for a sharp `N*`); uniformity of the
+  remainder as `c↓0` (the survey's own warning, and it was right); rolling re-estimation (should
+  beat the minimax constant of the frozen class); finite trading horizon start-up correction;
+  **hedge-ratio (`η`) error — now the sharpest open item in the programme**, since §6 leaves only
+  four surviving explanations for observed edge decay and this is the biggest one; ergodic
+  optimality of threshold policies (assumed in (c)); non-Gaussian spreads.
 
 Two findings from the survey worth carrying forward independently of OP1:
 
