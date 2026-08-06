@@ -210,3 +210,81 @@ directly checkable. Two caveats to carry into any such test: the result is about
 long-run rate**, not about the variance of realised PnL over a finite trading horizon (§10.4 open),
 and Theorem 4's self-protection covers mis-*estimating* a correctly specified OU, not the spread
 failing to be OU — so **hedge-ratio (`η`) error remains the sharpest open item in the programme**.
+*(Superseded on the last point by the real-data test below: `η`-error is no longer the whole of the
+open item, because the specification failed on instruments that have no hedge ratio at all.)*
+
+### OP1 — pre-registered REAL-DATA test of the theorem, 2026-08-06, branch `applications/problem7-statarb-test`
+
+Pre-registration `applications/problem7_statarb_test_preregistration.md` (frozen at `5ef1c7c`,
+before any profitability number existed); results `applications/problem7_statarb_test_results.md`;
+scripts `research/problem7_statarb/p7_realtest_*.py`; raw output
+`applications/problem7_statarb/results/`.
+
+**Verdict: REFUTING — of the OU model's applicability to these instruments, not of the theorem**
+(the pre-registration's own wording; §11 fixes that reading in advance). Triggered on the first
+REFUTING branch: pooled `ρ̄(T) ≤ 0` at 8 of 8 spans with the N1 90 % CI excluding positive values
+at 8 of 8 (criterion ≥ 5 of 8), under both the frozen block-72 construction and the deviation-D1
+halves construction. The second branch (positive P2a slope) did **not** fire: the pooled slope is
+`+0.035`, but the increment-permutation placebo p for a positive slope is 0.283.
+
+**Instrument, chosen to remove the confound the theory does not cover.** `b = c2 − c1` for CL, HO,
+RB, NG — contractual `(+1, −1)` weights on two contracts of one underlying, **no hedge ratio
+estimated anywhere**, TAS-eligible on Globex so "execute at the official settlement" is a listed
+order type. 564 pooled anchors on the held-out last 60 % of each series. `T ∈ {40…1000}`,
+`τ = 504`, 999 N2 permutations at four cost arms, 999 N3 OU paths.
+
+**Prediction by prediction.** (i) FAILS — pooled `ρ̄` is −0.0054 to −0.0066 sd/day at every span,
+i.e. −0.16 to −0.19 × the oracle rate; 3 of 4 instruments lose at every span. (ii) FAILS
+directionally — pooled slope positive, negative only for CL — but is not significant against the
+placebo, and the placebo itself produces a *negative* slope 66.5 % of the time (Lemma 9: a longer
+window inflates `ŝ`, widens the band, cuts the cost bleed), so "more data helped" is not evidence
+of a `1/T` law. (iii) VACUOUS, not failed: `â = −β̂/P̂` is a break-even span only when the fitted
+asymptote `P̂ > 0`, and `P̂` is negative for HO/RB/NG; the N1 interval on the pooled ratio is
+[−9.3, +2.4] and the `κ_eff`-bandwidth arm moves the point estimate across 0.59–1.12. (iv) FAILS —
+pooled `Δ_μ − Δ_s = −0.00087`; `Δ_μ` is itself *negative* for HO/RB/NG, i.e. estimating the
+spread's mean from 100 days beats estimating it from 1000, the signature of a drifting level and
+the empirical shadow of attempt1 §10.3 (rolling re-estimation).
+
+**The attribution is clean, and that is what the design existed for.** The identical pipeline on
+parametric-OU paths matched to the same four instruments (N3, 999 draws) is positive at every span
+in **999/999** draws and reproduces the shape of the pre-registration's own synthetic V1 curve; it
+stays positive in 1.000 of draws under four different reversion-speed matches. So `τ = 504`, the
+forced terminal liquidation, the overlapping anchors, the handover accounting, the published costs
+and the estimator are all exonerated by construction. Meanwhile **gross (pre-cost) PnL is negative
+at every span for HO, RB and NG** — a zero-cost trader loses on three of four — which also
+eliminates Remark 4.1 (under-estimating one's own cost), the only mechanism in the theory that can
+flip the sign. Theorem 4's self-protection is present and verified (`2H > c̃` in all 384
+cross-checked cells, `H/c̃ ∈ [2.7, 16.2]`); it simply does not help, because the losses are
+directional. **Corollary 6's attribution logic is therefore CONFIRMED as an empirical instrument**:
+costs and plug-in estimation error were both eliminated by measurement, leaving mis-specification.
+
+**Two mechanism numbers.** (a) The real spread crosses its own Bertram band **4–16× less often**
+than an OU with a matched reversion speed would (10–49 predicted reversals per 504-day window
+versus 1.3–5.5 observed; ratio 0.06–0.27 under `κ_eff`, 0.06–0.16 under `κ_lag1`). The policy is
+in the market 96–99 % of the time, so realised PnL is the level drift of an unfinished trade, not
+an ergodic rate. (b) **On 50 % of CL's and 81 % of HO's 1000-day training windows the exact
+Gaussian OU MLE returns `ρ̂ ≥ 1`** (median `ŝ_MLE/ŝ_sample` = 1 124 and 1 608, verified against
+direct OLS to 1e-12). Lemma 2 says the sample sd and the MLE are interchangeable under a true OU;
+that they differ by three orders of magnitude here is itself the finding — and it makes
+`ŝ_MLE/ŝ_sample` a free, pre-trade specification test that would have condemned two of these four
+instruments before any backtest.
+
+**Robustness.** 14 of 16 arms keep the sign, including both horizons, both anchor steps, both eras,
+2020-excluded (worse, not better), all three alternative cost levels, forced-liquidation rolls and
+the log-ratio spread. The AR(1)-MLE arm flips the long-span sign, but only because the degenerate
+`ρ̂ ≥ 1` fit widens the band to infinity and the policy stops trading (12 % of oracle, achieved by
+not participating). The screening-era replication is pooled-positive but not significant (0/8
+Holm) **except NG, which is positive at all 8 spans with 8/8 Holm rejections and a negative
+slope** — one genuine partial corroboration, in one instrument, in the earlier era, recorded as
+such.
+
+**Consequence for the programme.** `SYNTHESIS.md` next-step 5 names hedge-ratio error as the
+outstanding mis-specification. This test had **no hedge ratio anywhere** and the OU specification
+failed anyway. **The open item is therefore strictly larger than `η`-error: the univariate spread
+dynamics are themselves the problem**, and a theory of hedge-ratio error alone would not have saved
+this trade. Concrete deliverables: a pre-trade band-crossing-rate diagnostic the theory does not
+currently supply; the `ŝ_MLE/ŝ_sample` specification test; and the promotion of attempt1 §10.4
+(finite trading horizon) from "acknowledged open" to first-order in practice — `κτ = 11–43`
+e-foldings is *not* the same as enough band crossings, and the two come apart exactly when the
+process is not a single OU. Scope: one asset class; the microstructure regime (Amaral's, where `κ`
+is in minutes and the horizon in days) is where this test is worth repeating.
