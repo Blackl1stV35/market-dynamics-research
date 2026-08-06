@@ -436,3 +436,85 @@ e-foldings; use a continuously quoted single series with no re-basing (Amaral's 
 regime, or a spot instrument); enough independent evaluation windows that the interval construction
 does not decide the verdict; and a per-instrument requirement in the REFUTING branch symmetric with
 CONFIRMING's.
+
+---
+
+# Survey area #7 / problem 8 — synthetic market simulation, distribution transport, quantum Boltzmann machines
+
+## Design pass (2026-08-06) — `notes/problem8_synthetic_market_transport/design.md`
+
+Branch `problem8-synthetic-market-transport`. Downstream of
+`papers/synthetic_market_transport_survey.md` (`49e074e`). **DESIGN ONLY — nothing trained, no
+market data touched for any predictive quantity, document not yet frozen** (freezing happens after
+the §7.2 gate stage). Arithmetic: `research/problem8_synthetic_transport/p8_design_arithmetic.py`.
+
+**Verdict on the commissioning hypothesis' three claims.** *"Lead indicator"* — ill-posed
+(Proposition 1), restated as a **comparative** predictive-content test against a matched-capacity
+direct forecaster on an identical `F_t`. *"Transporting probability distribution"* — kept; the novel
+part, and it survived a second independent search. *"Hybrid quantum-classical RBM"* — **rejected as
+the vehicle**, but replaced with **Arm Q0**, a ~3 GPU-hour local experiment testing the *premise* of
+quantum-assisted Boltzmann training (that the negative phase is the bottleneck) on the user's own
+data, with a pre-registered trigger that could revive the quantum route.
+
+**Five verifications that changed the survey's own design:**
+
+1. **The survey's primary statistical test is invalid.** It proposed Giacomini–White (2006), cited
+   but unread. Zhu & Timmermann (arXiv:2006.03238) prove the GW null requires the conditional loss
+   differential to be an MDS, which holds iff *"the outcome is a simple average of the two
+   forecasts"* — false in general, and it *"can fail even in the absence of parameter estimation
+   for many types of stochastic processes in common use."* Replaced by a forecast-encompassing
+   conditional-moment test against a surrogate-calibrated null.
+2. **The transport signal was not estimable as specified.** Proposition 2 (proven here, two lines):
+   the empirical path measure is `AW`-inconsistent — its conditional laws are Diracs, so
+   `AW_p(μ̂_n, μ)` is bounded away from 0 uniformly in `n`. Fixed by adopting the **smoothed**
+   adapted Wasserstein distance, which Larsson, Park & Wiesel (arXiv:2503.10827) show attains
+   `E[AW_p^{(σ)}(μ̂_n,μ)] ≲ n^{−1/2}`, dimension-free, versus `n^{−1/d}` unsmoothed. **This is the
+   design's main technical enabler**; without it the magnitude signal does not converge at all.
+3. **The survey's "AW is mandatory" rule is right about the generator and vacuous for the signal.**
+   On a finite-dimensional readout the filtration is trivial and `AW = W`, so the
+   Backhoff–Beiglböck discontinuity has nothing to bite on. The adapted machinery is load-bearing
+   for *generator training* (Acciaio–Eckstein–Hou) and for the path-level magnitude signal only.
+4. **Two quantum leads closed.** arXiv:2606.27561's headline is **~44 %**, not the ~89 % the survey
+   recorded second-hand; its classical baseline's tuning is undisclosed; and it is not a Boltzmann
+   machine. Layden et al. (*Nature* 619, 2023) read: a real but *empirical* iteration-count gain on
+   Ising Boltzmann sampling, needing ≥94 gate-model qubits for the published finance RBM. The
+   rejection stands. Also corrected: the survey's "82 ms/gradient" for the exact RBM negative phase
+   at `n_h = 30` is **flop-bound only** — the enumeration is bandwidth-bound, honest figure ~6 s.
+5. **A missed precedent, incorporated.** The **variance risk premium** (Bollerslev–Tauchen–Zhou,
+   *RFS* 2009) is the same shape of object as the proposed signal and does predict — but its
+   implied law comes from *option prices*, i.e. information outside `F_t`. It legitimises the
+   functional form and simultaneously predicts a much weaker effect here, now a pre-registered
+   "too-good-to-be-true" audit trigger at `|ρ̂| > 0.15`.
+
+**Compute verdict, revised.** The survey said 342 GPU-h / 14 days and "rent a 4090". Re-derived:
+the effective sample is **17,520 independent 60-min blocks** per training fold, not 6 M windows, so
+the model must be ~7× smaller (165 k params, not 1.25 M) — making the primary instrument
+**~42 GPU-h ≈ 1.8 days locally**. 4 GB VRAM was never the constraint (peak 0.33–1.32 GB across the
+whole capacity ladder; a 2 GB card would do). Cloud is still right for the *frozen* protocol —
+3 instruments × surrogate null × over-capacity robustness arm reaches ~497 GPU-h ≈ 21 days locally
+— at **one RunPod RTX 4090 24 GB, 60–120 GPU-h, ≈ $25–85**; A100/H100 would be wasted money. The
+gate stage, capacity ladder and Arm Q0 run locally, because they are the iterative parts.
+
+**Instrument changed to BTCUSDT perpetual 1m** (primary; ETHUSDT + EURUSD replication, XAUUSD
+optional). Reasons: 24/7 so there are no session gaps to delete (problem 7's downgrade came from
+exactly such a modelled-vs-traded wedge); free and re-downloadable; native taker-buy order-flow
+proxy already in the repo's extraction format (`data/crypto_lowcap/*.npz`); and — substantively —
+it is the one instrument where the economically viable effect size is ~2.4× the statistically
+detectable one at maker fees, rather than ~12× for XAUUSD/EURUSD.
+
+**Power.** 6 folds × 9 months = 39,420 OOS events, `n_eff` 23,652 after a 0.6 serial haircut,
+detectable `ρ = 0.0217` at `α = 0.0125`; `ρ_floor` pre-registered at **0.025**, above every arm's
+threshold. Scientific and economic verdicts are pre-committed as **separate**; "A = yes, B = no" is
+declared in advance to be a valid, complete result, per the "no partial complete" instruction.
+
+**Native code, justified by arithmetic rather than taste.** Exactly two kernels are to be written
+from scratch — a smoothed nested/bicausal OT solver (92 s of arithmetic but ~10⁸ inner iterations,
+i.e. *overhead*-bound, which is the only honest reason to compile) and an exact RBM negative-phase
+enumerator (bandwidth-bound). Everything else is a library call, including the SB drift estimator,
+for which Mazhar & Pham (arXiv:2605.05432) already prove a minimax-rate-optimal adaptive
+Nadaraya–Watson plug-in — reuse, do not rebuild.
+
+**Next step.** Run the §7.2 synthetic-ground-truth gates (V0–V4) locally. **Gate V2 is a stop
+condition**: three of the rate claims the design leans on were verified only at abstract level, so
+V2 measures the estimator's realised resolution at the design's actual `(N, K, ε, σ, m)` against
+analytically known Gaussian ground truth, and a failure there voids the study *before* it starts.
