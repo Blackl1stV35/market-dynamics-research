@@ -60,6 +60,8 @@ def apply_econ(series: W.Series, b: np.ndarray, fit: dict) -> dict:
 # ------------------------------------------------------------------ statistics
 def nw_se(x: np.ndarray, lag: int = 2) -> float:
     n = x.size
+    if n <= lag + 1:
+        return float("nan")
     g0 = float((x ** 2).mean())
     s = g0
     for l in range(1, lag + 1):
@@ -73,6 +75,14 @@ def p1(y: np.ndarray, f: np.ndarray, s: np.ndarray, lag: int = 2) -> dict:
     m = np.isfinite(y) & np.isfinite(f) & np.isfinite(s)
     if not m.all():
         y, f, s = y[m], f[m], s[m]
+    # A sub-sample can be entirely non-finite -- e.g. s_mag is NaN outside the
+    # mag_stride grid, so any window narrower than mag_stride * pipeline-chunk
+    # events filters down to nothing.  Report NaN rather than dividing by zero:
+    # a single degenerate window must not kill a multi-hour gate run at its
+    # last step.
+    if y.size <= lag + 2:
+        return {"beta": float("nan"), "se": float("nan"), "t": float("nan"),
+                "rho": float("nan"), "n": int(y.size)}
     e = y - f
     sc = s - s.mean()
     v = float((sc ** 2).mean())

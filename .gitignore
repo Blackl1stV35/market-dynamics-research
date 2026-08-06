@@ -10,6 +10,9 @@ data/crypto_perpbasis/*_15m.csv
 # problem 8 primary-instrument klines (103 MB); regenerate with
 # research/problem8_synthetic_transport/p8_fetch_data.py
 data/problem8/
+# transient run state + regenerable model checkpoints
+research/problem8_synthetic_transport/results/*.lock
+research/problem8_synthetic_transport/results/*_models.pt
 research/problem8_synthetic_transport/native/*.dll
 research/problem8_synthetic_transport/native/*.lib
 research/problem8_synthetic_transport/native/*.exp

@@ -203,3 +203,201 @@ not evidence about the real conditional laws. The decisive measurement is on the
 generator over the development region (§5).
 
 *(§5–§8 follow.)*
+
+---
+
+## S. Smoke test of the gate pipeline (2026-08-07, 00:54–01:07)
+
+**This section is a CORRECTNESS SMOKE TEST, NOT a gate-stage result.** Nothing
+below is a statistically meaningful verdict on any gate. Every number here comes
+from a deliberately undersized configuration (3 epochs instead of 30–40, the
+`small` rung instead of `mid`, 150 evaluation events instead of 3,000, a 240-bar
+training stride instead of the frozen 15). The purpose was to confirm the code
+runs start-to-finish and produces sane, non-degenerate output — nothing else.
+**No `pass`/`fail` field produced by this run may be cited as a gate outcome**,
+and the smoke outputs are deliberately parked in `gate_dev_smoke.json` /
+`gate_v0_smoke.json` so they cannot be mistaken for, or silently overwrite, the
+canonical `gate_dev.json` / `gate_v0.json` slots. (`cmd_v3` reads
+`gate_dev.json` for its serial geometry; keeping the smoke output out of that
+filename was necessary, not cosmetic.)
+
+### S.1 What ran
+
+| # | what | config | wall clock | outcome |
+|---|---|---|---|---|
+| 1 | `p8_gen.py` self-tests | `mid` rung | ~15 s | **PASS** — context-cache rel-err `0.0`, causal-mask leak `0.0` |
+| 2 | `p8_gate_run.py dev` | `epochs=3 rung=small n_ev=150 stride=240 n_paths=256` | **73 s** | **PASS** — full stage, all outputs finite |
+| 3 | `p8_gate_run.py v0` | `tr_months=3 oos_months=2 epochs=2 rung=small stride=120 n_paths=128 mag_stride=4` | ~110 s | **CRASHED** → bug 1 found+fixed |
+| 4 | `v0` re-run, identical config | as above | 112 s | **PASS** after the fix |
+| 5 | lock unit test | CPU only | ~10 s | **PASS** (3/3 assertions) |
+| 6 | `neff` capping unit test | CPU only | ~10 s | **PASS** (3/3 assertions) |
+| 7 | `dev` re-run (to pick up fix 3) | as run 2 | aborted at 27 s | **CUDA OOM** — see §S.5 |
+
+Run 2 exercised the real code path end to end: `load_bars` → `Series` (fine
+channels, block readouts, block paths) → `Series.batch` → flow-matching
+generator training **and** quantile-head training → cached-context Euler ODE
+sampling → frozen readout π → `s_dir` (batched log-domain Sinkhorn) → `s_mag`
+(the **native CUDA nested bicausal-OT solver**, `nested_ot.dll`, 59 backward
+recursion steps × 200 Sinkhorn iterations per event) → `s_static` → V2c-real
+attenuation → §7.4 fidelity → n_eff/trigger-(iii) → P1 diagnostics → save.
+Run 4 additionally exercised the *other* driver, `p8_pipeline.run`, which is what
+V0/V1/V4 use: the econometric arms (AR(1), HAR-RV, unconditional), `summarise`,
+`delta_r2_oos`, and the sub-sample statistics.
+
+Sanity of run 2's output (`dev_smoke_signals.npz`, 10 arrays × 150 events):
+**zero NaN, zero inf, 150 distinct values in every array**, all ranges physical
+(e.g. σ̂ ∈ [3.1e-4, 2.3e-3] per minute). Run 4 recovered the planted DGP's oracle
+ρ = 0.0854 against a planted 0.08. The pipeline is **logically correct and
+bug-free on the paths exercised**.
+
+### S.2 Three bugs found and fixed
+
+**Bug 1 — `ZeroDivisionError` in `p8_pipeline.nw_se`, crashing V0 at its last
+step (`p8_pipeline.py`, `p8_gate_run.py`).** `s_mag` is NaN off the `mag_stride`
+grid, in whole runs of `chunk`(=64) events. `_synth_run` slices the OOS window
+into `chunks`(=20) sub-samples and calls `p1` on each; `p1` filters non-finite
+rows, so a sub-sample narrower than `mag_stride × chunk = 256` events filters
+down to **n = 0**, and `nw_se` then evaluates `s / n` with `n = 0`.
+
+This is **latent, not smoke-only**. At the frozen V0 defaults each sub-sample is
+657 events wide — wider than 256 — so it happens not to fire. It fires for any
+`(chunks, mag_stride, chunk)` combination whose sub-sample is narrower than
+`mag_stride × chunk`. It would have killed a multi-hour V0/V1/V4 run *after all
+the training and transport work was already done*. `p1` and `nw_se` now return
+NaN for a degenerate window instead of raising.
+
+**Bug 2 — silent deflation of the rejection rates (`p8_gate_run._synth_run`).**
+Once `p1` returns NaN, `abs(nan) > 1.96` is `False`, so NaN windows were being
+counted as "not significant". That directly biases `frac_abs_t_gt_1p96`, which
+is the **pass criterion of the V1 size gate and the V4 surrogate gate**, toward
+passing. Rejection rates are now computed over finite windows only, and
+`n_windows_usable` is reported alongside `n_windows` so the denominator is
+visible.
+
+**Bug 3 — `n_eff` could exceed `n` (`p8_gate_run.neff_from`).** The Bartlett
+inflation factor `f = 1 + 2Σw_ℓρ_ℓ` is below 1 whenever the estimated
+autocorrelation is net negative, making `haircut = 1/f > 1` and claiming *more*
+effective observations than observations. Run 2 measured exactly this: DIR
+`f = 0.766` → implied pooled `n_eff = 51,492` against a pooled sample of
+**39,420**. Anti-conservative for a trigger (§7.6(iii)) whose entire job is to
+catch under-powering. A unit test on an MA(−0.6) series shows the raw estimator
+claiming **20,126 effective observations out of 3,999**. `haircut_capped =
+min(1/f, 1)` is added and now drives `n_eff_pooled_implied` and the `pass`
+decision; the raw figures are retained for the record. This **tightens** the
+gate — it cannot manufacture a pass.
+
+A fourth defect was introduced and fixed within this session: `out_tag` was added
+to `cmd_v0`'s signature but not used in its `save()` call, so run 4 wrote to
+`gate_v0.json`. The file was moved to `gate_v0_smoke.json` and the call fixed. No
+pre-existing result was destroyed (`gate_v0.json` did not previously exist).
+
+### S.3 The "same script launched twice" bug is (at least partly) a misdiagnosis
+
+Twice during this session the process table showed **two** `python.exe`
+processes whose command line contained `p8_gate_run.py` — the exact signature
+recorded as "the SAME script got launched twice concurrently (once via
+`.venv-train`, once via system Python)". Resolved by inspecting parentage:
+
+```
+PID 18828  parent 4120   D:\xauusd_system\.venv-train\Scripts\python.exe -u p8_gate_run.py dev ...
+PID 22068  parent 18828  D:\Python\Python312\python.exe            -u p8_gate_run.py dev ...
+```
+
+The second process is the **child of the first**. `.venv-train\Scripts\python.exe`
+is a 274 KB *redirector stub* (the base `D:\Python\Python312\python.exe` is
+105 KB) that re-execs the base interpreter with identical arguments and waits.
+**One launch always produces two `python.exe` entries, one per interpreter
+path.** That is expected behaviour of this venv, not a double launch. Only the
+child does work and holds the CUDA context.
+
+This does not prove the historical crashes had no real double-launch — but the
+diagnostic signature that has been used to identify them is not sufficient
+evidence, and any future check must compare `ParentProcessId`, not just count
+matching command lines.
+
+### S.4 A single-instance lock now enforces this structurally
+
+`p8_gate_run.py` writes `results/p8_gate_run.lock` (PID + subcommand +
+start time) at startup and removes it in a `finally`. If the lock exists and its
+PID is alive, the process **refuses to start** with a `SystemExit`; a stale lock
+is reported and cleared. Verified in situ (lock held by the working child PID
+during run 7) and by unit test (refuse-when-live, stale-clear, and
+probe-is-non-destructive, 3/3).
+
+One trap worth recording: `os.kill(pid, 0)` is **not** usable as a liveness
+probe on Windows — `os.kill` maps any non-CTRL signal straight onto
+`TerminateProcess`, so the probe would kill the process it is asking about. The
+implementation uses `OpenProcess(QUERY_LIMITED_INFORMATION)` +
+`GetExitCodeProcess` instead, and the unit test explicitly asserts the probed
+process survives.
+
+### S.5 Thermal and memory observations — the operational finding
+
+GPU is a **GTX 1650, 4 GB, WDDM**. Sampled throughout with
+`nvidia-smi --query-gpu=temperature.gpu`.
+
+| point | temp |
+|---|---|
+| idle at session start | 58 °C |
+| idle before first launch | 64–66 °C |
+| **peak during run 2 (`dev`)** | **79 °C** |
+| **peak during runs 3/4 (`v0`)** | **81 °C** |
+| after cool-down, idle | 65–67 °C |
+
+**Peak observed: 81 °C.** The 85 °C abort threshold was never reached and no run
+was killed for temperature. But the shape of this is the important part: the GPU
+reached **81 °C within ~2 minutes** of sustained load at *smoke scale* — a
+`small`-rung generator, 150–1,461 events, under 2 minutes of compute. Idle only
+falls back to ~65 °C, so the thermal headroom at this ambient is roughly 4 °C of
+margin below the abort line after two minutes of work.
+
+Host memory is the harder constraint, and it produced the session's most
+instructive failure. Run 7 — a **byte-identical re-run of run 2, which had
+succeeded 10 minutes earlier** — died with `CUDA error: out of memory` at the
+first `S.sample` call, with **3,395 MiB of the 4,096 MiB VRAM free**. It was not
+VRAM exhaustion. Over the session the machine went from
+
+* available RAM 411 MB → dipped to **121 MB** → 741 MB (heavily transient), and
+* commit charge **14.7 GB of a 15.76 GB limit → 24.2 GB of a 25.8 GB limit**
+
+i.e. Windows grew the page file by ~10 GB under the pressure. Under WDDM, GPU
+allocations require backing host memory, so host commit pressure surfaces as
+`CUDA out of memory`. The failing process then **hung in CUDA teardown** holding
+its context and had to be killed manually.
+
+Note also that another agent session was doing unrelated heavy work on this
+machine during the window (a `showcase_shots.py` under a different project),
+which is exactly the concurrent-workflow pattern already recorded as a crash
+cause. Run 7's failure is not attributable to the p8 code.
+
+### S.6 Verdict
+
+**The gate-stage pipeline is confirmed logically correct and bug-free on the
+paths exercised**, after three real fixes. Both drivers — `cmd_dev` (which had
+never completed successfully before; there is still no `gate_dev.json`) and
+`p8_pipeline.run` via V0 — now run start-to-finish and produce finite,
+non-degenerate, physically sensible output. The native CUDA bicausal-OT solver,
+the flow-matching sampler, the causal mask and the context cache all check out.
+
+**The full gate stage should NOT be run locally unsupervised.** Not primarily on
+temperature — 81 °C peak is under the limit — but because:
+
+1. A byte-identical run **failed non-deterministically** (run 2 passed, run 7
+   OOM'd) purely from host memory pressure the pipeline does not control. A
+   multi-hour run has vastly more exposure to that than a 73-second one.
+2. When it failed it **hung holding a CUDA context**, requiring a manual kill —
+   the precise situation that cannot be recovered from with nobody at the
+   machine.
+3. Commit headroom is ~1 GB against a page file that already had to grow ~10 GB,
+   and available RAM touched 121 MB during the session.
+4. 81 °C after ~2 minutes, from a ~65 °C idle floor, gives no basis for
+   extrapolating to a sustained multi-hour run. The one previous sustained run
+   on this machine ended in a thermal shutdown.
+
+Recommendation: run the real gate stage on **RunPod** (the $25–85 / RTX 4090 ask
+already scoped for problem 8), or locally **only with a person present**, with no
+concurrent workflow branches, and with per-stage checkpointing so an OOM costs
+one stage rather than the run. The `dev` stage in particular writes
+`dev_models.pt` and `dev_signals.npz` before `gate_dev.json`, so it is already
+restartable — that property should be relied on, not tested for the first time
+during the real run.

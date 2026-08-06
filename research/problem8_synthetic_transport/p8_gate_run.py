@@ -23,6 +23,7 @@ materialised for a whole fold.
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import sys
 import time
@@ -74,12 +75,22 @@ def acf(x, lags=10):
 
 
 def neff_from(z, lags=10):
-    """Effective sample size of the mean of z (the tested moment s_t * e_t)."""
+    """Effective sample size of the mean of z (the tested moment s_t * e_t).
+
+    `haircut_capped` is the figure the §7.6(iii) trigger must use.  A Bartlett
+    inflation factor below 1 (negative estimated autocorrelation, which at small
+    n is mostly estimation noise) makes the raw haircut exceed 1 and would claim
+    MORE effective observations than there are observations -- anti-conservative
+    for a trigger whose whole job is to catch under-powering.  The raw figures
+    are kept for the record; the capped one drives the decision.
+    """
     a = acf(z, lags)
     f = 1.0 + 2.0 * sum((1.0 - (l + 1) / (lags + 1)) * a[l] for l in range(lags))
     f = max(f, 1e-3)
     return {"acf": a, "inflation": float(f), "haircut": float(1.0 / f),
-            "n": int(len(z)), "n_eff": float(len(z) / f)}
+            "haircut_capped": float(min(1.0 / f, 1.0)),
+            "n": int(len(z)), "n_eff": float(len(z) / f),
+            "n_eff_capped": float(len(z) * min(1.0 / f, 1.0))}
 
 
 # ------------------------------------------------------------------ ladder
@@ -155,9 +166,14 @@ def cmd_pc():
 
 
 # ------------------------------------------------------------------ dev / §7.4
-def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256):
+def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
+            out_tag="dev"):
     """Train the default-rung generator on the development region and run the
     gates that require a real trained generator.
+
+    `stride` is the training-anchor stride and is FROZEN at 15 (design §6.1) for
+    any reported run; it is exposed only so a smoke test can walk the identical
+    code path at a fraction of the cost.
 
     Only the development region is loaded.  Holding all 3.46 M bars alongside a
     CUDA context is what got the first attempt OS-killed on this 7.9 GB machine
@@ -170,7 +186,7 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256):
     ev_all = s.event_blocks(0, D.DEV_BLOCKS)
     cut = ev_all.size - n_ev                      # last n_ev dev blocks = held out
     tr_hi = int(ev_all[cut])
-    t_fit = s.train_t(0, tr_hi, 15)
+    t_fit = s.train_t(0, tr_hi, stride)
     nval = t_fit.size // 10
     t_fit, t_val = t_fit[:-nval], t_fit[-nval:]
     S = G.GenS(rung)
@@ -185,7 +201,8 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256):
     S.eval(); Dm.eval()
 
     b_te = ev_all[cut:]
-    res = {"rung": rung, "epochs": epochs, "n_train_anchors": int(t_fit.size),
+    res = {"rung": rung, "epochs": epochs, "stride": stride,
+           "n_paths": n_paths, "n_train_anchors": int(t_fit.size),
            "sec_train_S": ts, "sec_train_D": td, "n_eval_events": int(b_te.size),
            "params_S": G.n_params(S), "params_D": G.n_params(Dm),
            "val_S": hs[-1]["val"], "val_D": hd[-1]["val"]}
@@ -318,7 +335,7 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256):
         "design_haircut": HAIRCUT_DESIGN,
     }
     for f in ("DIR", "MAG"):
-        h = res["neff"][f]["haircut"]
+        h = res["neff"][f]["haircut_capped"]
         res["neff"][f]["n_eff_pooled_implied"] = float(N_POOLED * h)
         res["neff"][f]["pass"] = bool(N_POOLED * h >= NEFF_REQ_RHO03)
 
@@ -330,15 +347,16 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256):
         "DIR:S_vs_D": PL.p1(y["ret"], sig["D_ret"], sig["s_dir_a"]),
         "MAG:S_vs_D": PL.p1(y["logrv"], sig["D_lrv"], sig["s_mag_a"]),
     }
-    torch.save({"S": S.state_dict(), "D": Dm.state_dict()}, OUT / "dev_models.pt")
-    np.savez_compressed(OUT / "dev_signals.npz", **sig, blocks=b_te)
-    save("dev", res)
+    torch.save({"S": S.state_dict(), "D": Dm.state_dict()},
+               OUT / f"{out_tag}_models.pt")
+    np.savez_compressed(OUT / f"{out_tag}_signals.npz", **sig, blocks=b_te)
+    save(out_tag, res)
     return res
 
 
 # ------------------------------------------------------------------ V0 / V1
 def _synth_run(bars, name, *, tr_months=24, oos_months, epochs, rung, seed,
-               n_paths=256, chunks=20, mag_stride=1):
+               n_paths=256, chunks=20, mag_stride=1, stride=15):
     import gc
     s = W.Series(bars, name)
     bars.clear()
@@ -348,7 +366,7 @@ def _synth_run(bars, name, *, tr_months=24, oos_months, epochs, rung, seed,
     t0 = time.time()
     r = PL.run(s, (0, tr_hi), (tr_hi, oos_hi), rung=rung, seed=seed,
                epochs=epochs, n_paths=n_paths, device=DEVICE, aw_bins=BINS,
-               sigma_smooth=SIGMA, mag_stride=mag_stride)
+               sigma_smooth=SIGMA, mag_stride=mag_stride, stride=stride)
     sec = time.time() - t0
     out = {"sec": sec, "n_oos": int(r["blocks"].size),
            "summary": PL.summarise(r),
@@ -364,13 +382,21 @@ def _synth_run(bars, name, *, tr_months=24, oos_months, epochs, rung, seed,
                           ("MAG_vs_E", r["y_lrv"], r["E_lrv"], r["s_mag"])):
         ts = [PL.p1(y[k * m:(k + 1) * m], f[k * m:(k + 1) * m], sg[k * m:(k + 1) * m])
               for k in range(chunks)]
-        sub[fam] = {"t": [x["t"] for x in ts], "rho": [x["rho"] for x in ts],
-                    "mean_t": float(np.mean([x["t"] for x in ts])),
-                    "sd_t": float(np.std([x["t"] for x in ts], ddof=1)),
-                    "frac_abs_t_gt_1p96": float(np.mean(
-                        [abs(x["t"]) > 1.96 for x in ts])),
-                    "frac_abs_t_gt_2p498": float(np.mean(
-                        [abs(x["t"]) > 2.498 for x in ts]))}
+        # A window can be entirely non-finite (s_mag is NaN off the mag_stride
+        # grid), so p1 returns NaN there.  Rejection rates MUST be computed over
+        # the usable windows only: counting a NaN window as "not significant"
+        # would silently deflate the V1 size gate and the V4 surrogate gate.
+        tv = np.array([x["t"] for x in ts], dtype=float)
+        ok = np.isfinite(tv)
+        tf = tv[ok]
+        sub[fam] = {"t": list(map(float, tv)), "rho": [x["rho"] for x in ts],
+                    "n_windows": int(tv.size), "n_windows_usable": int(tf.size),
+                    "mean_t": float(tf.mean()) if tf.size else float("nan"),
+                    "sd_t": (float(tf.std(ddof=1)) if tf.size > 1 else float("nan")),
+                    "frac_abs_t_gt_1p96": (float(np.mean(np.abs(tf) > 1.96))
+                                           if tf.size else float("nan")),
+                    "frac_abs_t_gt_2p498": (float(np.mean(np.abs(tf) > 2.498))
+                                            if tf.size else float("nan"))}
     out["subsamples"] = sub
     out["arrays"] = {k: r[k] for k in ("s_dir", "s_mag", "y_ret", "y_lrv",
                                        "D_ret", "D_lrv", "E_ret", "E_lrv")}
@@ -378,17 +404,23 @@ def _synth_run(bars, name, *, tr_months=24, oos_months, epochs, rung, seed,
 
 
 def cmd_v0(rho=0.08, tent=0.5, oos_months=18, epochs=14, rung="mid", seed=0,
-           mag_stride=4):
-    nb = D.BLOCKS_PER_MONTH * (24 + oos_months) + 200
+           mag_stride=4, tr_months=24, stride=15, n_paths=256, chunks=20,
+           out_tag="v0"):
+    """`tr_months`/`stride`/`n_paths`/`chunks` are frozen at (24, 15, 256, 20) for
+    any reported run; they are exposed only so a smoke test can walk the identical
+    code path at a fraction of the cost."""
+    nb = D.BLOCKS_PER_MONTH * (tr_months + oos_months) + 200
     bars = DGP.planted(nb, seed=seed, rho=rho, tent=tent)
     orc = DGP.planted_oracle(bars)
     print(f"[{_now()}] V0 DGP oracle rho={orc['oracle_rho']:.4f}", flush=True)
-    r = _synth_run(bars, "V0", oos_months=oos_months, epochs=epochs, rung=rung,
-                   seed=seed, mag_stride=mag_stride)
+    r = _synth_run(bars, "V0", tr_months=tr_months, oos_months=oos_months,
+                   epochs=epochs, rung=rung, seed=seed, mag_stride=mag_stride,
+                   stride=stride, n_paths=n_paths, chunks=chunks)
     a = r.pop("arrays")
     z = (a["s_dir"] - a["s_dir"].mean()) * (a["y_ret"] - a["E_ret"])
     ne = neff_from(z)
     res = {"planted_rho": rho, "tent": tent, "oracle": orc, "epochs": epochs, "rung": rung,
+           "tr_months": tr_months, "stride": stride, "n_paths": n_paths,
            "sec": r["sec"], "n_oos": r["n_oos"], "summary": r["summary"],
            "subsamples": r["subsamples"], "neff": ne}
     for tag, key in (("vs_E", "DIR:S_vs_E"), ("vs_D", "DIR:S_vs_D"),
@@ -400,7 +432,7 @@ def cmd_v0(rho=0.08, tent=0.5, oos_months=18, epochs=14, rung="mid", seed=0,
     res["pass"] = bool(res.get("power_vs_E", 0.0) >= 0.80)
     print(json.dumps({k: v for k, v in res.items() if k != "subsamples"},
                      indent=2, default=float), flush=True)
-    save("v0", res)
+    save(out_tag, res)
     return res
 
 
@@ -577,6 +609,57 @@ def _frozen():
 
 BINS, SIGMA = _frozen()
 
+# ------------------------------------------------------------------ single-instance lock
+LOCK = OUT / "p8_gate_run.lock"
+
+
+def _pid_alive(pid: int) -> bool:
+    """True if `pid` is a live process.  NOTE: os.kill(pid, 0) is NOT usable here
+    -- on Windows os.kill maps a non-CTRL signal straight onto TerminateProcess,
+    so the "is it alive?" probe would kill the very process it is asking about."""
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        h = k32.OpenProcess(0x1000, False, pid)     # QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ok = k32.GetExitCodeProcess(h, ctypes.byref(code))
+        k32.CloseHandle(h)
+        return bool(ok) and code.value == 259       # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return True
+
+
+def acquire_lock(cmd: str):
+    """Refuse to start while another p8_gate_run is alive.
+
+    Both machine crashes in this research programme were made worse by the SAME
+    script being launched twice concurrently (typically once per interpreter, as
+    a silent retry).  On a 7.3 GB / 4 GB-VRAM laptop two copies of a gate stage
+    is an OOM or a thermal event, not a slowdown.  Make it impossible by
+    accident rather than by discipline."""
+    if LOCK.exists():
+        try:
+            info = json.loads(LOCK.read_text())
+        except Exception:
+            info = {}
+        pid = int(info.get("pid", -1))
+        if _pid_alive(pid):
+            raise SystemExit(
+                f"REFUSING TO START: p8_gate_run is already running "
+                f"(pid={pid}, cmd={info.get('cmd')}, started {info.get('started')}).\n"
+                f"Kill it first, or delete {LOCK} if you are certain it is stale.")
+        print(f"[{_now()}] removing stale lock (pid {pid} not alive)", flush=True)
+    LOCK.write_text(json.dumps({"pid": os.getpid(), "cmd": cmd,
+                                "started": time.strftime("%Y-%m-%d %H:%M:%S")}))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     kw = {}
@@ -584,5 +667,12 @@ if __name__ == "__main__":
         k, v = a.split("=")
         kw[k] = int(v) if v.lstrip("-").isdigit() else (
             float(v) if v.replace(".", "").isdigit() else v)
-    print(f"[{_now()}] {cmd} bins={BINS} device={DEVICE} kw={kw}", flush=True)
-    globals()[f"cmd_{cmd}"](**kw)
+    acquire_lock(f"{cmd} {kw}")
+    try:
+        print(f"[{_now()}] {cmd} bins={BINS} device={DEVICE} kw={kw}", flush=True)
+        globals()[f"cmd_{cmd}"](**kw)
+    finally:
+        try:
+            LOCK.unlink()
+        except OSError:
+            pass
