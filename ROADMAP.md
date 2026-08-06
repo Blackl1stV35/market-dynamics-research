@@ -33,3 +33,32 @@ separate.
 3. Iterate if the verification finds a fixable gap; finalize (CONFIRMED / PARTIAL /
    STILL-OPEN-with-documented-obstruction) if not.
 4. Commit to `notes/` (working) or `papers/` (finalized), update this file's status column.
+
+## Survey area #6 — statistical arbitrage theory (added 2026-08-06, branch `problem7-statarb`)
+
+`papers/statistical_arbitrage_survey.md`. New ground relative to the five earlier survey areas:
+cointegration/OU optimal control, convergence-trading risk (Liu–Longstaff, Kondor), formal
+no-statistical-arbitrage theory (Bondarenko → Rein–Rüschendorf–Schmidt; large-market asymptotic
+arbitrage), plus a fourth sub-area found while reading — relative arbitrage in stochastic portfolio
+theory (Fernholz–Karatzas–Ruf, Larsson–Ruf).
+
+Four new open problems proposed and ranked; **top recommendation OP1** (break-even data-span theorem
+for OU statistical arbitrage). Not yet attempted — this row records the survey only.
+
+Two findings from the survey worth carrying forward independently of OP1:
+
+- **Citation correction.** The commissioning brief attributed "no-statistical-arbitrage limit
+  theorems" to Jarrow–Kchia–Protter; that 2011 SIAM J. Fin. Math. paper is *"How to Detect an Asset
+  Bubble"* and has nothing to do with statistical arbitrage. Correct lineage is in §0 of the survey.
+  Also corrected: Bondarenko's characterisation of no-statistical-arbitrage is an equivalence only in
+  *complete* markets (Rein–Rüschendorf–Schmidt 2021 give an incomplete-market counterexample), and
+  the widely-quoted "fourth axiom" of HJTW is actually the *modified* axiom of Jarrow–Teo–Tse–
+  Warachka (2012).
+- **Structural finding (VERIFIED-HERE, `research/problem7_statarb/`).** For an *exactly known* OU
+  spread, no finite transaction cost eliminates the edge: `Π*(c) = √(2/π)·exp(−a*(c)²/2) > 0` for
+  every `c`, with `a*(c)` the unique root of `c = 2a − 2√2·F(a/√2)` (F = Dawson). The frictionless
+  rate is `σ√(κ/π)`; the leading cost penalty is `∝ c^{2/3}`; the large-cost decay is `≍ e^{−c²/8}`.
+  Hence "the edge did not survive costs" is *never* a pure cost statement in a correctly specified
+  model — it is a statement about estimation error, selection, or horizon. That directly reframes the
+  xauusd_system Phase 1/2 conclusion. Priority for these closed forms is explicitly **not** claimed
+  (Bertram 2010 is paywalled; see the survey's priority caveat).
