@@ -1,0 +1,14 @@
+DOGEUSDT
+Traceback (most recent call last):
+  File "D:\mdr-p7pb\applications\problem7_statarb_perpbasis\fetch_5m.py", line 50, in <module>
+    stream(FAPI, "/fapi/v1/klines", sym, "5m", OUT / f"{sym}_perp_5m.csv")
+  File "D:\mdr-p7pb\applications\problem7_statarb_perpbasis\fetch_5m.py", line 33, in stream
+    batch = _get(f"{base_url}{path}",
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\mdr-p7pb\applications\problem7_statarb_perpbasis\fetch_data.py", line 68, in _get
+    raise RuntimeError(f"{url} failed after {tries} tries")
+RuntimeError: https://fapi.binance.com/fapi/v1/klines failed after 5 tries
+DOGEUSDT
+  wrote DOGEUSDT_perp_5m.csv: 586945 bars
+  wrote DOGEUSDT_spot_5m.csv: 586732 bars
+done

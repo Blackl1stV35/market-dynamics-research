@@ -1,0 +1,141 @@
+{
+ "C1_screening_constants": {
+  "n_total": 195578,
+  "n_screen": 78231,
+  "s_bp": 14.114474027547887,
+  "mean_bp": 0.6737473456149868,
+  "kurt": 430.1188529063364,
+  "kappa_eff": 0.00816984059911937,
+  "frac_contig": 0.9999105202607695,
+  "perp_gap": 70,
+  "spot_gap": 0,
+  "max_rel_dev_vs_committed": 2.5565803181095597e-05
+ },
+ "C2_anchors": {
+  "n_anchors": 97,
+  "first": 35040,
+  "last": 99552,
+  "step": 672,
+  "tau": 17280,
+  "T_max": 35040,
+  "preregistered_count": 97,
+  "matches": true,
+  "train_start_min": 0,
+  "eval_end_max": 116832,
+  "n_heldout": 117347,
+  "every_window_inside_heldout": true,
+  "heldout_start_ms": 1679930100000.0,
+  "heldout_end_ms": 1785541500000.0
+ },
+ "C3_independent_loop": {
+  "n_cells": 64,
+  "max_abs_pnl_diff": 6.418476861114186e-17,
+  "max_abs_band_diff_quadrature": 1.671539794599608e-11
+ },
+ "C4_permutation": {
+  "dx_multiset_preserved": true,
+  "u_multiset_preserved": true,
+  "pairing_preserved": true,
+  "x0_preserved": true,
+  "length_preserved": true
+ },
+ "C5_batching": {
+  "n_b=2": {
+   "sizes": [
+    49,
+    48
+   ],
+   "total": 97,
+   "uses_every_anchor": true
+  },
+  "n_b=3": {
+   "sizes": [
+    33,
+    32,
+    32
+   ],
+   "total": 97,
+   "uses_every_anchor": true
+  },
+  "n_b=4": {
+   "sizes": [
+    25,
+    24,
+    24,
+    24
+   ],
+   "total": 97,
+   "uses_every_anchor": true
+  },
+  "n_b=5": {
+   "sizes": [
+    20,
+    20,
+    19,
+    19,
+    19
+   ],
+   "total": 97,
+   "uses_every_anchor": true
+  },
+  "N1_centre_equals_rho_bar": 8.430296087809678e-07
+ },
+ "C6_traded_vs_modelled": {
+  "corr_u_dx": 0.999128123250808,
+  "adf_p_modelled_level": 0.0007144185076537433,
+  "adf_p_traded_level": 0.9106231940883579,
+  "total_change_modelled_over_s": -0.1233511736706446,
+  "total_change_traded_over_s": -2.9407933696333854,
+  "cum_wedge_over_s": -2.817442195962696,
+  "wedge_rms_per_bar_over_s": 0.006040540696349585,
+  "note": "no increment is deleted anywhere in this design: a perpetual has no roll.  u and dx differ only by the log-vs-simple convexity of the two legs, which is what these numbers measure."
+ },
+ "C7_self_protection": {
+  "n_cells": 776,
+  "min_2H_over_ctilde": 1.0108603992976088,
+  "holds_everywhere": true,
+  "H_over_ctilde_min": 0.5054301996488044,
+  "H_over_ctilde_max": 0.7527497786782273,
+  "band_halfwidth_bp_q": [
+   9.456774978692902,
+   9.90381201688627,
+   13.514895132987
+  ]
+ },
+ "C8_data_qc": {
+  "heldout_frac_contig": 1.0,
+  "heldout_n_gaps": 0,
+  "heldout_max_gap_bars": 1.0,
+  "n_anchor_windows_containing_a_gap": 0,
+  "funding_interval_hours_unique": [
+   7.999989,
+   7.999991,
+   7.999992,
+   7.999993,
+   7.999994,
+   7.999995,
+   7.999996,
+   7.999997,
+   7.999998,
+   7.999999,
+   8.0,
+   8.000001,
+   8.000002,
+   8.000003,
+   8.000004,
+   8.000005,
+   8.000006,
+   8.000007,
+   8.000008,
+   8.000009,
+   8.000012,
+   8.000013
+  ],
+  "n_funding_stamps_heldout": 3667
+ },
+ "C9_oracle_vec": {
+  "max_rel_a_star": 8.07789040359176e-10,
+  "long_run_rate_vec_matches_scalar": 0.0,
+  "a_star_vs_quadrature": 1.4972963313653054e-08
+ }
+}

@@ -2,7 +2,9 @@ __pycache__/
 *.pyc
 .venv/
 
-# raw kline CSVs for the perp-basis test (274 MB); regenerate with
-# applications/problem7_statarb_perpbasis/fetch_{data,panel,15m}.py
+# raw kline CSVs for the perp-basis test (394 MB); regenerate with
+# applications/problem7_statarb_perpbasis/fetch_{data,panel,15m,5m}.py
 data/crypto_perpbasis/*_1h.csv
 data/crypto_perpbasis/*_15m.csv
+data/crypto_perpbasis/*_5m.csv
+data/crypto_perpbasis/_cache/

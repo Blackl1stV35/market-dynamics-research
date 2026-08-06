@@ -1,0 +1,49 @@
+100/3048    294.8s
+200/3048    639.6s
+300/3048    975.1s
+400/3048   1331.1s
+500/3048   1854.7s
+600/3048   2328.7s
+700/3048   2820.3s
+800/3048   3320.0s
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "D:\Python\Python312\Lib\multiprocessing\pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\Python312\Lib\multiprocessing\pool.py", line 48, in mapstar
+    return list(map(*args))
+           ^^^^^^^^^^^^^^^^
+  File "D:\mdr-p7pb\research\problem7_statarb\p7_pb_nulls.py", line 89, in job
+    g, _ = L.run_case(pm, ct, anc=anc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\mdr-p7pb\research\problem7_statarb\p7_pb_lib.py", line 184, in run_case
+    return PB.run_grid(smp["x"], smp["u"], anc, T_grid, tau, ctilde, dx=smp["dx"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\mdr-p7pb\applications\problem7_statarb_perpbasis\pb_engine.py", line 166, in run_grid
+    r = run(xe, ue, los, his, ctilde, dxe, fi, fr, borrow_rate_per_bar, lag)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\mdr-p7pb\applications\problem7_statarb_perpbasis\pb_engine.py", line 115, in run
+    price = held @ u
+            ~~~~~^~~
+numpy.core._exceptions._ArrayMemoryError: Unable to allocate 1.05 MiB for an array with shape (8, 17279) and data type float64
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\mdr-p7pb\research\problem7_statarb\p7_pb_nulls.py", line 148, in <module>
+    main()
+  File "D:\mdr-p7pb\research\problem7_statarb\p7_pb_nulls.py", line 128, in main
+    for i, (k, r, res) in enumerate(pool.imap_unordered(job, jobs, chunksize=2)):
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Python\Python312\Lib\multiprocessing\pool.py", line 451, in <genexpr>
+    return (item for chunk in result for item in chunk)
+                              ^^^^^^
+  File "D:\Python\Python312\Lib\multiprocessing\pool.py", line 873, in next
+    raise value
+numpy.core._exceptions._ArrayMemoryError: Unable to allocate 1.05 MiB for an array with shape (8, 17279) and data type float64
+3048 jobs to do ({'N2': 0, 'N3': 0, 'N4a': 0, 'N4b': 0, 'V4': 0, 'N3h': 0, 'N4ah': 0} already on disk)
+50/3048    679.0s
+100/3048   1028.6s
