@@ -47,3 +47,135 @@ numpy.core._exceptions._ArrayMemoryError: Unable to allocate 1.05 MiB for an arr
 3048 jobs to do ({'N2': 0, 'N3': 0, 'N4a': 0, 'N4b': 0, 'V4': 0, 'N3h': 0, 'N4ah': 0} already on disk)
 50/3048    679.0s
 100/3048   1028.6s
+150/3048   1608.7s
+2873 jobs to do ({'N2': 175, 'N3': 0, 'N4a': 0, 'N4b': 0, 'V4': 0, 'N3h': 0, 'N4ah': 0} already on disk)
+50/2873    295.9s
+100/2873    633.0s
+150/2873    898.9s
+200/2873   1199.4s
+250/2873   1665.3s
+300/2873   2066.9s
+350/2873   2457.5s
+400/2873   2797.0s
+450/2873   3154.4s
+500/2873   3521.3s
+550/2873   3849.8s
+600/2873   4183.9s
+650/2873   4553.4s
+700/2873   4898.1s
+750/2873   5223.8s
+800/2873   5526.4s
+850/2873   5671.3s
+900/2873   5693.2s
+950/2873   5713.6s
+1000/2873   5732.4s
+1050/2873   5753.6s
+1100/2873   5772.9s
+1150/2873   5794.3s
+1200/2873   5816.9s
+1250/2873   5839.1s
+1300/2873   5859.4s
+1350/2873   5883.1s
+1400/2873   5904.5s
+1450/2873   5927.5s
+1500/2873   5949.9s
+1550/2873   5972.2s
+1600/2873   5995.3s
+1650/2873   6018.3s
+1700/2873   6040.5s
+1750/2873   6064.4s
+1800/2873   6087.1s
+1850/2873   6109.7s
+1900/2873   6130.5s
+1950/2873   6153.3s
+2000/2873   6174.7s
+2050/2873   6197.7s
+2100/2873   6220.3s
+2150/2873   6242.9s
+2200/2873   6262.6s
+2250/2873   6304.9s
+2300/2873   6364.0s
+2350/2873   6425.6s
+2400/2873   6480.0s
+2450/2873   6524.6s
+2500/2873   6552.3s
+2550/2873   6567.9s
+2600/2873   6584.8s
+2650/2873   6602.1s
+2700/2873   6619.3s
+2750/2873   6636.2s
+2800/2873   6651.1s
+2850/2873   6665.6s
+wrote N2 999
+wrote N3 999
+wrote N4a 200
+wrote N4b 200
+wrote V4 250
+wrote N3h 200
+wrote N4ah 200
+total 6679.3s
+])
+  File "D:\Python\Python312\Lib\multiprocessing\connection.py", line 289, in _send_bytes
+    ov, err = _winapi.WriteFile(self._handle, buf, overlapped=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [WinError 232] The pipe is being closed
+Process SpawnPoolWorker-8:
+Traceback (most recent call last):
+  File "D:\Python\Python312\Lib\multiprocessing\pool.py", line 131, in worker
+    put((job, i, result))
+  File "D:\Python\Python312\Lib\multiprocessing\queues.py", line 396, in put
+    self._writer.send_bytes(obj)
+  File "D:\Python\Python312\Lib\multiprocessing\connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "D:\Python\Python312\Lib\multiprocessing\connection.py", line 289, in _send_bytes
+    ov, err = _winapi.WriteFile(self._handle, buf, overlapped=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [WinError 232] The pipe is being closed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Python\Python312\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "D:\Python\Python312\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "D:\Python\Python312\Lib\multiprocessing\pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "D:\Python\Python312\Lib\multiprocessing\queues.py", line 396, in put
+    self._writer.send_bytes(obj)
+  File "D:\Python\Python312\Lib\multiprocessing\connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "D:\Python\Python312\Lib\multiprocessing\connection.py", line 289, in _send_bytes
+    ov, err = _winapi.WriteFile(self._handle, buf, overlapped=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [WinError 232] The pipe is being closed
+Process SpawnPoolWorker-9:
+Traceback (most recent call last):
+  File "D:\Python\Python312\Lib\multiprocessing\pool.py", line 131, in worker
+    put((job, i, result))
+  File "D:\Python\Python312\Lib\multiprocessing\queues.py", line 396, in put
+    self._writer.send_bytes(obj)
+  File "D:\Python\Python312\Lib\multiprocessing\connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "D:\Python\Python312\Lib\multiprocessing\connection.py", line 289, in _send_bytes
+    ov, err = _winapi.WriteFile(self._handle, buf, overlapped=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [WinError 232] The pipe is being closed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Python\Python312\Lib\multiprocessing\process.py", line 314, in _bootstrap
+    self.run()
+  File "D:\Python\Python312\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "D:\Python\Python312\Lib\multiprocessing\pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "D:\Python\Python312\Lib\multiprocessing\queues.py", line 396, in put
+    self._writer.send_bytes(obj)
+  File "D:\Python\Python312\Lib\multiprocessing\connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "D:\Python\Python312\Lib\multiprocessing\connection.py", line 289, in _send_bytes
+    ov, err = _winapi.WriteFile(self._handle, buf, overlapped=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [WinError 232] The pipe is being closed
