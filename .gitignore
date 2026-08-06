@@ -6,3 +6,10 @@ __pycache__/
 # applications/problem7_statarb_perpbasis/fetch_{data,panel,15m}.py
 data/crypto_perpbasis/*_1h.csv
 data/crypto_perpbasis/*_15m.csv
+
+# problem 8 primary-instrument klines (103 MB); regenerate with
+# research/problem8_synthetic_transport/p8_fetch_data.py
+data/problem8/
+research/problem8_synthetic_transport/native/*.dll
+research/problem8_synthetic_transport/native/*.lib
+research/problem8_synthetic_transport/native/*.exp
