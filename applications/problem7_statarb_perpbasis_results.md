@@ -41,6 +41,14 @@ classes that downgrade found are each answered with a number, §6.
 > against a round-trip cost of **18.6 bp** and against Theorem 4's own path-wise floor of
 > `2H = 19.8 bp`. Every completed cycle loses 3–6 bp on average, and that is the entire result.
 >
+> **[Amended by the adversarial verification, §11.]** The "not distinguishable from the placebo in
+> either direction" reading above is withdrawn: it rests on the N2 placebo, which §7.3 of this same
+> document shows is not matched on the level's scale, and the run's own scale-repaired placebo
+> (N2b, 999 completed draws, committed but never reported here) puts the real result significantly
+> *below* it at 7 of 8 spans. N2b is invalid too, for a different reason. **The honest statement is
+> that this run contains no valid null and supports no significance claim in either direction.**
+> Everything else in this headline is reproduced independently to 2e-19 and stands. See §11.2.
+>
 > **The design's own admission gate does not survive out of sample.** G3a (≥ 8 expected band
 > reversals per evaluation window) reads **39.1** on the screening subsample that admitted
 > DOGEUSDT and **2.65** on the held-out subsample that was traded — a factor-3 failure of the
@@ -67,7 +75,9 @@ count, reproduced exactly. Estimator = window mean and sd (ddof = 1). Policy fro
 Nulls and controls, all complete: **N2** 999 increment permutations at all six cost arms
 (primary significance null), **N3** 999 single-OU draws, **N4a**/**N4b** 200 each, **V4** 250,
 plus two clearly-labelled additions **N3h**/**N4ah** (200 each) matched to the *held-out* scale.
-Total 3 048 null jobs, all finished; a separate 999-draw N2b batch-means null. Self-check
+Total 3 048 null jobs, all finished; a separate 999-draw **N2b within-block increment-permutation
+placebo** (this sentence originally called it a "batch-means null", which is N1's name — corrected,
+and its read-out, absent from §0–§10, is in §11.2). Self-check
 (`pb_selfcheck.json`) is clean: 97 anchors as pre-registered, every window inside the held-out
 sample, an independent naive-loop backtest agreeing to 6.4e-17 on 64 real cells, screening
 constants recomputed from the raw CSVs to 2.6e-5 relative, every batching using every anchor.
@@ -829,13 +839,14 @@ scale.
 | `results/pb_robustness.json` | the thirteen §10 arms plus the four non-pre-registered gate-failing names |
 | `results/pb_selfcheck.json` | C1–C8 pre-flight checks |
 | `results/pb_null_{N2,N3,N4a,N4b,V4,N3h,N4ah}.json` (+ `.jsonl` checkpoints) | 3 048 null replications |
-| `results/pb_null_N2b.json` | the 999-draw batch-means null |
+| `results/pb_null_N2b.json` | the 999-draw **within-block increment-permutation** placebo (§11.2 — §0 and this row originally called it a "batch-means null", which is N1's name and is wrong) |
+| `results/pb_adversarial_verification.json` | §11: the independent rebuild, the N2b read-out, the arithmetic audits, the near-miss scan |
 | `results/pb_*.log` | run logs, including the `MemoryError` and its checkpointed resume |
 
 Scripts: `research/problem7_statarb/p7_pb_{lib,main,nulls,null_n2b,diagnostics,robustness,report,selfcheck}.py`,
 driver `p7_pb_runall.sh`; engine `applications/problem7_statarb_perpbasis/pb_engine.py`
 (oracle side imported unchanged from `applications/problem7_statarb/engine.py`, frozen in the
-first test).
+first test). Verification: `research/problem7_statarb/p7_pb_adversarial_verify.py`.
 
 ---
 
@@ -843,3 +854,182 @@ first test).
 applied as written and were not reinterpreted after seeing the data; every place where a
 different pre-registered choice would have changed a clause is disclosed in place (§2(i), §4,
 §5.4).*
+
+---
+
+## 11. Adversarial verification, 2026-08-06 → **DOWNGRADED (narrowly)**
+
+*Independent pass, run after §0–§10 were committed at `a678ee1`. Reproduction script
+`research/problem7_statarb/p7_pb_adversarial_verify.py`, output
+`results/pb_adversarial_verification.json`. The reproduction half imports **nothing** from
+`pb_engine.py` or `p7_pb_lib.py`: it re-reads the raw klines, rebuilds `x = ln F − ln S` and the
+exact traded stream `u` from the pre-registration's own formulas, re-types the design constants
+from the pre-registration **text**, obtains `a*(c)` by `brentq` on
+`c = 2a − 2√2·Dawson(a/√2)` (the committed engine uses a 400 001-point interpolation grid), and
+runs a plain-Python-loop backtest.*
+
+**Verdict: the document's conclusion stands; one headline sub-claim does not.**
+NO VERDICT, the mechanical AMBIGUOUS arithmetic, every instrument-level finding, and every
+pre-registered number are confirmed. What is downgraded is the **significance framing**: the claim
+that the result is "not distinguishable from the placebo in *either* direction" rests entirely on a
+null the document itself proves mis-specified, and the run's own better-scaled null — computed,
+committed, and never reported — points the other way at 7 of 8 spans.
+
+### 11.1 What reproduces
+
+* **The primary read-out reproduces to machine zero.** `max |ρ̄_independent − ρ̄_committed| =
+  2.2e-19` across all eight spans. So do the modelled-stream read-out, gross, cost,
+  reversals/window, units/window, frac-in-market, frac-anchors-positive, the per-anchor median,
+  and the fraction of windows with zero reversals (0.34–0.37). 97 anchors, first at bar 35 040,
+  last evaluated bar 116 831 (0-indexed), every window inside the held-out sample.
+* **The lag ladder reproduces, and the cost really is bit-identical** across lags 0/1/2 —
+  re-verified with independent code, not taken from the self-check. lag-0 net
+  +0.000296…+0.000340, lag-1 −0.000098…−0.000128, lag-2 −0.000155…−0.000307.
+* **§2(iii)'s recomputation at the traded parameters reproduces exactly**: evaluated span
+  `s` = 3.826 bp, `κ_eff` = 0.004112/bar, `c` = 4.8619, `a*` = 2.8523, `𝒜` = 7.9340,
+  `T*` = 200.97 days, oracle 5.616e-5; `ρ̄/oracle` = −6.47…−8.41 in the evaluated sd's own units;
+  held-out-pooled `T*` = 152.4 days and ratios −1.62…−2.11. The frozen oracle is 42.4× too large.
+* **§5.3's dissection of the 1-hour arm reproduces in every particular**: per-anchor median
+  exactly 0.0 at all eight spans; 38.1–48.5 % of anchors non-zero-and-positive; the top anchor at
+  T = 7 d is +0.002749 and the second +0.002638; dropping the top three of 97 takes the mean from
+  +0.0001157 to +0.0000386; 1.19–1.44 reversals/window; frac-in-market 0.511–0.636; gross/cost
+  0.906–1.314.
+* **§7.1's Table 7 explanation is a real explanation, not a wave-through.** Year 2 is confirmed
+  the *least* persistent block (AR(1) 0.633 against 0.924/0.927) with the *highest* `κ_eff`
+  (0.00995 vs 0.00371/0.00387), so the 1081× ratio cannot be a near-unit-root artifact; it is
+  `a*` = 5.06 ⇒ `exp(a*²/2)` = 3.6e5 ⇒ 9.1e-4 expected Gaussian crossings against 2 observed
+  fat-tail crossings.
+* **§7.4's seed defect is real.** Four fresh interpreters returned 47046 / 36911 / 96023 / 97231
+  for `abs(hash("N2")) % 99991`; `PYTHONHASHSEED` is unset. §7.5 is real: `rho_bar_with_carry`
+  equals `rho_bar` to the last digit at all eight spans in all six arms, and
+  `D8_episodes.carry_over_s` is a row of exact zeros.
+* **§7.3's diagnosis of N2 is real**, re-measured on 30 fresh draws: placebo level sd 185 bp
+  (5/50/95 % = 114/181/267) against the real 5.00 bp; median plug-in `ŝ` 16.9 bp at T = 7 d and
+  123 bp at T = 365 d against the real 1.50 and 6.20 bp (the real side matches the write-up's
+  numbers exactly). The write-up's own 148 bp / 17.9 bp / 178.5 bp came from a different 30 draws
+  and sit inside this spread; the level sd of a random walk is itself highly dispersed.
+* **No silent exclusion anywhere.** All 4 047 committed null replications are NaN-free and
+  Inf-free, so the `np.nanmean` inside `p7_pb_nulls._means` never dropped a cell; no `.jsonl`
+  checkpoint contains a duplicate `rep`; every draw count is exactly as pre-registered; batching
+  is 49+48 / 33+32+32 / 25+24+24+24 / 20+20+19+19+19, total 97 in every case.
+* **The near-unit-root pathology that broke the first test is genuinely absent**:
+  `frac(ρ̂_MLE ≥ 1) = 0.000` at every span over 776 cells, median `ŝ_MLE/ŝ_sample` = 0.99995.
+* **The rules were frozen and were not touched.** `git diff 198301a..HEAD` on the
+  pre-registration is **empty** — §9.1/§9.2/§9.3 are byte-identical to the freeze commit, which
+  precedes every result file. The mechanical decision-rule arithmetic in `pb_primary.json`
+  matches the frozen §9.1 clause by clause, and the write-up did not stretch it.
+
+### 11.2 The one material finding — an unreported null that reverses a headline sub-claim
+
+`results/pb_null_N2b.json` holds **999 completed draws** of a within-block
+increment-permutation placebo (blocks of `τ` = 17 280 bars, `np.array_split`, every increment used
+once). Its own docstring says it exists because "a uniform permutation … builds a placebo that is
+far more volatile than the real series over the calendar span the design actually evaluates" —
+i.e. it is a partial repair of exactly the defect §7.3 identifies. **Its numbers appear nowhere in
+§0–§10.** It is named twice, both times mislabelled as "the 999-draw batch-means null" (batch-means
+is N1), which is why the omission is easy to miss. Read out here for the first time:
+
+| | 7 | 14 | 28 | 56 | 112 | 182 | 273 | 365 |
+|---|---|---|---|---|---|---|---|---|
+| N2b placebo mean `ρ̂` | +0.000159 | +0.000235 | +0.000317 | +0.000409 | +0.000502 | +0.000557 | +0.000590 | +0.000609 |
+| `p`(placebo ≤ real) | 0.077 | **0.039** | **0.022** | **0.009** | **0.002** | **0.003** | **0.001** | **0.001** |
+| Holm (negative direction) | 0.078 | 0.078 | 0.066 | **0.036** | **0.012** | **0.015** | **0.008** | **0.008** |
+
+**7 of 8 spans raw, 5 of 8 after Holm.** The frozen REFUTING branch's third clause is
+"pooled N2 `p`(placebo ≤ real) `< 0.05` at ≥ 5 of 8". Under the frozen N2 it fires 0/8, which is
+what §4 and §6.3 report and what §6.3 calls the design change that "worked exactly as intended".
+Under the run's own scale-repaired placebo it fires at 7/8 (5/8 Holm-corrected), and the secondary
+`n_b = 3` N1 interval already fires the branch's first clause at 5/8. Two of the three
+non-panel-size REFUTING clauses would then be satisfied.
+
+**This does not change the verdict, and it must not**: N2b is not pre-registered, §9.2 forbids any
+verdict on a one-instrument panel, and — decisively — **N2b is not a valid null either.** Verified
+directly here: permuting *within* a block preserves that block's increment **sum**, so the placebo
+level is pinned to the real level at every block boundary (`max` gap = 0.0 bp at all six interior
+boundaries, `n_blocks` = 7). Each evaluation window is therefore a Brownian bridge, and the
+placebo acquires mean reversion at exactly the band scale — which is why its rate is strongly
+*positive* (+0.00016 → +0.00061) where a no-signal placebo should bleed cost. And it is only
+partly repaired on scale: measured over 30 draws, its level sd is **104.9 bp** against the real
+5.00 bp, and **65.8 bp inside an evaluation window** against the real 3.02 bp — better than N2's
+185 bp, still 20× too wide.
+
+> **The correct statement is stronger and more honest than the one in the headline: this run has
+> no valid null.** N2 fails on the level's scale; N2b fails on bridge pinning. "Holm 0/8 in both
+> tails" is therefore not evidence that the result is indistinguishable from a no-signal series —
+> it is a property of one mis-specified comparison, and swapping in the other mis-specified
+> comparison flips the sign of the answer. **No significance claim in either direction is
+> supportable from this run**, and §7.3's recommendation for the next test (a null that preserves
+> the level's scale) should be read as *mandatory*, with the additional requirement that it must
+> not pin the level inside the evaluation window.
+
+### 11.3 Smaller corrections
+
+1. **The headline's "a further ×0.36 (lag 1 → lag 2)" is wrong.** 0.35/−0.36 are the **gross/cost**
+   ratios in §3's own table, not a gross multiplier. The measured lag-1→lag-2 gross multiplier is
+   0.724 / 0.767 / 0.672 / 0.373 / 0.401 / 0.024 / −0.444 / −0.736 across the eight spans. The
+   qualitative claim (gross collapses again and turns negative at long spans) is correct; the
+   number is not. Related: the lag-0→lag-1 ratio is **4.59–5.18** across spans, so the quoted
+   "×4.6" is the low end, not the typical value.
+2. **"Cost per completed reversal = 18.60 bp" (§1) is the definitional cost, not the realised
+   one.** The policy trades **2.93–3.14 units per completed reversal**, not 2, because 34–37 % of
+   windows complete no reversal yet still pay entry and forced terminal liquidation. Realised cost
+   per completed reversal is **27.3–29.2 bp** against gross of 12.2–15.5 bp, so the per-cycle
+   deficit is ≈ 14 bp, not the "3–6 bp" the table implies. The sharper and correct summary is the
+   one §3 already contains: **the policy pays 1.9–2.3× its gross** (gross/cost 0.437–0.531).
+3. **Table 8 is not on a common scale across sampling frequencies.** The three frequency arms are
+   per-**bar** rates on 5-, 15- and 60-minute bars, each normalised by a different screening sd
+   (14.10 / 14.11 / 12.68 bp). In per-15-minute-bar-equivalent units the 1-hour arm is
+   +2.9e-5…+5.3e-5 (four times smaller than tabulated) and the 5-minute arm is
+   −0.00089…−0.00103 (three times more negative). Both corrections push in the direction §5.3 and
+   §8 already argue for, so no conclusion moves — but the table should carry the conversion.
+4. **§2(ii)'s third piece of evidence proves less than it says.** On `N3h` the theorem is
+   *exactly true*, so `frac(slope < 0) = 1.000` is the theorem's own prediction — it cannot
+   simultaneously be evidence that the negative slope "has nothing to do with the theorem". What
+   N3h/N4ah establish is the weaker and still-decisive claim the section's last paragraph makes:
+   at the held-out scale the two hypotheses no longer make opposite predictions, so **P2a has no
+   discriminating power**. Only the N2-placebo curve and the screening replication support the
+   cost-channel attribution.
+5. **A third near-miss was not disclosed.** §4 lists two. Under the **frozen primary `n_b = 2`
+   batching**, the `T2_×4` cost arm's N1 interval excludes positive values at **5 of 8** spans —
+   the REFUTING threshold, on the primary construction rather than the secondary one. It changes
+   nothing (that arm's N2 clause is 0/8 and its slope is negative), but it belongs in the list.
+   Relatedly, §1's "two arms cross a nominal 5 % threshold on the REFUTING slope clause" is loose:
+   `T2_×4`'s slope is −0.029, so it cannot satisfy a clause requiring `slope > 0`; only
+   `T1_taker_measured` does. §4 states this correctly.
+6. **§5.5's "and nothing else" is false on its own numbers.** Ordering the five names by held-out
+   `c = c̃/s` gives FIL 0.94 < KNC 1.14 < THETA 1.41 < BNB 2.82 < DOGE 3.72, while the outcomes are
+   FIL +, KNC −0.0156, THETA −0.0428, BNB −0.000064, DOGE −0.00012 — non-monotone by two orders of
+   magnitude. The ordering variable is the one the *previous sentence* names: whether the band is
+   crossed at a sane rate (THETA and KNC trade 121–945 reversals per window).
+7. **`N4ah` is matched on scale but not on the held-out ACF.** Its `(w_f, κ_f, κ_s)` are still the
+   **screening** hourly two-component fit divided by 4. Measured here, `κ_h` flatness at 15 min is
+   120 on the screening sample, 158 on the held-out sample and 134 on the span actually evaluated,
+   so §8 item 5's "neither the single-OU nor the two-timescale specification accounts for the gap"
+   is one notch weaker than stated: the two-component control tested was not refitted out of
+   sample.
+8. **Two roundings go the generous way**: the wedge is 6.3–21.2 % of gross, not "6–22 %"; the real
+   curve is 2.2–3.9× below `N4ah`'s q05, not "2.2× to 3.6×".
+
+### 11.4 The failure classes the first test's verification named — checked again, independently
+
+| first test's defect | status here |
+|---|---|
+| **traded ≠ modelled series** (deleted roll increment) | **absent.** No increment is deleted; `corr(u, Δx) = 0.9991` out of sample; the wedge is +6.3 to +21.2 % of gross and *favourable*, and arm 9 (modelled stream) is more negative at every span. Confirmed independently. The *second-order* version is real and §7.6 catches it: the screened regime (`c` = 1.32) is not the traded regime (`c` = 3.72–10.9), and my recomputation confirms every number in that table. |
+| **an aggregate that silently truncates** | **absent in the batching** (`np.array_split`, every anchor, verified) and **absent in the nulls** (no NaN in 4 047 draws, no duplicate reps). **Present in the reporting**, in a new form: an entire completed 999-draw null is omitted from the narrative (§11.2). That is the same failure *class* — a statistic that excludes something without saying so — relocated from the batching into the write-up. |
+| **near-unit-root estimator divergence** | **absent.** `frac(ρ̂ ≥ 1) = 0.000`, median `ŝ_MLE/ŝ_sample` = 0.99995, arm 3 moves `ρ̄` in the fifth significant figure. |
+| **one tail of the primary null reported** | **fixed** — both tails are pre-registered and both are printed. But §6.3's conclusion that "that design change worked exactly as intended" does not survive §11.2: the clause is only as good as the null it is evaluated against, and this run's null is mis-specified in a way the document itself demonstrates. |
+
+### 11.5 Net
+
+**Real evidence *about the instrument*, and none about the theorem.** The document says so and is
+right to. The perp–spot basis NO-GO is confirmed and strengthened out of sample; the 15-minute
+timescale of the reversion, the `2H/c̃` = 1.011 minimum margin, the 12.2–15.5 bp gross against a
+27–29 bp realised cost per completed reversal, and the `c = c̃/s` non-transferability of the
+admission gate are all reproduced and all stand. **The theorem is untouched, as it was designed to
+be.** What the run cannot support is any statement of the form "the result is (not) significantly
+different from no signal", because it contains no valid null — and the write-up's headline leans on
+one. Carry three requirements into the cross-venue perp–perp test, not two: the lag-0/1/2 gross
+ladder before trusting any sign; re-verification of every admission gate on the held-out subsample;
+and a null that preserves the level's scale **without** pinning the level inside the evaluation
+window (a stationary/phase-randomisation bootstrap, or a sign-flip applied to the position rather
+than the price).

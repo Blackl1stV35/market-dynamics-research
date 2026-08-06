@@ -1,0 +1,400 @@
+{
+ "label": "independent adversarial verification; imports no project code",
+ "A_independent_rebuild": {
+  "n_total_bars": 195578,
+  "n_screen": 78231,
+  "n_heldout": 117347,
+  "s_screen_bp": 14.114474027547887,
+  "s_heldout_bp": 5.004714341554265,
+  "n_anchors": 97,
+  "first_anchor": 35040,
+  "last_evaluated_bar": 116831,
+  "rho_bar": [
+   -0.00012306618782274498,
+   -0.00012517770410476651,
+   -0.0001222111130058686,
+   -0.00010799102194232832,
+   -9.840942030752748e-05,
+   -0.00010816973803508182,
+   -0.00012800338213446113,
+   -0.0001168927533011903
+  ],
+  "max_abs_diff_vs_committed": 2.168404344971009e-19,
+  "gross_over_s": [
+   0.00011672466498738038,
+   0.00010675115353125636,
+   9.949715090382105e-05,
+   0.00010585524679325889,
+   0.00011150585084100846,
+   0.00010960752828755659,
+   9.920827839710035e-05,
+   0.00010953270771296087
+  ],
+  "cost_over_s": [
+   0.0002397908528101251,
+   0.00023192885763602254,
+   0.0002217082639096893,
+   0.0002138462687355868,
+   0.0002099152711485356,
+   0.00021777726632263807,
+   0.00022721166053156106,
+   0.0002264254610141508
+  ],
+  "reversals_per_tau": [
+   2.1443298969072164,
+   2.0412371134020617,
+   1.907216494845361,
+   1.8041237113402062,
+   1.7525773195876289,
+   1.8556701030927836,
+   1.9793814432989691,
+   1.9690721649484537
+  ],
+  "units_per_tau": [
+   6.288659793814433,
+   6.082474226804123,
+   5.814432989690721,
+   5.608247422680412,
+   5.505154639175258,
+   5.711340206185567,
+   5.958762886597938,
+   5.938144329896907
+  ],
+  "frac_windows_zero_reversals": [
+   0.3402061855670103,
+   0.3402061855670103,
+   0.3711340206185567,
+   0.3711340206185567,
+   0.36082474226804123,
+   0.36082474226804123,
+   0.36082474226804123,
+   0.36082474226804123
+  ],
+  "lag_ladder": {
+   "lag0": {
+    "gross": [
+     0.0005356014755017297,
+     0.0005349282140051899,
+     0.0005244506536464354,
+     0.0005191730106238558,
+     0.0005402442967058389,
+     0.0005643737062839571,
+     0.0005644458267880702,
+     0.0005668885578210157
+    ],
+    "net": [
+     0.00029581062269160425,
+     0.000302999356369167,
+     0.0003027423897367456,
+     0.00030532674188826867,
+     0.00033032902555730267,
+     0.0003465964399613185,
+     0.0003372341662565087,
+     0.0003404630968068646
+    ],
+    "cost_bit_identical_to_lag1": true
+   },
+   "lag2": {
+    "gross": [
+     8.455139058919777e-05,
+     8.192241805784494e-05,
+     6.687173925964793e-05,
+     3.944716591103788e-05,
+     4.468452651485842e-05,
+     2.6852117979228564e-06,
+     -4.4011801378386355e-05,
+     -8.066100811513719e-05
+    ],
+    "net": [
+     -0.00015523946222092768,
+     -0.000150006439578178,
+     -0.00015483652465004183,
+     -0.0001743991028245494,
+     -0.00016523074463367768,
+     -0.00021509205452471567,
+     -0.00027122346190994775,
+     -0.0003070864691292883
+    ],
+    "cost_bit_identical_to_lag1": true
+   },
+   "gross_ratio_lag0_over_lag1": 5.079273628184973,
+   "gross_ratio_lag2_over_lag1_per_span": [
+    0.72436610204312,
+    0.7674148273616392,
+    0.6720970264192742,
+    0.37265196677572693,
+    0.4007370570946292,
+    0.024498424878975224,
+    -0.44363033095101795,
+    -0.7364102449335567
+   ]
+  }
+ },
+ "B_N2b_unreported": {
+  "n_draws": 999,
+  "placebo_mean": [
+   0.0001593491548178818,
+   0.00023484365242892817,
+   0.0003173673516422092,
+   0.0004089967783688123,
+   0.0005016571636178613,
+   0.0005573398942550791,
+   0.0005896923667110327,
+   0.0006086340788871825
+  ],
+  "placebo_median": [
+   0.00017625895809211158,
+   0.0002510522037127741,
+   0.0003388664647022814,
+   0.0004213233371961152,
+   0.0005046796312696247,
+   0.0005403911931863287,
+   0.0005825605648322718,
+   0.0006087566939615618
+  ],
+  "p_placebo_ge_real": [
+   0.924,
+   0.962,
+   0.979,
+   0.992,
+   0.999,
+   0.998,
+   1.0,
+   1.0
+  ],
+  "p_placebo_le_real": [
+   0.077,
+   0.039,
+   0.022,
+   0.009,
+   0.002,
+   0.003,
+   0.001,
+   0.001
+  ],
+  "holm_le": [
+   0.078,
+   0.078,
+   0.066,
+   0.036,
+   0.012,
+   0.015,
+   0.008,
+   0.008
+  ],
+  "spans_p_le_below_05": 7,
+  "holm_le_rejections": 5,
+  "real_slope": -0.008680966223114381,
+  "placebo_slope_q": [
+   -0.5272297589757237,
+   -0.30194270732595735,
+   -0.05259358965115546
+  ],
+  "frac_placebo_slope_neg": 0.974974974974975,
+  "p_slope_neg": 0.974,
+  "p_slope_pos": 0.027,
+  "block_bars": 17280,
+  "n_blocks": 7,
+  "level_pinned_to_real_at_block_boundaries": true,
+  "max_abs_level_gap_at_boundaries_bp": 0.0,
+  "note": "within-block permutation preserves each block's increment SUM, so the placebo level equals the real level at every block boundary: each evaluation window is a Brownian bridge and the placebo therefore acquires mean reversion at exactly the band scale.  N2b is better scaled than N2 but is NOT a valid no-signal null either.",
+  "placebo_level_sd_bp_mean": 104.92885688514447,
+  "placebo_within_window_sd_bp_mean": 65.84533882995565,
+  "real_within_window_sd_bp_mean": 3.017633188625874
+ },
+ "C_N2_scale": {
+  "real_level_sd_bp": 5.004714341554265,
+  "placebo_level_sd_bp_mean": 185.22627779051484,
+  "placebo_level_sd_bp_q": [
+   113.96631692905582,
+   181.26123132480737,
+   267.4799150462592
+  ],
+  "real_median_s_hat_bp_T7d": 1.4981169534231837,
+  "real_median_s_hat_bp_T365d": 6.19809266539734,
+  "placebo_median_s_hat_bp_T7d": 16.926355064220413,
+  "placebo_median_s_hat_bp_T365d": 122.79268432832929,
+  "n_draws": 30
+ },
+ "D_arithmetic": {
+  "gross_bp_per_window": [
+   28.468925320411152,
+   26.036404714270567,
+   24.267167174828074,
+   25.817894753065186,
+   27.19606640742794,
+   26.733069122200202,
+   24.19671171606243,
+   26.714820525377707
+  ],
+  "cost_bp_per_window": [
+   58.48453608247415,
+   56.56701030927825,
+   54.074226804123604,
+   52.15670103092773,
+   51.1979381443298,
+   53.115463917525666,
+   55.41649484536073,
+   55.22474226804113
+  ],
+  "gross_bp_per_completed_reversal": [
+   13.276373827307124,
+   12.75520837012245,
+   12.723866032207152,
+   14.31049023455613,
+   15.517755538355942,
+   14.40615391585233,
+   12.22438039821904,
+   13.567212518123757
+  ],
+  "realised_cost_bp_per_completed_reversal": [
+   27.274038461538428,
+   27.712121212121165,
+   28.352432432432376,
+   28.909714285714227,
+   29.21294117647053,
+   28.623333333333274,
+   27.996874999999953,
+   28.046073298429263
+  ],
+  "definitional_cost_bp_per_reversal": 18.6,
+  "units_per_completed_reversal": [
+   2.932692307692308,
+   2.9797979797979797,
+   3.048648648648648,
+   3.108571428571428,
+   3.1411764705882352,
+   3.077777777777778,
+   3.0104166666666665,
+   3.0157068062827226
+  ],
+  "gross_over_cost": [
+   0.48677697092894157,
+   0.4602754250563604,
+   0.4487751117132479,
+   0.4950062838091651,
+   0.5311945635537262,
+   0.5033010568016429,
+   0.43663374566693824,
+   0.48374731014068895
+  ],
+  "note": "the write-up's section 1 table compares gross/reversal with the DEFINITIONAL 18.60 bp; the realised cost per completed reversal is cost/rev, larger because 34-37 % of windows complete no reversal yet still pay entry and forced terminal liquidation."
+ },
+ "D_cross_frequency_units": {
+  "note": "Table 8 tabulates PER-BAR rates on 5/15/60-minute bars normalised by different screening sds; the arms are not on a common scale.",
+  "rho_1h_as_tabulated": [
+   0.0001156870998356783,
+   9.376642143423768e-05,
+   0.00010184613657771108,
+   1.3235387428531161e-05,
+   -6.844369060280843e-05,
+   -4.347506110275609e-05,
+   4.130642330801063e-05,
+   0.0002113896244973915
+  ],
+  "rho_1h_per_15min_equivalent": [
+   2.8921774958919576e-05,
+   2.344160535855942e-05,
+   2.546153414442777e-05,
+   3.3088468571327902e-06,
+   -1.7110922650702107e-05,
+   -1.0868765275689022e-05,
+   1.0326605827002657e-05,
+   5.2847406124347874e-05
+  ],
+  "rho_5m_as_tabulated": [
+   -0.000341847191380228,
+   -0.00033955834428840644,
+   -0.00033892138357297503,
+   -0.00033175902342901615,
+   -0.00031650192465230086,
+   -0.00030608617002268935,
+   -0.0002999759605102148,
+   -0.0002978982518696765
+  ],
+  "rho_5m_per_15min_equivalent": [
+   -0.001025541574140684,
+   -0.0010186750328652194,
+   -0.001016764150718925,
+   -0.0009952770702870485,
+   -0.0009495057739569026,
+   -0.000918258510068068,
+   -0.0008999278815306443,
+   -0.0008936947556090294
+  ],
+  "s_screen_bp_1h": 12.677038475729322,
+  "s_screen_bp_5m": 14.104485402130729,
+  "s_screen_bp_15m": 14.114474027547887
+ },
+ "E_decision_rule_scan": {
+  "by_arm": {
+   "T2_primary": {
+    "c": 1.31779618310236,
+    "spans_rho_positive": 0,
+    "N1_nb2_spans_excluding_positive": 0,
+    "N1_nb3_spans_excluding_positive": 5,
+    "N2_spans_p_le_below_05": 0,
+    "slope": -0.008680966223114381,
+    "p_slope_pos": 0.162,
+    "REFUTING_clause1_fires": false,
+    "REFUTING_slope_clause_fires": false
+   },
+   "T2_x0.5": {
+    "c": 0.65889809155118,
+    "spans_rho_positive": 0,
+    "N1_nb2_spans_excluding_positive": 0,
+    "N1_nb3_spans_excluding_positive": 2,
+    "N2_spans_p_le_below_05": 0,
+    "slope": -0.06708374725602337,
+    "p_slope_pos": 0.36,
+    "REFUTING_clause1_fires": false,
+    "REFUTING_slope_clause_fires": false
+   },
+   "T2_x2": {
+    "c": 2.63559236620472,
+    "spans_rho_positive": 0,
+    "N1_nb2_spans_excluding_positive": 0,
+    "N1_nb3_spans_excluding_positive": 0,
+    "N2_spans_p_le_below_05": 0,
+    "slope": -0.002708074809615979,
+    "p_slope_pos": 0.064,
+    "REFUTING_clause1_fires": false,
+    "REFUTING_slope_clause_fires": false
+   },
+   "T2_x4": {
+    "c": 5.27118473240944,
+    "spans_rho_positive": 0,
+    "N1_nb2_spans_excluding_positive": 5,
+    "N1_nb3_spans_excluding_positive": 8,
+    "N2_spans_p_le_below_05": 0,
+    "slope": -0.029155218734816402,
+    "p_slope_pos": 0.03,
+    "REFUTING_clause1_fires": true,
+    "REFUTING_slope_clause_fires": false
+   },
+   "T1_taker_measured": {
+    "c": 2.9365877910560436,
+    "spans_rho_positive": 0,
+    "N1_nb2_spans_excluding_positive": 0,
+    "N1_nb3_spans_excluding_positive": 0,
+    "N2_spans_p_le_below_05": 0,
+    "slope": 0.006730325902885062,
+    "p_slope_pos": 0.047,
+    "REFUTING_clause1_fires": false,
+    "REFUTING_slope_clause_fires": true
+   },
+   "quoted_today": {
+    "c": 2.3306372031826457,
+    "spans_rho_positive": 0,
+    "N1_nb2_spans_excluding_positive": 0,
+    "N1_nb3_spans_excluding_positive": 0,
+    "N2_spans_p_le_below_05": 0,
+    "slope": -0.006216396080739392,
+    "p_slope_pos": 0.076,
+    "REFUTING_clause1_fires": false,
+    "REFUTING_slope_clause_fires": false
+   }
+  },
+  "note": "the frozen primary arm is T2_primary and the frozen batching is n_b=2; every other cell here is a section 10 robustness arm or a secondary construction and cannot create a verdict.  Reported because the write-up discloses only two of the three near-misses."
+ }
+}

@@ -14,7 +14,7 @@ This file is the compressed executive view.
 | 4 | Kyle-Back uniqueness | concrete | **PARTIAL** — frozen-linear theory now complete and provably sharp (round 2); real nonlinear problem (OP-A/OP-B) still open, with the exact remaining fence identified |
 | 5 | N-player execution rigidity | genuinely deep | **CONFIRMED** — full convex-cost rigidity theorem, extending a 2026 published result from the quadratic case to the general convex case |
 | 6 | Volterra pathwise uniqueness | genuinely deep | **STILL OPEN, as expected** — two new confirmed theorems (one answering a question the source paper posed as open), problem genuinely harder than 1-4 |
-| 7 | Break-even data span for OU stat-arb (survey area #6) | high tractability | **SOLVED (a),(b); (c) as a sketch; (d) REFUTED-as-posed and restated** — the strongest single result in the programme: an explicit, adversarially verified `1/T` law for the plug-in Bertram policy. Priority for the *oracle-side* closed forms lost to a contemporaneous preprint (see below); the estimation layer is untouched by anyone. **Pre-registered real-data test run 2026-08-06 and then adversarially verified the same day: every number reproduces (byte-exactly from the frozen seed) and there is no look-ahead, but the verdict is DOWNGRADED from REFUTING to a NO-GO on the instrument — the PnL rule deletes the monthly roll increment, which carries 124 % of HO's, 93 % of RB's and 55 % of NG's measured mean reversion, so the traded series is a unit-root process in all four cases and the test could not bear on OP1's applicability** |
+| 7 | Break-even data span for OU stat-arb (survey area #6) | high tractability | **SOLVED (a),(b); (c) as a sketch; (d) REFUTED-as-posed and restated** — the strongest single result in the programme: an explicit, adversarially verified `1/T` law for the plug-in Bertram policy. Priority for the *oracle-side* closed forms lost to a contemporaneous preprint (see below); the estimation layer is untouched by anyone. **Two pre-registered real-data tests run 2026-08-06, both adversarially verified the same day, both DOWNGRADED, and NEITHER has tested OP1.** Attempt 1 (NYMEX front calendar spreads): every number reproduces byte-exactly from the frozen seed and there is no look-ahead, but the PnL rule deletes the monthly roll increment, which carries 124 % of HO's, 93 % of RB's and 55 % of NG's measured mean reversion, so the traded series is a unit-root process in all four cases — REFUTING → NO-GO on the instrument. Attempt 2 (crypto perp–spot basis) removed that wedge structurally (no expiry, no roll, no hedge ratio, `corr(u, Δx) = 0.9991`) and failed one level up: the frozen gates admitted **1 of 57** symbols, §9.2 then forbade any verdict on a one-instrument panel, and the exploratory run has ~4.7 independent evaluation windows and **no valid null**. Verification reproduces the primary read-out to **2e-19** with a from-scratch rebuild and downgrades the significance framing only |
 
 **Zero refutations across all seven.** Every verification pass found real content to confirm and real gaps to
 report; none of the seven attempts turned out to be hollow or fabricated. Three attempts (2, 4, 7)
@@ -97,6 +97,34 @@ and check, element by element, that the control actually differs from the data i
 Corollary: **always test the series that generates PnL, not the series you fitted the model to** —
 here they differ by one deleted increment per month, and that difference is the whole result.
 
+**Sharpened a third time 2026-08-06 by problem 7's *second* applied test and its verification.**
+Three rules, each earned by a specific defect:
+
+1. **A screening gate is only as transferable as the ratio it depends on.** The perp-basis test
+   removed the modelled-vs-traded wedge structurally and then failed one level up: the gate that
+   admitted the instrument (≥ 8 band reversals per evaluation window) read **39.1** on the sample it
+   was measured on and **2.65** on the sample that was traded, because the basis's own scale
+   collapsed 14.11 → 5.00 → 1.70 bp against a contractually fixed 18.60 bp cost. Everything in a
+   band policy is a function of `c = c̃/s`, and `c` moved 1.32 → 4.86 between the two subsamples.
+   *Rule: re-evaluate every admission gate on the held-out subsample before reading any result, and
+   abort if the deciding ratio has moved materially.*
+2. **A permutation placebo is not automatically a matched null.** Permuting the increments of a
+   *stationary* series produces a random walk whose level sd is 185 bp against the real 5 bp, so a
+   *level-band* policy on the placebo trades a 12–29× wider band — which is why the test's P1 and
+   P2a had no power in either direction. The repaired within-block version fixes the scale and
+   breaks something else: it preserves each block's increment sum, pinning the placebo level to the
+   real level at every block boundary, so each evaluation window becomes a Brownian bridge and the
+   placebo acquires reversion at exactly the band scale. *Rule: validate a null on the feature the
+   policy actually keys on (here, the level), not only on its nominal size under a random walk —
+   and check what the null accidentally preserves as well as what it destroys.*
+3. **Every null that finished gets reported, whichever way it points.** The second test computed
+   999 draws of that block-permutation placebo, committed them, and reported the numbers nowhere;
+   under it the result is significantly *worse* than the placebo at 7 of 8 spans (5 of 8 after
+   Holm), against 0 of 8 under the null that was reported. The verdict does not change (that null
+   is invalid too, and the frozen rule forbids a verdict on a one-instrument panel), but the
+   headline claim "not distinguishable from a placebo in *either* direction" does not survive. This
+   is the first test's silent-truncation failure relocated from the batching into the write-up.
+
 ## Natural next steps (not started, listed for whoever picks this up)
 
 1. Problem 1's masking counterexample → the missing two-sided Tauberian lemma.
@@ -127,6 +155,24 @@ here they differ by one deleted increment per month, and that difference is the 
    band-crossing rate 4–16× below what the matched OU implies (so the ergodic rate never runs over
    a realistic horizon), and an exact OU MLE that returns `ρ̂ ≥ 1` on 50–81 % of the very training
    windows the theorem tells the trader to use.
+   **Second attempt, same day, also downgraded** (`applications/problem7_statarb_perpbasis_results.md`;
+   ROADMAP, perp-basis rows). The crypto perp–spot log-basis was chosen precisely to remove that
+   wedge — a perpetual has no expiry, no roll and no re-basing, and one contract is one coin, so
+   there is no hedge ratio either — and `corr(u, Δx) = 0.9991` confirms the traded stream *is* the
+   modelled stream. It failed one level up. The frozen band-crossing gate admitted **1 of 57**
+   symbols at retail taker fees and **1 of 5** at the only sampling frequency the design's own
+   matched control validates, so the pre-registration's §9.2 (a panel of fewer than three
+   instruments can produce neither verdict) made the primary test **NOT RUN** before any backtest
+   was spent — the improvement over attempt 1, which had to burn one to find a defect of the same
+   class. The exploratory single-instrument run is uninformative about OP1: ~4.7 independent
+   evaluation windows, and no valid null (see the process note above). **Hedge-ratio error still
+   remains the sharpest open item — two applied tests have now removed it by construction and
+   neither has been able to reach it.** What attempt 2 leaves behind, quantified and transferable:
+   the binding constraint is `c = c̃/s`; below ≈ 2 completed band crossings per evaluation window the
+   pipeline returns a *negative* rate on data that is exactly an OU obeying the theorem (which
+   partly explains attempt 1's own numbers, since it ran at 1.3–5.5); and a one-bar execution lag
+   changes gross P&L by a factor of 4.6–5.2 with cost bit-identical, so any backtest that trades at
+   the signal bar's own close is measuring bid–ask bounce.
 6. Problem 7's smaller residues, in decreasing tractability: rolling re-estimation (should beat the
    frozen-policy minimax constant); the finite-trading-horizon start-up correction; the exponential
    tail rate `λ` of the demeaned Dickey–Fuller functional analytically (measured 0.239 ± 0.003,
@@ -162,3 +208,27 @@ here they differ by one deleted increment per month, and that difference is the 
    band-crossing count within ~2× of `κτ/(√(2π)G(a*(c)))`. Carry the original caveat too: the
    theorem is about the expected long-run rate, not the dispersion of realised PnL over a finite
    horizon.
+8. **A second applied test now exists, has been run, and has been adversarially verified —
+   and the programme has learned more from its screening stage than from either backtest.**
+   `applications/problem7_statarb_perpbasis_{preregistration,results}.md`, branch
+   `applications/problem7-statarb-perpbasis`. The pre-registration built exactly the two gates
+   attempt 1's verification asked for — a significantly negative loading of the *PnL-bearing*
+   increment on the lagged signal (G2) and a direct band-crossing count (G3) — applied them to all
+   57 qualifying Binance USDT-M perp/spot pairs, and they produced the deliverable: **the crypto
+   perp–spot basis is not a viable instrument for testing OP1.** One symbol of 57 clears the
+   crossing gate at retail taker fees; six clear it hourly at the cheapest executable tier, but
+   hourly sampling is invalidated by a two-component control on which the theorem is exactly true;
+   at 15 minutes, where that control is satisfied, one of five clears G2. Verification reproduces
+   the primary read-out to **2e-19** with a rebuild that imports none of the project code, confirms
+   the pre-registration is byte-identical to its freeze commit, and finds the frozen rules were
+   applied mechanically — then downgrades the significance framing, because a completed 999-draw
+   null was left unreported and says the opposite of the one that was reported (process note 3
+   above). **Read attempt 2 as a NO-GO on the crypto perp–spot basis and as three transferable
+   methodological results — the ≈ 2-crossings-per-window floor, the execution-lag ladder, and the
+   scale-matching requirement on permutation nulls — not as evidence about OP1.** Next instrument,
+   pre-registered in advance: the **cross-venue perpetual–perpetual basis**, which keeps every good
+   property (no expiry, no roll, no hedge ratio, continuously quoted) while removing the 15 bp spot
+   leg that dominates `c = c̃/s`. It must carry four requirements: the lag-0/1/2 gross ladder before
+   any sign is trusted; re-verification of every admission gate on the held-out subsample;
+   a level-scale-preserving null that does not pin the level inside the evaluation window; and a
+   panel of at least three instruments.

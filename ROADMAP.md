@@ -436,3 +436,177 @@ e-foldings; use a continuously quoted single series with no re-basing (Amaral's 
 regime, or a spot instrument); enough independent evaluation windows that the interval construction
 does not decide the verdict; and a per-instrument requirement in the REFUTING branch symmetric with
 CONFIRMING's.
+
+### OP1 — second pre-registered REAL-DATA test (crypto perp–spot basis), 2026-08-06, branch `applications/problem7-statarb-perpbasis`
+
+Pre-registration `applications/problem7_statarb_perpbasis_preregistration.md` (frozen at `198301a`,
+and **byte-identical since** — `git diff 198301a..HEAD` on that file is empty); results
+`applications/problem7_statarb_perpbasis_results.md` §0–§10 (`a678ee1`); adversarial verification
+§11 of the same file; scripts `research/problem7_statarb/p7_pb_*.py`, engine
+`applications/problem7_statarb_perpbasis/pb_engine.py`; raw output
+`applications/problem7_statarb_perpbasis/results/`.
+
+**Instrument, chosen to remove the confound that sank the first test.** Binance USDT-M perpetual
+vs Binance spot, same symbol, same venue, same numéraire: `x = ln F − ln S`. A perpetual has **no
+expiry, no roll and no re-basing**, so the traded stream *is* the quoted stream and the PnL rule
+cannot delete part of the reversion; and one perp contract is one coin, so the delta-neutral book
+is contractually `(+1, −1)` — **no hedge ratio anywhere**, exactly as in the first test.
+
+**Headline: the pre-registration stage is the deliverable, and it is a NO-GO reached before
+spending a backtest.** All 57 qualifying symbols were screened on the first 40 %. At Binance retail
+taker fees **1 of 57** clears the band-crossing feasibility gate G3a. At the cheapest executable
+tier (maker + BNB, `c̃` = 18.60 bp flat) 6 of 57 clear it hourly — but hourly sampling is rejected
+by its **own matched control** (V-F: on a two-component OU fitted to each name's screening ACF, on
+which the theorem is exactly true, `R/Π̃*` is negative at Δ = 1 h for four of five and solidly
+positive at 15 min and 5 min). At Δ = 15 min, where the design is valid, only **1 of 5** clears the
+tradeable-reversion gate G2. §9.2 of the pre-registration fixes in advance that a panel of fewer
+than three instruments can produce neither verdict, so §9.3 declares the **primary test NOT RUN**
+and prescribes a single labelled-**exploratory** DOGEUSDT run.
+
+**Verdict: NO VERDICT, by the frozen rule.** The exploratory run was executed in full (3 048 null
+jobs plus a 999-draw block-permutation placebo, six cost arms, five attribution controls, all
+thirteen §10 robustness arms). Evaluated mechanically, the frozen §9.1 arithmetic gives **1 of 5
+CONFIRMING clauses and 0 of 4 REFUTING clauses ⇒ AMBIGUOUS**, had a verdict been permitted.
+**This test is uninformative about OP1 and informative about the instrument.**
+
+**Prediction by prediction (exploratory).** (i) `ρ̄(T) < 0` at 0/8 spans in all six cost arms — but
+Holm 0/8 in *both* tails against the frozen N2 placebo (`p ∈ [0.33, 0.67]`, crossing ½ between
+T = 28 d and 56 d); the secondary `n_b = 3` N1 interval excludes positive at 5/8, the frozen
+`n_b = 2` at 0/8. (ii) slope −0.0087 has the theorem's sign, but 85 % of martingale placebos share
+it and `p = 0.839`; at the **held-out** scale both the single-OU control (`N3h`) and the
+two-component control (`N4ah`) give slope < 0 in ≥ 98.5 % of draws, so P2a's discriminating power —
+the design's declared sharp test, resting on `N4a`'s 0.110 at the *screening* scale — does not
+exist on the sample that was traded. (iii) `P̂ < 0`, so P3b is undefined; P3a is 0/8 inside N3's
+band, but N3 trades 24 reversals/window against the real 1.9 and is not a matched control. The
+frozen `T* = 27.7 d` and oracle 2.38e-3 describe `c = 1.318`; **the data actually evaluated has
+`c` = 4.862, `𝒜` = 7.934, `T*` = 201 days and oracle 5.62e-5**, so `ρ̄/oracle` is −6.5…−8.4, not
+the −0.05 the frozen constants give. (iv) ordering reversed at every span (`Δ_μ − Δ_s < 0`,
+`p = 0.653`) with 79.6 % power and a structurally degenerate `T = T_max` column — **untested in a
+cost-dominated regime, not falsified**.
+
+**What is real, and it is about the instrument.** (a) **The reversion lives inside one 15-minute
+bar.** With cost bit-identical, gross falls ×4.6–5.2 from lag 0 to lag 1 and again to lag 2, where
+it turns negative at the long spans (`β_nolag/β_lag1` = 8.8 out of sample). Any perp-basis backtest
+that trades at the signal bar's own close is measuring bid–ask bounce; the real-data ratio sits at
+the top of the range V5 predicted from synthetic ground truth. (b) **The margin is arithmetically
+too thin.** Realised gross per completed reversal is 12.2–15.5 bp against Theorem 4's own
+`2H` = 19.8 bp floor and a realised cost of 27–29 bp per completed reversal (the policy trades
+2.9–3.1 units per reversal, because 34–37 % of windows complete none yet still pay entry and forced
+liquidation). `min 2H/c̃ = 1.0109` over 776 cells: the band is at most 1 % wider than break-even at
+its tightest. (c) **The admission gate does not transfer.** G3a — the gate that produced the NO-GO
+and admitted DOGEUSDT — reads **39.1 in-sample and 2.65 out**, because `s` collapsed
+14.11 → 5.00 → 1.70 bp against a contractually fixed 18.60 bp cost, i.e. `c` went 1.32 → 3.72 → 10.9
+between the sample the gate was measured on and the sample it was applied to. The collapse is
+panel-wide (BNB ×0.58, THETA ×0.58, KNC ×0.89, DOGE ×0.35; only FIL rose, ×1.54). **This is the
+first test's defect in its new form**: there the traded series was not the modelled series; here it
+is, but *the traded regime is not the screened regime*. (d) Neither the single-OU nor the
+two-timescale specification accounts for the gap: at the held-out scale `N3h` recovers the 1/T rise
+and is positive in 83 % of draws by T = 365 d, yet the real curve lies below `N3h`'s and `N4ah`'s
+5th percentile at 8/8.
+
+**Transferable methodology.** (i) Below ≈ 2 completed band crossings per evaluation window the
+pipeline returns a **negative** rate on data that is exactly an OU obeying the theorem — the first
+applied test operated at 1.3–5.5, so *its* refutation is to that extent a measurement artifact,
+established here from synthetic ground truth alone. The floor is a short-span phenomenon and is
+outgrown by T ≈ 28 days on a matched control. (ii) The percentile circular block bootstrap's
+structural anti-conservatism for a level statistic on one overlapping-window path is now confirmed
+a **third** time (coverage 0.573–0.720 vs nominal 0.90; the first test found 0.64–0.79) and should
+be treated as settled repo methodology. (iii) Funding on this instrument class is a second income
+stream worth +2.6 % to +20 %/yr, correlated 0.55–0.78 with the basis level, and must be excluded
+from any test of the price-reversion law: including it flips the read-out positive at 7 of 8 spans.
+
+#### OP1 perp-basis test — adversarial verification, 2026-08-06 → **DOWNGRADED (narrowly)**
+
+Independent rebuild `research/problem7_statarb/p7_pb_adversarial_verify.py`
+(+ `results/pb_adversarial_verification.json`); write-up in §11 of
+`applications/problem7_statarb_perpbasis_results.md`. The reproduction half imports **nothing**
+from `pb_engine.py`/`p7_pb_lib.py`: it re-reads the raw klines, rebuilds `x` and the exact traded
+stream `u` from the pre-registration's formulas, re-types the design constants from the
+pre-registration *text*, gets `a*(c)` by `brentq` on `c = 2a − 2√2·Dawson(a/√2)` (the engine uses a
+400 001-point grid) and runs a plain-loop backtest.
+
+**Everything reproduces, and the discipline is better than the first test's.**
+`max |ρ̄_independent − ρ̄_committed| = 2.2e-19` at all eight spans; so do the modelled stream, gross,
+cost, reversals, units, time-in-market, per-anchor median and zero-reversal fraction. The lag
+ladder reproduces and the cost really is bit-identical across lags 0/1/2. §2(iii)'s recomputation at
+the traded parameters reproduces to every digit (`s` = 3.826 bp, `κ_eff` = 0.004112, `c` = 4.8619,
+`𝒜` = 7.9340, `T*` = 200.97 d, oracle 5.616e-5, ratios −6.47…−8.41). §5.3's dissection of the
+1-hour arm reproduces in every particular (median exactly 0.0 at all eight spans; top anchor
++0.002749; dropping the top three of 97 takes the mean to a third of its value). §7.1's Table 7
+explanation holds: year 2 is the *least* persistent block (AR(1) 0.633 vs 0.924/0.927) with the
+*highest* `κ_eff`, so the 1081× ratio is a fat-tail-versus-Gaussian artifact at `a*` = 5.06, not a
+near-unit-root fit. The seed defect (§7.4) and the mislabelled `rho_bar_with_carry` (§7.5) are both
+real. **The near-unit-root pathology that broke the first test is genuinely absent**
+(`frac(ρ̂_MLE ≥ 1) = 0.000` over 776 cells). **No silent exclusion**: 4 047 committed null draws are
+NaN-free with no duplicate reps, so `np.nanmean` never dropped a cell, and every batching uses all
+97 anchors. **The rules were frozen and not touched.**
+
+**DOWNGRADE — a completed null was withheld, and it reverses a headline sub-claim.**
+`results/pb_null_N2b.json` holds **999 finished draws** of a within-block (`τ` = 17 280)
+increment-permutation placebo, written *before* any held-out result existed, whose own docstring
+says it exists because the uniform N2 permutation "builds a placebo that is far more volatile than
+the real series over the calendar span the design actually evaluates" — i.e. it is a partial repair
+of exactly the defect §7.3 of the results diagnoses. **Its numbers appear nowhere in §0–§10**, and
+it is named twice, both times mislabelled as "the 999-draw batch-means null" (batch-means is N1).
+Read out: `p`(placebo ≤ real) = 0.077 / **0.039 / 0.022 / 0.009 / 0.002 / 0.003 / 0.001 / 0.001**,
+i.e. **7 of 8 spans below 0.05 raw and 5 of 8 after Holm** — precisely the frozen REFUTING branch's
+third clause, which the write-up reports as firing 0/8 and calls the design change that "worked
+exactly as intended". With the secondary `n_b = 3` N1 interval already at 5/8, two of the three
+non-panel-size REFUTING clauses would be satisfied under the scale-repaired placebo.
+**The verdict does not change and must not** — N2b is not pre-registered and §9.2 forbids a verdict
+on one instrument — **because N2b is not a valid null either**: verified directly, within-block
+permutation preserves each block's increment *sum*, so the placebo level is pinned to the real
+level at every block boundary (max gap 0.0 bp, 7 blocks), each evaluation window is a Brownian
+bridge, and the placebo therefore acquires reversion at exactly the band scale (its rate is
+*positive*, +0.00016 → +0.00061, where a no-signal placebo should bleed cost; its level sd is
+104.9 bp, and 65.8 bp inside an evaluation window, against the real 5.00 and 3.02 bp).
+**The correct statement is stronger than the write-up's: this run has no valid null.** N2 fails on
+the level's scale, N2b on bridge pinning; "Holm 0/8 in both tails" is a property of one
+mis-specified comparison, and the other mis-specified comparison flips the sign. **No significance
+claim in either direction is supportable from this run.**
+
+**Smaller corrections (§11.3).** (1) The headline's "a further ×0.36 (lag 1 → lag 2)" is a
+gross/**cost** ratio misread as a gross multiplier; the measured multiplier is 0.72 → −0.74 across
+the spans, and lag 0 → lag 1 is 4.59–5.18, not a flat 4.6. (2) "Cost per completed reversal
+18.60 bp" is definitional; realised is 27.3–29.2 bp (2.93–3.14 units per reversal), so the
+per-cycle deficit is ≈ 14 bp, not 3–6 bp — the honest summary is that the policy pays 1.9–2.3× its
+gross. (3) Table 8's three frequency arms are per-**bar** rates on 5/15/60-minute bars normalised by
+different screening sds; converted, the 1-hour arm is four times smaller and the 5-minute arm three
+times more negative than tabulated (both push the write-up's own way). (4) §2(ii)'s use of
+`N3h`/`N4ah` proves loss of *discriminating power*, not that the negative slope "has nothing to do
+with the theorem" — on `N3h` the theorem is exactly true, so slope < 0 is its own prediction.
+(5) A third near-miss is undisclosed: under the **frozen** `n_b = 2` batching the `T2_×4` cost arm's
+N1 interval excludes positive at 5/8. (6) §5.5's "the variable that orders these five outcomes is
+the held-out scale over cost, **and nothing else**" is false on its own numbers (ordering by `c` is
+non-monotone in outcome by two orders of magnitude; the real variable is the band-crossing rate,
+which the preceding sentence names). (7) `N4ah` is matched on scale but keeps the *screening*
+two-component ACF fit, while `κ_h` flatness at 15 min is 120 screening / 158 held out / 134
+evaluated — so "neither specification accounts for the gap" is a notch weaker than stated.
+
+**Net.** The theorem is untouched, as designed. The engineering is confirmed at a higher standard
+than the first test (a from-scratch rebuild agreeing to 2e-19; a pre-registration that predicted its
+own NO-GO and honoured it; matched controls built *in advance* for the failure mode the first
+verification named). The instrument-level findings all stand. What does not survive is the
+significance framing — and the *class* of failure is the first test's, relocated: there an aggregate
+silently discarded a third of one instrument's anchors; here the write-up silently discards an
+entire completed null that points the other way. **Rule going forward: every null that finished is
+reported, with its own validity assessment, whichever way it points.**
+
+**Where problem 7's applied programme now stands (both attempts).** Two pre-registered real-data
+tests, both adversarially verified, both **downgraded**, and **neither has tested OP1**. Attempt 1
+(NYMEX front calendar spreads) failed on a modelled-vs-traded wedge: the PnL rule deleted the
+monthly roll increment, which carried 55–124 % of the measured reversion, so the traded series had
+a unit root in all four instruments. Attempt 2 (crypto perp–spot basis) removed that wedge
+structurally — no expiry, no roll, no hedge ratio, `corr(u, Δx) = 0.9991` — and then failed one
+level up: the *regime* was not transferable (`c = c̃/s` moved 1.32 → 4.86 between the screened and
+the traded sample), the panel collapsed to one instrument at the only valid frequency, and the run
+has ~4.7 independent evaluation windows and no valid null. **The binding constraint is now named
+and quantified: `c = c̃/s`.** The perp basis is a few basis points wide and 15 of its 18.6 bp round
+trip is the *spot* leg. The pre-registered next instrument is the **cross-venue perpetual–perpetual
+basis** (both legs pay futures fees, ≈ 8 bp round trip at maker; two independent perp premia are
+differenced, so `s` is larger and `c` several times smaller), and it must carry four requirements,
+not one: prove the timescale with a lag-0/1/2 gross ladder before trusting any sign; re-verify
+every admission gate on the held-out subsample and abort if `c` has moved materially; use a null
+that preserves the level's scale **without** pinning the level inside the evaluation window; and
+form a panel of at least three instruments, since §9.2-style rules make a smaller one unable to say
+anything by construction.
