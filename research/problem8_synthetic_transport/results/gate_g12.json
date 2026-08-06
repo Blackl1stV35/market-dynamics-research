@@ -1,0 +1,166 @@
+{
+  "G1": {
+    "n_anchors": 36,
+    "input_leaks": 0,
+    "target_unchanged": 0,
+    "nu_leaks": 0,
+    "S_D_input_bytes_identical": true,
+    "S_D_same_init_cond_path": true,
+    "hash_fine": "1eb804836795138d",
+    "pass": true
+  },
+  "G2": {
+    "archive": {
+      "n_bars": 3461760,
+      "first_ms": 1577836800000,
+      "last_ms": 1785542340000,
+      "n_duplicate_ts": 0,
+      "n_gaps": 0,
+      "max_gap_minutes": 1.0,
+      "n_zero_volume_bars": 369,
+      "frac_zero_volume": 0.00010659317803660565,
+      "n_nonpositive_price": 0,
+      "n_high_lt_low": 0,
+      "n_close_outside_hl": 0,
+      "logret_sd": 0.0009183019972834164,
+      "n_logret_gt_10sd": 1933,
+      "n_logret_gt_20sd": 325,
+      "max_abs_logret": 0.07340144343378441,
+      "longest_constant_close_run": 99,
+      "months_available": 79.03561643835616
+    },
+    "folds": {
+      "n_blocks": 57696,
+      "blocks_required": 56940,
+      "fits": true,
+      "slack_blocks": 756,
+      "slack_months": 1.0356164383561643,
+      "dev": [
+        128,
+        17520
+      ],
+      "folds": [
+        {
+          "fold": 0,
+          "train": [
+            0,
+            17520
+          ],
+          "oos": [
+            17520,
+            24090
+          ]
+        },
+        {
+          "fold": 1,
+          "train": [
+            6570,
+            24090
+          ],
+          "oos": [
+            24090,
+            30660
+          ]
+        },
+        {
+          "fold": 2,
+          "train": [
+            13140,
+            30660
+          ],
+          "oos": [
+            30660,
+            37230
+          ]
+        },
+        {
+          "fold": 3,
+          "train": [
+            19710,
+            37230
+          ],
+          "oos": [
+            37230,
+            43800
+          ]
+        },
+        {
+          "fold": 4,
+          "train": [
+            26280,
+            43800
+          ],
+          "oos": [
+            43800,
+            50370
+          ]
+        },
+        {
+          "fold": 5,
+          "train": [
+            32850,
+            50370
+          ],
+          "oos": [
+            50370,
+            56940
+          ]
+        }
+      ]
+    },
+    "launch_window": {
+      "n_bars": 164523,
+      "first_ms": 1567965420000,
+      "last_ms": 1577836800000,
+      "n_duplicate_ts": 0,
+      "n_gaps": 1,
+      "max_gap_minutes": 2.0,
+      "n_zero_volume_bars": 343,
+      "frac_zero_volume": 0.0020848148891036513,
+      "n_nonpositive_price": 0,
+      "n_high_lt_low": 0,
+      "n_close_outside_hl": 0,
+      "logret_sd": 0.0008906810163193219,
+      "n_logret_gt_10sd": 154,
+      "n_logret_gt_20sd": 21,
+      "max_abs_logret": 0.03754578322573465,
+      "longest_constant_close_run": 171,
+      "months_available": 3.756232876712329,
+      "join_gap_minutes": 0,
+      "median_volume_launch": 30.06,
+      "median_volume_first_month_archive": 69.247,
+      "volume_ratio": 0.434098228082083,
+      "source": "fapi/v1/klines REST (archive has no USDT-M 1m before 2020-01)",
+      "verdict": "EXCLUDE -- different source from the 78-month archive series, 1 missing minute, and a materially thinner tape; the frozen geometry already fits the archive alone (slack 1.04 months)."
+    },
+    "sigma_60min_bp": 86.93108883427855,
+    "sigma_60min_bp_mad": 47.104697291130435,
+    "cost_diagnostic": {
+      "cs_60min": {
+        "cs_spread_bp_median": 17.716437695906883,
+        "cs_spread_bp_mean_pos": 43.532933289369154,
+        "frac_negative": 0.33057328503248806
+      },
+      "cs_1min": {
+        "cs_spread_bp_median": 0.9259280240885854,
+        "cs_spread_bp_mean_pos": 5.558898526264092,
+        "frac_negative": 0.4099292873440733
+      }
+    },
+    "economic": {
+      "sigma_60min_bp_measured": 86.93108883427855,
+      "sigma_60min_bp_design": 70.0,
+      "median_price_dev": 29637.29,
+      "one_tick_bp": 0.03374127661469723,
+      "roundtrip_taker_bp": 9.033741276614697,
+      "roundtrip_maker_bp": 3.6,
+      "rho_breakeven_taker": 0.10391841857446657,
+      "rho_breakeven_maker": 0.041412112148541874,
+      "ratio_to_detectable_taker": 4.788867215413206,
+      "ratio_to_detectable_maker": 1.9083922649097638,
+      "design_rho_breakeven_taker": 0.129,
+      "design_rho_breakeven_maker": 0.051
+    },
+    "pass": true
+  }
+}
