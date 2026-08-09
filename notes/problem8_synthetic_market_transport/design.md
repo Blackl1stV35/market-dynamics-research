@@ -774,13 +774,26 @@ simulated paths to *training* paths not systematically smaller than train-to-hol
 membership-inference leakage is documented in this generator family.
 
 **Implementation requirements on (b), added 2026-08-09 because the first implementation of this
-gate could not fail** (§D.2, §E.2): both legs must use the **same estimator** — the within-block,
-per-window-demeaned ACF, since that is what the 60-step simulated paths admit — the realised
-bootstrap CI must be **resampled at the simulator's own window count**, so the interval measures
-the comparison's resolution rather than the archive's precision, and criterion (b) must appear in
-the gate's `pass` field. The `acf_sim_positive_all10` statistic is **non-diagnostic and is not a
-criterion**: under this estimator real BTCUSDT also goes negative (at lag 6), so a perfect
-generator would fail it.
+gate could not fail** (§D.2, §E.2). Three, all pre-registered here **before** the criterion is
+next computed, because `p8_verify_dev_gate.py` established that the estimator-and-interval choice
+is **outcome-determining** for §7.6(iv) and therefore may not be settled after seeing a number:
+
+1. **Same estimator on both legs** — the within-block, per-window-demeaned ACF, since that is
+   what the 60-step simulated paths admit. Comparing it against a full-series ACF over 1.05 M
+   bars, as the first implementation did, is not a comparison.
+2. **A confidence interval on the mean, resampled at the simulator's own window count.** The
+   simulated statistic being tested is itself a *mean* over thousands of simulated windows, so
+   the correct pairing is a CI for a mean, not a per-window **prediction** interval — the latter
+   is ~`√n` times wider and is the only reading under which the observed generator passes.
+   Matching the resample size to the simulated window count makes the interval a statement about
+   the comparison's resolution rather than about the 17,519-window archive's precision, which is
+   the concession that keeps the criterion from being vacuously strict. **Both choices are made
+   here in the direction that makes the gate harder to pass**, which is the correct direction for
+   a pre-registration written by someone who has already seen the failure.
+3. **Criterion (b) appears in the gate's `pass` field.** A gate that cannot fail is not a gate.
+
+The `acf_sim_positive_all10` statistic is **non-diagnostic and is not a criterion**: under this
+estimator real BTCUSDT also goes negative (at lag 6), so a perfect generator would fail it.
 
 **(d) CONDITIONAL CALIBRATION — NEW, amendment A4 (§10).** Criteria (a)–(c) are all
 **scale-invariant** — kurtosis is computed on `simret/sd(simret)`, the ACF is normalised by its

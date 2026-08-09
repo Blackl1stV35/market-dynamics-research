@@ -1108,6 +1108,19 @@ The gate can now fail, which is the point: on the deliberately undersized
 configuration used to exercise the code path it reported 4 of 10 lags inside and
 `pass_acf = false`.
 
+**One open question from `p8_verify_dev_gate.py` is settled here rather than
+left to the rerun.** That script showed the simulated ACF is outside every
+commensurable *confidence* interval at all 10 lags but inside a per-window
+*prediction* interval at all 10, and concluded that the estimator-and-interval
+choice is **outcome-determining** for §7.6(iv) and must be pre-registered before
+it is next computed. It is now pre-registered, in `design.md` §7.4(b), and the
+choice is the **confidence interval**: the simulated statistic under test is
+itself a *mean* over thousands of simulated windows, so the correct pairing is
+an interval for a mean, not a prediction interval for a single draw, which is
+~sqrt(n) wider. Both open choices are therefore resolved in the direction that
+makes the gate harder to pass — the correct direction for a pre-registration
+written by someone who has already seen the failure.
+
 ## F.4 A calibration gate exists — addresses §E.3's design-gap finding and §E.5 item 1
 
 New `calibration` block in `cmd_dev`, design §7.4(d):
