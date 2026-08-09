@@ -38,12 +38,20 @@ HERE = pathlib.Path(__file__).resolve().parent
 _DLL = HERE / "native" / "nested_ot.dll"
 _lib = None
 
-# frozen transport hyper-parameters (see gate V2 for how they were selected)
+# Frozen transport hyper-parameters.
+#
+# `eps` is fixed by the design (§4.1) and is a genuine constant.  The bin count
+# and smoothing width are NOT: they are *selected* by gate V2 on synthetic ground
+# truth and live in results/gate_v2.json.  They deliberately have NO module-level
+# default any more -- the first dev-scale run silently used the (8, 0.25) pair
+# that V2 had explicitly rejected, because these existed as importable defaults
+# and p8_gate_run._frozen() fell back to them (gate_stage_results.md §D.5/§E.1).
+# `None` makes that failure mode impossible: `aw2_smoothed` raises instead.
 EPS_DIR = 0.05          # entropic regularisation, standardised readout units^2
 SINK_ITERS = 200
-N_BINS = 8              # conditioning bins per time step (design §3.4 / arithmetic §4)
 EPS_NESTED = 0.05       # entropic regularisation inside the nested recursion
-SIGMA_SMOOTH = 0.25     # Gaussian smoothing width, in trailing per-minute-sd units
+N_BINS = None           # -> gate_v2.json["bins_selected"]; no default permitted
+SIGMA_SMOOTH = None     # -> gate_v2.json["sigma_selected"]; no default permitted
 
 
 def _load():
@@ -82,12 +90,33 @@ def sinkhorn_log(Cst: torch.Tensor, eps: float, iters: int = SINK_ITERS):
 
 def s_dir(sim_read: torch.Tensor, real_read: torch.Tensor,
           eps: float = EPS_DIR, iters: int = SINK_ITERS, coord: int = 0):
-    """s_dir for a batch of events.
+    """s_dir for a batch of events, WITH its structural decomposition.
 
     sim_read  : (E, N, m) readouts of the simulated conditional law mu_hat_t
     real_read : (E, K, m) readouts of the K trailing realised blocks; the LAST
                 row of each event is x_t, the most recently completed block.
-    Returns (s_dir (E,), displacement (E, m), plan-row entropy (E,)).
+
+    DECOMPOSITION (design amendment A5, 2026-08-09; gate_stage_results.md §E.3).
+    Write the barycentric map in the standardised frame as
+    `T(x) ~ mean(B) + a_t * (x - mean(A))`.  Then, identically,
+
+        s_dir_t  =  s_loc_t  +  s_disp_t  +  s_shape_t
+        s_loc_t   := mean(B[coord]) - a_t * mean(A[coord])   (= the S^- signal)
+        s_disp_t  := -(1 - a_t) * z_t                        (a restatement of x_t)
+        s_shape_t := the residual -- the part of the displacement that is NOT an
+                     affine function of the current state
+
+    with `z_t` the standardised current block readout and
+    `a_t = sd(mu_hat[coord]) / sd(nu[coord])`.  Because nu_t is a 128-block POOLED
+    law and mu_hat_t is a ONE-block conditional law, a_t < 1 necessarily, so
+    `s_disp` is structurally present and, at any realistic a_t, dominates: at the
+    dev region's calibrated a_t ~= 0.855 it accounts for ~92 % of Var(s_dir).
+    That is the ~92-97 % collinearity with arm D's own input that §E.3 found, and
+    no amount of generator quality removes it.  The decomposition is exact,
+    per-event, and F_t-measurable, so the P1 regression can control for the parts
+    arm D already has (design §5.1 as amended) without any look-ahead.
+
+    Returns a dict of (E,) tensors plus `disp` (E, m) and `entropy` (E,).
     """
     mu = real_read.mean(1, keepdim=True)
     sd = real_read.std(1, keepdim=True).clamp_min(1e-8)
@@ -100,7 +129,14 @@ def s_dir(sim_read: torch.Tensor, real_read: torch.Tensor,
     Tx = (w[:, :, None] * Bm).sum(1)               # barycentric projection of x_t
     disp = Tx - A[:, -1, :]
     ent = -(w * torch.log(w.clamp_min(1e-30))).sum(1)
-    return disp[:, coord], disp, ent
+
+    z_t = A[:, -1, coord]
+    a_t = Bm[:, :, coord].std(1) / A[:, :, coord].std(1).clamp_min(1e-8)
+    s_loc = Bm[:, :, coord].mean(1) - a_t * A[:, :, coord].mean(1)
+    s_disp = -(1.0 - a_t) * z_t
+    s = disp[:, coord]
+    return {"s_dir": s, "disp": disp, "entropy": ent, "z_t": z_t, "a_t": a_t,
+            "s_loc": s_loc, "s_disp": s_disp, "s_shape": s - s_loc - s_disp}
 
 
 def s_static(sim_read: torch.Tensor, real_read: torch.Tensor, coord: int = 0):
@@ -151,14 +187,26 @@ def _pooled_bins(X: torch.Tensor, Y: torch.Tensor, B: int):
 
 
 def aw2_smoothed(sim_paths: torch.Tensor, real_paths: torch.Tensor,
-                 sigma: float, eps: float = EPS_NESTED, bins: int = N_BINS,
-                 iters: int = SINK_ITERS, threads: int = 128, seed: int = 0):
+                 sigma: float | None = None, eps: float = EPS_NESTED,
+                 bins: int | None = None, iters: int = SINK_ITERS,
+                 threads: int = 128, seed: int = 0):
     """Smoothed adapted (bicausal) Wasserstein-2, squared, per event.
 
     sim_paths  : (E, N, T) cumulative within-block log-return paths, simulated
     real_paths : (E, K, T) the K trailing realised block paths
     sigma      : Gaussian smoothing width, same units as the paths
+    bins       : conditioning bins per time step
+
+    `sigma` and `bins` are MANDATORY and must come from gate V2's selection
+    (p8_gate_run.frozen_cfg()).  There is deliberately no default: see the
+    module header.
     """
+    if bins is None or sigma is None:
+        raise ValueError(
+            "aw2_smoothed requires an explicit (bins, sigma) from gate V2's "
+            "selection -- see p8_gate_run.frozen_cfg().  Refusing to guess: the "
+            "first dev-scale run was invalidated by exactly this silent default "
+            "(gate_stage_results.md §D.5).")
     _load()
     dev = sim_paths.device
     E, N, T = sim_paths.shape

@@ -145,7 +145,8 @@ def part_a():
     print(f"  run log line 1: {log.strip()}")
     print(f"  gate_v2.json froze bins={v2['bins_selected']} sigma={v2['sigma_selected']}")
     import p8_transport as TR
-    print(f"  p8_transport fallback defaults: bins={TR.N_BINS} sigma={TR.SIGMA_SMOOTH}")
+    print(f"  p8_transport defaults (None since the 2026-08-09 fix): "
+          f"bins={TR.N_BINS} sigma={TR.SIGMA_SMOOTH}")
     print("  => the run used the FALLBACK, i.e. exactly the (8, 0.25) configuration V2")
     print("     rejected at -43 % analytic error.  Every s_mag number is on it.")
     print("  => gate_dev.json records NO configuration fields at all (no bins, sigma,")

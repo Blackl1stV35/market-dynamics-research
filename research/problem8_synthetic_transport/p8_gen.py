@@ -26,6 +26,27 @@ is a 5x reduction in sampling flops against the design's §6.1 arithmetic (which
 costs every sample at the full 300-length sequence) and is the reason the gate
 stage fits locally.  `test_cache()` asserts the cached path reproduces the full
 forward pass to float32 tolerance.
+
+REFERENCE MEASURE (design amendment A2, 2026-08-09 -- see gate_stage_results.md
+§F.2).  The flow's reference measure is a **driftless Gaussian random walk at the
+trailing per-minute scale**, not white noise.  It is implemented as a white
+N(0, I_60) base in the *per-minute increment* coordinate `u = diff(path)`; since
+`cumsum` is linear, causal and invertible, that is exactly equivalent to a
+Brownian base in path coordinates, and flow matching commutes with the transform
+(the interpolant, the velocity and the conditional expectation all map through
+`cumsum`).  Causality is preserved because a prefix of `u` determines and is
+determined by the same prefix of `path`, so the triangular/prefix-closure
+argument that makes the induced coupling causal is untouched.
+
+WHY IT IS NOT A COSMETIC CHOICE.  The target path's covariance (measured on the
+BTCUSDT dev region, in sigma-hat units) has eigen-sds spanning 0.57 to 44.9,
+against a white base's 1.0.  Even with the EXACT marginal velocity field, an
+8-step forward-Euler integration of a flow with that much anisotropic gain
+delivers only **0.276** of the target terminal dispersion -- which is the
+measured ~3.9x under-dispersion of the first dev-scale run, essentially exactly
+(measured deficit 0.259).  In the increment coordinate the eigen-sds span
+1.01 to 1.72 and the same 8 steps deliver 0.848; with Heun (2nd order, 2 NFE per
+step) they deliver 0.997.  `p8_dispersion_diag.py` reproduces all of these.
 """
 from __future__ import annotations
 
@@ -43,6 +64,14 @@ DILS = [1, 2, 4, 8, 16, 32]
 RUNGS = {"small": (32, 8), "mid": (64, 12), "large": (128, 16), "survey": (128, 24)}
 N_Q = 19
 QLEV = torch.tensor([(i + 1) / (N_Q + 1) for i in range(N_Q)], dtype=torch.float32)
+
+# --- frozen sampler specification (design §3.3 as amended, A2/A3) -------------
+REF_MEASURE = "brownian"    # {"brownian", "white"}; "white" is the pre-amendment
+                            # behaviour and is retained ONLY so the defect can be
+                            # reproduced by p8_dispersion_diag.py
+ODE_METHOD = "heun"         # {"heun", "euler"}; 2nd order, 2 NFE per step
+ODE_STEPS = 8               # NFE = 16.  Selected by the §7.4(d3) discretisation
+                            # criterion, not by cost: see the docstring table.
 
 
 def tau_embed(tau: torch.Tensor, dim: int = 8) -> torch.Tensor:
@@ -117,13 +146,47 @@ class Backbone(nn.Module):
 
 
 class GenS(nn.Module):
-    """Arm S: conditional flow matching with causal masking."""
+    """Arm S: conditional flow matching with causal masking.
 
-    def __init__(self, rung="mid"):
+    `ref` selects the reference measure (see the module docstring):
+      "brownian"  the flow runs in the per-minute increment coordinate, i.e. the
+                  reference is a driftless random walk at the trailing scale.
+                  FROZEN CHOICE.
+      "white"     the flow runs directly on the cumulative path against a white
+                  N(0, I_60) base.  Retained only to reproduce the defect.
+    """
+
+    def __init__(self, rung="mid", ref: str = REF_MEASURE,
+                 ode_method: str = ODE_METHOD, ode_steps: int = ODE_STEPS):
         super().__init__()
+        if ref not in ("brownian", "white"):
+            raise ValueError(f"unknown reference measure {ref!r}")
+        if ode_method not in ("heun", "euler"):
+            raise ValueError(f"unknown ODE method {ode_method!r}")
         C, L = RUNGS[rung]
         self.bb = Backbone(C, L)
         self.head = nn.Sequential(nn.Conv1d(C, C, 1), nn.GELU(), nn.Conv1d(C, 1, 1))
+        self.rung, self.ref = rung, ref
+        self.ode_method, self.ode_steps = ode_method, ode_steps
+
+    # ------------------------------------------------- reference-measure change
+    @staticmethod
+    def to_ref(path: torch.Tensor, ref: str) -> torch.Tensor:
+        """Cumulative path -> the coordinate the flow is defined in."""
+        if ref == "brownian":
+            return torch.diff(path, dim=-1, prepend=torch.zeros_like(path[..., :1]))
+        return path
+
+    @staticmethod
+    def from_ref(z: torch.Tensor, ref: str) -> torch.Tensor:
+        """Inverse of `to_ref`: back to the cumulative path every downstream
+        functional (π, s_mag, the fidelity checks) is defined on."""
+        return torch.cumsum(z, dim=-1) if ref == "brownian" else z
+
+    def config(self) -> dict:
+        return {"rung": self.rung, "ref_measure": self.ref,
+                "ode_method": self.ode_method, "ode_steps": self.ode_steps,
+                "nfe": self.ode_steps * (2 if self.ode_method == "heun" else 1)}
 
     def velocity(self, batch, z, tau):
         cond = self.bb.encode_cond(batch["coarse"], batch["tfeat"], tau)
@@ -131,7 +194,7 @@ class GenS(nn.Module):
         return self.head(h)[:, 0, :]
 
     def loss(self, batch, gen: torch.Generator | None = None):
-        z1 = batch["path"]
+        z1 = self.to_ref(batch["path"], self.ref)
         E = z1.shape[0]
         z0 = torch.randn(z1.shape, device=z1.device, generator=gen)
         tau = torch.rand(E, device=z1.device, generator=gen)
@@ -139,23 +202,41 @@ class GenS(nn.Module):
         return F.mse_loss(self.velocity(batch, zt, tau), z1 - z0)
 
     @torch.no_grad()
-    def sample(self, batch, n: int, steps: int = 8, gen: torch.Generator | None = None,
-               chunk: int = 16):
-        """(E, n, 60) standardised simulated paths, via cached-context Euler ODE."""
+    def sample(self, batch, n: int, steps: int | None = None,
+               gen: torch.Generator | None = None, chunk: int = 16,
+               method: str | None = None):
+        """(E, n, 60) simulated CUMULATIVE paths in σ̂_t units.
+
+        `cond` and the context cache depend on (F_t, τ) but not on z, so they are
+        computed once per τ-grid point and reused across the n paths and, for
+        Heun, across the predictor and corrector evaluations at the same τ."""
+        steps = self.ode_steps if steps is None else steps
+        method = self.ode_method if method is None else method
         dev = batch["fine"].device
         E = batch["fine"].shape[0]
         out = torch.empty(E, n, HZN, device=dev)
+        ntau = steps + 1 if method == "heun" else steps
         for i in range(0, E, chunk):
             j = min(i + chunk, E)
             sub = {k: v[i:j] for k, v in batch.items() if torch.is_tensor(v)}
-            z = torch.randn((j - i) * n, HZN, device=dev, generator=gen)
-            for s in range(steps):
+            pre = []
+            for s in range(ntau):
                 tau = torch.full((j - i,), s / steps, device=dev)
                 cond = self.bb.encode_cond(sub["coarse"], sub["tfeat"], tau)
-                cache = self.bb.context_cache(sub["fine"], cond)
-                h = self.bb.trunk_cached(cache, z, cond, n)
-                z = z + self.head(h)[:, 0, :] / steps
-            out[i:j] = z.view(j - i, n, HZN)
+                pre.append((cond, self.bb.context_cache(sub["fine"], cond)))
+            z = torch.randn((j - i) * n, HZN, device=dev, generator=gen)
+            for s in range(steps):
+                cond, cache = pre[s]
+                v0 = self.head(self.bb.trunk_cached(cache, z, cond, n))[:, 0, :]
+                if method == "euler":
+                    z = z + v0 / steps
+                else:
+                    cond1, cache1 = pre[s + 1]
+                    zp = z + v0 / steps
+                    v1 = self.head(self.bb.trunk_cached(cache1, zp, cond1, n))[:, 0, :]
+                    z = z + 0.5 * (v0 + v1) / steps
+            out[i:j] = self.from_ref(z, self.ref).view(j - i, n, HZN)
+            del pre
         return out
 
 
@@ -167,6 +248,7 @@ class GenD(nn.Module):
         C, L = RUNGS[rung]
         self.bb = Backbone(C, L)
         self.head = nn.Linear(C, 2 * N_Q)
+        self.rung = rung
 
     def forward(self, batch):
         cond = self.bb.encode_cond(batch["coarse"], batch["tfeat"], None)
@@ -289,9 +371,24 @@ def test_causality(rung="mid", device="cuda"):
     return worst
 
 
+def test_ref_roundtrip():
+    """`from_ref(to_ref(x)) == x`, and the increment coordinate is causal:
+    coordinate s of `to_ref` depends only on path coordinates <= s."""
+    x = torch.randn(4, 7, HZN)
+    for ref in ("brownian", "white"):
+        y = GenS.from_ref(GenS.to_ref(x, ref), ref)
+        assert (y - x).abs().max() < 1e-4, f"{ref} round trip {(y-x).abs().max():.2e}"
+    u = GenS.to_ref(x, "brownian")
+    x2 = x.clone(); x2[..., 40] += 5.0
+    u2 = GenS.to_ref(x2, "brownian")
+    assert (u2 - u)[..., :40].abs().max() == 0.0, "increment coordinate is not causal"
+    return True
+
+
 if __name__ == "__main__":
     for r in ("small", "mid", "large"):
         s, d = GenS(r), GenD(r)
         print(f"{r:6s} S={n_params(s):,}  D={n_params(d):,}")
+    print("ref round trip", test_ref_roundtrip())
     print("cache rel-err", test_cache())
     print("causality leak", test_causality())

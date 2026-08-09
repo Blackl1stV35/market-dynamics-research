@@ -70,60 +70,142 @@ def nw_se(x: np.ndarray, lag: int = 2) -> float:
     return float(np.sqrt(max(s, 1e-300) / n))
 
 
-def p1(y: np.ndarray, f: np.ndarray, s: np.ndarray, lag: int = 2) -> dict:
-    """OLS of the baseline's forecast error on the signal (design §5.1 P1)."""
+def _nw_cov(h: np.ndarray, lag: int) -> np.ndarray:
+    """Newey-West long-run covariance of the score rows `h` (n, k), /n."""
+    n = h.shape[0]
+    S = h.T @ h / n
+    for l in range(1, lag + 1):
+        G = h[l:].T @ h[:-l] / n
+        S = S + (1.0 - l / (lag + 1.0)) * (G + G.T)
+    return S
+
+
+def p1(y: np.ndarray, f: np.ndarray, s: np.ndarray, lag: int = 2,
+       controls: np.ndarray | None = None) -> dict:
+    """OLS of the baseline's forecast error on the signal (design §5.1 P1).
+
+    `controls` (n, q), design amendment A5: additional regressors the *baseline*
+    already has, entered alongside the signal so that beta measures the signal's
+    content NET of them.  The frozen control set for the DIR family is `z_t`, the
+    standardised trailing block return -- which §E.3 showed is 92-97 % of raw
+    s_dir and is a coarse-branch input arm D receives byte for byte.  Without it
+    a P1 rejection is not evidence about transport at all: it is evidence that
+    arm D under-fits one of its own inputs.
+
+    `rho` is the PARTIAL correlation of the signal with the baseline's error
+    given the controls (Frisch-Waugh), which is the quantity `rho_floor` and the
+    §6.3 power table are statements about once controls are present.
+    """
     m = np.isfinite(y) & np.isfinite(f) & np.isfinite(s)
-    if not m.all():
-        y, f, s = y[m], f[m], s[m]
+    if controls is not None:
+        controls = np.asarray(controls, float)
+        if controls.ndim == 1:
+            controls = controls[:, None]
+        m = m & np.isfinite(controls).all(1)
     # A sub-sample can be entirely non-finite -- e.g. s_mag is NaN outside the
     # mag_stride grid, so any window narrower than mag_stride * pipeline-chunk
     # events filters down to nothing.  Report NaN rather than dividing by zero:
     # a single degenerate window must not kill a multi-hour gate run at its
     # last step.
-    if y.size <= lag + 2:
-        return {"beta": float("nan"), "se": float("nan"), "t": float("nan"),
-                "rho": float("nan"), "n": int(y.size)}
-    e = y - f
-    sc = s - s.mean()
-    v = float((sc ** 2).mean())
-    beta = float((sc * e).mean() / max(v, 1e-300))
-    res = e - e.mean() - beta * sc
-    se = nw_se(sc * res, lag) / max(v, 1e-300)
-    rho = float(np.corrcoef(s, e)[0, 1]) if s.std() > 0 and e.std() > 0 else 0.0
-    return {"beta": beta, "se": se, "t": beta / max(se, 1e-300), "rho": rho,
-            "n": int(y.size)}
-
-
-def delta_r2_oos(y, f, s, burn: int = 500) -> float:
-    """OOS R^2 gain of f + beta_hat*s over f, with beta estimated recursively on
-    strictly prior events only (design §5.1 P2)."""
-    m = np.isfinite(y) & np.isfinite(f) & np.isfinite(s)
     if not m.all():
         y, f, s = y[m], f[m], s[m]
+        if controls is not None:
+            controls = controls[m]
+    nq = 0 if controls is None else controls.shape[1]
+    if y.size <= lag + 3 + nq:
+        return {"beta": float("nan"), "se": float("nan"), "t": float("nan"),
+                "rho": float("nan"), "rho_raw": float("nan"), "n": int(y.size),
+                "n_controls": nq}
+    e = y - f
+    cols = [np.ones_like(s)] + ([controls[:, k] for k in range(nq)] if nq else []) + [s]
+    X = np.stack(cols, 1)
+    b, *_ = np.linalg.lstsq(X, e, rcond=None)
+    u = e - X @ b
+    G = X.T @ X / X.shape[0]
+    try:
+        Gi = np.linalg.inv(G)
+    except np.linalg.LinAlgError:
+        Gi = np.linalg.pinv(G)
+    V = Gi @ _nw_cov(X * u[:, None], lag) @ Gi / X.shape[0]
+    j = X.shape[1] - 1
+    se = float(np.sqrt(max(V[j, j], 1e-300)))
+    beta = float(b[j])
+    # partial correlation (Frisch-Waugh): residualise both legs on [1, controls]
+    Z = X[:, :j]
+    sr = s - Z @ np.linalg.lstsq(Z, s, rcond=None)[0]
+    er = e - Z @ np.linalg.lstsq(Z, e, rcond=None)[0]
+    rho = (float(np.corrcoef(sr, er)[0, 1]) if sr.std() > 0 and er.std() > 0 else 0.0)
+    raw = (float(np.corrcoef(s, e)[0, 1]) if s.std() > 0 and e.std() > 0 else 0.0)
+    return {"beta": beta, "se": se, "t": beta / max(se, 1e-300), "rho": rho,
+            "rho_raw": raw, "n": int(y.size), "n_controls": nq}
+
+
+def _recursive_pred(e: np.ndarray, X: np.ndarray, burn: int) -> np.ndarray:
+    """Prediction of `e` from `X` with coefficients estimated on strictly prior
+    events only (expanding window, ridge-stabilised)."""
+    n, k = X.shape
+    A = np.zeros((k, k))
+    c = np.zeros(k)
+    pred = np.full(n, np.nan)
+    ridge = 1e-8 * np.eye(k)
+    for i in range(n):
+        if i >= burn:
+            try:
+                pred[i] = X[i] @ np.linalg.solve(A + ridge, c)
+            except np.linalg.LinAlgError:
+                pred[i] = 0.0
+        A += np.outer(X[i], X[i])
+        c += X[i] * e[i]
+    return pred
+
+
+def delta_r2_oos(y, f, s, burn: int = 500, controls: np.ndarray | None = None) -> float:
+    """OOS R^2 gain from ADDING the signal, with every coefficient estimated
+    recursively on strictly prior events only (design §5.1 P2).
+
+    Amendment A5: when `controls` is given the comparison is
+    (f + controls) vs (f + controls + s), so `dR2 > 0` means the signal beats a
+    baseline that already exploits the shared input -- design §7.6 clause 3's
+    guard is then a guard against the right thing.
+    """
+    m = np.isfinite(y) & np.isfinite(f) & np.isfinite(s)
+    if controls is not None:
+        controls = np.asarray(controls, float)
+        if controls.ndim == 1:
+            controls = controls[:, None]
+        m = m & np.isfinite(controls).all(1)
+    if not m.all():
+        y, f, s = y[m], f[m], s[m]
+        if controls is not None:
+            controls = controls[m]
     n = y.size
     if n <= burn + 50:
         return float("nan")
     e = y - f
-    sc = s - s[:burn].mean()
-    num = np.cumsum(sc * e)
-    den = np.cumsum(sc * sc)
-    pred = np.empty(n)
-    pred[:] = np.nan
-    for i in range(burn, n):
-        b = num[i - 1] / max(den[i - 1], 1e-300)
-        pred[i] = b * sc[i]
-    m = ~np.isnan(pred)
-    sse_d = float((e[m] ** 2).sum())
-    sse_s = float(((e[m] - pred[m]) ** 2).sum())
-    return 1.0 - sse_s / max(sse_d, 1e-300)
+    base = [np.ones(n)] + ([controls[:, k] for k in range(controls.shape[1])]
+                           if controls is not None else [])
+    Xc = np.stack(base, 1)
+    Xf = np.stack(base + [s], 1)
+    pc, pf = _recursive_pred(e, Xc, burn), _recursive_pred(e, Xf, burn)
+    ok = np.isfinite(pc) & np.isfinite(pf)
+    sse_c = float(((e[ok] - pc[ok]) ** 2).sum())
+    sse_f = float(((e[ok] - pf[ok]) ** 2).sum())
+    return 1.0 - sse_f / max(sse_c, 1e-300)
 
 
 # ------------------------------------------------------------------ the pipeline
 def run(series: W.Series, tr: tuple, oos: tuple, *, rung="mid", seed=0, epochs=12,
-        stride=15, n_paths=256, ode=8, device="cuda", chunk=64, models=None,
-        keep_paths=0, log=None, sigma_smooth=TR.SIGMA_SMOOTH, aw_bins=None,
+        stride=15, n_paths=256, ode=None, device="cuda", chunk=64, models=None,
+        keep_paths=0, log=None, sigma_smooth=None, aw_bins=None,
         train_D=True, mag_stride=1):
-    """tr, oos: (lo_block, hi_block) half-open block ranges."""
+    """tr, oos: (lo_block, hi_block) half-open block ranges.
+
+    `sigma_smooth` and `aw_bins` are mandatory -- pass p8_gate_run.frozen_cfg()'s
+    values.  `ode=None` uses the generator's own frozen step count."""
+    if sigma_smooth is None or aw_bins is None:
+        raise ValueError("p8_pipeline.run requires an explicit (aw_bins, "
+                         "sigma_smooth) from gate V2's selection; see "
+                         "p8_gate_run.frozen_cfg()")
     t_tr = series.train_t(tr[0], tr[1], stride)
     nval = max(256, t_tr.size // 10)
     t_fit, t_val = t_tr[:-nval], t_tr[-nval:]
@@ -151,7 +233,7 @@ def run(series: W.Series, tr: tuple, oos: tuple, *, rung="mid", seed=0, epochs=1
 
     out = {k: np.empty(b_oos.size) for k in
            ("s_dir", "s_mag", "s_static", "s_minus_ret", "s_minus_lrv",
-            "D_ret", "D_lrv", "sig")}
+            "D_ret", "D_lrv", "sig", "z_t", "a_t", "s_shape", "s_loc", "s_disp")}
     kept = []
     gen = torch.Generator(device=device).manual_seed(seed + 20261)
     for i in range(0, b_oos.size, chunk):
@@ -159,12 +241,13 @@ def run(series: W.Series, tr: tuple, oos: tuple, *, rung="mid", seed=0, epochs=1
         bb = b_oos[i:j]
         batch = series.batch(W.Series.t_of_block(bb), device=device, want_target=False)
         sig = batch["sig"]
-        P = S.sample(batch, n_paths, ode, gen, chunk=16)               # (E,n,60), σ̂ units
+        P = S.sample(batch, n_paths, ode, gen, chunk=16)               # (E,n,60) cum. path, σ̂ units
         Praw = P * sig[:, None, None]
         sim_read = W.readout(Praw)
         real_read = torch.from_numpy(series.nu(bb)).to(device)
-        sd, _, _ = TR.s_dir(sim_read, real_read)
-        out["s_dir"][i:j] = sd.cpu().numpy()
+        dd = TR.s_dir(sim_read, real_read)
+        for k in ("s_dir", "z_t", "a_t", "s_shape", "s_loc", "s_disp"):
+            out[k][i:j] = dd[k].cpu().numpy()
         out["s_static"][i:j] = TR.s_static(sim_read, real_read).cpu().numpy()
         nsd = real_read[:, :, 0].std(1).clamp_min(1e-12)
         out["s_minus_ret"][i:j] = (sim_read[:, :, 0].mean(1) / nsd).cpu().numpy()
@@ -172,10 +255,9 @@ def run(series: W.Series, tr: tuple, oos: tuple, *, rung="mid", seed=0, epochs=1
             sim_read[:, :, 1].mean(1).clamp_min(1e-12)).cpu().numpy()
         rp = torch.from_numpy(series.nu_paths(bb)).to(device) / sig[:, None, None]
         if (i // chunk) % mag_stride == 0:
-            kw = {} if aw_bins is None else {"bins": aw_bins}
             out["s_mag"][i:j] = TR.aw2_smoothed(P.contiguous(), rp.contiguous(),
-                                                sigma=sigma_smooth, seed=seed + i,
-                                                **kw).cpu().numpy()
+                                                sigma=sigma_smooth, bins=aw_bins,
+                                                seed=seed + i).cpu().numpy()
         else:
             out["s_mag"][i:j] = np.nan
         out["sig"][i:j] = sig.cpu().numpy()
@@ -200,22 +282,33 @@ def run(series: W.Series, tr: tuple, oos: tuple, *, rung="mid", seed=0, epochs=1
     return out
 
 
-def summarise(r: dict, burn: int = 500) -> dict:
-    """The design's P1/P2/P3/P4 statistics for both target families."""
+def summarise(r: dict, burn: int = 500, controls: bool = True) -> dict:
+    """The design's P1/P2/P3/P4 statistics for both target families.
+
+    Amendment A5: the DIR family is tested WITH `z_t` as a control regressor
+    (design §5.1), because `z_t` is a coarse-branch input every arm receives and
+    is 92-97 % of raw `s_dir`.  `controls=False` reproduces the pre-amendment
+    statistic and is reported alongside, never as the verdict."""
     o = {}
+    zt = r.get("z_t") if controls else None
     fam = {
         "DIR": (r["y_ret"], {"D": r["D_ret"], "E": r["E_ret"], "U": r["U_ret"]},
-                {"S": r["s_dir"], "Sminus": r["s_minus_ret"], "Sstatic": r["s_static"]}),
+                {"S": r["s_dir"], "Sminus": r["s_minus_ret"],
+                 "Sstatic": r["s_static"], "Sshape": r.get("s_shape")}, zt),
         "MAG": (r["y_lrv"], {"D": r["D_lrv"], "E": r["E_lrv"], "U": r["U_lrv"]},
-                {"S": r["s_mag"], "Sminus": r["s_minus_lrv"]}),
+                {"S": r["s_mag"], "Sminus": r["s_minus_lrv"]}, None),
     }
-    for f, (y, base, sig) in fam.items():
+    for f, (y, base, sig, ctl) in fam.items():
         for bn, bv in base.items():
             if np.all(np.isnan(bv)):
                 continue
             for sn, sv in sig.items():
-                st = p1(y, bv, sv)
-                st["dR2"] = delta_r2_oos(y, bv, sv, burn)
+                if sv is None:
+                    continue
+                st = p1(y, bv, sv, controls=ctl)
+                st["dR2"] = delta_r2_oos(y, bv, sv, burn, controls=ctl)
+                if ctl is not None:
+                    st["uncontrolled"] = p1(y, bv, sv)
                 o[f"{f}:{sn}_vs_{bn}"] = st
         # forecast-quality floors (design §7.3 uses MAG:E vs U)
         for bn, bv in base.items():

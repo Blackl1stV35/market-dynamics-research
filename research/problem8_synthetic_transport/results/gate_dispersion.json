@@ -1,0 +1,285 @@
+{
+  "analytic": {
+    "n_events": 17392,
+    "target_path_sd_by_coord": [
+      1.6207982407568484,
+      4.642914253995742,
+      6.317647237076896,
+      9.160926831611887
+    ],
+    "target_increment_sd_mean": 1.2343313809447167,
+    "path_cov_eigen_sd_range": [
+      0.5690604885494407,
+      44.94288740439682
+    ],
+    "increment_cov_eigen_sd_range": [
+      1.015367510290528,
+      1.7239770497586686
+    ],
+    "table": [
+      {
+        "param": "white/path",
+        "method": "euler",
+        "steps": 8,
+        "nfe": 8,
+        "attained_over_target": 0.2759864451832586
+      },
+      {
+        "param": "white/path",
+        "method": "euler",
+        "steps": 16,
+        "nfe": 16,
+        "attained_over_target": 0.4238550158051576
+      },
+      {
+        "param": "white/path",
+        "method": "euler",
+        "steps": 32,
+        "nfe": 32,
+        "attained_over_target": 0.6121263523459989
+      },
+      {
+        "param": "white/path",
+        "method": "euler",
+        "steps": 64,
+        "nfe": 64,
+        "attained_over_target": 0.7824301978521105
+      },
+      {
+        "param": "white/path",
+        "method": "euler",
+        "steps": 128,
+        "nfe": 128,
+        "attained_over_target": 0.8852261192370647
+      },
+      {
+        "param": "white/path",
+        "method": "heun",
+        "steps": 8,
+        "nfe": 16,
+        "attained_over_target": 0.38939343289918577
+      },
+      {
+        "param": "white/path",
+        "method": "heun",
+        "steps": 16,
+        "nfe": 32,
+        "attained_over_target": 0.5756008369939417
+      },
+      {
+        "param": "white/path",
+        "method": "heun",
+        "steps": 32,
+        "nfe": 64,
+        "attained_over_target": 0.798388933991545
+      },
+      {
+        "param": "white/path",
+        "method": "heun",
+        "steps": 64,
+        "nfe": 128,
+        "attained_over_target": 0.9423586371891612
+      },
+      {
+        "param": "white/path",
+        "method": "heun",
+        "steps": 128,
+        "nfe": 256,
+        "attained_over_target": 0.9860982952325745
+      },
+      {
+        "param": "brownian/increment",
+        "method": "euler",
+        "steps": 8,
+        "nfe": 8,
+        "attained_over_target": 0.8483479337198063
+      },
+      {
+        "param": "brownian/increment",
+        "method": "euler",
+        "steps": 16,
+        "nfe": 16,
+        "attained_over_target": 0.9213846890264207
+      },
+      {
+        "param": "brownian/increment",
+        "method": "euler",
+        "steps": 32,
+        "nfe": 32,
+        "attained_over_target": 0.9599296023985059
+      },
+      {
+        "param": "brownian/increment",
+        "method": "euler",
+        "steps": 64,
+        "nfe": 64,
+        "attained_over_target": 0.9797651643710201
+      },
+      {
+        "param": "brownian/increment",
+        "method": "euler",
+        "steps": 128,
+        "nfe": 128,
+        "attained_over_target": 0.9898315005193787
+      },
+      {
+        "param": "brownian/increment",
+        "method": "heun",
+        "steps": 8,
+        "nfe": 16,
+        "attained_over_target": 0.9970258621086024
+      },
+      {
+        "param": "brownian/increment",
+        "method": "heun",
+        "steps": 16,
+        "nfe": 32,
+        "attained_over_target": 0.9994270729691055
+      },
+      {
+        "param": "brownian/increment",
+        "method": "heun",
+        "steps": 32,
+        "nfe": 64,
+        "attained_over_target": 0.9998786627140394
+      },
+      {
+        "param": "brownian/increment",
+        "method": "heun",
+        "steps": 64,
+        "nfe": 128,
+        "attained_over_target": 0.9999724261863254
+      },
+      {
+        "param": "brownian/increment",
+        "method": "heun",
+        "steps": 128,
+        "nfe": 256,
+        "attained_over_target": 0.9999934527275007
+      }
+    ],
+    "measured_deficit_gate_dev": 0.2584795321637427
+  },
+  "empirical": {
+    "rung": "small",
+    "epochs": 12,
+    "n_eval_events": 512,
+    "n_paths": 128,
+    "stride": 60,
+    "seed": 0,
+    "n_train_anchors": 15193,
+    "a_real_sd_of_standardised_outcome": 0.9898543265544834,
+    "runs": [
+      {
+        "ref_measure": "white",
+        "method": "euler",
+        "steps": 8,
+        "nfe": 8,
+        "a_gen_rms": 0.452656235534923,
+        "dispersion_ratio": 0.45729580948597087,
+        "cov90": 0.568359375,
+        "val_loss": 5.628066744123187,
+        "train_sec": 37.90459442138672
+      },
+      {
+        "ref_measure": "white",
+        "method": "euler",
+        "steps": 32,
+        "nfe": 32,
+        "a_gen_rms": 0.5716041644794192,
+        "dispersion_ratio": 0.577462914638235,
+        "cov90": 0.666015625,
+        "val_loss": 5.628066744123187,
+        "train_sec": 37.90459442138672
+      },
+      {
+        "ref_measure": "white",
+        "method": "euler",
+        "steps": 128,
+        "nfe": 128,
+        "a_gen_rms": 0.6122334753173011,
+        "dispersion_ratio": 0.6185086622274845,
+        "cov90": 0.69921875,
+        "val_loss": 5.628066744123187,
+        "train_sec": 37.90459442138672
+      },
+      {
+        "ref_measure": "white",
+        "method": "heun",
+        "steps": 8,
+        "nfe": 16,
+        "a_gen_rms": 0.525878093004469,
+        "dispersion_ratio": 0.5312681663320726,
+        "cov90": 0.6328125,
+        "val_loss": 5.628066744123187,
+        "train_sec": 37.90459442138672
+      },
+      {
+        "ref_measure": "white",
+        "method": "heun",
+        "steps": 32,
+        "nfe": 64,
+        "a_gen_rms": 0.6215158271904077,
+        "dispersion_ratio": 0.6278861550808187,
+        "cov90": 0.70703125,
+        "val_loss": 5.628066744123187,
+        "train_sec": 37.90459442138672
+      },
+      {
+        "ref_measure": "brownian",
+        "method": "euler",
+        "steps": 8,
+        "nfe": 8,
+        "a_gen_rms": 0.9197916977132333,
+        "dispersion_ratio": 0.9292192528115463,
+        "cov90": 0.857421875,
+        "val_loss": 1.7628304617745536,
+        "train_sec": 37.46803689002991
+      },
+      {
+        "ref_measure": "brownian",
+        "method": "euler",
+        "steps": 32,
+        "nfe": 32,
+        "a_gen_rms": 1.0200766155381018,
+        "dispersion_ratio": 1.0305320572662617,
+        "cov90": 0.890625,
+        "val_loss": 1.7628304617745536,
+        "train_sec": 37.46803689002991
+      },
+      {
+        "ref_measure": "brownian",
+        "method": "euler",
+        "steps": 128,
+        "nfe": 128,
+        "a_gen_rms": 1.0583745539955514,
+        "dispersion_ratio": 1.0692225366934298,
+        "cov90": 0.8984375,
+        "val_loss": 1.7628304617745536,
+        "train_sec": 37.46803689002991
+      },
+      {
+        "ref_measure": "brownian",
+        "method": "heun",
+        "steps": 8,
+        "nfe": 16,
+        "a_gen_rms": 1.1096758424022124,
+        "dispersion_ratio": 1.1210496460270145,
+        "cov90": 0.9140625,
+        "val_loss": 1.7628304617745536,
+        "train_sec": 37.46803689002991
+      },
+      {
+        "ref_measure": "brownian",
+        "method": "heun",
+        "steps": 32,
+        "nfe": 64,
+        "a_gen_rms": 1.0733260831855094,
+        "dispersion_ratio": 1.084327314021627,
+        "cov90": 0.91015625,
+        "val_loss": 1.7628304617745536,
+        "train_sec": 37.46803689002991
+      }
+    ]
+  }
+}

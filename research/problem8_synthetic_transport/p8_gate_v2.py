@@ -116,7 +116,7 @@ def map_error(N, K, m=3, alpha=1.0, beta=1.7, dmean=0.4, eps=TR.EPS_DIR,
         A = sa * torch.randn(r, K, m, device=DEV, generator=g)
         Bm = sb * torch.randn(r, N, m, device=DEV, generator=g)
         Bm[:, :, 0] += dmean
-        s, _, _ = TR.s_dir(Bm, A, eps=eps)
+        s = TR.s_dir(Bm, A, eps=eps)["s_dir"]
         xs = ((A[:, -1, :] - A.mean(1)) / A.std(1))[:, 0]
         tgt = dmean / sa + lam * xs - xs
         errs.append((s - tgt).cpu().numpy()); tgts.append(tgt.cpu().numpy())
@@ -149,7 +149,7 @@ def map_mc_noise(N, K=128, m=3, alpha=1.0, beta=1.7, dmean=0.4, eps=TR.EPS_DIR,
         for _ in range(2):
             Bm = sb * torch.randn(r, N, m, device=DEV, generator=g)
             Bm[:, :, 0] += dmean
-            out.append(TR.s_dir(Bm, A, eps=eps)[0])
+            out.append(TR.s_dir(Bm, A, eps=eps)["s_dir"])
         d.append((out[0] - out[1]).cpu().numpy())
         del A, Bm, out
         torch.cuda.empty_cache()

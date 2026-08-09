@@ -22,7 +22,9 @@ materialised for a whole fold.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import os
 import pathlib
 import sys
@@ -54,7 +56,123 @@ def _now():
     return time.strftime("%H:%M:%S")
 
 
+# ------------------------------------------------------- frozen configuration
+class GateConfigError(RuntimeError):
+    """A gate stage was asked to run on a configuration that was never validated.
+
+    This exists because the first dev-scale run silently did exactly that: the
+    old `_frozen()` read results/gate_v2.json inside a bare `except Exception:`
+    and fell back to `(bins = 8, sigma = 0.25)` -- the pair gate V2 had
+    explicitly REJECTED (-40 % relative bias, 10 % resolution 1.99 sd vs 2.68) --
+    so every s_mag number in gate_dev.json was computed with a rejected
+    estimator and nothing in the output said so.  See gate_stage_results.md
+    §D.5 and §E.1.  A gate that can silently run on a rejected configuration is
+    not a gate, so the fallback is gone and this is raised instead.
+    """
+
+
+_CFG = None
+
+
+def frozen_cfg(refresh: bool = False) -> dict:
+    """Resolve the V2-frozen transport configuration, or RAISE.
+
+    Checks, in order: the file exists; it parses; it carries the selection keys;
+    the selected pair is one V2 actually evaluated in its own sweep; and V2's
+    fixed regularisations agree with the ones this code will use.  Any failure
+    is a hard stop, never a default."""
+    global _CFG
+    if _CFG is not None and not refresh:
+        return _CFG
+    p = OUT / "gate_v2.json"
+    if not p.exists():
+        raise GateConfigError(
+            f"{p} is missing: gate V2 selects (bins, sigma) and MUST be run and "
+            f"committed before any stage that computes s_mag.  Run "
+            f"`python p8_gate_v2.py` (or sync results/) -- do NOT proceed with a "
+            f"default: the (8, 0.25) default is the pair V2 rejected.")
+    try:
+        j = json.loads(p.read_text())
+    except json.JSONDecodeError as ex:
+        raise GateConfigError(f"{p} does not parse: {ex}") from ex
+    missing = [k for k in ("bins_selected", "sigma_selected", "eps_dir", "eps_nested")
+               if k not in j]
+    if missing:
+        raise GateConfigError(f"{p} is missing required key(s) {missing}; it was "
+                              f"probably written by an older or partial V2 run.")
+    bins, sigma = int(j["bins_selected"]), float(j["sigma_selected"])
+    sweep = j.get("v2b_sweep") or []
+    seen = {(int(r["bins"]), float(r["sigma"])) for r in sweep
+            if isinstance(r, dict) and "bins" in r and "sigma" in r}
+    if seen and (bins, sigma) not in seen:
+        raise GateConfigError(
+            f"{p} selects (bins={bins}, sigma={sigma}) but its own sweep only "
+            f"evaluated {sorted(seen)}.  The selection does not match what was "
+            f"validated; refusing to run.")
+    for key, val in (("eps_dir", TR.EPS_DIR), ("eps_nested", TR.EPS_NESTED)):
+        if abs(float(j[key]) - float(val)) > 1e-12:
+            raise GateConfigError(
+                f"{p} validated {key}={j[key]} but p8_transport.{key.upper()} is "
+                f"{val}.  The code would not run the configuration V2 checked.")
+    _CFG = {"bins": bins, "sigma_smooth": sigma,
+            "eps_dir": TR.EPS_DIR, "eps_nested": TR.EPS_NESTED,
+            "sink_iters": TR.SINK_ITERS,
+            "ref_measure": G.REF_MEASURE, "ode_method": G.ODE_METHOD,
+            "ode_steps": G.ODE_STEPS,
+            "nfe": G.ODE_STEPS * (2 if G.ODE_METHOD == "heun" else 1),
+            "rho_floor": RHO_FLOOR, "alpha": ALPHA,
+            "gate_v2_verdict": j.get("verdict"),
+            "gate_v2_sha256": hashlib.sha256(p.read_bytes()).hexdigest()[:16],
+            "device": DEVICE, "git": _git_rev()}
+    return _CFG
+
+
+def frozen_v3() -> dict:
+    """The V3-measured interval geometry (design §5.2 N3), or RAISE.
+
+    Same discipline as `frozen_cfg`: gate_v3.json was once produced against a
+    *fallback* serial geometry (phi_s = 0.3, inflation 1.3) because cmd_v3 read
+    gate_dev.json inside a bare except, and the result was recorded as INVALID
+    (gate_stage_results.md §D.6).  Consumers must not be able to pick up a
+    default silently."""
+    p = OUT / "gate_v3.json"
+    if not p.exists():
+        raise GateConfigError(f"{p} is missing: gate V3 fixes the batch-means "
+                              f"block length design §5.2/N3 requires.")
+    j = json.loads(p.read_text())
+    if not j.get("pass", False):
+        raise GateConfigError(f"{p} records pass={j.get('pass')}: the interval "
+                              f"geometry it measured did not clear design §7.2's "
+                              f"[0.85, 0.95] coverage band.")
+    if j.get("driven_by") != "gate_dev.json":
+        raise GateConfigError(f"{p} was not driven by a measured dev geometry "
+                              f"(driven_by={j.get('driven_by')!r}); re-run "
+                              f"`python p8_gate_run.py v3` after `dev`.")
+    return j
+
+
+def _git_rev() -> str:
+    try:
+        import subprocess
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"],
+                              cwd=str(OUT.parents[2]), capture_output=True,
+                              text=True, timeout=10).stdout.strip() or "?"
+    except Exception:
+        return "?"
+
+
 def save(name, obj):
+    """Write a stage result, stamping the resolved configuration into it.
+
+    §D.5's second requirement: "the resolved (bins, sigma, eps, N, seed) must be
+    written into every output JSON so a result cannot be separated from its
+    configuration".  `_CFG` is only stamped if it has already been resolved, so
+    a CPU-only stage that never touches the transport layer (pc, v3) still runs
+    without gate_v2.json."""
+    obj = dict(obj)
+    obj["_config"] = dict(_CFG) if _CFG is not None else {"resolved": False,
+                                                          "git": _git_rev()}
+    obj["_written"] = time.strftime("%Y-%m-%d %H:%M:%S")
     p = OUT / f"gate_{name}.json"
     p.write_text(json.dumps(obj, indent=2, default=float))
     print(f"[{_now()}] wrote {p}", flush=True)
@@ -72,6 +190,33 @@ def acf(x, lags=10):
     x = x - x.mean()
     v = float((x * x).mean())
     return [float((x[l:] * x[:-l]).mean() / max(v, 1e-300)) for l in range(1, lags + 1)]
+
+
+def acf_windowed(w, lags=10):
+    """Per-window ACF (n_windows, lags), demeaned INSIDE each window.
+
+    This is the estimator `cmd_dev` applies to each 60-step simulated path.  The
+    real series MUST be measured the same way or the comparison is meaningless:
+    the first dev run compared a per-window demeaned 60-sample ACF against a
+    full-series ACF over 1.05 M bars and read the difference as a generator
+    defect (gate_stage_results.md §D.2)."""
+    w = np.asarray(w, float)
+    m = w - w.mean(1, keepdims=True)
+    v = np.maximum((m * m).mean(1), 1e-300)
+    return np.stack([(m[:, l:] * m[:, :-l]).mean(1) / v for l in range(1, lags + 1)], 1)
+
+
+def acf_ci(per, n_draw, B=400, seed=0, level=0.95):
+    """Bootstrap CI of the MEAN windowed ACF, resampling `n_draw` windows per
+    replicate.  Design §7.4(b) asks for "the realised bootstrap CI"; matching the
+    resample size to the number of windows the *simulated* estimate is built from
+    is what makes the interval a statement about the comparison's resolution
+    rather than about the 17,519-window archive's precision."""
+    rng = np.random.default_rng(seed)
+    n = per.shape[0]
+    boot = np.stack([per[rng.integers(0, n, n_draw)].mean(0) for _ in range(B)])
+    q = (1 - level) / 2
+    return np.quantile(boot, q, 0), np.quantile(boot, 1 - q, 0)
 
 
 def neff_from(z, lags=10):
@@ -179,6 +324,8 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
     CUDA context is what got the first attempt OS-killed on this 7.9 GB machine
     (see gate_stage_results.md §7)."""
     import gc
+    cfg = frozen_cfg()
+    BINS, SIGMA = cfg["bins"], cfg["sigma_smooth"]
     bars = D.load_bars(hi=D.DEV_BLOCKS * D.H)
     s = W.Series(bars, "BTCUSDT")
     del bars
@@ -205,14 +352,17 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
            "n_paths": n_paths, "n_train_anchors": int(t_fit.size),
            "sec_train_S": ts, "sec_train_D": td, "n_eval_events": int(b_te.size),
            "params_S": G.n_params(S), "params_D": G.n_params(Dm),
-           "val_S": hs[-1]["val"], "val_D": hd[-1]["val"]}
+           "val_S": hs[-1]["val"], "val_D": hd[-1]["val"],
+           "generator": S.config()}
 
     # ---- signals, twice, with independent sampling seeds (V2c-real) ----
     sig = {k: np.empty(b_te.size) for k in
            ("s_dir_a", "s_dir_b", "s_mag_a", "s_mag_b", "s_static", "s_minus",
-            "D_ret", "D_lrv", "sigma")}
+            "D_ret", "D_lrv", "sigma", "z_t", "a_t", "s_loc", "s_disp",
+            "s_shape_a", "s_shape_b", "pit", "cov50", "cov90")}
     ker_sim, ker_real = [], []
     acf_sim, nn_sim, nn_hold = [], [], []
+    ode_lo, ode_hi = [], []          # §7.4(d3) discretisation check
     train_paths = torch.from_numpy(s.paths[ev_all[:cut][-4000:]]).to(DEVICE)
     train_paths = train_paths / train_paths.std(dim=1, keepdim=True).clamp_min(1e-12)
     ga = torch.Generator(device=DEVICE).manual_seed(1000)
@@ -227,18 +377,33 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
         real_read = torch.from_numpy(s.nu(bb)).to(DEVICE)
         rp = torch.from_numpy(s.nu_paths(bb)).to(DEVICE) / sg[:, None, None]
         for tag, gg in (("a", ga), ("b", gb)):
-            P = S.sample(batch, n_paths, 8, gg, chunk=16)
+            P = S.sample(batch, n_paths, None, gg, chunk=16)
             Praw = P * sg[:, None, None]
             sr = W.readout(Praw)
-            sd_, _, _ = TR.s_dir(sr, real_read)
-            sig[f"s_dir_{tag}"][i:j] = sd_.cpu().numpy()
+            dd_ = TR.s_dir(sr, real_read)
+            sig[f"s_dir_{tag}"][i:j] = dd_["s_dir"].cpu().numpy()
+            sig[f"s_shape_{tag}"][i:j] = dd_["s_shape"].cpu().numpy()
             sig[f"s_mag_{tag}"][i:j] = TR.aw2_smoothed(
                 P.contiguous(), rp.contiguous(), sigma=SIGMA,
                 bins=BINS, seed=1234 + i).cpu().numpy()
             if tag == "a":
+                for k in ("z_t", "a_t", "s_loc", "s_disp"):
+                    sig[k][i:j] = dd_[k].cpu().numpy()
                 sig["s_static"][i:j] = TR.s_static(sr, real_read).cpu().numpy()
                 nsd = real_read[:, :, 0].std(1).clamp_min(1e-12)
                 sig["s_minus"][i:j] = (sr[:, :, 0].mean(1) / nsd).cpu().numpy()
+                # ---- §7.4(d) calibration: PIT and central-interval coverage ----
+                yr = torch.from_numpy(
+                    s.read[bb + 1, 0].astype(np.float64)).to(DEVICE).double()
+                simret = sr[:, :, 0].double()
+                sig["pit"][i:j] = ((simret <= yr[:, None]).double().mean(1)
+                                   .cpu().numpy())
+                for lv, key in ((0.50, "cov50"), (0.90, "cov90")):
+                    q = torch.quantile(
+                        simret,
+                        torch.tensor([0.5 - lv / 2, 0.5 + lv / 2],
+                                     device=DEVICE, dtype=torch.float64), dim=1)
+                    sig[key][i:j] = ((yr >= q[0]) & (yr <= q[1])).double().cpu().numpy()
                 if i < 64 * 24:                      # fidelity subsample
                     ker_sim.append(sr[:, :, 0].cpu().numpy())
                     st = torch.diff(P, dim=2, prepend=torch.zeros_like(P[:, :, :1]))
@@ -252,6 +417,15 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
                     hp = rp / rp.std(dim=2, keepdim=True).clamp_min(1e-12)
                     dh = torch.cdist(hp.reshape(-1, D.H)[::5], train_paths).min(1).values
                     nn_hold.append(dh.cpu().numpy())
+                if i < 64 * 4:      # §7.4(d3): dispersion vs ODE step count
+                    nsd0 = real_read[:, :, 0].std(1).clamp_min(1e-12)
+                    ode_lo.append((sr[:, :, 0].std(1) / nsd0).cpu().numpy())
+                    P4 = S.sample(batch, n_paths, S.ode_steps * 4,
+                                  torch.Generator(device=DEVICE).manual_seed(1000),
+                                  chunk=16)
+                    sr4 = W.readout(P4 * sg[:, None, None])
+                    ode_hi.append((sr4[:, :, 0].std(1) / nsd0).cpu().numpy())
+                    del P4, sr4
         qr, qv, _, _ = Dm.predict(batch)
         sig["D_ret"][i:j] = (qr * sg).cpu().numpy()
         sig["D_lrv"][i:j] = (qv + torch.log(sg)).cpu().numpy()
@@ -267,7 +441,7 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
     nu = s.nu(b_te)
     xz = ((nu[:, -1, 0] - nu[:, :, 0].mean(1))
           / np.maximum(nu[:, :, 0].std(1), 1e-12)).astype(np.float64)
-    for nm in ("s_dir", "s_mag"):
+    for nm in ("s_dir", "s_mag", "s_shape"):
         a, b_ = sig[f"{nm}_a"], sig[f"{nm}_b"]
         d = a - b_
         sn = float(d.std() / np.sqrt(2.0))
@@ -280,16 +454,25 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
         rs = c - X @ np.linalg.lstsq(X, c, rcond=None)[0]
         so = float(np.sqrt(max(rs.var() - 0.5 * sn ** 2, 0.0)))
         lo = so / np.sqrt(so ** 2 + sn ** 2) if so > 0 else 0.0
+        # AMENDMENT A5: the BINDING criterion is the orthogonalised one.  Gating
+        # on the raw lambda measures the resolution of a statistic that is 92-97 %
+        # a raw input arm D already has; the quantity the study must be able to
+        # resolve is the transport-specific component (gate_stage_results.md
+        # §D.1, §E.3).  `pass_raw` is retained for continuity with the first run.
         res[f"v2c_real_{nm}"] = {
             "sd_total": float(0.5 * (a.std() + b_.std())),
             "sigma_noise_MC": sn, "sigma_signal": st, "lambda_att": float(lam),
             "rho_floor_attenuated": float(RHO_FLOOR * lam),
-            "pass": bool(RHO_FLOOR * lam >= 0.0217),
+            "pass_raw": bool(RHO_FLOOR * lam >= 0.0217),
             "corr_two_draws": float(np.corrcoef(a, b_)[0, 1]),
             "corr_with_x_t_zscore": float(np.corrcoef(c, xz)[0, 1]),
+            "r2_on_x_t_zscore": float(np.corrcoef(c, xz)[0, 1] ** 2),
             "sigma_signal_orthogonal_to_x_t": so,
             "lambda_att_orthogonal": float(lo),
-            "rho_floor_attenuated_orthogonal": float(RHO_FLOOR * lo)}
+            "rho_floor_attenuated_orthogonal": float(RHO_FLOOR * lo),
+            "pass": bool(RHO_FLOOR * lo >= 0.0217),
+            "N_for_lambda_0868": (int(np.ceil(n_paths * (sn / (so / 1.751)) ** 2))
+                                  if so > 0 else None)}
 
     # ---- §7.4 fidelity ----
     simret = np.concatenate(ker_sim).reshape(-1)
@@ -304,37 +487,104 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
     rng = np.random.default_rng(5)
     boot = [kurt(realret[rng.integers(0, realret.size, realret.size)]) for _ in range(200)]
     absim = np.concatenate(acf_sim)
-    acf_s = np.mean([acf(absim[k], 10) for k in range(0, absim.shape[0], 97)], axis=0)
+    sim_windows = absim[::97]
+    acf_s = acf_windowed(sim_windows, 10).mean(0)
+    # ---- §7.4(b), ACTUALLY IMPLEMENTED (gate_stage_results.md §D.2 / §E.2) ----
+    # The real |per-minute return| ACF measured with the SAME within-block,
+    # per-window-demeaned estimator, over the same dev-region blocks the events
+    # are drawn from, with a bootstrap CI at the simulator's own window count.
     lrm = np.abs(np.diff(s.logc))
-    acf_r = acf(lrm, 10)
+    nblk = lrm.size // D.H
+    real_win = lrm[:nblk * D.H].reshape(nblk, D.H)
+    per_real = acf_windowed(real_win, 10)
+    acf_r_win = per_real.mean(0)
+    lo_ci, hi_ci = acf_ci(per_real, n_draw=sim_windows.shape[0], B=400, seed=11)
+    inside = (acf_s >= lo_ci) & (acf_s <= hi_ci)
+    rngf = np.random.default_rng(0)
+    acf_floor = acf_windowed(np.abs(rngf.standard_normal((20000, D.H))), 10).mean(0)
     nn_s = np.concatenate(nn_sim); nn_h = np.concatenate(nn_hold)
     res["fidelity"] = {
         "kurt_sim": ku_s, "kurt_real": ku_r, "kurt_ratio": ku_s / ku_r,
         "kurt_real_boot_ci": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
-        "acf_absret_sim": list(map(float, acf_s)), "acf_absret_real": acf_r,
-        "acf_sim_positive_all10": bool(np.all(np.array(acf_s) > 0)),
+        "acf_absret_sim": list(map(float, acf_s)),
+        "acf_absret_real_windowed": list(map(float, acf_r_win)),
+        "acf_absret_real_fullseries": acf(lrm, 10),
+        "acf_iid_floor_windowed": list(map(float, acf_floor)),
+        "acf_ci_lo": list(map(float, lo_ci)), "acf_ci_hi": list(map(float, hi_ci)),
+        "acf_n_windows_sim": int(sim_windows.shape[0]),
+        "acf_n_windows_real": int(per_real.shape[0]),
+        "acf_lags_inside_ci": int(inside.sum()),
+        "acf_inside_ci": list(map(bool, inside)),
         "nn_sim_to_train_median": float(np.median(nn_s)),
         "nn_holdout_to_train_median": float(np.median(nn_h)),
         "nn_ratio": float(np.median(nn_s) / max(np.median(nn_h), 1e-12)),
         "pass_kurt": bool(0.5 <= ku_s / ku_r <= 2.0),
+        "pass_acf": bool(inside.all()),
         "pass_memorisation": bool(np.median(nn_s) >= 0.85 * np.median(nn_h)),
     }
     res["fidelity"]["pass"] = bool(res["fidelity"]["pass_kurt"]
+                                   and res["fidelity"]["pass_acf"]
                                    and res["fidelity"]["pass_memorisation"])
+
+    # ---- §7.4(d) CALIBRATION / DISPERSION (new; design amendment A4) ----
+    # The three original §7.4 criteria are all scale-invariant (kurtosis on
+    # simret/sd, ACF normalised by its own variance, NN distances on paths
+    # divided by their own sd), so a generator whose conditional law is 3.9x too
+    # narrow passes all of them -- which is exactly what happened
+    # (gate_stage_results.md §E.3).  These criteria are not scale-invariant.
+    pit, a_t = sig["pit"], sig["a_t"]
+    ynext = s.read[b_te + 1, 0].astype(np.float64)
+    z_next = (ynext - nu[:, :, 0].mean(1)) / np.maximum(nu[:, :, 0].std(1), 1e-12)
+    a_gen = float(np.sqrt((a_t ** 2).mean()))
+    a_real = float(z_next.std())
+    a_real_rv = float(np.median(s.read[b_te, 1].astype(np.float64)
+                                / np.maximum(nu[:, :, 0].std(1), 1e-12)))
+    hist, _ = np.histogram(np.clip(pit, 0.0, 1.0), bins=10, range=(0.0, 1.0))
+    chi2 = float(((hist - pit.size / 10.0) ** 2 / (pit.size / 10.0)).sum())
+    ol, oh = np.concatenate(ode_lo), np.concatenate(ode_hi)
+    ode_drift = float(oh.mean() / max(ol.mean(), 1e-12) - 1.0)
+    cov50, cov90 = float(sig["cov50"].mean()), float(sig["cov90"].mean())
+    res["calibration"] = {
+        "cov50": cov50, "cov90": cov90,
+        "pit_mean": float(pit.mean()), "pit_sd": float(pit.std()),
+        "pit_hist10": list(map(int, hist)), "pit_chi2_10bin": chi2,
+        "dispersion_a_gen_rms": a_gen,
+        "dispersion_a_real_sd_of_standardised_outcome": a_real,
+        "dispersion_a_real_median_rv_ratio": a_real_rv,
+        "dispersion_ratio": float(a_gen / max(a_real, 1e-12)),
+        "dispersion_ratio_vs_rv_benchmark": float(a_gen / max(a_real_rv, 1e-12)),
+        "ode_steps": int(S.ode_steps), "ode_method": S.ode_method,
+        "ode_dispersion_at_1x": float(ol.mean()),
+        "ode_dispersion_at_4x": float(oh.mean()),
+        "ode_relative_drift": ode_drift,
+        "pass_coverage": bool(abs(cov50 - 0.50) <= 0.05 and abs(cov90 - 0.90) <= 0.05),
+        "pass_dispersion": bool(0.75 <= a_gen / max(a_real, 1e-12) <= 1.33),
+        "pass_ode": bool(abs(ode_drift) <= 0.05),
+    }
+    res["calibration"]["pass"] = bool(res["calibration"]["pass_coverage"]
+                                      and res["calibration"]["pass_dispersion"]
+                                      and res["calibration"]["pass_ode"])
 
     # ---- n_eff / trigger (iii) ----
     y = s.targets(b_te)
     e_dir = y["ret"] - sig["D_ret"]
     e_mag = y["logrv"] - sig["D_lrv"]
+    # AMENDMENT A5: the DIR haircut is measured on the moment P1 actually tests,
+    # i.e. the one built from the x_t-orthogonalised signal (§D.3's third caveat).
+    Xz = np.stack([np.ones_like(sig["z_t"]), sig["z_t"]], 1)
+    s_perp = sig["s_dir_a"] - Xz @ np.linalg.lstsq(Xz, sig["s_dir_a"], rcond=None)[0]
     res["neff"] = {
-        "DIR": neff_from((sig["s_dir_a"] - sig["s_dir_a"].mean()) * e_dir),
+        "DIR": neff_from((s_perp - s_perp.mean()) * e_dir),
+        "DIR_raw_signal": neff_from((sig["s_dir_a"] - sig["s_dir_a"].mean()) * e_dir),
         "MAG": neff_from((sig["s_mag_a"] - sig["s_mag_a"].mean()) * e_mag),
         "acf_s_dir": acf(sig["s_dir_a"], 10),
+        "acf_s_dir_perp": acf(s_perp, 10),
         "acf_s_mag": acf(sig["s_mag_a"], 10),
         "acf_e_dir": acf(e_dir, 10),
+        "acf_e_mag": acf(e_mag, 10),
         "design_haircut": HAIRCUT_DESIGN,
     }
-    for f in ("DIR", "MAG"):
+    for f in ("DIR", "DIR_raw_signal", "MAG"):
         h = res["neff"][f]["haircut_capped"]
         res["neff"][f]["n_eff_pooled_implied"] = float(N_POOLED * h)
         res["neff"][f]["pass"] = bool(N_POOLED * h >= NEFF_REQ_RHO03)
@@ -342,12 +592,27 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
     # dev-region signal statistics, for V3 and for the record
     res["dev_signal_stats"] = {
         k: {"mean": float(sig[k].mean()), "sd": float(sig[k].std())}
-        for k in ("s_dir_a", "s_mag_a", "s_static", "s_minus")}
+        for k in ("s_dir_a", "s_mag_a", "s_static", "s_minus", "s_shape_a",
+                  "s_loc", "s_disp", "z_t", "a_t")}
+    # AMENDMENT A5: P1 controls for z_t (the shared trailing-state input).  The
+    # uncontrolled statistic is reported alongside, never as the read-out.
     res["dev_p1_diagnostic"] = {
-        "DIR:S_vs_D": PL.p1(y["ret"], sig["D_ret"], sig["s_dir_a"]),
+        "DIR:S_vs_D": PL.p1(y["ret"], sig["D_ret"], sig["s_dir_a"],
+                            controls=sig["z_t"]),
+        "DIR:Sshape_vs_D": PL.p1(y["ret"], sig["D_ret"], sig["s_shape_a"],
+                                 controls=sig["z_t"]),
+        "DIR:Sminus_vs_D": PL.p1(y["ret"], sig["D_ret"], sig["s_minus"],
+                                 controls=sig["z_t"]),
         "MAG:S_vs_D": PL.p1(y["logrv"], sig["D_lrv"], sig["s_mag_a"]),
+        "UNCONTROLLED_DIR:S_vs_D": PL.p1(y["ret"], sig["D_ret"], sig["s_dir_a"]),
+        "CONTROL_ONLY_DIR:z_t_vs_D": PL.p1(y["ret"], sig["D_ret"], sig["z_t"]),
     }
-    torch.save({"S": S.state_dict(), "D": Dm.state_dict()},
+    res["pass"] = bool(res["fidelity"]["pass"] and res["calibration"]["pass"]
+                       and res["v2c_real_s_dir"]["pass"]
+                       and res["v2c_real_s_mag"]["pass"]
+                       and res["neff"]["DIR"]["pass"] and res["neff"]["MAG"]["pass"])
+    torch.save({"S": S.state_dict(), "D": Dm.state_dict(),
+                "config": S.config(), "gate_config": cfg},
                OUT / f"{out_tag}_models.pt")
     np.savez_compressed(OUT / f"{out_tag}_signals.npz", **sig, blocks=b_te)
     save(out_tag, res)
@@ -365,8 +630,10 @@ def _synth_run(bars, name, *, tr_months=24, oos_months, epochs, rung, seed,
     oos_hi = tr_hi + D.BLOCKS_PER_MONTH * oos_months
     t0 = time.time()
     r = PL.run(s, (0, tr_hi), (tr_hi, oos_hi), rung=rung, seed=seed,
-               epochs=epochs, n_paths=n_paths, device=DEVICE, aw_bins=BINS,
-               sigma_smooth=SIGMA, mag_stride=mag_stride, stride=stride)
+               epochs=epochs, n_paths=n_paths, device=DEVICE,
+               aw_bins=frozen_cfg()["bins"],
+               sigma_smooth=frozen_cfg()["sigma_smooth"],
+               mag_stride=mag_stride, stride=stride)
     sec = time.time() - t0
     out = {"sec": sec, "n_oos": int(r["blocks"].size),
            "summary": PL.summarise(r),
@@ -462,18 +729,31 @@ def cmd_v1(oos_months=18, epochs=14, rung="mid", seed=0, mag_stride=4):
 
 # ------------------------------------------------------------------ V3
 def cmd_v3(reps=4000, n=6570, alpha=0.10, batches=20):
-    """Batch-means Student-t coverage under the measured serial geometry."""
+    """Batch-means Student-t coverage under the measured serial geometry.
+
+    The geometry MUST come from a completed `dev` stage.  The first gate_v3.json
+    was produced before gate_dev.json existed and silently used a fallback
+    (phi_s = 0.3, inflation 1.3) against the measured (0.0566, 1.4811), which is
+    why §D.6 records it as INVALID.  Same discipline as `frozen_cfg`: raise."""
+    p = OUT / "gate_dev.json"
+    if not p.exists():
+        raise GateConfigError(
+            f"{p} is missing: V3 must be driven by the serial geometry the `dev` "
+            f"stage measures, not by a default.  Run `dev` first.")
+    dev = json.loads(p.read_text())
     try:
-        dev = json.loads((OUT / "gate_dev.json").read_text())
-        a_s = dev["neff"]["acf_s_dir"][0]
+        a_s = dev["neff"]["acf_s_dir_perp"][0]
         a_e = dev["neff"]["acf_e_dir"][0]
         z_inf = dev["neff"]["DIR"]["inflation"]
-    except Exception:
-        a_s, a_e, z_inf = 0.3, 0.0, 1.3
+    except KeyError as ex:
+        raise GateConfigError(
+            f"{p} does not carry the measured serial geometry ({ex}); it was "
+            f"written by an older `dev` stage.  Re-run `dev`.") from ex
     from scipy.stats import t as tdist
     from scipy.signal import lfilter
     rng = np.random.default_rng(0)
     res = {"phi_s": a_s, "phi_e": a_e, "measured_inflation": z_inf,
+           "driven_by": "gate_dev.json", "dev_written": dev.get("_written"),
            "n": n, "batches": batches, "nominal": 1 - alpha, "cases": []}
     burn = 200
     tq = tdist.ppf(1 - alpha / 2, batches - 1)
@@ -529,8 +809,9 @@ def cmd_v4(n_retrain=12, n_shared=12, n_n2=8, oos_months=9, epochs=8,
         tr_hi = D.BLOCKS_PER_MONTH * 24
         r = PL.run(s, (0, tr_hi), (tr_hi, tr_hi + D.BLOCKS_PER_MONTH * oos_months),
                    rung=rung, seed=sd, epochs=epochs, n_paths=n_paths,
-                   device=DEVICE, models=models, aw_bins=BINS,
-                   sigma_smooth=SIGMA)
+                   device=DEVICE, models=models,
+                   aw_bins=frozen_cfg()["bins"],
+                   sigma_smooth=frozen_cfg()["sigma_smooth"])
         o = {"DIR": PL.p1(r["y_ret"], r["D_ret"], r["s_dir"]),
              "DIR_E": PL.p1(r["y_ret"], r["E_ret"], r["s_dir"]),
              "MAG": PL.p1(r["y_lrv"], r["D_lrv"], r["s_mag"])}
@@ -596,19 +877,6 @@ def cmd_v4(n_retrain=12, n_shared=12, n_n2=8, oos_months=9, epochs=8,
     return res
 
 
-# ------------------------------------------------------------------ entry
-def _frozen():
-    """Bin count and smoothing width are selected by gate V2 on synthetic ground
-    truth and frozen here for every downstream stage."""
-    try:
-        j = json.loads((OUT / "gate_v2.json").read_text())
-        return int(j["bins_selected"]), float(j["sigma_selected"])
-    except Exception:
-        return TR.N_BINS, TR.SIGMA_SMOOTH
-
-
-BINS, SIGMA = _frozen()
-
 # ------------------------------------------------------------------ single-instance lock
 LOCK = OUT / "p8_gate_run.lock"
 
@@ -669,7 +937,7 @@ if __name__ == "__main__":
             float(v) if v.replace(".", "").isdigit() else v)
     acquire_lock(f"{cmd} {kw}")
     try:
-        print(f"[{_now()}] {cmd} bins={BINS} device={DEVICE} kw={kw}", flush=True)
+        print(f"[{_now()}] {cmd} device={DEVICE} kw={kw}", flush=True)
         globals()[f"cmd_{cmd}"](**kw)
     finally:
         try:
