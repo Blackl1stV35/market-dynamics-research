@@ -1,7 +1,8 @@
 # Synthesis — results across the surveyed open problems
 
 2026-08-02 (problems 1–6); **updated 2026-08-06** with survey area #6 / problem 7;
-**updated 2026-08-09** with survey area #7 / problem 8 (design + gate stage, in progress).
+**updated 2026-08-09** with survey area #7 / problem 8 (design + gate stage, in progress);
+**updated 2026-08-10** with problem 8's second dev-scale gate run and its adversarial verification.
 Full detail and verification chains in `ROADMAP.md` and `notes/*/attempt*.md`.
 This file is the compressed executive view.
 
@@ -16,7 +17,7 @@ This file is the compressed executive view.
 | 5 | N-player execution rigidity | genuinely deep | **CONFIRMED** — full convex-cost rigidity theorem, extending a 2026 published result from the quadratic case to the general convex case |
 | 6 | Volterra pathwise uniqueness | genuinely deep | **STILL OPEN, as expected** — two new confirmed theorems (one answering a question the source paper posed as open), problem genuinely harder than 1-4 |
 | 7 | Break-even data span for OU stat-arb (survey area #6) | high tractability | **SOLVED (a),(b); (c) as a sketch; (d) REFUTED-as-posed and restated** — the strongest single result in the programme: an explicit, adversarially verified `1/T` law for the plug-in Bertram policy. Priority for the *oracle-side* closed forms lost to a contemporaneous preprint (see below); the estimation layer is untouched by anyone. **Pre-registered real-data test run 2026-08-06 and then adversarially verified the same day: every number reproduces (byte-exactly from the frozen seed) and there is no look-ahead, but the verdict is DOWNGRADED from REFUTING to a NO-GO on the instrument — the PnL rule deletes the monthly roll increment, which carries 124 % of HO's, 93 % of RB's and 55 % of NG's measured mean reversion, so the traded series is a unit-root process in all four cases and the test could not bear on OP1's applicability** |
-| 8 | Synthetic-simulation transport displacement as a lead indicator (survey area #7) | applied, empirical | **IN PROGRESS — design frozen-pending, gate stage live, NO OOS number computed.** The commissioning hypothesis was restated (Proposition 1: a simulator cannot lead its own conditioning set, so the testable residue is *comparative*) and the proposed quantum-classical RBM was replaced by **Arm Q0**, which has now been **run and closes the quantum route on the user's own data**: the exactly-enumerated negative phase beats CD-25 by only ~0.47 nats and the capacity ladder is flat, so a better sampler has nothing to buy. G1/G2/positive control **PASS**. The gate stage has since **falsified two of the design's own assumptions before any OOS number exists** — the primary transport signal is 92–97 % collinear with one of the baseline's own inputs (partly *structurally*, by §4.1's construction), and the generator is ~3.9× under-dispersed, which fails §7.4's fidelity gate at 0/10 lags once criterion (b) is actually implemented and which means the V2 stop condition passed only because of the defect. **Current verdict: NO-GO on the 60–120 GPU-h frozen protocol; FIX-FIRST.** |
+| 8 | Synthetic-simulation transport displacement as a lead indicator (survey area #7) | applied, empirical | **IN PROGRESS — design frozen-pending, gate stage live, NO OOS number computed, total GPU spend ~20 minutes.** The commissioning hypothesis was restated (Proposition 1: a simulator cannot lead its own conditioning set, so the testable residue is *comparative*) and the proposed quantum-classical RBM was replaced by **Arm Q0**, which has been **run and closes the quantum route on the user's own data**: the exactly-enumerated negative phase beats CD-25 by only ~0.47 nats and the capacity ladder is flat, so a better sampler has nothing to buy. G1/G2/positive control **PASS**. Two dev-scale runs and four adversarial passes later, the gate stage has falsified *three* things before any OOS number exists — a 4× generator under-dispersion (root-caused to the flow's **reference measure**, not to training, and **fixed**: dispersion ratio 0.26 → **0.979**, against an analytic prediction of 0.997 made in advance); the design's own claim that the primary signal is "~92 % structurally collinear with a baseline input, and no amount of generator quality removes it" (**arithmetically wrong** — it held a varying quantity constant; measured `r² = 0.14`, and the control set is now an open design decision, amendment A6); and its two *new* gates, both of which pass for a generator that has learned nothing. The second run's own verdict: **`fidelity.pass = false`** (§7.4(b) at 1 of 10 lags, both legs agreeing) and **V2c not cleared** (λ⊥ 0.835 vs 0.868). The generator is decisively **not** the zero-velocity null — it sits +11.9 CI half-widths above the iid floor at lag 1 and reproduces the market's within-hour clustering with the right decay shape at ~0.6× amplitude — but whether it conditions informatively on `F_t` is **still untested**, because the one criterion that would answer it (§7.4(d4), CRPS skill against the reference measure) is specified and unbuilt. **Current verdict: NO-GO on the 60–120 GPU-h frozen protocol; FIX-FIRST.** |
 
 **Zero refutations across all seven** (problem 8 is still in its gate stage and has no verdict).
 Every verification pass found real content to confirm and real gaps to
@@ -70,6 +71,20 @@ worked as designed, not just the initial-attempt machinery.
   flat, so the premise every quantum-assisted-RBM proposal rests on does not bind here. And a
   correction to this repo's own survey: the "89 % Wasserstein improvement" quantum lead is **~44 %**,
   its classical baseline's tuning is undisclosed, and it is not a Boltzmann machine.
+  **Added 2026-08-10, and reusable outside this problem:** a closed-form account of why a
+  *white* reference measure makes conditional flow matching on a cumulative-return path
+  catastrophically under-dispersed at a small ODE step count, and why it is not a training failure.
+  For Gaussian base and target the interpolant covariance `Σ_τ = (1−τ)²I + τ²Σ` commutes with `Σ`,
+  so the flow diagonalises in `Σ`'s eigenbasis and every eigendirection is an independent scalar ODE
+  with exact gain `√λ`; the velocity's log-derivative peaks at ≈ `√λ/2` over a window of width
+  ≈ `1/√λ`, which uniform steps jump straight over. At this design's measured eigen-sd spread
+  (0.57 → 44.9) that predicts a **perfectly trained** model attaining only **0.276** of target
+  dispersion at Euler-8, rising to 0.885 at Euler-128 — versus **0.997** at Heun-8 against a
+  Brownian base in the increment coordinate. Both the prediction and the diagnosis were confirmed
+  on the real generator: measured 0.26 before the change and **0.979** after, with the step-count
+  signature collapsing from 26 % to 4 %. **Any conditional generative model whose target has a
+  strongly anisotropic covariance and whose sampler uses few steps is exposed to this, and the
+  scale-invariant fidelity checks in common use cannot see it.**
 
 ## What stayed open, honestly
 
@@ -83,11 +98,33 @@ targets, and is now a documented, precise fence rather than a vague one.
 been tested and must not be, because two of the design's own pre-registered INCONCLUSIVE triggers
 are currently live (§7.6(i) and §7.6(iv)). That is the intended behaviour of a gate stage whose
 whole point is that inconclusiveness is discovered *before* the answer is seen rather than claimed
-after it. The open question is now narrower and sharper than the commissioning question was: **can
-a conditional flow-matching generator at this capacity produce a *calibrated* conditional law for a
-60-minute BTCUSDT block** — dispersion ratio ~0.855 against the trailing window, and a within-hour
-`|r|` autocorrelation profile that decays like the market's rather than collapsing to the iid floor
-by lag 3? Until that is yes, the transport signal is measuring the generator's defect.
+after it.
+
+**The open question has moved twice, and it is now sharper than the commissioning question.**
+It was "can this generator produce a *calibrated* conditional law?" — **answered yes** (dispersion
+0.26 → 0.979, by a root-cause fix to the flow's reference measure that predicted its own result
+before the run). It then became "does the generator carry any conditional information at all, now
+that the reference measure hands it the marginal law for free?" — **answered no-it-is-not-the-null**,
+but only in the one dimension the fidelity gate can see: within-block volatility memory, +11.9 CI
+half-widths above the iid floor at lag 1, right decay shape, **~0.6× the market's amplitude at
+nine of ten lags**. It is now two questions, and they should not be merged:
+
+1. **Is the ~0.6 amplitude deficit under-fitting or structural?** Under-fitting has an obvious
+   lever (the capacity ladder, which §3.3 requires and which has never been run). Structural has a
+   principled candidate — a marginal-velocity flow-matching model averages over conditional futures
+   and thereby damps realised path-level clustering — and if that is the explanation, the fix is a
+   design change (stochastic-volatility or heavier-tailed reference measure, or a per-path latent),
+   not a parameter. Two nearly free experiments discriminate before the 12 GPU-h ladder: re-measure
+   the ACF at 4× ODE steps (the calibration block already draws those paths), and checkpoint the
+   ACF amplitude across training epochs.
+2. **Does `μ̂_t` vary informatively with `F_t` at all?** Within-block volatility memory does not
+   answer this — a generator that learned one *unconditional* within-block ARCH shape would score
+   identically. The criterion that answers it is CRPS/log-score skill against the reference measure
+   (§7.4(d4)), which is CPU-cheap, was specified two sections ago, and is still not implemented.
+
+Until (2) is answered, a V2c pass is ≥89 % a statement about a trailing-state interaction that
+needs no simulation to compute, and the transport signal is still mostly measuring the design's
+own construction rather than the market.
 
 ## Process note
 
@@ -146,6 +183,43 @@ Three rules, each earned by a specific near-miss:**
    from scale-invariant statistics cannot see a calibration error** — kurtosis of standardised
    returns, variance-normalised ACFs and per-path-normalised nearest-neighbour distances are all
    blind to a conditional law being uniformly too narrow, which was the defect that mattered.
+
+**Sharpened again 2026-08-10 by problem 8's fix stage and its second run. Four more rules, each
+earned by a specific mistake made *while fixing* the previous mistakes:**
+
+4. **Fixing a defect can move the failure from loud to silent — check what the *repaired* null
+   model now scores.** The under-dispersion fix replaced a white reference measure with a Brownian
+   one at the trailing scale, which is already almost the target's unconditional law. Under the old
+   base, a generator that learned nothing produced an obviously broken blob; under the new one it
+   produces a plausible, correctly-scaled, conditionally-uninformative market. Scoring the
+   **zero-velocity null** — the model whose learned velocity field is identically zero, so its
+   output *is* the reference measure — showed that both of the gates the fix stage had just added
+   pass for it. **Whenever a fix makes the model's prior closer to the data, re-score every gate
+   against the do-nothing model, not against the old defect.**
+5. **Benchmark a statistic against the moment it actually has to match.** A ratio-of-dispersions
+   statistic was benchmarked against the **median** of an empirical ratio, and the median was then
+   held **constant**. The moment that binds is the **rms**, and the quantity set to zero (the
+   ratio's own sd, 0.57) was the one that drove every downstream conclusion. That single
+   substitution produced a published "~92 % structural collinearity, no amount of generator quality
+   removes it" claim that is false (measured: 14 %), a projection that the study would need
+   12–15× its sampling budget, and a pre-registration whose two headline predictions pointed the
+   wrong way. **Two independent derivations were available and both give rms** — variance
+   decomposition, and how Monte-Carlo noise pools across events.
+6. **A pre-registration derived from an assumed law is not a pre-registration of the measurement.**
+   The same quantity was projected twice from a *modelled* dispersion law and missed twice, by
+   roughly 10× in opposite directions (3,000–3,800; then 30–120; measured 342). The prediction that
+   did land — the analytic ODE-discretisation table, 0.997 predicted against 0.979 attained — was
+   derived from the integrator's own arithmetic and needed no assumed law at all. **Pre-register
+   from things you have measured or can derive exactly; where you must model, pre-register the
+   model as the thing under test and say so.**
+7. **"The generator is not the null" and "the generator is conditional" are different claims, and
+   a volatility-memory check only supports the first.** A within-block `|r|` autocorrelation well
+   above the iid floor proves the learned velocity field encodes temporal structure. It does *not*
+   prove `μ̂_t` varies with `F_t` — a single unconditional within-block shape scores identically.
+   The distinguishing criterion (skill against the reference measure) had been specified and was
+   still unbuilt when the run happened, so half the blocking question went unanswered for want of a
+   CPU-cheap check. **When a gate suite is redesigned around a new null, build the criterion that
+   discriminates *that* null before spending the GPU-hour, not after.**
 
 ## Natural next steps (not started, listed for whoever picks this up)
 
@@ -213,14 +287,26 @@ Three rules, each earned by a specific near-miss:**
    theorem is about the expected long-run rate, not the dispersion of realised PnL over a finite
    horizon.
 
-6. **Problem 8's gate stage — the immediate blocker is generator calibration, not compute.**
-   `notes/problem8_synthetic_market_transport/gate_stage_results.md` §E.5 lists the fix queue in
-   priority order. The one open-ended item is whether a conditional flow-matching TCN at the `mid`
-   rung can produce a conditional 60-minute block law with dispersion ratio near the measured 0.855
-   and a market-like within-hour `|r|` autocorrelation decay; everything else (a calibration gate,
-   implementing §7.4(b) inside `pass`, making `_frozen()` raise, re-deriving `N`, controlling P1 for
-   `x_t`, running the ladder / V0 / V1 / V4 and re-running V3) is hours of CPU and GPU-minutes.
-   Re-runnable verification: `research/problem8_synthetic_transport/p8_adversarial_verify.py`.
-   **Do not rent the 4090 for the frozen protocol until §7.6(i) and §7.6(iv) are genuinely
-   cleared** — the pipeline itself is validated and ran the full dev configuration in 7.4 minutes,
-   so the cloud step is a solved problem waiting on the science, not the other way round.
+6. **Problem 8's gate stage — calibration is fixed; the blocker is now generator *skill*, and one
+   design decision.** `notes/problem8_synthetic_market_transport/gate_stage_results.md` §I.7 lists
+   the queue; ROADMAP's gate-stage section carries the costed version. In order:
+   **(1)** the **A6 control-set decision** — control DIR on `[z_t, a_t, a_t·z_t]`, or promote
+   `s_shape` to the DIR read-out, or declare the state × vol interaction in scope. This is a
+   commissioning decision, not a fix, it has now been deferred through three sections, and it
+   determines what the DIR family is even measuring; it needs `dev_signals.npz`, which is
+   **still uncommitted for the third time**. `s_shape` clearing V2c at `N = 256` (λ⊥ 0.946) while
+   `s_dir` does not is a real new argument for option (b), against which `s_shape` is also the
+   weakest DIR arm in the diagnostic.
+   **(2)** implement **§7.4(d4)** (CRPS/log-score skill against the reference measure) — CPU-cheap,
+   specified twice, unbuilt, and it is the only proposed criterion that tests conditional content.
+   **(3)** two nearly free discriminators on the ~0.6 ACF amplitude deficit before the 12 GPU-h
+   ladder: re-measure §7.4(b) at 4× ODE steps from paths the calibration block already draws, and
+   checkpoint the ACF amplitude at 10/20/40 epochs.
+   **(4)** fix the **V2b selection instability** (it silently re-selected `bins` 16 → 12 between
+   runs, 9× worse bias, moving the MAG estimator) and either check or regenerate `gate_v2.json`'s
+   four `false` verdict flags. **(5)** measure `N` at {256, 512, 1024} rather than acting on the
+   projected 342. **(6)** then the capacity ladder, V0, V1, V4, V3.
+   Re-runnable verification: `p8_adversarial_verify.py` and `p8_review_fixes.py`.
+   **Do not rent the 4090 for the frozen protocol until §7.6(i) and §7.6(iv) are genuinely cleared**
+   — the pipeline is validated and ran the full dev configuration in 11.3 minutes, so the cloud
+   step is a solved problem waiting on the science, not the other way round.

@@ -16,18 +16,32 @@ not reported here. Arm Q0 was completed in a previous session
 
 ## 0. Verdict
 
-**Current: §H — READY TO MEASURE**, and the standing NO-GO on the frozen protocol
-holds. The verdict chain, newest last, each section written against the one
-before it: **§D** (first dev-scale run, FIX-FIRST) → **§E** (independent
-adversarial verification, DOWNGRADED / NO-GO) → **§F** (the §E fixes,
-implemented) → **§G** (adversarial review of those fixes, PARTIALLY READY, with
-the pre-GPU work list in §G.8) → **§H** (§G.8 items 1–3 done: the two blockers
-fixed, the 0.855 arithmetic corrected).
+**Current: §J — FIX-FIRST**, and the standing NO-GO on the frozen protocol holds.
+Two of design §7.6's own INCONCLUSIVE triggers are live: **§7.6(iv)** (fidelity
+criterion (b) fails at 1 of 10 lags, both legs agreeing) and **§7.6(i)** (V2c-real
+fails the binding orthogonalised criterion by 3.8 %). Total GPU spend to date:
+**~20 minutes.**
+
+The verdict chain, newest last, each section written against the one before it:
+**§D** (first dev-scale run, FIX-FIRST) → **§E** (independent adversarial
+verification, DOWNGRADED / NO-GO) → **§F** (the §E fixes, implemented) → **§G**
+(adversarial review of those fixes, PARTIALLY READY, with the pre-GPU work list in
+§G.8) → **§H** (§G.8 items 1–3 done: the two blockers fixed, the 0.855 arithmetic
+corrected) → **§I** (second dev-scale run on the calibrated generator, FIX-FIRST)
+→ **§J** (independent adversarial verification of §I: CONFIRMED, three localised
+downgrades, FIX-FIRST unchanged).
 
 **Read §H.4 before §E.3, §E.4 or §F.6** — the corrected arithmetic withdraws
 §E.3's "structural 92 % collinearity" and inverts §E.4's V2c projection, and the
 question the gate stage is now testing is **not** the one §F.6 names. Sections
 carrying superseded numbers are flagged in place.
+
+**Read §J.2.1 before §I.3's heading, §I.5's scoreboard or §I.7's summary.** The
+ACF result establishes that the generator is **not the zero-velocity null**; it
+does *not* establish that `μ̂_t` conditions informatively on `F_t`, which is the
+half of §H.4's question the hypothesis actually needs. §7.4(d4) — specified in
+§G.3, asked for in §G.8 item 5 and §I.6 item 4, still unbuilt — remains the only
+criterion that would answer it, and it is CPU-cheap.
 
 ---
 
@@ -2435,3 +2449,177 @@ is amended on argued, pre-registered grounds. Do not rent the instance for the
 60–120 GPU-h protocol.** The gate stage is doing precisely what §7.6 claims for
 it: discovering inconclusiveness up front, at a cost of GPU-minutes, instead of
 after the money is spent.
+
+---
+
+# J. Adversarial verification of §I (2026-08-10, independent pass)
+
+**Overall verdict on §I: CONFIRMED, with three localised downgrades and one framing correction.**
+Every derived number in §I reproduces from `results/gate_dev.json` — I recomputed the calibration
+block, both V2c blocks, all four ACF tables, the `N*` exponent sweep, every `t` statistic, the
+three Bartlett inflations and the `s_loc`-share bound, independently of `p8_gate_run.py`. §I's
+central judgements — that the §F dispersion fix is a validated root-cause fix, that
+`N_for_lambda_0868 = 342` should be measured rather than acted on, that the ACF failure is "real
+memory at ~0.6× amplitude" rather than the zero-velocity null, and that the P1 table is mostly a
+finding about arm D — all survive. **The verdict FIX-FIRST / NO-GO stands and is not softened.**
+
+## J.1 Arithmetic — everything reproduces
+
+| §I claim | recomputed | verdict |
+|---|---|---|
+| `dispersion_ratio` = 1.03205 ÷ 1.05437 = 0.97883 | 0.9788307856 | **CONFIRMED** to 10 s.f. |
+| `rms(a_t)` from `dev_signal_stats` = √(0.96891² + 0.35544²) = `a_gen_rms` | 1.0320500286 vs 1.0320500286 | **CONFIRMED**, the two blocks are internally consistent |
+| ODE drift 0.98660 ÷ 0.94771 − 1 = 4.10 % | 0.0410348 | **CONFIRMED** |
+| PIT χ² = 42.72 on the reported histogram, p ≈ 2.5e−6 | 42.720, p = 2.426e−6 | **CONFIRMED** |
+| V2c raw: λ = 0.857049, floor 0.0214262, short by 1.26 % | identical; shortfall 1.2616 % | **CONFIRMED** |
+| V2c ⊥: `σ_s⊥` = √(Var(resid of `c` on `z`) − σ_n²/2) = 0.419003, λ⊥ = 0.834934, short by 3.81 % | identical to 9 s.f.; the noise bookkeeping is exact | **CONFIRMED** |
+| `N*` exponent sweep: 342 / 351 / 367 / 438 at γ = 0.5 / 0.456 / 0.40 / 0.267 | 342 / 351 / 367 / 439 | **CONFIRMED** (438/439 is a rounding difference) |
+| `s_loc` is at most 10.8 % of `σ_s⊥`'s variance | (0.137896 / 0.419003)² = 10.83 % | **CONFIRMED**, and it is an *upper* bound: `s_loc` itself carries MC noise, so the true transport-free share is lower and the pass is *more* vacuous than §I.2 says |
+| ACF: sim/real excess ratios, deviations in CI half-widths, distance from the iid floor | all ten lags reproduce to the printed precision in all three tables | **CONFIRMED** |
+| Bartlett(10) inflations 0.968812 / 0.790815 / 0.823946 | identical | **CONFIRMED** |
+| every `t` = β/se in `dev_p1_diagnostic` | all six reproduce | **CONFIRMED** |
+| §I.4's partial-`ρ` story is internally consistent | Frisch–Waugh from the three reported correlations gives −0.0422 against a reported −0.0433 | **CONFIRMED** (the residual is the two-draw averaging) |
+| §I.6.1's V2b instability: rel. bias −0.238 at (12, 0.5) vs −0.027 at (16, 0.5); `res_10pct` 1.42 now vs 2.68 then | reproduced from `gate_v2.json`'s own sweep; the top four `res_25pct` scores are 6.639 / 6.260 / 6.258 / 5.972 | **CONFIRMED, and worse than stated** — the selection margin is 6 % on a Monte-Carlo ratio |
+| `dev_signals.npz` uncommitted; no `crps`/skill field anywhere | `git ls-files` shows only `dev_smoke_signals.npz`; zero matches for `crps`/`skill` in `gate_dev.json` | **CONFIRMED** |
+
+Two hygiene items found in passing, neither material: `N_for_lambda_0868` hard-codes the constant
+**1.751** where `λ/√(1−λ²)` at `λ = 0.868` is **1.74803**, which inflates `N*` from 340 to 342
+(conservative direction, but it should be derived from `gate_v2.json`'s own
+`pass_rule.lambda_att_min` rather than written as a literal); and `sd_total` (0.5360169) differs
+from `hypot(σ_s, σ_n)` (0.5360437) in the fifth decimal, the arithmetic-vs-geometric-mean artefact
+§E.1 already identified.
+
+## J.2 Three downgrades
+
+### J.2.1 §I.3's headline over-reaches its own body, and the correct claim is narrower
+
+The section is titled *"real memory, weaker … not 'no conditional information'"*, and §I.7 says
+"the §H.4 blocking question is answered in the generator's favour". The body then correctly
+concedes that §7.4(b) tests *volatility* memory and that "a generator that had learned a single
+unconditional within-block ARCH shape and ignored its conditioning would score the same". **Both
+cannot stand.** What the ACF establishes is that the generator is **not the zero-velocity null**;
+it says nothing about whether `μ̂_t` varies with `F_t`, which is what "conditional information"
+means in §H.4 and what the hypothesis needs. I checked every other channel in the run for
+independent evidence of `F_t`-dependence and there is none:
+
+- `sd(a_t) = 0.3554` is not evidence — §G.3 already established that the reference measure is
+  scaled by `σ̂_t`, so the zero-velocity null has a varying `a_t` all by itself (its `a_t`
+  correlates 0.43 with the ex-post realised ratio). §H.3.2's null model for `a_t` in fact has
+  `sd = 0.568`, *larger* than the generator's.
+- `sd(s_loc) = 0.1379` is not evidence either. With `N = 256` the Monte-Carlo error on
+  `mean(μ̂)/sd(ν)` is ≈ `a_t/√N` ≈ 0.061, so ~20 % of `s_loc`'s variance is pure sampling noise,
+  and the remainder would still vary through `σ̂_t` for an unconditional generator.
+- The DIR P1 statistics are all insignificant, and `val_S = 1.665` has no reference-measure
+  baseline to be compared against.
+
+**Corrected statement: half of §H.4's question is answered (the generator is not the reference
+measure), and the half that bears on the hypothesis is untouched.** §I.3 says this in its
+penultimate paragraph; the section heading, the scoreboard and §I.7 do not, and the ROADMAP entry
+now states the narrower version. This makes §7.4(d4) the single highest-value outstanding item,
+above the capacity ladder — it is CPU-cheap and it has been specified twice without being built.
+
+### J.2.2 The "~2 % model error" in §I.1 point 2 is not a sound decomposition
+
+§I.1 reads the attained 0.9788 against A2's analytic 0.997 and calls the 1.8 % gap "the model's
+own error". But the run's *own* measured discretisation drift between 1× and 4× steps is **4.10 %**,
+an order of magnitude larger than the ~0.3 % A2's table implies for Heun-8. Extrapolating the
+gate's full-sample dispersion by that drift puts the converged model at **≈ 1.019**, i.e. ~2 %
+*over*-dispersed, not 2 % under. So the 1.8 % gap is a near-cancellation of a ~4 % discretisation
+deficit against a ~2 % model overshoot, and it should not be reported as a residual of either.
+Two further reasons to treat the 4.10 % as unresolved: the two legs are drawn with **independent**
+base samples (§G.7 item 5), and its sign has **flipped** relative to §F.2's Heun-8-vs-Heun-32
+measurement of −3.3 %. §I.1's "residual discretisation bias is in the same direction as the
+original bug" is therefore not established. **The fix is §I.7 item 6 (common random numbers) and it
+is minutes of work; the calibration verdict itself is unaffected**, since 0.979 and 1.019 both sit
+comfortably inside the [0.75, 1.33] band.
+
+### J.2.3 Two numeric statements in §I.3 are imprecise, one in each direction
+
+- "the sim/real excess ratio is **0.52–0.70** at nine of the ten lags" — §I.3's own table shows
+  **0.4541** at lag 7. The correct range is **0.45–0.70**; the mean 0.598 is right. Using the
+  all-windows simulated estimate instead of the gated 4,054-window one the range is 0.47–0.74 with
+  mean 0.590, and against the eval-window real leg the mean is 0.560. **The "~0.6× amplitude"
+  characterisation is robust across every combination; the tightness claim is not.**
+- "even then lags 1, 2 and 5 remain outside at −5.1, −3.4 and −2.1" — those are the lags exceeding
+  **two** half-widths after the √(4054/1536) inflation. The lags still *outside the interval*
+  (|dev| > 1) are **1, 2, 3, 4, 5, 7 and 8** — seven of ten. §I.3 understates the robustness of its
+  own conclusion.
+
+## J.3 One framing correction and three additions
+
+### J.3.1 §I.4 item 4 contradicts §I's own preamble on the MAG estimator
+
+The preamble says "every MAG conclusion carries [the bins 16 → 12 re-selection] as a caveat"; §I.4
+item 4 says the run "is now measured on a properly-configured `s_mag` … which removes §D.5's
+caveat". It does not. `(12, 0.5)` has relative bias −0.238 at `s₂ = 1.4` against `(16, 0.5)`'s
+−0.027 — better than the rejected `(8, 0.25)`'s −0.40, but still 9× the frozen pair's. One
+mis-configuration was replaced by a milder one. The preamble is right and §I.4 item 4 should be
+struck.
+
+### J.3.2 A second, independent caution on `N`, not in §I.2
+
+The freshly regenerated `gate_v2.json`'s own Gaussian toy — the configuration where the entropic
+map is *analytically* known — reports `σ_s = 0.2737`, `σ_n = 0.3790`, **λ = 0.5854**, implying
+`N ≈ 1,506` for the same criterion. It is a different estimand and does not transfer directly, but
+§E.4's lesson was precisely that the toy's V2c failure was dismissed once and should not have been.
+**It argues for running §I.7 item 4's `N ∈ {256, 512, 1024}` sweep before committing to 512, which
+is what §I.2 already recommends** — but it means the risk is not only in the exponent, as §I.2's
+point 2 frames it; it is in the level.
+
+### J.3.3 §I.4's arm-D finding should be a hypothesis, not "a new, actionable finding"
+
+The mechanism is right and the consequence §I.4 draws from it is the important part: a baseline
+that leaves momentum on the table makes §7.6 clause 3 easier to clear for a reason unrelated to
+transport, so **the L3 guard is only as strong as arm D's fit**. But `t = +2.155` is the best of
+six statistics on a selection-contaminated ~4-month tail, it does not reach the design's own
+|t| ≥ 2.4977, and §D.4's reason 2 — the serial-dependence rescale that turned run 1's −2.03 into
+−1.95 — was not applied to it (the CONTROL_ONLY moment's own ACF is not reported, so it cannot be).
+It is also indistinguishable from "there is 60-minute momentum in this one regime draw". **Treat it
+as a second, independent reason to run the capacity ladder, which sizes D as well as S — which is
+exactly what §I.4 concludes — but not as a measured defect in arm D.** Relatedly, the ablation
+ordering S⁻ (1.65) > S (1.47) > S_shape (1.11) corresponds to |ρ| differences of 0.005–0.012 where
+SE(ρ) ≈ 0.018, i.e. 0.3–0.7 SE on three highly correlated regressors: **uninformative**, rather
+than "bearish, inside the noise".
+
+### J.3.4 Two nearly free experiments should precede the 12 GPU-h capacity ladder
+
+§I.3 identifies the right fork — under-fitting (the ladder is the lever) versus structural to
+marginal-velocity flow matching (needs a design change) — but sends the expensive instrument at it
+first. Two cheaper discriminators exist and neither is in §I.7's list:
+
+1. **Re-measure §7.4(b) at 4× ODE steps.** The calibration block already draws those paths for
+   `pass_ode`; computing `acf_windowed` on them costs nothing. If the amplitude deficit shrinks
+   with step count, it is discretisation truncating fine structure — the same signature that
+   identified the dispersion bug — and the fix is 8 → 32 steps, not 18 training runs.
+2. **Checkpoint the ACF amplitude at 10 / 20 / 40 epochs** in a single training run. Rising with
+   epochs ⟹ under-fitting, and the ladder is then the right next spend. Flat ⟹ the structural
+   explanation is leading and the ladder will not close it.
+
+## J.4 Verdict and recommendation
+
+**CONFIRMED overall; §I.3's headline DOWNGRADED to "not the zero-velocity null, conditionality
+untested"; §I.1's model-error decomposition DOWNGRADED to unresolved; §I.4 item 4's "removes the
+caveat" WITHDRAWN.**
+
+**My own recommendation is FIX-FIRST / NO-GO, the same as §I.7, and the split between cheap and
+substantial is:**
+
+- **Cheap, worth doing immediately, no user input needed:** §7.4(d4) (CRPS skill — the
+  highest-value item in the queue, and it is CPU-only); the 4×-steps ACF re-measurement and the
+  epoch-checkpoint ACF (J.3.4); common random numbers on `pass_ode`; the V2b selection fix and the
+  `gate_v2.json` verdict-block resolution; committing `dev_signals.npz`; the `1.751` literal. All
+  of it is under a GPU-hour in total and most of it is CPU.
+- **Substantial, and worth pausing on:** the **A6 control-set decision** is a *commissioning*
+  decision — it changes what the DIR family estimates, and options (a)/(b)/(c) are not
+  interchangeable. It has been deferred through three sections and it determines the meaning of
+  every downstream number, including the `N` chosen from V2c. It should be put to the user rather
+  than taken unilaterally.
+- **Substantial, genuinely open, and the single decisive experiment:** the **capacity ladder** —
+  but only after J.3.4's two cheap discriminators, which may make it unnecessary or may make it the
+  obvious next spend. If neither the ladder nor the step count closes the ~0.6 amplitude gap, the
+  explanation is structural to marginal-velocity flow matching and the response is a new modelling
+  pass, not a parameter.
+
+**No tolerance band on §7.4(b) may be written now** — §I.3 is right, and the reason is worth
+restating: it would be written after seeing a 1/10, which is the exact move §E.2 and §F.3
+pre-committed against.
