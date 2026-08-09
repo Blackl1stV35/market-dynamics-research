@@ -1,0 +1,72 @@
+============================================================================================
+(R1) SEMI-EXACT rate under the adiabatic hypothesis (H3): exact Phi, no trading Monte Carlo
+============================================================================================
+c=0.3  chi=+0.0 Theta=400    k*tau=100   k*D=0.05  sigB=1  
+    R/Pi* emp = 0.987282 +- 0.000098    pred = 0.986424
+    total shortfall  emp 0.012718  pred 0.013576  ratio 0.9368
+      OP1 control (beta known)  emp 0.003219  pred 0.003278  ratio 0.9818
+      hedge-ratio only          emp 0.009500  pred 0.010298  ratio 0.9225   [static 0.00616 + dyn 0.00414]
+c=0.3  chi=+0.0 Theta=400    k*tau=400   k*D=0.05  sigB=1  
+    R/Pi* emp = 0.977401 +- 0.000158    pred = 0.974003
+    total shortfall  emp 0.022599  pred 0.025997  ratio 0.8693
+      OP1 control (beta known)  emp 0.003219  pred 0.003278  ratio 0.9818
+      hedge-ratio only          emp 0.019380  pred 0.022718  ratio 0.8531   [static 0.00616 + dyn 0.01656]
+c=0.3  chi=+0.0 Theta=1600   k*tau=400   k*D=0.05  sigB=1  
+    R/Pi* emp = 0.996688 +- 0.000036    pred = 0.996606
+    total shortfall  emp 0.003312  pred 0.003394  ratio 0.9757
+      OP1 control (beta known)  emp 0.000814  pred 0.000820  ratio 0.9933
+      hedge-ratio only          emp 0.002498  pred 0.002574  ratio 0.9701   [static 0.00154 + dyn 0.00104]
+c=0.3  chi=+0.5 Theta=400    k*tau=100   k*D=0.05  sigB=1  
+    R/Pi* emp = 0.977191 +- 0.000179    pred = 0.974440
+    total shortfall  emp 0.022809  pred 0.025560  ratio 0.8924
+      OP1 control (beta known)  emp 0.003232  pred 0.003278  ratio 0.9859
+      hedge-ratio only          emp 0.019577  pred 0.022282  ratio 0.8786   [static 0.01444 + dyn 0.00785]
+c=0.3  chi=+0.8 Theta=400    k*tau=100   k*D=0.05  sigB=1  
+    R/Pi* emp = 0.962016 +- 0.000259    pred = 0.955745
+    total shortfall  emp 0.037984  pred 0.044255  ratio 0.8583
+      OP1 control (beta known)  emp 0.003244  pred 0.003278  ratio 0.9894
+      hedge-ratio only          emp 0.034740  pred 0.040976  ratio 0.8478   [static 0.02735 + dyn 0.01363]
+c=1.0  chi=+0.0 Theta=400    k*tau=100   k*D=0.05  sigB=1  
+    R/Pi* emp = 0.982898 +- 0.000126    pred = 0.981452
+    total shortfall  emp 0.017102  pred 0.018548  ratio 0.9220
+      OP1 control (beta known)  emp 0.004624  pred 0.004714  ratio 0.9810
+      hedge-ratio only          emp 0.012478  pred 0.013834  ratio 0.9020   [static 0.00827 + dyn 0.00556]
+c=3.0  chi=+0.0 Theta=400    k*tau=100   k*D=0.05  sigB=1  
+    R/Pi* emp = 0.965890 +- 0.000227    pred = 0.960462
+    total shortfall  emp 0.034110  pred 0.039538  ratio 0.8627
+      OP1 control (beta known)  emp 0.010294  pred 0.010578  ratio 0.9732
+      hedge-ratio only          emp 0.023815  pred 0.028960  ratio 0.8223   [static 0.01732 + dyn 0.01164]
+c=0.3  chi=+0.0 Theta=400    k*tau=100   k*D=1.00  sigB=1  
+    R/Pi* emp = 0.986211 +- 0.000103    pred = 0.985268
+    total shortfall  emp 0.013789  pred 0.014732  ratio 0.9360
+      OP1 control (beta known)  emp 0.003522  pred 0.003592  ratio 0.9805
+      hedge-ratio only          emp 0.010266  pred 0.011140  ratio 0.9216   [static 0.00666 + dyn 0.00448]
+c=0.3  chi=+0.0 Theta=400    k*tau=100   k*D=0.05  sigB=4  
+    R/Pi* emp = 0.987053 +- 0.000098    pred = 0.986424
+    total shortfall  emp 0.012947  pred 0.013576  ratio 0.9537
+      OP1 control (beta known)  emp 0.003257  pred 0.003278  ratio 0.9936
+      hedge-ratio only          emp 0.009690  pred 0.010298  ratio 0.9409   [static 0.00616 + dyn 0.00414]
+
+============================================================================================
+(R2) DIRECT trading Monte Carlo -- the only test of the adiabatic hypothesis (H3)
+============================================================================================
+c=0.3 chi=+0.0 Theta=100 k*tau=100 dt=0.005 n=60000
+    arm C (oracle)      R/Pi* = 0.98952 +- 0.00058   (1 - this = start-up + monitoring bias, common to all arms)
+    arm B (beta known)  R/Pi* = 0.97714 +- 0.00059
+    arm A (full EG)     R/Pi* = 0.91818 +- 0.00075
+    B - C = -0.01237 +- 0.00038   pred (OP1 own) -0.01311   z = +1.96
+    A - B = -0.05896 +- 0.00066   pred (hedge ratio) -0.09087   z = +48.37
+c=0.3 chi=+0.0 Theta=50 k*tau=100 dt=0.005 n=60000
+    arm C (oracle)      R/Pi* = 0.98962 +- 0.00058   (1 - this = start-up + monitoring bias, common to all arms)
+    arm B (beta known)  R/Pi* = 0.96559 +- 0.00060
+    arm A (full EG)     R/Pi* = 0.84048 +- 0.00097
+    B - C = -0.02403 +- 0.00046   pred (OP1 own) -0.02623   z = +4.75
+    A - B = -0.12511 +- 0.00095   pred (hedge ratio) -0.31423   z = +199.75
+c=0.3 chi=+0.5 Theta=100 k*tau=100 dt=0.005 n=60000
+    arm C (oracle)      R/Pi* = 0.98855 +- 0.00058   (1 - this = start-up + monitoring bias, common to all arms)
+    arm B (beta known)  R/Pi* = 0.97617 +- 0.00059
+    arm A (full EG)     R/Pi* = 0.87200 +- 0.00087
+    B - C = -0.01237 +- 0.00038   pred (OP1 own) -0.01311   z = +1.94
+    A - B = -0.10418 +- 0.00082   pred (hedge ratio) -0.18327   z = +96.37
+
+written: D:\market-dynamics-research\research\problem7_statarb\p7_hr_rate_mc_results.json

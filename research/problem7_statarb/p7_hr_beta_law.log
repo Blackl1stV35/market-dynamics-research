@@ -1,0 +1,122 @@
+kappa=1.0 sig=1.0 sigB=1.0 chi=+0.0 Theta=100 k*dt=0.05  (n_rep=60000.0, n_obs=2000)
+    E_mean                     emp=    0.01757 +-  0.01276   pred=    0.00000   z= +1.38
+    E2                         emp=    9.76245 +-  0.07453   pred=   10.76050   z=-13.39
+    Gamma2                     emp=    9.76245 +-  0.07453   pred=   10.76050   z=-13.39
+    Gamma0                     emp=    1.85201 +-  0.01752   pred=    2.00042   z= -8.47
+    Gamma1                     emp=   -0.00825 +-  0.00557   pred=    0.00000   z= -1.48
+    Gamma0_plus_2Gamma1        emp=    1.83551 +-      nan   pred=    2.00042   z=  +nan
+    m02_scaled                 emp=    0.99649 +-  0.00578   pred=    0.98972   z= +1.17
+    mhat2_scaled               emp=    2.83199 +-  0.02150   pred=    2.99014   z= -7.35
+    resid_var_deficit_x_Theta  emp=    1.87295 +-  0.01082   pred=    2.00042   z=-11.78
+
+kappa=1.0 sig=1.0 sigB=1.0 chi=+0.0 Theta=400 k*dt=0.05  (n_rep=60000.0, n_obs=8000)
+    E_mean                     emp=    0.03186 +-  0.01327   pred=    0.00000   z= +2.40
+    E2                         emp=   10.56068 +-  0.08381   pred=   10.76050   z= -2.38
+    Gamma2                     emp=   10.56068 +-  0.08381   pred=   10.76050   z= -2.38
+    Gamma0                     emp=    1.94154 +-  0.01836   pred=    2.00042   z= -3.21
+    Gamma1                     emp=    0.00573 +-  0.00570   pred=    0.00000   z= +1.00
+    Gamma0_plus_2Gamma1        emp=    1.95299 +-      nan   pred=    2.00042   z=  +nan
+    m02_scaled                 emp=    1.00215 +-  0.00577   pred=    0.99758   z= +0.79
+    mhat2_scaled               emp=    2.95514 +-  0.02229   pred=    2.99800   z= -1.92
+    resid_var_deficit_x_Theta  emp=    1.97159 +-  0.01145   pred=    2.00042   z= -2.52
+
+kappa=1.0 sig=1.0 sigB=1.0 chi=+0.0 Theta=1600 k*dt=0.05  (n_rep=20000.0, n_obs=32000)
+    E_mean                     emp=    0.03984 +-  0.02317   pred=    0.00000   z= +1.72
+    E2                         emp=   10.73752 +-  0.14849   pred=   10.76050   z= -0.15
+    Gamma2                     emp=   10.73752 +-  0.14849   pred=   10.76050   z= -0.15
+    Gamma0                     emp=    2.01186 +-  0.03502   pred=    2.00042   z= +0.33
+    Gamma1                     emp=   -0.00170 +-  0.00996   pred=    0.00000   z= -0.17
+    Gamma0_plus_2Gamma1        emp=    2.00846 +-      nan   pred=    2.00042   z=  +nan
+    m02_scaled                 emp=    1.00259 +-  0.01014   pred=    0.99955   z= +0.30
+    mhat2_scaled               emp=    3.01105 +-  0.04155   pred=    2.99997   z= +0.27
+    resid_var_deficit_x_Theta  emp=    1.99955 +-  0.02018   pred=    2.00042   z= -0.04
+
+kappa=1.0 sig=1.0 sigB=3.0 chi=+0.0 Theta=400 k*dt=0.05  (n_rep=60000.0, n_obs=8000)
+    E_mean                     emp=   -0.01641 +-  0.01321   pred=    0.00000   z= -1.24
+    E2                         emp=   10.46331 +-  0.08271   pred=   10.76050   z= -3.59
+    Gamma2                     emp=   10.46331 +-  0.08271   pred=   10.76050   z= -3.59
+    Gamma0                     emp=    1.92889 +-  0.01812   pred=    2.00042   z= -3.95
+    Gamma1                     emp=   -0.00808 +-  0.00566   pred=    0.00000   z= -1.43
+    Gamma0_plus_2Gamma1        emp=    1.91273 +-      nan   pred=    2.00042   z=  +nan
+    m02_scaled                 emp=    0.99539 +-  0.00576   pred=    0.99758   z= -0.38
+    mhat2_scaled               emp=    2.90812 +-  0.02190   pred=    2.99800   z= -4.10
+    resid_var_deficit_x_Theta  emp=    1.95461 +-  0.01120   pred=    2.00042   z= -4.09
+
+kappa=2.5 sig=0.7 sigB=0.4 chi=+0.0 Theta=400 k*dt=0.05  (n_rep=60000.0, n_obs=8000)
+    E_mean                     emp=    0.00034 +-  0.01315   pred=    0.00000   z= +0.03
+    E2                         emp=   10.37039 +-  0.08155   pred=   10.76050   z= -4.78
+    Gamma2                     emp=   10.37039 +-  0.08155   pred=   10.76050   z= -4.78
+    Gamma0                     emp=    1.97371 +-  0.01857   pred=    2.00042   z= -1.44
+    Gamma1                     emp=   -0.00683 +-  0.00577   pred=    0.00000   z= -1.18
+    Gamma0_plus_2Gamma1        emp=    1.96005 +-      nan   pred=    2.00042   z=  +nan
+    m02_scaled                 emp=    1.00123 +-  0.00573   pred=    0.99758   z= +0.64
+    mhat2_scaled               emp=    2.96128 +-  0.02236   pred=    2.99800   z= -1.64
+    resid_var_deficit_x_Theta  emp=    1.95529 +-  0.01117   pred=    2.00042   z= -4.04
+
+kappa=1.0 sig=1.0 sigB=1.0 chi=+0.5 Theta=400 k*dt=0.05  (n_rep=60000.0, n_obs=8000)
+    E_mean                     emp=    2.64959 +-  0.01450   pred=    2.68956   z= -2.76
+    E2                         emp=   19.62808 +-  0.16718   pred=   20.39095   z= -4.56
+    Gamma2                     emp=   19.62808 +-  0.16718   pred=   20.39095   z= -4.56
+    Gamma0                     emp=    3.73290 +-  0.03785   pred=    3.84629   z= -3.00
+    Gamma1                     emp=    0.41773 +-  0.00785   pred=    0.42179   z= -0.52
+    Gamma0_plus_2Gamma1        emp=    4.56837 +-      nan   pred=    4.68988   z=  +nan
+    m02_scaled                 emp=    0.99728 +-  0.00578   pred=    0.99758   z= -0.05
+    mhat2_scaled               emp=    5.56565 +-  0.04627   pred=    5.68746   z= -2.63
+    resid_var_deficit_x_Theta  emp=    2.97256 +-  0.01559   pred=    3.02831   z= -3.58
+
+kappa=1.0 sig=1.0 sigB=1.0 chi=-0.5 Theta=400 k*dt=0.05  (n_rep=60000.0, n_obs=8000)
+    E_mean                     emp=   -2.66860 +-  0.01451   pred=   -2.68956   z= +1.45
+    E2                         emp=   19.74630 +-  0.16353   pred=   20.39095   z= -3.94
+    Gamma2                     emp=   19.74630 +-  0.16353   pred=   20.39095   z= -3.94
+    Gamma0                     emp=    3.78541 +-  0.03901   pred=    3.84629   z= -1.56
+    Gamma1                     emp=    0.42854 +-  0.00802   pred=    0.42179   z= +0.84
+    Gamma0_plus_2Gamma1        emp=    4.64249 +-      nan   pred=    4.68988   z=  +nan
+    m02_scaled                 emp=    1.00430 +-  0.00578   pred=    0.99758   z= +1.16
+    mhat2_scaled               emp=    5.64678 +-  0.04808   pred=    5.68746   z= -0.85
+    resid_var_deficit_x_Theta  emp=    2.97827 +-  0.01559   pred=    3.02831   z= -3.21
+
+kappa=1.0 sig=1.0 sigB=1.0 chi=+0.8 Theta=400 k*dt=0.05  (n_rep=60000.0, n_obs=8000)
+    E_mean                     emp=    4.24718 +-  0.01632   pred=    4.30330   z= -3.44
+    E2                         emp=   34.01944 +-  0.25892   pred=   35.41444   z= -5.39
+    Gamma2                     emp=   34.01944 +-  0.25892   pred=   35.41444   z= -5.39
+    Gamma0                     emp=    6.56355 +-  0.06100   pred=    6.72585   z= -2.66
+    Gamma1                     emp=    1.05501 +-  0.00971   pred=    1.07979   z= -2.55
+    Gamma0_plus_2Gamma1        emp=    8.67357 +-      nan   pred=    8.88544   z=  +nan
+    m02_scaled                 emp=    0.99533 +-  0.00576   pred=    0.99758   z= -0.39
+    mhat2_scaled               emp=    9.66890 +-  0.07421   pred=    9.88302   z= -2.89
+    resid_var_deficit_x_Theta  emp=    4.55499 +-  0.01935   pred=    4.63182   z= -3.97
+
+kappa=1.0 sig=1.0 sigB=1.0 chi=+0.5 Theta=1600 k*dt=0.05  (n_rep=20000.0, n_obs=32000)
+    E_mean                     emp=    2.69208 +-  0.02550   pred=    2.68956   z= +0.10
+    E2                         emp=   20.25528 +-  0.29819   pred=   20.39095   z= -0.45
+    Gamma2                     emp=   20.25528 +-  0.29819   pred=   20.39095   z= -0.45
+    Gamma0                     emp=    3.89121 +-  0.06965   pred=    3.84629   z= +0.64
+    Gamma1                     emp=    0.43786 +-  0.01402   pred=    0.42179   z= +1.15
+    Gamma0_plus_2Gamma1        emp=    4.76692 +-      nan   pred=    4.68988   z=  +nan
+    m02_scaled                 emp=    0.99346 +-  0.00988   pred=    0.99955   z= -0.62
+    mhat2_scaled               emp=    5.76038 +-  0.08489   pred=    5.68943   z= +0.84
+    resid_var_deficit_x_Theta  emp=    2.99793 +-  0.02721   pred=    3.02831   z= -1.12
+
+kappa=1.0 sig=1.0 sigB=1.0 chi=+0.0 Theta=400 k*dt=1.0  (n_rep=60000.0, n_obs=400)
+    E_mean                     emp=   -0.01333 +-  0.01376   pred=    0.00000   z= -0.97
+    E2                         emp=   11.36050 +-  0.09022   pred=   11.64018   z= -3.10
+    Gamma2                     emp=   11.36050 +-  0.09022   pred=   11.64018   z= -3.10
+    Gamma0                     emp=    2.10950 +-  0.02030   pred=    2.16395   z= -2.68
+    Gamma1                     emp=   -0.00223 +-  0.00607   pred=    0.00000   z= -0.37
+    Gamma0_plus_2Gamma1        emp=    2.10504 +-      nan   pred=    2.16395   z=  +nan
+    m02_scaled                 emp=    1.06948 +-  0.00618   pred=    1.07699   z= -1.21
+    mhat2_scaled               emp=    3.17452 +-  0.02423   pred=    3.24094   z= -2.74
+    resid_var_deficit_x_Theta  emp=    2.12613 +-  0.01225   pred=    2.16395   z= -3.09
+
+kappa=1.0 sig=1.0 sigB=1.0 chi=+0.0 Theta=400 k*dt=2.0  (n_rep=60000.0, n_obs=200)
+    E_mean                     emp=   -0.00461 +-  0.01521   pred=    0.00000   z= -0.30
+    E2                         emp=   13.87379 +-  0.10876   pred=   14.12597   z= -2.32
+    Gamma2                     emp=   13.87379 +-  0.10876   pred=   14.12597   z= -2.32
+    Gamma0                     emp=    2.56153 +-  0.02419   pred=    2.62607   z= -2.67
+    Gamma1                     emp=   -0.00435 +-  0.00749   pred=    0.00000   z= -0.58
+    Gamma0_plus_2Gamma1        emp=    2.55284 +-      nan   pred=    2.62607   z=  +nan
+    m02_scaled                 emp=    1.30357 +-  0.00757   pred=    1.30471   z= -0.15
+    mhat2_scaled               emp=    3.85641 +-  0.02944   pred=    3.93078   z= -2.53
+    resid_var_deficit_x_Theta  emp=    2.59689 +-  0.01502   pred=    2.62607   z= -1.94
+
+written: D:\market-dynamics-research\research\problem7_statarb\p7_hr_beta_law_results.json
