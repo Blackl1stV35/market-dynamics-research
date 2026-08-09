@@ -116,6 +116,66 @@ def main():
         print(f"  {nm:54s} sd(s_dir)={s.std():.4f}  R^2 on z_t={np.corrcoef(s, z_t)[0,1]**2:.3f}")
     print("  The 92 % is an artefact of sd(a_t) = 0.  It is not a property of design 4.1.")
 
+    print("\n" + "=" * 78,
+          "\nG.4c  E.4's V2c PROJECTION, RE-DONE WITH a_t ALLOWED TO VARY\n", "=" * 78)
+    # E.4 projected sigma_noise by scaling the observed run's MC error with the
+    # dispersion ratio (correct in form) but used the MEDIAN 0.855 and held a_t
+    # constant (wrong functional).  sigma_noise_t ~ a_t / sqrt(N) per event, so
+    # the pooled figure scales with rms(a_t) -- the SAME functional §7.4(d2)
+    # gates on, which is a second reason the median was never the right object.
+    SN_OBS, A_OBS, N_OBS = 0.0726, 0.221, 256      # gate_dev.json, dev run as run
+    K_868 = 1.751                                  # sigma_s/sigma_n at lambda = 0.868
+    print(f"  observed run: sigma_noise={SN_OBS} at N={N_OBS}, a_gen~{A_OBS} "
+          f"(corr(s_dir,z_t)=-0.985, so a_t was near-constant there)")
+    print(f"  {'a_t model':<44s} {'rms(a)':>7s} {'sd(s)':>7s} {'R2z':>6s} "
+          f"{'s_orth':>7s} {'sig_n':>7s} {'lam_o':>6s} {'0.025L':>7s} {'N*':>7s}")
+    for nm, a_t in (
+            ("E.4/A5: a_t == 0.855, constant", np.full(b.size, 0.855)),
+            ("a_t == a_real = 1.054, constant", np.full(b.size, a_real)),
+            ("a_t = trailing-vol forecast (= v==0 null)", a_base),
+            ("a_t = ex-post realised ratio (oracle)", read[b + 1, 1] / nsd)):
+        s = -(1.0 - a_t) * z_t + sd_sloc * rng.standard_normal(b.size)
+        X = np.stack([np.ones_like(z_t), z_t], 1)
+        r_ = s - X @ np.linalg.lstsq(X, s, rcond=None)[0]
+        rms_a = float(np.sqrt((a_t ** 2).mean()))
+        sn = SN_OBS * rms_a / A_OBS                       # at N = 256
+        so = float(np.sqrt(max(r_.var() - 0.5 * sn ** 2, 0.0)))
+        lam = so / np.sqrt(so ** 2 + sn ** 2) if so > 0 else 0.0
+        nstar = int(np.ceil(N_OBS * (sn / (so / K_868)) ** 2)) if so > 0 else -1
+        print(f"  {nm:<44s} {rms_a:7.3f} {s.std():7.3f} "
+              f"{np.corrcoef(s, z_t)[0,1]**2:6.3f} {so:7.3f} {sn:7.3f} {lam:6.3f} "
+              f"{0.025*lam:7.4f} {nstar if nstar>0 else float('inf'):>7}")
+    print("  criterion: lambda_orth >= 0.868, i.e. 0.025*lambda >= 0.0217.")
+    print("  => E.4's 'N must rise to 3,000-3,800' holds ONLY in the constant-a_t")
+    print("     world.  Once a_t varies -- which the Brownian reference measure")
+    print("     forces, since the base is N(0, sigma_hat_t) increments -- V2c on")
+    print("     the orthogonalised signal clears at N well below 256.")
+
+    print("\n" + "=" * 78,
+          "\nG.4d  WHAT IS THE SIGNAL V2c NOW RESOLVES?  (A5's LINEAR z_t CONTROL)\n",
+          "=" * 78)
+    # If V2c passes because sd(a_t) > 0, the resolvable component is the
+    # a_t * z_t interaction.  A5 controls for z_t LINEARLY, so by Frisch-Waugh
+    # that interaction survives the control -- design A5's own text concedes it
+    # is "a genuine state x vol interaction", while claiming it is removed.
+    for nm, a_t in (("zero-velocity null (a_t = sigma_hat*sqrt(60)/sd nu)", a_base),
+                    ("oracle (a_t = ex-post realised ratio)", read[b + 1, 1] / nsd)):
+        s = -(1.0 - a_t) * z_t + sd_sloc * rng.standard_normal(b.size)
+        print(f"  {nm}")
+        for lbl, cols in (("[1, z_t]                 (A5, as frozen)", [z_t]),
+                          ("[1, z_t, a_t]", [z_t, a_t]),
+                          ("[1, z_t, a_t, a_t*z_t]", [z_t, a_t, a_t * z_t])):
+            X = np.stack([np.ones_like(z_t)] + cols, 1)
+            rr = s - X @ np.linalg.lstsq(X, s, rcond=None)[0]
+            print(f"      controls {lbl:42s} resid sd = {rr.std():.4f}  "
+                  f"R^2 = {1 - rr.var()/s.var():.4f}")
+        print(f"      s_loc (the only non-trailing-state term) has sd {sd_sloc}, i.e. "
+              f"{sd_sloc**2 / (s - np.stack([np.ones_like(z_t), z_t],1) @ np.linalg.lstsq(np.stack([np.ones_like(z_t), z_t],1), s, rcond=None)[0]).var():.5f} "
+              f"of the A5 residual's variance.")
+    print("  => everything V2c resolves after the A5 control is a deterministic")
+    print("     function of (sigma_hat_t, z_t), both F_t-measurable and both fed to")
+    print("     arm D.  Resolving it is not evidence about transport.")
+
 
 if __name__ == "__main__":
     main()

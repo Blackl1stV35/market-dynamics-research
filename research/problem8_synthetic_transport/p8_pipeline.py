@@ -87,10 +87,17 @@ def p1(y: np.ndarray, f: np.ndarray, s: np.ndarray, lag: int = 2,
     `controls` (n, q), design amendment A5: additional regressors the *baseline*
     already has, entered alongside the signal so that beta measures the signal's
     content NET of them.  The frozen control set for the DIR family is `z_t`, the
-    standardised trailing block return -- which §E.3 showed is 92-97 % of raw
-    s_dir and is a coarse-branch input arm D receives byte for byte.  Without it
-    a P1 rejection is not evidence about transport at all: it is evidence that
-    arm D under-fits one of its own inputs.
+    standardised trailing block return -- a coarse-branch input arm D receives
+    byte for byte, and 97 % of raw s_dir at the first dev-scale generator.
+    Without it a P1 rejection is not evidence about transport at all: it is
+    evidence that arm D under-fits one of its own inputs.
+
+    NOTE (gate_stage_results.md §H.3, design A6): §E.3's claim that this stays at
+    ~92 % for a *calibrated* generator is withdrawn -- it held `a_t` constant.
+    At a calibrated generator the share is ~24 %, and the residual this LINEAR
+    control leaves is ~99.9 % the `a_t * z_t` interaction, which is also
+    F_t-measurable and also fed to arm D.  Whether the control set grows to
+    `[z_t, a_t, a_t*z_t]` is an open design decision (A6), not a bug here.
 
     `rho` is the PARTIAL correlation of the signal with the baseline's error
     given the controls (Frisch-Waugh), which is the quantity `rho_floor` and the

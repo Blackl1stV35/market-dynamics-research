@@ -51,6 +51,30 @@ N_POOLED = 39_420
 HAIRCUT_DESIGN = 0.6
 NEFF_REQ_RHO03 = 12_390            # design §7.6(iii)
 
+# ---- §7.4(b) resolution, FROZEN and decoupled from n_paths (§G.6) -----------
+# The first implementation built the simulated ACF from `absim[::97]` and
+# bootstrapped the real CI at `n_draw = that count`.  Both are proportional to
+# `n_paths`, so raising N -- a signal-quality lever §F.6 item 3 plans to pull --
+# would have silently halved the fidelity CI and doubled the strictness of a
+# PRE-REGISTERED criterion for a reason that has nothing to do with fidelity.
+#
+# 4,054 is the count the §7.4(b) pre-registration was reasoned about: the
+# fidelity subsample is the first 1,536 evaluation events, at N = 256 paths and
+# a ::97 stride over the concatenated (event, path) rows.  It is now a constant:
+# BOTH legs -- the simulated point estimate and the bootstrap resample size --
+# use it at every N, so the criterion is a function of the generator only.
+#
+# Two properties worth recording, because they are the reason a *fixed* count is
+# also the right count and not merely a reproducible one:
+#   * the simulated windows are 256 paths within each of 1,536 events, so the
+#     nominal window count over-states the number of independent draws by a
+#     large factor.  The N-proportional version was buying spurious precision.
+#   * the fixed budget is spent by even spacing over the concatenated rows, which
+#     keeps every event represented and drops paths-per-event as N rises -- event
+#     diversity, not path count, is what carries information about the law.
+ACF_N_WINDOWS = 4_054              # simulated windows entered into the gated mean
+ACF_CI_N_DRAW = 4_054              # bootstrap resample size for the real CI
+
 
 def _now():
     return time.strftime("%H:%M:%S")
@@ -121,6 +145,11 @@ def frozen_cfg(refresh: bool = False) -> dict:
             "ode_steps": G.ODE_STEPS,
             "nfe": G.ODE_STEPS * (2 if G.ODE_METHOD == "heun" else 1),
             "rho_floor": RHO_FLOOR, "alpha": ALPHA,
+            # §G.6: §7.4(b)'s resolution is frozen here, not inferred from the
+            # run's n_paths, and it is stamped into every output so a fidelity
+            # verdict can never be compared against one computed at another
+            # strictness without the difference being visible.
+            "acf_n_windows": ACF_N_WINDOWS, "acf_ci_n_draw": ACF_CI_N_DRAW,
             "gate_v2_verdict": j.get("verdict"),
             "gate_v2_sha256": hashlib.sha256(p.read_bytes()).hexdigest()[:16],
             "device": DEVICE, "git": _git_rev()}
@@ -206,17 +235,33 @@ def acf_windowed(w, lags=10):
     return np.stack([(m[:, l:] * m[:, :-l]).mean(1) / v for l in range(1, lags + 1)], 1)
 
 
-def acf_ci(per, n_draw, B=400, seed=0, level=0.95):
+def acf_ci(per, n_draw=ACF_CI_N_DRAW, B=400, seed=0, level=0.95):
     """Bootstrap CI of the MEAN windowed ACF, resampling `n_draw` windows per
-    replicate.  Design §7.4(b) asks for "the realised bootstrap CI"; matching the
-    resample size to the number of windows the *simulated* estimate is built from
-    is what makes the interval a statement about the comparison's resolution
-    rather than about the 17,519-window archive's precision."""
+    replicate.  Design §7.4(b) asks for "the realised bootstrap CI"; sizing the
+    resample at the number of windows the *simulated* estimate is built from is
+    what makes the interval a statement about the comparison's resolution rather
+    than about the 17,519-window archive's precision.
+
+    `n_draw` is FROZEN at `ACF_CI_N_DRAW` rather than read off the run's actual
+    simulated window count (§G.6): the latter is proportional to `n_paths`, so a
+    change of N would move a pre-registered threshold by 1/sqrt(N) for reasons
+    unrelated to fidelity."""
     rng = np.random.default_rng(seed)
     n = per.shape[0]
     boot = np.stack([per[rng.integers(0, n, n_draw)].mean(0) for _ in range(B)])
     q = (1 - level) / 2
     return np.quantile(boot, q, 0), np.quantile(boot, 1 - q, 0)
+
+
+def fixed_windows(w, n=ACF_N_WINDOWS):
+    """Evenly-spaced subsample of `n` rows of `w`, independent of `w`'s length.
+
+    Even spacing over rows ordered (event, path) keeps every event represented at
+    any `n_paths`; a head slice or a stride would not."""
+    w = np.asarray(w)
+    if w.shape[0] <= n:
+        return w
+    return w[np.linspace(0, w.shape[0] - 1, n).astype(np.int64)]
 
 
 def neff_from(z, lags=10):
@@ -455,10 +500,18 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
         so = float(np.sqrt(max(rs.var() - 0.5 * sn ** 2, 0.0)))
         lo = so / np.sqrt(so ** 2 + sn ** 2) if so > 0 else 0.0
         # AMENDMENT A5: the BINDING criterion is the orthogonalised one.  Gating
-        # on the raw lambda measures the resolution of a statistic that is 92-97 %
-        # a raw input arm D already has; the quantity the study must be able to
-        # resolve is the transport-specific component (gate_stage_results.md
-        # §D.1, §E.3).  `pass_raw` is retained for continuity with the first run.
+        # on the raw lambda measures the resolution of a statistic that was 97 %
+        # a raw input arm D already has at the first dev-scale generator; the
+        # quantity the study must be able to resolve is the transport-specific
+        # component (gate_stage_results.md §D.1, §E.3).  `pass_raw` is retained
+        # for continuity with the first run.
+        #
+        # WARNING (§H.3.3, design A6): once `a_t` varies -- which the Brownian
+        # reference measure forces -- ~99.9 % of what survives this LINEAR
+        # orthogonalisation is the `a_t * z_t` interaction, itself F_t-measurable
+        # and fed to arm D.  A `pass` here therefore certifies RESOLUTION, not
+        # transport content, and must not be reported as clearing §7.6(i) on its
+        # own until A6's control-set decision has been taken.
         res[f"v2c_real_{nm}"] = {
             "sd_total": float(0.5 * (a.std() + b_.std())),
             "sigma_noise_MC": sn, "sigma_signal": st, "lambda_att": float(lam),
@@ -487,19 +540,51 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
     rng = np.random.default_rng(5)
     boot = [kurt(realret[rng.integers(0, realret.size, realret.size)]) for _ in range(200)]
     absim = np.concatenate(acf_sim)
-    sim_windows = absim[::97]
+    # §G.6: the gated simulated estimate is built from a FIXED number of windows
+    # (`ACF_N_WINDOWS`), evenly spaced over the concatenated (event, path) rows,
+    # so neither leg of §7.4(b) moves when `n_paths` moves.  The all-windows mean
+    # is reported alongside; it is more precise and it is NOT what `pass_acf`
+    # reads, exactly so that precision cannot drift with an unrelated lever.
+    sim_windows = fixed_windows(absim, ACF_N_WINDOWS)
     acf_s = acf_windowed(sim_windows, 10).mean(0)
+    acf_s_all = acf_windowed(absim[::97], 10).mean(0) if absim.shape[0] > 97 else acf_s
     # ---- §7.4(b), ACTUALLY IMPLEMENTED (gate_stage_results.md §D.2 / §E.2) ----
     # The real |per-minute return| ACF measured with the SAME within-block,
     # per-window-demeaned estimator, over the same dev-region blocks the events
-    # are drawn from, with a bootstrap CI at the simulator's own window count.
-    lrm = np.abs(np.diff(s.logc))
-    nblk = lrm.size // D.H
-    real_win = lrm[:nblk * D.H].reshape(nblk, D.H)
+    # are drawn from, with a bootstrap CI at the frozen §7.4(b) resolution.
+    #
+    # THIRD §7.4(b) item, found while making the §G.6 edit and fixed in the same
+    # place because the criterion is outcome-determining: the real windows were
+    # `abs(diff(logc)).reshape(nblk, 60)`, whose row k is the minute returns at
+    # bar indices [60k, 60k+59].  `p8_data.block_paths` defines block k from the
+    # last close BEFORE it, so the block's own 60 increments are [60k-1, 60k+58]
+    # -- the real leg was shifted one minute against the block grid the simulated
+    # leg lives on.  Both legs now use the identical construction: the per-minute
+    # increments of the block path, `diff(path, prepend=0)`, which is literally
+    # the same expression `acf_sim` applies to `P`.
+    lrm = np.abs(np.diff(s.logc))                        # full-series diagnostic only
+    real_win = np.abs(np.diff(s.paths.astype(np.float64), axis=1,
+                              prepend=np.zeros((s.paths.shape[0], 1))))
+    nblk = real_win.shape[0]
     per_real = acf_windowed(real_win, 10)
     acf_r_win = per_real.mean(0)
-    lo_ci, hi_ci = acf_ci(per_real, n_draw=sim_windows.shape[0], B=400, seed=11)
+    lo_ci, hi_ci = acf_ci(per_real, n_draw=ACF_CI_N_DRAW, B=400, seed=11)
     inside = (acf_s >= lo_ci) & (acf_s <= hi_ci)
+    # §G.6 second item: the BINDING leg is the full dev region (what design
+    # §7.4(b) says and what §F.3 pre-registered).  The eval-window-only leg --
+    # the ~1,536 target blocks the simulated events actually correspond to --
+    # is computed and reported as a like-for-like robustness check.  It is NOT
+    # promoted to binding after the fact.  PRE-REGISTERED RULE: if the two legs
+    # disagree on `pass_acf`, the difference is about non-stationarity between
+    # the 24-month archive and the 4-month evaluation tail rather than about
+    # generator fidelity, and §7.4(b) is declared INCONCLUSIVE (§7.6(iv) fires)
+    # rather than adjudicated in either direction.
+    ev_fid = b_te[:min(b_te.size, 64 * 24)] + 1          # simulated target blocks
+    ev_rows = ev_fid[(ev_fid >= 0) & (ev_fid < nblk)]
+    per_eval = per_real[ev_rows]
+    acf_r_eval = per_eval.mean(0)
+    lo_ev, hi_ev = acf_ci(per_eval, n_draw=ACF_CI_N_DRAW, B=400, seed=11)
+    inside_ev = (acf_s >= lo_ev) & (acf_s <= hi_ev)
     rngf = np.random.default_rng(0)
     acf_floor = acf_windowed(np.abs(rngf.standard_normal((20000, D.H))), 10).mean(0)
     nn_s = np.concatenate(nn_sim); nn_h = np.concatenate(nn_hold)
@@ -507,14 +592,26 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
         "kurt_sim": ku_s, "kurt_real": ku_r, "kurt_ratio": ku_s / ku_r,
         "kurt_real_boot_ci": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
         "acf_absret_sim": list(map(float, acf_s)),
+        "acf_absret_sim_all_windows": list(map(float, acf_s_all)),
         "acf_absret_real_windowed": list(map(float, acf_r_win)),
+        "acf_absret_real_eval_window": list(map(float, acf_r_eval)),
         "acf_absret_real_fullseries": acf(lrm, 10),
         "acf_iid_floor_windowed": list(map(float, acf_floor)),
         "acf_ci_lo": list(map(float, lo_ci)), "acf_ci_hi": list(map(float, hi_ci)),
+        "acf_ci_lo_eval_window": list(map(float, lo_ev)),
+        "acf_ci_hi_eval_window": list(map(float, hi_ev)),
+        "acf_ci_n_draw": int(ACF_CI_N_DRAW),
         "acf_n_windows_sim": int(sim_windows.shape[0]),
+        "acf_n_windows_sim_available": int(absim.shape[0]),
+        "acf_n_events_sim": int(absim.shape[0] // max(n_paths, 1)),
         "acf_n_windows_real": int(per_real.shape[0]),
+        "acf_n_windows_real_eval": int(per_eval.shape[0]),
         "acf_lags_inside_ci": int(inside.sum()),
         "acf_inside_ci": list(map(bool, inside)),
+        "acf_lags_inside_ci_eval_window": int(inside_ev.sum()),
+        "acf_inside_ci_eval_window": list(map(bool, inside_ev)),
+        "pass_acf_eval_window": bool(inside_ev.all()),
+        "acf_legs_agree": bool(inside.all() == inside_ev.all()),
         "nn_sim_to_train_median": float(np.median(nn_s)),
         "nn_holdout_to_train_median": float(np.median(nn_h)),
         "nn_ratio": float(np.median(nn_s) / max(np.median(nn_h), 1e-12)),
@@ -640,14 +737,28 @@ def _synth_run(bars, name, *, tr_months=24, oos_months, epochs, rung, seed,
            "val_S": r["hist_S"][-1]["val"] if r["hist_S"] else None,
            "val_D": r["hist_D"][-1]["val"] if r["hist_D"] else None}
     # split into non-overlapping sub-samples: many quasi-independent draws
+    #
+    # §G.5: these per-chunk statistics MUST be the same statistic §7.6 reads.
+    # They were uncontrolled while `summarise` (and hence the decision rule) was
+    # z_t-controlled, so V1's size gate mixed an uncontrolled rejection rate with
+    # a controlled partial rho inside one criterion.  The DIR families now carry
+    # `controls = z_t`, exactly as `PL.summarise` does; the MAG families carry
+    # none, also exactly as `PL.summarise` does (A5 controls the DIR family only,
+    # because corr(s_mag, z_t) = -0.002).  The pre-amendment DIR statistic is kept
+    # under `DIR_uncontrolled` so the size of the *old* statistic is still on the
+    # record and can never be mistaken for the read-out.
     n = r["blocks"].size
     m = n // chunks
+    zt = r.get("z_t")
     sub = {}
-    for fam, y, f, sg in (("DIR", r["y_ret"], r["D_ret"], r["s_dir"]),
-                          ("DIR_vs_E", r["y_ret"], r["E_ret"], r["s_dir"]),
-                          ("MAG", r["y_lrv"], r["D_lrv"], r["s_mag"]),
-                          ("MAG_vs_E", r["y_lrv"], r["E_lrv"], r["s_mag"])):
-        ts = [PL.p1(y[k * m:(k + 1) * m], f[k * m:(k + 1) * m], sg[k * m:(k + 1) * m])
+    for fam, y, f, sg, ct in (("DIR", r["y_ret"], r["D_ret"], r["s_dir"], zt),
+                              ("DIR_vs_E", r["y_ret"], r["E_ret"], r["s_dir"], zt),
+                              ("DIR_uncontrolled", r["y_ret"], r["D_ret"],
+                               r["s_dir"], None),
+                              ("MAG", r["y_lrv"], r["D_lrv"], r["s_mag"], None),
+                              ("MAG_vs_E", r["y_lrv"], r["E_lrv"], r["s_mag"], None)):
+        ts = [PL.p1(y[k * m:(k + 1) * m], f[k * m:(k + 1) * m], sg[k * m:(k + 1) * m],
+                    controls=(None if ct is None else ct[k * m:(k + 1) * m]))
               for k in range(chunks)]
         # A window can be entirely non-finite (s_mag is NaN off the mag_stride
         # grid), so p1 returns NaN there.  Rejection rates MUST be computed over
@@ -657,6 +768,7 @@ def _synth_run(bars, name, *, tr_months=24, oos_months, epochs, rung, seed,
         ok = np.isfinite(tv)
         tf = tv[ok]
         sub[fam] = {"t": list(map(float, tv)), "rho": [x["rho"] for x in ts],
+                    "n_controls": int(ts[0]["n_controls"]) if ts else 0,
                     "n_windows": int(tv.size), "n_windows_usable": int(tf.size),
                     "mean_t": float(tf.mean()) if tf.size else float("nan"),
                     "sd_t": (float(tf.std(ddof=1)) if tf.size > 1 else float("nan")),
@@ -717,8 +829,19 @@ def cmd_v1(oos_months=18, epochs=14, rung="mid", seed=0, mag_stride=4):
     magd = r["summary"]["MAG:S_vs_D"]
     res["DIR_size_pooled_t"] = [dirs["t"], dire["t"]]
     res["MAG_power_pooled_t"] = [magd["t"], mag["t"]]
+    # §G.5: both terms of this criterion are now the z_t-CONTROLLED statistic --
+    # the per-chunk rejection rate from `_synth_run` (which now passes
+    # `controls = z_t` for the DIR families) and the partial rho from
+    # `PL.summarise`.  Before the fix the first term was uncontrolled and the
+    # second controlled, so a single pass/fail flag was a function of two
+    # different statistics, neither of which was the one §7.6 reads throughout.
     res["pass_DIR_size"] = bool(r["subsamples"]["DIR"]["frac_abs_t_gt_1p96"] <= 0.15
                                 and abs(dirs["rho"]) < 0.03)
+    # reported, never the verdict: the size of the pre-amendment statistic
+    res["DIR_size_uncontrolled"] = {
+        "frac_abs_t_gt_1p96":
+            r["subsamples"]["DIR_uncontrolled"]["frac_abs_t_gt_1p96"],
+        "rho_pooled": dirs.get("uncontrolled", {}).get("rho")}
     res["pass_MAG_detect"] = bool(abs(mag["t"]) > 4.0)
     res["pass"] = bool(res["pass_DIR_size"] and res["pass_MAG_detect"])
     print(json.dumps({k: v for k, v in res.items() if k != "subsamples"},
@@ -812,8 +935,15 @@ def cmd_v4(n_retrain=12, n_shared=12, n_n2=8, oos_months=9, epochs=8,
                    device=DEVICE, models=models,
                    aw_bins=frozen_cfg()["bins"],
                    sigma_smooth=frozen_cfg()["sigma_smooth"])
-        o = {"DIR": PL.p1(r["y_ret"], r["D_ret"], r["s_dir"]),
-             "DIR_E": PL.p1(r["y_ret"], r["E_ret"], r["s_dir"]),
+        # §G.5: V4 validates N1, which is §5.2's PRIMARY significance null for
+        # §7.6 -- so the surrogate size it measures has to be the size of the
+        # statistic §7.6 actually reads.  A5 made that the z_t-controlled P1, so
+        # the DIR rows carry `controls = z_t` (MAG does not, matching
+        # `PL.summarise`).  Measuring N1's size on the uncontrolled statistic
+        # would certify a null distribution for a test that is never run.
+        o = {"DIR": PL.p1(r["y_ret"], r["D_ret"], r["s_dir"], controls=r["z_t"]),
+             "DIR_E": PL.p1(r["y_ret"], r["E_ret"], r["s_dir"], controls=r["z_t"]),
+             "DIR_uncontrolled": PL.p1(r["y_ret"], r["D_ret"], r["s_dir"]),
              "MAG": PL.p1(r["y_lrv"], r["D_lrv"], r["s_mag"])}
         return (o, r["models"]) if want_models else o
 
@@ -861,6 +991,11 @@ def cmd_v4(n_retrain=12, n_shared=12, n_n2=8, oos_months=9, epochs=8,
 
     res["agg"] = {k: agg(res[k]) for k in ("n1_retrained", "n1_shared", "n2")
                   if res[k]}
+    # §G.5: the pre-amendment statistic's surrogate size, reported for the record
+    # so the two can be compared, never entering `pass`.
+    res["agg_uncontrolled"] = {k: agg(res[k], "DIR_uncontrolled")
+                               for k in ("n1_retrained", "n1_shared", "n2")
+                               if res[k]}
     if res["n1_retrained"] and res["n1_shared"]:
         res["shared_generator_variance_inflation"] = (
             res["agg"]["n1_shared"]["beta_sd"] / res["agg"]["n1_retrained"]["beta_sd"])

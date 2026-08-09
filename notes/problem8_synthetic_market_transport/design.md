@@ -503,6 +503,13 @@ transport enters. **This distinction is a design contribution — the survey's �
 > removes it. §5.1's P1 now controls for `z_t`; `s^shape` is reported separately; §7.2's V2
 > resolution criterion is restated on the orthogonalised signal. Full text and the rejected
 > alternatives: §10/A5.
+>
+> **AMENDMENT A6 (2026-08-10, §10) corrects the two numbers in the paragraph above.** `0.855` is
+> the *median* of the dispersion ratio, not the moment a calibrated `a_t` matches (`rms(a_t) =
+> 1.1365`, `sd(a_t) = 0.5682`), and the "~92 %" follows only from holding `a_t` constant. At a
+> generator whose dispersion tracks trailing volatility the `s^disp` share is **~24 %**. The
+> decomposition and the `z_t` control stand; "no amount of generator quality removes it" does
+> not. §10/A6.
 
 **Estimability.** Fixed `ε` and `m = 3`. Pooladian & Niles-Weed's estimator is the barycentric
 projection of the entropic plan; **[UNVERIFIED-RATE — I could not confirm the explicit `n`, `d`,
@@ -1006,7 +1013,9 @@ whose exact gain is `√λ`. Discretising that gives, **for a perfectly trained 
 | **Brownian / increment** | **Heun** | **8** | **16** | **0.997** |
 
 The measured deficit in the dev run was `a = 0.221` against a calibrated `0.855`, i.e. **0.259**.
-The prediction from discretisation alone is **0.276**. *The under-dispersion is not
+The prediction from discretisation alone is **0.276**. *(A6: against the correct benchmark
+`rms(a_t) = 1.1365` the attained ratio is `0.210` against a predicted `0.276` — a 24 % gap, not
+6 %. The diagnosis below rests on the step-count experiment and is unaffected.)* *The under-dispersion is not
 under-training, not capacity, and not the `σ̂_t` normalisation of the target — it is the ODE
 sampler integrating a flow whose reference measure is mismatched to the target by up to 45× in
 the direction that carries the block return.* Confirmed empirically by training arm S both ways
@@ -1116,6 +1125,46 @@ forecast — so both laws are one-block conditional and no shrinkage is forced. 
 scientifically interesting and remains available as a *declared secondary variant*, but it
 changes the object under test from "simulated versus realised trailing law" to "simulated versus
 forecast law", which is a different hypothesis from the one commissioned. Rejected as the primary.
+
+### 2026-08-10 — A6, correcting A5's justification and re-opening its control set
+
+**A6 — A5's factual justification is withdrawn; A5's action stands; the control set is an open
+decision. Affects §5.1, §7.2/V2, §7.6.**
+
+*Finding (`gate_stage_results.md` §G.4, §H.3).* A5 justified controlling for `z_t` by the claim
+that `s^dir` remains "~92 % collinear with `z_t` at a perfectly calibrated generator", and that
+this is "structural to design §4.1". **That figure is arithmetically wrong.** It benchmarks
+`a_t = sd(µ̂_t)/sd(ν_t)` against 0.855, the *median* of `block realised vol / trailing sd`, and
+holds it **constant**. The moment a calibrated `a_t` must match is `rms(a_t) = 1.1365` (both
+because `Var(z_next) = E[a_t²] + o(1)` and because the V2c Monte-Carlo noise pools as
+`rms(a_t)/√N`), and its dispersion is `sd(a_t) = 0.5682` — not zero. At a generator whose
+conditional dispersion tracks trailing volatility, `R²(s^dir, z_t)` is **≈ 0.24**, and at an
+oracle **≈ 0.13**. The `−(1−a_t)z_t` term is structural; its *dominance* is not, and no claim
+that "no amount of generator quality removes it" should be frozen into this design.
+
+*What is unchanged.* A5's four actions all stand: the `s^dir = s^loc + s^disp + s^shape`
+decomposition, `z_t` as a P1/P2 control regressor with the partial `ρ̂` as the read-out, and V2
+measured on the orthogonalised signal with `N` set by that criterion. Controlling for a shared
+input is right whether it explains 92 % or 24 %.
+
+*What is now open, and must be settled before §7.6's decision rule is committed.* Because `a_t`
+varies, the residual A5's **linear** `z_t` control leaves behind is **99.9 % the `a_t·z_t`
+interaction** (measured: residual sd 1.595 on `[1, z_t]`, falling to 0.041 on
+`[1, z_t, a_t, a_t·z_t]`, against `s^loc`'s sd of 0.0415). Both factors are `F_t`-measurable and
+both are fed to arm D, so a DIR rejection under the frozen control set is once again consistent
+with arm D under-fitting one of its own inputs — the exact failure A5 exists to prevent, one
+interaction up. A5's own text already concedes the interaction "is not pure restatement" while
+asserting it is removed; it is not removed. Three options, none taken here:
+
+(a) extend the DIR control set to `[z_t, a_t, a_t·z_t]`;
+(b) make `s^shape` — `s^dir` net of `s^loc` and `s^disp` by construction, and already computed —
+the DIR read-out, with `s^dir` reported alongside;
+(c) declare the state × vol interaction in scope for the DIR family and defend it against §2.2's
+anti-fooling clause, which would also require saying why it belongs in DIR rather than MAG.
+
+*Why it is left open.* The choice changes the estimand, so it is a commissioning decision, not a
+defect fix; and `gate_stage_results.md` §G.8 item 4 measures `a_t`'s realised dispersion at the
+actual generator, which is the input any of the three options should be decided on.
 
 ---
 
