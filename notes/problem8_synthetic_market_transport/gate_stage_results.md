@@ -971,3 +971,251 @@ that matters — it is a question about whether this generator family, at this
 capacity and this training budget, can produce a calibrated conditional law at
 all. **That question is now the gate stage's real remaining content, and it
 should be answered before any money is spent on the frozen protocol.**
+
+---
+
+# F. Changelog — the §E fixes, implemented (2026-08-09)
+
+Every item below names the §D/§E finding it addresses. Code lives in
+`research/problem8_synthetic_transport/`; specification changes are amendments
+**A1–A5** in `design.md` §10, with inline pointers left in the affected body
+sections so the frozen spec and the code do not drift apart. Commits:
+`2c1b374` (code), `e441948` (design), and this section.
+
+## F.1 `_frozen()` now raises — addresses §D.5 and §E.1
+
+`p8_gate_run._frozen()` is gone. `frozen_cfg()` replaces it and raises
+`GateConfigError` when `results/gate_v2.json` is absent, unparsable, missing a
+selection key, **selects a pair its own `v2b_sweep` never evaluated**, or
+records an `eps` the code would not actually use. `frozen_v3()` applies the same
+discipline to the V3 geometry, and `cmd_v3`'s bare-except fallback to
+`(phi_s = 0.3, inflation 1.3)` — the one that produced the INVALID `gate_v3.json`
+of §D.6 — is replaced by a raise plus a `driven_by` provenance field that
+`frozen_v3()` checks.
+
+Two structural hardenings beyond what §D.5 asked for, because "make the reader
+raise" alone would have left the rejected pair reachable:
+
+- `p8_transport.N_BINS` and `SIGMA_SMOOTH` are now `None`, not `(8, 0.25)`.
+  `aw2_smoothed` and `p8_pipeline.run` **raise** rather than accept a default.
+  The rejected configuration is no longer expressible.
+- `save()` stamps `_config` into every stage output — resolved `(bins, sigma,
+  eps_dir, eps_nested, sink_iters)`, the generator's `(ref_measure, ode_method,
+  ode_steps, nfe)`, `rho_floor`, `alpha`, the SHA-256 of the `gate_v2.json` it
+  read, the device and the git revision — plus `_written`. §D.5's requirement
+  that "a result cannot be separated from its configuration" is now mechanical.
+
+Verified by moving `gate_v2.json` aside and confirming both paths raise.
+
+## F.2 Generator dispersion — root cause found, and it is none of the three suspects §E.5 named
+
+**This is the item §E.5 called "the only open-ended one". It is closed, and the
+answer is not epochs, not capacity, and not the `sigma`-normalisation of the
+target.** New script `p8_dispersion_diag.py`; the decisive half needs no GPU and
+no training at all.
+
+The flow-matching **reference measure** was `N(0, I_60)` — unit sd in every
+direction — while the training target is the within-block cumulative log-return
+path, whose measured dev-region covariance has **eigen-sds spanning 0.57 to
+44.9** (per-coordinate sd 1.62 at `s = 0`, rising to 9.16 at `s = 59`). For a
+Gaussian base and Gaussian target the interpolant covariance
+`Sigma_tau = (1-tau)^2 I + tau^2 Sigma` commutes with `Sigma`, so the flow
+diagonalises in `Sigma`'s eigenbasis and every eigendirection is an independent
+scalar ODE with exact gain `sqrt(lambda)`. Discretising that gives the error a
+**perfectly trained** model still makes:
+
+| reference / coordinate | integrator | steps | NFE | attained ÷ target terminal sd |
+|---|---|---|---|---|
+| white, on the path (as run) | Euler | 8 | 8 | **0.2760** |
+| white, on the path | Euler | 32 | 32 | 0.6121 |
+| white, on the path | Euler | 128 | 128 | 0.8852 |
+| white, on the path | Heun | 128 | 256 | 0.9861 |
+| **Brownian, increment coord.** | Euler | 8 | 8 | 0.8483 |
+| **Brownian, increment coord.** | Euler | 32 | 32 | 0.9599 |
+| **Brownian, increment coord.** | **Heun** | **8** | **16** | **0.9970** |
+
+§E.3 measured the deficit at `a = 0.221` against a calibrated `0.855`, i.e.
+**0.2585**. Discretisation alone predicts **0.2760**. **The ~3.9x
+under-dispersion is the ODE sampler, not the training.** The residual ~6 %
+between 0.276 and 0.259 is the only part attributable to model error at all.
+
+Empirical confirmation, arm S trained on the development region under both
+reference measures (`small` rung, 12 epochs, 15,193 anchors, 512 held-out
+events, `a_real = 0.990`):
+
+| reference | integrator | steps | NFE | dispersion ratio | 90 %-interval coverage |
+|---|---|---|---|---|---|
+| white | Euler | 8 | 8 | 0.457 | 0.568 |
+| white | Euler | 32 | 32 | 0.578 | 0.666 |
+| white | Euler | 128 | 128 | 0.619 | 0.699 |
+| white | Heun | 32 | 64 | 0.628 | 0.707 |
+| brownian | Euler | 8 | 8 | 0.929 | 0.857 |
+| brownian | Euler | 32 | 32 | 1.031 | 0.891 |
+| **brownian** | **Heun** | **8** | **16** | **1.121** | **0.914** |
+| brownian | Heun | 32 | 64 | 1.084 | 0.910 |
+
+Read the white rows as a controlled experiment on the diagnosis: **the same
+trained weights**, sampled at 8/32/128 steps, move the dispersion ratio
+0.457 → 0.578 → 0.619. A deficit that responds to the *step count* is
+discretisation; under-training does not behave that way. The white rows also
+saturate below 1 exactly as the analytic table says they must — the flow is so
+stiff that even 128 Euler steps cap a perfect model at 0.885.
+
+**The fix, and why it is not a rescaling.** The reference measure becomes a
+**driftless Gaussian random walk at the trailing per-minute scale**, implemented
+as a white base in the **per-minute increment coordinate** `u = diff(path)`.
+`cumsum` is linear, causal and invertible, so this is exactly a Brownian
+reference in path coordinates; flow matching commutes with the transform
+(interpolant, velocity and conditional expectation all map through); and a
+prefix of `u` determines and is determined by the same prefix of the path, so
+the causal-masking / prefix-closure argument that makes the induced coupling
+causal is untouched. `test_ref_roundtrip()` checks both the inverse and the
+causality numerically. **No sampled quantity is multiplied by any correction
+factor anywhere.** Secondary benefit: the velocity-matching MSE becomes
+homoscedastic across the 60 horizon coordinates, where against a white base the
+terminal coordinate carried ~50x the target variance of the first — visible in
+the empirical run's validation losses (5.628 white against 1.763 brownian).
+
+The integrator becomes **Heun (2nd order), 8 steps, 16 NFE**, selected by the
+new §7.4(d3) criterion rather than by cost: Heun-8 drifts −3.3 % against Heun-32
+(passes the 5 % band) while Euler-8 drifts +10.9 % against Euler-32 (fails).
+`design.md` A2/A3.
+
+**Consequence for §E.4, which is now the wrong thing to plan against.** §E.4
+concluded that a calibrated generator would need `N ~ 3,000-3,800` paths to
+restore `lambda >= 0.868`, i.e. 12-15x the sampling budget. That is what
+*keeping* the defect would have cost. Fixing the sampler costs **2x** on the
+sampling line (16 NFE against 8) and leaves `N` to be re-derived from a
+re-measured `sigma_noise`, which the reworked V2c block now reports directly as
+`N_for_lambda_0868`.
+
+## F.3 §7.4(b) is in `pass` — addresses §D.2 and §E.2
+
+`cmd_dev` now measures the real `|r|` ACF with `acf_windowed()`, **the same
+within-block, per-window-demeaned estimator it applies to the simulated paths**,
+over the dev-region blocks, and computes a bootstrap CI with `acf_ci()`
+resampled at **the simulator's own window count** so the interval states the
+resolution of the comparison rather than the precision of a 17,519-window
+archive. `pass_acf` is `all(inside)` and enters `fidelity.pass`. The output now
+carries `acf_absret_real_windowed`, `acf_absret_real_fullseries`,
+`acf_iid_floor_windowed`, the CI bounds, both window counts and the per-lag
+inside/outside vector — so the two estimators can never again be read as one.
+`acf_sim_positive_all10` is removed: §D.2 was right that it is non-diagnostic
+(real BTCUSDT fails it at lag 6), and it should be gone by argument rather than
+survive as an unused field.
+
+The gate can now fail, which is the point: on the deliberately undersized
+configuration used to exercise the code path it reported 4 of 10 lags inside and
+`pass_acf = false`.
+
+## F.4 A calibration gate exists — addresses §E.3's design-gap finding and §E.5 item 1
+
+New `calibration` block in `cmd_dev`, design §7.4(d):
+
+- **`pass_coverage`** — the realised next-block return inside `mu_hat_t`'s
+  central 50 % and 90 % intervals, required within ±0.05 of nominal. This is the
+  criterion that would have caught the defect on day one: a 3.9x under-dispersed
+  law covers ~0.30 at the nominal 0.90.
+- **`pass_dispersion`** — `rms(a_t)` against `sd[(Y - mean(nu))/sd(nu)]`, band
+  [0.75, 1.33]. The literal dispersion check §E.5 asked for; the observed defect
+  sits at 0.26.
+- **`pass_ode`** — dispersion at the frozen step count against 4x it, band
+  ±5 %. This gates the *cause* rather than the symptom, and it is what selects
+  the integrator.
+- The PIT histogram and its 10-bin chi-square are **reported, not thresholded**,
+  per §7.4's "gate, never a score" rule; a U-shape is the signature to look for.
+
+§E.3's observation that all three original §7.4 criteria are scale-invariant
+(kurtosis on `simret/sd`, ACF normalised by its own variance, NN distances on
+paths divided by their own sd) is now recorded in `design.md` §7.4 itself, so
+the gap cannot silently reopen.
+
+## F.5 The structural collinearity is controlled for — addresses §D.1, §E.3, §E.5 item 5
+
+`TR.s_dir` now returns the exact per-event decomposition
+
+    s_dir  = s_loc + s_disp + s_shape
+    s_loc  = [mean(mu_hat) - a_t * mean(nu)] / sd(nu)      [= the S^- signal]
+    s_disp = -(1 - a_t) * z_t                              [a restatement of x_t]
+    s_shape = the remainder,        a_t = sd(mu_hat) / sd(nu)
+
+alongside `z_t` and `a_t`. All of it is `F_t`-measurable and computed inside the
+transport step, so nothing here involves a regression or a look-ahead. The
+decomposition is what makes §E.3's "structural, not a generator defect" claim
+operational: `a_t < 1` is forced by `nu_t` being a 128-block **pooled** law
+against a one-block **conditional** `mu_hat_t`, so `s_disp` is always present,
+and at a calibrated `a_t ~ 0.855` it is ~92 % of `Var(s_dir)`.
+
+Downstream:
+
+- `PL.p1` takes `controls=`, fits the multiple regression with a Newey-West
+  sandwich on the signal's coefficient, and reports `rho` as the **partial**
+  correlation given the controls (Frisch-Waugh), with `rho_raw` alongside.
+- `PL.delta_r2_oos` takes `controls=` and compares `(f, z_t, s)` against
+  `(f, z_t)`, with every coefficient estimated recursively on strictly prior
+  events (`_recursive_pred`).
+- `PL.summarise` runs the DIR family with `z_t` controlled, adds an `Sshape` arm
+  to the ablation ladder, and keeps the uncontrolled statistic nested under
+  `uncontrolled` so it is reported but cannot be mistaken for the read-out.
+- `cmd_dev`'s V2c block gates on `lambda_att_orthogonal` (`pass`), keeps the raw
+  criterion as `pass_raw`, adds `r2_on_x_t_zscore` and `N_for_lambda_0868`, and
+  runs the whole V2c calculation for `s_shape` as well as for `s_dir` and
+  `s_mag`.
+- The DIR `n_eff` haircut is measured on the moment built from the
+  **orthogonalised** signal (§D.3's third caveat), with the raw-signal figure
+  retained as `DIR_raw_signal`.
+- `cmd_dev` gains a top-level `pass` combining fidelity, calibration, both V2c
+  criteria and both `n_eff` triggers.
+
+The reasoning for controlling rather than redefining, and the two alternatives
+rejected (standardise both laws before transport; replace `nu_t` with a
+conditional reference law), are in `design.md` §10/A5.
+
+## F.6 What a rerun of the dev-scale gate should now show
+
+Stated in advance, so the rerun is a test and not a description. On the frozen
+`(bins = 16, sigma = 0.5)` at the `mid` rung:
+
+1. **Calibration passes.** Dispersion ratio in [0.9, 1.15], `cov90` in
+   [0.87, 0.93], `pass_ode` true with |drift| below ~3 %. If the dispersion
+   ratio is still near 0.26, the diagnosis in F.2 is wrong and the training
+   suspects §E.5 listed come back into play.
+2. **`s_dir`'s raw collinearity with `z_t` FALLS, and its sd falls with it.** At
+   a calibrated `a_t ~ 0.855`, `sd(s_dir)` should drop from 0.777 to **~0.15**,
+   `R^2` on `z_t` from 0.970 to **~0.92**, and `s_static` should track it. A
+   calibrated generator makes the signal *smaller and noisier*, not bigger —
+   this is §E.4's point and it should be plainly visible.
+3. **V2c on the orthogonalised signal probably FAILS at N = 256, and that is the
+   correct behaviour.** §E.4 projects `lambda ~ 0.46` against the 0.868
+   criterion once the dispersion is right. The reworked block reports
+   `N_for_lambda_0868` directly; expect it in the high hundreds to low
+   thousands. **The response is to raise `N` to what that number says and re-run,
+   not to relax the criterion** — and if the required `N` breaks §6.1's budget,
+   that is a genuine §7.6(i) INCONCLUSIVE and must be declared as one.
+4. **§7.4(b) may still fail, and that would now be a real finding rather than an
+   artefact.** The reference-measure change fixes the *dispersion* of `mu_hat`;
+   it does not obviously fix the *shape* of its within-hour volatility memory,
+   which §D.2/§E.2 found too peaked at lag 1 and at the iid floor from lag 3.
+   The newly homoscedastic loss should help — the white base gave the terminal
+   coordinate ~50x the weight of the first, which is precisely the wrong
+   weighting for learning within-hour clustering — but that is a prediction, not
+   a derivation. If (b) still fails at 0/10 while calibration passes, the
+   generator's *memory* is the next target and §7.6(iv) fires on its merits.
+5. **The dev P1 diagnostic should weaken substantially and remain uncitable.**
+   §D.4's `rho = -0.0779` was measured on a regressor that was 97 % `z_t`; the
+   controlled partial correlation should be far smaller. It is still a
+   selection-contaminated held-out tail with no surrogate null, so §D.4's five
+   reasons and §E.1's sixth stand unchanged whatever it shows.
+6. **Everything else in §D.6 is still outstanding.** V0, V1, V4 and the capacity
+   ladder remain unrun; V3 must be re-run after `dev` (it will now raise rather
+   than silently use a fallback geometry). §7.6's decision rule cannot be frozen
+   until they are.
+
+**Verdict on the NO-GO of §E.5: still NO-GO, but the blocking question has
+changed.** §E.5's open-ended item — "whether this generator family, at this
+capacity and this training budget, can produce a calibrated conditional law at
+all" — is answered: it can, and it always could; the sampler was throwing the
+calibration away. What now blocks the frozen protocol is the arithmetic in item
+3 above: whether the transport-specific component of `s_dir` is resolvable at an
+affordable `N` once the generator is calibrated. That is a cheap measurement,
+and it should be the next thing run.
