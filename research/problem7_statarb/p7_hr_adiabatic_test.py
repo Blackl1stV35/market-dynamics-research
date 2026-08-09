@@ -53,7 +53,13 @@ def main():
         (0.3, 0.0, 100.0, 100.0, 0.05, 0.005, 60000, 60000),   # lambda = 1e-2
         (0.3, 0.0, 100.0, 25.0, 0.05, 0.005, 60000, 60000),    # lambda = 2.5e-3
         (0.3, 0.0, 400.0, 100.0, 0.05, 0.005, 40000, 40000),   # lambda = 6.25e-4
-        (0.3, 0.5, 100.0, 100.0, 0.05, 0.005, 60000, 60000),
+        (0.3, 0.5, 100.0, 100.0, 0.05, 0.005, 60000, 60000),   # lambda = 1e-2, chi != 0
+        # --- added 2026-08-10: the chi != 0 arm of (H3) was previously tested ONLY at
+        #     lambda = 1e-2, where it fails by 9.8%.  These two cells drive lambda down at
+        #     fixed chi to separate "(H3) fails for correlated legs" from "(H3) fails when
+        #     the displacement is large", which the single old cell cannot distinguish.
+        (0.3, 0.5, 100.0, 25.0, 0.05, 0.005, 60000, 60000),    # lambda = 2.5e-3, chi = 0.5
+        (0.3, 0.5, 400.0, 100.0, 0.05, 0.005, 40000, 40000),   # lambda = 6.25e-4, chi = 0.5
     ]
     print("Adiabatic-hypothesis test: the SAME statistic computed two ways.")
     print("  R1 = adiabatic model, exact Phi        R2 = direct trading Monte Carlo")

@@ -9,7 +9,12 @@ Here we test the thing the note actually claims about money:
 
     Theta := kappa T          (training span in e-folding times)
     A(c,kD) = Q(c)[ (1/4) Psi'(c)^2 phi_s(kD) + phi_mu(kD) ]      (OP1 attempt 1, Thm 3)
-    B(c,chi,kD) = Q(c) * [ Gamma0 + 2 Gamma1 ] = Q(c) * [ 2 phi_mu(kD) (1-chi^2) + g1 chi^2 ]
+    B(c,chi,kD) = Q(c) * [ Gamma0 + 2 Gamma1 ]
+                = Q(c) * [ 2 phi_mu(kD) (1-chi^2) + (g2 + g1) chi^2 ] ,   g2 = 2
+      (NB the (g2 + g1) chi^2, not g1 chi^2: Theorem 4 says Gamma0 + 2 Gamma1 = g2 + g1 chi^2
+       in the continuous record, and phi_mu multiplies only the (1-chi^2) part.  The code
+       below builds B from Gamma0 and Gamma1 directly and has always been correct; an
+       earlier version of THIS COMMENT and of section 8 of the note dropped the 2 chi^2.)
     C(c,chi)    = Q(c) * Gamma2 / 2 ,   Gamma2 = (1-chi^2) g1 phi_mu(kD) + chi^2 g3/4
 
 TWO EXPERIMENTS.
