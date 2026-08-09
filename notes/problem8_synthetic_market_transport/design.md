@@ -350,9 +350,15 @@ validation folds inside the development region only (§4.4) and then frozen**; `
 bracket it, and the survey's rung is retained solely as a declared over-capacity robustness arm.
 **VERIFIED-HERE** (`p8_design_arithmetic.py` §2).
 
-**Generative head: conditional flow matching**, deterministic ODE, 8 Euler steps at sampling
-time. Reason unchanged from the survey and now quantified: sampling is ~35 % of the total budget
-(§6.1) and 8 steps versus a 50-step DDPM is a ~6× saving on that term.
+**Generative head: conditional flow matching**, deterministic ODE. ~~8 Euler steps at sampling
+time~~ — **superseded by amendments A2/A3 (§10): the reference measure is a driftless Gaussian
+random walk, not white noise, and the integrator is Heun (2nd order) with 8 steps = 16 function
+evaluations.** The original reasoning — sampling is ~35 % of the total budget (§6.1) and 8 steps
+versus a 50-step DDPM is a ~6× saving on that term — was correct about cost and wrong about
+accuracy: at this design's actual target covariance an 8-step Euler integration against a white
+base delivers **27.6 %** of the target dispersion *even with the exact velocity field*, which is
+the entire ~3.9× under-dispersion the first dev-scale run exhibited. See §10/A2 for the
+measurement and §7.4(d) for the gate that now catches it.
 
 **Causality constraint:** encoder/decoder masked so the induced coupling is causal, per
 Acciaio–Eckstein–Hou. Per §1.3 this is load-bearing for *generator correctness*, not for the
@@ -480,6 +486,24 @@ collapse; it is a genuinely state-dependent, signed functional and it is where t
 transport enters. **This distinction is a design contribution — the survey's §2.4 wording
 ("the drift `b*_t`") does not make it, and the obvious reading of that wording collapses.**
 
+> **AMENDMENT A5 (2026-08-09, §10): it escapes that collapse and falls into a second one this
+> section did not anticipate.** Because `ν_t` is a 128-block **pooled** law while `μ̂_t` is a
+> **one-block conditional** law, the map must shrink — `a_t := sd(μ̂_t)/sd(ν_t) < 1` — and
+> identically
+>
+>     s^dir_t  =  s^loc_t  +  s^disp_t  +  s^shape_t ,
+>     s^loc = mean(μ̂)−mean(ν) over sd(ν)   (this is exactly the S⁻ ablation)
+>     s^disp = −(1 − a_t)·z_t              (a restatement of the current state)
+>     s^shape = the remainder
+>
+> with `z_t` the standardised current block readout. At the dev region's calibrated
+> `a_t ≈ 0.855` the `s^disp` term alone is **~92 %** of `Var(s^dir)`, and it was 97 % at the
+> first dev-scale generator's degenerate `a_t = 0.221`. The collinearity is therefore
+> **structural to this section, not a generator defect**, and no amount of generator quality
+> removes it. §5.1's P1 now controls for `z_t`; `s^shape` is reported separately; §7.2's V2
+> resolution criterion is restated on the orthogonalised signal. Full text and the rejected
+> alternatives: §10/A5.
+
 **Estimability.** Fixed `ε` and `m = 3`. Pooladian & Niles-Weed's estimator is the barycentric
 projection of the entropic plan; **[UNVERIFIED-RATE — I could not confirm the explicit `n`, `d`,
 `ε` dependence from the record I could reach; a secondary summary reports a dimension-free
@@ -554,11 +578,18 @@ Requirement: the result must hold on the primary **and** in ≥1 of {ETHUSDT, EU
 
 Per §1.1, GW is dropped. On the pooled OOS sample, for each target family:
 
-- **P1 (incrementality, L2):** OLS of the *baseline's* forecast error on the signal,
-  `Y_{t+h} − f^D_t = α + β s_t + u`. Null `β = 0`. Reported with Newey–West HAC (short lag, since
-  events are non-overlapping by construction) **and** with the surrogate null of §5.2, which is
-  primary.
+- **P1 (incrementality, L2):** OLS of the *baseline's* forecast error on the signal
+  **and on the shared trailing-state control `z_t`** (amendment A5),
+  `Y_{t+h} − f^D_t = α + γ z_t + β s_t + u`. Null `β = 0`. Reported with Newey–West HAC (short
+  lag, since events are non-overlapping by construction) **and** with the surrogate null of
+  §5.2, which is primary. `ρ̂` is the **partial** correlation of `s_t` with the baseline's error
+  given `z_t` (Frisch–Waugh); `ρ_floor` is a statement about that quantity. The uncontrolled
+  regression is reported alongside and is **never** the read-out — without the control a
+  rejection is equally consistent with arm D under-fitting one of its own inputs (§10/A5).
 - **P2 (non-redundancy, L3):** `ΔR²_OOS(S vs D)`, paired across folds and seeds; null `≤ 0`.
+  Amendment A5: the comparison is `(f^D, z_t)` versus `(f^D, z_t, s_t)`, with every coefficient
+  estimated recursively on strictly prior events, so a positive `ΔR²` means the signal beats a
+  baseline that already exploits the shared input.
 - **P3 (ablation):** the same two statistics for **S vs S⁻** (does transport add over the
   generator?) and **S⁻ vs D** (does generating add over forecasting?), and **S vs S_static**
   (does the smoothed/adapted machinery add over plain OT?).
@@ -722,7 +753,7 @@ trusting it on real data.**
 |---|---|---|---|
 | **V0 — recovery** | a DGP where the transport displacement provably carries signal (two-regime process whose conditional law shifts one block *before* its mean does) | pipeline recovers the planted effect at ≥80 % power at the design's `n` | proves the pipeline *can* detect what it is looking for |
 | **V1 — size, and the sharp control** | **GARCH(1,1) with i.i.d. symmetric innovations.** Conditional mean given `F_t` is exactly zero; volatility clustering is strong. | DIR family rejects at ≤ nominal rate; **MAG family *does* reject** | this is the control that "varies exactly the dimension claimed" (`SYNTHESIS.md` 2026-08-06). A DIR rejection here is a false positive by construction; a MAG non-rejection means the pipeline is blind |
-| **V2 — estimator resolution** ⚠ | Gaussian-to-Gaussian, where the entropic map and `AW_2^{(σ)}` are analytically known | measured convergence in `N` consistent with `n^{−1/2}`, **and** the estimator's noise floor at `N = 256, K = 128` below `ρ_floor = 0.025` in signal units | **the stop condition.** §1.2/§4.1 rest on asymptotic rates I did not verify in the primary sources. If the estimator cannot resolve an effect of the size the study is powered for, the study is void *before* it starts |
+| **V2 — estimator resolution** ⚠ | Gaussian-to-Gaussian, where the entropic map and `AW_2^{(σ)}` are analytically known | measured convergence in `N` consistent with `n^{−1/2}`, **and** the estimator's noise floor at `N`, `K = 128` below `ρ_floor = 0.025` in signal units — **amendment A5: measured on the `z_t`-orthogonalised signal, and `N` is a free parameter set by this criterion rather than fixed at 256** | **the stop condition.** §1.2/§4.1 rest on asymptotic rates I did not verify in the primary sources. If the estimator cannot resolve an effect of the size the study is powered for, the study is void *before* it starts. The raw-signal version of this criterion is **not** sufficient: at the first dev-scale generator it passed with +14.7 % margin while the transport-specific component failed by 0.5 %, and the pass was an artefact of a defect the run's own calibration would have flagged (§10/A2, A4) |
 | **V3 — interval coverage** | the real design's overlapping/serial geometry, synthetic DGP | nominal-90 % interval covers in [0.85, 0.95] at every fold | problem 7's V2 failed exactly here and the naive bootstrap had to be discarded |
 | **V4 — surrogate size and the shared-generator shortcut** | N1/N2 surrogates on a martingale DGP | placebo rejection rate ≤ nominal; the §6.1 shortcut's variance inflation measured and reported | validates the null *and* the budget compromise that makes it affordable |
 
@@ -742,6 +773,35 @@ inside the realised bootstrap CI; (c) **memorisation check** — nearest-neighbo
 simulated paths to *training* paths not systematically smaller than train-to-holdout, since
 membership-inference leakage is documented in this generator family.
 
+**Implementation requirements on (b), added 2026-08-09 because the first implementation of this
+gate could not fail** (§D.2, §E.2): both legs must use the **same estimator** — the within-block,
+per-window-demeaned ACF, since that is what the 60-step simulated paths admit — the realised
+bootstrap CI must be **resampled at the simulator's own window count**, so the interval measures
+the comparison's resolution rather than the archive's precision, and criterion (b) must appear in
+the gate's `pass` field. The `acf_sim_positive_all10` statistic is **non-diagnostic and is not a
+criterion**: under this estimator real BTCUSDT also goes negative (at lag 6), so a perfect
+generator would fail it.
+
+**(d) CONDITIONAL CALIBRATION — NEW, amendment A4 (§10).** Criteria (a)–(c) are all
+**scale-invariant** — kurtosis is computed on `simret/sd(simret)`, the ACF is normalised by its
+own variance, the memorisation check uses paths divided by their own sd — so a generator whose
+conditional law is 3.9× too narrow passes all three, which is exactly what happened. Since the
+primary signal is a *displacement in the return coordinate*, the generator's conditional
+dispersion is the fidelity property that most directly damages it, and it was absent from this
+section. Gate, on the development region:
+
+- **(d1) central-interval coverage.** The realised next-block return must fall inside `μ̂_t`'s
+  central 50 % and 90 % intervals at within **±0.05** of nominal. (A 3.9× under-dispersed law
+  covers ~0.30 at the nominal 0.90 — this criterion catches the defect on day one, and it is
+  CPU-cheap and distribution-free.)
+- **(d2) dispersion ratio.** `rms_t(a_t)` against the realised benchmark
+  `sd_t[(Y_{t+h} − mean(ν_t))/sd(ν_t)]` must lie in **[0.75, 1.33]**.
+- **(d3) ODE-discretisation stability.** The measured dispersion at the frozen step count and at
+  4× that count must agree within **5 %**. This gates the *cause* rather than the symptom, and it
+  is the criterion that sets the frozen integrator and step count (A3).
+- The PIT histogram of `u_t = F_{μ̂_t}(Y_{t+h})` is **reported** (a U-shape is the signature of
+  under-dispersion) but is not itself a threshold, per this section's "gate, never a score" rule.
+
 ### 7.5 The "too good to be true" trigger
 
 If `|ρ̂| > 0.15` on the DIR family — i.e. within reach of the *tradeable* threshold and ~6× the
@@ -755,9 +815,11 @@ exceeds the prior on "discovery".
 
 **REJECT H0** (the user's hypothesis is supported) requires **all** of:
 1. G1, G2, V0–V4 passed, and the §7.3 positive control passed;
-2. on **BTCUSDT**, DIR-family `β ≠ 0` with `|ρ̂| ≥ 0.025`, N1 surrogate `p < 0.0125` (Holm),
-   consistent sign in **≥ 4 of 6 folds**;
-3. `ΔR²_OOS(S vs D) > 0` pooled, N1 `p < 0.0125` — i.e. **L3 holds, not just L2**;
+2. on **BTCUSDT**, DIR-family `β ≠ 0` **in the `z_t`-controlled P1 regression** (A5) with
+   `|ρ̂_partial| ≥ 0.025`, N1 surrogate `p < 0.0125` (Holm), consistent sign in
+   **≥ 4 of 6 folds**;
+3. `ΔR²_OOS > 0` pooled for `(f^D, z_t, s_t)` over `(f^D, z_t)` (A5), N1 `p < 0.0125` — i.e.
+   **L3 holds, not just L2**;
 4. replication with the same sign and uncorrected `p < 0.05` on **≥ 1 of the 2 secondary
    instruments**;
 5. §7.5 not triggered, or triggered and cleared by re-audit.
@@ -773,12 +835,14 @@ matched direct forecaster on the same information set, at ρ ≥ 0.025, on this 
 horizon* — with the ablation ladder (§3.2) reported to say **where** it failed.
 
 **INCONCLUSIVE / UNDERPOWERED** — declared loudly, never absorbed — if **any** of:
-- **(i)** V2 fails: the estimator's own noise floor exceeds `ρ_floor`;
+- **(i)** V2 fails: the estimator's own noise floor **on the `z_t`-orthogonalised signal** (A5)
+  exceeds `ρ_floor`;
 - **(ii)** the §7.3 positive control fails: the pipeline cannot see a known signal;
-- **(iii)** the measured serial-dependence haircut pushes `n_eff` below the requirement for
-  `ρ = 0.03` (12,390);
-- **(iv)** the §7.4 fidelity gate fails: `μ̂_t` is not a market simulation, so the hypothesis was
-  not tested;
+- **(iii)** the measured serial-dependence haircut — measured on the **controlled** moment (A5) —
+  pushes `n_eff` below the requirement for `ρ = 0.03` (12,390);
+- **(iv)** the §7.4 fidelity gate fails, **criteria (a)–(c) or the new calibration criterion (d)**
+  (A4): `μ̂_t` is not a market simulation, or its conditional law is not calibrated, so the
+  hypothesis was not tested;
 - **(v)** fold-to-fold sign instability with a significant pooled statistic — a regime artefact,
   not a signal.
 
@@ -856,6 +920,192 @@ call.
 
 ---
 
+---
+
+## 10. Amendments
+
+*Dated, numbered, and each one traceable to a specific finding. The document is still pre-freeze,
+so the affected body sections carry an inline pointer rather than being left to silently disagree
+with this section; nothing in the body has been rewritten to look as though it always said this.*
+
+### 2026-08-09 — A1 to A5, downstream of the adversarial verification of the first dev-scale gate run
+
+Source: `gate_stage_results.md` §D (first real run) and §E (independent adversarial
+verification). Implementation: `research/problem8_synthetic_transport/`, commit range starting
+`2c1b374`. Changelog with per-finding attribution: `gate_stage_results.md` §F.
+
+---
+
+**A1 — a gate stage may not resolve its own configuration by default. Affects §7.2.**
+
+*Finding (§D.5, §E.1).* The first dev-scale run executed with `bins = 8, σ = 0.25` — the pair
+gate V2 had **explicitly rejected** (−40 % relative bias against the analytic `AW_2`, 10 %
+conditional-vol resolution at 1.99 sd versus 2.68 at the selected pair). It did so silently:
+the driver read `results/gate_v2.json` inside a bare `except Exception:` and fell back to the
+transport module's importable defaults, which happened to be the rejected pair. Every
+`s^mag`-derived number in that run — V2c, the MAG `n_eff`, the MAG P1 — is therefore computed
+with a rejected estimator, and nothing in the output said so.
+
+*Amendment.* Add to §7.2, as a property of the gate stage rather than of any one gate:
+
+> **Configuration resolution is itself gated.** No stage may substitute a default for a
+> quantity another gate is responsible for selecting. Resolution failure — file absent,
+> unparsable, missing its selection keys, selecting a configuration its own sweep never
+> evaluated, or disagreeing with a fixed constant the code will actually use — is a **hard
+> stop**, never a fallback. The **resolved** configuration, together with a hash of the file it
+> came from and the code revision, is written into **every** stage's output, so that a result
+> can never be separated from the configuration that produced it.
+
+*Why it is a specification change and not a bug fix.* The design's §7 rests on "run the gates
+first, then freeze"; a gate stage that can silently run on a configuration a prior gate rejected
+does not implement that. The requirement is now stated where the gates are defined.
+
+---
+
+**A2 — the flow's reference measure is a driftless Gaussian random walk, not white noise.
+Affects §3.3.**
+
+*Finding (§E.3, §E.4).* The first dev-scale generator's conditional law was ~3.9× too narrow in
+the block-return coordinate — the coordinate `s^dir` is built on — and §E.4 showed the V2
+stop condition passed **because** of that defect: the Monte-Carlo error of a barycentric mean
+scales with the spread of `μ̂`, so shrinking `μ̂` shrinks noise and signal together and the
+attenuation ratio looks fine. Gate V2's own Gaussian toy, operating near the *calibrated*
+dispersion, had failed the same criterion at `λ = 0.634`, and §4.4 of the results document had
+dismissed that failure as a toy artefact. It was not.
+
+*Root cause, measured rather than guessed* (`p8_dispersion_diag.py`, re-runnable, no GPU needed
+for the decisive half). The training target is the within-block cumulative log-return path in
+`σ̂_t` units. On the BTCUSDT development region its per-coordinate sd runs **1.62 → 9.16** from
+`s = 0` to `s = 59`, and its covariance has **eigen-sds spanning 0.57 to 44.9**. The
+flow-matching reference measure was `N(0, I_60)`: unit sd in every direction. For a Gaussian
+base and Gaussian target the interpolant covariance `Σ_τ = (1−τ)²I + τ²Σ` commutes with `Σ`, so
+the flow diagonalises in `Σ`'s eigenbasis and each eigendirection is an independent scalar ODE
+whose exact gain is `√λ`. Discretising that gives, **for a perfectly trained model**:
+
+| reference measure / coordinate | integrator | steps | NFE | attained ÷ target terminal sd |
+|---|---|---|---|---|
+| white `N(0,I)` on the path | Euler | 8 | 8 | **0.276** |
+| white `N(0,I)` on the path | Euler | 32 | 32 | 0.612 |
+| white `N(0,I)` on the path | Euler | 128 | 128 | 0.885 |
+| white `N(0,I)` on the path | Heun | 128 | 256 | 0.986 |
+| **Brownian / increment** | Euler | 8 | 8 | 0.848 |
+| **Brownian / increment** | Euler | 32 | 32 | 0.960 |
+| **Brownian / increment** | **Heun** | **8** | **16** | **0.997** |
+
+The measured deficit in the dev run was `a = 0.221` against a calibrated `0.855`, i.e. **0.259**.
+The prediction from discretisation alone is **0.276**. *The under-dispersion is not
+under-training, not capacity, and not the `σ̂_t` normalisation of the target — it is the ODE
+sampler integrating a flow whose reference measure is mismatched to the target by up to 45× in
+the direction that carries the block return.* Confirmed empirically by training arm S both ways
+on the development region (`p8_dispersion_diag.py full`): the white/Euler-8 generator's
+dispersion ratio is 0.46 with 90 %-interval coverage 0.57, and raising the step count to 128
+moves it to 0.62/0.70 — the deficit responds to *steps*, which is the signature of
+discretisation and not of learning.
+
+*Amendment.* §3.3's "conditional flow matching, deterministic ODE" is retained. The reference
+measure is now specified, where before it was left implicit:
+
+> **The flow's reference measure is a driftless Gaussian random walk at the trailing per-minute
+> scale `σ̂_t`** — the natural reference for a cumulative log-return path, and the one that makes
+> the base and the target commensurable in both scale and correlation structure. It is
+> implemented as a white `N(0, I_60)` base in the **per-minute increment coordinate**
+> `u = diff(path)`; `cumsum` is linear, causal and invertible, flow matching commutes with it
+> (interpolant, velocity and conditional expectation all map through), and a prefix of `u`
+> determines and is determined by the same prefix of the path, so §3.3's causal-masking
+> argument and the induced coupling's causality are untouched. A secondary benefit: the
+> velocity-matching MSE becomes homoscedastic across the 60 horizon coordinates, where against a
+> white base the terminal coordinate carried ~50× the target variance of the first.
+
+*What this does not claim.* It is not a post-hoc rescaling. No multiplicative correction is
+applied to any sampled quantity; the reference measure is a modelling choice that leaves the
+target law invariant in the exact-solution limit and changes only the conditioning of the
+regression and the discretisation error — both of which were measured before and after.
+
+---
+
+**A3 — the ODE integrator and step count are set by a measured discretisation criterion, not by
+cost. Affects §3.3 and §6.1.**
+
+*Amendment.* The sampler is **Heun** (explicit trapezoid, 2nd order), 8 steps, **16 function
+evaluations per path**. The step count is not frozen by fiat: it is the smallest that clears
+§7.4(d3) — dispersion at `steps` and at `4 × steps` agreeing within 5 % — measured on the
+development region for the rung actually selected. On the empirical check, Heun-8 drifts −3.3 %
+against Heun-32 (passes) while Euler-8 drifts +10.9 % against Euler-32 (fails), which is why the
+integrator changes and not merely the step count.
+
+*Budget consequence, stated explicitly.* §6.1's sampling line item doubles (16 NFE against 8),
+i.e. ~+35 % on the single-instrument total at the default rung. This is the honest alternative
+to §E.4's projection that a *calibrated* generator would need `N ≈ 3,000–3,800` paths — a 12–15×
+sampling cost — to restore V2c. That projection assumed the dispersion defect was permanent;
+fixing the sampler is ~30× cheaper than paying for the defect.
+
+---
+
+**A4 — §7.4 gains a conditional-calibration criterion (d). Affects §7.4 and §7.6(iv).**
+
+*Finding (§E.3).* All three of §7.4's original criteria are **scale-invariant**, so none of them
+can see a calibration error, and the 3.9× defect was caught only indirectly, by criterion (b),
+and only once (b) was implemented properly. A conditional generative model's calibration is the
+fidelity property that most directly damages `s^dir`, and it was absent.
+
+*Amendment.* §7.4(d), full text in §7.4 above: central-interval coverage at ±0.05 of nominal
+(the binding criterion), dispersion ratio in [0.75, 1.33] of the realised benchmark, and
+ODE-discretisation stability at 5 %. §7.6(iv) is widened to fire on (d) as well as (a)–(c).
+Like the rest of §7.4 this is evaluable **before any OOS number exists**, which is what keeps
+"no partial complete" compatible with an honest INCONCLUSIVE.
+
+---
+
+**A5 — the shared trailing state is controlled for, and `s^dir` is decomposed. Affects §4.1,
+§5.1, §7.2/V2, §7.6.**
+
+*Finding (§D.1, §E.3).* `s^dir` was 97 % of one of arm D's own input coordinates at the observed
+generator, and — this is the part that is not a generator defect — it remains **~92 %** collinear
+with `z_t` at a perfectly calibrated one. §4.1 anticipated the average-displacement collapse and
+escaped it; it did not anticipate that a *pooled* reference law against a *conditional* simulated
+law forces `a_t < 1` and hence a `−(1−a_t)z_t` term that dominates the displacement.
+
+*Amendment.* Four changes, each stated where it binds:
+
+1. **§4.1** now carries the exact per-event decomposition `s^dir = s^loc + s^disp + s^shape`.
+   All three components are `F_t`-measurable and computed inside the transport step, so no
+   regression and no look-ahead is involved in forming them.
+2. **§5.1/P1** enters `z_t` as a control regressor; `ρ̂` becomes the partial correlation given
+   `z_t`; the uncontrolled statistic is reported but is never the read-out. By Frisch–Waugh this
+   is exactly a test on the orthogonalised signal, which is why it needs no causal
+   orthogonalisation of `s_t` itself.
+3. **§5.1/P2** compares `(f^D, z_t, s_t)` against `(f^D, z_t)`.
+4. **§7.2/V2** measures the estimator's resolution on the orthogonalised signal, and `N` becomes
+   a parameter set by that criterion. The `n_eff` haircut is measured on the controlled moment.
+
+*Why this preserves the scientific content of the original hypothesis, and what it gives up.*
+The commissioning question is whether *simulating and then transporting* extracts predictive
+content a matched forecaster on the same `F_t` does not (§2.1/L3). A signal that is 92 % an
+affine function of `z_t` — a coarse-branch channel arm D receives byte for byte — cannot answer
+that question in either direction: a rejection would be consistent with arm D merely under-fitting
+its own input, and a non-rejection would be consistent with the transport-specific part never
+having been measured. Controlling for `z_t` removes exactly the component that both arms already
+possess and leaves exactly the component the hypothesis is about. It is the same move §2.2's
+anti-fooling clause 1 already makes at the *input* level ("any input available to S is available
+to D") applied at the *statistic* level. What it gives up is honest and worth naming: `s^disp`'s
+variation comes from `a_t`, a conditional-volatility-ratio forecast, so `a_t · z_t` is a genuine
+state × vol interaction and is not pure restatement. It is removed from the DIR read-out anyway,
+because vol content belongs to the MAG family, where `s^mag` tests it directly and where the
+collinearity does not arise (`corr(s^mag, z_t) = −0.002` as measured).
+
+*Two alternatives considered and rejected, recorded so the choice is auditable.*
+(i) **Standardise both laws before transport**, so the map has unit slope. This removes `s^disp`
+by construction but also removes `s^loc`, collapsing `s^dir` to a pure shape statistic and
+discarding the location content that is the directional signal's main substance. Rejected: it
+changes the estimand rather than the test.
+(ii) **Replace the pooled `ν_t` with a conditional reference law** — e.g. arm D's own quantile
+forecast — so both laws are one-block conditional and no shrinkage is forced. This is
+scientifically interesting and remains available as a *declared secondary variant*, but it
+changes the object under test from "simulated versus realised trailing law" to "simulated versus
+forecast law", which is a different hypothesis from the one commissioned. Rejected as the primary.
+
+---
+
 *Not yet frozen. Freezing occurs when §7.2's gates have all been run and §7.6's decision rule is
 committed — before any OOS number exists. Any change after that commit is a dated amendment
-appended to this file; the original text is not edited.*
+appended to §10; the original text is not edited.*
