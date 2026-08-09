@@ -401,3 +401,351 @@ one stage rather than the run. The `dev` stage in particular writes
 `dev_models.pt` and `dev_signals.npz` before `gate_dev.json`, so it is already
 restartable — that property should be relied on, not tested for the first time
 during the real run.
+
+---
+
+# D. Dev-scale gate results (2026-08-09, RunPod RTX 4090) — the first real run
+
+**This is a different, later and much larger result than §S.** §S was a
+deliberately undersized correctness smoke test whose `pass` fields were declared
+uncitable. This section interprets `results/gate_dev.json` (commit `6e2f0e6`),
+the first successful end-to-end run of the real `dev` stage at design scale:
+**40 epochs, `mid` rung (168,449 / 166,694 params), stride 15, 51,813 training
+anchors, N = 256 paths, 3,000 evaluation events**, generators trained on the
+BTCUSDT-perp development region. Raw log: `results/gate_dev_run.log`
+(13:28:13 → 13:35:36, **7.4 minutes wall clock**, no errors).
+
+The `dev` stage covers four of the design's checks — **V2c-real** (the decisive
+half of the §7.2 stop condition), the **§7.4 fidelity gate**, the **n_eff /
+§7.6(iii)** measurement, and a **dev-region P1 diagnostic**. It does not cover
+V0, V1, V3, V4, or capacity selection; §D.6 lists what that leaves open.
+
+Every `pass` flag below was re-derived by hand from the raw numbers rather than
+taken from the script. Two of them do not survive that.
+
+## D.1 V2c-real — passes as scripted, **marginally fails on the quantity that matters**
+
+The arithmetic in the file is internally consistent and reproduces by hand.
+For `s_dir`: `sigma_signal = 0.773109`, `sigma_noise(MC) = 0.072610`,
+`sqrt(0.773109^2 + 0.072610^2) = 0.776511 = sd_total` OK;
+`lambda_att = 0.773109/0.776511 = 0.995618` OK; `0.025 x 0.995618 = 0.0248905`
+`>= 0.0217` OK. The independent cross-check also holds exactly: classical
+measurement error predicts `corr(draw a, draw b) = lambda^2`, and
+`0.995618^2 = 0.991256` against a reported `0.9912562`. Same for `s_mag`
+(`lambda = 0.999385`, attenuated floor `0.0249846`). **The script's arithmetic is
+right and the raw V2c criterion is genuinely cleared.**
+
+**But `s_dir` is 97.0 % of one of arm D's own input coordinates.**
+`corr_with_x_t_zscore = -0.98481`, so R^2 = 0.9698. The `m = 3` entropic
+barycentric projection at eps = 0.05 is behaving as
+`T_eps(x) ~ mean(mu_hat) + a*(x - mean(nu))` with `a < 1`, so
+
+    s_dir_t  ~  [mean(mu_hat_t) - mean(nu_t)]  -  (1-a)*(x_t - mean(nu_t))
+
+and the second term dominates: the first term is the S-minus ablation, whose
+measured sd is **0.0415**, nineteen times smaller than `s_dir`'s 0.7765. The
+signal is, to 97 % of its variance, minus the standardised trailing block return.
+
+Design §4.1 anticipated *one* collapse (the average displacement collapsing to a
+difference of means) and evaluated the map at the current state to avoid it.
+That works — but the estimator falls into a **different, un-anticipated
+degeneracy**: near-affine dependence on `x_t`. `s_static` (plain monotone
+rearrangement, sd 0.684) being the same size is consistent with this reading.
+
+The file already reports the right diagnostic for it, and the script does not
+gate on it:
+
+| quantity | raw `s_dir` | orthogonal to `x_t` z-score |
+|---|---|---|
+| sigma_signal | 0.773109 | **0.124371** (2.6 % of variance) |
+| lambda_att at N = 256 | 0.995618 | **0.863595** |
+| attenuated `rho_floor` | 0.0248905 | **0.0215899** |
+| vs the design's 0.0217 | pass (+14.7 %) | **FAIL (-0.5 %)** |
+
+§4.4 of this document derived the criterion as `lambda_att >= 0.868`. The
+transport-specific component of `s_dir` has `lambda_att = 0.8636`. **By the
+gate's own frozen threshold that is a fail, by half a percent.** `s_mag` is
+unaffected (`corr_with_x_t = -0.0024`, orthogonal lambda = 0.999385).
+
+Whether this matters depends on which signal the P1 regression is actually run
+on. Design §5.1 P1 regresses D's error on `s_t` *alone*; D is a trained network,
+not a linear projection, so its error is not guaranteed orthogonal to `x_t`, and
+a P1 rejection on the raw `s_dir` could be nothing but D under-fitting one of its
+own inputs. §7.6's REJECT rule guards this with clause 3 (`dR2_OOS(S vs D) > 0`),
+but the guard is downstream. **Recommended dated amendment before freezing: add
+`x_t`'s z-score as a control regressor in P1, and require the V2c criterion on
+the orthogonalised signal.**
+
+**The fix for the marginal fail is cheap and is a sampling parameter, not a
+design change.** `sigma_noise ~ N^-0.5`, so with `sigma_signal_orth = 0.124371`
+fixed:
+
+| N | sigma_noise | lambda_att (orth) | attenuated floor |
+|---|---|---|---|
+| 256 (as run) | 0.07261 | 0.8636 | 0.02159 FAIL |
+| 267 | 0.07111 | 0.8680 | 0.02170 (break-even) |
+| **512** | 0.05134 | **0.9243** | **0.02311** OK |
+| 1024 | 0.03631 | 0.9599 | 0.02400 OK |
+
+Signal generation for all 3,000 events x 2 draws x 256 paths took **1.1 minutes**
+on the 4090. Doubling N to 512 is a ~1-minute cost at dev scale and roughly
++0.8 GPU-h on the full single-instrument protocol (§6.1 budgets ~12 GPU-h of
+sampling on a GTX 1650, i.e. ~0.8 h on a 4090). **Take N = 512 and stop
+arguing about a 0.5 % margin.**
+
+## D.2 §7.4 fidelity — the alarming ACF gap is an estimator artefact, but the gate is under-implemented
+
+The headline reads badly: the simulated ACF of |r| starts at 0.134 and is
+negative from lag 3, while the real data starts at 0.4415 and is still 0.329 at
+lag 10. **That comparison is invalid, and re-measuring it correctly reverses the
+conclusion.** The two numbers come from two different estimators:
+
+- `acf_absret_sim` — ACF within each **60-step** simulated path, demeaned
+  *inside* that 60-sample window, averaged over paths;
+- `acf_absret_real` — ACF of `|diff(log close)|` over the **entire** 1,051,200-bar
+  dev-region series, no windowing, no per-window demeaning.
+
+A demeaned 60-sample ACF carries an `E[rho_k] ~ -1/60` bias at every lag, and
+per-window demeaning removes exactly the slow volatility-*level* variation that
+produces most of the full-series 0.44. Recomputing the real series **the
+simulator's own way** (`p8_fidelity_acf_check.py`, added with this section,
+re-runnable, read-only):
+
+| lag | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| real, full-series estimator (as reported) | .4415 | .4033 | .3797 | .3621 | .3597 | .3458 | .3417 | .3312 | .3302 | .3291 |
+| **real, windowed estimator** | **.0788** | .0327 | .0174 | .0093 | .0117 | -.0032 | -.0082 | -.0068 | -.0077 | -.0021 |
+| iid \|N(0,1)\|, windowed (zero clustering) | -.0169 | -.0167 | -.0169 | -.0173 | -.0187 | -.0161 | -.0183 | -.0156 | -.0182 | -.0181 |
+| **sim** excess over the iid floor | **.1511** | .0321 | .0112 | .0081 | .0034 | -.0027 | -.0037 | -.0045 | -.0008 | -.0045 |
+| **real** excess over the iid floor | **.0957** | .0494 | .0343 | .0266 | .0304 | .0129 | .0101 | .0088 | .0105 | .0160 |
+
+Three consequences.
+
+1. **The generator is not missing 70 % of volatility clustering.** Measured
+   like-for-like, the real within-hour lag-1 excess is 0.096 and the simulator's
+   is 0.151 — the simulator has **1.58x too much** lag-1 clustering, not too
+   little.
+2. **"Goes negative by lag 3" is the -1/60 demeaning bias, not anti-persistence.**
+   Real BTCUSDT measured with the same estimator also goes negative — at lag 6.
+   `acf_sim_positive_all10` is therefore a **non-diagnostic statistic**: real data
+   fails it too, so a perfect generator would also report `false`. It was
+   correctly excluded from the `pass`, but by accident rather than by argument.
+3. **There is a real but much milder discrepancy, in shape not size.** Real
+   within-hour clustering decays slowly and retains ~0.010-0.016 of excess out to
+   lag 10; the simulator's is concentrated at lag 1 and is gone by lag 3. The
+   generator has roughly the right amount of within-hour vol dependence but the
+   wrong memory profile — too peaked, no tail. Since `s_mag` is precisely a
+   path-law functional targeting realised volatility, this is the fidelity
+   dimension most relevant to the MAG family, and it should be reported as a
+   known limitation of any MAG result rather than treated as fatal.
+
+The other two §7.4 criteria pass on their merits: kurtosis ratio 1.2615 in
+[0.5, 2] and the simulated kurtosis 16.08 sits inside the realised bootstrap CI
+[7.73, 17.71]; the memorisation check has simulated paths **further** from
+training paths than held-out paths are (medians 6.483 vs 4.215, ratio 1.538), so
+there is no membership leakage. (Minor, worth recording: the "holdout" leg uses
+each event's trailing 128 `nu_t` blocks, which for the first ~128 of 1,536
+sampled events overlap the training block set — ~4 % of query points — biasing
+the ratio *upward*, i.e. in the pass direction. It does not change the verdict at
+this margin.)
+
+**Verdict: §7.6(iv) does NOT fire — `mu_hat_t` is recognisably a market
+simulation.** But **the gate as coded does not implement design §7.4(b)**: the
+design requires the simulated |r| ACF at lags 1-10 to lie *inside the realised
+bootstrap CI*, and the script computes no CI for the ACF, compares against an
+incommensurable estimator, and omits the criterion from `pass` entirely
+(`pass = pass_kurt and pass_memorisation`). That must be fixed before the gate
+stage can be declared complete — not because it would have changed this verdict,
+but because a gate that cannot fail is not a gate.
+
+## D.3 n_eff — comfortably passes, and does not license changing the frozen power table
+
+| family | Bartlett inflation (10 lags) | haircut used | implied pooled n_eff | §7.6(iii) needs |
+|---|---|---|---|---|
+| DIR | 1.4811 | 0.6752 | **26,616** | 12,390 |
+| MAG | 0.9201 | **1.0** (capped, §S.2 bug 3) | **39,420** | 12,390 |
+
+The DIR inflation reproduces by hand from the reported ACF
+(`1 + 2*sum((1-k/11)*rho_k) = 1.48105` OK). The measured DIR haircut **0.675 is
+milder than the design's 0.6 planning assumption** — §6.3's `n_eff = 23,652` was
+conservative. Trigger (iii) would need a haircut below `12,390/39,420 = 0.314` to
+fire; the measurement clears that by 2.15x, so the trigger is robust to
+substantial extrapolation error.
+
+**Does it change the pre-registered power estimate? Arithmetically yes, and it
+should not be allowed to.** At `n_eff = 26,616` the detectable rho falls from
+0.0217 to `(2.4977 + 0.8416)/sqrt(26,616) = 0.0205`. That would retroactively
+convert D.1's orthogonalised 0.02159 from a fail into a pass — which is exactly
+the post-hoc threshold-shopping the freeze discipline exists to prevent.
+**`rho_floor` stays at 0.025 and the detectability threshold stays at 0.0217.**
+The measured haircut is reported as confirmation that the planning figure was
+conservative, and nothing more.
+
+Three caveats travel with these numbers:
+
+- `n_eff_pooled_implied` is an **extrapolation**, not a measurement: a haircut
+  measured on one contiguous 3,000-block (~125-day) dev window, scaled to a
+  6-fold, 54-month pooled sample. Between-fold and regime-level dependence is
+  longer-range than a lag-10 Bartlett window can see.
+- The **MAG figure is an upper bound, not an estimate.** `s_mag`'s own ACF has
+  *not decayed* by lag 10 (0.633 -> 0.343), so a 10-lag truncation is too short
+  for that family; the moment series happened to show none of it, and
+  `acf_e_mag` was not reported so the claim cannot be checked. Treating MAG as
+  having *zero* serial haircut is not credible on a signal that persistent.
+- The DIR haircut was measured on the moment built from the **raw** `s_dir`. If
+  P1 is amended per D.1 to use the orthogonalised signal, it should be
+  re-measured on that moment.
+
+## D.4 The dev P1 diagnostic — what it can and cannot say
+
+| family | beta | se | t | rho | n |
+|---|---|---|---|---|---|
+| DIR: S vs D | -8.299e-4 | 4.081e-4 | **-2.034** | **-0.0779** | 3,000 |
+| MAG: S vs D | 7.080e-6 | 4.737e-6 | 1.495 | 0.0289 | 3,000 |
+
+**This is not, and cannot be, evidence about the hypothesis.** Five independent
+reasons, in descending order of force:
+
+1. **It is not an OOS statistic and the design forbids treating it as one.**
+   §4.4: the development region is "used for *everything* iterative ... **No OOS
+   statistic is ever computed on it**." The evaluation window is the last 3,000
+   blocks of the dev region. It is *temporally* held out — training anchors stop
+   at the cut, so this is not in-sample in the "trained on these bars" sense —
+   but every hyper-parameter that produced it (rung, epochs, eps, bins, sigma,
+   the sigma-hat normalisation, the m = 3 readout, three rounds of debugging) was
+   chosen on the dev region. It is a **selection-contaminated held-out tail**,
+   which is exactly the thing the walk-forward geometry exists to replace.
+2. **It is nominally significant only under a serial correction the same file
+   contradicts.** `p1` uses Newey-West at **lag 2**; the `neff` block measures the
+   same moment's dependence at **lag 10** and finds a larger inflation (1.4811 vs
+   the lag-2 implied 1.3607). Rescaling,
+   `t = -2.034 * sqrt(1.3607/1.4811) = -1.95`. **|t| = 1.95 < 1.96.** The nominal
+   5 % significance does not survive the file's own serial-dependence estimate.
+3. **The design's primary null is the surrogate, not the asymptotic one** (§5.2).
+   No N1 replication was run here, so there is no p-value of the kind §7.6
+   requires.
+4. **It is one contiguous ~4-month window**, i.e. one regime draw. §7.6.2's
+   "consistent sign in >= 4 of 6 folds" and §7.6(v)'s sign-instability trigger are
+   untestable on it by construction.
+5. **Per D.1, 97 % of the regressor is `x_t`'s z-score.** With
+   `corr(s_dir, x_t z) = -0.985`, `rho(s_dir, e) = -0.0779` is very close to a
+   restatement that D's 60-minute return error correlates **+0.077** with the last
+   completed block's standardised return — short-horizon momentum the baseline
+   under-fits. That is a statement about arm D, not about transport. The
+   transport-specific residual (2.6 % of variance) has **not** been tested
+   separately, and it cannot be from the committed artefacts: `dev_signals.npz`
+   was written on the pod and not committed. **Retrieve or regenerate it.**
+
+**On the negative sign: it is not yet meaningful, and it is not contrary to the
+hypothesis.** H1 (§2.2) is two-sided — `beta != 0` with `|rho| >= rho_floor` — and
+pre-registers no direction; §7.6.2 requires only that the sign be *consistent
+across folds*, which is unmeasurable here. A negative beta would become
+interesting in exactly one way: if it **persisted OOS with the same sign across
+>= 4 of 6 folds**, that is a REJECT of H0 regardless of direction (the design
+never claimed the simulator leads *upward*). What would be a problem is a **sign
+flip between dev and OOS, or across folds with a significant pooled statistic** —
+that is §7.6(v), a declared INCONCLUSIVE, not a discovery.
+
+Two further notes. §7.5's "too good to be true" trigger (|rho| > 0.15) is **not**
+fired at 0.078. And 0.078 does sit above the *measured* maker break-even of
+0.0414 (§2, Deviation 2) — which is precisely why the §7.5 suspicion discipline
+and the D.1 orthogonalisation matter: the cheapest explanation of an
+economically interesting dev-region rho is that the regressor is a raw input.
+
+MAG at t = 1.49 is not significant. That is unremarkable on its own — but note
+that MAG is the family where the effect is strongest and easiest, and §3 already
+showed HAR-RV beating the unconditional floor at R^2 = 0.342 / DM t = +17. The
+transport functional adding nothing detectable over D **in the easy family** is a
+mildly bearish prior for DIR, and it is measured on a mis-configured `s_mag`
+(D.5).
+
+## D.5 Configuration defect — the run used the bin count V2 explicitly rejected
+
+`gate_dev_run.log` line 1: `dev bins=8`. §4.2 of this document froze
+**bins = 16, sigma_smooth = 0.5**, and `results/gate_v2.json` carries
+`bins_selected: 16`, `sigma_selected: 0.5`. `p8_gate_run._frozen()` reads that
+file inside a bare `except Exception:` and silently falls back to
+`TR.N_BINS = 8`, `TR.SIGMA_SMOOTH = 0.25` — the pod's working copy evidently did
+not have `results/gate_v2.json` in place (`OUT.mkdir(exist_ok=True)` recreates
+the directory without complaint).
+
+bins = 8 is not a neutral default. §4.2's own table: at (8, 0.25) the solver
+returns 168 against an analytic 292.8 (**-43 %**, rel. bias -0.403) and resolves a
+10 % conditional-vol mismatch at **1.99 sd** versus 2.68 at the frozen setting.
+So every `s_mag`-derived number in `gate_dev.json` — `v2c_real_s_mag`, the MAG
+`n_eff`, and the MAG P1 diagnostic — is computed with a **rejected estimator**.
+The `s_mag` conclusions are all comfortable-margin passes and probably survive,
+but "probably" is not a gate outcome.
+
+**This is the most important operational finding of the run**, because the same
+silent fallback would apply to a multi-instrument, multi-fold frozen protocol
+costing 60-120 GPU-h. `_frozen()` must **raise** when `gate_v2.json` is missing,
+and the resolved `(bins, sigma, eps, N, seed)` must be written into every output
+JSON so a result cannot be separated from its configuration.
+
+## D.6 What the gate stage still does not have
+
+| item | design ref | status |
+|---|---|---|
+| G1 timestamp audit | §7.1 | **PASS** (§1) |
+| G2 data QC | §7.1 | **PASS**, 2 declared deviations (§2) |
+| §7.3 positive control | §7.3 | **PASS** (§3) |
+| V2 synthetic / rate | §7.2 | **PASS** after 3 corrections (§4) |
+| V2c-real | §7.2, §7.6(i) | **pass raw, marginal FAIL orthogonalised** (D.1) |
+| §7.4 fidelity | §7.4, §7.6(iv) | does not fire, but criterion (b) **not implemented** (D.2) |
+| n_eff / trigger (iii) | §7.6(iii) | **PASS**, 3 caveats (D.3) |
+| **V0 recovery** | §7.2 | **NOT RUN** at scale (smoke only, `gate_v0_smoke.json`) |
+| **V1 size / sharp control** | §7.2 | **NOT RUN** |
+| **V3 interval coverage** | §7.2 | **INVALID** — `gate_v3.json` was produced before `gate_dev.json` existed and used the *fallback* geometry (phi_s = 0.3, phi_e = 0.0, inflation 1.3) against the measured (0.0566, 0.0886, 1.4811). Must be re-run; it is CPU-only and cheap. |
+| **V4 surrogate size** | §7.2 | **NOT RUN** |
+| **capacity ladder** | §3.3 | **NOT RUN** — no `gate_ladder.json`. `mid` was *asserted*, and §3.3 says the rung "is validation-selected rather than asserted" and that `small` is "a live candidate and not a formality". |
+
+§7.6's decision rule requires "G1, G2, **V0-V4** passed, and the §7.3 positive
+control passed" before any verdict. **Four of those five synthetic gates are
+still outstanding.**
+
+## D.7 Verdict — **FIX-FIRST**, then go; the fixes are ~1 GPU-hour
+
+The pipeline is sound. It ran the real configuration end to end in 7.4 minutes on
+a 4090 with no errors, and every number in the output is internally consistent,
+physically sensible, and reproduces by hand. The Linux port of the native solver
+works. The §6.2 standing check is comfortably satisfied — 3.1 minutes per
+training run against an "examine the implementation if it exceeds 0.5 h" trigger.
+**The RunPod route is validated and the local-hardware blocker is gone.**
+
+It is **not** ready for the frozen multi-instrument protocol, and the reason is
+not the fidelity gap the numbers first suggested — that one is a measurement
+artefact (D.2). The blockers are:
+
+1. **Re-run `dev` with the V2-frozen `(bins = 16, sigma = 0.5)`** and make
+   `_frozen()` fail loudly instead of falling back. Stamp the resolved config
+   into every output. *(~8 min GPU)*
+2. **Raise N to 512** so the transport-specific component of `s_dir` clears the
+   attenuation criterion with margin rather than missing it by 0.5 %.
+   *(~1 min at dev scale, ~+0.8 GPU-h on the full protocol)*
+3. **Implement §7.4(b) properly** — real |r| ACF measured with the *same*
+   windowed estimator, with a bootstrap CI, included in `pass`.
+   `p8_fidelity_acf_check.py` supplies the estimator. *(CPU, minutes)*
+4. **Amend P1 to control for `x_t`'s z-score**, and re-measure the DIR haircut on
+   that moment. Commit the amendment to `design.md` as a dated entry *before* any
+   OOS number exists.
+5. **Retrieve or regenerate `dev_signals.npz`** so D.1's degeneracy finding can be
+   tested directly rather than inferred from summary statistics.
+6. **Run the capacity ladder, V0, V1, V4, and re-run V3** on the measured
+   geometry. *(the ladder is the only non-trivial one, ~18 runs)*
+
+Against a full protocol budgeted at 60-120 GPU-h / $25-85, items 1-5 are under an
+hour of compute and item 6 is a few hours. **Spending it is obviously correct
+before renting the instance for the real test.**
+
+**On whether the dev result is "inconclusive by design": for the P1 diagnostic,
+yes — emphatically, and D.4 should not be softened.** A gate stage is not
+supposed to answer the hypothesis, and this one did not. But the gate stage *is*
+supposed to answer "is this worth the expense", and on that it has returned a
+substantive, non-trivial finding rather than a clean bill of health: **the
+primary signal `s_dir`, as estimated by this generator at eps = 0.05, is 97 %
+collinear with one of the baseline's own inputs.** That is a real scientific
+result of the gate stage — it says the transport functional is close to
+degenerate at this fidelity — and it changes what the frozen protocol must
+measure. Freezing §7.6 without controlling for it would produce a test whose most
+likely rejection is uninterpretable.
