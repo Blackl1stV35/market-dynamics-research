@@ -44,12 +44,26 @@ G_CLAIM = {"g1": 10.758257848201533, "g2": 2.0, "g3": 197.12913813296547,
 # (V1) Karhunen-Loeve coefficient Monte Carlo
 # ---------------------------------------------------------------------------------------
 
-def kl_mc(K, n_paths, rng, chunk=200_000):
-    """g1..g5 from the spectral representation, truncated at K modes."""
+def kl_mc(K, n_paths, rng, budget=4_000_000):
+    """g1..g5 from the spectral representation, truncated at K modes.
+
+    The truncated tail sum_{k>K} lam_k xi_k^2 has mean 1/(pi^2 K) + O(K^-2) and standard
+    deviation O(K^{-3/2}), so it is added back deterministically (J_tail); the tails of
+    P and Q are genuinely random with variance 2/(pi^2 K) and are drawn as an independent
+    bivariate Gaussian with the exact truncated covariances.  Both corrections are O(1/K)
+    and the K-refinement below shows they are already below the Monte-Carlo error."""
     k = np.arange(1, K + 1)
     lam = 1.0 / (k * np.pi) ** 2
     p = np.sqrt(2.0) * (-1.0) ** k / (k * np.pi)      # coefficients of Wt(1)
     q = np.sqrt(2.0) / (k * np.pi)                    # coefficients of Wt(0)
+    # exact tails (zeta-function values minus the truncated partial sums)
+    J_tail = 1.0 / 6.0 - float(lam.sum())                       # sum_{k>K} lam_k
+    vP_tail = 1.0 / 3.0 - float((p ** 2).sum())                 # sum_{k>K} p_k^2
+    cPQ_tail = -1.0 / 6.0 - float((p * q).sum())                # sum_{k>K} p_k q_k
+    Ct = np.array([[vP_tail, cPQ_tail], [cPQ_tail, vP_tail]])
+    wt, Vt = np.linalg.eigh(Ct)
+    Lt = Vt @ np.diag(np.sqrt(np.maximum(wt, 0.0)))
+    chunk = max(1, int(budget // K))
     keys = ["g1", "g2", "g3", "g4", "g5", "J", "P2", "Lp", "EJ_check"]
     tot = {kk: 0.0 for kk in keys}
     tot2 = {kk: 0.0 for kk in keys}
@@ -57,9 +71,10 @@ def kl_mc(K, n_paths, rng, chunk=200_000):
     while done < n_paths:
         b = min(chunk, n_paths - done)
         xi = rng.standard_normal((b, K))
-        J = (xi * xi) @ lam
-        P = xi @ p
-        Q = xi @ q
+        J = (xi * xi) @ lam + J_tail
+        zt = rng.standard_normal((b, 2)) @ Lt.T
+        P = xi @ p + zt[:, 0]
+        Q = xi @ q + zt[:, 1]
         W1 = P - Q                                    # Wt(1) - Wt(0) = W(1)
         Lp = P * P - Q * Q + 1.0
         vals = {"g1": 1.0 / J, "g2": P * P / J, "g3": Lp ** 2 / J ** 2,
@@ -189,6 +204,88 @@ def wick_check(rng, n=4_000_000):
     return out
 
 
+def linear_identity(dps=50):
+    """NEW (found while verifying, 2026-08-09):   g4/4 + g5 - g2 - g1 = 0   EXACTLY.
+
+    Consequence:  Gamma0 + 2 Gamma1 = (1-chi^2) g2 + chi^2 g4/4 + chi^2 g5 = g2 + chi^2 g1
+                                    = 2 + g1 chi^2 ,
+    i.e. the whole *static* hedge-ratio penalty collapses onto the single constant g1.
+
+    Proof (verified numerically here).  The integrand of g4/4 + g5 - g2 - g1 is
+        Psi(u) := L(u) [ (u^3/8)(12 S1 d + 4 d + S1) + u (2 d - S2 - 1) ] ,  d = S1^2 - S2^2 .
+    Using coth u = (1+p^2)/(2p), csch u = (1-p^2)/(2p) with p = tanh(u/2), and
+    L'/L = (1/u - coth u)/2, one checks the exact antiderivative
+        Psi(u) = d/du [ L(u) f(u) ] ,   f(u) = -u^2/4 - 1 + 2 tanh(u/2)/u ,
+    and L f vanishes at BOTH ends: f(0+) = -0 - 1 + 1 = 0 with L(0)=1, and
+    L(u) ~ sqrt(2u) e^{-u/2} kills the -u^2/4 at infinity.  Hence the integral is 0.
+
+    Three things are checked: (i) the pointwise antiderivative identity, (ii) the two
+    boundary limits, (iii) the quadrature of Psi against 0."""
+    mp.mp.dps = dps
+
+    def Lf(u):
+        u = mp.mpf(u)
+        return mp.sqrt(u / mp.sinh(u)) * (-u ** 2 / 4 - 1 + 2 * mp.tanh(u / 2) / u)
+
+    def Psi(u):
+        u = mp.mpf(u)
+        S1, S2, L = S1S2L(u)
+        d = S1 ** 2 - S2 ** 2
+        return L * (u ** 3 / 8 * (12 * S1 * d + 4 * d + S1) + u * (2 * d - S2 - 1))
+
+    pointwise = []
+    for uu in ("0.02", "0.2", "0.9", "2.5", "6.0", "15.0", "40.0"):
+        u = mp.mpf(uu)
+        lhs = Psi(u)
+        rhs = mp.diff(Lf, u)
+        pointwise.append({"u": float(u), "abs_err": float(abs(lhs - rhs)),
+                          "rel_err": float(abs(lhs - rhs) / max(abs(lhs), mp.mpf("1e-300")))})
+    quad = mp.quad(Psi, [0, mp.mpf("0.5"), 2, 8, 30, 100, mp.inf])
+    return {"max_pointwise_abs_err": max(x["abs_err"] for x in pointwise),
+            "max_pointwise_rel_err": max(x["rel_err"] for x in pointwise),
+            "pointwise": pointwise,
+            "boundary_Lf_at_0": float(Lf(mp.mpf("1e-20"))),
+            "boundary_Lf_at_inf": float(Lf(mp.mpf(200))),
+            "quad_of_Psi": float(quad),
+            "g4over4_plus_g5_minus_g2_minus_g1": float(
+                mp.mpf(G_CLAIM["g4"]) / 4 + mp.mpf(G_CLAIM["g5"])
+                - mp.mpf(G_CLAIM["g2"]) - mp.mpf(G_CLAIM["g1"]))}
+
+
+def reversal_and_trace(rng, n=2_000_000, K=4000):
+    """Two structural cross-checks of the g-basis, by the KL Monte Carlo:
+       (a) E[Lp/J] = g1, i.e. E[(Wt(1)^2 - Wt(0)^2)/J] = 0  -- time reversal r -> 1-r maps
+           Wt(r) -> Wt(1-r) in law, so it swaps the two endpoints and fixes J.
+           (This is what makes E[E] = chi g1 / 2 rather than chi/2.)
+       (b) Int_0^1 E[Wt(r)^2/J] dr = E[J/J] = 1 exactly, while the ENDPOINT value is
+           E[Wt(1)^2/J] = g2 = 2: the endpoints carry twice the average."""
+    k = np.arange(1, K + 1)
+    lam = 1.0 / (k * np.pi) ** 2
+    sl = np.sqrt(lam)
+    J_tail = 1.0 / 6.0 - float(lam.sum())
+    rs = np.linspace(0.0, 1.0, 21)
+    phi = np.sqrt(2.0) * np.cos(np.pi * np.outer(k, rs))        # (K, 21)
+    coef = sl[:, None] * phi                                    # Wt(r) = sum coef xi
+    acc = np.zeros(len(rs))
+    accLp, accg1, n_done = 0.0, 0.0, 0
+    chunk = max(1, int(4_000_000 // K))
+    while n_done < n:
+        b = min(chunk, n - n_done)
+        xi = rng.standard_normal((b, K))
+        J = (xi * xi) @ lam + J_tail
+        Wr = xi @ coef                                          # (b, 21)
+        acc += ((Wr ** 2) / J[:, None]).sum(axis=0)
+        P, Q = Wr[:, -1], Wr[:, 0]
+        accLp += float(((P * P - Q * Q + 1.0) / J).sum())
+        accg1 += float((1.0 / J).sum())
+        n_done += b
+    prof = acc / n
+    return {"r_grid": rs.tolist(), "E_Wt_r_sq_over_J": prof.tolist(),
+            "trapz_over_r": float(np.trapz(prof, rs)), "should_be": 1.0,
+            "endpoint_r1": float(prof[-1]), "endpoint_r0": float(prof[0]),
+            "E_Lp_over_J": accLp / n, "E_1_over_J": accg1 / n, "n": n}
+
+
 def g2_identity(dps=40):
     """S1(u) u == -2 d/du log L(u) identically  =>  g2 = -2 [L]_0^inf = 2."""
     mp.mp.dps = dps
@@ -217,7 +314,7 @@ def main():
 
     print("=== (V1) Karhunen-Loeve coefficient Monte Carlo ===")
     v1 = {}
-    for Kt, npaths in ((2000, 4_000_000), (20000, 2_000_000)):
+    for Kt, npaths in ((5000, 1_000_000), (50000, 150_000)):
         v1[str(Kt)] = kl_mc(Kt, npaths, rng)
         v = v1[str(Kt)]
         print(f"  K={Kt:>6} n={npaths}:")
@@ -264,6 +361,26 @@ def main():
     e = g2_identity()
     res["V4_g2_identity_max_err"] = e
     print(f"  max |S1(u) u + 2 dlogL/du| over 5 values of u = {e:.2e}   =>  g2 = -2[L] = 2")
+
+    print("\n=== (V5) NEW exact linear identity  g4/4 + g5 = g2 + g1 ===")
+    li = linear_identity()
+    res["V5_linear_identity"] = li
+    print(f"  claimed values: g4/4 + g5 - g2 - g1 = "
+          f"{li['g4over4_plus_g5_minus_g2_minus_g1']:+.3e}")
+    print(f"  antiderivative identity Psi = (L f)' : max rel err over 7 u = "
+          f"{li['max_pointwise_rel_err']:.2e}")
+    print(f"  boundary  L f (0+) = {li['boundary_Lf_at_0']:.3e}   "
+          f"L f (200) = {li['boundary_Lf_at_inf']:.3e}")
+    print(f"  quadrature of Psi = {li['quad_of_Psi']:+.3e}   (must be 0)")
+
+    print("\n=== (V6) structural checks: reversal symmetry and the r-profile ===")
+    rt = reversal_and_trace(rng)
+    res["V6_reversal_trace"] = rt
+    print(f"  E[Lp/J] = {rt['E_Lp_over_J']:.4f}   E[1/J] = {rt['E_1_over_J']:.4f}   "
+          f"claim g1 = {G_CLAIM['g1']:.4f}")
+    print(f"  Int_0^1 E[Wt(r)^2/J] dr = {rt['trapz_over_r']:.4f} (must be 1)   "
+          f"endpoints: r=0 {rt['endpoint_r0']:.4f}, r=1 {rt['endpoint_r1']:.4f} "
+          f"(claim g2 = 2)")
 
     with open(OUT, "w") as f:
         json.dump(res, f, indent=1)

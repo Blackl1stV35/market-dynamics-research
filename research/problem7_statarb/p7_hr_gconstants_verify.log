@@ -1,0 +1,48 @@
+=== (V1) Karhunen-Loeve coefficient Monte Carlo ===
+  K=  5000 n=1000000:
+     g1:     10.74318 +-  0.00840   claim     10.75826   z =  -1.80
+     g2:      2.00114 +-  0.00218   claim      2.00000   z =  +0.52
+     g3:    196.87587 +-  0.35599   claim    197.12914   z =  -0.71
+     g4:     37.52819 +-  0.08138   claim     37.53561   z =  -0.09
+     g5:      3.37744 +-  0.00523   claim      3.37435   z =  +0.59
+     sanity  E[J]=0.166921 (1/6=0.166667)   E[P^2]=0.334076 (1/3=0.333333)   E[Lp]=1.000196 (1)   E[Lp/J]=10.7436 (g1=10.7583)
+  K= 50000 n=150000:
+     g1:     10.79828 +-  0.02171   claim     10.75826   z =  +1.84
+     g2:      1.99565 +-  0.00564   claim      2.00000   z =  -0.77
+     g3:    198.21812 +-  0.91594   claim    197.12914   z =  +1.19
+     g4:     37.59213 +-  0.21179   claim     37.53561   z =  +0.27
+     g5:      3.36447 +-  0.01349   claim      3.37435   z =  -0.73
+     sanity  E[J]=0.165788 (1/6=0.166667)   E[P^2]=0.330997 (1/3=0.333333)   E[Lp]=1.000048 (1)   E[Lp/J]=10.7941 (g1=10.7583)
+
+=== (V2) extended binomial series for g1 ===
+  partial(2e5) = 10.758257848199   tail = 2.344e-12   total = 10.758257848202
+  total - claim = +1.776e-15
+  reproduce the preserved script's n=400 gap: partial=10.758257262, gap=-5.867e-07, predicted tail=-5.859e-07
+
+=== (V3) independent re-quadrature (tilted moments summed, not closed-form) ===
+  g1: 10.758257848202   claim 10.758257848202   diff +0.00e+00
+  g2: 2.000000000000   claim 2.000000000000   diff +0.00e+00
+  g3: 197.129138132965   claim 197.129138132965   diff +0.00e+00
+  g4: 37.535613124804   claim 37.535613124804   diff +0.00e+00
+  g5: 3.374354567000   claim 3.374354567000   diff +0.00e+00
+  closed-form S1,S2,L vs KL series: max err 1.97e-46
+
+=== (V3b) Wick/Isserlis reductions, checked by bivariate-normal MC ===
+  u=0.5: E[Lp^2] 1.3246 vs 1.3252 | E[P^2Lp^2] 0.9730 vs 0.9730 | E[(P-Q)PLp] 0.6526 vs 0.6524
+  u=1.5: E[Lp^2] 1.2722 vs 1.2722 | E[P^2Lp^2] 0.8032 vs 0.8029 | E[(P-Q)PLp] 0.5594 vs 0.5596
+  u=4.0: E[Lp^2] 1.1293 vs 1.1295 | E[P^2Lp^2] 0.3893 vs 0.3901 | E[(P-Q)PLp] 0.3055 vs 0.3058
+
+=== (V4) g2 = 2 exactly ===
+  max |S1(u) u + 2 dlogL/du| over 5 values of u = 2.17e-40   =>  g2 = -2[L] = 2
+
+=== (V5) NEW exact linear identity  g4/4 + g5 = g2 + g1 ===
+  claimed values: g4/4 + g5 - g2 - g1 = +4.441e-16
+  antiderivative identity Psi = (L f)' : max rel err over 7 u = 1.91e-48
+  boundary  L f (0+) = -3.333e-41   L f (200) = -7.441e-39
+  quadrature of Psi = -1.137e-43   (must be 0)
+
+=== (V6) structural checks: reversal symmetry and the r-profile ===
+  E[Lp/J] = 10.7567   E[1/J] = 10.7544   claim g1 = 10.7583
+  Int_0^1 E[Wt(r)^2/J] dr = 1.0042 (must be 1)   endpoints: r=0 1.9997, r=1 2.0020 (claim g2 = 2)
+
+written: D:\market-dynamics-research\research\problem7_statarb\p7_hr_gconstants_verify_results.json
