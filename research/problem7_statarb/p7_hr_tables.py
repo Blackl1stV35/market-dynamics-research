@@ -5,7 +5,10 @@ All numbers here are deterministic functions of the exact constants g1..g5 and o
 attempt 1's Q(c), Psi'(c), phi_s, phi_mu.  Nothing here is Monte Carlo.
 
     A(c,kD)      = Q(c)[ (1/4) Psi'(c)^2 phi_s(kD) + phi_mu(kD) ]          (OP1 Thm 3)
-    B(c,chi,kD)  = Q(c)[ Gamma0 + 2 Gamma1 ] = Q(c)[ 2 phi_mu(kD)(1-chi^2) + g1 chi^2 ]
+    B(c,chi,kD)  = Q(c)[ Gamma0 + 2 Gamma1 ] = Q(c)[ 2 phi_mu(kD)(1-chi^2) + (g2 + g1) chi^2 ]
+                   (g2 = 2, so the chi^2 coefficient is 12.758, NOT g1 = 10.758; see the
+                    erratum in section 8 of the note.  gammas() below and the identity_check
+                    field have always used the correct right-hand side.)
     C(c,chi,kD)  = Q(c) Gamma2 / 2,  Gamma2 = (1-chi^2) g1 phi_mu(kD) + chi^2 g3/4
 
     R(T,tau)/Pi~* = 1 - (A + B)/Theta - C (kappa tau)/Theta^2 + h.o.t.,   Theta = kappa T

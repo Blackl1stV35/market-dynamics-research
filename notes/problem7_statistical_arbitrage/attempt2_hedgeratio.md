@@ -775,16 +775,25 @@ Read this as three separate statements.
 
 ## 12. What remains open
 
-1. **(H3), the adiabatic hypothesis, is assumed, not proved.** It is the one load-bearing
-   unproved step in Theorem 7. R2 tests it; a proof would presumably come from a homogenisation /
+1. **(H3), the adiabatic hypothesis, is assumed, not proved.** It remains the one load-bearing
+   unproved step in Theorem 7. It is now *directly measured* (§11.6) rather than merely assumed:
+   at `χ = 0` its error is `≤ 1.1%` (statistically zero) for `λ ≤ 2.5e−3` and `+3.3%` at
+   `λ = 1e−2`. But a proof is still missing, and would presumably come from a homogenisation /
    two-timescale argument on the OU with slowly-varying centre, which looks standard but is not
-   done here.
+   done here. **The sharpest remaining gap is the `χ ≠ 0` arm**: there the measured (H3) error is
+   `+9.8%` at `λ = 1e−2`, three times the `χ = 0` value, because at `χ ≠ 0` the wander is driven
+   partly by the *same* Brownian motion as the spread and so has a fast component the
+   quasi-static picture discards. Whether that error also vanishes with `λ` is tested by the two
+   cells added on 2026-08-10 (see §11.6); the χ-dependence of (H3) is not understood analytically
+   either way.
 2. **The `Δ`-dependence of the `χ²` channel** (Prop 6 is proved only at `χ = 0`).
 3. **The second dynamic constant.** `𝒞` is only the leading coefficient, and the law of `𝐄` is
-   heavy-tailed (`E[𝐄⁴]/E[𝐄²]² = 4.83` at `χ=0` against `3` for a Gaussian, since
-   `E[𝐄⁴] = 3E[1/J²] = 558.5`). The leading term therefore **over-states** the dynamic loss by
-   7–20% over the tested range — conservative, i.e. in the trader's favour, but the next
-   coefficient is not computed.
+   heavy-tailed (`E[𝐄⁴]/E[𝐄²]² = 4.826` at `χ=0` against `3` for a Gaussian, since
+   `E[𝐄⁴] = 3E[1/J²] = 558.5`). The leading term therefore **over-states** the dynamic loss —
+   by `5–16%` at `λ = 1e−3`, `15–39%` at `λ = 3e−3` and `41–94%` at `λ = 1e−2` across the four
+   `(c, χ)` columns of §11.4 — conservative, i.e. in the trader's favour, but the next
+   coefficient is not computed. The static channel saturates the same way and in the same
+   direction (§11.5).
 4. **A minimax lower bound for the hedge-ratio channel**, the analogue of attempt 1's §8. Almost
    certainly the Engle–Granger two-step is **not** first-order minimax here, which leads to:
 5. **Conjecture 11 (the practical payoff).** All the `χ`-dependence traces to a single term, the
@@ -794,8 +803,11 @@ Read this as three separate statements.
    ```
    Γ₁ → 0 ,   Γ₀ → 2(1−χ²) ,   Γ₂ → (1−χ²)g₁ ,   so   ℬ → 2Q(1−χ²)  and  𝒞 → Q g₁(1−χ²)/2 ,
    ```
-   i.e. **better than the uncorrelated case**, and at `χ = 0.8` a `12.3×` reduction of the static
-   hedge-ratio penalty and a `24.6×` reduction of the dynamic one. Whether that is attainable —
+   i.e. **better than the uncorrelated case**. The reductions (`ℬ` static / `𝒞` dynamic) would be
+   `3.13× / 2.53×` at `χ = 0.5`, `12.34× / 9.14×` at `χ = 0.8`, `60.1× / 43.4×` at `χ = 0.95`.
+   [*Corrected 2026-08-10: this line previously claimed `24.6×` for the dynamic reduction at
+   `χ = 0.8`, which is `2 × 12.34` — the static factor doubled by slip. The correct dynamic factor
+   is `Γ₂/((1−χ²)g₁) = 35.414/3.873 = 9.14`.*] Whether that is attainable —
    and whether `2Q(1−χ²)` is the minimax constant — is open, and is the single highest-value
    next step: it is a change of estimator, costs nothing, and the model says it should matter
    more than any other choice in the pipeline.
