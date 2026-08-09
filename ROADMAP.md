@@ -514,7 +514,137 @@ enumerator (bandwidth-bound). Everything else is a library call, including the S
 for which Mazhar & Pham (arXiv:2605.05432) already prove a minimax-rate-optimal adaptive
 Nadaraya–Watson plug-in — reuse, do not rebuild.
 
-**Next step.** Run the §7.2 synthetic-ground-truth gates (V0–V4) locally. **Gate V2 is a stop
-condition**: three of the rate claims the design leans on were verified only at abstract level, so
-V2 measures the estimator's realised resolution at the design's actual `(N, K, ε, σ, m)` against
-analytically known Gaussian ground truth, and a failure there voids the study *before* it starts.
+**Next step (as written at design time).** Run the §7.2 synthetic-ground-truth gates (V0–V4)
+locally. **Gate V2 is a stop condition**: three of the rate claims the design leans on were
+verified only at abstract level, so V2 measures the estimator's realised resolution at the design's
+actual `(N, K, ε, σ, m)` against analytically known Gaussian ground truth, and a failure there
+voids the study *before* it starts.
+
+## Gate stage (2026-08-06 → 08-09) — `notes/problem8_synthetic_market_transport/gate_stage_results.md`
+
+**Status: gate stage IN PROGRESS, not frozen. Current verdict: NO-GO on the frozen
+protocol / FIX-FIRST.** Two of design §7.6's own INCONCLUSIVE triggers are live. No OOS
+number has been computed and none may be until the gates clear — which is exactly the
+property §7.6 was written to have.
+
+**Arm Q0 (the quantum-premise test) — RUN, route stays closed.** `results/q0_ladder.json`:
+Bernoulli RBM, `n_v = 64`, 3 seeds, 5,000 steps, held-out NLL with the negative phase
+computed **exactly** by the hand-written enumerator versus CD-1 and CD-25.
+
+| `n_h` | exact | CD-25 | CD-1 | seed sd |
+|---|---|---|---|---|
+| 16 | **36.372** | 36.845 | 37.760 | 0.09–0.79 |
+| 20 | **36.380** | 36.804 | 37.151 | 0.07–0.21 |
+
+Read against §3.6's pre-registered two-branch readout, the answer is *between* the
+branches and closer to closure. Exact does beat CD-25 by ~0.47 nats, more than the
+seed-to-seed spread, so the negative phase is not entirely free — but the **ladder is
+flat** (`n_h = 20` is no better than 16), so the revival trigger, which requires the best
+`n_h` to sit at the *top* of the ladder, does not fire: the useful model is nowhere near
+the enumeration limit, and a better sampler has almost nothing to buy. **The quantum-RBM
+route stays closed, now on the user's own data rather than by citation.** Caveat: `n_h`
+∈ {16, 20} only — design §3.6 also specifies 25 plus a confirmatory 30, and those are unrun.
+
+**G1 timestamp audit, G2 data QC, §7.3 positive control — PASS.** G2 declared two
+deviations rather than repairing them: the usable history is 79.0 months, not the design's
+82.8 (Binance Vision has no USDT-M 1-minute file before 2020-01, and the 2019-09 launch
+window is a different, thinner source — excluded on evidence), leaving **1.04 months of
+slack in the six-fold geometry, not 4.8**; and the §6.3 economic table re-measured on the
+development region is slightly *better* than planned (60-min σ 86.9 bp vs 70, maker
+break-even ρ **0.0414** vs 0.051, i.e. 1.91× the detectable ρ rather than 2.4×). The
+positive control is decisive: HAR-RV beats the unconditional floor at OOS R² = 0.342,
+DM t = +17.03, while the DIR leg's AR(1) gives −0.0027 — the pipeline sees known
+volatility persistence and correctly sees no linear return predictability.
+
+**Gate V2 (the stop condition) — found three errors before producing a verdict**, and the
+verdict is still not clean. The inherited analytic AW target was the wrong formula
+(`AW₂²(BM(s₁),BM(s₂)) = (s₁−s₂)²·T(T+1)/2` = 292.8 at the design's shape, not 9.6); the
+conditioning-grid size was never fixed and the inherited default of 8 bins carries a
+**−40 % bias**, so `bins = 16, σ_smooth = 0.5` was selected and frozen; and design §7.2's
+"convergence in N" was the wrong test, because `ν_t` is *data*, not a sample — measured as
+the Monte-Carlo error of the estimand alone the rate is **γ = 0.456**, consistent with the
+`n^{−1/2}` claim that could only be verified at abstract level.
+
+**First real dev-scale run (2026-08-09, RunPod RTX 4090) — the local-hardware blocker is
+gone, and the run returned a substantive negative.** 40 epochs, `mid` rung (168 k params),
+51,813 training anchors, N = 256 paths, 3,000 evaluation events, **7.4 minutes wall clock,
+no errors** — against design §6.2's standing check of "examine the implementation if one
+training run exceeds 0.5 h", 3.1 minutes per run passes comfortably. Three local crashes on
+the 7.3 GB laptop were hardware, not code. Results in `results/gate_dev.json`, interpreted
+in §D of the gate-stage doc and then **adversarially verified in §E**, which reproduced
+every number and **downgraded the interpretation**:
+
+- **The primary signal is near-degenerate, and half of that is structural.**
+  `corr(s_dir, x_t z-score) = −0.985`: **97 % of `s_dir`'s variance is minus the trailing
+  block return's z-score**, an input arm D also receives. The cause is not the entropic
+  regularisation (both laws are standardised before Sinkhorn, so ε = 0.05 is *low*
+  regularisation); it is that the barycentric map's slope is `a = sd(μ̂)/sd(ν) ≈ 0.22`
+  against a measured calibrated benchmark of **0.855**. Two consequences, separately
+  actionable: the generator is **~3.9× under-dispersed**, *and* even a perfect generator
+  leaves `s_dir` ~92 % collinear with `x_t`, because `ν_t` is a 128-block *pooled* law while
+  `μ̂_t` is a *one-block conditional* law, so the map must shrink. **Design §4.1 escaped the
+  average-displacement collapse it anticipated and fell into a different one it did not.**
+- **§7.6(iv) fires — the §7.4 fidelity gate fails.** The gate reports `pass: true`, but its
+  `pass` field is `pass_kurt and pass_memorisation`: **criterion (b) is computed and never
+  tested**, and the two ACFs it prints come from two different estimators (within-path
+  60-sample demeaned for the simulator, full-series for the market), so the alarming
+  0.134-vs-0.442 headline is an artefact. Re-measured like-for-like the market's within-hour
+  lag-1 excess is 0.089 and the simulator's is 0.152 — the generator has *more* lag-1
+  clustering, not less. But **implementing criterion (b) as written fails at 0 of 10 lags**,
+  and by 4–26 sd even at the simulator's own effective sample size: the memory profile is
+  too peaked at lag 1 and sits at the iid floor from lag 3, where the market retains
+  0.007–0.033 of excess out to lag 10.
+- **§7.6(i) is not cleared either — V2c passes only because of the defect.** The attenuation
+  criterion (`0.025·λ ≥ 0.0217`, i.e. `λ ≥ 0.868`) passes at `λ = 0.9956`, but `σ_noise` is a
+  Monte-Carlo error that scales with the *spread* of `μ̂`. Projected at a calibrated
+  `a = 0.855`: `σ_signal` 0.145, `σ_noise` 0.282, **`λ = 0.457`, attenuated floor 0.0114 —
+  a clear FAIL**, needing N ≈ 3,000–3,800 rather than 256. This is corroborated, not
+  extrapolated: **V2's own Gaussian toy measured `σ_noise = 0.3082` at N = 256 — 4.24× the
+  real run's 0.0726, matching the 3.88× dispersion ratio — and failed V2c at `λ = 0.634`.**
+  §4.4 dismissed that failure as a toy artefact; it was the calibrated regime.
+- **Design §7.4 is structurally blind to the defect that matters.** All three of its criteria
+  — kurtosis of standardised returns, variance-normalised ACF, nearest-neighbour on
+  per-path-normalised paths — are **scale-invariant**, so no dispersion or calibration error
+  can trip them. A conditional generative model's calibration is the central fidelity
+  property and the gate does not contain it.
+- **What did pass on its merits.** `n_eff`: the measured DIR serial haircut is **0.675**,
+  *milder* than the 0.6 planning figure, so trigger (iii) clears by 2.15× — and the frozen
+  power table was deliberately **not** loosened to the implied `ρ = 0.0205`, which would have
+  been post-hoc threshold shopping. Memorisation: simulated paths are *further* from training
+  paths than held-out paths are (ratio 1.54), so there is no membership leakage.
+- **A configuration defect worth more than its size.** The run used `bins = 8, σ = 0.25` —
+  the pair V2 explicitly rejected — because `p8_gate_run._frozen()` reads `gate_v2.json`
+  inside a bare `except Exception:` and **silently falls back**. Every `s_mag` number in the
+  run is therefore on a rejected estimator. The same silent fallback would have applied to a
+  60–120 GPU-h frozen protocol.
+- **The dev P1 diagnostic cannot speak to the hypothesis and should not be read as if it
+  could.** DIR `ρ = −0.078`, `t = −2.03` under Newey–West lag 2 — but the same file's lag-10
+  inflation rescales it to **|t| = 1.95 < 1.96**, the design's own Holm level needs
+  |t| ≥ 2.498, it is a selection-contaminated held-out tail rather than an OOS statistic
+  (design §4.4 forbids OOS numbers on the dev region), there is no surrogate null, it is one
+  regime draw so §7.6.2's fold-consistency and §7.6(v)'s sign-stability tests are
+  unmeasurable — and 97 % of the regressor is `x_t`, so it mostly restates that D under-fits
+  last-block momentum. §7.5's "too good to be true" trigger is not fired (0.078 < 0.15).
+
+**What the gate stage still does not have:** V0 (recovery) and V1 (size/sharp control) unrun
+at scale, V4 (surrogate size) unrun, `gate_v3.json` invalid because it used fallback serial
+geometry rather than the measured one, and the capacity ladder never run — `mid` was
+*asserted*, while §3.3 says the rung "is validation-selected rather than asserted" and that
+`small` is "a live candidate and not a formality". §7.6 requires **V0–V4 all passed** before
+any verdict.
+
+**Next step, and it is not the frozen protocol.** In priority order: add a **calibration
+gate** to §7.4 (PIT/coverage of `μ̂_t` against the realised next block, and the dispersion
+ratio against the measured 0.855) — the check that would have caught this on day one, and it
+is CPU-cheap; **fix the generator's under-dispersion**, since nothing downstream means
+anything until `a ≈ 0.855`; implement §7.4(b) with the windowed estimator and a bootstrap CI
+*inside* `pass`; make `_frozen()` raise and stamp the resolved `(bins, σ, ε, N, seed)` into
+every output JSON; re-derive `N` from a re-measured `σ_noise` rather than adopting 512; amend
+design §4.1 or the P1 regression for the **structural** `x_t` collinearity; then run the
+ladder, V0, V1, V4 and re-run V3. Renting the 4090 for the frozen protocol before that would
+buy a test of a signal that is 92–97 % a linear function of one of arm D's own inputs,
+produced by a generator that fails the design's only fidelity gate with teeth.
+
+**The honest summary of the gate stage so far: it is doing its job.** It has already
+falsified two things the design assumed, before a single out-of-sample number exists, at a
+cost of about 8 GPU-minutes.

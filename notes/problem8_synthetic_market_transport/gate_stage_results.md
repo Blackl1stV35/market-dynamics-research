@@ -749,3 +749,225 @@ result of the gate stage — it says the transport functional is close to
 degenerate at this fidelity — and it changes what the frozen protocol must
 measure. Freezing §7.6 without controlling for it would produce a test whose most
 likely rejection is uninterpretable.
+
+---
+
+# E. Adversarial verification of §D (2026-08-09, independent pass)
+
+**Overall verdict on §D: DOWNGRADED.** §D's *arithmetic* is impeccable — every
+derived number in it reproduces to nine significant figures from
+`results/gate_dev.json` (§E.1), and its D.1, D.3, D.4 and D.5 findings stand.
+But **D.2's conclusion is wrong in the consequential direction**: it correctly
+diagnoses that the headline ACF comparison is invalid, and then draws the
+opposite of the right conclusion from the corrected measurement. Implementing
+design §7.4(b) as written — which D.2 itself notes the gate never does — makes
+the fidelity gate **FAIL at 0 of 10 lags**. Two further, independent lines of
+evidence say the same thing, and together they invert D.1's remedy: **the V2c
+pass is an artefact of a degenerate generator, and it gets *worse*, not better,
+as the generator improves.**
+
+Everything below is re-derivable with
+`research/problem8_synthetic_transport/p8_adversarial_verify.py` (read-only,
+written independently of `p8_gate_run.py` and of `p8_fidelity_acf_check.py`).
+
+## E.1 What survives verification unchanged
+
+| §D claim | verdict |
+|---|---|
+| V2c arithmetic (`sigma_signal` 0.773109, `sigma_noise` 0.072610, `lambda` 0.995618, `0.025*lambda` 0.0248905) | **CONFIRMED** to 9 s.f. |
+| orthogonalised `lambda` 0.863595, attenuated floor 0.0215899, **fails 0.0217 by 0.507 %** | **CONFIRMED**; the script gates only on the raw `lambda`, as D.1 says |
+| `corr_with_x_t_zscore` = −0.98481, i.e. **96.98 %** of `s_dir`'s variance is `x_t`'s z-score | **CONFIRMED** |
+| DIR Bartlett(10) inflation 1.481052, haircut 0.675196, pooled `n_eff` 26,616, trigger (iii) clears by 2.15× | **CONFIRMED** |
+| detectable `rho` 0.0217 at `n_eff` 23,652 and 0.0205 at 26,616; **refusing to move the threshold** | **CONFIRMED — and correct discipline** |
+| P1 `t` = −2.0337 rescaled to the file's own lag-10 dependence = **−1.9493 < 1.96** | **CONFIRMED** (lag-2 Bartlett 1.360674, lag-10 1.481052) |
+| the run used `bins = 8, sigma = 0.25`, the pair V2 rejected (rel. bias −0.400 at `s2 = 1.4`, 10 % resolution 1.99 sd vs 2.68) | **CONFIRMED** from `gate_v2.json`'s own sweep; `_frozen()`'s bare `except Exception:` fallback to `TR.N_BINS = 8 / TR.SIGMA_SMOOTH = 0.25` is real |
+| V0, V1, V4, the capacity ladder unrun; `gate_v3.json` on fallback geometry (`phi_s` 0.3, inflation 1.3) | **CONFIRMED** |
+| `dev_signals.npz` written on the pod, not committed | **CONFIRMED** (`cmd_dev` writes it immediately before `gate_dev.json`) |
+
+Three corrections to §D that do not change its conclusions:
+
+- **`corr_two_draws` is not an independent cross-check.** D.1 offers
+  `0.995618^2 = 0.991256 ~ 0.9912562` as confirmation "from measurement-error
+  theory". It is an algebraic identity of the estimator: `sigma_noise` is defined
+  as `sd(a-b)/sqrt(2)` and `sigma_signal^2` as `0.5*(var a + var b) - sigma_noise^2`,
+  which *is* `cov(a,b)`, so `lambda^2` equals `corr(a,b)` up to the
+  arithmetic-vs-geometric mean of two nearly equal sds. It confirms `sd_a ~ sd_b`
+  and nothing more.
+- **`_frozen()`'s fallback is confirmed; "the pod did not have `gate_v2.json`" is
+  an inference, not a finding.** `gate_v2.json` is tracked on this branch and
+  parses cleanly with both required keys, so a clone would have had it. The
+  cause was a sync/exclusion of `results/`, and it is unverifiable from the
+  committed artefacts. The fix D.5 asks for (make `_frozen()` raise, stamp the
+  resolved config into every output) is right either way.
+- **The dev P1 falls short of the design's own operating level by more than D.4
+  says.** Design §5.1 sets `alpha = 0.0125` (Holm), which needs `|t| >= 2.4977`.
+  Neither 2.03 nor 1.95 is close. D.4's five reasons are sound; this is a sixth
+  and it is arithmetic rather than judgement.
+
+## E.2 §7.4(b) implemented — the fidelity gate FAILS
+
+D.2 is right that `acf_absret_sim` and `acf_absret_real` are different
+estimators and that the real series re-measured the simulator's way is nowhere
+near 0.44. My independent recomputation reproduces `acf_absret_real` exactly
+from the archive (proving the estimator and the data region match) and gives,
+over **all 17,519** dev-region blocks rather than a 1-in-7 subsample:
+
+| lag | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| real, windowed | .0712 | .0354 | .0160 | .0101 | .0117 | −.0022 | −.0048 | −.0094 | −.0103 | −.0045 |
+| iid floor | −.0174 | −.0166 | −.0174 | −.0172 | −.0176 | −.0161 | −.0181 | −.0162 | −.0180 | −.0171 |
+| sim excess | **.1516** | .0320 | .0118 | .0081 | .0023 | −.0027 | −.0039 | −.0039 | −.0011 | −.0055 |
+| real excess | **.0886** | .0520 | .0335 | .0273 | .0293 | .0138 | .0133 | .0069 | .0077 | .0126 |
+
+(D.2's numbers, from a 1-in-7 subsample, are the same shape; lag-1 excess ratio
+1.71 here versus its 1.58.) So D.2's two corrections hold: the generator has
+**more** lag-1 clustering than the market, and `acf_sim_positive_all10` is
+non-diagnostic because real data fails it too.
+
+**But then design §7.4(b) — "ACF of `|r|` at lags 1–10 inside the realised
+bootstrap CI" — was never actually run, and running it fails:**
+
+```
+realised bootstrap CI (n_windows = 17,519, B = 400)
+  lo  .0689 .0331 .0140 .0080 .0097 -.0043 -.0067 -.0111 -.0121 -.0064
+  hi  .0735 .0374 .0179 .0120 .0138 -.0005 -.0030 -.0076 -.0083 -.0027
+  sim .1342 .0153 -.0057 -.0092 -.0153 -.0188 -.0220 -.0201 -.0191 -.0225
+  inside: 0 of 10 lags  ->  criterion (b) FAIL
+```
+
+The obvious objection — a bootstrap CI on 17,519 windows is razor-thin, so
+nothing could pass — does not rescue it. Scored at the **simulator's own**
+effective window count (~4,054), the deviations are still
+`+25.9, −9.0, −10.2, −9.2, −12.8, −8.0, −8.3, −5.2, −4.2, −8.6` standard errors.
+Repeating the test against only the real blocks in the simulator's own temporal
+window (n = 1,536) also gives 0 of 10. The generator's within-hour volatility
+memory is the wrong shape by a wide, statistically overwhelming margin: too
+peaked at lag 1, at the iid floor from lag 3, where the market retains
+0.007–0.033 of excess out to lag 10.
+
+**Consequence: design §7.6(iv) fires** — "the §7.4 fidelity gate fails: `mu_hat_t`
+is not a market simulation, so the hypothesis was not tested" — which is a
+declared INCONCLUSIVE trigger, and (as §7.6 notes with approval) one that is
+evaluable *before* any OOS number exists. D.2's "§7.6(iv) does NOT fire" is
+withdrawn. If the criterion is thought too strict as literally written, the
+honest route is a **dated amendment** setting an explicit tolerance band on
+stated grounds — not an implicit pass. For the record, even a generous ±0.02
+absolute band fails at lag 1 (.1342 vs .0712).
+
+## E.3 The 97 % collinearity is two problems, and neither is the one D.1 names
+
+D.1 attributes the degeneracy to the entropic map "collapsing to affine
+shrinkage … at eps = 0.05". That diagnosis does not survive: `p8_transport.s_dir`
+standardises both laws by `nu_t`'s trailing mean/sd *before* Sinkhorn, so at
+`eps = 0.05` against 3-D costs of order 6 the plan is close to unregularised —
+the map is not over-smoothed. It is faithfully reporting something else.
+
+Write the map as `T(x) ~ mean(mu_hat) + a*(x - mean(nu))`. Since
+`corr(s_dir, z) = -0.985 ~ -1`, the slope is recoverable from the reported
+dispersions alone (`Var(z) = 127/128` exactly, by the leave-in standardisation):
+
+| estimator | sd | implied `a` = sd(mu_hat)/sd(nu) |
+|---|---|---|
+| `s_dir` (entropic, m = 3) | 0.7765 | **0.221** |
+| `s_static` (exact 1-D monotone rearrangement, **no regularisation at all**) | 0.6841 | **0.313** |
+
+The benchmark, measured on the same dev region: the median ratio of a block's
+realised vol to its trailing 128-block return sd is **0.855**. So:
+
+1. **The generator is ~3.9× under-dispersed.** Its conditional law over the next
+   block is far narrower than any calibrated conditional law could be. Two map
+   estimators — one entropic, one regularisation-free — agree. Independent
+   corroboration: `s_mag` averages **1,449** against the V2 sweep's own
+   identical-law floor of ~77 at the same `(bins = 8, sigma = 0.25)`, an ~18×
+   excess, i.e. `mu_hat_t` and `nu_t` are grossly different path laws.
+2. **Even a perfectly calibrated generator leaves `s_dir` ~92 % collinear with
+   `x_t`.** At `a = 0.855`, `s_dir = (a-1)z + [mean(mu_hat) - mean(nu)]`, whose
+   two terms have sd 0.144 and 0.042, giving `R^2` with `z` of 0.92. **The
+   collinearity is structural to design §4.1**, because `nu_t` is a 128-block
+   *pooled* law while `mu_hat_t` is a *one-block conditional* law, so the map
+   must shrink and the displacement is dominated by `-(1-a)x_t` for any `a < 1`.
+   §4.1 anticipated the average-displacement collapse and escaped it; it did not
+   anticipate this one, and no amount of generator quality removes it.
+
+**Note also that design §7.4 could never have caught (1): all three of its
+criteria are scale-invariant.** Kurtosis is computed on `simret/simret.std()`;
+the ACF is normalised by its own variance; the memorisation check uses
+`P / P.std(dim=2)`. A conditional generative model's *calibration* — the one
+fidelity property that most damages `s_dir` — is absent from the gate. That is a
+design gap, not an implementation bug.
+
+## E.4 The consequence that inverts D.1's remedy
+
+D.1 concludes the marginal V2c fail "is cheap and is a sampling parameter …
+Take N = 512 and stop arguing about a 0.5 % margin." That is backwards.
+`sigma_noise` is the Monte-Carlo error of a barycentric mean over `N` paths, so
+it scales with the *spread of `mu_hat`*: fixing the under-dispersion multiplies
+it by ~3.9 while it multiplies `sigma_signal` by `(1-0.855)/(1-0.221) = 0.19`.
+Projected at a calibrated `a = 0.855`:
+
+| | `sigma_signal` | `sigma_noise` (N = 256) | `lambda` | `0.025*lambda` |
+|---|---|---|---|---|
+| as run (degenerate `a` = 0.221) | 0.7731 | 0.0726 | 0.9956 | 0.02489 **pass** |
+| projected at calibrated `a` = 0.855 | 0.1445 | 0.2816 | **0.4565** | **0.01141 FAIL** |
+
+`N` would have to rise to roughly **3,000–3,800** (not 512) to restore
+`lambda >= 0.868`. And this is not an untested extrapolation: **gate V2's own
+Gaussian toy measured `sigma_noise = 0.3082` at N = 256 — 4.24× this run's
+0.0726, almost exactly the 3.88× dispersion ratio — and it failed V2c at
+`lambda = 0.634`.** §4.4 dismissed that failure as "an artefact of the toy's
+arbitrary mean/variance mismatch". It was not. The toy was operating near the
+*calibrated* dispersion; the real run passes only because the generator is
+degenerate.
+
+**So the V2 stop condition (§7.2, §7.6(i)) has not in fact been cleared.** It was
+cleared by a statistic whose apparent precision comes from the defect.
+
+## E.5 Verdict and recommendation — **NO-GO on the frozen protocol; FIX-FIRST at a larger scope than D.7 scopes it**
+
+The pipeline is sound and the RunPod route is validated — D.7 is right about
+that, and 7.4 minutes end-to-end with no errors is a real result. Everything
+D.7 lists still needs doing. But the dev run did not return "config defects plus
+a 0.5 % margin"; it returned **two of the design's own INCONCLUSIVE triggers**:
+
+- **§7.6(iv) fires** — the fidelity gate fails criterion (b) at 0/10 lags, and
+  the generator is ~3.9× under-dispersed in the coordinate the primary signal is
+  built on (§E.2, §E.3).
+- **§7.6(i) is not cleared** — V2c passes only because of that under-dispersion;
+  at a calibrated generator it fails at `lambda ~ 0.46` (§E.4).
+
+Both are, by design, evaluable before any OOS number exists — which is exactly
+the property §7.6 claims makes "no partial complete" compatible with an honest
+inconclusive. **Renting the instance for a 60–120 GPU-h frozen protocol now
+would buy a test of a signal that is 92–97 % a linear function of one of arm D's
+own inputs, produced by a generator that fails the design's only fidelity gate
+with teeth.** Add to D.7's list, in priority order:
+
+1. **A calibration gate, which design §7.4 does not have.** PIT/coverage of
+   `mu_hat_t`'s quantiles against the realised next block, and the dispersion
+   ratio `sd(mu_hat)/sd(nu)` against the measured 0.855. Make it a `pass`
+   criterion. This is the check that would have caught the defect on day one and
+   it is CPU-cheap.
+2. **Fix the generator's dispersion before anything else is measured.** Nothing
+   downstream — V2c, P1, the ablation ladder, the power table — means anything
+   until `a` is near 0.855. Suspects, in order: too few flow-matching epochs
+   (40, and `val_S` was still improving), the 8-step Euler ODE, and the
+   `sigma`-normalisation of the training target.
+3. **Implement §7.4(b) with the windowed estimator and a bootstrap CI, in
+   `pass`** (D.7 item 3 — but it is a blocker, not a tidy-up).
+4. **Re-derive `N` from a re-measured `sigma_noise` after (2)**, rather than
+   adopting 512. Budget for `N` of order 10^3, i.e. ~5–15× the design's sampling
+   line item.
+5. **Amend design §4.1 or the P1 regression for the structural `x_t`
+   collinearity** (D.1's recommendation, strengthened: it is not optional and it
+   is not generator-dependent). Either control for `x_t` in P1 and re-state the
+   V2c criterion on the orthogonalised signal, or redefine the reference law so
+   the displacement is not dominated by a dispersion ratio.
+6. Then D.7's items 1, 5, 6 (frozen bins, recover `dev_signals.npz`, run the
+   ladder / V0 / V1 / V4 / re-run V3).
+
+Items 1–5 are hours of CPU plus a handful of GPU-minutes per generator
+iteration; item 2 is the only open-ended one, and it is open-ended in the way
+that matters — it is a question about whether this generator family, at this
+capacity and this training budget, can produce a calibrated conditional law at
+all. **That question is now the gate stage's real remaining content, and it
+should be answered before any money is spent on the frozen protocol.**
