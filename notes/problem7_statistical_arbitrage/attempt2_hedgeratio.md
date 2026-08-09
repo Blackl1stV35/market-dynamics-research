@@ -33,7 +33,7 @@ JSON and `.log` files.
 | **Prop 5** (C5) — the OLS residual variance is biased down by `2E[𝐄²J]/Θ`; at `χ=0` exactly `2/(κT)`: *the cointegrating regression costs `2/κ` of span, not one observation* | **PROVEN** (exact OLS identity + Prop 2) | 0.93 |
 | **Prop 6** (C6) — the orthogonal part of `𝐄` carries the sampling factor `φ_μ(κΔ)`, **not** `φ_s` | **PROVEN** at `χ = 0`; MC-confirmed to `κΔ = 2` | 0.88 |
 | **Theorem 7 (main)** — `R/Π̃* = 1 − (𝒜+ℬ)/Θ − 𝒞·κτ/Θ² + h.o.t.` with `ℬ, 𝒞` explicit | **PROVEN modulo (H3)**; (H3) now *directly tested* against a trading MC and confirmed to `≤1.1%` at `λ ≤ 2.5e−3`, `χ = 0` (§11.6); both constants confirmed as exact leading coefficients in isolation (§11.4, §11.5) | 0.88 (`χ=0`) |
-| — the same, for **correlated legs** `χ ≠ 0` | (H3) tested only at `λ = 1e−2`, where it errs by `9.8%`; the `χ²` sampling correction is also underived | 0.70 |
+| — the same, for **correlated legs** `χ ≠ 0` | (H3) now also tested at `Θ = 400`, where it agrees to `2.1%` (`z = +0.80`); the `10–14%` gaps are confined to `Θ = 100` and track `Θ`, not `λ` (§11.6). The `χ²` sampling correction remains underived | 0.82 |
 | **Cor 8** — at `χ=0`, `ℬ/𝒜 = 2/(1+¼Ψ′²) ∈ [1.6372, 2]` at **every** cost level | **PROVEN** given Thm 7; constants re-derived independently | 0.90 |
 | **Theorem 9 (self-protection, restated)** — sign survives (`PnL → +∞` a.s.), **rate does not** (`→ 0` like `τ^{−1/2}`), drawdown is a.s. unbounded | **PROVEN**; all three parts now MC-confirmed against a `β`-known control (§11.7) — `√τ` fits the PnL to `1.0%` where linear-in-`τ` fails at `12%`, and conversely for the control | 0.94 |
 | — its **prefactor** `N(τ) ≍ |e|σ_B√τ/Ĥ` | **REFUTED** and replaced (§11.7): the `|e|`-dependence is *inverted*; correct law `E[N] ≈ ρ*w_eff√(2τ/π)/(|e|σ_B)`, `w_eff` recovered as `1.672`/`1.602` from two independent arms | 0.85 |
@@ -804,24 +804,38 @@ all, cancel:
 | 0.3 | 0 | 400 | 100 | `6.25e−4` | 0.010298 | 0.009536 ± 0.000099 | 0.009448 ± 0.000404 | **0.991** | **−0.21** |
 | 0.3 | 0 | 100 | 25 | `2.5e−3` | 0.041191 | 0.031060 ± 0.000246 | 0.030708 ± 0.000897 | **0.989** | **−0.38** |
 | 0.3 | 0 | 100 | 100 | `1e−2` | 0.090874 | 0.057436 ± 0.000329 | 0.059342 ± 0.000660 | 1.033 | +2.59 |
+| 0.3 | 0.5 | **400** | 100 | `6.25e−4` | 0.022282 | 0.019516 ± 0.000182 | 0.019931 ± 0.000486 | **1.021** | **+0.80** |
+| 0.3 | 0.5 | 100 | 25 | `2.5e−3` | 0.089126 | 0.058614 ± 0.000389 | 0.066533 ± 0.001050 | 1.135 | +7.07 |
 | 0.3 | 0.5 | 100 | 100 | `1e−2` | 0.183274 | 0.095577 ± 0.000484 | 0.104906 ± 0.000831 | 1.098 | +9.70 |
+
+(The last three rows were added on 2026-08-10: the original run tested `χ ≠ 0` at one point only,
+which could not separate "(H3) fails for correlated legs" from "(H3) fails when the displacement
+is large".)
 
 Read this as three separate statements.
 
-* **(H3) is confirmed, to Monte-Carlo accuracy, inside the regime where Theorem 7 is claimed.**
-  At `λ = 6.25e−4` and `λ = 2.5e−3` the adiabatic model and the real traded strategy agree to
-  `1.1%` and `−0.21σ`, `−0.38σ`. The `1/√τ`-scale slow displacement really is quasi-static
-  relative to the OU's own cycle, as (H3) asserts.
-* **(H3) degrades where `λ` is large, and it degrades in the *un*favourable direction**: the
-  adiabatic model *under*-states the loss by `3.3%` at `λ = 1e−2`. Since the leading-order
-  expansion *over*-states by `58%` at the same point, the net leading-order formula is still
-  conservative; but the two errors have opposite signs and must not be conflated.
-* **The (H3) error grows with `χ`, not only with `λ`** — `9.8%` at `χ = 0.5, λ = 1e−2` against
-  `3.3%` at `χ = 0, λ = 1e−2`. This is mechanistically sensible: at `χ ≠ 0` the wander `−eP^B` is
-  driven partly by the *same* Brownian motion as the spread, so the displacement has a fast
-  component correlated with the very excursions the policy is trading, which is exactly what the
-  "slowly displaced centre" picture throws away. This is a genuine limitation and is recorded in
-  §12 as an open item; the `χ ≠ 0` arm of (H3) is tested only at large `λ`.
+* **(H3) is confirmed, to Monte-Carlo accuracy, inside the regime where Theorem 7 is claimed —
+  for correlated legs too.** At `Θ = 400` the adiabatic model and the real traded strategy agree
+  to `0.9%` (`z = −0.21`) at `χ = 0` and to `2.1%` (`z = +0.80`) at `χ = 0.5`; both are
+  statistically indistinguishable from exact agreement. The slow displacement really is
+  quasi-static relative to the OU's own cycle, as (H3) asserts.
+* **(H3) degrades at short training spans, and in the *un*favourable direction** — the adiabatic
+  model *under*-states the loss, by `3.3%` at `χ = 0` and `10–14%` at `χ = 0.5`, all at `Θ = 100`.
+  Since the leading-order expansion *over*-states by `58–92%` at those same cells, the net
+  leading-order formula remains conservative; but the two errors have opposite signs and must not
+  be conflated.
+* **The error is governed by `Θ`, not by `λ`** — which is the informative finding, and it is the
+  opposite of what the single old `χ ≠ 0` cell suggested. At `χ = 0.5, Θ = 100` the gap is
+  `13.5%` at `λ = 2.5e−3` and `9.8%` at `λ = 1e−2`, i.e. it *shrinks* as `λ` grows, while
+  dropping to `2.1%` when `Θ` is raised to 400 at small `λ`. So it is not the quasi-static
+  approximation failing under a fast wander. The candidate mechanism that fits the sign and both
+  orderings is the **start-up transient**: R1 charges the frozen policy its *long-run* rate from
+  `t = 0`, whereas the real strategy begins away from the stationary regime of the displaced band,
+  a correction of order `1/(κτ)` in the displacement — which is why the `κτ = 25` cell is worse
+  than the `κτ = 100` one, and why it bites hardest at `χ = 0.5, Θ = 100` where
+  `E[m̂²] = 2·5.69/Θ` makes the displacement largest. That is attempt 1's own §10 open item 4
+  (finite trading horizon) resurfacing, amplified by hedge-ratio error, rather than a failure of
+  (H3) proper. **It is not disentangled here**, and both readings are recorded in §12.
 
 ### 11.7 Theorem 9 — the `τ^{−1/2}` law, measured (`p7_hr_theorem9_mc.py`)
 
@@ -939,12 +953,14 @@ and remains outside all of this.
    at `χ = 0` its error is `≤ 1.1%` (statistically zero) for `λ ≤ 2.5e−3` and `+3.3%` at
    `λ = 1e−2`. But a proof is still missing, and would presumably come from a homogenisation /
    two-timescale argument on the OU with slowly-varying centre, which looks standard but is not
-   done here. **The sharpest remaining gap is the `χ ≠ 0` arm**: there the measured (H3) error is
-   `+9.8%` at `λ = 1e−2`, three times the `χ = 0` value, because at `χ ≠ 0` the wander is driven
-   partly by the *same* Brownian motion as the spread and so has a fast component the
-   quasi-static picture discards. Whether that error also vanishes with `λ` is tested by the two
-   cells added on 2026-08-10 (see §11.6); the χ-dependence of (H3) is not understood analytically
-   either way.
+   done here. At `χ = 0.5` the error is also `≤ 2.1%` (`z = +0.80`) once `Θ = 400`. **What is
+   *not* resolved is what the residual `10–14%` at `Θ = 100, χ = 0.5` actually is.** §11.6 shows
+   it tracks `Θ` and *anti*-tracks `λ`, which points at the **start-up transient** — attempt 1's
+   own §10 open item 4, the `O(1/(κτ))` correction from the first cycle not being in the
+   stationary regime — amplified by the larger displacement rather than at a failure of the
+   quasi-static picture. Separating the two requires a start-up-corrected R1, which is not built
+   here. Until it is, Theorem 7 should be read as validated for `Θ ≳ 400`, and treated as an
+   upper bound on the achievable rate (i.e. a lower bound on the loss) below that.
 2. **The `Δ`-dependence of the `χ²` channel** (Prop 6 is proved only at `χ = 0`).
 3. **The second dynamic constant.** `𝒞` is only the leading coefficient, and the law of `𝐄` is
    heavy-tailed (`E[𝐄⁴]/E[𝐄²]² = 4.826` at `χ=0` against `3` for a Gaussian, since
