@@ -1,0 +1,11 @@
+Adiabatic-hypothesis test: the SAME statistic computed two ways.
+  R1 = adiabatic model, exact Phi        R2 = direct trading Monte Carlo
+  statistic = hedge-ratio-only shortfall = (EG arm) - (beta-known arm)
+
+c=0.3 chi=+0.0 Theta=100 k*tau=100 lambda=1.00e-02  (n_R1=60000, n_R2=60000)
+    leading-order prediction (A,B,C expansion) : 0.090874
+    R1  adiabatic model, exact                 : 0.057436 +- 0.000329   (0.6320 x leading order)
+    R2  direct trading Monte Carlo             : 0.059342 +- 0.000660   (1.0332 x R1)
+    gap (R2 - R1) = +0.001906 +- 0.000737   z = +2.59   <-- this is the (H3) error
+    [sanity: oracle arm R/Pi* = 0.99013 (start-up + monitoring, common); OP1 own channel R2 0.012246 vs pred 0.013114]
+
