@@ -1,0 +1,33 @@
+Adiabatic-hypothesis test: the SAME statistic computed two ways.
+  R1 = adiabatic model, exact Phi        R2 = direct trading Monte Carlo
+  statistic = hedge-ratio-only shortfall = (EG arm) - (beta-known arm)
+
+c=0.3 chi=+0.0 Theta=100 k*tau=100 lambda=1.00e-02  (n_R1=60000, n_R2=60000)
+    leading-order prediction (A,B,C expansion) : 0.090874
+    R1  adiabatic model, exact                 : 0.057436 +- 0.000329   (0.6320 x leading order)
+    R2  direct trading Monte Carlo             : 0.059342 +- 0.000660   (1.0332 x R1)
+    gap (R2 - R1) = +0.001906 +- 0.000737   z = +2.59   <-- this is the (H3) error
+    [sanity: oracle arm R/Pi* = 0.99013 (start-up + monitoring, common); OP1 own channel R2 0.012246 vs pred 0.013114]
+
+c=0.3 chi=+0.0 Theta=100 k*tau=25 lambda=2.50e-03  (n_R1=60000, n_R2=60000)
+    leading-order prediction (A,B,C expansion) : 0.041191
+    R1  adiabatic model, exact                 : 0.031060 +- 0.000246   (0.7541 x leading order)
+    R2  direct trading Monte Carlo             : 0.030708 +- 0.000897   (0.9887 x R1)
+    gap (R2 - R1) = -0.000352 +- 0.000930   z = -0.38   <-- this is the (H3) error
+    [sanity: oracle arm R/Pi* = 0.98583 (start-up + monitoring, common); OP1 own channel R2 0.012860 vs pred 0.013114]
+
+c=0.3 chi=+0.0 Theta=400 k*tau=100 lambda=6.25e-04  (n_R1=40000, n_R2=40000)
+    leading-order prediction (A,B,C expansion) : 0.010298
+    R1  adiabatic model, exact                 : 0.009536 +- 0.000099   (0.9260 x leading order)
+    R2  direct trading Monte Carlo             : 0.009448 +- 0.000404   (0.9908 x R1)
+    gap (R2 - R1) = -0.000088 +- 0.000416   z = -0.21   <-- this is the (H3) error
+    [sanity: oracle arm R/Pi* = 0.98950 (start-up + monitoring, common); OP1 own channel R2 0.003329 vs pred 0.003278]
+
+c=0.3 chi=+0.5 Theta=100 k*tau=100 lambda=1.00e-02  (n_R1=60000, n_R2=60000)
+    leading-order prediction (A,B,C expansion) : 0.183274
+    R1  adiabatic model, exact                 : 0.095577 +- 0.000484   (0.5215 x leading order)
+    R2  direct trading Monte Carlo             : 0.104906 +- 0.000831   (1.0976 x R1)
+    gap (R2 - R1) = +0.009329 +- 0.000962   z = +9.70   <-- this is the (H3) error
+    [sanity: oracle arm R/Pi* = 0.98943 (start-up + monitoring, common); OP1 own channel R2 0.012097 vs pred 0.013114]
+
+written: D:\market-dynamics-research\research\problem7_statarb\p7_hr_adiabatic_test_results.json
