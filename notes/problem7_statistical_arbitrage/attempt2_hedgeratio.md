@@ -839,6 +839,11 @@ applied identically. **`d = 0` is attempt 1's setting and is the control.**
 | `d = 0.05` | 0.3944 → **0.1423** | max resid **2.6%** | max resid 12.2% | **−0.292** | ≥0.9997 | −1.38 → −5.10 |
 | `d = 0.10` | 0.3750 → **0.0786** | max resid **1.0%** | max resid 11.7% | **−0.391** | ≥0.9995 | −1.44 → **−8.38** |
 
+**The control validates the apparatus first.** The `d = 0` arm earns `98.2%` of the oracle rate
+`Π̃* = κsΠ*(0.3) = 0.41013` at *every* horizon from `κτ = 25` to `6400` (`0.3991 → 0.4029`), the
+missing `1.8%` being the common start-up and discrete-monitoring bias; and `PnL/rev = 1.05`
+against `2Ĥ − c̃ = 1.034`. Only then are the contaminated arms read.
+
 * **(9a) confirmed.** `2Ĥ − c̃ = 1.034 > 0` in every arm, `E[PnL]` grows without bound
   (`502.9` at `κτ = 6400` and still rising), and `P(PnL > 0) ≥ 0.9995` everywhere. The sign
   survives.
