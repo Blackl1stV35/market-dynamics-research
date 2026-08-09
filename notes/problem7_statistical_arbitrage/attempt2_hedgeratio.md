@@ -763,8 +763,9 @@ error**, not merely as an identity between quadratures.
 
 **The ratio converges to `1.000` in all six columns**, so `ℬ = Q(Γ₀+2Γ₁)` is the exact leading
 coefficient of the static channel, exactly as §11.4 established for `𝒞`. The `1−ratio` deficit
-halves per `4×` in `Θ` in the tail, i.e. the correction is `O(Θ⁻¹)` relative — a genuine
-second-order term, not a mis-specified first-order one. As with the dynamic channel the leading
+falls by `3–4×` per `4×` in `Θ` (`χ=0, c=0.3`: `0.0214 → 0.0059 → 0.0019 → 0.0009`), i.e. the
+correction is `O(Θ⁻¹)` **relative** — a genuine second-order term, not a mis-specified
+first-order one. As with the dynamic channel the leading
 term **over-states** the loss (ratio `< 1` everywhere), so it is conservative; and the saturation
 sets in earlier for larger `c` and larger `χ`, for the same reason (both raise the displacement
 relative to the band, pushing the policy out of the quadratic region of `Φ`).
@@ -877,7 +878,56 @@ applied identically. **`d = 0` is attempt 1's setting and is the control.**
 
 ---
 
-## 12. What remains open
+## 12. Status: what is proven, what is only measured, what is open
+
+Before the list of open items, the honest three-way partition. The scorecard in §0 gives
+confidences; this says what *kind* of statement each result is.
+
+**A. Proven, in the ordinary mathematical sense** (given the model of §1 and, where stated,
+attempt 1's (H1)–(H2)):
+
+* **Prop 1 / C1** — the limit law of `β̂ − β₀`. A four-line Itô argument; the only inputs are
+  classical cointegration asymptotics, used as known.
+* **Prop 2 / C2–C4** — `Γ₀, Γ₁, Γ₂` in terms of `g₁…g₅`. Direct expansion plus two exact
+  cancellations (both re-derived by hand in the pick-up session).
+* **Prop 3** — the five constants. `g₂ = 2` is an exact identity (`S₁u = −2(log L)′`). The other
+  four are exact quadratures of closed-form integrands; **seven** mutually independent routes
+  agree, the seventh (§11.1) using neither the Karhunen–Loève eigenvalues nor any Monte Carlo.
+* **Theorem 4** — `g₄/4 + g₅ = g₂ + g₁`. An explicit antiderivative, and `sympy.simplify` returns
+  exactly `0` on an independent implementation. This is a *theorem*, not a numerical coincidence.
+* **Cor 4.1** — the tripling `E[m̂²] = 6/Θ` at `χ = 0`. Immediate from Theorem 4.
+* **Prop 5 / C5** — the residual-variance deficit. An exact algebraic OLS identity plus Prop 2.
+* **Prop 6 / C6** at `χ = 0` — the sampling factor is `φ_μ`, not `φ_s`.
+* **Theorem 9 (a) and (c)** — the sign survives, the drawdown does not. One-line arguments from
+  attempt 1's Theorem 4 and from the oscillation of Brownian motion.
+* **Theorem 9 (b)** *as a scaling statement* — `N(τ) = Θ(√τ)`, hence rate `→ 0`. (Its published
+  *prefactor* was wrong and is refuted in §11.7.)
+
+**B. Numerically supported but not proven.** These are the load-bearing gaps; nothing here should
+be quoted as a theorem.
+
+* **(H3), the adiabatic hypothesis**, and therefore **Theorem 7, Cor 8, Cor 9** which rest on it.
+  (H3) is now *measured* against a direct trading MC rather than merely assumed — error `≤ 1.1%`,
+  statistically zero, for `λ ≤ 2.5e−3` at `χ = 0` (§11.6). It is not proved; a homogenisation /
+  two-timescale argument on an OU with slowly varying centre looks like the right tool.
+* **That `ℬ` and `𝒞` are the exact leading coefficients.** Both are now confirmed *in isolation*
+  by driving the relevant expansion parameter over three decades and watching the ratio converge
+  to `1.000` (§11.4, §11.5). That is strong evidence, not a remainder bound: no `O(·)` estimate
+  for the second-order terms is proved anywhere in this note.
+* **The corrected Theorem 9(b) prefactor** `E[N] ≈ ρ*w_eff√(2τ/π)/(|e|σ_B)`. The mechanism is
+  identified and the constant `w_eff` is recovered consistently (`1.602`, `1.672`) from two
+  independent arms, which is why it is believed; but `w_eff` is *measured*, not computed, and the
+  occupation-time argument behind it is heuristic.
+* **Prop 6 at `χ ≠ 0`** — not derived at all; the `χ²` channel's `Δ`-dependence is unknown, and
+  all `χ ≠ 0` cells are run at `κΔ = 0.05` where any such correction is bounded by `2·10⁻⁴`.
+
+**C. Open** — the list below.
+
+**One caveat that applies to all of A and B.** Everything is conditional on Model M: a *single*
+`I(1)` second leg, driftless, with a genuinely cointegrated spread that is exactly OU, and a
+trader who knows their own cost `c̃` exactly and freezes `β̂` at time 0. Attempt 1's Remark 4.1
+(under-estimating one's own cost is the one failure mode that can flip the *sign*) is untouched
+and remains outside all of this.
 
 1. **(H3), the adiabatic hypothesis, is assumed, not proved.** It remains the one load-bearing
    unproved step in Theorem 7. It is now *directly measured* (§11.6) rather than merely assumed:
