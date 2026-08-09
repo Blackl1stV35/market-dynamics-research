@@ -551,11 +551,28 @@ discrete-monitoring bias. `c = 0.3`, `κΔ = 0.05` unless noted.
 | 0 | 1600 | 400 | 0.003312 / 0.003394 = **0.976** | 0.000814 / 0.000820 = **0.993** | 0.002498 / 0.002574 = **0.970** |
 | 0.5 | 400 | 100 | 0.022809 / 0.025560 = 0.892 | 0.003232 / 0.003278 = 0.986 | 0.019577 / 0.022282 = 0.879 |
 | 0 | 400 | 100, `κΔ=1` | 0.013789 / 0.014732 = 0.936 | 0.003522 / 0.003592 = 0.981 | 0.010266 / 0.011140 = 0.922 |
+| 0 | 400 | 100, `σ_B=4` | 0.012947 / 0.013576 = 0.954 | 0.003257 / 0.003278 = 0.994 | 0.009690 / 0.010298 = 0.941 |
+| 0 | 400 | 100, `c=1` | 0.017102 / 0.018548 = 0.922 | 0.004624 / 0.004714 = 0.981 | 0.012478 / 0.013834 = 0.902 |
+| 0 | 400 | 100, `c=3` | 0.034110 / 0.039538 = 0.863 | 0.010294 / 0.010578 = 0.973 | 0.023815 / 0.028960 = 0.822 |
 
-The **OP1 control arm** — the same machinery with `β` known — reproduces attempt 1's `𝒜(c,κΔ)`
-to `0.982` at `Θ = 400` and `0.993` at `Θ = 1600`, matching attempt 1's own reported ratios
-(`0.984–0.994` at `Θ = 400`). That validates the R1 apparatus against an independently verified
-result before it is used on anything new.
+Three things to read off.
+
+* The **OP1 control arm** — the same machinery with `β` known — reproduces attempt 1's
+  `𝒜(c,κΔ)` to `0.982` at `Θ = 400` and `0.993` at `Θ = 1600`, matching attempt 1's own reported
+  ratios (`0.984–0.994` at `Θ = 400`). That validates the R1 apparatus against an independently
+  verified result before it is used on anything new.
+* `σ_B` `1 → 4` changes nothing (`0.9409` vs `0.9225`, within the drift of the two independent
+  training samples): the hedge-ratio constants really are universal.
+* The `κΔ = 1` row confirms Prop 6 at the **rate** level: the static prediction rises from
+  `0.00616` to `0.00666` (the factor `φ_μ(1) = 1.082` on `Γ₀`) and the measured ratio is
+  unchanged at `0.922`.
+
+The remaining `3–14%` under-shoot of the *hedge-ratio-only* column is the higher-order behaviour
+of both new channels, and it is quantified separately in §11.4 and §11.6 rather than left as an
+unexplained gap: at these cells `λ = κτ/Θ²` is `6.25e−4` (rows 1, 4–7), `2.5e−3` (row 2) and
+`1.56e−4` (row 3), where §11.4 measures the dynamic term's leading coefficient to be an
+over-statement by `3%`, `12%` and `1.5%` respectively — accounting for most of it, in the right
+order across rows, and always in the trader's favour.
 
 ### 11.4 The dynamic constant in isolation (`p7_hr_dynamic_channel.py`)
 
@@ -564,7 +581,33 @@ switches off everything but the wander (the trader is given the exact `s` and `�
 **directly from its Brownian law** via the KL representation — no OU path, no `Θ`, no time
 discretisation — so it evaluates the `λ`-expansion and nothing else.
 
-*(results table filled in below from `p7_hr_dynamic_channel.log`)*
+With `λ := κτ/Θ²`, the predicted dynamic shortfall is exactly `𝒞λ`. Measured ratio
+`shortfall / (𝒞λ)`, 150 000 draws per row:
+
+| `λ` | mean displacement variance `Γ₂λ` | `c=0.3, χ=0` | `c=0.3, χ=0.5` | `c=1.0, χ=0` |
+|---|---|---|---|---|
+| `1e−5` | `1.1e−4` | **1.0043** | **0.9989** | **0.9978** |
+| `3e−5` | `3.2e−4` | **1.0030** | **0.9961** | **0.9960** |
+| `1e−4` | `1.1e−3` | **0.9986** | **0.9867** | **0.9899** |
+| `3e−4` | `3.2e−3` | 0.9865 | 0.9623 | 0.9736 |
+| `1e−3` | `1.1e−2` | 0.9494 | 0.8952 | 0.9254 |
+| `3e−3` | `3.2e−2` | 0.8697 | 0.7735 | 0.8287 |
+| `1e−2` | `1.1e−1` | 0.7096 | 0.5760 | 0.6513 |
+| `3e−2` | `3.2e−1` | 0.5136 | 0.3801 | — |
+
+(MC standard errors `≤ 0.5%` of the shortfall throughout; the `E[𝐄²]` of the drawn sample
+matches `Γ₂` to `0.5%`, e.g. `10.812` vs `10.7583` at `χ=0`.)
+
+**The ratio converges to `1.000` as `λ → 0` in all three columns** — `𝒞 = QΓ₂/2` is the exact
+leading coefficient of the dynamic channel. Above `λ ≈ 3e−4` the leading term progressively
+**over-states** the loss, by 5% at `λ = 1e−3` and 29% at `λ = 1e−2`; the direction is favourable
+to the trader, so `𝒞κτ/Θ²` is a conservative bound. The saturation sets in earlier for larger
+`χ` and larger `c` (both raise the effective displacement relative to the band), and it sets in
+much earlier than a Gaussian `𝐄` would predict, because `E[𝐄⁴]/E[𝐄²]² = 4.83` against `3`.
+
+**Practical corollary.** The leading-order formula should be trusted for `λ = κτ/Θ² ≲ 3·10⁻⁴`,
+i.e. `κτ ≲ 3·10⁻⁴ Θ²` — which at `Θ = 100` means `κτ ≲ 3`, and at `Θ = 400` means `κτ ≲ 48`.
+Outside that, use it as an upper bound on the loss.
 
 ### 11.5 The adiabatic hypothesis (`p7_hr_rate_mc.py` R2) — direct trading MC
 
