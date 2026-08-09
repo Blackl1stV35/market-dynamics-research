@@ -16,7 +16,12 @@ not reported here. Arm Q0 was completed in a previous session
 
 ## 0. Verdict
 
-*(filled in at the end of this document — see §8.)*
+**Current: §G — PARTIALLY READY**, and the standing NO-GO on the frozen protocol
+holds. The verdict chain, newest last, each section written against the one
+before it: **§D** (first dev-scale run, FIX-FIRST) → **§E** (independent
+adversarial verification, DOWNGRADED / NO-GO) → **§F** (the §E fixes,
+implemented) → **§G** (adversarial review of those fixes, PARTIALLY READY, with
+the pre-GPU work list in §G.8).
 
 ---
 
@@ -1232,3 +1237,312 @@ calibration away. What now blocks the frozen protocol is the arithmetic in item
 3 above: whether the transport-specific component of `s_dir` is resolvable at an
 affordable `N` once the generator is calibrated. That is a cheap measurement,
 and it should be the next thing run.
+
+---
+
+# G. Adversarial review of the §F fixes (2026-08-10, before any GPU spend)
+
+**Verdict: PARTIALLY READY.** Three of the five fixes verify clean and one of
+them (the dispersion diagnosis) is the best piece of work in this problem so far.
+But two of the fixes leave a **defect that costs GPU hours to discover after the
+fact** (§G.5, §G.6), and one *published* number that the whole §F.6
+pre-registration is built on is **arithmetically wrong** (§G.4) — wrong in a way
+that would make the rerun un-interpretable against its own pre-stated
+expectations. All three are minutes of work and none of them needs a GPU.
+
+Recommended spend order is in §G.8. Short form: **run `dev` now** (it is ~15
+GPU-minutes and it settles §G.4 empirically), **do not run V1/V4/the ladder**
+until §G.5 is fixed, and **do not raise `N`** until §G.6 is fixed.
+
+Everything below is re-derivable with
+`research/problem8_synthetic_transport/p8_review_fixes.py` (read-only, trains
+nothing, written independently of `p8_dispersion_diag.py` and `p8_gate_run.py`),
+plus the direct raise-tests recorded in §G.1.
+
+## G.1 What verifies clean
+
+| §F claim | verdict |
+|---|---|
+| `frozen_cfg()` raises on: missing file, unparsable file, missing selection key, a pair its own `v2b_sweep` never evaluated, an `eps` the code would not use | **CONFIRMED** — all five exercised directly by moving/mutating `results/gate_v2.json`; all five raise `GateConfigError` |
+| `TR.N_BINS`/`SIGMA_SMOOTH` are `None`; `aw2_smoothed` and `PL.run` raise rather than default | **CONFIRMED** — both raise; the rejected `(8, 0.25)` pair is genuinely no longer expressible |
+| `save()` stamps the resolved config + `gate_v2.json` SHA + git rev into every output | **CONFIRMED** (with one literal shortfall, §G.7) |
+| `cmd_v3`'s bare-except fallback is gone and replaced by a raise + `driven_by` provenance | **CONFIRMED** |
+| the flow diagonalises in `Σ`'s eigenbasis and each eigendirection is a scalar ODE with exact gain `√λ` | **CONFIRMED** — re-derived by hand: `∫₀¹ c(τ)dτ = ½∫ d/dτ log σ_τ² dτ = log √λ`, and `gain()`/`terminal_ratio()` reproduce the identity (exact solution ⇒ ratio 1.0000 in both parameterisations) |
+| the white-base flow is stiff at this target: `c(τ)` peaks at ≈ `√λ/2` over a window of width ≈ `1/√λ`, which 8 uniform steps step straight over | **CONFIRMED** — this is why 0.276, and it is a real, well-understood failure mode, not a fitted story |
+| §7.4(b) is wired into `fidelity.pass`, on the same windowed estimator on both legs, with a CI resampled at the simulator's window count, and `acf_sim_positive_all10` is gone | **CONFIRMED** as coded (but see §G.6) |
+| `TR.s_dir`'s `s_loc + s_disp + s_shape` decomposition is exact, per-event and `F_t`-measurable | **CONFIRMED** — algebraic identity, no regression, no look-ahead |
+| `PL.p1`'s partial `rho` is Frisch–Waugh on `[1, controls]`, NW sandwich on the signal's coefficient | **CONFIRMED** |
+| V2c's `sigma_signal_orthogonal_to_x_t = sqrt(Var(resid) − σ_n²/2)` with `c = ½(a+b)` | **CONFIRMED** — correct noise bookkeeping for the two-draw estimator |
+
+## G.2 The dispersion fix is a genuine root-cause fix — and it silently changes the failure mode
+
+**It is not a cosmetic rescaling, and the three tests that would expose one all
+pass.** No sampled quantity is multiplied by a correction factor; `to_ref`/
+`from_ref` are exact inverses; `cumsum` is lower-triangular so the prefix-closure
+argument behind the causal coupling is untouched; and flow matching genuinely
+commutes with the transform (the interpolant is linear, and `cumsum` is a
+bijection, so the conditioning σ-algebras — and hence the conditional
+expectations that define the marginal velocity — map through exactly). The
+decisive evidence is the controlled experiment in §F.2: **the same trained
+weights**, sampled at 8/32/128 steps, move the dispersion ratio 0.457 → 0.578 →
+0.619. Under-training does not respond to step count. The diagnosis is right.
+
+**What §F does not say, and should.** The amended reference measure is
+`N(0, σ̂_t)` increments, i.e. a driftless random walk at the trailing scale —
+which is *already almost the target's own unconditional law*. The increment
+covariance's eigen-sds span **1.02 to 1.72** against the base's 1.0
+(`gate_dispersion.json`), where the path covariance spanned 0.57 to 44.9. That
+is precisely why the fix works, and it is also its cost: the generator is now
+handed most of the marginal law for free. Under the white base a generator that
+learned nothing produced an obviously broken blob; under the Brownian base a
+generator that learns nothing produces a **plausible, correctly-scaled,
+conditionally-uninformative market**. The failure mode moved from loud to
+silent, and §7.4 as amended does not detect the silent one — §G.3.
+
+Two smaller notes on the same fix:
+
+- **The frozen operating point carries a known ~4 % discretisation bias.**
+  `gate_dispersion.json`'s brownian rows converge to ≈ 1.06–1.08 (euler-128
+  1.069, heun-32 1.084) while the frozen heun-8 sits at **1.110**. §7.4(d3)
+  measures this as a −3.3 % drift against a 5 % band, so it passes — but the
+  margin is 1.7 pp, on a `small`-rung 12-epoch model, and the `mid`-rung
+  40-epoch rerun could land either side. That is a declared risk, not a defect;
+  the response if it fails is to raise the step count, which is cheap.
+- **`val_S` 5.628 (white) vs 1.763 (brownian) is not evidence of anything.**
+  Those are velocity-matching MSEs in two different coordinate systems. §F.2
+  cites the gap as visible confirmation of the homoscedasticity benefit; it is
+  not a comparable pair. The homoscedasticity argument stands on its own (the
+  terminal path coordinate carried ~32× the first's variance, 9.16²/1.62²) and
+  does not need this number.
+
+## G.3 The calibration gate is a **marginal**-calibration gate — measured, not asserted
+
+§7.4(d) would have caught the observed defect decisively (a 3.9× narrow law
+scores dispersion ratio ≈ 0.21 and cov90 ≈ 0.30). It is not security theatre
+against *that*. But it has close to zero power against the failure mode §G.2
+says the fix creates. Scored on the dev region, for the **zero-velocity null
+model** — a generator whose velocity field is identically zero, so its output
+*is* the new reference measure:
+
+| §7.4(d) criterion | zero-velocity null | verdict |
+|---|---|---|
+| (d2) dispersion ratio, band [0.75, 1.33] | rms(`a_t`) 1.1365 ÷ `a_real` 1.0544 = **1.078** | **PASS** |
+| (d1) cov90, 0.90 ± 0.05 | **0.8957** | **PASS** |
+| (d1) cov50, 0.50 ± 0.05 | **0.5823** | FAIL |
+| (d3) ODE stability, ±5 % | a zero velocity field has no step dependence, drift **0.000** | **PASS** |
+
+And the single failure is not about conditional content at all — it is the
+Gaussian base missing the pooled standardised kurtosis of 15.2. Give the same
+conditionally-uninformative model the correct pooled *shape* and it scores
+**cov50 = 0.5000, cov90 = 0.9000 by construction**, i.e. a clean sweep of
+§7.4(d).
+
+**This is in scope for §7.4 and not for the ablation ladder.** §7.6 leans on the
+property that triggers (i)–(iv) are evaluable *before any OOS number exists*;
+"the generator is marginally perfect and carries no conditional information" is
+exactly a case where "the hypothesis was not tested", and the S⁻/S_static ladder
+that would reveal it is downstream of the OOS run.
+
+**Fix (cheap, CPU, and it must benchmark against the reference measure itself,
+because the unconditional law is no longer a benchmark the model has to earn):**
+add a §7.4(d4) *sharpness/skill* criterion — the CRPS (closed-form from the 256
+sampled paths) or log-score of `μ̂_t` against the realised next block must beat
+`N(0, σ̂_t√60)`, the reference measure, with a bootstrap CI on the skill score
+excluding zero. Note that a "does `a_t` track realised vol?" check will **not**
+do: the reference measure is already scaled by `σ̂_t`, so the null model's `a_t`
+correlates 0.43 with the ex-post realised ratio all by itself.
+
+## G.4 §E.3/§E.4/A5/§F.6 are built on a benchmark that is the wrong functional
+
+`a_t := sd(μ̂_t)/sd(ν_t)` is a per-event dispersion ratio. §E.3 benchmarked it
+against **0.855 = the *median* of `block realised vol / trailing sd`**, and
+every downstream number in §E.4, A5 and §F.6 treats 0.855 as the value a
+calibrated `a_t` takes, *held constant*. Measured on the dev gate's own
+3,000-event window:
+
+| statistic | value |
+|---|---|
+| `sd( (Y_next − mean ν)/sd ν )` — the moment-matched benchmark, and what `p8_gate_run` actually gates on | **1.0544** |
+| `median( block rv / sd ν )` — §E.3/§E.4/A5's "0.855" | 0.8629 |
+| `mean( block rv / sd ν )` | 0.9843 |
+| **`rms( block rv / sd ν )`** | **1.1365** |
+| **`sd( block rv / sd ν )`** | **0.5682** |
+
+Because `Var(z_next) = E[a_t²] + Var(conditional mean / sd ν)` and the second
+term is ~0, the moment a calibrated generator has to match is **`rms(a_t)`, not
+`median(a_t)`** — so the *code* uses the right benchmark and the *design text*
+uses the wrong one. The two halves of the fix stage already disagree and it went
+unnoticed: `gate_dispersion.json`'s calibrated brownian/heun-8 run measures
+`a_gen_rms = 1.1097` against `a_real = 0.9899`, i.e. ≈ 1.1, not 0.855.
+
+**Consequences, in order of how much they matter.**
+
+1. **A5's "even a perfectly calibrated generator leaves `s_dir` ~92 % collinear
+   with `x_t` … no amount of generator quality removes it" is an artefact of
+   setting `sd(a_t) = 0`.** With `s_loc` at its measured sd of 0.0415:
+
+   | assumed `a_t` | sd(`s_dir`) | R² on `z_t` |
+   |---|---|---|
+   | 0.855, constant (A5) | 0.153 | **0.927** |
+   | `a_real` = 1.054, constant | 0.069 | 0.636 |
+   | trailing-vol forecast `σ̂_t√60 / sd ν` | 1.829 | **0.239** |
+   | ex-post realised ratio (oracle bound) | 1.892 | **0.127** |
+
+   The collinearity is a strong function of `sd(a_t)`, which any calibrated
+   conditional law has in quantity (0.57 on the realised ratio). It is *not*
+   structural to design §4.1. The A5 control is still the right thing to do —
+   it is nearly free and it removes a component both arms genuinely share — but
+   its stated justification is false and would be frozen into the spec.
+2. **§E.4's projection that a calibrated generator fails V2c at `λ ≈ 0.46`, and
+   §F.6 item 3's "expect `N_for_lambda_0868` in the high hundreds to low
+   thousands", rest on `σ_signal = |a−1|·sd(z) = 0.1445`** — the same constant-
+   `a_t` arithmetic. Once `a_t` varies, the orthogonalised signal is far larger
+   and V2c may well pass at `N = 256`. **The "blocking arithmetic" §F.6 names as
+   the one remaining question may not block at all.**
+3. **§F.6 item 2's pre-stated expectation — "`sd(s_dir)` drops 0.777 → ~0.15,
+   R² on `z_t` 0.970 → ~0.92, a calibrated generator makes the signal smaller"
+   — is likely backwards in both quantities.** That matters more than being
+   wrong would normally: a pre-registration exists so the rerun is a test rather
+   than a description, and one derived from a mis-matched statistic guarantees a
+   "surprise" that then gets interpreted after the fact.
+4. §F.2's "measured deficit 0.259 against a discretisation prediction of 0.276,
+   only ~6 % attributable to model error" becomes `0.221 / 1.054 = 0.210`
+   against 0.276 — a 24 % gap, not 6 %. **The diagnosis survives untouched** (it
+   rests on the step-count experiment, not on this ratio), but the "essentially
+   exactly" framing is the 0.855 benchmark flattering the story.
+
+**Fix:** re-state §E.3's benchmark, §E.4's projection, A5's justification and
+§F.6's items 2–3 against `rms(a_t)` with `sd(a_t)` carried explicitly, *before*
+the rerun. `dev_signal_stats` already reports `a_t`'s mean and sd, so the rerun
+measures the input to the corrected arithmetic directly. Documentation work, no
+GPU.
+
+## G.5 The amended statistic is not the statistic V1 and V4 validate — **blocker**
+
+A5 moved the DIR read-out to the `z_t`-controlled P1 and `ΔR²`. `PL.summarise`
+implements that. But:
+
+- **`cmd_v4.stat` calls `PL.p1(r["y_ret"], r["D_ret"], r["s_dir"])` with no
+  controls.** V4 is the gate that validates **N1**, and N1 is §5.2's *primary
+  significance null* for §7.6. So the surrogate null's size is being measured on
+  the pre-amendment statistic while §7.6 reads the amended one.
+- **`_synth_run`'s `subsamples` block is likewise uncontrolled**, and V1's size
+  criterion is `pass_DIR_size = frac_abs_t_gt_1p96 ≤ 0.15 and abs(dirs["rho"]) <
+  0.03` — the first term from the **uncontrolled** per-chunk `p1`, the second
+  from `summarise`'s **controlled** partial `rho`. Two different statistics
+  inside one criterion.
+- V0's headline `pass` does use the controlled partial `rho` (correct); its
+  subsample diagnostics do not.
+
+This is the same class of defect A1 was written for, one level up: *no stage may
+validate a different statistic from the one the decision rule reads*. It is a
+one-line fix in three places (`controls=r["z_t"]`), and it is a blocker
+specifically because discovering it later means **re-running V1 and V4**, which
+are the expensive synthetic gates.
+
+(Checked and clear: V0's planted regime lives in the path-*area* coordinate and
+block `b`'s total return is unchanged in distribution, so controlling for `z_t`
+removes only the small persistence-mediated part of the plant. V0 remains a
+valid recovery test under the controlled statistic.)
+
+## G.6 §7.4(b)'s strictness is coupled to `n_paths` — **blocker, and it interacts with the plan**
+
+```python
+sim_windows = absim[::97]                       # absim rows = n_events × n_paths
+lo_ci, hi_ci = acf_ci(per_real, n_draw=sim_windows.shape[0], ...)
+```
+
+`n_draw` is proportional to `n_paths`, and the CI half-width scales as
+`1/√n_draw`. Raising `N` from 256 to 1,024 — which is exactly what §F.6 item 3
+plans to do if V2c fails — quadruples the simulated window count and **halves
+the fidelity CI, making §7.4(b) twice as strict for a reason that has nothing to
+do with fidelity.** A pre-registered criterion whose threshold moves with an
+unrelated sampling parameter is not pre-registered.
+
+**Fix:** freeze `n_draw` at the value the §7.4(b) pre-registration was reasoned
+about (4,054, the count at `N = 256`), or subsample a fixed number of simulated
+windows independent of `N`, and record the choice in `_config`.
+
+Two smaller §7.4(b) items that should be settled in the same edit, since the
+criterion is outcome-determining for §7.6(iv):
+
+- the real leg uses **all 17,519** dev blocks, so the CI is centred on a
+  24-month mean while the simulated events are the last ~4 months. §E.2 checked
+  the eval-window-only version too (n = 1,536, also 0/10); the code computes
+  only one. Report both, pre-register which binds.
+- the CI accounts for neither the *simulated* mean's own sampling error nor the
+  within-event correlation of the 256 paths per event (the true effective
+  `n_sim` is below 4,054). Both make the gate slightly stricter than stated.
+  Irrelevant at the observed 4–26 sd deviations; not irrelevant if the fixed
+  generator lands near the boundary.
+
+## G.7 Smaller items, none blocking
+
+1. **`frozen_cfg` does not check `gate_v2.json`'s own verdict**, while
+   `frozen_v3` refuses on `pass: false`. The committed `gate_v2.json` records
+   `verdict.V2_pass_pending_real_v2c: false` (and three other `false` flags,
+   stale relative to §4.1–4.3's corrections) and is accepted. Either check it or
+   rewrite the stored verdict block so a reader cannot conclude V2 failed.
+2. **`frozen_v3()` is dead code** — nothing calls it, so the V3 geometry is
+   still not consumed anywhere.
+3. **`_config` omits `n_paths` and `seed`**, which §D.5 and A1 enumerate
+   literally ("the resolved `(bins, sigma, eps, N, seed)`"). `cmd_v4` records
+   neither anywhere in its output.
+4. **`N_for_lambda_0868` assumes `σ_noise ∝ N^{−1/2}`.** V2 measured the
+   exponent at 0.456, which makes the required `N` scale as `ratio^{2.19}`, not
+   `ratio²` — so the reported figure is optimistic, and §F.6 turns it into a
+   decision rule. Report both.
+5. **`pass_ode` compares 1× and 4× steps with independent base draws.** Common
+   random numbers would isolate the discretisation exactly and cost nothing, on
+   a criterion whose measured margin is 3.3 % against a 5 % band.
+6. **The linear `z_t` control under-removes, not over-removes.** By
+   Frisch–Waugh it strips only the component of `s_dir` linear in `z_t`; the
+   `a_t·z_t` interaction survives, and A5's own text calls that interaction "a
+   genuine state × vol interaction … not pure restatement" while claiming it is
+   removed. So the answer to "does the fix risk removing signal along with the
+   confound" is **no — it errs the other way**, and a REJECT could still be
+   driven by vol-modulated momentum that needs no simulation at all. The raw
+   material to close this is already computed (`DIR:Sshape_vs_D`); §7.6 clause 2
+   should say whether `s_shape` corroborating is required, or add `a_t` and
+   `a_t·z_t` to the control set.
+7. **§F.3's smoke evidence is not committed.** "4 of 10 lags inside,
+   `pass_acf = false`" is claimed but `results/gate_dev_smoke.json` is still the
+   pre-fix file (no `_config`, no `calibration`, no `acf_*` fields). The amended
+   `cmd_dev` adds several new code paths (`torch.quantile` on the sim readouts,
+   the 4×-step resample, the calibration block, `s_shape` through the V2c loop).
+   Re-run the smoke and **commit the JSON** so the code path is evidenced rather
+   than asserted.
+8. **`sample()` now precomputes `steps+1` context caches** instead of
+   recomputing one per step — fine on a 4090 (~0.5 GB at the 4× check, `mid`
+   rung), but it is a new memory scaling in `steps`, and `n_paths` scales the
+   trunk activations. Check headroom at whatever `N` the rerun selects rather
+   than discovering it at hour three.
+
+## G.8 What to spend, and in what order
+
+Nothing below needs a GPU except step 4.
+
+1. **Fix §G.5** (`controls=r["z_t"]` in `cmd_v4.stat` and in `_synth_run`'s
+   subsample loop). ~10 lines. Without it V1 and V4 have to be re-run.
+2. **Fix §G.6** (freeze `n_draw`; report the eval-window CI alongside). ~10
+   lines. Without it the fidelity verdict changes when `N` changes.
+3. **Correct §G.4's arithmetic** in §E.3, §E.4, A5 and §F.6, and re-state §F.6's
+   items 2–3 as functions of `rms(a_t)` and `sd(a_t)`. Documentation only, but
+   it must happen *before* the rerun or the pre-registration is worthless.
+4. **Run `dev` and commit `gate_dev.json` + `dev_signals.npz`.** ~15 GPU-minutes
+   at 2× sampling. This settles §G.4 empirically — the run reports `a_t`'s mean
+   and sd, `r2_on_x_t_zscore` and `N_for_lambda_0868` directly — and it
+   exercises every new code path (§G.7 item 7).
+5. **Add §7.4(d4), the sharpness/skill criterion** (§G.3), and re-run the
+   calibration block. CPU-cheap; it can ride along with step 4's rerun.
+6. **Then, and only then**, the capacity ladder, V0, V1, V4 and the V3 re-run —
+   the several-GPU-hour part, and the part §G.5 would otherwise force you to
+   repeat.
+
+**On the standing NO-GO.** It stands, and §F.6 is right that the character of
+the blocker changed. But §F.6 names the wrong blocker: the open question is not
+"is the transport-specific component resolvable at an affordable `N`" (§G.4
+suggests it may be comfortably resolvable), it is **"does this generator carry
+any conditional information at all, now that the reference measure hands it the
+marginal law for free"** — and the gate suite as it stands cannot answer that.
+§G.8 items 4 and 5 are what turn that into a measurement.
