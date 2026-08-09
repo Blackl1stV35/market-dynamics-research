@@ -1,6 +1,9 @@
 # Problem 7 / OP1 — hedge-ratio estimation error in OU statistical arbitrage
 
-**Attempt 2.** 2026-08-07 / 2026-08-09, branch `problem7-statarb-hedgeratio`.
+**Attempt 2.** 2026-08-07 / 2026-08-09 / 2026-08-10, branch `problem7-statarb-hedgeratio`.
+*(The 2026-08-10 pick-up session finished the two Monte-Carlo experiments left unrun by a session
+crash, added an independent from-scratch re-derivation of every constant, added a numerical test
+of Theorem 9, and corrected three errors — see the errata in §8, §12.5 and §12.3.)*
 Target: open item **5** of `notes/problem7_statistical_arbitrage/attempt1.md` §10 —
 
 > **5. Hedge-ratio error.** The dangerous mis-specification (Holý–Černý §5.3, verbatim: a wrong
@@ -32,7 +35,8 @@ JSON and `.log` files.
 | **Theorem 7 (main)** — `R/Π̃* = 1 − (𝒜+ℬ)/Θ − 𝒞·κτ/Θ² + h.o.t.` with `ℬ, 𝒞` explicit | **PROVEN modulo (H3)**; (H3) now *directly tested* against a trading MC and confirmed to `≤1.1%` at `λ ≤ 2.5e−3`, `χ = 0` (§11.6); both constants confirmed as exact leading coefficients in isolation (§11.4, §11.5) | 0.88 (`χ=0`) |
 | — the same, for **correlated legs** `χ ≠ 0` | (H3) tested only at `λ = 1e−2`, where it errs by `9.8%`; the `χ²` sampling correction is also underived | 0.70 |
 | **Cor 8** — at `χ=0`, `ℬ/𝒜 = 2/(1+¼Ψ′²) ∈ [1.6372, 2]` at **every** cost level | **PROVEN** given Thm 7; constants re-derived independently | 0.90 |
-| **Theorem 9 (self-protection, restated)** — sign survives (`PnL → +∞` a.s.), **rate does not** (`→ 0` like `τ^{−1/2}`), drawdown is a.s. unbounded | **PROVEN** | 0.90 |
+| **Theorem 9 (self-protection, restated)** — sign survives (`PnL → +∞` a.s.), **rate does not** (`→ 0` like `τ^{−1/2}`), drawdown is a.s. unbounded | **PROVEN**; all three parts now MC-confirmed against a `β`-known control (§11.7) — `√τ` fits the PnL to `1.0%` where linear-in-`τ` fails at `12%`, and conversely for the control | 0.94 |
+| — its **prefactor** `N(τ) ≍ |e|σ_B√τ/Ĥ` | **REFUTED** and replaced (§11.7): the `|e|`-dependence is *inverted*; correct law `E[N] ≈ ρ*w_eff√(2τ/π)/(|e|σ_B)`, `w_eff` recovered as `1.672`/`1.602` from two independent arms | 0.85 |
 | **Cor 10** — break-even span `Θ*(δ, κτ)` in closed form; the `T* ∝ √τ` law | **PROVEN** given Thm 7 | 0.80 |
 | **Conj 11** — FM-OLS/DOLS kill the whole `χ²` part, giving `ℬ = 2Q(1−χ²)` | **CONJECTURE** (mechanism identified, not proved) | 0.5 |
 
@@ -540,11 +544,14 @@ hedge-ratio error ("unbounded losses"). Both are right, about different things.
 > limit.
 >
 > **(b) The rate does not survive.** The number of band traversals in `[0,τ]` is
-> `N(τ) ≍ |e|σ_B√τ/Ĥ` (Brownian scaling of band crossings), so
+> `N(τ) = Θ(√τ)` — by Brownian scaling, `N` depends on `(v, Ĥ, τ)` only through `v√τ/Ĥ` — so
+> [**the prefactor originally written here, `N(τ) ≍ |e|σ_B√τ/Ĥ`, is wrong: see the correction at
+> the end of §11.7. The `√τ` scaling below, and parts (a) and (c), are unaffected.**]
 > ```
-> PnL(τ)/τ  ≍  (2Ĥ − c̃)|e|σ_B / (Ĥ √τ)  →  0        like τ^{−1/2} ,
+> PnL(τ)/τ  =  (2Ĥ − c̃) N(τ)/τ  =  Θ(τ^{−1/2})   →  0 ,
 > ```
-> a.s. and in expectation. The long-run rate is `0`, not positive.
+> a.s. and in expectation. The long-run rate is `0`, not positive. (§11.7 measures the constant:
+> `PnL(τ)/τ ≈ (2Ĥ−c̃)ρ*w_eff√(2/π)/(|e|σ_B√τ)`.)
 >
 > **(c) Drawdown does not survive.** Between hitting times the mark-to-market of the open position
 > is `pos·(X̂_t − X̂_{σ_k})`, whose infimum over `t` is a.s. `−∞` as `k → ∞`. **This is exactly
@@ -655,14 +662,34 @@ Three things to read off.
   `0.00616` to `0.00666` (the factor `φ_μ(1) = 1.082` on `Γ₀`) and the measured ratio is
   unchanged at `0.922`.
 
-The remaining `3–14%` under-shoot of the *hedge-ratio-only* column is the higher-order behaviour
-of both new channels, and it is quantified separately in §11.4 (dynamic) and §11.5 (static)
-rather than left as an unexplained gap: at these cells `λ = κτ/Θ²` is `6.25e−4` (rows 1, 4–7),
-`2.5e−3` (row 2) and `1.56e−4` (row 3), where §11.4 measures the dynamic term's leading
-coefficient to be an over-statement by `3%`, `12%` and `1.5%` respectively, while §11.5 measures
-the static term to be an over-statement by `4.5%` at `Θ = 400` and `1.2%` at `Θ = 1600` — together
-accounting for essentially all of it, in the right order across rows, and always in the trader's
-favour.
+The remaining `3–18%` under-shoot of the *hedge-ratio-only* column is the higher-order behaviour
+of the two new channels, and it is **measured** in §11.4 (dynamic) and §11.5 (static) rather than
+left as an unexplained gap. Rescaling each cell's predicted static and dynamic pieces by the
+saturation factors those two isolated experiments measure at the same `(c, χ, Θ)` and
+`(c, χ, λ)`:
+
+| cell | `emp` | leading order | ratio | saturation-corrected | ratio |
+|---|---|---|---|---|---|
+| `c=0.3 χ=0 Θ=400 κτ=100` | 0.009500 | 0.010298 | 0.923 | 0.010016 | **0.948** |
+| `c=0.3 χ=0 Θ=400 κτ=400` | 0.019380 | 0.022718 | 0.853 | 0.020648 | **0.939** |
+| `c=0.3 χ=0 Θ=1600 κτ=400` | 0.002498 | 0.002574 | 0.970 | 0.002559 | **0.976** |
+| `c=0.3 χ=0.5 Θ=400 κτ=100` | 0.019577 | 0.022282 | 0.879 | 0.021020 | **0.931** |
+| `c=0.3 χ=0.8 Θ=400 κτ=100` | 0.034740 | 0.040976 | 0.848 | 0.038122 | **0.911** |
+| `c=1.0 χ=0 Θ=400 κτ=100` | 0.012478 | 0.013834 | 0.902 | 0.013278 | **0.940** |
+| `c=3.0 χ=0 Θ=400 κτ=100` | 0.023815 | 0.028960 | 0.822 | 0.027797 | **0.857** |
+| `c=0.3 χ=0 Θ=400 κτ=100, κΔ=1` | 0.010266 | 0.011140 | 0.922 | 0.010835 | **0.948** |
+| `c=0.3 χ=0 Θ=400 κτ=100, σ_B=4` | 0.009690 | 0.010298 | 0.941 | 0.010016 | **0.967** |
+
+That closes roughly **half** the gap, uniformly and in the right direction. Of the ~5% that
+remains at `Θ = 400`, most is the `O(Θ^{−1/2})` remainder of Proposition 1, which the isolated
+experiments deliberately exclude by drawing the Brownian functionals from their limit law: §11.2
+measures `Γ₀` and `Γ₂` themselves to be `2.9%` and `1.9%` low at `Θ = 400`, and applying those two
+numbers on top brings row 1 to `0.973`. The last few percent is **cross-channel non-additivity** —
+§11.4 and §11.5 each switch the other channel off, but jointly the displacement is
+`m̂ + wander` and `Φ` is not globally quadratic, so the two saturations compound rather than add.
+That residual is not computed here, and it is in the trader's favour throughout. The `c = 3` row
+(`0.857`) is the worst and is expected to be: saturation is strongest at large `c`, and `c = 3` is
+outside the range of the isolated tables, so its correction is extrapolated from `c = 1`.
 
 ### 11.4 The dynamic constant in isolation (`p7_hr_dynamic_channel.py`)
 
@@ -710,13 +737,37 @@ m̂ = √(2/Θ)·M ,   M := ξ + 𝐄·W̃(1) ,   ξ := χW^c(1) + √(1−χ²)
 so there is no OU training path, no time discretisation, and no `O(Θ^{−1/2})` remainder from
 Proposition 1. What is left under test is the `1/Θ` expansion itself, and Theorem 4 directly.
 
-**(T-A) Theorem 4, measured.** `E[M²]` against `1 + Γ₀ + 2Γ₁ = 3 + g₁χ²` (4 000 000 draws):
+**(T-A) Theorem 4, measured.** `E[M²]` against `1 + Γ₀ + 2Γ₁ = 3 + g₁χ²`, 4 000 000 draws per row
+— *this is the tripling (Cor 4.1) measured directly, with no OU path anywhere in the experiment*:
 
-*(filled in from `p7_hr_static_channel.log`)*
+| `χ` | `E[M²]` measured | predicted `3 + g₁χ²` | `z` |
+|---|---|---|---|
+| 0 | 2.9983 ± 0.0028 | **3.0000** | −0.59 |
+| 0.5 | 5.6875 ± 0.0059 | **5.6896** | −0.34 |
+| 0.8 | 9.8746 ± 0.0094 | **9.8853** | −1.14 |
+
+(and `E[𝐄²]` in the same draws is `10.7561 / 20.3773 / 35.4253` against `Γ₂ = 10.7583 / 20.3893 /
+35.4136`.) Theorem 4 is therefore confirmed **as a statement about the trader's realised location
+error**, not merely as an identity between quadratures.
 
 **(T-B) the static shortfall.** Measured ratio `shortfall / (Q(c)(3+g₁χ²)/Θ)`:
 
-*(filled in from `p7_hr_static_channel.log`)*
+| `χ` | `c` | `Θ=25` | `50` | `100` | `400` | `1600` | `6400` | `25600` |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0.3 | 0.7676 | 0.8621 | 0.9233 | 0.9786 | 0.9941 | 0.9981 | **0.9991** |
+| 0 | 1.0 | 0.7106 | 0.8207 | 0.8969 | 0.9703 | 0.9919 | 0.9975 | **0.9990** |
+| 0.5 | 0.3 | 0.6224 | 0.7524 | 0.8512 | 0.9553 | 0.9880 | 0.9967 | **0.9989** |
+| 0.5 | 1.0 | 0.5553 | 0.6940 | 0.8078 | 0.9388 | 0.9832 | 0.9954 | **0.9986** |
+| 0.8 | 0.3 | 0.5306 | 0.6755 | 0.7959 | 0.9348 | 0.9816 | 0.9945 | **0.9978** |
+| 0.8 | 1.0 | 0.4616 | 0.6096 | 0.7424 | 0.9118 | 0.9747 | 0.9927 | **0.9974** |
+
+**The ratio converges to `1.000` in all six columns**, so `ℬ = Q(Γ₀+2Γ₁)` is the exact leading
+coefficient of the static channel, exactly as §11.4 established for `𝒞`. The `1−ratio` deficit
+halves per `4×` in `Θ` in the tail, i.e. the correction is `O(Θ⁻¹)` relative — a genuine
+second-order term, not a mis-specified first-order one. As with the dynamic channel the leading
+term **over-states** the loss (ratio `< 1` everywhere), so it is conservative; and the saturation
+sets in earlier for larger `c` and larger `χ`, for the same reason (both raise the displacement
+relative to the band, pushing the policy out of the quadratic region of `Φ`).
 
 ### 11.6 The adiabatic hypothesis (H3), isolated  (`p7_hr_adiabatic_test.py`)
 
@@ -770,6 +821,59 @@ Read this as three separate statements.
   component correlated with the very excursions the policy is trading, which is exactly what the
   "slowly displaced centre" picture throws away. This is a genuine limitation and is recorded in
   §12 as an open item; the `χ ≠ 0` arm of (H3) is tested only at large `λ`.
+
+### 11.7 Theorem 9 — the `τ^{−1/2}` law, measured (`p7_hr_theorem9_mc.py`)
+
+Theorem 9 was, until this run, the only major claim in the note with **no** numerical support: it
+is argued from Lévy's downcrossing theorem and the oscillation of Brownian motion. Because it
+conditions on the training draw, it can be tested directly: fix `e` (hence the wander volatility
+`v = |e|σ_B = d·s`) and fix `Ĥ`, then trade the real threshold strategy on the real contaminated
+path `V = X + w`. One simulated path per replication is checkpointed at `κτ = 25 … 6400`, so all
+horizons share random numbers; 6000 replications per arm; `c = 0.3`, `κΔ = 0.01`, BGK correction
+applied identically. **`d = 0` is attempt 1's setting and is the control.**
+
+| arm | `PnL/τ` at `κτ = 25 → 6400` | fit `A√τ + B` | fit `aτ + b` | log-log slope of `PnL/τ` (tail) | `P(PnL>0)` | worst MtM `25 → 6400` |
+|---|---|---|---|---|---|---|
+| `d = 0` | 0.3991 → **0.4029** (flat) | max resid **18.0%** | max resid **0.0%** | **+0.0003** | 1.0000 | −1.36 → −2.52 |
+| `d = 0.05` | 0.3944 → **0.1423** | max resid **2.6%** | max resid 12.2% | **−0.292** | ≥0.9997 | −1.38 → −5.10 |
+| `d = 0.10` | 0.3750 → **0.0786** | max resid **1.0%** | max resid 11.7% | **−0.391** | ≥0.9995 | −1.44 → **−8.38** |
+
+* **(9a) confirmed.** `2Ĥ − c̃ = 1.034 > 0` in every arm, `E[PnL]` grows without bound
+  (`502.9` at `κτ = 6400` and still rising), and `P(PnL > 0) ≥ 0.9995` everywhere. The sign
+  survives.
+* **(9b) confirmed.** With hedge-ratio error the cumulative PnL is a clean `A√τ + B` (residuals
+  `1.0%` and `2.6%`) and *not* linear in `τ` (residuals `12%`); with `β` known it is exactly
+  linear (residual `0.0%`) and `√τ` fails (`18%`). The local log-log slope of `PnL/τ` marches
+  monotonically `−0.087 → −0.429` as `κτ` goes `25 → 6400` at `d = 0.10`, i.e. towards `−1/2`
+  from above, exactly as a `A√τ + B` law with `B < 0` requires. **The rate does not survive.**
+* **(9c) confirmed.** The worst open-position mark-to-market grows as a power of `τ`
+  (slope `+0.371` at `d = 0.10`, `+0.276` at `d = 0.05`) while the `d = 0` control is
+  essentially flat (`+0.080`, the `O(√log τ)` growth of the maximum excursion of a *stationary*
+  process — correctly not a power law). **The drawdown does not survive.**
+
+> **Correction to Theorem 9(b)'s prefactor (2026-08-10).** §10 wrote
+> `N(τ) ≍ |e|σ_B√τ/Ĥ`, reading the traversal count straight off Lévy downcrossing for the
+> wander. **The `τ^{1/2}` scaling is right; the dependence on `|e|` is inverted.** The data say
+> `N` *falls* as `|e|` grows: halving `d` from `0.10` to `0.05` roughly **doubles** `N/√τ`
+> (`6.62 → 12.69`). The mechanism the naive reading misses is that the traversals are supplied by
+> the **OU's own oscillation** during the time the wander parks the spread near the band, not by
+> the wander's own crossings. The occupation time of a driftless BM of volatility `v` in a fixed
+> window of width `w` over `[0,τ]` is `≈ w√(2τ/π)/v`, so
+> ```
+> E[N(τ)]  ≈  ρ*(c) · w_eff · √(2τ/π) / v ,        τ ≫ (Ĥ/v)² ,
+> ```
+> with `ρ*(c)` the oracle's own traversal rate (measured `0.3514` in the `d = 0` arm) and `w_eff`
+> an `O(s)` window width. Solving for `w_eff` from the two arms independently gives
+> **`1.672` and `1.602`** — agreeing to `4%`, which is the real confirmation that this, and not
+> the published prefactor, is the operating mechanism. Consequences: the asymptotic rate is
+> ```
+> PnL(τ)/τ  ≈  (2Ĥ − c̃) ρ* w_eff √(2/π) / ( |e|σ_B √τ )  ∝  1/(|e|√τ) ,
+> ```
+> which is still `→ 0` like `τ^{−1/2}` (so Theorem 9(b) as a *statement* stands, and 9(a), 9(c)
+> are untouched), but a *larger* hedge-ratio error lowers the asymptotic rate rather than raising
+> the traversal count. This regime is `τ ≫ (Ĥ/v)²` and is disjoint from Theorem 7's
+> small-displacement expansion; the two are the first and third rows of §10's three-regime table
+> and do not compete.
 
 ---
 
@@ -838,6 +942,10 @@ Read this as three separate statements.
 | `p7_hr_beta_law.py` (+ `_results.json`, `.log`) | **C1–C6** by exact-transition MC; two prediction bugs in the preserved version fixed |
 | `p7_hr_rate_mc.py` (+ `_results.json`, `.log`) | **Theorem 7** semi-exactly (R1, with an OP1 control arm) and by direct trading MC (R2, the (H3) test) |
 | `p7_hr_dynamic_channel.py` (+ `_results.json`, `.log`) | the dynamic constant `𝒞` isolated, `λ` swept over 3.5 decades |
+| `p7_hr_static_channel.py` (+ `_results.json`, `.log`) | the static constant `ℬ` isolated, `Θ` swept over 3 decades; Theorem 4 measured directly *(written pre-crash, first run 2026-08-10)* |
+| `p7_hr_adiabatic_test.py` (+ `_results.json`, `.log`) | **(H3) alone**: the adiabatic model vs a direct trading MC of the same statistic *(written pre-crash, finished 2026-08-10)* |
+| `p7_hr_indep_check.py` (+ `_results.json`) | **independent re-derivation**: `g₁…g₅` from a discretised covariance with no KL analytics and no MC; Theorem 4 symbolically in sympy; found the `ℬ` display error *(2026-08-10)* |
+| `p7_hr_theorem9_mc.py` (+ `_results.json`, `.log`) | **Theorem 9** by direct trading MC: the `τ^{−1/2}` rate decay and the `√τ` drawdown growth, against a `d = 0` control *(2026-08-10)* |
 | `p7_hr_tables.py` (+ `_results.json`, `.log`) | the constant tables, `ℬ/𝒜` bounds, break-even spans, frozen-hedge horizons, worked calibrations |
 
 ## 14. Citation position
