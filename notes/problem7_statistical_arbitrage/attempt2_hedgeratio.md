@@ -19,6 +19,20 @@ and uses its notation without restating it.
 Scripts: `research/problem7_statarb/p7_hr_*.py`, all results reproducible from the committed
 JSON and `.log` files.
 
+> **Adversarially verified 2026-08-10.** Verdict and full evidence chain: the problem-7 row of
+> `ROADMAP.md`. Independent rebuild: `research/problem7_statarb/p7_hr_adversarial_verify.py`
+> (+ `_results.json`), which imports nothing from `op1_core.py` or any `p7_hr_*.py` — `G` from
+> `erfi` rather than `dawsn`, a fresh `a*(c)` solver, a fresh Simpson path MC, a fresh
+> OU+I(1)+OLS training MC with new seeds, fresh trading MCs. Summary: **Props 1–3, Theorem 4,
+> Cor 4.1, Props 5–6, Theorem 7 at `χ=0`, Cors 8–9 and Theorem 9 all CONFIRMED**; every proof
+> step re-derived by hand; the Isserlis reductions (previously supported only by a 3–4 digit MC)
+> **proved symbolically for a general bivariate normal**; the corrected Theorem 9(b) prefactor
+> **confirmed and strengthened** on four wander levels instead of two. **One DOWNGRADE:**
+> Theorem 7 / (H3) at `χ ≠ 0` omits a channel that is *linear* in `e` (§11.8 below, new open
+> item 10) — it is exactly zero at `χ = 0`, it does not move any constant, but it is in the
+> unfavourable direction, so "the leading-order formula is conservative" is established at
+> `χ = 0` only. Four cosmetic corrections are marked in place below.
+
 ---
 
 ## 0. Scorecard
@@ -33,10 +47,10 @@ JSON and `.log` files.
 | **Prop 5** (C5) — the OLS residual variance is biased down by `2E[𝐄²J]/Θ`; at `χ=0` exactly `2/(κT)`: *the cointegrating regression costs `2/κ` of span, not one observation* | **PROVEN** (exact OLS identity + Prop 2) | 0.93 |
 | **Prop 6** (C6) — the orthogonal part of `𝐄` carries the sampling factor `φ_μ(κΔ)`, **not** `φ_s` | **PROVEN** at `χ = 0`; MC-confirmed to `κΔ = 2` | 0.88 |
 | **Theorem 7 (main)** — `R/Π̃* = 1 − (𝒜+ℬ)/Θ − 𝒞·κτ/Θ² + h.o.t.` with `ℬ, 𝒞` explicit | **PROVEN modulo (H3)**; (H3) now *directly tested* against a trading MC and confirmed to `≤1.1%` at `λ ≤ 2.5e−3`, `χ = 0` (§11.6); both constants confirmed as exact leading coefficients in isolation (§11.4, §11.5) | 0.88 (`χ=0`) |
-| — the same, for **correlated legs** `χ ≠ 0` | (H3) now also tested at `Θ = 400`, where it agrees to `2.1%` (`z = +0.80`); the `10–14%` gaps are confined to `Θ = 100` and track `Θ`, not `λ` (§11.6). The `χ²` sampling correction remains underived | 0.82 |
+| — the same, for **correlated legs** `χ ≠ 0` | **DOWNGRADED by the verification pass.** The constants `ℬ, 𝒞` stand, but (H3) is now known to omit a channel *linear* in `e` and proportional to `χ`, measured at up to `230σ` (§11.8); it makes Theorem 7 **under-state** the `χ²` penalty. The `χ²` sampling correction also remains underived | 0.65 |
 | **Cor 8** — at `χ=0`, `ℬ/𝒜 = 2/(1+¼Ψ′²) ∈ [1.6372, 2]` at **every** cost level | **PROVEN** given Thm 7; constants re-derived independently | 0.90 |
 | **Theorem 9 (self-protection, restated)** — sign survives (`PnL → +∞` a.s.), **rate does not** (`→ 0` like `τ^{−1/2}`), drawdown is a.s. unbounded | **PROVEN**; all three parts now MC-confirmed against a `β`-known control (§11.7) — `√τ` fits the PnL to `1.0%` where linear-in-`τ` fails at `12%`, and conversely for the control | 0.94 |
-| — its **prefactor** `N(τ) ≍ |e|σ_B√τ/Ĥ` | **REFUTED** and replaced (§11.7): the `|e|`-dependence is *inverted*; correct law `E[N] ≈ ρ*w_eff√(2τ/π)/(|e|σ_B)`, `w_eff` recovered as `1.672`/`1.602` from two independent arms | 0.85 |
+| — its **prefactor** `N(τ) ≍ |e|σ_B√τ/Ĥ` | **REFUTED** and replaced (§11.7): the `|e|`-dependence is *inverted*; correct law `E[N] ≈ ρ*w_eff√(2τ/π)/(|e|σ_B)`, `w_eff` recovered as `1.672`/`1.602` from two independent arms, and confirmed by the verification pass on **four** wander levels (`N√τ⁻¹·d` spread `1.095×` against `14.8×` for the refuted law) — with `w_eff` drifting `1.58 → 1.73`, so it is a ~10% law, not exact | 0.88 |
 | **Cor 10** — break-even span `Θ*(δ, κτ)` in closed form; the `T* ∝ √τ` law | **PROVEN** given Thm 7 | 0.80 |
 | **Conj 11** — FM-OLS/DOLS kill the whole `χ²` part, giving `ℬ = 2Q(1−χ²)` | **CONJECTURE** (mechanism identified, not proved) | 0.5 |
 
@@ -222,7 +236,15 @@ Substituting Prop 1 and rescaling (`σ/s = √(2κ)`, `P^B_0 − P̄^B = σ_B√
 ν₀ = −√(2/Θ) · 𝐄 · W̃(1) ,        m₀ = √(2/Θ) · ξ + O_p(Θ^{−1}) ,   ξ := χW^c(1) + √(1−χ²)V(1) ,
 ```
 with `V` the Brownian motion driving the orthogonal part of `W`. Define the trader's realised
-location error at the start of trading, `m̂ := m₀ − ν₀ = (μ̂ − μ)/s`.
+location error at the start of trading,
+```
+m̂ := m₀ − ν₀ = (μ̂ + e P^B_0 − μ)/s        (the band's centre offset from the OU's own mean at t=0)
+```
+[*Erratum 2026-08-10 (verification pass): this line previously read `m̂ := m₀ − ν₀ = (μ̂ − μ)/s`.
+The second equality is false — `(μ̂ − μ)/s = m₀ − eP̄^B/s` — because the traded signal is
+`X̂ − μ̂ = (X − μ) − [(X̄ − μ) + e(P^B_t − P̄^B)]`, so what the OU actually sees is the band centred
+at `μ̂ + eP^B_t`. The first equality, `m̂ = m₀ − ν₀`, is correct and is what every script computes
+(`m_hat = m0 - nu0`), so no number is affected.*]
 
 > **Proposition 2.** With `Θ = κT → ∞` and `σ_ν² := e²σ_B²/(s²κ)` (the wander per e-folding time),
 > ```
@@ -411,6 +433,14 @@ the centre moves by `O(1/Θ)` per e-folding time, so it is quasi-static relative
 cycle; not proved, tested in §10.)
 
 **(H4)** `Θ → ∞` and `κτ/Θ² → 0`.
+
+**Remainder order (added 2026-08-10).** Theorem 7 says `h.o.t.` where attempt 1's Theorem 3 could
+say `O(T⁻²)`, and that weakening is necessary rather than laziness: Proposition 1 carries an
+`O_p(Θ^{−1/2})` *relative* remainder, which propagates to a relative `O(Θ^{−1/2})` error in every
+`Γ`, i.e. an `O(Θ^{−3/2})` absolute term in the shortfall. So the correct reading is
+`1/Θ + O(Θ^{−3/2})`, and the `2–5%` deficits measured at `Θ = 400` throughout §11 are exactly
+that order. Nothing here is proved; it is stated so that the convergence rate is not mistaken for
+attempt 1's.
 
 > **Theorem 7.** Under attempt 1's (H1)–(H2), Lemma 2.1, (H3) and (H4), for fixed `c > 0`,
 > ```
@@ -895,6 +925,55 @@ against `2Ĥ − c̃ = 1.034`. Only then are the contaminated arms read.
 > small-displacement expansion; the two are the first and third rows of §10's three-regime table
 > and do not compete.
 
+### 11.8 A channel (H3) omits at `χ ≠ 0`  (verification pass, 2026-08-10)
+
+`p7_hr_adversarial_verify.py` part E2. (H3) is *exactly* right as a decomposition: `X̂ = X − eP^B`
+is the **same** OU `(κ, σ, s)` plus a wander, identically, with no change of `κ` or `σ`. (That is
+worth saying, because the obvious objection — the traded spread's local quadratic variation is
+`σ_eff² = σ² − 2eχσσ_B + e²σ_B²`, so surely it loses a further `Qχ²g₁/(2Θ)` — is **wrong as
+stated**: `X̂` is not an OU with volatility `σ_eff`, it is an OU with volatility `σ` plus a
+correlated wander, and the two readings disagree even about the sign of the coefficient in
+`Var(X̂_t)`.)
+
+What (H3) *does* silently assume is that the wander may be treated as **independent** of the OU's
+own excursions. It cannot: `d⟨W, W^B⟩ = χ dt`, so when `χ ≠ 0` the wander is systematically
+displaced in the direction of the OU's recent shocks, and the band-crossing rate of *OU + a
+correlated wander* differs from that of *OU + an independent wander* at **first order in `e`** —
+an object that cannot appear anywhere in Theorem 7, every term of which is `e²`.
+
+Measured by a common-random-number sign test (same OU path, same `W^B`, wander `+v` vs `−v`;
+everything in Theorem 7 is invariant under `v → −v`):
+
+| `|v|/s` | `κτ = 16` | `64` | `256` | local-volatility asymptote `2Qχ|v|/σ` |
+|---|---|---|---|---|
+| 0.10 | `+1.14%` (`z=+6.8`) | `+3.73%` (`z=+37.7`) | `+5.96%` (`z=+121.5`) | `+8.69%` |
+| 0.20 | `+7.29%` (`z=+36.3`) | `+11.61%` (`z=+116.0`) | `+10.69%` (`z=+230.2`) | `+17.28%` |
+
+(rate difference as a fraction of the oracle rate, `c = 0.3`, `χ = 0.5`, 60 000 paths per cell.)
+
+Three readings.
+
+* **It is real and it is large in the raw**, up to `230σ`. The two `|v|` rows collapse onto one
+  another at matched `ψ := e²σ_B²τ/s² = d²κτ` (`0.42` vs `0.43` at `ψ = 0.64`; `0.67` vs `0.69`
+  at `ψ = 2.56`), so the effect is `2Qχ|v|/σ · f(ψ)` with `f` rising from `0` to `1`. At `t = 0`
+  it is exactly zero, which is why the **static** channel `ℬ` — a statement about `t = 0` — is
+  untouched, and why §11.5 measures `ℬ` correctly in isolation.
+* **It vanishes identically at `χ = 0`**, twice over: the wander is then independent of the OU's
+  driver, and `E[e] = 0` anyway. Every `χ = 0` result in this note is therefore unaffected.
+* **At `χ ≠ 0` it is in the trader's disfavour.** `E[e]` has the sign of `χ` (Remark 1.2), so the
+  trader systematically lands on the low-rate side, and the omitted term is
+  `≈ Qχ²g₁ f(2Γ₂λ)/(2Θ)`. At `Θ = 400, κτ = 100, χ = 0.5` that is `~1e−4` against a `~2e−2`
+  shortfall — invisible, and consistent with §11.6's `z = +0.80`; at `Θ = 100` it is a few tenths
+  of a percent, i.e. a real part of the `10–14%` gap §11.6 attributes to the start-up transient.
+  **§11.6's attribution is therefore incomplete**: a second mechanism exists, is measured, is
+  exactly zero at `χ = 0` (where §11.6 measures only `0–3%`, which a start-up transient alone
+  would not explain), and is not in the theory at all. The two are still not disentangled.
+
+Consequence for the headline claim: "the leading-order formula over-states the loss and is
+therefore conservative" is established at `χ = 0`. At `χ ≠ 0` it remains true *net* in every cell
+measured (the expansion's saturation is much the larger effect), but it is no longer a
+one-sided argument, because one of the two errors now has a named mechanism pushing the other way.
+
 ---
 
 ## 12. Status: what is proven, what is only measured, what is open
@@ -939,6 +1018,10 @@ be quoted as a theorem.
   occupation-time argument behind it is heuristic.
 * **Prop 6 at `χ ≠ 0`** — not derived at all; the `χ²` channel's `Δ`-dependence is unknown, and
   all `χ ≠ 0` cells are run at `κΔ = 0.05` where any such correction is bounded by `2·10⁻⁴`.
+* **(H3) at `χ ≠ 0` is incomplete, not merely unproved** (§11.8, added by the verification pass).
+  It omits a channel linear in `e` and proportional to `χ`, measured at up to `230σ`, which makes
+  Theorem 7 **under-state** the `χ²` penalty by `≈ Qχ²g₁f(2Γ₂λ)/(2Θ)`. The function `f` is
+  measured, not derived. Everything at `χ = 0` is unaffected.
 
 **C. Open** — the list below.
 
@@ -995,11 +1078,17 @@ and remains outside all of this.
    of matrix Brownian functionals, with `g₂ = 2` presumably becoming `2k`. Untested.
 8. **The cost model.** `c̃` is held fixed throughout, as in attempt 1. If transaction costs are
    proportional to each leg's notional, then a wrong `β̂` also perturbs the cost by a relative
-   `|e|/|β₀|`, contributing at order `1/T` with coefficient `−E[|𝐄|]σ/(2D*κσ_B T|β₀|)`. This is
+   `|e|/|β₀|`, contributing at order `1/T` with coefficient `−c·E[|𝐄|]σ/(2D*κσ_B T|β₀|)`, `c = c̃/s` [*factor `c` inserted 2026-08-10: the relative rate change for a relative cost perturbation `δ_c` is `Φ_c·(c̃δ_c/s)/Π* = −cδ_c/(2D*)`, since `Φ_c/Π* = −1/(2D*)`*]. This is
    the **only** non-universal channel found — it depends on `β₀` and `σ/σ_B` — and in the
    realistic regime `σ ≪ σ_B` (a spread much quieter than its legs) it is *smaller* than the
    universal channels by that ratio. Excluded deliberately; flagged for completeness.
 9. **Non-Gaussian legs**, and the `π₀ = 1` selection interaction with attempt 1 §9.
+10. **The correlated-wander channel of §11.8** — the band-crossing rate of an OU plus a *correlated*
+    slow wander, to first order in the wander's volatility. This is the missing piece of Theorem 7
+    at `χ ≠ 0`, it is unfavourable, and it is probably the most tractable item on this list: it is a
+    one-dimensional first-passage perturbation problem with no estimation theory in it at all.
+    Solving it would also settle how much of §11.6's `10–14%` residual is the start-up transient
+    (attempt 1's own open item 4) and how much is this.
 
 ---
 
@@ -1016,8 +1105,9 @@ and remains outside all of this.
 | `p7_hr_static_channel.py` (+ `_results.json`, `.log`) | the static constant `ℬ` isolated, `Θ` swept over 3 decades; Theorem 4 measured directly *(written pre-crash, first run 2026-08-10)* |
 | `p7_hr_adiabatic_test.py` (+ `_results.json`, `.log`) | **(H3) alone**: the adiabatic model vs a direct trading MC of the same statistic *(written pre-crash, finished 2026-08-10)* |
 | `p7_hr_indep_check.py` (+ `_results.json`) | **independent re-derivation**: `g₁…g₅` from a discretised covariance with no KL analytics and no MC; Theorem 4 symbolically in sympy; found the `ℬ` display error *(2026-08-10)* |
-| `p7_hr_theorem9_mc.py` (+ `_results.json`, `.log`) | **Theorem 9** by direct trading MC: the `τ^{−1/2}` rate decay and the `√τ` drawdown growth, against a `d = 0` control *(2026-08-10)* |
+| `p7_hr_theorem9_mc.py` (+ `_results.json`, `.log`) | **Theorem 9** by direct trading MC: the `τ^{−1/2}` rate decay and a **power-law** growth of the worst mark-to-market (log-log slopes `+0.276`/`+0.371`, i.e. *below* `√τ` — 9(c) as stated, a.s. unboundedness, is untouched but `√τ` is not the measured exponent), against a `d = 0` control *(2026-08-10)* |
 | `p7_hr_tables.py` (+ `_results.json`, `.log`) | the constant tables, `ℬ/𝒜` bounds, break-even spans, frozen-hedge horizons, worked calibrations |
+| `p7_hr_adversarial_verify.py` (+ `_results.json`) | **adversarial verification pass**: symbolic Isserlis for a general bivariate normal, 50-dps re-quadrature on a different partition, fresh Simpson path MC, fresh OU+OLS training MC, Theorem 9 on four wander levels, the §11.8 sign test, the self-protection margin scan *(2026-08-10, imports nothing from any other module here)* |
 
 ## 14. Citation position
 
@@ -1031,3 +1121,32 @@ econometric estimates)"*. The cointegration-econometrics side of Prop 1 (super-c
 composition**: routing that limit law through attempt 1's isotropic-curvature loss surface to get
 a profit-rate constant, the five Brownian constants, the identity of Theorem 4, and the
 separation into a same-order static channel and a new `τ/T²` dynamic one.
+
+**Related work found by the verification pass (2026-08-10), neither of which touches the result
+but both of which belong here.**
+
+* **Clegg & Krauss (2018), *Quantitative Finance* 18(1) 121–138, "Pairs trading with partial
+  cointegration."** *Partial cointegration* is exactly the structure of the traded object under
+  hedge-ratio error: a mean-reverting component **plus a random walk**, i.e. `X̂ = X − eP^B`. They
+  give a state-space MLE, a likelihood-ratio test and an R package (`partialCI`), and they use the
+  random-walk share as a *pair-selection* criterion. Theorem 9 here is, in effect, the trading
+  theory of a partially cointegrated spread whose random-walk share is **induced by estimation
+  error** rather than intrinsic — and their "proportion of variance attributable to mean
+  reversion" is the natural estimator of this note's `e²σ_B²τ/s²`, whose expectation Theorem 7
+  predicts to be `2Γ₂κτ/Θ²`. That makes it the single most directly testable prediction in this
+  note. What they do not have: any profit-rate expansion, any `1/T` law, and no separation of
+  induced from intrinsic random-walk share.
+* **The NYCU / *Computational Economics* line** (Comp. Econ. 64(5) 2717–2745, 2024, "Improving
+  Cointegration-Based Pairs Trading Strategy with Asymptotic Analyses and Convergence Rate
+  Filters"; and its 2024 RQFA and 2025 Comp. Econ. companions). These replace the training-window
+  *sample* mean by an **asymptotic mean** around which the VECM portfolio actually oscillates, and
+  report that the resulting thresholds are materially better. Mechanically that is the same
+  "endpoint contamination" phenomenon as `ν₀` — the reason the centre of the band is wrong is that
+  the estimated relation is anchored to the window, not to the level the spread will revert to
+  after it. But it is a deterministic correction: no variance, no rate in `T`, no cost dependence,
+  no hedge-ratio-error channel, and no profit-rate constant.
+
+Six fresh searches (hedge-ratio/cointegrating-vector estimation error × pairs trading × profit
+rate / break-even / plug-in, plus arXiv 2026 sweeps) returned nothing containing an
+estimation-error expansion of the profit rate under hedge-ratio error. **The novelty claim above
+stands.**

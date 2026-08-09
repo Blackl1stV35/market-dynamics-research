@@ -1,0 +1,214 @@
+Adversarial verification of problem 7 attempt 2 (hedge-ratio error), 2026-08-10.
+Run as:  python p7_hr_adversarial_verify.py A    (then B, C, D, then 'E F')
+Parts A and B were run in the foreground; C, D, E/F in the background.
+============================================================================================
+PART A  (analytic: symbolic Isserlis, KL sums, 50-dps quadrature on a different partition,
+         Theorem 4, the time-reversal identity)
+============================================================================================
+=== (A1) Isserlis reductions, symbolic, general bivariate normal ===
+  E[Lp^2]        = 3*A**2 - 2*A*B + 2*A + 3*B**2 - 2*B - 4*C**2 + 1
+  E[P^2 Lp^2]    = 15*A**3 + 6*A**2 - 2*A*B - 6*A*(A*B + 4*C**2) + A + 3*B*(A*B + 4*C**2) - 4*C**2
+  E[(P-Q)P Lp]   = 3*A**2 - A*B - 3*A*C + A + 3*B*C - 2*C**2 - C
+  residuals vs the note's (A=B=S1, C=S2) forms: 0, 0, 0  -> all zero: True
+
+=== (A2) KL series vs closed forms (mpmath, 40 dps) ===
+  u=  0.3:  |S1 series - closed| = 3.44e-41   |S2| = 2.18e-40   |L| = 0.00e+00
+  u=  1.0:  |S1 series - closed| = 5.74e-42   |S2| = 5.74e-42   |L| = 0.00e+00
+  u=  2.5:  |S1 series - closed| = 0.00e+00   |S2| = 0.00e+00   |L| = 0.00e+00
+  u=  7.0:  |S1 series - closed| = 0.00e+00   |S2| = 3.59e-43   |L| = 0.00e+00
+  u= 20.0:  |S1 series - closed| = 7.17e-43   |S2| = 0.00e+00   |L| = 0.00e+00
+
+=== (A3) g1..g5 (+g6, E[1/J^2]) by 50-dps quadrature, different partition ===
+       g1 = 10.75825784820153      claim 10.758257848201533   rel -2.192e-17
+       g2 = 2.0                    claim 2.0   rel +0.000e+00
+       g3 = 197.1291381329655      claim 197.12913813296547   rel -1.357e-17
+       g4 = 37.53561312480432      claim 37.53561312480432   rel -6.474e-17
+       g5 = 3.374354567000453      claim 3.3743545670004527   rel -2.146e-17
+       g6 = 12.22398138000609      claim 12.223981   rel +3.109e-08
+   EinvJ2 = 186.1785936409551      claim 186.178594   rel -1.928e-09
+
+=== (A4) Theorem 4:  g4/4 + g5 = g2 + g1 ===
+  max |Psi(u) - d/du (L f)| over 7 points = 2.907e-50
+  Int_0^inf Psi du (independent partition) = 1.2193195e-56
+  boundary (Lf)(1e-8) = -3.333e-17   (Lf)(300) = -3.955e-60
+  g4/4 + g5 - g2 - g1 (from A3's own quadratures) = 0.0
+
+=== (A5) E[Lp/J] = g1 (so E[E] = chi g1/2, NOT chi/2) ===
+  E[Lp/J] = 10.75825784820153   minus g1 = 0.0
+
+============================================================================================
+PART B  (fresh path Monte Carlo, Simpson quadrature, new seed, Richardson in 1/n_steps)
+============================================================================================
+=== (B) fresh path Monte Carlo for g1..g5 (Simpson quadrature, new seed) ===
+  n_steps= 2048 (300000 paths):  g1=10.7648+-0.0154  g2=1.9929+-0.0040  g3=197.438+-0.656
+                       g4=37.2410+-0.1474  g5=3.3614+-0.0095  g6=12.2066+-0.0193  E[1/J^2]=186.878+-0.628
+                       sanity  E[J]=0.166963 (1/6=0.166667)  E[P^2]=0.333033 (1/3=0.333333)  E[Lp]=0.998915 (1)
+  n_steps= 8192 (300000 paths):  g1=10.7656+-0.0153  g2=2.0036+-0.0040  g3=197.182+-0.650
+                       g4=37.5659+-0.1468  g5=3.3767+-0.0095  g6=12.2365+-0.0193  E[1/J^2]=186.151+-0.617
+                       sanity  E[J]=0.166452 (1/6=0.166667)  E[P^2]=0.333752 (1/3=0.333333)  E[Lp]=1.000409 (1)
+  Richardson in 1/n_steps and z-scores vs the claimed exact values:
+     g1: 10.76632  claim 10.75826   z ~ +0.26
+     g2: 2.01436  claim 2.00000   z ~ +1.80
+     g3: 196.92642  claim 197.12914   z ~ -0.16
+     g4: 37.89085  claim 37.53561   z ~ +1.21
+     g5: 3.39197  claim 3.37435   z ~ +0.92
+     g4/4 + g5 - g2 - g1 = +0.0840 (Theorem 4: 0; MC noise ~ 0.092)
+
+============================================================================================
+
+============================================================================================
+PART C
+============================================================================================
+=== (C0) exact-transition 2x2 covariance vs brute-force fine grid ===
+  empirical  [0.501287 0.394638 0.394638 0.317113]
+  theoretical[0.5      0.393469 0.393469 0.31606 ]   max rel err 3.33e-03
+
+=== (C) training-window MC, from-scratch code, new seed ===
+  chi=+0.0 Theta=400 k*dt=0.05  (n=40000)
+     E         emp    0.01157 +-  0.01614   pred    0.00000   z  +0.72
+     Gamma2    emp   10.41614 +-  0.10078   pred   10.76050   z  -3.42
+     Gamma0    emp    1.94746 +-  0.02357   pred    2.00042   z  -2.25
+     Gamma1    emp    0.01054 +-  0.00699   pred    0.00000   z  +1.51
+     m02       emp    1.00167 +-  0.00707   pred    1.00021   z  +0.21
+     mhat2     emp    2.97020 +-  0.02832   pred    3.00062   z  -1.07
+     deficit   emp    1.94132 +-  0.01367   pred    2.00042   z  -4.32
+  chi=+0.0 Theta=1600 k*dt=0.05  (n=15000)
+     E         emp    0.02756 +-  0.02668   pred    0.00000   z  +1.03
+     Gamma2    emp   10.67483 +-  0.16107   pred   10.76050   z  -0.53
+     Gamma0    emp    1.95637 +-  0.03747   pred    2.00042   z  -1.18
+     Gamma1    emp   -0.01062 +-  0.01129   pred    0.00000   z  -0.94
+     m02       emp    0.99288 +-  0.01154   pred    1.00021   z  -0.63
+     mhat2     emp    2.92801 +-  0.04495   pred    3.00062   z  -1.62
+     deficit   emp    1.98845 +-  0.02272   pred    2.00042   z  -0.53
+  chi=+0.5 Theta=400 k*dt=0.05  (n=40000)
+     E         emp    2.64389 +-  0.01777   pred    2.68956   z  -2.57
+     Gamma2    emp   19.62704 +-  0.20479   pred   20.39095   z  -3.73
+     Gamma0    emp    3.68636 +-  0.04732   pred    3.84629   z  -3.38
+     Gamma1    emp    0.40520 +-  0.00954   pred    0.42179   z  -1.74
+     m02       emp    0.99652 +-  0.00697   pred    1.00021   z  -0.53
+     mhat2     emp    5.49327 +-  0.05782   pred    5.69009   z  -3.40
+     deficit   emp    2.95651 +-  0.01912   pred    3.02831   z  -3.76
+  chi=+0.5 Theta=1600 k*dt=0.05  (n=15000)
+     E         emp    2.68173 +-  0.02969   pred    2.68956   z  -0.26
+     Gamma2    emp   20.41160 +-  0.35594   pred   20.39095   z  +0.06
+     Gamma0    emp    3.82276 +-  0.08332   pred    3.84629   z  -0.28
+     Gamma1    emp    0.41957 +-  0.01623   pred    0.42179   z  -0.14
+     m02       emp    1.01937 +-  0.01164   pred    1.00021   z  +1.65
+     mhat2     emp    5.68127 +-  0.10083   pred    5.69009   z  -0.09
+     deficit   emp    3.03159 +-  0.03251   pred    3.02831   z  +0.10
+  chi=+0.8 Theta=400 k*dt=0.05  (n=40000)
+     E         emp    4.26535 +-  0.02016   pred    4.30330   z  -1.88
+     Gamma2    emp   34.44434 +-  0.32234   pred   35.41444   z  -3.01
+     Gamma0    emp    6.58975 +-  0.07566   pred    6.72585   z  -1.80
+     Gamma1    emp    1.05458 +-  0.01189   pred    1.07979   z  -2.12
+     m02       emp    0.98706 +-  0.00700   pred    1.00021   z  -1.88
+     mhat2     emp    9.68595 +-  0.09225   pred    9.88564   z  -2.16
+     deficit   emp    4.55652 +-  0.02392   pred    4.63182   z  -3.15
+  chi=+0.0 Theta=400 k*dt=1.0  (n=40000)
+     E         emp    0.00518 +-  0.01682   pred    0.00000   z  +0.31
+     Gamma2    emp   11.31652 +-  0.10900   pred   11.64018   z  -2.97
+     Gamma0    emp    2.11000 +-  0.02481   pred    2.16395   z  -2.17
+     Gamma1    emp    0.00553 +-  0.00750   pred    0.00000   z  +0.74
+     m02       emp    1.07498 +-  0.00764   pred    1.08198   z  -0.92
+     mhat2     emp    3.19604 +-  0.03043   pred    3.24593   z  -1.64
+     deficit   emp    2.10946 +-  0.01489   pred    2.16395   z  -3.66
+
+written: D:\market-dynamics-research\research\problem7_statarb\p7_hr_adversarial_verify_results.json
+
+============================================================================================
+PART D
+============================================================================================
+=== (D1) Corollary 8 ===
+  sup_c Psi' = 0.941569 at c = 3.0385    (attempt 1: 0.941569 at 3.0385)
+  B/A in [1.6371, 2.0000] over c in [1e-6,1e6]  (claim [1.6372, 2]); min at c = 3.0409
+
+  chi= 0.0:  B/A =  1.8783   crossover tau/T = 0.3718   |Gamma0+2Gamma1 - (2+g1 chi^2)| = 0.00e+00
+  chi= 0.5:  B/A =  4.4041   crossover tau/T = 0.4600   |Gamma0+2Gamma1 - (2+g1 chi^2)| = 8.88e-16
+  chi= 0.8:  B/A =  8.3445   crossover tau/T = 0.5018   |Gamma0+2Gamma1 - (2+g1 chi^2)| = 0.00e+00
+  chi=0.95:  B/A = 10.9966   crossover tau/T = 0.5144   |Gamma0+2Gamma1 - (2+g1 chi^2)| = 0.00e+00
+
+  split at c=0.1, chi=0, tau=T:  own 12.3% / static 23.8% / dynamic 64.0%   (claim 12/24/64)
+  A_eff/A as c->0 at tau=T: 8.379   (claim 8.3)
+
+=== (D4) worked calibrations, delta = 10% ===
+  hl= 5d c~= 5bp: c=0.0263  A=1.053 B=2.080 C=5.594   T* = 76 / 226 / 630 days
+  hl= 5d c~=20bp: c=0.1053  A=1.141 B=2.211 C=5.947   T* = 82 / 242 / 671 days
+  hl= 5d c~=50bp: c=0.2633  A=1.281 B=2.418 C=6.503   T* = 92 / 267 / 736 days
+  hl=21d c~=20bp: c=0.0514  A=1.085 B=2.127 C=5.720   T* = 329 / 973 / 2706 days
+  hl= 1d c~=20bp: c=0.2355  A=1.258 B=2.383 C=6.410   T* = 18 / 53 / 145 days
+
+=== (D5) static channel isolated: shortfall / (Q(3+g1 chi^2)/Theta) -> 1 ? ===
+  chi=0.0: E[M^2] = 3.0039 +- 0.0046  vs 3+g1 chi^2 = 3.0000   z = +0.84   [E[E^2] = 10.7666 vs 10.7583]
+      Theta=    100: shortfall 0.034179 +- 0.000047  pred 0.036937   ratio 0.9253
+      Theta=    400: shortfall 0.009055 +- 0.000013  pred 0.009234   ratio 0.9805
+      Theta=   1600: shortfall 0.002299 +- 0.000004  pred 0.002309   ratio 0.9960
+      Theta=   6400: shortfall 0.000577 +- 0.000001  pred 0.000577   ratio 1.0000
+      Theta=  25600: shortfall 0.000144 +- 0.000000  pred 0.000144   ratio 1.0010
+    dynamic channel, c=0.3, chi=0.0:  C = 6.6230
+      lambda=1e-05: shortfall 0.000066  pred 0.000066   ratio 1.0033
+      lambda=1e-04: shortfall 0.000661  pred 0.000662   ratio 0.9975
+      lambda=1e-03: shortfall 0.006278  pred 0.006623   ratio 0.9479
+      lambda=1e-02: shortfall 0.046888  pred 0.066230   ratio 0.7080
+  chi=0.5: E[M^2] = 5.6849 +- 0.0097  vs 3+g1 chi^2 = 5.6896   z = -0.49   [E[E^2] = 20.3364 vs 20.3893]
+      Theta=    100: shortfall 0.059630 +- 0.000082  pred 0.070052   ratio 0.8512
+      Theta=    400: shortfall 0.016725 +- 0.000027  pred 0.017513   ratio 0.9550
+      Theta=   1600: shortfall 0.004324 +- 0.000007  pred 0.004378   ratio 0.9875
+      Theta=   6400: shortfall 0.001090 +- 0.000002  pred 0.001095   ratio 0.9962
+      Theta=  25600: shortfall 0.000273 +- 0.000000  pred 0.000274   ratio 0.9984
+    dynamic channel, c=0.3, chi=0.5:  C = 12.5520
+      lambda=1e-05: shortfall 0.000125  pred 0.000126   ratio 0.9961
+      lambda=1e-04: shortfall 0.001235  pred 0.001255   ratio 0.9841
+      lambda=1e-03: shortfall 0.011218  pred 0.012552   ratio 0.8937
+      lambda=1e-02: shortfall 0.072250  pred 0.125520   ratio 0.5756
+
+written: D:\market-dynamics-research\research\problem7_statarb\p7_hr_adversarial_verify_results.json
+
+============================================================================================
+PARTS E and F
+============================================================================================
+=== (E1) Theorem 9(b): does N/sqrt(tau) scale like 1/|e| ?  four wander levels ===
+  oracle rate Pi~* = 0.41012;  d = v/s
+  d=0.00: PnL/tau at k*tau=6400: 0.40276   #rev 2248.3   P(PnL>0) 1.0000   worst MtM -2.517   A(sqrt-tau slope)/margin = 41.868
+  d=0.05: PnL/tau at k*tau=6400: 0.14046   #rev 786.1   P(PnL>0) 1.0000   worst MtM -5.123   A(sqrt-tau slope)/margin = 12.649
+  d=0.10: PnL/tau at k*tau=6400: 0.07830   #rev 440.9   P(PnL>0) 1.0000   worst MtM -8.378   A(sqrt-tau slope)/margin = 6.631
+  d=0.20: PnL/tau at k*tau=6400: 0.04216   #rev 242.8   P(PnL>0) 0.9840   worst MtM -14.975   A(sqrt-tau slope)/margin = 3.438
+
+  corrected law says  N/sqrt(tau) * |e| sigma_B = rho* w_eff sqrt(2/pi) = const:
+     N/sqrt(tau) * d  = [0.6261, 0.6658, 0.6856]   (spread 1.095x)
+  refuted law says    N/sqrt(tau) / d = const:
+     N/sqrt(tau) / d  = [255.6, 66.0, 17.2]   (spread 14.822x)
+  rho* (d=0 traversal rate) = 0.3513;  implied w_eff = [1.58, 1.68, 1.73]
+
+=== (E2) SIGN TEST at chi = 0.5, common random numbers ===
+    Everything in Theorem 7 depends on e^2, and (H3) models the traded spread as
+    'the SAME OU plus a wander'.  But d<V> = sigma^2 + 2 chi sigma v + v^2 depends on
+    sign(v): a local-volatility reading of the same process predicts a relative rate
+    difference of about 2 Q chi v/sigma between v = +|v| and v = -|v|.  If (H3) is
+    right the two arms are identical; if the local-volatility reading is right they
+    differ by ~9% at |v| = 0.1 s and ~18% at |v| = 0.2 s.
+  |v|/s=0.10 k*tau=  16: rate(+)=0.38331  rate(-)=0.37865  diff=+0.004665 +- 0.000683  z= +6.83  (+1.137% of oracle;  local-vol reading predicts +8.690%)
+  |v|/s=0.10 k*tau=  64: rate(+)=0.34910  rate(-)=0.33382  diff=+0.015288 +- 0.000406  z=+37.69  (+3.728% of oracle;  local-vol reading predicts +8.690%)
+  |v|/s=0.10 k*tau= 256: rate(+)=0.27177  rate(-)=0.24734  diff=+0.024429 +- 0.000201  z=+121.52  (+5.956% of oracle;  local-vol reading predicts +8.690%)
+  |v|/s=0.20 k*tau=  16: rate(+)=0.35638  rate(-)=0.32648  diff=+0.029899 +- 0.000824  z=+36.30  (+7.290% of oracle;  local-vol reading predicts +17.283%)
+  |v|/s=0.20 k*tau=  64: rate(+)=0.28347  rate(-)=0.23585  diff=+0.047620 +- 0.000410  z=+116.04  (+11.611% of oracle;  local-vol reading predicts +17.283%)
+  |v|/s=0.20 k*tau= 256: rate(+)=0.18921  rate(-)=0.14536  diff=+0.043850 +- 0.000190  z=+230.24  (+10.692% of oracle;  local-vol reading predicts +17.283%)
+
+=== (F1) the self-protection margin 2 s_hat a*(c~/s_hat) - c~ over 12 decades ===
+  min margin over the scan = 9.428e-12 (at s_hat = 1.0e-06);  violations: 0
+     s_hat=1.0e-06: margin=9.4281e-12  4 s_hat^2/c~ = 9.4281e-12  ratio 1.0000
+     s_hat=3.2e-06: margin=9.4281e-11  4 s_hat^2/c~ = 9.4281e-11  ratio 1.0000
+     s_hat=1.0e-05: margin=9.4281e-10  4 s_hat^2/c~ = 9.4281e-10  ratio 1.0000
+     s_hat=3.2e-05: margin=9.4281e-09  4 s_hat^2/c~ = 9.4281e-09  ratio 1.0000
+
+=== (F2) the ONE way hedge-ratio error can flip the sign: an under-stated cost ===
+  (attempt 1 Remark 4.1 + attempt 2 section 12 item 8.  If the realised round-trip
+   cost is c~(1+delta_c) because a wrong beta_hat changes the traded notional, the
+   margin becomes 2 s_hat D(a*(c~/s_hat)) - c~ delta_c, which is NEGATIVE for
+   s_hat < c~ sqrt(delta_c)/2 -- Theorem 9(a) is not robust to this perturbation.)
+    delta_c=1e-04:  sign flips iff s_hat/s < 0.0030   = 82.2 sd at Theta=100, 41.1 sd at Theta=25
+    delta_c=1e-03:  sign flips iff s_hat/s < 0.0095   = 65.9 sd at Theta=100, 32.9 sd at Theta=25
+    delta_c=1e-02:  sign flips iff s_hat/s < 0.0300   = 49.6 sd at Theta=100, 24.8 sd at Theta=25
+    delta_c=1e-01:  sign flips iff s_hat/s < 0.0941   = 33.4 sd at Theta=100, 16.7 sd at Theta=25
+  => a real mechanism, but astronomically improbable at any usable Theta.
+
+written: D:\market-dynamics-research\research\problem7_statarb\p7_hr_adversarial_verify_results.json
