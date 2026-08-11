@@ -108,6 +108,58 @@ different sweeps.  All base noise is therefore drawn on the CPU and copied to
 the device, and a checksum of the draw is written into the output so the next
 run can settle it: same checksum + same numbers => it was the RNG; same
 checksum + different numbers => it is the kernel, and that is a different bug.
+
+TWO FURTHER FIXES, 2026-08-11 (gate_stage_results.md §L.5, §M.4, §M.5; design
+§10/item C).  Both concern the bias-admissibility screen above and are
+implemented in `_cell_stats`/`select_v2b` and in the `V2b_bias_pass` verdict
+flag below; neither has been exercised on a real GPU run yet -- see the
+selftest additions in `selection_self_test()`.
+
+(i) THE BIAS SCREEN IGNORED ITS OWN ESTIMATION NOISE (§M.5).  The 5% tolerance
+    was compared against a RAW POINT ESTIMATE of `rel_bias_at_1p4`, whose own
+    seed-to-seed sd is ~3.5% -- LARGER than the tolerance it is checked against.
+    On the real sweep, cells were excluded at well under one standard error
+    beyond the tolerance (`(16, 0.5)` at 0.59 SE, `(24, 0.5)` at 0.89 SE), i.e.
+    "5% bias" and "noise" were statistically indistinguishable at those cells
+    and the screen could not tell them apart.  FIX: `_cell_stats` now reports
+    `bias_sd`/`bias_se` alongside `bias`/`bias_abs`, and admissibility is a
+    ONE-SIDED test at a stated confidence level (`SEL_BIAS_CONFIDENCE`, via a
+    Student-t critical value at `n_seeds - 1` degrees of freedom, matching the
+    small seed count) rather than a bare `bias_abs <= tol` comparison: a cell is
+    admissible unless there is at least `SEL_BIAS_CONFIDENCE` confidence that its
+    TRUE bias exceeds the tolerance.  This is the same "give near-ties the
+    benefit of the doubt" discipline A8 already applies to the resolution
+    statistic (`SEL_TIE_SE`), now applied to the statistic that actually gates
+    admission.  A cell whose bias is clearly and confidently over tolerance is
+    still excluded -- the fix removes false rejections, not the screen's power.
+
+(ii) THE ABSOLUTE-BIAS TARGET IS ONLY VALID AT sigma = 0 (§L.5 item 2, §M.4 item
+    2).  `aw_run`'s bias is measured against `aw2_analytic(s1, s2)`, the CLOSED
+    FORM for the UNSMOOTHED bicausal distance.  For `sigma > 0` this is
+    provably the wrong target, not merely an inconvenient one: convolving BOTH
+    laws with the SAME Gaussian kernel before computing an (adapted) Wasserstein
+    distance can only WEAKEN it, never strengthen it -- couple the two original
+    laws optimally, and separately couple the two (same-scale, independent)
+    smoothing kernels comonotonically; this is one FEASIBLE bicausal coupling of
+    the smoothed laws, so `AW_2^{(sigma)}(mu, nu) <= AW_2(mu, nu)` for equal-
+    sigma smoothing on both sides, with equality only in degenerate cases.  So a
+    smoothed estimator reading BELOW the unsmoothed analytic value -- exactly
+    what was observed, and exactly what a bias screen graded it as an error for
+    -- is the EXPECTED DIRECTION of a correct estimator, not evidence of a
+    broken one.  (What this does NOT establish is the exact smoothed value: the
+    estimator, as implemented, adds INDEPENDENT per-atom noise to two
+    POSITION-BINNED empirical clouds, which is Hou/Larsson-Park-Wiesel's
+    consistent estimator of `AW_2^{(sigma)}(mu, nu)` in the n -> infinity limit,
+    but deriving its EXACT finite-(N,K,bins) closed form is a harder, separate
+    problem this pass does not solve.)  FIX: the bias-admissibility screen now
+    applies ONLY to `sigma = 0` candidates, where `aw2_analytic` is the correct
+    target; `sigma > 0` candidates are exempted from it (flagged
+    `bias_screen_applicable = False`) and compete on resolution and
+    monotonicity alone, which remain valid comparisons under smoothing.  This
+    is option (ii) of the two `gate_stage_results.md` §M.4 named ("select sigma
+    on a criterion other than bias against an unsmoothed target, and say so"),
+    chosen over deriving a new closed form because the latter is open
+    mathematics this pass should not guess at inside frozen gate code.
 """
 from __future__ import annotations
 
@@ -120,6 +172,7 @@ import sys
 
 import numpy as np
 import torch
+from scipy.stats import t as _student_t
 
 import p8_transport as TR
 
@@ -139,7 +192,28 @@ REPS_SEL = 48                # replications per seed block (unchanged per block)
 SEL_BIAS_TOL = 0.05          # design §7.2's own V2b tolerance = the admissibility screen
 SEL_BIAS_LADDER = (0.05, 0.10, 0.20)   # frozen widening ladder, used in order
 SEL_TIE_SE = 1.0             # "statistically tied" == within 1 SE of the difference
+# 2026-08-11 fix (i), gate_stage_results.md §M.5: the bias screen must account for
+# its own estimation uncertainty (~3.5% seed-to-seed sd on a 5% tolerance) rather
+# than compare a raw point estimate.  One-sided: a cell is excluded only if there
+# is at least this much confidence its TRUE bias exceeds the tolerance.  90% is
+# stated (not tuned after seeing a result): high enough that the screen still has
+# real power against a confidently-biased cell, low enough that a cell whose
+# point estimate is a fraction of an SE over tolerance -- exactly the M.5 failure
+# mode -- is no longer wrongly excluded.
+SEL_BIAS_CONFIDENCE = 0.90
 _NOISE_SHA = hashlib.sha256()   # accumulates a checksum of every base draw
+
+
+def _bias_crit(n_seeds: int, confidence: float = SEL_BIAS_CONFIDENCE) -> float:
+    """One-sided critical value for the bias screen, Student-t at `n_seeds - 1`
+    degrees of freedom (conservative for the small seed counts this gate uses;
+    reduces to the normal critical value as n_seeds grows).  `n_seeds <= 1` has
+    no estimable SE, so the screen falls back to the raw point-estimate
+    comparison (crit = 0) -- the pre-fix behaviour, and the only defensible one
+    with a single draw."""
+    if n_seeds <= 1:
+        return 0.0
+    return float(_student_t.ppf(confidence, df=n_seeds - 1))
 
 
 def randn_portable(shape, seed: int, device=DEV) -> torch.Tensor:
@@ -323,35 +397,67 @@ def bin_sweep(bins=(8, 12, 16, 24, 32), sigmas=(0.0, 0.25, 0.5), N=256, K=128,
 # ---------------------------------------------------- V2b selection (A8)
 def _cell_stats(cell, keep=None):
     """Seed-mean statistics of one (bins, sigma) cell, optionally over a subset
-    of the seed blocks (that is what the leave-one-seed-out audit needs)."""
+    of the seed blocks (that is what the leave-one-seed-out audit needs).
+
+    2026-08-11 fixes (i)+(ii), see the module docstring: `bias_sd`/`bias_se` make
+    the bias screen a one-sided test rather than a raw threshold on a noisy point
+    estimate; `bias_screen_applicable` is False for sigma > 0 cells, because
+    `aw2_analytic` (the target `bias`/`bias_abs` are measured against) is only a
+    valid ground truth at sigma = 0 -- grading smoothing against it structurally
+    disadvantages smoothing for reading BELOW a target it is expected to read
+    below (gate_stage_results.md §L.5 item 2, §M.4 item 2)."""
     ps = cell["per_seed"] if keep is None else [cell["per_seed"][i] for i in keep]
     r = np.array([p["res_25pct"] for p in ps], dtype=float)
     b = np.array([p["rel_bias_at_1p4"] for p in ps], dtype=float)
     n = r.size
-    sd = float(r.std(ddof=1)) if n > 1 else 0.0
+    res_sd = float(r.std(ddof=1)) if n > 1 else 0.0
+    bias_sd = float(b.std(ddof=1)) if n > 1 else 0.0
     return {"bins": cell["bins"], "sigma": cell["sigma"], "n_seeds": int(n),
-            "res25": float(r.mean()), "res25_sd": sd,
-            "res25_se": sd / math.sqrt(n) if n > 1 else 0.0,
-            "bias": float(b.mean()), "bias_abs": float(abs(b.mean()))}
+            "res25": float(r.mean()), "res25_sd": res_sd,
+            "res25_se": res_sd / math.sqrt(n) if n > 1 else 0.0,
+            "bias": float(b.mean()), "bias_abs": float(abs(b.mean())),
+            "bias_sd": bias_sd, "bias_se": bias_sd / math.sqrt(n) if n > 1 else 0.0,
+            "bias_screen_applicable": bool(float(cell["sigma"]) == 0.0)}
 
 
-def select_v2b(sweep, keep=None, tie_se=SEL_TIE_SE, ladder=SEL_BIAS_LADDER):
-    """THE PRE-REGISTERED SELECTION RULE (amendment A8).
+def _bias_admissible(s: dict, tol: float, confidence: float = SEL_BIAS_CONFIDENCE) -> bool:
+    """One-sided admissibility test (fix (i), module docstring): a cell is
+    admitted unless its bias is confidently (at `confidence`, one-sided) over
+    `tol`, i.e. `bias_abs - crit * bias_se <= tol`.  Cells the bias screen does
+    not apply to (fix (ii): sigma > 0, where `aw2_analytic` is not a valid
+    target) are ALWAYS admissible on this dimension and compete on resolution
+    and monotonicity instead."""
+    if not s.get("bias_screen_applicable", True):
+        return True
+    crit = _bias_crit(s["n_seeds"], confidence)
+    return (s["bias_abs"] - crit * s["bias_se"]) <= tol
 
-    stage 1  admissibility -- keep only cells whose seed-mean |rel_bias| clears
-             design §7.2's own 5 % V2b tolerance.  If none does, widen along the
-             frozen ladder and record `degraded = True`; never silently select on
-             resolution alone, and never let the choice be a configuration the
-             gate's own verdict block will then fail without saying so.
+
+def select_v2b(sweep, keep=None, tie_se=SEL_TIE_SE, ladder=SEL_BIAS_LADDER,
+              bias_confidence=SEL_BIAS_CONFIDENCE):
+    """THE PRE-REGISTERED SELECTION RULE (amendment A8; 2026-08-11 fixes (i)+(ii)
+    in the module docstring).
+
+    stage 1  admissibility -- keep only cells that are not CONFIDENTLY (at
+             `bias_confidence`, one-sided) biased beyond design §7.2's own 5%
+             V2b tolerance -- a one-sided test on the seed-mean bias and its
+             seed-to-seed SE, not a raw threshold on the point estimate (fix
+             (i)); sigma > 0 cells are exempt from this test entirely, because
+             the target it grades against is only valid at sigma = 0 (fix (ii)).
+             If nothing is admissible, widen along the frozen ladder and record
+             `degraded = True`; never silently select on resolution alone, and
+             never let the choice be a configuration the gate's own verdict
+             block will then fail without saying so.
     stage 2  resolution -- best seed-mean `res_25pct` inside the admissible set.
     stage 3  near-ties -- every admissible cell within `tie_se` standard errors
              of the best is statistically tied with it; among those, take the
-             SMALLEST absolute bias, then the smallest seed-to-seed sd, then the
-             smaller bin count.  Conservatism, decided before the numbers."""
+             SMALLEST absolute bias (informational for sigma > 0 cells, since it
+             is not gated), then the smallest seed-to-seed sd, then the smaller
+             bin count.  Conservatism, decided before the numbers."""
     st = [_cell_stats(c, keep) for c in sweep]
     tol_used, adm, degraded = None, [], False
     for tol in ladder:
-        adm = [s for s in st if s["bias_abs"] <= tol]
+        adm = [s for s in st if _bias_admissible(s, tol, bias_confidence)]
         if adm:
             tol_used = float(tol)
             degraded = bool(tol > ladder[0])
@@ -470,49 +576,96 @@ def _cell(bins, sigma, res25, bias, spread=0.0, bias_spread=0.0, n=4):
 
 
 def selection_self_test():
-    """The rule must reproduce §J.1's own worked example the right way round."""
-    # §J.1's numbers: the naive argmax takes (12, 0.5) on a 6 % margin with 9x
-    # the bias of (16, 0.5).  Under A8 the bias screen removes it outright.
-    sweep = [_cell(12, 0.5, 6.639, -0.2381, spread=0.9),
-             _cell(24, 0.5, 6.260, +0.1017, spread=0.7),
-             _cell(16, 0.5, 6.258, -0.0273, spread=0.5),
-             _cell(32, 0.5, 5.972, +0.2004, spread=0.6)]
+    """The rule must reproduce §J.1's own worked example the right way round,
+    AT SIGMA = 0, where the bias screen is a valid test.  2026-08-11: replayed
+    at sigma = 0 rather than 0.5 (the original §J.1 numbers), because fix (ii)
+    below establishes that sigma > 0 is exempt from this screen entirely -- the
+    admissibility mechanism this block tests is unchanged, only the sigma at
+    which it is meaningful to test it.  Fix (ii) has its own dedicated test."""
+    # §J.1's numbers, replayed at sigma = 0: the naive argmax takes the
+    # biggest-resolution cell on a 6 % margin with 9x the bias of the runner-up.
+    # Under A8 the bias screen removes it outright.
+    sweep = [_cell(12, 0.0, 6.639, -0.2381, spread=0.9),
+             _cell(24, 0.0, 6.260, +0.1017, spread=0.7),
+             _cell(16, 0.0, 6.258, -0.0273, spread=0.5),
+             _cell(32, 0.0, 5.972, +0.2004, spread=0.6)]
     pick, det = select_v2b(sweep)
-    assert (pick["bins"], pick["sigma"]) == (16, 0.5), pick
+    assert (pick["bins"], pick["sigma"]) == (16, 0.0), pick
     assert det["bias_tolerance_used"] == 0.05 and not det["degraded"]
     assert det["n_admissible"] == 1
 
     # near-tie inside the admissible set: resolution ties, bias breaks it
-    tie = [_cell(16, 0.5, 6.30, -0.030, spread=0.8),
+    tie = [_cell(16, 0.0, 6.30, -0.030, spread=0.8),
            _cell(24, 0.0, 6.40, +0.049, spread=0.8),
            _cell(8, 0.0, 2.10, -0.400)]
     pick2, det2 = select_v2b(tie)
-    assert (pick2["bins"], pick2["sigma"]) == (16, 0.5), pick2
+    assert (pick2["bins"], pick2["sigma"]) == (16, 0.0), pick2
     assert len(det2["tied_with_best"]) == 2
 
     # a genuinely decisive margin must still win despite a slightly worse bias
-    clear = [_cell(16, 0.5, 3.00, -0.010, spread=0.05),
-             _cell(24, 0.5, 9.00, +0.040, spread=0.05)]
+    clear = [_cell(16, 0.0, 3.00, -0.010, spread=0.05),
+             _cell(24, 0.0, 9.00, +0.040, spread=0.05)]
     pick3, _ = select_v2b(clear)
-    assert (pick3["bins"], pick3["sigma"]) == (24, 0.5), pick3
+    assert (pick3["bins"], pick3["sigma"]) == (24, 0.0), pick3
 
     # nothing admissible at 5 %: widen along the ladder and SAY SO
-    bad = [_cell(8, 0.25, 7.0, -0.51), _cell(12, 0.5, 6.0, -0.09)]
+    bad = [_cell(8, 0.0, 7.0, -0.51), _cell(12, 0.0, 6.0, -0.09)]
     pick4, det4 = select_v2b(bad)
     assert det4["bias_tolerance_used"] == 0.10 and det4["degraded"]
-    assert (pick4["bins"], pick4["sigma"]) == (12, 0.5)
+    assert (pick4["bins"], pick4["sigma"]) == (12, 0.0)
 
     # the audit must SEE instability that is really there
-    unstable = [_cell(12, 0.5, 6.0, -0.02, spread=4.0),
-                _cell(16, 0.5, 6.1, -0.03, spread=-4.0)]
+    unstable = [_cell(12, 0.0, 6.0, -0.02, spread=4.0),
+                _cell(16, 0.0, 6.1, -0.03, spread=-4.0)]
     aud = stability_audit(unstable)
     assert aud["distinct_winners_naive_rule"] == 2, aud
     assert len(aud["leave_one_seed_out"]) == unstable[0]["n_seeds"]
+
+    # ---- FIX (i), §M.5: one-sided, SE-aware bias screen (still at sigma = 0) --
+    # A cell whose POINT-ESTIMATE bias is over the 5 % tolerance but whose
+    # seed-to-seed noise makes that not statistically significant must now be
+    # ADMITTED -- exactly the M.5 failure mode.  A cell that is CONFIDENTLY (low
+    # SE) over tolerance must still be excluded: the fix removes false
+    # rejections, it does not remove the screen's power.
+    noisy_over_tol = _cell_stats(_cell(20, 0.0, 5.0, 0.059, bias_spread=0.14))
+    confident_over_tol = _cell_stats(_cell(28, 0.0, 4.0, 0.090, bias_spread=0.01))
+    clearly_fine = _cell_stats(_cell(16, 0.0, 3.0, 0.010, bias_spread=0.02))
+    assert noisy_over_tol["bias_se"] > 0.03, noisy_over_tol   # sanity: noise is real
+    assert _bias_admissible(noisy_over_tol, SEL_BIAS_TOL), \
+        "a point estimate barely over tolerance, with large SE, must be admitted"
+    assert not _bias_admissible(confident_over_tol, SEL_BIAS_TOL), \
+        "a confidently-over-tolerance cell must still be excluded"
+    assert _bias_admissible(clearly_fine, SEL_BIAS_TOL)
+
+    # ---- FIX (ii), §L.5/§M.4: sigma > 0 is exempt from the bias screen -------
+    # The SAME two cells as the fix-(i) noisy/confident pair above, but at
+    # sigma = 0.5: both must now be admissible regardless of bias (the target
+    # they would be graded against, aw2_analytic, is not valid at sigma > 0),
+    # and the winner is decided by resolution alone.
+    sigma_sweep = [_cell(20, 0.5, 6.639, -0.2381, spread=0.05),
+                   _cell(16, 0.5, 6.258, -0.0273, spread=0.05)]
+    pick5, det5 = select_v2b(sigma_sweep)
+    assert det5["n_admissible"] == 2, \
+        "sigma > 0 cells must bypass the bias screen entirely"
+    assert (pick5["bins"], pick5["sigma"]) == (20, 0.5), pick5   # best res25 wins,
+    # decisively (small spread => not a near-tie) despite 8.7x the bias
+    # and mixing sigma = 0 and sigma > 0 in one sweep: only the sigma = 0 cell
+    # is subject to exclusion.
+    mixed = [_cell(12, 0.0, 6.0, -0.30, spread=0.2),    # sigma=0, confidently over
+             _cell(12, 0.5, 6.5, -0.30, spread=0.2)]    # sigma=0.5, exempt
+    pick6, det6 = select_v2b(mixed)
+    assert det6["n_admissible"] == 1
+    assert (pick6["bins"], pick6["sigma"]) == (12, 0.5), pick6
+
     return {"j1_example": (pick["bins"], pick["sigma"]),
             "tie_break": (pick2["bins"], pick2["sigma"]),
             "clear_margin": (pick3["bins"], pick3["sigma"]),
             "degraded_tolerance": det4["bias_tolerance_used"],
-            "naive_distinct_winners": aud["distinct_winners_naive_rule"]}
+            "naive_distinct_winners": aud["distinct_winners_naive_rule"],
+            "fix1_noisy_over_tol_admitted": True,
+            "fix1_confident_over_tol_excluded": True,
+            "fix2_sigma_gt0_bypasses_screen": (pick5["bins"], pick5["sigma"]),
+            "fix2_mixed_sweep_excludes_only_sigma0": (pick6["bins"], pick6["sigma"])}
 
 
 if __name__ == "__main__":
@@ -588,6 +741,19 @@ if __name__ == "__main__":
     # each flag now carries its measurement, its threshold, whether it is BINDING
     # for V2's verdict, and the pre-registered consequence of a failure.
     at = [r for r in res["v2b_rate"]["rows"] if r["N"] == 256][0]
+    # 2026-08-11 fixes (i)+(ii), module docstring and gate_stage_results.md
+    # §L.5 item 1 / §M.5.  V2b_bias_pass used to read `aw_rate`'s N=256 row --
+    # 24 reps, a DIFFERENT seed and a DIFFERENT statistic than the one
+    # `select_v2b` actually screened on (48 reps x 4 seeds) -- so the verdict
+    # flag could (and did: §L.5 item 1) disagree with the selection that
+    # produced it.  It now reads the SAME `pick["bias"]`/`pick["bias_se"]` the
+    # selection used, graded by the SAME one-sided test (`_bias_admissible`),
+    # so a `pass` here can never again be inconsistent with what was selected.
+    # `aw_rate`'s N=256 row is retained as `v2b_rate_bias_at_256` for comparison
+    # (it is a legitimate cross-check of the SAME cell at a different rep count,
+    # just not the number the selection itself is graded against).
+    bias_applicable = bool(SG == 0.0)
+    bias_crit = _bias_crit(pick["n_seeds"])
     detail = {
         "V2a_joint_rate_pass": {
             "value": res["v2a_joint_rate"], "threshold": GAMMA_MIN, "op": ">=",
@@ -600,18 +766,46 @@ if __name__ == "__main__":
                            "grounds.  The fixed-K rate is reported separately as "
                            "`v2a_rate_rmse` and is NOT a substitute."},
         "V2b_bias_pass": {
-            "value": abs(at["rel_bias"]), "threshold": 0.05, "op": "<",
-            "binding": True,
-            "what": "|relative bias| of the nested solver vs the analytic AW_2^2 "
-                    "at N=256, AT THE SELECTED (bins, sigma)",
-            "consequence": "s_mag enters as a regressor so an additive level "
+            # "value" is the ONE-SIDED LOWER CONFIDENCE BOUND on |bias| (fix (i)):
+            # `bias_abs - crit * bias_se`, so the generic `_cmp(value, op,
+            # threshold)` machinery below computes exactly `_bias_admissible`'s
+            # test, and this flag can never disagree with what `select_v2b`
+            # actually admitted.  The raw point estimate is `point_estimate`.
+            "value": pick["bias_abs"] - bias_crit * pick["bias_se"],
+            "point_estimate": pick["bias_abs"], "bias_se": pick["bias_se"],
+            "threshold": SEL_BIAS_TOL, "op": "<=",
+            "confidence": SEL_BIAS_CONFIDENCE,
+            "binding": bias_applicable,
+            "applicable": bias_applicable,
+            "v2b_rate_bias_at_256_cross_check": abs(at["rel_bias"]),
+            "what": ("|relative bias| of the nested solver vs the analytic "
+                    "AW_2^2, at the SELECTED (bins, sigma) -- the SAME seed-mean "
+                    "statistic (and its SE) `select_v2b` screened on, tested "
+                    f"one-sidedly at {int(SEL_BIAS_CONFIDENCE*100)}% confidence"
+                    if bias_applicable else
+                    "NOT BINDING: the selected sigma is > 0, and aw2_analytic is "
+                    "only a valid bias target at sigma = 0 (fix (ii); "
+                    "gate_stage_results.md §L.5 item 2, §M.4 item 2 -- equal-"
+                    "sigma smoothing on both laws can only WEAKEN an adapted-"
+                    "Wasserstein distance, so a smoothed estimator reading below "
+                    "aw2_analytic is the expected direction, not evidence of "
+                    "estimator error).  Value/threshold are still reported for "
+                    "the record; they do not gate the verdict."),
+            "consequence": ("s_mag enters as a regressor so an additive level "
                            "bias is absorbed by the intercept, but a bias that "
                            "moves with the vol ratio is a slope distortion and "
                            "attenuates every MAG statistic.  Under A8 the "
-                           "selection is constrained by this tolerance, so a "
-                           "failure here now means NO configuration in the sweep "
-                           "met it -- a statement about the estimator, not about "
-                           "the choice."},
+                           "selection is constrained by this tolerance (one-"
+                           f"sidedly, {int(SEL_BIAS_CONFIDENCE*100)}% confidence, "
+                           "accounting for the screen's own seed-to-seed noise -- "
+                           "fix (i)), so a failure here means every sigma = 0 "
+                           "candidate in the sweep was confidently over "
+                           "tolerance -- a statement about the estimator, not "
+                           "about the choice."
+                           if bias_applicable else
+                           "not applicable at sigma > 0 -- see `what` above; no "
+                           "consequence fires from this flag when it is not "
+                           "binding.")},
         "V2b_resolves_25pct_at_2sd": {
             "value": pick["res25"], "threshold": 2.0, "op": ">=",
             "binding": True,

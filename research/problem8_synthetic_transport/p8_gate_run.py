@@ -420,6 +420,10 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
             # §7.4(d4): per-event CRPS of the generator and of every reference
             "crps_model", "crps_model_plugin", "crps_ref_gauss", "crps_ref_nu",
             "crps_ref_shape", "crps_ref_shape_loc", "crps_ref_shape_locscale",
+            # "_unstd" is the PRE-FIX (§M.2/§O) R5 call, kept for audit -- see the
+            # ShapeCRPS.atom_sd comment in p8_skill.py.  "crps_ref_shape_locscale"
+            # itself is now the CORRECTED (atom_sd-standardised) R5.
+            "crps_ref_shape_locscale_unstd",
             "mu_mean", "mu_sd")}
     ker_sim, ker_real = [], []
     acf_sim, nn_sim, nn_hold = [], [], []
@@ -484,8 +488,18 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
                 sig["crps_ref_nu"][i:j] = SK.crps_ensemble(nu_np, y_np, fair=False)
                 sig["crps_ref_shape"][i:j] = shape_ref.crps(y_np, 0.0, bs_np)
                 sig["crps_ref_shape_loc"][i:j] = shape_ref.crps(y_np, m_hat, bs_np)
-                sig["crps_ref_shape_locscale"][i:j] = shape_ref.crps(y_np, m_hat,
-                                                                    s_hat)
+                # R5 = m_hat + s_hat * W is supposed to have sd EXACTLY s_hat, but
+                # W's atoms are not standardised (shape_ref.atom_sd ~ 1.19 on real
+                # BTCUSDT), so the naive call's effective width is
+                # atom_sd * s_hat -- a real, ~19% systematic inflation identified
+                # in gate_stage_results.md §M.2.  Dividing by atom_sd is the fix
+                # (see p8_skill.ShapeCRPS.atom_sd); "_unstd" keeps the PRE-FIX
+                # number for audit so the correction's effect size is always
+                # re-derivable rather than silently overwritten.
+                sig["crps_ref_shape_locscale_unstd"][i:j] = shape_ref.crps(
+                    y_np, m_hat, s_hat)
+                sig["crps_ref_shape_locscale"][i:j] = shape_ref.crps(
+                    y_np, m_hat, s_hat / shape_ref.atom_sd)
                 sig["mu_mean"][i:j] = m_hat
                 sig["mu_sd"][i:j] = s_hat
                 if i < 64 * 24:                      # fidelity subsample
@@ -759,7 +773,19 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
                                    / max(w_tr.var() ** 2, 1e-300))},
             "generator_law": {"mu_mean_sd": float(sig["mu_mean"].std()),
                               "mu_sd_mean": float(sig["mu_sd"].mean()),
-                              "mu_sd_sd": float(sig["mu_sd"].std())}})
+                              "mu_sd_sd": float(sig["mu_sd"].std())},
+            # §M.2/§O: the R5 fix, made auditable rather than a silent overwrite.
+            # "ratio" should equal atom_sd (up to the affine y-loc term, which is
+            # why this is reported as a mean over events, not asserted exactly --
+            # the exact identity only holds at y == loc; see
+            # p8_skill._t_shape_locscale_standardised for the exact-case unit test).
+            "r5_correction": {
+                "note": "crps_ref_shape_locscale is now atom_sd-standardised "
+                        "(FIXED); crps_ref_shape_locscale_unstd is the PRE-FIX "
+                        "call, kept for audit.",
+                "atom_sd": float(w_tr.std()),
+                "crps_mean_unstd": float(sig["crps_ref_shape_locscale_unstd"].mean()),
+                "crps_mean_fixed": float(sig["crps_ref_shape_locscale"].mean())}})
 
     res["calibration"] = {
         "cov50": cov50, "cov90": cov90,
@@ -841,7 +867,26 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
     torch.save({"S": S.state_dict(), "D": Dm.state_dict(),
                 "config": S.config(), "gate_config": cfg},
                OUT / f"{out_tag}_models.pt")
-    np.savez_compressed(OUT / f"{out_tag}_signals.npz", **sig, blocks=b_te)
+    # ---- SAVE THE RAW SIGNALS (gate_stage_results.md §L.7/§M.7 item 1, §O) ----
+    # Asked for in SIX prior sections (§D.7, §E.5, §G.8, §I.6.3, §K.4, §L.7/§M.7)
+    # and never actually committed, because the field this fix adds -- the
+    # realised outcome Y itself -- was computed locally (`y = s.targets(b_te)`
+    # above) but never written to `sig`, so every prior `{out_tag}_signals.npz`
+    # was missing the one array every one of the four free measurements needs.
+    # Also saved: `w_tr`, the training-region shape-reference atoms, so the
+    # measurements that re-score CRPS references (the shrunk-location scan, the
+    # corrected-R5 recomputation, the level-optimised R3 lower bound) can rebuild
+    # ShapeCRPS exactly as `cmd_dev` did, without reloading any bar data.
+    # `p8_dir_clarify.py` is the consumer; see its module docstring for exactly
+    # which of these fields each of the four measurements uses.
+    np.savez_compressed(
+        OUT / f"{out_tag}_signals.npz", **sig, blocks=b_te,
+        Y_ret=y["ret"], Y_rv=y["rv"], Y_logrv=y["logrv"],
+        w_tr=w_tr, atom_sd=np.float64(w_tr.std()),
+        H=np.int64(D.H),
+        train_block_lo=np.int64(b_tr[0]), train_block_hi=np.int64(b_tr[-1]),
+        eval_block_lo=np.int64(b_te[0]), eval_block_hi=np.int64(b_te[-1]),
+        rho_floor=np.float64(RHO_FLOOR))
     save(out_tag, res)
     return res
 

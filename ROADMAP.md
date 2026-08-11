@@ -915,6 +915,16 @@ it does not touch L2/L3 for either family.
 
 ### Next step — a STOPPING POINT, then a scope decision. No RunPod spend is justified right now
 
+**Update, 2026-08-11 (§O, code only, no GPU run):** items 1 and part of item 3 below are now
+**code-ready and unit-tested, not yet executed on real data.** `p8_gate_run.cmd_dev` saves the
+complete signal set (including `Y`/`w_tr`, previously missing) to `dev_signals.npz`; the new
+`p8_dir_clarify.py` implements all four free measurements item 1 asks for; `p8_gate_v2.py`'s V2b
+bias screen is now a one-sided test accounting for its own ~3.5% estimation noise and no longer
+grades `σ > 0` candidates against the (provably invalid) unsmoothed analytic target — see
+`gate_stage_results.md` §O for the proof, the fixes, and the exact next-GPU-run command sequence.
+Item 3's *smoothed* analytic target and its monotonicity-constrained selection remain open. Items
+2, 4 and 5 are untouched.
+
 | # | item | cost | kind |
 |---|---|---|---|
 | 1 | **Commit `dev_signals.npz`** and run the four free measurements it unlocks: `ρ(m̂_t, Y)` directly; the shrunk-location CRPS scan over `λ ∈ [0,1]`; `s_dir`'s residual on `[1, z_t, a_t, a_t·z_t]` **at the real generator**; and **re-score `R5` at `ŝ_t/sd(W)` plus a level-optimised `R3` lower bound** (§M.2) | minutes, CPU | turns §M.3's z-score into a measurement, fixes the scale/shape attribution, and hands A6 the input it has waited six sections for |

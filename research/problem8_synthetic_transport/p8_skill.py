@@ -62,7 +62,21 @@ Two further references isolate *where* any skill comes from, using the
 generator's own predicted location and scale on the pooled shape:
 
   R4  `m_hat_t + sigma_hat_t*sqrt(60) * W`   location from the generator
-  R5  `m_hat_t + s_hat_t * W`                location and scale from the generator
+  R5  `m_hat_t + (s_hat_t/atom_sd) * W`      location and scale from the generator
+                                     -- CORRECTED 2026-08-11 (gate_stage_results.md
+                                     §M.2, §O).  `W`'s atoms are NOT standardised
+                                     (atom_sd ~ 1.19 on real BTCUSDT), so the naive
+                                     `m_hat_t + s_hat_t * W` has effective width
+                                     `atom_sd * s_hat_t`, not `s_hat_t` -- a ~19%
+                                     systematic inflation, the same size as the
+                                     entire "shape" channel and up to 58% of the
+                                     "scale" channel in the one dev-scale run this
+                                     was measured on.  Dividing by `atom_sd` (now
+                                     `ShapeCRPS.atom_sd`) makes R5's law have sd
+                                     EXACTLY `s_hat_t`, matching its stated
+                                     definition.  The un-standardised value is
+                                     still computed by callers (as
+                                     `crps_ref_shape_locscale_unstd`) for audit.
 
   skill(R4 | R3)      DIRECTIONAL / location content  -- the half of §H.4 the
                       DIR family actually needs (§J.2.1)
@@ -206,6 +220,15 @@ class ShapeCRPS:
             raise ValueError("ShapeCRPS needs >= 2 finite atoms")
         self.w = w
         self.n = w.size
+        # gate_stage_results.md §M.2 (2026-08-11): `w` is NOT standardised -- its
+        # own sd is a real, estimable quantity (~1.19 on the pooled standardised
+        # BTCUSDT outcome law: realised vol runs a bit ahead of the trailing-scale
+        # estimate on average).  Exposing it here is what lets a caller build a
+        # reference whose sd is EXACTLY a chosen scale parameter (`scale / atom_sd
+        # * W` has sd == `scale`) instead of `atom_sd * scale` -- the mix-up R5
+        # made, scoring `m_hat + s_hat * W` (effective width `atom_sd * s_hat`,
+        # not `s_hat`) against the generator's own predicted conditional scale.
+        self.atom_sd = float(w.std())
         self.cum = np.concatenate([[0.0], np.cumsum(w)])
         i = np.arange(self.n, dtype=np.float64)
         # mean_ij |w_i - w_j|, the (constant) spread term of the plug-in CRPS
@@ -407,6 +430,42 @@ def _t_fair_unbiased(tol=0.02):
     return float(fair / exact)
 
 
+def _t_shape_locscale_standardised(tol=0.03):
+    """§M.2 / §O regression test.  `atom_sd` must be the atoms' own sd, and
+    scoring at `scale = s / atom_sd` must give the SAME empirical CRPS as scoring
+    a version of the atoms pre-divided by their own sd at `scale = s` -- i.e. the
+    corrected R5 call is exactly "the generator's predicted scale applied to a
+    UNIT-sd copy of the shape", which is what "location and scale from the
+    generator" is supposed to mean.  Also checks atom_sd is not accidentally 1
+    (that would make the bug undetectable by this test)."""
+    rng = np.random.default_rng(9)
+    atoms = 1.7 * rng.standard_t(6, size=20000)          # deliberately NOT unit sd
+    sh_raw = ShapeCRPS(atoms)
+    sh_unit = ShapeCRPS(atoms / atoms.std())
+    assert abs(sh_raw.atom_sd - atoms.std()) < 1e-9
+    assert abs(sh_raw.atom_sd - 1.0) > 0.3, "toy atoms are accidentally unit-sd"
+    y = np.array([-3.0, -0.5, 0.2, 1.4, 4.0])
+    loc = np.array([0.3, -0.1, 0.0, 0.5, -0.2])
+    s_hat = np.array([0.8, 1.5, 0.4, 2.0, 1.0])
+    a = sh_raw.crps(y, loc, s_hat / sh_raw.atom_sd)       # the FIXED call
+    b = sh_unit.crps(y, loc, s_hat)                       # scale applied to unit-sd shape
+    rel = np.abs(a - b) / np.maximum(np.abs(b), 1e-12)
+    assert rel.max() < 1e-9, f"corrected R5 call mismatch: rel {rel.max():.3e}"
+    # And the OLD (buggy) call must differ from the corrected one by EXACTLY
+    # atom_sd, confirming the bug is real and the fix changes the number by the
+    # claimed factor rather than being a no-op.  CRPS(y, loc, scale) is only
+    # proportional to `scale` in general AT y == loc (where (y-loc)/scale == 0
+    # for every scale, so the nonlinear `_mean_abs` term is scale-independent);
+    # away from that point the y-loc gap itself interacts with scale
+    # nonlinearly, so the exact-ratio check must be done at y == loc.
+    old_at_yloc = sh_raw.crps(loc, loc, s_hat)            # the PRE-FIX call
+    fix_at_yloc = sh_raw.crps(loc, loc, s_hat / sh_raw.atom_sd)
+    ratio = float((old_at_yloc / fix_at_yloc).mean())
+    assert abs(ratio - sh_raw.atom_sd) / sh_raw.atom_sd < tol, (ratio, sh_raw.atom_sd)
+    return {"atom_sd": sh_raw.atom_sd, "fixed_vs_unit_relerr": float(rel.max()),
+            "old_over_fixed_ratio_at_y_eq_loc": ratio}
+
+
 def _t_shape_affine(tol=1e-10):
     rng = np.random.default_rng(2)
     atoms = rng.standard_t(4, size=5000)
@@ -529,6 +588,7 @@ def self_test():
         "gauss_closed_form_relerr": _t_gauss_closed_form(),
         "fair_unbiased_ratio": _t_fair_unbiased(),
         "shape_affine_relerr": _t_shape_affine(),
+        "shape_locscale_standardised": _t_shape_locscale_standardised(),
         "skill_detects_location": _t_skill_detects_location(),
         "skill_null_centred": _t_skill_null_is_centred(),
         "block_bootstrap_se_iid_vs_24": _t_block_bootstrap_widens(),

@@ -3622,3 +3622,312 @@ downstream of a decision only the user can take.
 tolerance band on §7.4(b), no movement of `ρ_detectable`, no promotion of `s_shape` to the DIR
 read-out because it clears V2c⊥ — and now one more, earned this pass: **do not quote the
 scale/shape attribution of `skill_d4` until R5 is re-scaled.**
+
+---
+
+# O. `dev_signals.npz` completed, the four free measurements built, and two V2b/design
+defects fixed (2026-08-11, code only)
+
+**This section is a changelog, not a measurement**, in the same sense §K was: it implements
+§M.7's action item 1 (the four free CPU-only measurements, on top of a genuinely complete
+`dev_signals.npz`) and two further defects the design flagged for a fix pass — the V2b bias
+screen's blindness to its own estimation noise (§M.5) and the bias screen's use of an invalid
+target for smoothed (`sigma > 0`) candidates (§L.5 item 2, §M.4 item 2). **No GPU run was made,
+no real market data was loaded or touched, and no number in this section is a property of the
+generator, the real BTCUSDT data, or a real V2 sweep.** Every number quoted below is either (a)
+reproduced from a toy/synthetic self-test with known ground truth, or (b) from small,
+explicitly-labelled local GPU toy checks on synthetic Gaussian/Brownian data (the same class of
+object `p8_gate_v2.py`'s own toy functions already use) run to sanity-check a mathematical
+argument — never on real prices, never training or sampling the generator. Code:
+`research/problem8_synthetic_transport/p8_gate_run.py`, `p8_gate_v2.py`, `p8_skill.py` (all
+modified), `p8_dir_clarify.py` (new). All self-tests below are re-run with `python p8_skill.py`,
+`python p8_gate_v2.py selftest`, and `python p8_dir_clarify.py selftest` — all CPU-only except
+one already-existing tiny GPU integration check in `p8_gate_v2.py`'s own module, seconds each.
+
+## O.1 The premise in the task that produced this section was half right — the save call already
+existed; two of the fields it needed did not
+
+`cmd_dev` already ended with `np.savez_compressed(OUT / f"{out_tag}_signals.npz", **sig,
+blocks=b_te)` before this pass — the *code path* that writes a `_signals.npz` file is not new.
+What is true, and is exactly why `git ls-files` shows only `results/dev_smoke_signals.npz`
+committed and never `results/dev_signals.npz` (asked for in **six** prior sections: §D.7, §E.5,
+§G.8, §I.6.3, §K.4, §L.7/§M.7): **the realised outcome `Y` was computed locally inside `cmd_dev`
+(`y = s.targets(b_te)`, used to build `e_dir`/`e_mag` and the `dev_p1_diagnostic` block) but was
+never added to the `sig` dict that gets saved** — so every one of the three real dev-scale runs
+so far would have written a `_signals.npz` missing the one array all four of the free
+measurements need. `w_tr` (the training-region shape-reference atoms `ShapeCRPS` is built from)
+had the same gap. Both are local variables in `cmd_dev` already; the fix is additive (new keys on
+an existing save call), not a new save mechanism.
+
+## O.2 Task A — what `cmd_dev` now saves
+
+`np.savez_compressed` at the end of `cmd_dev` (`p8_gate_run.py`) now additionally writes:
+
+| key | what | why the four measurements need it |
+|---|---|---|
+| `Y_ret`, `Y_rv`, `Y_logrv` | `s.targets(b_te)`'s three target series, raw units | the realised outcome every measurement is scored against |
+| `w_tr` | the training-region pooled standardised outcome atoms `ShapeCRPS` is built from | rebuilds the exact CRPS reference family (R3/R4/R5) offline, without reloading any bar data |
+| `atom_sd` | `w_tr.std()` | the §M.2 R5 fix; also a same-run cross-check against `p8_skill.ShapeCRPS.atom_sd` |
+| `H`, `train_block_lo/hi`, `eval_block_lo/hi`, `rho_floor` | scalars | make the npz self-describing without parsing `gate_dev.json` |
+
+Everything already being saved (`s_dir_a/b`, `s_mag_a/b`, `s_static`, `s_minus`, `z_t`, `a_t`,
+`s_loc`, `s_disp`, `s_shape_a/b`, `D_ret`, `D_lrv`, `sigma`, `mu_mean`, `mu_sd`, the `crps_*`
+arrays, `pit`, `cov50`, `cov90`, `blocks`) is unchanged. `p8_dir_clarify.load()` checks for the
+full required field set and raises a specific, actionable error naming exactly this fix if an
+older-format npz is ever pointed at it.
+
+## O.3 The R5 fix (§M.2), implemented at the source rather than only in the analysis script
+
+`p8_skill.ShapeCRPS` gains `self.atom_sd = float(w.std())`. `cmd_dev`'s R5 computation —
+previously `shape_ref.crps(y_np, m_hat, s_hat)`, whose effective width is `atom_sd * s_hat` (not
+`s_hat`, because `w_tr`'s atoms are not standardised: `atom_sd ≈ 1.19` on real BTCUSDT per §M.2)
+— is now `shape_ref.crps(y_np, m_hat, s_hat / shape_ref.atom_sd)`, whose law has sd exactly
+`s_hat`, matching design amendment A7's stated definition of R5 ("location **and scale** from the
+generator"). The pre-fix value is retained as `crps_ref_shape_locscale_unstd` (a new saved field)
+so the correction's effect size is always re-derivable, never silently overwritten; a new
+`skill_d4.shape_reference.r5_correction` block in `gate_dev.json` reports both means directly.
+`p8_skill._t_shape_locscale_standardised` is a new self-test: it confirms `crps(y, loc,
+s/atom_sd)` on the raw (non-unit-sd) atom set is bit-identical to `crps(y, loc, s)` on a
+pre-standardised copy of the same atoms (the two must define the same law), and that the old and
+new calls differ by exactly `atom_sd` **at the one point where CRPS is exactly proportional to
+scale** (`y == loc`, where `(y-loc)/scale = 0` for every scale, so the estimator's nonlinear term
+drops out and the ratio is provably exact rather than approximate). `d4_report`'s
+`locscale_vs_location` (scale channel) and `model_vs_locscale` (shape channel) comparisons pick up
+the fix automatically, since `cmd_dev` passes the corrected array under the same dict key `d4_report`
+already reads.
+
+**What this does not do.** It fixes the array `cmd_dev` computes prospectively; it does not
+retroactively correct the committed `results/gate_dev.json` from run 3, whose R5-derived numbers
+(§M.2's own re-derivation from raw CRPS means) remain the authoritative record of what that run
+showed. The next `dev` run will compute R5 correctly from the start.
+
+## O.4 Task B — `p8_dir_clarify.py`, the four measurements
+
+New file, CPU-only, no GPU/torch import at all. Consumes `results/dev_signals.npz` (falls back to
+a clear, actionable `FileNotFoundError` naming the exact command to run first if it is absent —
+which, as of this commit, it still is). Four functions, one per measurement named in §L.7/§M.7's
+action item 1:
+
+1. **`measurement_1_rho_mhat_y`** — `rho(m_hat, Y)` directly (moving-block bootstrap CI, block =
+   24 events, matching `p8_skill.py`'s own inference discipline), plus the **partial** version
+   `rho(m_hat, Y - D_ret)`, which is what separates "no directional content" from the **L3
+   redundancy** reading §M.3 flagged as the live DIR failure mode (`DIR:Sminus_vs_D`'s already-
+   negative partial rho in the run-3 `gate_dev.json`).
+2. **`measurement_2_shrunk_location_scan`** — scores `lambda * m_hat` against R3 for a grid of
+   `lambda` (default −0.3 to 1.5) and reports the skill-maximising `lambda*`. An **interior**
+   optimum (0 < lambda* < 1, beating both `lambda = 0` and `lambda = 1`) is the direct,
+   measured version of §L.1.4(b)/§M.3's inferred shrinkage coefficient (`beta = (P-p)/2P`, which
+   was derived from an *assumed* pure-noise CRPS penalty rather than measured).
+3. **`measurement_3_residual_on_controls`** — OLS of `s_dir` (both the single-draw and the
+   two-draw mean, the latter matching V2c-real's own denoising convention) on the nested control
+   sets `[]`, `[z_t]`, `[z_t, a_t]`, `[z_t, a_t, a_t*z_t]`, reporting residual sd and R² at each
+   stage against `s_loc`'s own sd as the benchmark. This is §H.3.3's computation
+   (`p8_review_fixes.py` block G.4d), which only ever ran on a **symbolic zero-velocity null**,
+   now built to run on the **real trained generator's saved output** — exactly the missing input
+   design.md §10/A6's control-set decision has been waiting for since §H.4.
+4. **`measurement_4_r5_rescore`** — recomputes R3/R4/R5 (both the pre- and post-§M.2-fix versions)
+   from the raw saved ingredients, independent of which `cmd_dev` version wrote the npz; reports
+   the corrected scale-channel and shape-channel skill splits side by side with the pre-fix
+   numbers; and computes the **level-optimised R3 lower bound** §M.2/§M.7 asks for — fits a single
+   scalar `lambda` to `lambda * sigma_hat*sqrt(H) * W`'s own **level** (not just its shape) by
+   minimising mean CRPS on the eval window, then re-scores the model against that stricter
+   reference. If the primary `model_vs_marginal_shape` skill survives against this bound, that is
+   materially stronger evidence of real conditional content than survival against the un-optimised
+   R3; if it collapses, most of the headline is explained by train→eval level drift.
+
+**Self-tests** (`python p8_dir_clarify.py selftest`, all passing, toy data with known ground
+truth, no GPU): `measurement_1` recovers a planted `m_hat`-vs-`Y` correlation with a CI excluding
+zero, returns a CI straddling zero when `m_hat` is independent noise, and correctly shows the L3
+signature (large `rho_raw`, `rho_vs_D_residual` collapsing to ≈0) when arm D is constructed to
+already know `m_hat` exactly; `measurement_2` finds an interior shrinkage optimum for a
+deliberately overconfident (SNR = 0.4) `m_hat` and finds the optimum at/beyond `lambda = 1` for a
+well-calibrated one; `measurement_3` shows the residual sd collapsing toward `s_loc`'s own scale
+when `s_dir` is built with known `z_t`/`a_t*z_t` structure, and staying flat when it is built with
+none; `measurement_4` confirms the R5 fix changes the scale-channel number (by a factor
+matching the planted `atom_sd`) while leaving the primary `model_vs_marginal_shape` comparison
+untouched (it never references R5), and recovers a planted train→eval level-drift factor via the
+level-optimisation grid search to within the grid's resolution.
+
+**Exactly what to run once `dev_signals.npz` exists** (§O.7 below spells out the full sequence):
+
+```
+python p8_dir_clarify.py
+```
+
+writes `results/dir_clarify.json` and prints it. Runtime: seconds, CPU-only, on ~3,000 events.
+
+## O.5 Task C(i) — the V2b bias screen now accounts for its own estimation uncertainty
+
+**Finding, confirmed and unchanged from §M.5**: the admissibility screen in `p8_gate_v2.select_v2b`
+compared a raw point estimate (`bias_abs`, the seed-mean of `rel_bias_at_1p4`) against the design's
+5% tolerance with no reference to its own noise, even though `_cell_stats` never even computed that
+noise. At the run-3 selected cell the per-seed biases spanned `[−0.066, +0.011]` — a seed-to-seed
+sd of ~3.5%, **larger than the 5% tolerance being checked against** — so cells were being excluded
+at well under one standard error beyond the tolerance (`(16, 0.5)` at 0.59 SE, `(24, 0.5)` at
+0.89 SE, per §M.5).
+
+**Fix.** `_cell_stats` now reports `bias_sd`/`bias_se` alongside `bias`/`bias_abs`. A new
+`_bias_admissible(cell_stats, tol, confidence)` implements a **one-sided test at a stated
+confidence level** (`SEL_BIAS_CONFIDENCE = 0.90`, a Student-t critical value at `n_seeds − 1`
+degrees of freedom — conservative for the small seed counts this gate uses, and it correctly
+degrades to the raw point-estimate comparison when `n_seeds <= 1`, since there is no SE to test
+against with a single draw): a cell is excluded only if there is at least 90% one-sided confidence
+its **true** bias exceeds the tolerance, not merely because its point estimate does. This is the
+same "give near-ties the benefit of the doubt" principle A8 already applied to the *resolution*
+statistic (`SEL_TIE_SE`), now applied to the statistic that actually gates admission. The screen
+still has real power: a cell that is confidently over tolerance (small SE) is still excluded —
+verified by a dedicated self-test pair (`noisy_over_tol` admitted, `confident_over_tol` excluded,
+same point-estimate bias, different SE).
+
+**A second, related defect from §L.5 item 1 is fixed in the same pass**, because leaving it would
+have kept the newly-SE-aware screen disconnected from the number the verdict block reports:
+`V2b_bias_pass` used to read `aw_rate(B, SG)`'s N=256 row — 24 replications, a *different* seed and
+a *different* statistic than the 48-reps-×-4-seeds figure `select_v2b` actually screened on, which
+is exactly why the two could (and did, at ~3σ) disagree. `V2b_bias_pass` now reads `pick["bias"]`/
+`pick["bias_se"]` — the **same** statistic the selection used — graded by the same one-sided test,
+so a `pass` here can never again be inconsistent with what was actually selected. `aw_rate`'s
+N=256 row is retained as `v2b_rate_bias_at_256_cross_check` for comparison, not as the graded
+value. The flag's `consequence` string is also corrected: it no longer unconditionally claims "no
+configuration in the sweep met it" on a failure (§M.5's second bullet: that string was already
+false in the run-3 output, since two cells did meet the raw 5% tolerance).
+
+**Self-tests** (`python p8_gate_v2.py selftest`): the pre-existing worked examples (§J.1's numbers,
+tie-breaking, decisive-margin override, ladder widening, instability audit) are replayed at
+`sigma = 0`, where the screen is a valid test (moved from `sigma = 0.5` — see §O.6 for why); two
+new tests confirm the SE-aware admission/exclusion behaviour directly. All pass.
+
+## O.6 Task C(ii) — the s_mag/aw2_smoothed finding is CONFIRMED, not a misreading, and now has a
+proof, not just a circumstantial argument
+
+**Question posed**: is `aw2_smoothed` silently failing to apply real smoothing, or was §L.5/§M.4's
+finding a misreading?
+
+**Answer: the finding was correct, and the numerical mechanism is not the defect.** Read directly
+(`p8_transport.aw2_smoothed`), `sigma > 0` genuinely draws fresh Gaussian noise (device-independent,
+per amendment A8) and adds it to both the simulated and realised paths before the nested solver
+runs — confirmed by a small local GPU toy check (`aw_run` at the design's actual `N=256, K=128`
+operating point, reduced replications, no real data): `sigma ∈ {0.0, 0.25, 0.5}` produce
+numerically different outputs at every bin count tried, and the direction (`rel_bias` trending less
+positive / more negative as `sigma` rises, e.g. at `bins=16`: −0.013, +0.005, −0.047 over 16 reps —
+noisy at this rep count, but the same sign pattern §4.2/§M.4's higher-powered 48-rep×4-seed sweep
+found) is consistent with, not contrary to, what follows. **The actual defect is exactly where
+§L.5 item 2 and §M.4 item 2 located it: the *target* the bias screen grades a smoothed estimator
+against is invalid, not the estimator itself** — and this pass adds a proof of that, not just the
+circumstantial evidence (differing bias signs across bin counts, the observed direction) §L.5/§M.4
+already had.
+
+**Proof.** For equal-`sigma` Gaussian smoothing applied independently to two path laws `mu`, `nu`,
+`AW_2^{(sigma)}(mu, nu) <= AW_2(mu, nu)` — smoothing can only weaken an adapted-Wasserstein
+distance between two laws, never strengthen it, when both sides are smoothed by the *same* kernel.
+*Construction*: take any bicausal coupling of `mu` and `nu` that achieves `AW_2(mu, nu)`, and
+independently couple the two (same-scale, independent) smoothing kernels comonotonically (i.e.
+apply the *same* realised noise draw to both the simulated and realised legs at each step — a
+valid choice since both kernels have the identical law `N(0, sigma^2)` at each step, and this
+choice is itself causal/adapted, since it depends on nothing beyond the current step). This is one
+*feasible* bicausal coupling of the smoothed laws `mu*K_sigma` and `nu*K_sigma`, so the smoothed
+distance — the infimum over ALL couplings — is at most this feasible coupling's cost, which is
+identical to the unsmoothed coupling's cost (the shared noise term cancels exactly in the position
+difference at every step). Hence `AW_2^{(sigma)}(mu, nu) <= AW_2(mu, nu)`, with equality only in
+degenerate cases. **A smoothed estimator reading below `aw2_analytic` — exactly what the run-3
+sweep showed at every bin count where the bias was negative — is therefore the mathematically
+expected direction of a correct estimator, not evidence of an error**, and grading it as biased
+for doing so — which is precisely what a screen that always compares against the *unsmoothed*
+`aw2_analytic` does — structurally disadvantages smoothing regardless of how well the estimator
+performs. This confirms §L.5/§M.4's diagnosis on first-principles grounds rather than only on the
+observed (and, at small sample, noisy) sign pattern.
+
+**What this proof does not establish**, stated so it is not mistaken for more than it is: the
+*exact* finite-`(N, K, bins)` value a correctly-smoothed estimator should converge to. The
+estimator, as implemented, adds *independent* per-atom noise to two *position-binned* empirical
+clouds — the Hou / Larsson–Park–Wiesel construction that is consistent for `AW_2^{(sigma)}(mu, nu)`
+as `N, K -> infinity`, but deriving its exact closed form at the design's actual, finite `(N, K,
+bins)` is a separate, harder problem (the smoothing genuinely interacts with the bin-conditioning
+DP recursion, which — unlike the `sigma = 0` case, where the raw position process is Markov — no
+longer conditions on a sufficient statistic once `sigma > 0`, since a fresh, non-cumulative noise
+term is added independently at every step). **This pass does not attempt that derivation**;
+guessing at a new closed form inside frozen gate code, under time pressure, was judged a worse risk
+than leaving the target undefined and honestly exempting `sigma > 0` from the test it does not have
+a valid target for. This is explicitly option (ii) of the two `gate_stage_results.md` §M.4 itself
+named: *"select sigma on a criterion other than bias against an unsmoothed target, and say so."*
+
+**Fix, matching the option chosen.** `_cell_stats` gains `bias_screen_applicable =
+(sigma == 0.0)`. `_bias_admissible` always returns `True` for cells where this is `False`: `sigma >
+0` candidates no longer compete on bias against a target that is not valid for them, and instead
+compete purely on **resolution** (`res_25pct`) and, unaffected by any of this, **monotonicity**
+(`V2b_monotone_pass`, a same-sigma same-estimator rank-ordering check that does not need an
+absolute target). A dedicated self-test confirms the mechanism: two `sigma = 0.5` cells with a
+~9× bias difference (the exact §J.1 numbers, replayed at `sigma = 0.5`) are now **both** admitted,
+and the winner is decided by resolution alone; a mixed sweep confirms a `sigma = 0` cell with the
+same bias is still excluded while its `sigma = 0.5` counterpart is not.
+
+**Consequence for the next real sweep, stated honestly**: this fix does not predict that the next
+V2b sweep will select a smoothed pair — `(16, 0.0)` might still win on resolution once freed to
+compete honestly, and given §L.4's finding that discretisation is not what is limiting the
+generator, there is no strong prior either way. What the fix changes is that the *choice* will now
+be made on grounds that are actually valid for every candidate, rather than one that structurally
+excludes half the design space (`sigma > 0`) on a test result that a correct estimator is expected
+to produce.
+
+## O.7 Exactly what the next GPU run needs to do differently
+
+In order, on a fresh RunPod (or any CUDA) instance, from `research/problem8_synthetic_transport/`:
+
+```
+# 1. Regenerate gate_v2.json with the C(i)/C(ii) fixes active (~10-15 GPU-minutes,
+#    per §K.2.4's cost estimate -- the sweep itself is unchanged, only the
+#    selection/grading logic is).  This MAY select a different (bins, sigma)
+#    pair than run 3's (16, 0.0) -- that is expected and is the point.
+python p8_gate_v2.py
+
+# 2. Run `dev` against the freshly-resolved config.  This is the FIRST run that
+#    will write a COMPLETE results/dev_signals.npz (Y_ret/Y_logrv/Y_rv, w_tr,
+#    atom_sd now included; see §O.2) and the FIRST run whose R5-derived numbers
+#    (skill_d4's scale/shape channels) are computed with the §M.2 fix.
+python p8_gate_run.py dev
+
+# 3. IMMEDIATELY run the four free measurements against the saved signals.
+#    CPU-only, seconds -- no reason to wait for a separate session.
+python p8_dir_clarify.py
+
+# 4. Commit the results.  dev_signals.npz is NOT gitignored (only *_models.pt
+#    and *.lock are, per .gitignore) -- check its size before committing; if it
+#    is large, that is expected (it now carries w_tr, ~O(10^4) floats, on top
+#    of the ~25 per-event arrays already saved) and should still be committed,
+#    since retrieving/regenerating it is precisely what six prior sections
+#    could not do.
+git add results/gate_v2.json results/gate_dev.json results/dev_signals.npz \
+        results/dir_clarify.json
+git commit -m "..."
+```
+
+**Then, a human/adversarial-verification session should**: (a) re-run the arithmetic in
+`results/dir_clarify.json` by hand against the raw npz, in the style of every prior adversarial
+pass in this document; (b) feed measurement 3's residual-on-controls result into design.md §10/A6's
+still-open control-set decision (options a/b/c), which per §L.7/§M.7 has been deferred through six
+sections and is a **commissioning decision for the user**, not something this pass or any future
+automated pass should take unilaterally; (c) feed measurement 1/2's results into whether the DIR
+family's L3-redundancy reading (§M.3) is confirmed or overturned; (d) check whether `gate_v2.json`'s
+newly-resolved `(bins, sigma)` pair changed at all, and if it did, note that every `s_mag`-derived
+number needs re-reading against the new pair per amendment A1's discipline.
+
+## O.8 What this pass explicitly does not do
+
+- **No GPU run was made.** Every number in this section is either a toy self-test result or a
+  small, explicitly-labelled local sanity check on synthetic data — never real BTCUSDT prices,
+  never a trained generator. `results/dev_signals.npz` still does not exist; §O.7 is what creates
+  it.
+- **The exact closed-form smoothed-`AW_2` target is not derived** (§O.6). `sigma > 0` candidates
+  are exempted from the bias screen, not given a corrected one. This remains open.
+- **V2b's monotonicity check is not folded into the selection's admissibility stage** (§L.5 item 3:
+  `V2b_monotone_pass` failed at the run-3 frozen pair). This pass does not touch it — it is a
+  separate, not-yet-diagnosed defect in the monotonicity check's own construction (the analytic
+  target it correlates against is *also* the unsmoothed one, so the same invalidity may apply
+  there too; that has not been established and is flagged rather than guessed at).
+- **The A6 control-set decision is still open**, and remains explicitly a decision for the user
+  (§J.4, §L.7, §M.7) — this pass builds the measurement (measurement 3) that decision has been
+  waiting for, but does not take the decision.
+- **The capacity ladder, V0, V1, V4, and the re-run of V3 remain unrun**, exactly as §L.7/§M.7 left
+  them, and remain gated behind the A6 decision per §L.7's item 5 / §M.7's item 5.
+- **No tolerance band on §7.4(b), no movement of `rho_detectable`, no promotion of `s_shape` to the
+  DIR read-out, and no quoting the scale/shape attribution of `skill_d4` without the R5 fix
+  applied** — all standing prohibitions from §E.2/§F.3/§I.3/§J.4/§M.7 continue to hold.

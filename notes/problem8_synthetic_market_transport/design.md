@@ -771,6 +771,14 @@ constrained by the same 5 % bias tolerance the gate then grades it against, cons
 near-ties, stability-audited in every run, and drawn from device-independent noise. The rule and
 the reason are in §10/A8; the failure that forced it is `gate_stage_results.md` §J.1 and §K.2.
 
+**Amendment A9 (§10), 2026-08-11 — the 5 % V2b tolerance is a one-sided test on a noisy
+statistic, and it is only a valid test at all at σ = 0.** Two further defects found applying A8
+in full: the bias screen compared a point estimate against 5 % while ignoring that the statistic's
+own seed-to-seed sd is ~3.5 % (`gate_stage_results.md` §M.5), and the 5 % target itself
+(`aw2_analytic`, the *unsmoothed* bicausal distance) is provably not a valid comparison for
+σ > 0 candidates, since equal-kernel smoothing on both laws can only weaken an adapted-Wasserstein
+distance (proof and fix in §10/A9; `gate_stage_results.md` §O.5–§O.6).
+
 ### 7.3 The positive control (a gate on the real data, run before the primary read-out)
 
 The MAG family must recover known volatility persistence: arm **E (HAR-RV) must beat arm U by a
@@ -1291,6 +1299,76 @@ audited, since a hash of an irreproducible selection pins only the bytes, not th
 the Brownian ground truth), §7.2's 5 % bias tolerance and the 2 sd resolution requirement. Only the
 procedure that turns those measurements into a frozen pair, and the reproducibility of the
 measurements themselves.
+
+---
+
+### 2026-08-11 — A9, two further defects found applying A8 in full (code only, no GPU run)
+
+Source: `gate_stage_results.md` §M.5 (the bias screen's own noise) and §L.5 item 2 / §M.4 item 2
+(the bias screen's target is invalid for `σ > 0`). Implementation and changelog:
+`gate_stage_results.md` §O.5–§O.6.
+
+---
+
+**A9(i) — the V2b bias screen is a one-sided test on a statistic with a measured seed-to-seed sd
+of ~3.5 %, not a raw comparison against 5 %. Affects §7.2/V2b.**
+
+*Finding (§M.5).* At the run-3 frozen cell, per-seed biases spanned `[−0.066, +0.011]` — sd ≈
+3.5 %, larger than the 5 % tolerance itself — so cells were excluded at well under one standard
+error beyond the tolerance (`(16, 0.5)` at 0.59 SE, `(24, 0.5)` at 0.89 SE). A8's own principle
+(iii) ("treat candidates within one standard error of the best as tied") was applied to the
+*resolution* statistic but not to the *bias* screen that gates admission in the first place.
+
+*Amendment.* The bias screen is now a one-sided test at a stated confidence level (90 %, Student-t
+at `n_seeds − 1` degrees of freedom): a cell is excluded only if there is at least that much
+confidence its *true* bias exceeds the 5 % tolerance, not merely because its point estimate does.
+The verdict flag `V2b_bias_pass` is also re-pointed at the *same* seed-mean statistic the selection
+itself used (it previously read a different, independently-drawn 24-replication figure, which is
+why it could — and at run 3, did — disagree with the selection by ~3σ; `gate_stage_results.md`
+§L.5 item 1).
+
+---
+
+**A9(ii) — the 5 % bias tolerance is only a valid test at σ = 0; smoothing can only weaken an
+adapted-Wasserstein distance, never inflate it. Affects §7.2/V2b and §1.2.**
+
+*Finding (§L.5 item 2, §M.4 item 2).* The bias screen grades every candidate — including
+`σ > 0`, smoothed ones — against `aw2_analytic`, the closed form for the **unsmoothed** bicausal
+distance. The observed bias at `σ > 0` is negative and its magnitude does not move cleanly with
+`σ` across bin counts, which §L.5 read as "the screen structurally forbids smoothing" and §M.4
+partly walked back ("systematic disadvantage, not prohibition").
+
+*Proof, given here for the first time.* For equal-`σ` Gaussian smoothing applied independently to
+two path laws `μ, ν`: **`AW_2^{(σ)}(μ, ν) ≤ AW_2(μ, ν)`.** *Construction:* take any bicausal
+coupling achieving `AW_2(μ, ν)`, and additionally couple the two (same-scale, independent)
+smoothing kernels **comonotonically** — apply the identical noise draw to both legs at each step,
+a valid and causal choice since the two kernels have the same law at every step. This is one
+*feasible* coupling of the smoothed laws `μ⋆K_σ` and `ν⋆K_σ`, and its cost equals the unsmoothed
+coupling's cost exactly (the shared noise cancels in the position difference at every step). The
+smoothed distance, an infimum over *all* couplings, is therefore at most this feasible coupling's
+cost. **A smoothed estimator reading below `aw2_analytic` is consequently the expected direction
+of a correct estimator, not evidence of one that is broken**, and grading it as biased for doing
+so structurally disadvantages every `σ > 0` candidate regardless of estimator quality. What this
+proof does *not* give is the exact finite-`(N, K, bins)` target a correctly-smoothed estimator
+should converge to — the estimator adds independent per-atom noise to two *position-binned*
+empirical clouds (the Hou / Larsson–Park–Wiesel construction, consistent as `N, K → ∞`), and
+deriving its exact closed form at finite `(N, K, bins)` is a harder, unsolved problem: smoothing
+breaks the Markov-in-position property that makes the `σ = 0` DP recursion exact, since a fresh,
+non-cumulative noise term enters independently at every step.
+
+*Amendment.* Per §M.4's own two named options, this pass takes **(ii): σ > 0 candidates are
+exempted from the bias screen** (there is no valid target to grade them against yet) and compete
+on resolution and monotonicity alone; deriving the exact smoothed closed form (§M.4's option (i))
+remains open and is not attempted here. `§1.2`'s claim that the design's estimator has the
+Larsson–Park–Wiesel `√n`-rate basis is therefore validated for the *estimator itself* (consistency
+as `N, K → ∞` is what that literature proves) but the *finite-sample bias screen* that selects its
+operating point cannot yet certify a numeric bias tolerance at `σ > 0` — only exempt it from an
+invalid one.
+
+*What is unchanged.* The candidate grid, the resolution and monotonicity criteria, the 5 %
+tolerance itself (still binding at `σ = 0`), and A8's replication/tie-breaking/stability-audit
+machinery, all of which apply exactly as before.
+
 ---
 
 *Not yet frozen. Freezing occurs when §7.2's gates have all been run and §7.6's decision rule is
