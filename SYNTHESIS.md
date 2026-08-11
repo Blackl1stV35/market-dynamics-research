@@ -1,6 +1,6 @@
 # Synthesis — results across the surveyed open problems
 
-2026-08-02 (problems 1–6); **updated 2026-08-06** with survey area #6 / problem 7; **updated 2026-08-10** with problem 7 attempt 2 (hedge-ratio error) and its adversarial verification; **updated 2026-08-11** with problem 7's **third** applied test (the first on a genuine estimated-`β` pair) and its adversarial verification.
+2026-08-02 (problems 1–6); **updated 2026-08-06** with survey area #6 / problem 7; **updated 2026-08-10** with problem 7 attempt 2 (hedge-ratio error) and its adversarial verification; **updated 2026-08-11** with problem 7's **third and fourth** applied tests — the first on a genuine estimated-`β` pair, and the first on a *structurally pinned* one — and their adversarial verifications.
 Full detail and verification chains in `ROADMAP.md` and `notes/*/attempt*.md`.
 This file is the compressed executive view.
 
@@ -14,7 +14,7 @@ This file is the compressed executive view.
 | 4 | Kyle-Back uniqueness | concrete | **PARTIAL** — frozen-linear theory now complete and provably sharp (round 2); real nonlinear problem (OP-A/OP-B) still open, with the exact remaining fence identified |
 | 5 | N-player execution rigidity | genuinely deep | **CONFIRMED** — full convex-cost rigidity theorem, extending a 2026 published result from the quadratic case to the general convex case |
 | 6 | Volterra pathwise uniqueness | genuinely deep | **STILL OPEN, as expected** — two new confirmed theorems (one answering a question the source paper posed as open), problem genuinely harder than 1-4 |
-| 7 | Break-even data span for OU stat-arb (survey area #6) | high tractability | **SOLVED (a),(b); (c) as a sketch; (d) REFUTED-as-posed and restated** — the strongest single result in the programme: an explicit, adversarially verified `1/T` law for the plug-in Bertram policy. Priority for the *oracle-side* closed forms lost to a contemporaneous preprint (see below); the estimation layer is untouched by anyone. **Pre-registered real-data test run 2026-08-06 and then adversarially verified the same day: every number reproduces (byte-exactly from the frozen seed) and there is no look-ahead, but the verdict is DOWNGRADED from REFUTING to a NO-GO on the instrument — the PnL rule deletes the monthly roll increment, which carries 124 % of HO's, 93 % of RB's and 55 % of NG's measured mean reversion, so the traded series is a unit-root process in all four cases and the test could not bear on OP1's applicability**. **Attempt 2 (2026-08-07/10, branch `problem7-statarb-hedgeratio`) closes the programme's own sharpest open item, hedge-ratio error, and was adversarially verified 2026-08-10: CONFIRMED at `χ = 0` at every level, with one DOWNGRADE (the `χ ≠ 0` rate theorem omits a channel linear in `β̂`'s error) and no refutation.** **Third applied test 2026-08-11 (branch `applications/problem7-statarb-realpair`) — the first ever on a genuinely *estimated* hedge ratio: verdict NOT RUN on a pre-registered clause, adversarially verified the same day and CONFIRMED (the verdict reproduces from independent code and is robust to every specification tested), with five write-up corrections. Neither theorem has yet been confirmed or refuted on data, and no live edge is supported.** |
+| 7 | Break-even data span for OU stat-arb (survey area #6) | high tractability | **SOLVED (a),(b); (c) as a sketch; (d) REFUTED-as-posed and restated** — the strongest single result in the programme: an explicit, adversarially verified `1/T` law for the plug-in Bertram policy. Priority for the *oracle-side* closed forms lost to a contemporaneous preprint (see below); the estimation layer is untouched by anyone. **Pre-registered real-data test run 2026-08-06 and then adversarially verified the same day: every number reproduces (byte-exactly from the frozen seed) and there is no look-ahead, but the verdict is DOWNGRADED from REFUTING to a NO-GO on the instrument — the PnL rule deletes the monthly roll increment, which carries 124 % of HO's, 93 % of RB's and 55 % of NG's measured mean reversion, so the traded series is a unit-root process in all four cases and the test could not bear on OP1's applicability**. **Attempt 2 (2026-08-07/10, branch `problem7-statarb-hedgeratio`) closes the programme's own sharpest open item, hedge-ratio error, and was adversarially verified 2026-08-10: CONFIRMED at `χ = 0` at every level, with one DOWNGRADE (the `χ ≠ 0` rate theorem omits a channel linear in `β̂`'s error) and no refutation.** **Third applied test 2026-08-11 (branch `applications/problem7-statarb-realpair`) — the first ever on a genuinely *estimated* hedge ratio: verdict NOT RUN on a pre-registered clause, adversarially verified the same day and CONFIRMED, with five write-up corrections.** **Fourth applied test 2026-08-11 (branch `applications/problem7-statarb-pinnedpair`) — the first on a *structurally pinned* `β₀` (US dual-class share pairs and same-benchmark ETF pairs, where the log-price cointegrating vector is exactly `(1,−1)` by charter or by creation/redemption, yet `β` is still estimated): verdict **NOT RUN decided at the pre-freeze power-check stage itself**, before any held-out quantity existed — adversarially verified CONFIRMED with one DOWNGRADE. After four rounds the hedge-ratio theorem has been confirmed 0 times, refuted 0 times and actually tested 0 times; no live edge is supported, not even partially, and rounds 3 and 4 computed no PnL number at all.** |
 
 **Zero refutations across all seven.** Every verification pass found real content to confirm and real gaps to
 report; none of the seven attempts turned out to be hollow or fabricated. Three attempts (2, 4, 7)
@@ -107,18 +107,37 @@ survey's own depth ratings) these were flagged low-probability-of-clean-win goin
 calibration held. "Still open, here's the exact fence" was the correct outcome for the hardest
 targets, and is now a documented, precise fence rather than a vague one.
 
-**And, after three applied rounds, problem 7's empirical side stayed open too — which is the
+**And, after FOUR applied rounds, problem 7's empirical side stayed open too — which is the
 programme's most instructive negative.** The theory is settled: OP1 and the hedge-ratio extension
-are proven and adversarially verified. **Neither has ever been confirmed or refuted on data.**
-Test 1 (NYMEX calendar spreads) failed at the *instrument* — the traded series was not the modelled
-series, because the reversion lived inside a monthly roll no position holder can hold through.
-Test 2 (crypto perp–spot basis) failed at the *regime* — the cost-to-volatility ratio moved
-1.32 → 4.86 between calibration and evaluation, and one instrument passed the screen. Test 3
-(cross-coin spot pairs, the first with a genuinely estimated hedge ratio) closed both of those
-holes and *measured them absent*, then failed at the one parameter it had gated on rather than
-defended: reversion speed, which fell 5.7× across the whole 57-symbol universe between the sample
-halves. Three rounds, three strictly more sophisticated obstructions, each one correctly predicted
-by the previous round's post-mortem and each one displaced by the next.
+are proven and adversarially verified. **Neither has ever been confirmed or refuted on data, and
+the hedge-ratio theorem has never actually been tested.**
+
+Round 1 (NYMEX calendar spreads) failed at the *instrument* — the traded series was not the
+modelled series, because the reversion lived inside a monthly roll no position holder can hold
+through. Round 2 (crypto perp–spot basis) failed at the *regime* — the cost-to-volatility ratio
+moved 1.32 → 4.86 between calibration and evaluation, and one instrument passed the screen.
+Round 3 (cross-coin spot pairs, the first with a genuinely estimated hedge ratio) closed both of
+those holes and *measured them absent*, then failed at the one parameter it had gated on rather
+than defended: reversion speed, which fell 5.7× across the whole 57-symbol universe between the
+sample halves. Round 4 (US structurally pinned pairs — two share classes of one issuer, or two
+ETFs on one index, where `β₀ = 1` by charter or by the creation/redemption mechanism and cannot
+drift) closed *that* too, by construction, and ran round 3's prescribed **pre-flight power check
+before freezing**. It stopped there, on simulation evidence alone, with no held-out number ever
+computed.
+
+**What round 4 found is the sharpest statement the programme has produced**, and it is a property
+of an entire instrument class rather than of one instrument choice: across all 32 US pinned pairs,
+reversion speed and single-OU fidelity are in **direct, monotonic conflict**. Every liquid pair
+fast enough for the theorem (`Θ = κT ≥ 13`) carries an 11–44 % i.i.d. closing-print-noise share;
+every pair whose spread really is one Ornstein–Uhlenbeck process is too slow, by an order of
+magnitude. **Fast reversion in a structurally pinned spread is measured to be closing-print noise,
+not mean reversion** — and the same arbitrage bound that pins `β₀` is what keeps the spread inside
+that noise floor, so the tension looks generic. Two supporting facts, both new and both
+independent of any theorem: the cointegration gate's power is a function of `Θ` **alone**, flat
+across a 64× change in observation count (so "sample intraday" is dead as a repair, at the level of
+the gate this time), and the round's two blocking conditions — gate power and statistic power —
+are **coupled through the training span `T` and trade off against each other**, so that no `T`
+satisfies both, and neither does the fidelity relaxation the round refused in writing.
 
 The honest reading of the exploratory numbers in round 3, after adversarial verification, is that
 they are **not** evidence for the hedge-ratio mechanism: the headline significance test
@@ -128,7 +147,16 @@ mis-calibrated in `κ` for half the panel; and the two quantities that are *not*
 construction-guaranteed both point away from the model — the induced random-walk share is 14–77 %
 where the theorem says a few percent, and the cross channel `χ²g₅ ≥ 0` measures −3.6 to +3.3.
 **No live, implementable statistical-arbitrage edge is supported by anything in this programme**,
-and round 3 computed no PnL number at all, by design and in advance.
+and rounds 3 and 4 computed no PnL number at all, by design and in advance.
+
+**The four-round conclusion, stated plainly.** This is not a refutation — nothing measured in four
+rounds contradicts either theorem, and both remain proven and verified. It is a *measured
+identifiability obstruction*: the theorem's effect is `O(1/Θ)`, `Θ` must be bought with calendar
+span and provably cannot be bought with frequency, and the publicly tradable instruments that
+would supply the span either do not mean-revert fast enough or are not really one OU when they do.
+Four rounds converted "we have not tested it" into a specific, quantitative statement of why it is
+hard to test — and each round's failure arrived strictly earlier than the last, round 4's for the
+price of a screening pass, before its own freeze.
 
 ## Process note
 
@@ -186,9 +214,21 @@ data that would make it fail, and confirm that configuration is reachable.
 4. Problem 1's validation bridge to xauusd_system's measured crossover horizons needs
    per-instrument τ_m (sign-autocorrelation cutoff) measurements that don't currently exist in
    either repo.
-5. **Problem 7's mis-specification item — hedge-ratio error — is THEORY-COMPLETE, the third
-   applied test has now been RUN on a genuine estimated-`β` pair, and it did not get far enough
-   to test the mechanism. A fourth is needed, and its requirements are now specific.**
+5. **Problem 7's mis-specification item — hedge-ratio error — is THEORY-COMPLETE and, after
+   FOUR applied rounds, still never tested. Round 4 (`applications/problem7_statarb_pinnedpair_results.md`,
+   verified CONFIRMED with one DOWNGRADE) removed round 3's stated obstruction completely — a
+   `β₀` pinned by charter that cannot drift, an exact `ê`, a signed non-tautological primary,
+   disjoint windows at every span — and stopped one stage EARLIER, at its own pre-freeze power
+   check, because across the entire US pinned-pair universe reversion speed and single-OU
+   fidelity are in direct conflict and its two blocking clauses are coupled through `T` so that
+   no training span satisfies both. **A round 5 must first exhibit, on simulation alone and before
+   freezing, one instrument that clears the gate at ≥ 50 % AND gives the signed primary ≥ 0.80
+   power at the SAME `T`, with noise share ≤ 10 % and `|χ| ≳ 0.3` on ≥ 3 symbol-disjoint
+   members. If no such instrument can be exhibited, the honest status of the hedge-ratio theorem
+   is a proven result with a measured, documented identifiability obstruction — which is what
+   these four rounds have established.** The two untried directions: a genuine dual-listed company
+   (CUK does not resolve on the free endpoint; a paid source would settle it in an afternoon) and
+   longer *calendar* spans — more years, not finer bars, since frequency provably cannot buy `Θ`.**
 
    *Round 3 (2026-08-11, `applications/problem7_statarb_realpair_results.md`; verified the same
    day, CONFIRMED).* Binance spot×spot cross-coin pairs, `β` by Engle–Granger, 1 596 pairs

@@ -696,6 +696,206 @@ still estimated `β₀`, and `Θ` large enough that exact Model M passes the anc
 
 ---
 
+### Hedge-ratio theorem — pre-registered test on a **structurally pinned** `β₀`, 2026-08-11, branch `applications/problem7-statarb-pinnedpair` → **NOT RUN, decided pre-freeze**
+
+Pre-registration `applications/problem7_statarb_pinnedpair_preregistration.md` (frozen at
+`c56b925`); results + verification `applications/problem7_statarb_pinnedpair_results.md`; scripts
+`applications/problem7_statarb_pinnedpair/*.py`; verification
+`research/problem7_statarb/p7_pp_verify_{audit,sim,close}.py`.
+
+**Why this round existed.** Round 3's own post-mortem prescribed it verbatim: an instrument whose
+`β₀` is **structurally pinned** yet still estimated, plus a **pre-freeze power check** —
+"`Θ` over the anchor-local window must be large enough that exact Model M passes the anchor-local
+gate at ≥ 50 %, a pre-flight test any future round can run BEFORE freezing, on simulation alone."
+
+**The instrument requirement was met, and met better than asked.** Two families of US-listed pairs
+enumerated before the first fetch: equal-entitlement share classes / DLC legs (R1–R3) and
+same-benchmark ETF pairs (R1′–R3′). In both the log-price cointegrating vector is exactly
+`(1,−1)` by charter or by the creation/redemption mechanism, so **`β₀ = 1` and cannot
+drift** — the confound that ended round 3 is structurally excluded, `ê = β̂ − β₀` is
+**exact** rather than round 3's attenuated nested-window proxy (`Λ = 0.59–0.99`), no `T_L` window
+is needed anywhere (killing round 3's forced deviation D1), and **Proposition 1's signed first
+moment `E[e]` becomes observable for the first time in the programme**. 39 pairs enumerated, 32
+screened on the first 40 % of post-2010 common history. `β̂` on this universe measures
+0.55–1.05, i.e. the hedge ratio is genuinely estimated.
+
+**Verdict: NOT RUN**, on the frozen §9.4 rule, fired **before the freeze** on simulation evidence
+alone, with **no held-out quantity of any kind computed**. Clause 1: one qualifying pair (Z/ZG),
+not three. Clause 2: pooled pre-freeze power of the signed primary **0.326** against ≥ 0.80.
+Predictions (v)–(vi) (rate, path) had already been declared NOT RUN in advance on screening
+evidence (0.00–2.57 band reversals per `τ = 63` against the 8 required, at
+`c = c̃/s = 0.22–11.2`). **No PnL number exists in this round.**
+
+**The central measured fact — a `Θ`-vs-fidelity frontier over the entire US pinned-pair
+universe.** Fitting `κ_h = κ_∞ + ln(1+r)/h` to each pair's `κ_h` ladder splits the
+spread into a genuine OU and an i.i.d. closing-print-noise share. **Every** liquid pair reaching
+`Θ_∞ ≥ 13` over a trader-realistic lookback does so with a noise share of **11.5–44 %**
+and ladder flatness **8–40** (round 3's instrument: 1.20). **Every** liquid pair whose spread
+really is one OU (noise ≤ 3 %, flatness ≤ 3.3) — GOOG/GOOGL, HEI/HEI-A, EEM/IEMG, EFA/IEFA,
+NWS/NWSA, FOX/FOXA — has a simulated gate pass rate of **0.016–0.42** at every feasible
+lookback. Exactly one clean pair (Z/ZG) clears `Θ ≥ 13`, and one pair cannot form the panel of
+three. The two populations are disjoint and the boundary is sharp: **fast reversion in these
+spreads *is* closing-print noise.**
+
+**Two further results, independent of the theorem.** (i) The anchor-local gate's pass probability
+is a function of `Θ = κT` **alone** — flat to Monte-Carlo error across a **64× change in
+the observation count** spanning the same calendar window, 50 % crossing at `Θ ≈ 13`. This is
+attempt 1 §8's "span is not substitutable by frequency" now established at the level of the
+*gate*, and it retires "sample intraday" as a repair permanently. (ii) A **first-order confound the
+theory does not model**: errors-in-variables attenuation of `β̂` from closing-print noise in
+the `I(1)` regressor enters at `O(1/T)` — the same order as Proposition 1's endogeneity bias.
+
+**Data access, reported not worked around.** Yahoo's keyless `v8/finance/chart` works; **Stooq is
+behind a JavaScript challenge and returns no CSV**. Seven tickers do not resolve, including **CUK**
+— the Carnival plc leg, the last liquid genuine US-listed DLC and the single best structural
+candidate in the brief. A paid data source would settle it.
+
+#### Round-4 pinned-pair test — adversarial verification, 2026-08-11 → **CONFIRMED (verdict), with one DOWNGRADE and five corrections**
+
+Three verification scripts importing nothing from the round
+(`p7_pp_verify_audit.py`, `p7_pp_verify_sim.py`, `p7_pp_verify_close.py`; the first two were
+written before a session crash, the third completes the pass).
+
+**What reproduces.** *The data are real prices* — the committed `.npz` bars match publicly known
+US closes (SPY 2020-01-02 = 324.87, BRK-B = 228.39, GOOGL = 68.434 post-split, GLD = 143.95,
+QQQ = 216.16), worst relative error 8.8e−4 over seven spot checks. *The screening record* — all
+32 pairs rebuilt from raw bars with independently written Corwin–Schultz / Roll /
+Abdi–Ranaldo / AR(1) MLE / `a*(c)`-by-brentq / reversal counter / `κ_h` ladder: worst relative
+disagreement **7.3e−15** over twelve fields; redone again through statsmodels QR-OLS and an FFT
+autocovariance (genuinely different algebra): **4.8e−15** on `β̂`, **0.0** on `s`,
+**2.0e−14** on `κ_∞`. *The calibration curve* — rebuilt with a plain per-window OLS
+Dickey–Fuller (validated against `statsmodels.adfuller` to 4.4e−15) and a fresh seed: 50 %
+crossing at `Θ ≈ 13` again, and the spread across the 64× change in `n` never exceeds 0.098
+with no trend. *The per-pair gate* — every near-boundary cell re-run at `R = 150–250`; **no cell
+flips a PASS** (HEI/HEI-A@1512, the one cell where a low-`R` pass disagreed, settles at **0.326**,
+not the 0.539 an `R = 40` run gave). *Both decision clauses* re-evaluated from the raw JSONs:
+pooled `z` 1.5071 and power 0.3256, identical.
+
+**Pre-freeze integrity: clean.** An AST walk over all eight scripts finds **zero** slices indexing
+past the screening split; the only held-out quantity any script reads is `n_heldout`, an integer
+**length** used to size a simulation. `statpower.py` reads no price file at all. The §12 claim
+"no `hash()` of a `str` anywhere" is **true** — the part-1 regex flagged three files, but all
+three hits are the word `hash()` inside docstrings describing round 3's defect; `powercheck.py`'s
+`hash_int` is a three-entry dict lookup. The one ordering disclosure the round makes itself
+(family 2 enumerated after family 1's screen was read) is confirmed harmless: family 2 supplies no
+pair that clears clause 1, so widening rescued nothing.
+
+**The structural pin — tested empirically for the first time, and it holds.** On screening data
+only: `β̂ − 1` against its own exact-Model-M sampling law at each pair's measured
+`(κ_∞, s, σ_B, χ̂)` gives `|z| ≤ 2.33` for all ten focus pairs — **no pair
+rejects `β₀ = 1`** at two-sided 1 % — and the ADF at the known `β₀` rejects a unit root
+on 8 of 10, the two exceptions (GOOG/GOOGL `p = 0.163`, EFA/IEFA `p = 0.620`) being exactly the two
+slowest clean pairs, i.e. the round's own low-`Θ` power problem, not evidence against the pin.
+Bonus: **7 of 10 `z` values are negative** (mean −0.75), which is the sign the EIV violation
+predicts — the first empirical trace of that channel in the programme.
+
+**`κ_∞` is biased — upward, which strengthens the round.** Simulating exact OU (and OU +
+i.i.d. noise) at known `(κ, r)` and at the round's own sample lengths, the ladder-OLS intercept
+recovers the noise share accurately but overstates `κ` by a median **1.14–3.75×**, worst for
+slow pairs. Re-measured at each pair's own geometry the bias is **1.16–2.39×**, so e.g. Z/ZG's
+`Θ@1008` is really ≈ 16.3, not 22.2, and the clean five fall to `Θ@1008 = 1.2–5.9`. The
+pre-registration's "`κ_∞` is the unfavourable choice" is right relative to the three
+alternatives it tabulates and understated in absolute terms; the true frontier is **worse** than
+reported.
+
+**DOWNGRADE — "a second, independent pre-freeze failure" is wrong as written.** The primary's
+power was measured at exactly **one** training span, `T = 504`, and never swept. But
+`z ∝ (attenuation) × √n_windows` and those move oppositely in `T`. Two independent sweeps
+(fresh code, two different seeds) agree: pooled power is **0.889 / 0.875 at `T = 126`**, above the
+0.80 bar, then 0.62 / 0.32 / 0.21–0.23 / 0.17 / 0.05–0.09 at `T` = 252 / 504 / 756 / 1008 /
+1250–1512. Clause 2 taken alone was avoidable inside the frozen spec.
+
+**…and the verdict survives on a stronger basis — the joint `(T)` frontier.** Both clauses are
+properties of the same span and must hold at **one** `T`. Measured together on the same panel:
+`T = 126` gives power 0.875 and gate pass rates of **0.000–0.117**; `T = 1 008` gives gate pass
+rates of 0.975–1.000 and power **0.167**. **No `T` in {126, 252, 504, 756, 1008, 1512} satisfies
+both**, and — the new part — **neither does the relaxation the round refused in writing**:
+noise ≤ 25 % delivers a symbol-disjoint panel of four passing the gate at `T = 1 008`, and is
+then NOT RUN on *clause 2* instead, at power 0.167. Lowering the refused bar changes which clause
+fires; it does not let the test run. The obstruction is one coupled constraint, not two independent
+ones.
+
+**Non-tautology of the primary — CONFIRMED, closing the round-3 defect.** `B̂` is identically
+zero under the OP1-only model algebraically (`β₀` known ⇒ `e ≡ 0`), antisymmetric in
+`χ` to Monte-Carlo error (Z/ZG +0.1385 / −0.1337; EEM/IEMG +0.0879 / −0.0876; HEI/HEI-A
++0.0621 / −0.0597), and consistent with zero at `χ = 0`. Round 3's `D_trip` failed all three.
+
+**Five corrections (none changes the verdict; three strengthen it).** (1) The EIV/endogeneity ratio
+"≈ 0.13 at SPY/IVV-like parameters" measures **0.25**, is `T`-independent, and ranges
+**0.0017–1.76** across the universe — negligible (0.2–4.8 %) for the clean five, but
+**25–51 %** for three of the four members of the relaxed panel clause 1 would have needed, which
+is an independent reason the refusal was right. (2) The DOWNGRADE above. (3) `κ_∞`'s residual
+upward bias. (4) The §3 non-resolving list omits **CENT-A** (seven tickers, not six). (5)
+`verify_audit.json`'s `uses_python_hash` flags are regex false positives.
+
+**Mandate compliance, graded honestly.** Of round 3's five requirements, **three were executed**
+(structurally pinned instrument; pre-freeze power check; non-tautological primary) and **two are
+design commitments the round never got to exercise** (held-out-calibrated nulls; disjoint training
+windows on real data) — because a round that stops pre-freeze cannot build a null. That
+distinction is not drawn in the pre-registration and is drawn here.
+
+### Problem 7 — consolidated state of the **applied** programme after FOUR rounds (2026-08-11)
+
+*(supersedes the three-round table below, which is retained because its reasoning stands)*
+
+| | round 1 — NYMEX calendar spreads | round 2 — crypto perp–spot basis | round 3 — Binance spot×spot pairs | round 4 — US structurally pinned pairs |
+|---|---|---|---|---|
+| hedge ratio | contractual `(+1,−1)` | same asset, weight 1 | **estimated** (Engle–Granger) | **estimated, `β₀ = 1` structurally pinned** |
+| theorem addressed | OP1 only | OP1 only | hedge-ratio theorem | hedge-ratio theorem |
+| stated → verified verdict | REFUTING → **DOWNGRADED** | NOT RUN → **DOWNGRADED** | NOT RUN → **CONFIRMED** | **NOT RUN (pre-freeze) → CONFIRMED, one DOWNGRADE** |
+| how far it got | full pipeline + PnL | screening + partial | held-out run, primary blocked at the gate | **stopped before the freeze** |
+| what actually failed | the **instrument** — traded ≠ modelled series (the roll increment carried 55–124 % of the reversion) | the **regime** — `c = c̃/s` moved 1.32 → 4.86 between calibration and evaluation; 1 of 57 passed | the **parameter it gated on rather than defended** — `κ` collapsed market-wide, `Θ@730d` 14.36 → 2.52 over all 1 596 pairs | the **instrument class** — `Θ` and Model-M fidelity are in direct conflict across the *entire* US pinned-pair universe |
+| PnL | yes (negative pre-cost in 3 of 4) | partial | **none** | **none** |
+| by-product | martingale-placebo test: a negative `1/T` slope 66.5 % of the time, so "more data helped" is not evidence of an estimation-error law | below ≈ 2 band reversals/window the pipeline returns a negative rate on data that exactly obeys the theorem | validate the **gates** on ground truth; `Z_β` is blind to a `β₀` random walk 5× `β₀`'s size | the gate's power is a function of `Θ` alone (flat over 64× in `n`, crossing at `Θ ≈ 13`); the two blocking clauses are **coupled through `T`** |
+
+**Four rounds, four obstructions, each named by the previous round's post-mortem and each
+displaced by the next — and the failure moves strictly earlier each time.** Round 1 discovered
+its defect *after* computing PnL; round 2 *during* evaluation; round 3 *at* the held-out gate;
+round 4 *before the freeze*, on simulation alone, for the price of a screening pass. Round 3's
+prescribed pre-flight check is what made that possible, and round 4 is its first successful use
+— the cheapest single lesson of the programme, now demonstrated.
+
+**Status of the two theorems as *evidence*, after four rounds.**
+
+* **OP1** — proven, verified; **never confirmed or refuted on data.** Round 1 could not bear on
+  it; round 2 could not run.
+* **The hedge-ratio theorem** — proven, verified (with the standing `χ ≠ 0` DOWNGRADE);
+  **confirmed 0 times, refuted 0 times, and actually tested 0 times in four rounds.** Rounds 1–2
+  had no estimated hedge ratio by design. Round 3 is the only round whose primary ever reached real
+  held-out data, and it did not run. Round 4's never reached data.
+* The only real-data reading anyone has is round 3's exploratory set, and after verification it is
+  **not** evidence for the mechanism: the headline test is non-negative by construction (99.5 % of
+  its pooled value from that term); the one clean clause is graded inside a factor-7.7 band against
+  a null mis-calibrated in `κ` for half the panel; and both non-construction-guaranteed
+  quantities point **away** from the model.
+* **Live edge — none, not even partially.** Rounds 3 and 4 computed **no PnL number at all**, by
+  design and declared in advance; round 1's was negative before costs in 3 of 4 instruments and its
+  one positive belongs to a series that fails to reject a unit root; round 2's was unusable.
+
+**The honest overall conclusion.** The four rounds have converted "we have not tested it" into a
+specific quantitative statement of *why it is hard to test*: the effect is `O(1/Θ)`, `Θ` large
+needs span not frequency, fast reversion in a real liquid **pinned** spread is *measured to be
+closing-print noise rather than Ornstein–Uhlenbeck*, and where `β₀` is not pinned its drift
+is inseparable from the effect and the screens built to detect that drift have no power. That is a
+transferable negative result about a **joint** identifiability requirement, not a refutation:
+nothing measured in four rounds contradicts either theorem.
+
+**What a round 5 needs** — a pinned `β₀` and a non-tautological primary are solved and carry
+forward from round 4's pre-registration. The binding new requirement is **a single instrument that
+satisfies clause 1 and clause 2 at the *same* `T`**, demonstrated on simulation before freezing,
+together with noise share ≤ 10 % and `|χ| ≳ 0.3` on ≥ 3 symbol-disjoint members. Two
+directions round 4 could not take: a genuine **DLC** (CUK's series is unobtainable on the free
+endpoint) and **longer calendar spans** — more years, not finer bars. **And one honest
+possibility:** round 4's obstruction is the first that is a property of an entire instrument
+*class* rather than of one instrument choice, and the pattern — whatever mechanism pins
+`β₀` is also what keeps the spread inside a closing print's noise floor — looks generic.
+If a round 5 cannot exhibit such an instrument *on simulation alone*, the correct conclusion is not
+"test harder" but that the hedge-ratio theorem's regime is not reachable in publicly tradable
+instruments, and its honest status is a proven theorem with a measured, documented identifiability
+obstruction.
+
+---
+
 ### Problem 7 — consolidated state of the **applied** programme after three rounds (2026-08-11)
 
 The theory side is settled and is not at issue below: attempt 1 (OP1, the directly-observed OU
