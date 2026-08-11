@@ -62,11 +62,61 @@ too coarse and the value function cannot resolve the accumulated displacement
 (downward bias); too fine and each cell holds too few paths (upward bias, and
 empty cells contribute a spurious zero continuation).  V2b sweeps it against the
 analytic ground truth and freezes the winner.
+
+THE SELECTION RULE, REWRITTEN 2026-08-11 (design amendment A8; changelog in
+gate_stage_results.md §K).  The original rule was `argmax res_25pct` over a
+single-seed sweep, and §J.1 showed it does not survive a re-run: the same code
+with the same hard-coded seeds selected `(16, 0.5)` on one machine and
+`(12, 0.5)` on another, on a 6 % margin, with 9x the relative bias.  Three
+things were wrong, and all three are fixed here.
+
+1. **The statistics were single-draw.**  `res_25pct` is a ratio whose
+   denominator is an sd estimated from 48 replications, so it carries ~10 %
+   Monte-Carlo error by itself; a 6 % margin between the top candidates is
+   noise.  Every cell is now evaluated at `N_SEL_SEEDS` INDEPENDENT seed blocks,
+   the selection reads the seed-MEAN, and the seed-level spread is recorded, so
+   the rule has a measured uncertainty to reason with instead of a point.
+
+2. **The rule ignored the criterion the gate then graded it against.**  §7.2's
+   own V2b pass rule is "at the SELECTED bin count the nested solver reproduces
+   the analytic AW_2^2 to within 5 %".  Selecting purely on resolution let the
+   gate choose a configuration that its own verdict block then failed -- which
+   is exactly what happened, and why four verdict flags read `false` with no
+   explanation attached.  Selection is now CONSTRAINED by that tolerance first
+   and optimises resolution only inside the admissible set.
+
+3. **Near-ties were broken by noise.**  Candidates within one standard error of
+   the best are treated as statistically tied, and the tie is broken toward the
+   lower absolute bias, then toward the lower seed-to-seed variance.  "Prefer
+   the more stable option among near-tied candidates" is the conservative
+   direction and it is stated before the numbers, not after.
+
+A leave-one-seed-out re-selection is run as a stability audit and the naive
+`argmax` rule is scored per seed alongside, so the instability §J found is
+MEASURED in every run rather than argued about.
+
+REPRODUCIBILITY OF THE DRAW (also A8).  `torch.randn(..., device="cuda")`
+assigns Philox sub-sequences to a launch grid whose size is capped by the
+device's multiprocessor count, so element k of a large draw comes from a
+different sub-sequence on a different GPU: the SAME SEED IS A DIFFERENT SAMPLE
+ON A DIFFERENT CARD.  (Verified locally: the element -> value map is a function
+of the launch grid, and the grid cap is `multi_processor_count * 4`; every draw
+in this sweep is ~7e5 elements, far past the first grid stride.)  Run 1 of this
+gate ran on the local GTX 1650 and run 2 on a RunPod card -- which is the
+leading explanation for why identical code with identical seeds produced two
+different sweeps.  All base noise is therefore drawn on the CPU and copied to
+the device, and a checksum of the draw is written into the output so the next
+run can settle it: same checksum + same numbers => it was the RNG; same
+checksum + different numbers => it is the kernel, and that is a different bug.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import pathlib
+import platform
+import sys
 
 import numpy as np
 import torch
@@ -83,6 +133,38 @@ LAM_MIN = RHO_DETECT / RHO_FLOOR          # 0.868
 GAMMA_MIN = 0.40
 T_PATH = 60
 
+# ---- V2b selection rule, FROZEN here and pre-registered (amendment A8) -------
+N_SEL_SEEDS = 4              # independent seed blocks per (bins, sigma) cell
+REPS_SEL = 48                # replications per seed block (unchanged per block)
+SEL_BIAS_TOL = 0.05          # design §7.2's own V2b tolerance = the admissibility screen
+SEL_BIAS_LADDER = (0.05, 0.10, 0.20)   # frozen widening ladder, used in order
+SEL_TIE_SE = 1.0             # "statistically tied" == within 1 SE of the difference
+_NOISE_SHA = hashlib.sha256()   # accumulates a checksum of every base draw
+
+
+def randn_portable(shape, seed: int, device=DEV) -> torch.Tensor:
+    """Device-INDEPENDENT normal draw (see the module header).
+
+    Drawn on the CPU, where the generator is a serial MT19937 and the
+    element -> value map depends on nothing but the seed and the shape, then
+    copied to `device`.  ~3 MB and a few ms per call at this sweep's sizes."""
+    g = torch.Generator().manual_seed(int(seed))
+    x = torch.randn(*shape, generator=g)
+    _NOISE_SHA.update(np.ascontiguousarray(x.numpy()).tobytes())
+    return x.to(device)
+
+
+def env_stamp() -> dict:
+    """What the numbers below were produced on.  gate_v2.json had no provenance
+    at all, which is why §J could only infer the cause of the re-run drift."""
+    d = {"device": DEV, "torch": torch.__version__,
+         "platform": platform.platform(), "python": sys.version.split()[0]}
+    if DEV == "cuda":
+        p = torch.cuda.get_device_properties(0)
+        d.update(gpu=p.name, sm_count=int(p.multi_processor_count),
+                 cuda=torch.version.cuda)
+    return d
+
 
 def lam_analytic(alpha, beta, eps):
     c = (np.sqrt(4.0 * alpha * beta + eps * eps) - eps) / 2.0
@@ -91,6 +173,13 @@ def lam_analytic(alpha, beta, eps):
 
 def aw2_analytic(s1, s2, T=T_PATH):
     return (s1 - s2) ** 2 * T * (T + 1) / 2.0
+
+
+def _cmp(value, op, threshold):
+    """Comparison written once, so a verdict flag and the explanation printed
+    next to it can never disagree about which direction the test runs."""
+    return {">=": value >= threshold, ">": value > threshold,
+            "<=": value <= threshold, "<": value < threshold}[op]
 
 
 def fit_rate(xs, ys):
@@ -168,9 +257,8 @@ def v2c_gauss(v2a, N=256):
 # ------------------------------------------------------------------ V2b
 def aw_run(N, K, bins, s1=1.0, s2=1.4, sigma=0.0, reps=32, seed=11,
            eps=TR.EPS_NESTED, iters=TR.SINK_ITERS, threads=128):
-    g = torch.Generator(device=DEV).manual_seed(seed)
-    X = torch.cumsum(s2 * torch.randn(reps, N, T_PATH, device=DEV, generator=g), 2)
-    Y = torch.cumsum(s1 * torch.randn(reps, K, T_PATH, device=DEV, generator=g), 2)
+    X = torch.cumsum(s2 * randn_portable((reps, N, T_PATH), 2 * seed + 1), 2)
+    Y = torch.cumsum(s1 * randn_portable((reps, K, T_PATH), 2 * seed + 2), 2)
     v = TR.aw2_smoothed(X.contiguous(), Y.contiguous(), sigma=sigma, eps=eps,
                         bins=bins, seed=seed, iters=iters,
                         threads=threads).cpu().numpy()
@@ -178,59 +266,266 @@ def aw_run(N, K, bins, s1=1.0, s2=1.4, sigma=0.0, reps=32, seed=11,
     return {"N": N, "K": K, "bins": bins, "sigma": sigma, "s1": s1, "s2": s2,
             "analytic": tgt, "mean": float(v.mean()), "sd": float(v.std()),
             "rel_bias": float(v.mean() / tgt - 1.0),
-            "rel_sd": float(v.std() / tgt)}
+            "rel_sd": float(v.std() / tgt),
+            "values": [float(x) for x in v]}
 
 
-def resolution(bins, sigma, N=256, K=128, reps=48, seed=100):
-    """The operating-point quantity that decides whether s_mag can be a regime
-    gauge: how far the estimate moves for a realistic law mismatch, measured in
-    units of its own sampling sd when the two laws are IDENTICAL.
-
-    The absolute level is not the object -- s_mag enters the study as a
-    regressor, so an additive bias floor is absorbed by the intercept and only
-    the ratio (signal swing / noise) matters."""
+def _one_seed_resolution(bins, sigma, N, K, reps, seed):
+    """One replication block: the floor (identical laws) and the five mismatch
+    rows, all drawn from the same seed block."""
     base = aw_run(N, K, bins, s1=1.0, s2=1.0, sigma=sigma, reps=reps, seed=seed)
     rows = [aw_run(N, K, bins, s1=1.0, s2=s2, sigma=sigma, reps=reps, seed=seed + 1)
             for s2 in (0.8, 0.9, 1.1, 1.25, 1.4)]
     fl, fsd = base["mean"], base["sd"]
-    return {"bins": bins, "sigma": sigma, "floor_mean": fl, "floor_sd": fsd,
-            "rows": rows,
+    return {"seed": int(seed), "floor_mean": fl, "floor_sd": fsd, "rows": rows,
             "res_10pct": (rows[2]["mean"] - fl) / max(fsd, 1e-12),
             "res_25pct": (rows[3]["mean"] - fl) / max(fsd, 1e-12),
             "res_40pct": (rows[4]["mean"] - fl) / max(fsd, 1e-12),
             "rel_bias_at_1p4": rows[4]["rel_bias"]}
 
 
+def resolution(bins, sigma, N=256, K=128, reps=REPS_SEL, seed=100,
+               n_seeds=N_SEL_SEEDS):
+    """The operating-point quantity that decides whether s_mag can be a regime
+    gauge: how far the estimate moves for a realistic law mismatch, measured in
+    units of its own sampling sd when the two laws are IDENTICAL.
+
+    The absolute level is not the object -- s_mag enters the study as a
+    regressor, so an additive bias floor is absorbed by the intercept and only
+    the ratio (signal swing / noise) matters.  But the RATIO is itself a
+    Monte-Carlo quantity with an sd in its denominator, so it is measured over
+    `n_seeds` independent replication blocks and reported with its seed-level
+    spread (amendment A8).  The headline keys keep their original names and now
+    carry the seed MEAN, so downstream readers are unaffected."""
+    per = [_one_seed_resolution(bins, sigma, N, K, reps, seed + 1000 * i)
+           for i in range(n_seeds)]
+    out = {"bins": bins, "sigma": sigma, "n_seeds": int(n_seeds),
+           "reps_per_seed": int(reps), "per_seed": per,
+           "floor_mean": float(np.mean([p["floor_mean"] for p in per])),
+           "floor_sd": float(np.mean([p["floor_sd"] for p in per])),
+           "rows": per[0]["rows"]}
+    for k in ("res_10pct", "res_25pct", "res_40pct", "rel_bias_at_1p4"):
+        v = np.array([p[k] for p in per], dtype=float)
+        out[k] = float(v.mean())
+        out[k + "_seed_sd"] = float(v.std(ddof=1)) if v.size > 1 else 0.0
+        out[k + "_se"] = (float(v.std(ddof=1) / math.sqrt(v.size))
+                          if v.size > 1 else 0.0)
+    return out
+
+
 def bin_sweep(bins=(8, 12, 16, 24, 32), sigmas=(0.0, 0.25, 0.5), N=256, K=128,
-              reps=48):
-    return [resolution(B, sg, N, K, reps, seed=100 + 7 * B + int(100 * sg))
+              reps=REPS_SEL, n_seeds=N_SEL_SEEDS):
+    return [resolution(B, sg, N, K, reps, seed=100 + 7 * B + int(100 * sg),
+                       n_seeds=n_seeds)
             for B in bins for sg in sigmas]
 
 
-def aw_monotonicity(bins, N=256, K=128, reps=24):
+# ---------------------------------------------------- V2b selection (A8)
+def _cell_stats(cell, keep=None):
+    """Seed-mean statistics of one (bins, sigma) cell, optionally over a subset
+    of the seed blocks (that is what the leave-one-seed-out audit needs)."""
+    ps = cell["per_seed"] if keep is None else [cell["per_seed"][i] for i in keep]
+    r = np.array([p["res_25pct"] for p in ps], dtype=float)
+    b = np.array([p["rel_bias_at_1p4"] for p in ps], dtype=float)
+    n = r.size
+    sd = float(r.std(ddof=1)) if n > 1 else 0.0
+    return {"bins": cell["bins"], "sigma": cell["sigma"], "n_seeds": int(n),
+            "res25": float(r.mean()), "res25_sd": sd,
+            "res25_se": sd / math.sqrt(n) if n > 1 else 0.0,
+            "bias": float(b.mean()), "bias_abs": float(abs(b.mean()))}
+
+
+def select_v2b(sweep, keep=None, tie_se=SEL_TIE_SE, ladder=SEL_BIAS_LADDER):
+    """THE PRE-REGISTERED SELECTION RULE (amendment A8).
+
+    stage 1  admissibility -- keep only cells whose seed-mean |rel_bias| clears
+             design §7.2's own 5 % V2b tolerance.  If none does, widen along the
+             frozen ladder and record `degraded = True`; never silently select on
+             resolution alone, and never let the choice be a configuration the
+             gate's own verdict block will then fail without saying so.
+    stage 2  resolution -- best seed-mean `res_25pct` inside the admissible set.
+    stage 3  near-ties -- every admissible cell within `tie_se` standard errors
+             of the best is statistically tied with it; among those, take the
+             SMALLEST absolute bias, then the smallest seed-to-seed sd, then the
+             smaller bin count.  Conservatism, decided before the numbers."""
+    st = [_cell_stats(c, keep) for c in sweep]
+    tol_used, adm, degraded = None, [], False
+    for tol in ladder:
+        adm = [s for s in st if s["bias_abs"] <= tol]
+        if adm:
+            tol_used = float(tol)
+            degraded = bool(tol > ladder[0])
+            break
+    if not adm:                      # nothing admissible at any tolerance
+        adm, tol_used, degraded = list(st), None, True
+    best = max(adm, key=lambda s: s["res25"])
+    tied = [s for s in adm
+            if s["res25"] >= best["res25"] - tie_se * math.hypot(best["res25_se"],
+                                                                 s["res25_se"])]
+    pick = min(tied, key=lambda s: (round(s["bias_abs"], 6),
+                                    round(s["res25_sd"], 6), s["bins"]))
+    others = sorted([s for s in adm if (s["bins"], s["sigma"])
+                     != (pick["bins"], pick["sigma"])],
+                    key=lambda s: -s["res25"])
+    runner = others[0] if others else None
+    margin = None
+    if runner is not None:
+        se = math.hypot(pick["res25_se"], runner["res25_se"])
+        margin = (pick["res25"] - runner["res25"]) / se if se > 0 else None
+    return pick, {
+        "rule": "bias-admissible, max res_25pct, ties (1 SE) to lower |bias|",
+        "bias_tolerance_ladder": [float(x) for x in ladder],
+        "bias_tolerance_used": tol_used, "degraded": bool(degraded),
+        "n_admissible": len(adm), "n_evaluated": len(st),
+        "best_on_resolution": {k: best[k] for k in ("bins", "sigma", "res25",
+                                                    "res25_se", "bias")},
+        "tied_with_best": [{k: s[k] for k in ("bins", "sigma", "res25",
+                                              "res25_se", "bias")} for s in tied],
+        "selected": pick,
+        "runner_up": runner,
+        "margin_over_runner_up_in_se": margin,
+        "cells": sorted(st, key=lambda s: -s["res25"])}
+
+
+def stability_audit(sweep, tie_se=SEL_TIE_SE, ladder=SEL_BIAS_LADDER):
+    """MEASURE the instability §J.1 found instead of arguing about it.
+
+    Two probes: (i) leave-one-seed-out re-selection under the new rule, and
+    (ii) the OLD rule -- `argmax res_25pct`, one seed, no bias screen -- scored
+    separately on each seed block.  (ii) is the direct estimate of how often the
+    original procedure would have picked a different pair, and it costs nothing
+    because the seed blocks already exist."""
+    n = int(sweep[0]["n_seeds"])
+    loo = []
+    for i in range(n):
+        keep = [k for k in range(n) if k != i]
+        pick, det = select_v2b(sweep, keep=keep, tie_se=tie_se, ladder=ladder)
+        loo.append({"dropped_seed_index": i, "bins": pick["bins"],
+                    "sigma": pick["sigma"], "res25": pick["res25"],
+                    "bias": pick["bias"], "degraded": det["degraded"]})
+    full, _ = select_v2b(sweep, tie_se=tie_se, ladder=ladder)
+    naive = []
+    for i in range(n):
+        b = max(sweep, key=lambda c: c["per_seed"][i]["res_25pct"])
+        naive.append({"seed_index": i, "bins": b["bins"], "sigma": b["sigma"],
+                      "res_25pct": b["per_seed"][i]["res_25pct"],
+                      "rel_bias_at_1p4": b["per_seed"][i]["rel_bias_at_1p4"]})
+    wl = {(r["bins"], r["sigma"]) for r in loo} | {(full["bins"], full["sigma"])}
+    wn = {(r["bins"], r["sigma"]) for r in naive}
+    return {"n_seeds": n,
+            "leave_one_seed_out": loo,
+            "selection_stable": bool(len(wl) == 1),
+            "distinct_winners_new_rule": len(wl),
+            "naive_argmax_per_seed": naive,
+            "distinct_winners_naive_rule": len(wn),
+            "naive_rule_bias_range": [float(min(r["rel_bias_at_1p4"] for r in naive)),
+                                      float(max(r["rel_bias_at_1p4"] for r in naive))],
+            "note": "the naive rule is the pre-A8 procedure; the count of "
+                    "distinct winners across independent seed blocks is the "
+                    "direct measurement of the instability §J.1 reported."}
+
+
+def aw_monotonicity(bins, sigma, N=256, K=128, reps=24):
     """Does the estimate track the true AW_2 as the vol ratio varies?  This --
-    not the absolute level -- is what s_mag is used for (a regime gauge)."""
-    rows = [aw_run(N, K, bins, s1=1.0, s2=s2, reps=reps, seed=7)
+    not the absolute level -- is what s_mag is used for (a regime gauge).
+
+    `sigma` is now REQUIRED: it used to default to 0.0, so this check (and
+    `aw_rate` below, which feeds `V2b_bias_pass`) graded a configuration that
+    was not the one being selected whenever the selected sigma was non-zero --
+    which it was in both runs so far.  A verdict flag measured at a different
+    smoothing width than the frozen one is not a verdict about the frozen
+    estimator (gate_stage_results.md §K item 2)."""
+    rows = [aw_run(N, K, bins, s1=1.0, s2=s2, sigma=sigma, reps=reps, seed=7)
             for s2 in (0.6, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 2.0)]
     a = np.array([r["analytic"] for r in rows])
     m = np.array([r["mean"] for r in rows])
-    return {"rows": rows, "pearson_vs_analytic": float(np.corrcoef(a, m)[0, 1]),
+    return {"bins": bins, "sigma": sigma, "rows": rows,
+            "pearson_vs_analytic": float(np.corrcoef(a, m)[0, 1]),
             "spearman_ok": bool(np.all(np.diff(np.argsort(np.argsort(m))
                                                - np.argsort(np.argsort(a))) == 0))}
 
 
-def aw_rate(bins, Ns=(64, 128, 256, 512, 1024), K=128, reps=24):
-    """Sampling error of AW_2^2 in N against the analytic target."""
-    rows = [aw_run(N, K, bins, reps=reps, seed=31 + N) for N in Ns]
+def aw_rate(bins, sigma, Ns=(64, 128, 256, 512, 1024), K=128, reps=24):
+    """Sampling error of AW_2^2 in N against the analytic target, at the
+    SELECTED (bins, sigma) -- see `aw_monotonicity` on why sigma is required."""
+    rows = [aw_run(N, K, bins, sigma=sigma, reps=reps, seed=31 + N) for N in Ns]
     err = [abs(r["mean"] - r["analytic"]) / r["analytic"] for r in rows]
     sd = [r["rel_sd"] for r in rows]
-    return {"rows": rows, "gamma_bias": fit_rate(Ns, np.maximum(err, 1e-4)),
+    return {"bins": bins, "sigma": sigma, "rows": rows,
+            "gamma_bias": fit_rate(Ns, np.maximum(err, 1e-4)),
             "gamma_sd": fit_rate(Ns, sd)}
 
 
+# --------------------------------------------------- selection-rule self-tests
+def _cell(bins, sigma, res25, bias, spread=0.0, bias_spread=0.0, n=4):
+    """A synthetic sweep cell -- no GPU, no kernel, just the statistics the
+    selection rule reads."""
+    return {"bins": bins, "sigma": sigma, "n_seeds": n, "reps_per_seed": 48,
+            "per_seed": [{"seed": i, "res_25pct": res25 + spread * (i - (n - 1) / 2),
+                          "rel_bias_at_1p4": bias + bias_spread * (i - (n - 1) / 2),
+                          "floor_mean": 100.0, "floor_sd": 6.0, "rows": []}
+                         for i in range(n)],
+            "res_25pct": res25, "rel_bias_at_1p4": bias,
+            "floor_mean": 100.0, "floor_sd": 6.0, "rows": []}
+
+
+def selection_self_test():
+    """The rule must reproduce §J.1's own worked example the right way round."""
+    # §J.1's numbers: the naive argmax takes (12, 0.5) on a 6 % margin with 9x
+    # the bias of (16, 0.5).  Under A8 the bias screen removes it outright.
+    sweep = [_cell(12, 0.5, 6.639, -0.2381, spread=0.9),
+             _cell(24, 0.5, 6.260, +0.1017, spread=0.7),
+             _cell(16, 0.5, 6.258, -0.0273, spread=0.5),
+             _cell(32, 0.5, 5.972, +0.2004, spread=0.6)]
+    pick, det = select_v2b(sweep)
+    assert (pick["bins"], pick["sigma"]) == (16, 0.5), pick
+    assert det["bias_tolerance_used"] == 0.05 and not det["degraded"]
+    assert det["n_admissible"] == 1
+
+    # near-tie inside the admissible set: resolution ties, bias breaks it
+    tie = [_cell(16, 0.5, 6.30, -0.030, spread=0.8),
+           _cell(24, 0.0, 6.40, +0.049, spread=0.8),
+           _cell(8, 0.0, 2.10, -0.400)]
+    pick2, det2 = select_v2b(tie)
+    assert (pick2["bins"], pick2["sigma"]) == (16, 0.5), pick2
+    assert len(det2["tied_with_best"]) == 2
+
+    # a genuinely decisive margin must still win despite a slightly worse bias
+    clear = [_cell(16, 0.5, 3.00, -0.010, spread=0.05),
+             _cell(24, 0.5, 9.00, +0.040, spread=0.05)]
+    pick3, _ = select_v2b(clear)
+    assert (pick3["bins"], pick3["sigma"]) == (24, 0.5), pick3
+
+    # nothing admissible at 5 %: widen along the ladder and SAY SO
+    bad = [_cell(8, 0.25, 7.0, -0.51), _cell(12, 0.5, 6.0, -0.09)]
+    pick4, det4 = select_v2b(bad)
+    assert det4["bias_tolerance_used"] == 0.10 and det4["degraded"]
+    assert (pick4["bins"], pick4["sigma"]) == (12, 0.5)
+
+    # the audit must SEE instability that is really there
+    unstable = [_cell(12, 0.5, 6.0, -0.02, spread=4.0),
+                _cell(16, 0.5, 6.1, -0.03, spread=-4.0)]
+    aud = stability_audit(unstable)
+    assert aud["distinct_winners_naive_rule"] == 2, aud
+    assert len(aud["leave_one_seed_out"]) == unstable[0]["n_seeds"]
+    return {"j1_example": (pick["bins"], pick["sigma"]),
+            "tie_break": (pick2["bins"], pick2["sigma"]),
+            "clear_margin": (pick3["bins"], pick3["sigma"]),
+            "degraded_tolerance": det4["bias_tolerance_used"],
+            "naive_distinct_winners": aud["distinct_winners_naive_rule"]}
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["selftest"]:            # CPU only, no kernel, no GPU
+        print(json.dumps(selection_self_test(), indent=2, default=str))
+        raise SystemExit(0)
+
     res = {"pass_rule": {"gamma_min": GAMMA_MIN, "lambda_att_min": LAM_MIN,
                          "rho_floor": RHO_FLOOR, "rho_detectable": RHO_DETECT},
+           "selection_rule": {"n_seeds": N_SEL_SEEDS, "reps_per_seed": REPS_SEL,
+                              "bias_tolerance_ladder": list(SEL_BIAS_LADDER),
+                              "tie_se": SEL_TIE_SE,
+                              "noise": "cpu-drawn, device-independent"},
            "eps_dir": TR.EPS_DIR, "eps_nested": TR.EPS_NESTED}
 
     # --- V2a(i): the rate claim, tested with BOTH samples growing ------------
@@ -259,16 +554,25 @@ if __name__ == "__main__":
     res["v2b_sweep"] = bin_sweep()
     for s in res["v2b_sweep"]:
         print(f"V2b bins={s['bins']:3d} sig={s['sigma']:.2f} floor={s['floor_mean']:8.2f}"
-              f" +-{s['floor_sd']:6.2f}  res(10%)={s['res_10pct']:6.2f}"
-              f" res(25%)={s['res_25pct']:6.2f} res(40%)={s['res_40pct']:6.2f}"
-              f" relbias@1.4={s['rel_bias_at_1p4']:+.3f}", flush=True)
-    best = max(res["v2b_sweep"], key=lambda s: s["res_25pct"])
-    B, SG = best["bins"], best["sigma"]
+              f" +-{s['floor_sd']:6.2f}  res(25%)={s['res_25pct']:6.2f}"
+              f" +-{s['res_25pct_se']:5.2f} res(40%)={s['res_40pct']:6.2f}"
+              f" relbias@1.4={s['rel_bias_at_1p4']:+.3f}"
+              f" +-{s['rel_bias_at_1p4_se']:.3f}", flush=True)
+    pick, res["v2b_selection"] = select_v2b(res["v2b_sweep"])
+    res["v2b_stability"] = stability_audit(res["v2b_sweep"])
+    B, SG = int(pick["bins"]), float(pick["sigma"])
     res["bins_selected"], res["sigma_selected"] = B, SG
-    print(f"V2b selected bins={B} sigma={SG}", flush=True)
+    print(f"V2b selected bins={B} sigma={SG} "
+          f"(res25={pick['res25']:.2f}+-{pick['res25_se']:.2f}, "
+          f"bias={pick['bias']:+.3f}, tol={res['v2b_selection']['bias_tolerance_used']}, "
+          f"tied={len(res['v2b_selection']['tied_with_best'])}, "
+          f"stable={res['v2b_stability']['selection_stable']}, "
+          f"naive-rule winners={res['v2b_stability']['distinct_winners_naive_rule']}"
+          f"/{res['v2b_stability']['n_seeds']})", flush=True)
 
-    res["v2b_monotonicity"] = aw_monotonicity(B)
-    res["v2b_rate"] = aw_rate(B)
+    # both graded AT THE SELECTED (bins, sigma) -- they used to run at sigma = 0
+    res["v2b_monotonicity"] = aw_monotonicity(B, SG)
+    res["v2b_rate"] = aw_rate(B, SG)
     print(f"V2b monotone corr={res['v2b_monotonicity']['pearson_vs_analytic']:.4f}",
           flush=True)
     print(f"V2b gamma_bias={res['v2b_rate']['gamma_bias']:.3f} "
@@ -277,14 +581,87 @@ if __name__ == "__main__":
     res["v2c_gauss"] = v2c_gauss(res["v2a"])
     print("V2c(toy) " + json.dumps(res["v2c_gauss"]), flush=True)
 
+    # --- verdict, with every flag's value, threshold and consequence ---------
+    # §J: "4 of gate_v2.json's own verdict flags read false without a clear
+    # explanation of why an unstable/borderline selection is being accepted."
+    # A bare boolean cannot say which trigger it fires or what would clear it, so
+    # each flag now carries its measurement, its threshold, whether it is BINDING
+    # for V2's verdict, and the pre-registered consequence of a failure.
     at = [r for r in res["v2b_rate"]["rows"] if r["N"] == 256][0]
-    res["verdict"] = {
-        "V2a_joint_rate_pass": bool(res["v2a_joint_rate"] >= GAMMA_MIN),
-        "V2b_bias_pass": bool(abs(at["rel_bias"]) < 0.05),
-        "V2b_resolves_25pct_at_2sd": bool(best["res_25pct"] >= 2.0),
-        "V2b_monotone_pass": bool(res["v2b_monotonicity"]["pearson_vs_analytic"] > 0.99),
-        "V2c_toy_pass": bool(res["v2c_gauss"]["rho_floor_attenuated"] >= RHO_DETECT),
+    detail = {
+        "V2a_joint_rate_pass": {
+            "value": res["v2a_joint_rate"], "threshold": GAMMA_MIN, "op": ">=",
+            "binding": True,
+            "what": "fitted exponent of rmse(map error) in the JOINT sample size",
+            "consequence": "design §7.2 asks V2a for convergence consistent with "
+                           "n^-1/2; a failure means that rate claim is not "
+                           "reproduced and V2 does not pass, so §7.6(i) fires "
+                           "unless the deficit is explained on pre-registered "
+                           "grounds.  The fixed-K rate is reported separately as "
+                           "`v2a_rate_rmse` and is NOT a substitute."},
+        "V2b_bias_pass": {
+            "value": abs(at["rel_bias"]), "threshold": 0.05, "op": "<",
+            "binding": True,
+            "what": "|relative bias| of the nested solver vs the analytic AW_2^2 "
+                    "at N=256, AT THE SELECTED (bins, sigma)",
+            "consequence": "s_mag enters as a regressor so an additive level "
+                           "bias is absorbed by the intercept, but a bias that "
+                           "moves with the vol ratio is a slope distortion and "
+                           "attenuates every MAG statistic.  Under A8 the "
+                           "selection is constrained by this tolerance, so a "
+                           "failure here now means NO configuration in the sweep "
+                           "met it -- a statement about the estimator, not about "
+                           "the choice."},
+        "V2b_resolves_25pct_at_2sd": {
+            "value": pick["res25"], "threshold": 2.0, "op": ">=",
+            "binding": True,
+            "what": "seed-mean swing for a 25 % vol mismatch, in units of the "
+                    "identical-laws sampling sd",
+            "consequence": "below 2 sd the MAG family cannot act as a regime "
+                           "gauge at the design's operating point and §7.6(i) "
+                           "fires for s_mag."},
+        "V2b_monotone_pass": {
+            "value": res["v2b_monotonicity"]["pearson_vs_analytic"],
+            "threshold": 0.99, "op": ">", "binding": True,
+            "what": "correlation of the estimate with the analytic AW_2^2 across "
+                    "vol ratios, at the SELECTED (bins, sigma)",
+            "consequence": "a non-monotone gauge cannot be read as a regime "
+                           "variable at all; this is the one V2b flag that is "
+                           "about the functional rather than about resolution."},
+        "V2c_toy_pass": {
+            "value": res["v2c_gauss"]["rho_floor_attenuated"],
+            "threshold": RHO_DETECT, "op": ">=", "binding": True,
+            "what": "attenuated rho_floor on the GAUSSIAN TOY, where the "
+                    "entropic map is analytically known",
+            "consequence": "the toy is a different estimand from v2c_real and "
+                           "does not transfer directly, but §E.4's lesson was "
+                           "that its failure was dismissed once and should not "
+                           "have been, and §J.3.2 reads it as evidence that the "
+                           "risk in N is in the LEVEL and not only the exponent: "
+                           "a failure argues for running the N in {256,512,1024} "
+                           "sweep before committing to 512."},
     }
-    res["verdict"]["V2_pass_pending_real_v2c"] = all(res["verdict"].values())
+    res["verdict"] = {k: bool(_cmp(v["value"], v["op"], v["threshold"]))
+                      for k, v in detail.items()}
+    for k, v in detail.items():
+        v["pass"] = res["verdict"][k]
+    binding = [k for k, v in detail.items() if v["binding"]]
+    res["verdict"]["V2_pass_pending_real_v2c"] = all(res["verdict"][k]
+                                                     for k in binding)
+    # informational, deliberately NOT part of the aggregate: they describe the
+    # selection procedure's own health, not the estimator's.
+    res["verdict"]["V2b_selection_stable"] = bool(
+        res["v2b_stability"]["selection_stable"])
+    res["verdict"]["V2b_selection_not_degraded"] = bool(
+        not res["v2b_selection"]["degraded"])
+    res["verdict_detail"] = detail
+    res["verdict_binding_flags"] = binding
+    res["_env"] = env_stamp()
+    res["_noise_sha256"] = _NOISE_SHA.hexdigest()[:32]
     print(json.dumps(res["verdict"], indent=2))
+    for k in binding:
+        if not res["verdict"][k]:
+            print(f"  FAIL {k}: {detail[k]['value']:.6g} not "
+                  f"{detail[k]['op']} {detail[k]['threshold']:.6g} -- "
+                  f"{detail[k]['consequence']}", flush=True)
     (OUT / "gate_v2.json").write_text(json.dumps(res, indent=2))

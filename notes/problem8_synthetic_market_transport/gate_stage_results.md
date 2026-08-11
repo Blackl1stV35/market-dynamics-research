@@ -2623,3 +2623,287 @@ substantial is:**
 **No tolerance band on §7.4(b) may be written now** — §I.3 is right, and the reason is worth
 restating: it would be written after seeing a 1/10, which is the exact move §E.2 and §F.3
 pre-committed against.
+
+---
+
+# K. §7.4(d4) built, the V2b selection rule rewritten, and common random numbers on §7.4(d3) (2026-08-11, code only)
+
+**This section is a changelog, not a measurement.** It implements the first three items of §J.4's
+"cheap, worth doing immediately" list. No GPU run was made, no real data was loaded, and **no
+number in this section is a property of the generator** — every figure quoted below comes from a
+unit test on synthetic inputs, and is here only to show that the instruments have the power and
+the size behaviour they claim. The real read-out happens on the next RunPod run.
+
+Code: `research/problem8_synthetic_transport/p8_skill.py` (new), `p8_gate_run.py`, `p8_gen.py`,
+`p8_gate_v2.py`, `p8_transport.py`. Spec: `design.md` amendments **A7** (the §7.4(d4) criterion)
+and **A8** (the V2b selection rule and the reproducibility of the draw).
+
+## K.1 §7.4(d4) — the CRPS skill criterion, and the one design choice that decides what it means
+
+§G.3 specified it, §H.4 called it load-bearing, §J.2.1 called it "the single highest-value
+outstanding item, above the capacity ladder". It is now built as `p8_skill.py` and wired into
+`cmd_dev`, which gains `res["skill_d4"]` and `res["calibration"]["pass_skill_d4"]`. It costs no
+extra sampling: it scores the draw §7.4(d) already takes, on the held-out dev tail, on the CPU.
+
+### K.1.1 The reference family — this is the whole design
+
+The criterion is a skill score `1 − CRPS(model)/CRPS(reference)`. **Everything depends on the
+reference**, because §J.2.1's finding is precisely that the existing checks cannot separate "real
+conditional information" from "the free lunch the reference measure already hands the model". Five
+references are computed, all `F_t`-measurable, all conditionally uninformative:
+
+| | law | what it is | role |
+|---|---|---|---|
+| **R1** | `N(0, σ̂_t√60)` | the flow's own reference measure — the zero-velocity generator's output law | **binding**; §G.3's literal pre-registration |
+| **R2** | `ν_t` | design §4's trailing empirical law of the K = 128 completed blocks | reported |
+| **R3** | `σ̂_t√60 · W` | `W` = the pooled standardised outcome law of the **training region**; i.e. the zero-velocity null upgraded with the correct pooled *shape* | **binding, PRIMARY** |
+| **R4** | `m̂_t + σ̂_t√60 · W` | R3 with the generator's own predicted location | reported |
+| **R5** | `m̂_t + ŝ_t · W` | R3 with the generator's own location **and** scale | reported |
+
+**Why R3 and not R1 is the primary.** §G.3's own text is the argument: give the
+conditionally-uninformative model "the correct pooled *shape*" and it scores a clean sweep of
+§7.4(d). The same is true of a skill score against R1 — a generator that learned only the
+unconditional fat tail, and nothing conditional at all, beats a Gaussian at the same scale and
+would pass. The pooled standardised shape is *free* in exactly the sense σ̂_t is free: it is
+estimable from the training data with no conditioning whatsoever. R3 charges the model for both
+freebies and asks what is left. R1 is kept as a second binding comparison because it is the
+literal pre-registration and dropping it would be a weakening; **the choice to make the harder
+reference primary is made here, before the criterion has ever been computed**, which is the same
+direction (and the same discipline) as §7.4(b)'s pre-registration in §7.4 item 2.
+
+`W` is estimated on the training region only. Every atom is a return realised strictly before the
+first event it scores, so the reference is out-of-sample in the same sense the weights are, and
+regime drift between train and eval works *against* the reference, i.e. in the conservative
+direction for a criterion the model must beat.
+
+### K.1.2 Why the directional component is reported and not binding
+
+R4-over-R3 isolates the location content — the half of §H.4 the DIR family actually needs, and the
+half §J.2.1 says is untouched. It is **not** a pass criterion, for a reason that would otherwise
+be a circularity: at the design's own detectable effect size (`ρ ≈ 0.025–0.03`) a location-only
+CRPS gain is `≈ ρ²/2 ≈ 5e−4`, and its test statistic is to first order the same `ρ√n` the primary
+P1 regression computes. **Making it binding would gate the fidelity check on the effect under
+test — the gate would pass only when the hypothesis is already true.** It is reported with its own
+bootstrap CI, under a pre-registered interpretation rule written into `p8_skill.py` and into the
+JSON's `interpretation` field:
+
+> a (d4) pass carried entirely by dispersion certifies conditional information in the **MAG**
+> direction only; the DIR family's premise — that `μ̂_t`'s *location* moves with `F_t` — remains
+> untested, and it may not be reported as answering §H.4.
+
+That rule is the point of the decomposition: R5-over-R4 is dispersion content and model-over-R5 is
+conditional shape content, so a pass can always be attributed rather than merely announced.
+
+### K.1.3 Estimator and inference choices, each with a reason
+
+* **Fair (unbiased) ensemble CRPS for the model**, plug-in for `ν_t`, closed form for the
+  Gaussian, and the affine identity `CRPS(aF+b, ay+b) = a·CRPS(F, y)` for R3/R4/R5 (one sorted
+  atom array, `O(E log n)`). The plug-in form scores the finite 256-atom cloud rather than the law
+  it approximates and is penalised by `E|X−X′|/(2N)`; using it would hand the references a
+  spurious edge **and** make the criterion's strictness a function of `n_paths` — the exact
+  coupling §G.6 had to remove from §7.4(b). The plug-in skill is reported alongside so the size of
+  the correction is always visible. `ν_t` keeps the plug-in form because design §4 declares it
+  *data*, not a sample of something larger, so its CRPS is exact rather than estimated.
+* **CRPS, not log score.** A log score needs a density; from 256 draws that means a KDE, whose
+  bandwidth is a free parameter that would sit between the model and the verdict, and whose score
+  is unbounded on a 15-kurtosis target. CRPS is proper, bounded in influence, and closed-form on
+  the reference side.
+* **Moving-block bootstrap over events**, block length **24** (one day of hourly events), frozen;
+  `{1, 6, 24, 72}` all reported so the sensitivity is visible and cannot be chosen afterwards. The
+  events are consecutive blocks and CRPS differences inherit volatility clustering, so the iid
+  bootstrap is anti-conservative — the unit test measures the block bootstrap's SE at 2.6× the iid
+  one on an AR(0.9) nuisance. A Diebold–Mariano statistic with a Bartlett HAC variance at 10 lags
+  is reported as a parametric cross-check.
+* **Pass rule**: both binding comparisons positive **and** their block-24 bootstrap lower bound
+  above zero. A failure fires **§7.6(iv)** — INCONCLUSIVE, "the hypothesis was not tested" — like
+  the rest of §7.4. It is *not* evidence against H0.
+
+### K.1.4 The power check, and how to read the rerun
+
+`p8_skill.py`'s self-test runs the whole block end to end on a synthetic market whose conditional
+mean genuinely moves, and on a zero-velocity generator whose output law **is** the reference
+measure — the model that sweeps every other §7.4 criterion (§G.3). On that toy:
+
+| generator | skill vs R3 | skill vs R1 | location component | (d4) |
+|---|---|---|---|---|
+| zero-velocity null | **−0.31 %** | −0.13 % | — | **FAIL** |
+| knows the conditional location | **+4.16 %** | — | **+3.78 %** | **PASS** |
+
+The null scores *negative* against R3 — the shape-matched reference beats it — which is the
+discrimination §J.2.1 says nothing else in the suite can make. Size is checked separately: a
+256-member ensemble drawn from the reference law itself scores −0.019 % with a CI of
+[−0.25 %, +0.22 %], i.e. the fair estimator is not quietly buying the model an edge.
+
+**Four outcomes and what each licenses on the real run:**
+
+1. **Pass on both binding references, location component significant.** `μ̂_t` carries conditional
+   information including a directional part; §H.4 is answered in the generator's favour, this time
+   on the half that matters. This is also the case where §7.5's "too good to be true" reflex should
+   be checked: a large location skill at 60 minutes is not expected.
+2. **Pass, location CI straddling zero.** The most likely good outcome, and it is *not* a failure:
+   at ρ ≈ 0.03 the location test has roughly the power of P1 itself. §7.4(d4) is cleared, the
+   MAG-direction conditionality is established, and the DIR premise remains open — the
+   interpretation rule above applies verbatim.
+3. **Fail against R3, pass against R1.** The generator has learned the marginal shape and the
+   trailing scale and little else. This is §J.2.1's "reproduces the marginal law" branch, now
+   *distinguishable*, and it makes the capacity ladder the obvious next spend rather than a guess.
+4. **Fail against both.** `μ̂_t` is worse than the law the flow starts from. That is a generator
+   defect at a level no ablation can repair, and it should be read together with §7.4(b)'s
+   amplitude deficit as one finding, not two.
+
+## K.2 V2b — the selection is constrained, its instability is now measured, and the probable cause is the card
+
+### K.2.1 What was actually wrong — three defects, and a fourth found on the way
+
+§J.1 confirmed the instability and sharpened it: the same code with the same hard-coded seeds
+selected `(16, 0.5)` in one run and `(12, 0.5)` in the next, on a **6 % margin** in `res_25pct`,
+with a relative bias of **−0.238** against `(16, 0.5)`'s **−0.027**. Four separate things
+contributed, and all four are fixed:
+
+1. **The statistics were single-draw.** `res_25pct` is a ratio whose denominator is an sd
+   estimated from 48 replications, so it carries ~10 % Monte-Carlo error on its own; a 6 % margin
+   is noise. Every cell is now evaluated at **4 independent seed blocks**, the rule reads the
+   seed-mean, and the seed-level SE is recorded so the rule has a measured uncertainty to reason
+   with instead of a point estimate.
+2. **The rule ignored the criterion the gate then graded it against.** §7.2's V2b pass rule is
+   "at the SELECTED bin count the nested solver reproduces the analytic `AW_2²` to within 5 %".
+   Selecting on `argmax res_25pct` alone let the gate pick a configuration that its own verdict
+   block then failed — **this is most of the answer to §J's "four flags read false without a
+   clear explanation"**. Selection is now *constrained* by that tolerance and optimises resolution
+   only inside the admissible set; if nothing is admissible at 5 % the tolerance widens along a
+   frozen ladder (5 % → 10 % → 20 %) and the output records `bias_tolerance_used` and
+   `degraded = true`, never silently.
+3. **Near-ties were broken by noise.** Candidates within **1 SE of the difference** from the best
+   are treated as statistically tied; the tie is broken toward the **lower absolute bias**, then
+   toward the lower seed-to-seed spread, then the coarser grid. "Prefer the more stable option
+   among near-tied candidates" is stated in code before the numbers exist.
+4. **(found while fixing the above) `aw_rate` and `aw_monotonicity` ran at `sigma = 0.0`
+   regardless of the selected smoothing width.** `V2b_bias_pass` and `V2b_monotone_pass` were
+   therefore *grading an estimator that was not the frozen one* — both runs selected `sigma = 0.5`.
+   It shows up directly in the committed JSON: the rate row at `N = 256` reports `rel_bias =
+   −0.281` for bins = 12 while the sweep's own cells report `−0.152` at `(12, 0.0)` and `−0.238` at
+   `(12, 0.5)`. Three sources of disagreement (smoothing width, `reps` 24 vs 48, different seed),
+   one of which is a genuine configuration mismatch of exactly the kind amendment **A1** exists to
+   forbid. `sigma` is now a required argument on both functions.
+
+### K.2.2 Why the re-run moved at all — the leading explanation is the GPU, not the estimator
+
+This was worth chasing, because "the selection is inherently unstable" and "the selection is
+reproducible but was run on two different machines" call for different fixes. The evidence:
+
+* **The numerical path is byte-identical between the two runs.** `git diff 7ae554b 2c1b374 --
+  p8_gate_v2.py` touches only two `TR.s_dir` unpacking lines in the *V2a* helpers; `aw_run`,
+  `resolution`, `bin_sweep` and `aw2_smoothed`'s recursion are unchanged, and
+  `native/nested_ot.cu` has not been modified since `edd44f7`.
+* **The seeds are hard-coded constants**, `seed = 100 + 7B + 100σ`, not clock- or state-derived.
+* **The kernel is deterministic**: no atomics, a fixed 128-thread block reduction, one launch per
+  time step.
+* **The two runs were on different cards.** `results/v2.log` (run 1) carries a
+  `D:\market-dynamics-research\...` traceback path — the local GTX 1650 — while `gate_v2.json` was
+  regenerated during the RunPod session of §I.
+* **`torch.randn(..., device="cuda")` is not portable across cards.** It assigns Philox
+  sub-sequences to threads of a launch grid whose block count is capped at
+  `multi_processor_count × (max_threads_per_SM / 256)`, so element `k` of a large draw comes from a
+  different sub-sequence when the SM count changes. Verified locally: the element → value map is a
+  function of the grid and not of `numel` (two draws whose grids are both at the cap share their
+  full prefix), and the cap here is **56 blocks / stride 14,336** on 14 SMs, against 4–10× that on
+  a datacentre card. Every draw in this sweep is ~7·10⁵ elements, i.e. almost entirely beyond the
+  first stride — so on a different card, the same seed is a **different sample**.
+
+**Stated honestly: this cannot be demonstrated from a single-GPU machine, so it is the leading
+explanation and not a proven one.** The fix does not depend on which explanation is right: all base
+noise in `p8_gate_v2.py` and the Larsson–Park–Wiesel smoothing draw in `p8_transport.aw2_smoothed`
+are now drawn on the **CPU** and copied to the device, `gate_v2.json` gains an `_env` stamp (GPU
+name, SM count, torch/CUDA/platform) and a `_noise_sha256` checksum of every draw. The next run
+settles it: same checksum and same numbers ⇒ it was the RNG; same checksum and different numbers ⇒
+the kernel is non-deterministic and that is a different bug, findable because the input is now
+pinned. `gate_v2.json` previously carried **no provenance at all**, which is why §J could only
+infer.
+
+### K.2.3 The instability is now measured in every run, not argued about
+
+Two probes are computed from the seed blocks that already exist, at zero extra cost:
+
+* **leave-one-seed-out re-selection** under the new rule → `selection_stable`,
+  `distinct_winners_new_rule`;
+* **the old rule scored per seed** — `argmax res_25pct`, one seed, no bias screen —
+  → `distinct_winners_naive_rule` and the range of `rel_bias_at_1p4` it would have accepted. This
+  is the direct estimate of how often the pre-A8 procedure changes its mind across independent
+  draws on the *same* machine, and it turns §J.1's two-run anecdote into a statistic.
+
+Both are reported as informational verdict flags (`V2b_selection_stable`,
+`V2b_selection_not_degraded`) and are deliberately **excluded** from the aggregate
+`V2_pass_pending_real_v2c`: they describe the health of the selection procedure, not of the
+estimator, and conflating the two is what made the old verdict block unreadable.
+
+### K.2.4 The verdict block now explains itself
+
+Each flag carries `value`, `threshold`, `op`, `binding`, `what` and a pre-registered
+`consequence` string naming which §7.6 trigger a failure fires and what would clear it; the
+aggregate is computed from an explicit list of binding flags; failures are printed with their
+consequence. §J's complaint — "four flags read false without a clear explanation of why an
+unstable/borderline selection is being accepted" — is answered structurally: it is no longer
+possible for `gate_v2.json` to record a false flag with nothing attached.
+
+On the **committed** numbers (a unit test on §J.1's own reported figures, **not** a re-run): with
+`(12, 0.5)` at bias −0.238 and `(16, 0.5)` at −0.027, the 5 % screen removes `(12, 0.5)` outright
+and the rule selects **`(16, 0.5)`** — the pair the first run selected and the pair every §D.5/A1
+argument was written about. The unit test also checks the rule does *not* over-correct: a candidate
+that is better by a decisive margin still wins despite a slightly larger (admissible) bias.
+
+**Cost**: the sweep is 4× (four seed blocks), i.e. roughly 10 GPU-minutes rather than 2–3; nothing
+else in V2 changes.
+
+## K.3 §7.4(d3) — common random numbers
+
+**What was wrong** (§G.7 item 5, §J.2.2). The 1× leg reused the main sampling draw from the
+stateful generator `ga`, while the 4× leg re-seeded a *fresh* generator at 1000 **inside every
+chunk**. The two legs were therefore independent draws (and the 4× leg reused one draw across all
+four chunks), so the measured drift carried a sampling term unrelated to the step count. That is
+why §I's **+4.10 %** could not be reconciled with §F.2's **−3.3 %** Heun-8-vs-Heun-32 measurement,
+and why §J.2.2 had to leave both the magnitude and the *sign* unresolved — and, through §I.1's
+decomposition, why "the model's own error is ~2 %" could not be sustained either.
+
+**The fix.** `GenS.sample` gains an optional `base` argument, so the reference-measure draw can be
+supplied instead of sampled. `cmd_dev` draws one base tensor per chunk and integrates it at both
+step counts. The sampler is then a deterministic map and the comparison is **paired per event**;
+the only thing that varies is `steps`. Cost: one extra 1× sample over four chunks, ≈ 0.1 % of the
+run's sampling.
+
+**Reported.** `ode_common_random_numbers`, `ode_n_events`, and — newly meaningful, because the
+pairing did not exist before — `ode_drift_paired_mean`, `ode_drift_paired_sd` and a bootstrap
+`ode_drift_paired_ci` over events. The headline `ode_relative_drift` keeps its old definition
+(aggregate 4× dispersion over aggregate 1×) so §I/§J's arithmetic stays directly comparable, and
+`pass_ode` still reads it: **the criterion has not changed, only the noise on its estimator.**
+
+`p8_gen.test_crn` checks the plumbing on CPU: with a zero velocity field the sampler returns
+`from_ref(base)` exactly at *any* step count (which is also §G.3's observation that a
+zero-velocity generator has no step dependence), a repeat call with the same base reproduces
+bit-for-bit, and on a mildly non-identity field two independent draws differ by 31 where the 1×/4×
+difference is 7.9e−6 — a factor of 4·10⁶. On the real run that nuisance is averaged over
+256 × 256 paths and is far smaller, but it is not zero, and it was the whole of the unexplained
+sign flip.
+
+**One nearly-free addition, §J.3.4 item 1.** Because both legs now exist as paired path tensors,
+the `|per-minute increment|` ACF is computed on *the same paths* at both step counts and reported
+as `fidelity.acf_ode_paired` — **reported, never a criterion**. It is the cheap discriminator §J.3.4
+asked for: if the §7.4(b) amplitude deficit shrinks at 4× steps, it is discretisation truncating
+fine structure (the same signature that identified the dispersion bug) and the fix is 8 → 32 steps;
+if it is flat, the structural explanation leads and the capacity ladder is the next spend. Making
+it *paired* is strictly better than §J.3.4 envisaged, since the two ACFs then differ by nothing
+except the step count.
+
+## K.4 What this does not do
+
+* **The A6 control-set decision is still open**, and it is still a commissioning question for the
+  user, not a fix (§J.4). Nothing here touches it.
+* **The capacity ladder is still the decisive experiment**, and §J.3.4 item 2 (checkpointing the
+  ACF amplitude at 10/20/40 epochs) is **not** built — it needs a training-loop hook rather than a
+  read-out, and it should be decided together with the ladder.
+* `dev_signals.npz` is still uncommitted; it now also carries the seven per-event CRPS series and
+  `mu_mean` / `mu_sd`, so committing it after the rerun makes §7.4(d4) independently re-derivable.
+* `N_for_lambda_0868` still writes `1.74803` as a literal rather than deriving it from
+  `gate_v2.json`'s own `pass_rule.lambda_att_min` (§J.1's second hygiene item; the *value* is
+  correct as of `6bb2cc9`).
+* **Nothing here changes any verdict.** §J.4's FIX-FIRST / NO-GO stands; what changes is that the
+  next dev-scale run can answer a question the previous two could not.

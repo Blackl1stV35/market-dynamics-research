@@ -204,16 +204,29 @@ class GenS(nn.Module):
     @torch.no_grad()
     def sample(self, batch, n: int, steps: int | None = None,
                gen: torch.Generator | None = None, chunk: int = 16,
-               method: str | None = None):
+               method: str | None = None, base: torch.Tensor | None = None):
         """(E, n, 60) simulated CUMULATIVE paths in σ̂_t units.
 
         `cond` and the context cache depend on (F_t, τ) but not on z, so they are
         computed once per τ-grid point and reused across the n paths and, for
-        Heun, across the predictor and corrector evaluations at the same τ."""
+        Heun, across the predictor and corrector evaluations at the same τ.
+
+        `base` (E, n, 60) supplies the reference-measure draw explicitly instead
+        of sampling it from `gen`.  It exists for COMMON RANDOM NUMBERS: the ODE
+        stability criterion §7.4(d3) compares the dispersion at `steps` and at
+        `4 * steps`, and drawing the two legs from independent noise adds a
+        variance term that has nothing to do with the discretisation being
+        measured (gate_stage_results.md §G.7 item 5, §J.2.2).  With the same
+        `base` the sampler is a deterministic map and the comparison isolates the
+        step count exactly."""
         steps = self.ode_steps if steps is None else steps
         method = self.ode_method if method is None else method
         dev = batch["fine"].device
         E = batch["fine"].shape[0]
+        if base is not None:
+            if tuple(base.shape) != (E, n, HZN):
+                raise ValueError(f"base must be {(E, n, HZN)}, got {tuple(base.shape)}")
+            base = base.to(device=dev, dtype=torch.float32)
         out = torch.empty(E, n, HZN, device=dev)
         ntau = steps + 1 if method == "heun" else steps
         for i in range(0, E, chunk):
@@ -224,7 +237,8 @@ class GenS(nn.Module):
                 tau = torch.full((j - i,), s / steps, device=dev)
                 cond = self.bb.encode_cond(sub["coarse"], sub["tfeat"], tau)
                 pre.append((cond, self.bb.context_cache(sub["fine"], cond)))
-            z = torch.randn((j - i) * n, HZN, device=dev, generator=gen)
+            z = (torch.randn((j - i) * n, HZN, device=dev, generator=gen)
+                 if base is None else base[i:j].reshape((j - i) * n, HZN).clone())
             for s in range(steps):
                 cond, cache = pre[s]
                 v0 = self.head(self.bb.trunk_cached(cache, z, cond, n))[:, 0, :]
@@ -371,6 +385,72 @@ def test_causality(rung="mid", device="cuda"):
     return worst
 
 
+def test_crn(rung="small", device="cpu"):
+    """Common random numbers.  With `base` supplied the sampler is a
+    deterministic function of (F_t, base, steps), so the two legs of §7.4(d3)
+    differ ONLY by the step count.
+
+    Two stages, because an *untrained* velocity field makes the 8-step Heun
+    integration chaotic -- the residual trunk carries O(20) activations, so a
+    float32 reduction difference of 1e-7 grows to O(1e-2) by the last step, and
+    a plumbing test must not be measuring that:
+      (1) a zero velocity field, where the sampler must return `from_ref(base)`
+          exactly, at any step count and any chunking -- this is the base
+          plumbing, and it also reproduces §G.3's observation that a
+          zero-velocity generator has no step dependence at all;
+      (2) a scaled-down velocity field, a mild perturbation of the identity,
+          where repeat calls must agree far more closely than the two step
+          counts differ from each other.
+    Thread count is pinned for the duration: CPU BLAS reduction order depends on
+    it, and that is not what is under test."""
+    nthreads = torch.get_num_threads()
+    torch.set_num_threads(1)
+    try:
+        torch.manual_seed(3)
+        E, n = 4, 6
+        b = {"fine": torch.randn(E, L_CTX, 6, device=device),
+             "coarse": torch.randn(E, D.K_TRAIL, 3, device=device),
+             "tfeat": torch.randn(E, 4, device=device)}
+        base = torch.randn(E, n, HZN, device=device)
+
+        m0 = GenS(rung).to(device).eval()
+        with torch.no_grad():
+            for prm in m0.head[-1].parameters():
+                prm.zero_()
+        want = GenS.from_ref(base, m0.ref)
+        zero_err = 0.0
+        for st in (None, m0.ode_steps * 4):
+            got = m0.sample(b, n, st, None, chunk=2, base=base)
+            zero_err = max(zero_err, float((got - want).abs().max()))
+        got3 = m0.sample(b, n, None, None, chunk=3, base=base)
+        zero_err = max(zero_err, float((got3 - want).abs().max()))
+        assert zero_err < 1e-5, f"base plumbing / step independence: {zero_err:.2e}"
+
+        m = GenS(rung).to(device).eval()
+        with torch.no_grad():
+            for prm in m.head.parameters():
+                prm.mul_(0.005)
+        a1 = m.sample(b, n, None, None, chunk=2, base=base)
+        a1b = m.sample(b, n, None, None, chunk=2, base=base)
+        a4 = m.sample(b, n, m.ode_steps * 4, None, chunk=2, base=base)
+        rep = float((a1 - a1b).abs().max())
+        d14 = float((a1 - a4).abs().max())
+        assert rep == 0.0, f"same base did not reproduce: {rep:.3e}"
+        assert d14 > 0.0, "4x steps must move the solution"
+        g1 = torch.Generator(device=device).manual_seed(1)
+        g2 = torch.Generator(device=device).manual_seed(2)
+        ind = float((m.sample(b, n, None, g1, chunk=2)
+                     - m.sample(b, n, None, g2, chunk=2)).abs().max())
+        assert ind > 10.0 * d14, ("independent draws must differ by far more than "
+                                  "the discretisation effect -- which is the whole "
+                                  f"point of CRN: {ind:.3e} vs {d14:.3e}")
+        return {"zero_velocity_plumbing": zero_err, "crn_repeat": rep,
+                "crn_1x_vs_4x": d14, "independent_draws": ind}
+    finally:
+        torch.set_num_threads(nthreads)
+
+
+
 def test_ref_roundtrip():
     """`from_ref(to_ref(x)) == x`, and the increment coordinate is causal:
     coordinate s of `to_ref` depends only on path coordinates <= s."""
@@ -390,5 +470,6 @@ if __name__ == "__main__":
         s, d = GenS(r), GenD(r)
         print(f"{r:6s} S={n_params(s):,}  D={n_params(d):,}")
     print("ref round trip", test_ref_roundtrip())
+    print("common random numbers", test_crn())
     print("cache rel-err", test_cache())
     print("causality leak", test_causality())

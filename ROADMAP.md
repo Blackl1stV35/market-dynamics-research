@@ -758,14 +758,21 @@ is "a live candidate and not a formality"; and §7.4(d4) specified but unbuilt. 
 | # | item | cost | kind |
 |---|---|---|---|
 | 1 | **A6 control-set decision** — (a) `[z_t, a_t, a_t·z_t]`, (b) `s_shape` as the DIR read-out, or (c) declare the interaction in scope. Needs `dev_signals.npz`. | hours, no GPU | **design decision**; blocks the meaning of everything downstream |
-| 2 | **Implement §7.4(d4)** (CRPS/log-score skill vs the reference measure) | CPU-cheap | specified but unbuilt; answers the half of the blocking question §7.4(b) cannot |
-| 3 | **Re-measure §7.4(b) at 4× ODE steps** from the paths the calibration block already draws | ~free | discriminates "discretisation truncates fine structure" from "under-fit", *before* spending 12 GPU-h |
+| 2 | **§7.4(d4) — BUILT 2026-08-11** (`p8_skill.py`, design A7, §K.1): fair-CRPS skill against the reference measure **and** against the training-region marginal shape (primary, strictly harder), moving-block bootstrap CI, location/dispersion/shape decomposition reported | CPU-cheap, done | awaits the rerun; the zero-velocity null now scores **negative** against the shape-matched reference in the unit test, which is the discrimination §J.2.1 says nothing else can make |
+| 3 | **Re-measure §7.4(b) at 4× ODE steps** — BUILT 2026-08-11 as `fidelity.acf_ode_paired`, and now *paired* (same base draw at both step counts), reported never gated | ~free, done | discriminates "discretisation truncates fine structure" from "under-fit", *before* spending 12 GPU-h |
 | 4 | **Checkpoint the ACF amplitude across training epochs** (10 / 20 / 40) | one training run | rising ⟹ under-fit (ladder is the lever); flat ⟹ structural |
-| 5 | Fix the **V2b selection instability**; check or regenerate `gate_v2.json`'s verdict block | ~30 min, no GPU | it silently moved the MAG estimator this run |
+| 5 | **V2b selection — FIXED 2026-08-11** (design A8, §K.2): 4 seed blocks per cell, selection constrained by §7.2's own 5 % bias tolerance, 1-SE ties broken toward lower bias, leave-one-seed-out audit, device-independent CPU draws + `_env`/`_noise_sha256` provenance; verdict block now carries value/threshold/binding/consequence per flag. Two real defects found: `aw_rate`/`aw_monotonicity` graded at `σ = 0` regardless of the selected width, and the likely cause of the re-selection is the **GPU** (torch's CUDA RNG is not portable across SM counts; run 1 local, run 2 on RunPod) | 4× sweep ≈ 10 GPU-min, code done | it silently moved the MAG estimator this run |
 | 6 | **Measure `N`** at `N ∈ {256, 512, 1024}`, confirm `σ_s⊥` flat while `σ_n` falls | <1 GPU-h | cheap — but ≥89 % vacuous until item 1 lands |
-| 7 | Re-check `pass_ode` with **common random numbers**; raise steps to 12–16 if the drift is real | minutes | cheap |
+| 7 | **`pass_ode` common random numbers — DONE 2026-08-11** (`GenS.sample(base=…)`, §K.3): both legs integrate the same base draw, paired per event, with `ode_drift_paired_mean/sd/ci` reported; the criterion and its threshold are unchanged, only the noise. Raise steps to 12–16 only if the drift survives the pairing | minutes, done | cheap |
 | 8 | **Capacity ladder** (§3.3, 18 runs) — outstanding design requirement, main lever on the 0.6 amplitude deficit, and it sizes arm D too | ~12 GPU-h | **real work, uncertain outcome** |
 | 9 | Then V0, V1, V4, and the V3 re-run on the measured geometry | few GPU-h | required by §7.6 clause 1 |
+
+**Status of the cheap items, 2026-08-11 (code only, no GPU run).** Items 2, 3, 5 and 7 are
+implemented and unit-tested locally; `design.md` gains amendments **A7** (§7.4(d4)) and **A8** (a
+selection is a measurement, and the draw must be portable across machines), and
+`gate_stage_results.md` §K is the changelog. **No verdict changes** — every number in §K is from a
+synthetic unit test, not from the generator. Items 1 (A6, user decision), 4 (epoch-checkpoint ACF),
+6, 8 and 9 are untouched.
 
 **The V2c blocker is cheap; the fidelity blocker is not.** If the ladder closes a 0.6 amplitude
 gap the fix was moderate; if it does not, the explanation is structural to marginal-velocity flow

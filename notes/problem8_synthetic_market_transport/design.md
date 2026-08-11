@@ -764,6 +764,13 @@ trusting it on real data.**
 | **V3 — interval coverage** | the real design's overlapping/serial geometry, synthetic DGP | nominal-90 % interval covers in [0.85, 0.95] at every fold | problem 7's V2 failed exactly here and the naive bootstrap had to be discarded |
 | **V4 — surrogate size and the shared-generator shortcut** | N1/N2 surrogates on a martingale DGP | placebo rejection rate ≤ nominal; the §6.1 shortcut's variance inflation measured and reported | validates the null *and* the budget compromise that makes it affordable |
 
+**Amendment A8 (§10), 2026-08-11 — a selection is a measurement.** V2b does not merely *test* a
+configuration, it *selects* the `(bins, σ)` pair every `s^mag` number in the study is computed
+with. That selection is now required to be replicated over several independent seed blocks,
+constrained by the same 5 % bias tolerance the gate then grades it against, conservative on
+near-ties, stability-audited in every run, and drawn from device-independent noise. The rule and
+the reason are in §10/A8; the failure that forced it is `gate_stage_results.md` §J.1 and §K.2.
+
 ### 7.3 The positive control (a gate on the real data, run before the primary read-out)
 
 The MAG family must recover known volatility persistence: arm **E (HAR-RV) must beat arm U by a
@@ -822,6 +829,27 @@ section. Gate, on the development region:
 - The PIT histogram of `u_t = F_{μ̂_t}(Y_{t+h})` is **reported** (a U-shape is the signature of
   under-dispersion) but is not itself a threshold, per this section's "gate, never a score" rule.
 
+**(d4) CONDITIONAL SKILL — NEW, amendment A7 (§10).** Criteria (a)–(c) and (d1)–(d3) are all
+passed by a **zero-velocity** generator, whose output law simply *is* the reference measure
+`N(0, σ̂_t√60)` — the reference is already scaled by `σ̂_t`, so a model with no conditional content
+still produces a varying `a_t` and a varying `s_loc`. Nothing above therefore establishes that
+`μ̂_t` depends on `F_t` at all, which is what the hypothesis needs. Gate, on held-out
+development-region events:
+
+- **the generator's CRPS must beat two conditionally uninformative references**, each with a
+  moving-block bootstrap CI (block = 24 events) whose lower bound excludes zero: `N(0, σ̂_t√60)`
+  (the reference measure), and — primary — `σ̂_t√60 · W` with `W` the pooled standardised outcome
+  law of the **training** region, i.e. the same uninformative model handed the correct marginal
+  *shape*. The marginal shape is free in exactly the sense `σ̂_t` is free, so a criterion that does
+  not charge for it can be cleared by a model that learned the unconditional law and nothing else.
+- **Reported, never binding:** the location / dispersion / shape decomposition of the skill,
+  obtained by substituting the generator's own `m̂_t` and `ŝ_t` into the reference. The **location**
+  component is the DIR family's premise; it is not gated, because at the design's own detectable
+  effect size its statistic is to first order the same `ρ√n` §5.1's primary regression computes, so
+  gating on it would make the fidelity check pass only when the hypothesis is already true.
+- **Interpretation rule:** a (d4) pass without a positive location component certifies conditional
+  information in the MAG direction only, and may not be reported as establishing the DIR premise.
+
 ### 7.5 The "too good to be true" trigger
 
 If `|ρ̂| > 0.15` on the DIR family — i.e. within reach of the *tradeable* threshold and ~6× the
@@ -860,9 +888,10 @@ horizon* — with the ablation ladder (§3.2) reported to say **where** it faile
 - **(ii)** the §7.3 positive control fails: the pipeline cannot see a known signal;
 - **(iii)** the measured serial-dependence haircut — measured on the **controlled** moment (A5) —
   pushes `n_eff` below the requirement for `ρ = 0.03` (12,390);
-- **(iv)** the §7.4 fidelity gate fails, **criteria (a)–(c) or the new calibration criterion (d)**
-  (A4): `μ̂_t` is not a market simulation, or its conditional law is not calibrated, so the
-  hypothesis was not tested;
+- **(iv)** the §7.4 fidelity gate fails, **criteria (a)–(c), the calibration criterion (d)** (A4)
+  **or the conditional-skill criterion (d4)** (A7): `μ̂_t` is not a market simulation, or its
+  conditional law is not calibrated, or it carries no conditional information beyond the reference
+  measure and marginal shape it is handed for free — so the hypothesis was not tested;
 - **(v)** fold-to-fold sign instability with a significant pooled statistic — a regime artefact,
   not a signal.
 
@@ -1166,6 +1195,102 @@ anti-fooling clause, which would also require saying why it belongs in DIR rathe
 defect fix; and `gate_stage_results.md` §G.8 item 4 measures `a_t`'s realised dispersion at the
 actual generator, which is the input any of the three options should be decided on.
 
+
+### 2026-08-11 — A7 and A8, downstream of the adversarial verification of the second dev-scale gate run
+
+Source: `gate_stage_results.md` §J (adversarial verification of §I) and §G.3/§H.4, which specified
+A7 twice without it being built. Implementation and changelog: `gate_stage_results.md` §K.
+
+---
+
+**A7 — §7.4 gains a conditional-SKILL criterion (d4). Affects §7.4 and §7.6(iv).**
+
+*Finding (§G.3, §H.3, §H.4 item 1, §J.2.1).* Every criterion in §7.4, including the (d)
+calibration block A4 added, is passed by a **zero-velocity generator** — one whose learned velocity
+field is identically zero, so its output law *is* the flow's reference measure `N(0, σ̂_t√60)`.
+(a)–(c) are scale-invariant; (d1)/(d2)/(d3) score 0.896 / 1.078 / 0.000 for that model and it
+sweeps them outright once given the correct pooled shape; V2c-orthogonal passes for it at `N ≈ 45`.
+The root cause is that the reference measure is already scaled by `σ̂_t`, so a model with **no**
+conditional content still produces an `a_t` that correlates 0.43 with realised volatility and a
+varying `s_loc`. §J.2.1's corrected statement of what the suite establishes is therefore: *the
+generator is not the zero-velocity null, and whether `μ̂_t` varies with `F_t` — which is what the
+hypothesis needs — is untouched.*
+
+*Amendment.* Add to §7.4:
+
+> **(d4) CONDITIONAL SKILL.** On held-out development-region events, the generator's predictive law
+> for `Y_{t+h}` must beat, in **CRPS**, two conditionally uninformative reference laws, each with a
+> moving-block bootstrap CI (block = 24 events) whose lower bound excludes zero:
+> **(i)** `N(0, σ̂_t√60)`, the flow's reference measure; and **(ii)** `σ̂_t√60 · W`, where `W` is the
+> pooled standardised outcome law estimated on the **training** region — the same
+> conditionally-uninformative model given the correct marginal *shape*. (ii) is the primary: the
+> marginal shape is free in exactly the sense `σ̂_t` is free, and a criterion that does not charge
+> for it can be cleared by a generator that has learned the unconditional law and nothing else.
+> **Reported, never binding:** the decomposition of the skill into location, dispersion and shape
+> components, obtained by substituting the generator's own predicted location `m̂_t` and scale
+> `ŝ_t` into the reference. The **location** component is the DIR family's premise, and it is
+> reported rather than gated because at the design's own detectable effect size its statistic is
+> to first order the `ρ√n` that §5.1's primary regression computes — gating on it would make the
+> fidelity check pass only when the hypothesis is already true. **Interpretation rule:** a (d4)
+> pass not accompanied by a positive location component certifies conditional information in the
+> MAG direction only and may not be reported as establishing the DIR family's premise.
+
+§7.6(iv) is widened to fire on (d4) as well as on (a)–(c) and (d1)–(d3). Like the rest of §7.4 it
+is evaluable **before any OOS number exists**, and a failure means INCONCLUSIVE — "the hypothesis
+was not tested" — never evidence against H0.
+
+*Why it is a specification change and not a fix.* It adds a criterion the design did not have, it
+is binding, and the choice of reference determines what the criterion means. All of it —
+references, estimators, block length, pass rule and interpretation rule — is fixed in
+`p8_skill.py`'s header before the criterion has ever been computed on real data, which is the same
+pre-registration discipline §7.4(b) item 2 was written under and for the same reason.
+
+---
+
+**A8 — the V2b selection rule is bias-constrained, replicated and stability-audited, and the
+gate's random draw is device-independent. Affects §7.2 and A1.**
+
+*Finding (§J.1, §J.3.1, §K.2).* Gate V2 selects the `(bins, σ)` pair every `s^mag` number in the
+study is computed with, by `argmax res_25pct` on a single-seed sweep. Re-running the identical code
+with the identical hard-coded seeds selected a different pair — `(12, 0.5)` rather than `(16, 0.5)`
+— on a 6 % margin in a Monte-Carlo ratio, with **9× the relative bias** (−0.238 against −0.027).
+Three defects: the selection statistics were single-draw (the ratio's denominator is an sd from 48
+replications, so the margin is inside its own noise); the rule was blind to §7.2's own V2b pass
+criterion, so the gate could select a configuration its own verdict block then failed, with no
+explanation attached; and near-ties were resolved by noise rather than conservatively. A fourth,
+found while fixing them: the bias and monotonicity flags were computed at `σ = 0.0` regardless of
+the selected smoothing width, i.e. they graded an estimator that was not the frozen one — the
+failure mode A1 exists to forbid, one level down.
+
+*Amendment.* Add to §7.2, as a property of any gate that *selects* a configuration:
+
+> **A selection is a measurement, and is subject to the same standards.** A gate that freezes a
+> configuration must (i) estimate its selection statistics over **several independent replication
+> blocks** and report their spread, never a single draw; (ii) select **subject to** the criteria the
+> gate itself will grade the selection against, so that a selection cannot be accepted while the
+> verdict block records it as failing; (iii) treat candidates within one standard error of the best
+> as tied and break ties **conservatively** — toward lower bias and lower variance — with the rule
+> stated before the numbers exist; and (iv) report a **stability audit** (a leave-one-block-out
+> re-selection, and the naive rule scored per block) so that instability is measured in every run
+> rather than discovered by a later re-run. If no candidate satisfies the gate's own tolerance, the
+> tolerance may be widened only along a pre-registered ladder, and the output must record both the
+> tolerance used and that the selection is degraded.
+>
+> **The draw must be reproducible across machines.** `torch`'s CUDA normal fill assigns Philox
+> sub-sequences to a launch grid whose block count is capped by the device's multiprocessor count,
+> so the same seed is a different *sample* on a different GPU — which is the leading explanation for
+> the re-selection above (run 1 local, run 2 on a rented card; identical code, identical seeds). Any
+> gate whose output is a frozen configuration draws its base noise device-independently, and stamps
+> the environment and a checksum of the draw into its output.
+
+Consequences for A1: A1 required that a resolved configuration be traceable to the file it came
+from; A8 requires additionally that the *selection recorded in that file* be reproducible and
+audited, since a hash of an irreproducible selection pins only the bytes, not the decision.
+
+*What is unchanged.* The candidate grid, the estimand (`res_25pct` against the analytic `AW_2²` on
+the Brownian ground truth), §7.2's 5 % bias tolerance and the 2 sd resolution requirement. Only the
+procedure that turns those measurements into a frozen pair, and the reproducibility of the
+measurements themselves.
 ---
 
 *Not yet frozen. Freezing occurs when §7.2's gates have all been run and §7.6's decision rule is

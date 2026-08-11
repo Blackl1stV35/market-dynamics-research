@@ -37,6 +37,7 @@ import p8_data as D
 import p8_dgp as DGP
 import p8_gen as G
 import p8_pipeline as PL
+import p8_skill as SK
 import p8_transport as TR
 import p8_windows as W
 
@@ -400,14 +401,31 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
            "val_S": hs[-1]["val"], "val_D": hd[-1]["val"],
            "generator": S.config()}
 
+    # ---- §7.4(d4) marginal-shape reference (design amendment A7) -------------
+    # `W` is the pooled standardised next-block outcome `Y_{b+1} / (sigma_hat_b
+    # * sqrt(60))` over the TRAINING region only -- everything the generator was
+    # handed for free, and nothing else.  Estimating it there rather than on the
+    # scored events keeps it out-of-sample in the same sense the weights are, and
+    # every atom is realised strictly before the first event it scores.
+    b_tr = ev_all[:cut]
+    w_tr = (s.read[b_tr + 1, 0].astype(np.float64)
+            / (s.sig[W.Series.t_of_block(b_tr)] * math.sqrt(D.H)))
+    shape_ref = SK.ShapeCRPS(w_tr)
+
     # ---- signals, twice, with independent sampling seeds (V2c-real) ----
     sig = {k: np.empty(b_te.size) for k in
            ("s_dir_a", "s_dir_b", "s_mag_a", "s_mag_b", "s_static", "s_minus",
             "D_ret", "D_lrv", "sigma", "z_t", "a_t", "s_loc", "s_disp",
-            "s_shape_a", "s_shape_b", "pit", "cov50", "cov90")}
+            "s_shape_a", "s_shape_b", "pit", "cov50", "cov90",
+            # §7.4(d4): per-event CRPS of the generator and of every reference
+            "crps_model", "crps_model_plugin", "crps_ref_gauss", "crps_ref_nu",
+            "crps_ref_shape", "crps_ref_shape_loc", "crps_ref_shape_locscale",
+            "mu_mean", "mu_sd")}
     ker_sim, ker_real = [], []
     acf_sim, nn_sim, nn_hold = [], [], []
     ode_lo, ode_hi = [], []          # §7.4(d3) discretisation check
+    acf_ode_lo, acf_ode_hi = [], []  # §J.3.4 item 1, on the same CRN paths
+    g_ode = torch.Generator(device=DEVICE).manual_seed(7000)
     train_paths = torch.from_numpy(s.paths[ev_all[:cut][-4000:]]).to(DEVICE)
     train_paths = train_paths / train_paths.std(dim=1, keepdim=True).clamp_min(1e-12)
     ga = torch.Generator(device=DEVICE).manual_seed(1000)
@@ -449,6 +467,27 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
                         torch.tensor([0.5 - lv / 2, 0.5 + lv / 2],
                                      device=DEVICE, dtype=torch.float64), dim=1)
                     sig[key][i:j] = ((yr >= q[0]) & (yr <= q[1])).double().cpu().numpy()
+                # ---- §7.4(d4) CRPS SKILL (design amendment A7) ----
+                # Per-event CRPS of mu_hat_t and of the conditionally
+                # uninformative references, all in raw return units.  No extra
+                # sampling: `simret` is the draw the rest of (d) already uses.
+                mu_np = simret.cpu().numpy()                    # (E, N)
+                y_np = yr.cpu().numpy()
+                bs_np = (sg.double() * math.sqrt(D.H)).cpu().numpy()
+                nu_np = real_read[:, :, 0].double().cpu().numpy()   # (E, K)
+                m_hat = mu_np.mean(1)
+                s_hat = np.maximum(mu_np.std(1), 1e-30)
+                sig["crps_model"][i:j] = SK.crps_ensemble(mu_np, y_np, fair=True)
+                sig["crps_model_plugin"][i:j] = SK.crps_ensemble(mu_np, y_np,
+                                                                 fair=False)
+                sig["crps_ref_gauss"][i:j] = SK.crps_gaussian(y_np, 0.0, bs_np)
+                sig["crps_ref_nu"][i:j] = SK.crps_ensemble(nu_np, y_np, fair=False)
+                sig["crps_ref_shape"][i:j] = shape_ref.crps(y_np, 0.0, bs_np)
+                sig["crps_ref_shape_loc"][i:j] = shape_ref.crps(y_np, m_hat, bs_np)
+                sig["crps_ref_shape_locscale"][i:j] = shape_ref.crps(y_np, m_hat,
+                                                                    s_hat)
+                sig["mu_mean"][i:j] = m_hat
+                sig["mu_sd"][i:j] = s_hat
                 if i < 64 * 24:                      # fidelity subsample
                     ker_sim.append(sr[:, :, 0].cpu().numpy())
                     st = torch.diff(P, dim=2, prepend=torch.zeros_like(P[:, :, :1]))
@@ -463,14 +502,41 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
                     dh = torch.cdist(hp.reshape(-1, D.H)[::5], train_paths).min(1).values
                     nn_hold.append(dh.cpu().numpy())
                 if i < 64 * 4:      # §7.4(d3): dispersion vs ODE step count
+                    # COMMON RANDOM NUMBERS (gate_stage_results.md §G.7 item 5,
+                    # §J.2.2).  The two legs used to be drawn from INDEPENDENT
+                    # base noise -- the 1x leg reused the main `ga` draw and the
+                    # 4x leg re-seeded a fresh generator at 1000 in every chunk
+                    # -- so the measured drift carried a sampling term that has
+                    # nothing to do with the step count.  That is why a +4.10 %
+                    # reading could not be reconciled with §F.2's -3.3 %
+                    # Heun-8-vs-Heun-32 measurement, and why §J.2.2 had to leave
+                    # the sign unresolved.  Both legs now integrate the SAME base
+                    # draw, so the comparison is paired per event and the only
+                    # thing that varies is `steps`.  Cost: one extra 1x sample on
+                    # 4 chunks, i.e. ~0.1 % of the run's sampling.
                     nsd0 = real_read[:, :, 0].std(1).clamp_min(1e-12)
-                    ode_lo.append((sr[:, :, 0].std(1) / nsd0).cpu().numpy())
-                    P4 = S.sample(batch, n_paths, S.ode_steps * 4,
-                                  torch.Generator(device=DEVICE).manual_seed(1000),
-                                  chunk=16)
-                    sr4 = W.readout(P4 * sg[:, None, None])
+                    zbase = torch.randn(j - i, n_paths, D.H, device=DEVICE,
+                                        generator=g_ode)
+                    P1c = S.sample(batch, n_paths, None, None, chunk=16, base=zbase)
+                    P4c = S.sample(batch, n_paths, S.ode_steps * 4, None,
+                                   chunk=16, base=zbase)
+                    sr1 = W.readout(P1c * sg[:, None, None])
+                    sr4 = W.readout(P4c * sg[:, None, None])
+                    ode_lo.append((sr1[:, :, 0].std(1) / nsd0).cpu().numpy())
                     ode_hi.append((sr4[:, :, 0].std(1) / nsd0).cpu().numpy())
-                    del P4, sr4
+                    # §J.3.4 item 1, and it is free: the |per-minute increment|
+                    # ACF on the SAME paths at both step counts.  REPORTED, never
+                    # a criterion.  It is the cheap discriminator between "the
+                    # §7.4(b) amplitude deficit is discretisation truncating fine
+                    # structure" (the signature that identified the dispersion
+                    # bug) and "it is structural to marginal-velocity flow
+                    # matching" -- the fork §I.3 identified and sent 12 GPU-hours
+                    # of capacity ladder at.
+                    for P_, acc in ((P1c, acf_ode_lo), (P4c, acf_ode_hi)):
+                        st_ = torch.diff(P_, dim=2,
+                                         prepend=torch.zeros_like(P_[:, :, :1]))
+                        acc.append(np.abs(st_.reshape(-1, D.H).cpu().numpy()))
+                    del P1c, P4c, sr1, sr4, zbase
         qr, qv, _, _ = Dm.predict(batch)
         sig["D_ret"][i:j] = (qr * sg).cpu().numpy()
         sig["D_lrv"][i:j] = (qv + torch.log(sg)).cpu().numpy()
@@ -622,6 +688,25 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
     res["fidelity"]["pass"] = bool(res["fidelity"]["pass_kurt"]
                                    and res["fidelity"]["pass_acf"]
                                    and res["fidelity"]["pass_memorisation"])
+    # §J.3.4 item 1 -- REPORTED, NOT A CRITERION.  The §7.4(d3) legs are drawn
+    # with common random numbers, so these two ACFs differ ONLY by the ODE step
+    # count: a rise from 1x to 4x says the §7.4(b) amplitude deficit is
+    # discretisation truncating fine structure (raise the step count); flat says
+    # the explanation is structural and the capacity ladder is the next spend.
+    if acf_ode_lo and acf_ode_hi:
+        a1_, a4_ = np.concatenate(acf_ode_lo), np.concatenate(acf_ode_hi)
+        nw_ = int(min(ACF_N_WINDOWS, a1_.shape[0], a4_.shape[0]))
+        acf1_ = acf_windowed(fixed_windows(a1_, nw_), 10).mean(0)
+        acf4_ = acf_windowed(fixed_windows(a4_, nw_), 10).mean(0)
+        res["fidelity"]["acf_ode_paired"] = {
+            "note": "REPORTED, not a criterion (gate_stage_results.md §J.3.4)",
+            "steps_1x": int(S.ode_steps), "steps_4x": int(S.ode_steps * 4),
+            "n_windows": nw_, "n_events": int(a1_.shape[0] // max(n_paths, 1)),
+            "acf_absret_sim_1x": list(map(float, acf1_)),
+            "acf_absret_sim_4x": list(map(float, acf4_)),
+            "excess_ratio_4x_over_1x": [
+                float((b - f) / (a - f)) if abs(a - f) > 1e-12 else None
+                for a, b, f in zip(acf1_, acf4_, acf_floor)]}
 
     # ---- §7.4(d) CALIBRATION / DISPERSION (new; design amendment A4) ----
     # The three original §7.4 criteria are all scale-invariant (kurtosis on
@@ -639,8 +724,43 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
     hist, _ = np.histogram(np.clip(pit, 0.0, 1.0), bins=10, range=(0.0, 1.0))
     chi2 = float(((hist - pit.size / 10.0) ** 2 / (pit.size / 10.0)).sum())
     ol, oh = np.concatenate(ode_lo), np.concatenate(ode_hi)
+    # the headline statistic is unchanged (aggregate dispersion at 4x over 1x, so
+    # it stays comparable with §I/§J's arithmetic); what changed is its noise.
     ode_drift = float(oh.mean() / max(ol.mean(), 1e-12) - 1.0)
+    # With CRN the legs are paired per event, so the per-event ratio is a
+    # meaningful quantity and its bootstrap CI is the honest resolution of
+    # §7.4(d3) -- previously unavailable, because the pairing did not exist.
+    ode_ratio = oh / np.maximum(ol, 1e-12)
+    _rb = np.random.default_rng(4242)
+    _bs = np.array([float(ode_ratio[_rb.integers(0, ode_ratio.size,
+                                                 ode_ratio.size)].mean()) - 1.0
+                    for _ in range(2000)])
     cov50, cov90 = float(sig["cov50"].mean()), float(sig["cov90"].mean())
+
+    # ---- §7.4(d4) CRPS SKILL (design amendment A7) --------------------------
+    # The ONLY criterion in §7.4 that scores mu_hat_t's CONDITIONAL law against
+    # the information the generator is handed for free.  Everything else in the
+    # suite -- including the calibration block immediately above -- is passed by
+    # a zero-velocity generator (§G.3, §H.3, §J.2.1).  Full rationale, reference
+    # family and pre-registered pass rule: p8_skill.py.
+    res["skill_d4"] = SK.d4_report(
+        {SK.MODEL: sig["crps_model"], SK.MODEL_PLUGIN: sig["crps_model_plugin"],
+         SK.REF_GAUSS: sig["crps_ref_gauss"], SK.REF_NU: sig["crps_ref_nu"],
+         SK.REF_SHAPE: sig["crps_ref_shape"],
+         SK.REF_SHAPE_LOC: sig["crps_ref_shape_loc"],
+         SK.REF_SHAPE_LOCSCALE: sig["crps_ref_shape_locscale"]},
+        extra={"shape_reference": {
+            "source": "pooled standardised next-block outcome, TRAINING region",
+            "n_atoms": int(w_tr.size),
+            "train_blocks": [int(b_tr[0]), int(b_tr[-1])],
+            "eval_blocks": [int(b_te[0]), int(b_te[-1])],
+            "atom_sd": float(w_tr.std()), "atom_mean": float(w_tr.mean()),
+            "atom_kurtosis": float(((w_tr - w_tr.mean()) ** 4).mean()
+                                   / max(w_tr.var() ** 2, 1e-300))},
+            "generator_law": {"mu_mean_sd": float(sig["mu_mean"].std()),
+                              "mu_sd_mean": float(sig["mu_sd"].mean()),
+                              "mu_sd_sd": float(sig["mu_sd"].std())}})
+
     res["calibration"] = {
         "cov50": cov50, "cov90": cov90,
         "pit_mean": float(pit.mean()), "pit_sd": float(pit.std()),
@@ -654,13 +774,23 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
         "ode_dispersion_at_1x": float(ol.mean()),
         "ode_dispersion_at_4x": float(oh.mean()),
         "ode_relative_drift": ode_drift,
+        "ode_common_random_numbers": True,
+        "ode_n_events": int(ol.size),
+        "ode_drift_paired_mean": float(ode_ratio.mean() - 1.0),
+        "ode_drift_paired_sd": float(ode_ratio.std()),
+        "ode_drift_paired_ci": [float(np.quantile(_bs, 0.025)),
+                                float(np.quantile(_bs, 0.975))],
         "pass_coverage": bool(abs(cov50 - 0.50) <= 0.05 and abs(cov90 - 0.90) <= 0.05),
         "pass_dispersion": bool(0.75 <= a_gen / max(a_real, 1e-12) <= 1.33),
         "pass_ode": bool(abs(ode_drift) <= 0.05),
+        # §7.4(d4) lives in criterion (d) and therefore gates with it (A7);
+        # the detail is in res["skill_d4"].
+        "pass_skill_d4": bool(res["skill_d4"]["pass"]),
     }
     res["calibration"]["pass"] = bool(res["calibration"]["pass_coverage"]
                                       and res["calibration"]["pass_dispersion"]
-                                      and res["calibration"]["pass_ode"])
+                                      and res["calibration"]["pass_ode"]
+                                      and res["calibration"]["pass_skill_d4"])
 
     # ---- n_eff / trigger (iii) ----
     y = s.targets(b_te)

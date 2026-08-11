@@ -53,6 +53,15 @@ EPS_NESTED = 0.05       # entropic regularisation inside the nested recursion
 N_BINS = None           # -> gate_v2.json["bins_selected"]; no default permitted
 SIGMA_SMOOTH = None     # -> gate_v2.json["sigma_selected"]; no default permitted
 
+# The Larsson-Park-Wiesel smoothing draw is DEVICE-INDEPENDENT (2026-08-11,
+# design amendment A8).  torch's CUDA normal fill assigns Philox sub-sequences
+# over a launch grid capped by the card's multiprocessor count, so the same seed
+# is a different SAMPLE on a different GPU -- which is the leading explanation
+# for gate V2 selecting (16, 0.5) on the local card and (12, 0.5) on a RunPod
+# card from identical code and identical seeds (gate_stage_results.md §J.1, §K).
+# Drawing on the CPU costs a few ms per call and removes the dependence.
+PORTABLE_NOISE = True
+
 
 def _load():
     global _lib
@@ -211,9 +220,21 @@ def aw2_smoothed(sim_paths: torch.Tensor, real_paths: torch.Tensor,
     dev = sim_paths.device
     E, N, T = sim_paths.shape
     K = real_paths.shape[1]
-    g = torch.Generator(device=dev).manual_seed(seed)
-    X = (sim_paths + sigma * torch.randn(sim_paths.shape, device=dev, generator=g)).contiguous()
-    Y = (real_paths + sigma * torch.randn(real_paths.shape, device=dev, generator=g)).contiguous()
+    if sigma == 0.0:                      # the draw would be multiplied by zero
+        X = sim_paths.contiguous()
+        Y = real_paths.contiguous()
+    elif PORTABLE_NOISE:
+        g = torch.Generator().manual_seed(seed)
+        X = (sim_paths + sigma * torch.randn(sim_paths.shape, generator=g).to(dev)
+             ).contiguous()
+        Y = (real_paths + sigma * torch.randn(real_paths.shape, generator=g).to(dev)
+             ).contiguous()
+    else:
+        g = torch.Generator(device=dev).manual_seed(seed)
+        X = (sim_paths + sigma * torch.randn(sim_paths.shape, device=dev,
+                                             generator=g)).contiguous()
+        Y = (real_paths + sigma * torch.randn(real_paths.shape, device=dev,
+                                              generator=g)).contiguous()
     (BX, PX, OX, maxn), (BY, PY, OY, maxk) = _pooled_bins(X, Y, bins)
     Vnext = torch.zeros(E, bins, bins, device=dev)
     Vcur = torch.zeros_like(Vnext)
