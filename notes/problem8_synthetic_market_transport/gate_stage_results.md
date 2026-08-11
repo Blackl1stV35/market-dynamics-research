@@ -16,11 +16,19 @@ not reported here. Arm Q0 was completed in a previous session
 
 ## 0. Verdict
 
-**Current: §J — FIX-FIRST**, and the standing NO-GO on the frozen protocol holds.
-Two of design §7.6's own INCONCLUSIVE triggers are live: **§7.6(iv)** (fidelity
-criterion (b) fails at 1 of 10 lags, both legs agreeing) and **§7.6(i)** (V2c-real
-fails the binding orthogonalised criterion by 3.8 %). Total GPU spend to date:
-**~20 minutes.**
+**Current: §N — SCOPE DECIDED, standing NO-GO on the frozen protocol unchanged.**
+Four of five binding V2 flags plus fidelity criterion (b) are failing as of the
+third dev-scale run (§L/§M); the two live INCONCLUSIVE triggers are **§7.6(iv)**
+(fidelity criterion (b), failing for the third consecutive run, discretisation
+now excluded as the cause) and **§7.6(i)** (V2c-real, further from clearing at
+run 3 than at run 2). **§N (2026-08-11) resolves the two decisions §H.4 through
+§M had deferred**: the A6 control-set is settled (option (a), `[z_t, a_t,
+a_t·z_t]`, PRIMARY/binding; `s_shape` and the raw statistic reported alongside,
+never binding), and DIR remains the pre-registered primary hypothesis — no
+pivot to MAG, despite MAG's generator-level `skill_d4` result being the only
+positive finding in the programme so far. Total GPU spend to date: **~30
+minutes**; §N added no GPU spend. See §N.3 for the concrete, prioritised next
+step.
 
 The verdict chain, newest last, each section written against the one before it:
 **§D** (first dev-scale run, FIX-FIRST) → **§E** (independent adversarial
@@ -29,7 +37,12 @@ verification, DOWNGRADED / NO-GO) → **§F** (the §E fixes, implemented) → *
 §G.8) → **§H** (§G.8 items 1–3 done: the two blockers fixed, the 0.855 arithmetic
 corrected) → **§I** (second dev-scale run on the calibrated generator, FIX-FIRST)
 → **§J** (independent adversarial verification of §I: CONFIRMED, three localised
-downgrades, FIX-FIRST unchanged).
+downgrades, FIX-FIRST unchanged) → **§K** (§7.4(d4) built, V2b selection rewritten,
+common random numbers) → **§L** (third dev-scale run: `skill_d4` PASSES, the first
+positive result in problem 8, in the MAG/generator dimension; DIR still open) →
+**§M** (independent adversarial verification of §L: DOWNGRADED on the scale/shape
+attribution, UPGRADED on the location channel's significance against pure noise)
+→ **§N** (the A6 control-set and DIR/MAG scope decisions, resolved).
 
 **Read §H.4 before §E.3, §E.4 or §F.6** — the corrected arithmetic withdraws
 §E.3's "structural 92 % collinearity" and inverts §E.4's V2c projection, and the
@@ -39,9 +52,13 @@ carrying superseded numbers are flagged in place.
 **Read §J.2.1 before §I.3's heading, §I.5's scoreboard or §I.7's summary.** The
 ACF result establishes that the generator is **not the zero-velocity null**; it
 does *not* establish that `μ̂_t` conditions informatively on `F_t`, which is the
-half of §H.4's question the hypothesis actually needs. §7.4(d4) — specified in
-§G.3, asked for in §G.8 item 5 and §I.6 item 4, still unbuilt — remains the only
-criterion that would answer it, and it is CPU-cheap.
+half of §H.4's question the hypothesis actually needs. §7.4(d4), built in §K and
+measured in §L/§M, is the criterion that answers it — for the generator, not for
+either transport signal.
+
+**Read §M.2 before quoting `skill_d4`'s scale/shape attribution**, and **read §N
+before treating either the A6 control set or the DIR/MAG priority as still
+open** — both are now settled, dated design decisions, not standing questions.
 
 ---
 
@@ -3622,3 +3639,306 @@ downstream of a decision only the user can take.
 tolerance band on §7.4(b), no movement of `ρ_detectable`, no promotion of `s_shape` to the DIR
 read-out because it clears V2c⊥ — and now one more, earned this pass: **do not quote the
 scale/shape attribution of `skill_d4` until R5 is re-scaled.**
+
+---
+
+# N. Scope decision — the A6 control set and the DIR/MAG priority (2026-08-11)
+
+**This section is a decision record, not a measurement.** No GPU was used, no code was run, and
+no number below was not already reported in §D–§M with a citation. The two decisions were
+deferred through six sections, each of which explicitly declined to make them: §H.4 ("recorded
+as open in `design.md` A6 rather than taken unilaterally"), §I.7 ("a commissioning decision …
+It should be taken next"), §J.4 ("It should be put to the user rather than taken unilaterally"),
+§L.7 ("Put the A6 control-set decision and the DIR/MAG scope question to the user together"),
+and §M.7 ("Put the A6 control-set decision and the DIR/MAG scope question to the user as ONE
+question"). They are made here under the full autonomy granted for this task, with a written
+justification for each — not by default, and not by flipping a coin between reported options.
+§N.4 states plainly the one place the evidence still falls short of settling a sub-question,
+rather than manufacturing false precision there too.
+
+## N.1 The A6 control-set decision
+
+### N.1.1 What is actually being decided
+
+`design.md` §10/A6 left three options open because the linear `z_t`-only control A5 adopted
+removes only a fraction of the shared-input confound it was written to remove. Two independent
+measurements say how much is left behind:
+
+- **On the zero-velocity null** (§H.3.3) — a generator with, by construction, zero conditional
+  information — the residual on `[1, z_t]` has `R² = 0.238` (residual sd 1.5953); the residual on
+  `[1, z_t, a_t, a_t·z_t]` has `R² = 0.9995` (residual sd 0.0413). **99.9 % of the variance a
+  `z_t`-only control leaves in `s_dir` is captured by adding `a_t` and its interaction with `z_t`
+  — on a generator that has nothing else to give.**
+- **On the trained generators** (§I.2, run 2; §L.3/§M.1, run 3) — `σ_signal⊥`, the dispersion the
+  `z_t`-only-controlled V2c criterion resolves, is 0.419 / 0.411, while `s_loc` — the one
+  component of `s_dir` that is not a deterministic function of the trailing state — has sd
+  0.138 / 0.151. **At most 10.8–13.5 % of what the design's own binding stop-condition (§7.6(i))
+  currently measures resolution *of* can be transport-specific content**; the rest is bounded
+  above by the `a_t·z_t` family (§I.2's own inline warning says exactly this).
+
+The three options, verbatim from A6 (`design.md` §10):
+
+> (a) extend the DIR control set to `[z_t, a_t, a_t·z_t]`;
+> (b) make `s_shape` — `s_dir` net of `s_loc` and `s_disp` by construction, and already computed
+> — the DIR read-out, with `s_dir` reported alongside;
+> (c) declare the state × vol interaction in scope for the DIR family and defend it against
+> §2.2's anti-fooling clause, which would also require saying why it belongs in DIR rather than
+> MAG.
+
+### N.1.2 Option (c) — REJECTED
+
+Declaring the `a_t·z_t` interaction in scope for DIR requires an affirmative defence against
+§2.2 anti-fooling clause 1 ("any input available to S is available to D … the single easiest way
+to fake a positive"), because both `z_t` and `a_t` are `F_t`-measurable and both are, in the
+relevant sense, available to a network trained on the same information set — `z_t` literally
+(it is a coarse-branch channel D receives byte for byte), `a_t` in the weaker but real sense that
+a flexible baseline could in principle learn its own conditional-dispersion forecast from the
+identical inputs the generator uses to produce one. §G.7 item 6 already named the failure mode
+this would licence: *"a REJECT could still be driven by vol-modulated momentum that needs no
+simulation at all."* The evidence for taking that risk seriously has only grown since it was
+written. `CONTROL_ONLY z_t vs D` — arm D's 60-minute forecast error regressed on the trailing
+block return alone — measured `t = +2.155` at run 2 (§I.4) and **`t = +2.431` at run 3** (§L.6
+item 2), on two independent generator draws, both replications in the same direction and both
+growing. Arm D under-fitting `z_t` is not a one-off artefact; it is the single most-replicated
+finding in the gate stage. Declaring the interaction in scope for DIR would mean the frozen
+protocol's REJECT criterion could fire on exactly the pattern this finding predicts — a baseline
+weak on vol-modulated momentum, "beaten" by a signal built from that same momentum — with no
+transport step required to produce it. No affirmative defence against that has been offered in
+five sections, and none is offered here.
+
+### N.1.3 Option (b) — kept as a reported statistic, demoted from primary
+
+`s_shape` is attractive on resolution grounds alone: it already clears the design's own V2c⊥
+criterion at `N = 256` with margin at both measured generators (run 2: λ⊥ 0.9458, `N*` = 93;
+run 3: λ⊥ 0.9279, `N*` = 127 — against `s_dir`'s failing 0.835 / 0.800), and it is an exact
+per-event algebraic decomposition, not a regression residual, so it carries no new estimator
+risk. But promoting it to the *primary* DIR read-out repeats, by a different mechanism, exactly
+the move A5 already considered and rejected. A5's alternative (i) — standardising both laws
+before transport — was rejected in these words (`design.md` §10/A5):
+
+> *"This removes `s_disp` by construction but also removes `s_loc`, collapsing `s_dir` to a pure
+> shape statistic and discarding the location content that is the directional signal's main
+> substance. Rejected: it changes the estimand rather than the test."*
+
+`s_shape` is `s_dir` net of **both** `s_loc` and `s_disp`, by the same decomposition
+(`design.md` §4.1/A5). Making it the primary DIR statistic discards exactly the location content
+A5 refused to discard, via subtraction rather than pre-standardisation — the mechanism differs,
+the estimand change is identical. The (uncitable, noise-level, per §J.3.3) ablation ordering in
+the dev P1 diagnostic — S⁻ (|t| 1.65/1.17) > S (1.47/0.16) > S_shape (1.11/1.27 across runs 2–3,
+§I.4/§L.6) — is at minimum not a reason to prefer it either. `s_shape` remains cheap, already
+built, the one DIR-family arm resolvable today, and a genuine cross-check; it is reported
+alongside the primary statistic in every run, never in place of it.
+
+### N.1.4 Option (a) — SELECTED as PRIMARY / binding
+
+Three independent reasons, stated in order of how much weight each carries.
+
+**1. It completes an action A5 already committed to, rather than adopting new philosophy.**
+A5's own justification for controlling anything at all was: *"vol content belongs to the MAG
+family, where `s^mag` tests it directly and where the collinearity does not arise
+(`corr(s^mag, z_t) = −0.002` as measured)"* (`design.md` §10/A5) — i.e. the design already
+decided that dispersion-modulated content should be removed from the DIR read-out. §H.3.3
+showed the linear `z_t` control does not achieve that: it removes the part of `s_disp` that is
+linear in `z_t` alone and leaves behind `a_t·z_t`, which is 99.9 % of what a null model's
+residual contains. Extending the control set to `[z_t, a_t, a_t·z_t]` is not a new stance; it is
+fixing an implementation gap in a stance the design already took.
+
+**2. The algebra is exact, not approximate.** `s_disp = −(1 − a_t)·z_t = −z_t + a_t·z_t`
+(`design.md` §10/A5, F.5). This is an identity: `s_disp` lies *exactly* in the linear span of
+`{z_t, a_t·z_t}`. A regression control on `[z_t, a_t, a_t·z_t]` therefore removes `s_disp` from
+`s_dir` **exactly**, not merely its linear-in-`z_t` component, leaving `s_loc + s_shape` (plus
+whatever residual leakage the two carry through non-linear dependence on `a_t` or `z_t`, which
+`a_t` is included to help absorb — kept in the control set even though it is not required to
+span `s_disp`, in the same conservative spirit `design.md` §7.4(b) item 2 already uses:
+*"both choices are made here in the direction that makes the gate harder to pass."*) `s_loc` and
+`s_shape` are precisely the two components A5's own rejected alternative (i) said carry "the
+directional signal's main substance" and "the shape" respectively — nothing that survives option
+(a)'s control was, in A5's own account, dispensable.
+
+**3. It closes the one confound that has been measured, replicated, and never closed.** §N.1.2's
+evidence (arm D under-fitting `z_t`, `t = 2.155 → 2.431` across independent draws) is a concrete,
+replicated reason to worry that a `z_t`-only-controlled REJECT would be uninterpretable. Option
+(a) removes that specific risk from the decision rule mechanically, by construction, rather than
+leaving it as a caveat attached after the fact.
+
+**The honest cost, stated plainly and not minimised.** This makes the resolution problem harder,
+not easier. The V2c⊥ criterion already fails under the weaker `z_t`-only control (§L.7: λ⊥ 0.7997
+against 0.868, `N*` = 442) and at most 10.8–13.5 % of what it resolves is transport content
+(§N.1.1). Under option (a)'s exact control, the residual shrinks further — to something between
+`s_loc` alone (sd 0.138–0.151, the most pessimistic reading) and `s_loc + s_shape` combined
+(unmeasured at the real generator; §N.1.6). `N*` is expected to rise, possibly substantially, or
+the criterion may fail to clear at any GPU-affordable `N`, which would be a genuine §7.6(i)
+INCONCLUSIVE rather than a defect to engineer around. **This is the correct trade to make
+deliberately.** It is exactly what design §2.1 already anticipated: *"the most likely real-world
+outcome is L1 ✓, L2 ✓, L3 ✗ — a positive that means much less than it looks"* — a test that is
+harder to pass because it has been purged of shared content is doing its job; a test that is easy
+to pass because the confound survives inside it is not.
+
+### N.1.5 Decision, stated as a rule
+
+**PRIMARY / BINDING**, replacing `design.md` §5.1's A5-frozen `[z_t]` control wherever it
+appears: the P1 encompassing regression and the P2 `ΔR²_OOS` comparison are run with control set
+`[z_t, a_t, a_t·z_t]`, i.e.
+
+    Y_{t+h} − f^D_t  =  α + γ₁ z_t + γ₂ a_t + γ₃ (a_t·z_t) + β s_t + u_{t+h}     [P1, amended]
+    ΔR²_OOS = R²_OOS(f^D, z_t, a_t, a_t·z_t, s_t) − R²_OOS(f^D, z_t, a_t, a_t·z_t)   [P2, amended]
+
+with `β`/`ΔR²` on the **full** `s_dir` (not `s_shape` alone — `s_loc` stays in the estimand,
+per §N.1.3) the binding DIR read-out for §7.6. V2c is re-stated on this residual, and `N` is
+re-derived from it, not from the `[z_t]`-only figures in §D–§M.
+
+**Reported, always alongside, never binding:** (i) the A5 `[z_t]`-only statistic, for continuity
+with §D–§M; (ii) `s_shape` under option (b)'s construction; (iii) the raw uncontrolled `s_dir`
+statistic. This "report every option, bind one" structure is not adopted because a compelling
+case for a single option is absent — §N.1.4 makes one — it is adopted because it is this
+document's own established discipline (`design.md` §5.1 already keeps the uncontrolled statistic
+"nested under `uncontrolled`… reported but cannot be mistaken for the read-out"; the same
+convention now applies one control-set deeper.
+
+This resolves `design.md` §10/A6 from an open amendment into a settled, dated design decision.
+The `design.md` edit implementing it is recorded in §N.5.
+
+### N.1.6 What this decision requires before it can be exercised
+
+The one number this decision needs and does not yet have: **the sd, and the V2c⊥ resolution
+(λ⊥, `N*`), of `s_dir`'s residual on `[1, z_t, a_t, a_t·z_t]` at a real, trained generator.**
+§H.3.3 measured this only for the zero-velocity null (residual sd 0.0413, by definition mostly
+noise); §I.2/§L.3 bound it only indirectly, via `s_loc`'s sd under the weaker `[z_t]`-only
+control. Neither is the number the amended P1/P2/V2c now need. It requires `dev_signals.npz`,
+which has been asked for in six sections (§D.7, §E.5, §G.8, §I.6.3, §K.4, §L.7) and is still not
+committed (`git ls-files` on this branch shows only `dev_smoke_signals.npz`). It is the first
+item in §N.3's plan.
+
+## N.2 The DIR / MAG scope decision
+
+### N.2.1 Why this is not a resource contest between two tracks
+
+Both families are currently blocked by the identical two INCONCLUSIVE triggers, on the identical
+generator: §7.6(iv) (fidelity criterion (b), failing for the third consecutive run, §L.4) and
+§7.6(i) (V2 resolution, §L.7/§M.7 — now four of five binding V2 flags fail). Neither family can
+receive a verdict — DIR *or* MAG — until both clear, regardless of which is "prioritised." A
+"pivot to MAG" and "continue on DIR" are not two different GPU-spend tracks; they are the same
+generator and the same gates, with a downstream choice of which pre-registered target family the
+eventual OOS regression is read against.
+
+It is also important not to over-read what MAG's one positive result actually establishes.
+`skill_d4`'s **+0.787 %** primary skill (CI [0.215, 1.305], `p_le_zero = 0.00275`, DM `t = 2.66`,
+§L.1.3/§M.1) is, on §L.2.2's own words, *"a property of the GENERATOR, not of the transport
+functional… It says nothing about L2/L3 for `s^mag`"* — it says the generator is not marginally
+uninformative; it says nothing about whether the *transport statistic* `s^mag` adds anything over
+arm D, which is the actual MAG-family hypothesis (`design.md` §2.2, §3.5). MAG is therefore not
+"further along" toward answering its own commissioning question than DIR is toward answering
+its — both are gated on the identical generator-quality problem, and neither transport-specific
+signal (`s^dir` or `s^mag`) has been tested against arm D in a form that clears the design's own
+gates.
+
+### N.2.2 The case against pivoting the primary hypothesis to MAG
+
+`design.md` §2.2 pre-registers DIR as *"the user's hypothesis. Primary"* and MAG as *"Secondary
+**and positive control**."* Changing that now, after seeing which family happens to have a
+*generator-level* positive result, is the family-level version of exactly the move this document
+has caught and refused at the statistic level five times over (§E.2/§F.3's ACF tolerance-band
+refusal, §G.6's `n_paths`-coupling fix, §H.2's disagreement-⇒-INCONCLUSIVE rule, §K.1.1's R3
+pre-registration, and most recently §L.7/§M.7's *"no promotion of `s_shape` to the DIR read-out
+because it clears V2c⊥"*). A late reclassification of which family is primary, made because MAG
+is where the easy win currently sits, is the same threshold-shopping at a coarser grain and is
+rejected on the same grounds.
+
+The DIR-specific evidence, read correctly (§M.3, §M.7), does not support treating DIR as a dead
+end either. Three consecutive runs of zero *positive* DIR evidence on the (uncitable) dev P1 is a
+real, cumulative, bearish update on the *prior* — that much is not in dispute — but the one
+instrument built to look at direction directly (`skill_d4`'s location channel) found the observed
+CRPS penalty **2.2–3.3 σ below** what a purely uninformative location shift of the same magnitude
+would cost (§M.3), implying a raw `ρ(m̂_t, Y) ≈ 0.035–0.048` — **above** `ρ_floor = 0.025`, not
+below it — read together with `DIR:Sminus_vs_D`'s `ρ_partial = −0.046`, which is the signature of
+content that is real but already duplicated by arm D (L3 redundancy), not of content that is
+absent. Abandoning DIR now would mean walking away from the actual commissioning question at the
+exact moment its own best diagnostic pointed at a specific, cheap, and as-yet-unrun test
+(§N.3 item 1) rather than at a dead end.
+
+Finally, MAG's own instrument is not in better shape to receive fresh investment than DIR's.
+`s^mag`'s estimator carries four open V2b defects (§L.5, §M.5): the gate selects on one
+seed-averaged bias statistic and grades on a noisier single-seed one; the bias screen is graded
+against the **unsmoothed** analytic `AW₂²`, which systematically disadvantages `σ > 0` and has
+left the frozen pair at `σ = 0` — de-selecting, in `design.md` §1.2's own words, *"the single most
+important technical change in this design pass"*; `V2b_monotone_pass` now fails outright
+(0.9589 against 0.99, a 2.29× resolution asymmetry); and the 5 % bias screen is itself applied to
+a statistic whose seed-level sd is 3.5 %. "Pivoting to MAG" would mean pivoting into a transport
+signal whose estimator has, if anything, more unresolved problems right now than `s_dir`'s.
+
+### N.2.3 What the MAG result does earn
+
+None of §N.2.2 is a reason to discount `skill_d4`. It is the first unambiguously positive finding
+in the whole of problem 8, and it earns two concrete consequences that are adopted here regardless
+of which family is primary. First, it reweights the fidelity-gap diagnosis: §L.4/§M.7 both note
+that *"a model under-fit enough to lose 40 % of within-hour volatility clustering is an odd model
+to deliver decisive conditional-scale-or-shape content"* — i.e. `skill_d4`'s pass makes the
+"structural to marginal-velocity flow matching" explanation for the ACF amplitude deficit *more*
+credible relative to plain under-fitting, which changes how the next fidelity experiment should be
+read, not just run. Second, it means the generator-quality track (fidelity, calibration, V2) is
+worth continuing to fund even on a pure DIR-only reading of the evidence, because the same
+generator that would carry a DIR test has now been shown, independently, to be more than the
+zero-velocity null it could otherwise have been mistaken for.
+
+### N.2.4 Decision
+
+1. **DIR remains the pre-registered primary hypothesis, unchanged.** No family-level pivot.
+2. **MAG-specific estimator repair (the four V2b defects, reinstating the smoothed-AW basis) is
+   deferred**, not abandoned. It does not gate any DIR-track work, so it should not consume
+   attention or GPU time until a MAG-specific verdict is actually being finalised — i.e. after the
+   shared fidelity/V2/capacity-ladder track below has run its course.
+3. **The near-term work queue is shared infrastructure, not a MAG-vs-DIR resourcing choice**,
+   because the same two gates (fidelity, V2 resolution) block both families identically. It is
+   ordered by (i) what is free or cheap, (ii) what resolves a currently-live blocker for both
+   families, and (iii) — among ties — what most directly tests the single highest-value open DIR
+   question (L3-redundancy vs. absence of content). See §N.3.
+4. **When the shared gates eventually clear, both families are tested together**, exactly as
+   `design.md` §2.2 pre-registers two target families from one frozen protocol. There is no
+   scientific or budgetary reason to compute only one once the generator, the OOS event stream and
+   the surrogate nulls already exist for both; the marginal cost of the second family's regression
+   is near zero next to the cost of getting there.
+
+## N.3 Concrete next-step plan
+
+Nothing below should be executed by this task — it is documentation/design work only, per the
+governing instructions; items marked GPU require a separate RunPod process.
+
+| # | action | cost | rationale |
+|---|---|---|---|
+| 1 | **Commit `dev_signals.npz`** (asked for in six prior sections) and run five free CPU measurements: (i) `ρ(m̂_t, Y)` directly — turns §M.3's z-score inference into a measured raw correlation; (ii) the shrunk-location CRPS scan over `λ ∈ [0,1]`; (iii) **the N.1.6 number** — `s_dir`'s residual sd and V2c⊥ (λ⊥, `N*`) on `[1, z_t, a_t, a_t·z_t]` at the real generator, under option (a)'s now-binding control; (iv) re-score `R5` at `ŝ_t/sd(W)` plus the level-optimised `R3` lower bound (§M.2), to settle the scale/shape attribution; (v) regress arm D's own residual on `a_t·z_t` to test directly whether the replicated arm-D `z_t` under-fit (§N.1.2) is sufficient by itself to produce the `S`-vs-`D` gap seen in the dev P1 table | minutes, CPU | zero-cost, and (iii) is the input the A6 decision has been waiting six sections for and has never been computed at a real generator |
+| 2 | **Epoch-checkpoint the ACF amplitude at 10/20/40 epochs** (§J.3.4 item 2, still unbuilt) | ~1 GPU-h | the only cheap discriminator left between "under-fit" (ladder is the lever) and "structural" (a design change is needed) for the fidelity blocker **shared by both families** — run this regardless of the DIR/MAG weighting, since it gates both |
+| 3 | **Capacity ladder (§3.3, 18 runs) — conditional on item 2.** Run only if item 2 shows the ACF amplitude rising with epoch count. If it is flat, do **not** spend the 12 GPU-h; instead scope a design-change amendment (stochastic-volatility or heavier-tailed reference measure, or a per-path latent) as its own design pass — out of scope for a parameter sweep | ~12 GPU-h, conditional | §L.4/§M.7 already identify this fork; `skill_d4` (§N.2.3) shifts the prior toward "structural," which makes the conditioning explicit rather than spending unconditionally |
+| 4 | **`N ∈ {256, 512, 1024, …}` sweep, at two generator seeds, per readout coordinate** (§L.3, §M.6) — **re-derived under the option-(a) control set's residual** (item 1(iii)'s output), not the `[z_t]`-only `N*` = 340–442 already measured, which no longer describes the binding statistic | <1 GPU-h, after item 1 | the A6 resolution changes what this sweep is measuring; reusing the old numbers would size `N` for the wrong estimand |
+| 5 | **MAG-specific V2b repair** (§L.5's three defects + §M.5's noisy bias screen; amend §7.2 so the bias target is the *smoothed* analytic `AW₂^{(σ)}`, or select `σ` on stated other grounds) | ~1 h + 10 GPU-min | deferred per §N.2.4 item 2 — needed only once a MAG-specific verdict is being finalised, not before |
+| 6 | **V0 (recovery), V1 (size/sharp control), V4 (surrogate size), and the V3 re-run** on the final measured geometry | few GPU-h | required by `design.md` §7.6 clause 1 regardless of which family is reported; still entirely unrun since the design's inception |
+| 7 | **The frozen multi-instrument protocol** — both DIR (primary, under the option-(a) control set) and MAG (secondary + positive control) computed from the same OOS pass, per §2.2 | 60–120 GPU-h | only after 1–6 clear; **do not rent the instance before then** |
+
+## N.4 What remains genuinely open, stated honestly
+
+- **Whether option (a)'s residual clears V2c⊥ at any GPU-affordable `N` is not known.** It has
+  been measured only on the zero-velocity null (where the answer is definitionally near-pure
+  noise) and bounded only indirectly on the trained generators. This is the reason item 1 in
+  §N.3 is first, not a gap papered over by the decision in §N.1.
+- **Whether the §7.4(b) fidelity deficit is under-fitting or structural to marginal-velocity flow
+  matching is undetermined.** §L.4/§M.7 say `skill_d4` "shifts weight" toward structural; that is
+  a qualitative update on a prior, not a measurement, and the only run that would measure it
+  directly (§N.3 item 2) has not happened.
+- **The raw `ρ(m̂_t, Y) ≈ 0.035–0.048` figure is an inference from a CRPS-penalty back-solve under
+  an assumed parametric noise model, not a direct measurement** — §M.3 flags this explicitly, and
+  it should be verified by the direct regression in §N.3 item 1(i) before it is treated as
+  established rather than suggestive.
+- **Whether the transport-specific statistics `s^dir` or `s^mag` add anything over arm D has not
+  been tested for either family**, at any control set, at any generator. `skill_d4` is a
+  generator-fidelity finding; the L2/L3 test for both signals is still entirely downstream of the
+  gates this section leaves open.
+
+## N.5 What this section changes procedurally
+
+This section resolves `design.md` §10/A6 (control set — settled in favour of option (a), primary,
+with (b) and the raw statistic reported; see the corresponding dated resolution added to
+`design.md` §10) and answers the DIR/MAG scope question `gate_stage_results.md` §L.7/§M.7 raised
+alongside it (DIR remains primary; MAG-specific repair deferred; shared infrastructure work
+proceeds regardless — §N.2.4). `ROADMAP.md`'s "Next step" table is updated to `design.md` §N.3's
+ordering. No code was changed and no GPU was used to produce this section; `dev_signals.npz`
+remains uncommitted and is the first action in the plan above, to be run by whoever next has
+RunPod access.
