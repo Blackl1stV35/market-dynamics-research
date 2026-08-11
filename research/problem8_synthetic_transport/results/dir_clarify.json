@@ -1,0 +1,473 @@
+{
+  "source": "/workspace/mdr/research/problem8_synthetic_transport/results/dev_signals.npz",
+  "n_events": 3000,
+  "measurement_1_rho_mhat_y": {
+    "n_events": 3000,
+    "rho_raw": 0.00379661151647787,
+    "rho_raw_ci95": [
+      -0.04809176975772452,
+      0.05546933326879021
+    ],
+    "rho_raw_se": 0.02638793753320983,
+    "rho_vs_D_residual": -0.07287643542876387,
+    "rho_vs_D_residual_ci95": [
+      -0.14507598992215254,
+      -0.00864699338540186
+    ],
+    "rho_vs_D_residual_se": 0.0347525099561094,
+    "interpretation": "rho_raw > 0 with a CI excluding zero, and rho_vs_D_residual <= 0 (or much smaller), is the L3-REDUNDANCY signature: m_hat's raw content is real but arm D already captures it (consistent with gate_stage_results.md \u00a7M.3's reconciliation via `DIR:Sminus_vs_D`, whose partial rho was already negative on the last run).  Both near zero / CI straddling zero is closer to 'no directional content at all'.  Both clearly positive with CIs excluding zero would be the first DIRECT (non-inferred) positive DIR-relevant measurement in problem 8 -- gate_stage_results.md \u00a7M.3 derived an INDIRECT estimate (implied raw rho ~ 0.035-0.048) from a CRPS penalty and an assumed noise model; this is the same quantity measured directly."
+  },
+  "measurement_2_shrunk_location_scan": {
+    "grid": [
+      {
+        "lambda": -0.3,
+        "skill_vs_R3": -0.0013640259418969958,
+        "ci_lo": -0.0026000849579526086,
+        "ci_hi": -9.583935007272931e-05,
+        "p_le_zero": 0.9835
+      },
+      {
+        "lambda": -0.2,
+        "skill_vs_R3": -0.0007502784055446465,
+        "ci_lo": -0.0015678058513184765,
+        "ci_hi": 0.00012292967510649252,
+        "p_le_zero": 0.95275
+      },
+      {
+        "lambda": -0.1,
+        "skill_vs_R3": -0.00029527296515841073,
+        "ci_lo": -0.0007246754933724174,
+        "ci_hi": 0.00013104403995911908,
+        "p_le_zero": 0.909
+      },
+      {
+        "lambda": 0.0,
+        "skill_vs_R3": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0,
+        "p_le_zero": 1.0
+      },
+      {
+        "lambda": 0.1,
+        "skill_vs_R3": 0.0001360043784178755,
+        "ci_lo": -0.0002921723361098637,
+        "ci_hi": 0.0005450503941423296,
+        "p_le_zero": 0.27325
+      },
+      {
+        "lambda": 0.2,
+        "skill_vs_R3": 0.00011295210017903123,
+        "ci_lo": -0.0007746981536024654,
+        "ci_hi": 0.0009182587968244228,
+        "p_le_zero": 0.42575
+      },
+      {
+        "lambda": 0.3,
+        "skill_vs_R3": -6.941990210429516e-05,
+        "ci_lo": -0.001365940415377198,
+        "ci_hi": 0.0012027867226811738,
+        "p_le_zero": 0.553
+      },
+      {
+        "lambda": 0.4,
+        "skill_vs_R3": -0.00041093958948867915,
+        "ci_lo": -0.0020679172523853703,
+        "ci_hi": 0.0012800781368556891,
+        "p_le_zero": 0.69075
+      },
+      {
+        "lambda": 0.5,
+        "skill_vs_R3": -0.0009113834323808412,
+        "ci_lo": -0.003134118953511471,
+        "ci_hi": 0.0012374231080484023,
+        "p_le_zero": 0.80875
+      },
+      {
+        "lambda": 0.6,
+        "skill_vs_R3": -0.0015700978193400328,
+        "ci_lo": -0.004261445826191762,
+        "ci_hi": 0.0009115110754092798,
+        "p_le_zero": 0.89975
+      },
+      {
+        "lambda": 0.7,
+        "skill_vs_R3": -0.0023863363342195854,
+        "ci_lo": -0.005423602127678572,
+        "ci_hi": 0.0005997356321608891,
+        "p_le_zero": 0.9425
+      },
+      {
+        "lambda": 0.8,
+        "skill_vs_R3": -0.0033602408721018495,
+        "ci_lo": -0.006929405582796465,
+        "ci_hi": -2.166993595920045e-05,
+        "p_le_zero": 0.97575
+      },
+      {
+        "lambda": 0.9,
+        "skill_vs_R3": -0.00448972194136199,
+        "ci_lo": -0.00823346840026151,
+        "ci_hi": -0.0006616665993983469,
+        "p_le_zero": 0.9885
+      },
+      {
+        "lambda": 1.0,
+        "skill_vs_R3": -0.005774980482934344,
+        "ci_lo": -0.010072710274478607,
+        "ci_hi": -0.0015717220642450498,
+        "p_le_zero": 0.99575
+      },
+      {
+        "lambda": 1.1,
+        "skill_vs_R3": -0.00721585737304653,
+        "ci_lo": -0.011991866601556742,
+        "ci_hi": -0.0025478071269919135,
+        "p_le_zero": 0.9985
+      },
+      {
+        "lambda": 1.2,
+        "skill_vs_R3": -0.008811486377746869,
+        "ci_lo": -0.0139705834616264,
+        "ci_hi": -0.003729949376623686,
+        "p_le_zero": 0.99975
+      },
+      {
+        "lambda": 1.3,
+        "skill_vs_R3": -0.010560309947191593,
+        "ci_lo": -0.016384371606738217,
+        "ci_hi": -0.004860166865201913,
+        "p_le_zero": 1.0
+      },
+      {
+        "lambda": 1.4,
+        "skill_vs_R3": -0.012462136150722447,
+        "ci_lo": -0.018699280702312082,
+        "ci_hi": -0.006628334622634806,
+        "p_le_zero": 1.0
+      },
+      {
+        "lambda": 1.5,
+        "skill_vs_R3": -0.014515899478962924,
+        "ci_lo": -0.021113059314390555,
+        "ci_hi": -0.00814118864217237,
+        "p_le_zero": 1.0
+      }
+    ],
+    "best_on_grid": {
+      "lambda": 0.1,
+      "skill_vs_R3": 0.0001360043784178755,
+      "ci_lo": -0.0002921723361098637,
+      "ci_hi": 0.0005450503941423296,
+      "p_le_zero": 0.27325
+    },
+    "at_lambda_0_R3_itself": {
+      "lambda": 0.0,
+      "skill_vs_R3": 0.0
+    },
+    "at_lambda_1_raw_location": {
+      "lambda": 1.0,
+      "skill_vs_R3": -0.005774980482934344,
+      "ci_lo": -0.010046724671383149,
+      "ci_hi": -0.0014968887987709344
+    },
+    "interior_optimum_beats_both_endpoints": true,
+    "interpretation": "An optimum strictly between 0 and 1 that beats BOTH lambda=0 (R3 itself) and lambda=1 (the raw, unshrunk m_hat) is the shrinkage signature: m_hat carries real but overconfident/noisy directional signal, and lambda* is an estimate of its raw signal-to-noise ratio.  An optimum at/beyond lambda=1 means m_hat is not overconfident (no shrinkage helps -- the raw location is already the best available estimate, for better or worse).  An optimum at/near lambda=0 means the location carries no usable signal at this instrument's noise level."
+  },
+  "measurement_3_residual_on_controls": {
+    "s_dir_a (single draw)": {
+      "rows": [
+        {
+          "controls": "[1]",
+          "n_controls": 0,
+          "resid_sd": 0.5381884650071361,
+          "resid_sd_ci95": [
+            0.445899336479721,
+            0.6229674085249903
+          ],
+          "r2": 0.0
+        },
+        {
+          "controls": "[1, z_t]",
+          "n_controls": 1,
+          "resid_sd": 0.5032516854078012,
+          "resid_sd_ci95": [
+            0.4203403896794865,
+            0.5722707572602553
+          ],
+          "r2": 0.12561699974892504
+        },
+        {
+          "controls": "[1, z_t, a_t]",
+          "n_controls": 2,
+          "resid_sd": 0.5004939950746137,
+          "resid_sd_ci95": [
+            0.4171389344947209,
+            0.5660988558426621
+          ],
+          "r2": 0.1351735338862322
+        },
+        {
+          "controls": "[1, z_t, a_t, a_t*z_t]",
+          "n_controls": 3,
+          "resid_sd": 0.49061742883232445,
+          "resid_sd_ci95": [
+            0.37732622550992867,
+            0.5617358088851743
+          ],
+          "r2": 0.16896909739708954
+        }
+      ],
+      "s_loc_sd_benchmark": 0.1369191005711834,
+      "final_residual_over_s_loc_sd": 3.583265057874489
+    },
+    "s_dir (two-draw mean, denoised, matches V2c-real's own estimator)": {
+      "rows": [
+        {
+          "controls": "[1]",
+          "n_controls": 0,
+          "resid_sd": 0.5086820020285413,
+          "resid_sd_ci95": [
+            0.43152635872173645,
+            0.5779365841154419
+          ],
+          "r2": 0.0
+        },
+        {
+          "controls": "[1, z_t]",
+          "n_controls": 1,
+          "resid_sd": 0.47874078004324366,
+          "resid_sd_ci95": [
+            0.40338061671763886,
+            0.5481070273298371
+          ],
+          "r2": 0.11425623804103424
+        },
+        {
+          "controls": "[1, z_t, a_t]",
+          "n_controls": 2,
+          "resid_sd": 0.47639171223648913,
+          "resid_sd_ci95": [
+            0.4011484659625196,
+            0.543087806641009
+          ],
+          "r2": 0.122927182985068
+        },
+        {
+          "controls": "[1, z_t, a_t, a_t*z_t]",
+          "n_controls": 3,
+          "resid_sd": 0.4725369768378025,
+          "resid_sd_ci95": [
+            0.37184510665531423,
+            0.5372236399400387
+          ],
+          "r2": 0.1370634716585969
+        }
+      ],
+      "s_loc_sd_benchmark": 0.1369191005711834,
+      "final_residual_over_s_loc_sd": 3.4512129780763017
+    },
+    "interpretation": "Compare the FINAL row's resid_sd (controls = [1, z_t, a_t, a_t*z_t]) against s_loc_sd_benchmark: s_loc is the only component of s_dir that is not a function of the trailing state by construction (design A5's decomposition, \u00a74.1).  gate_stage_results.md \u00a7H.3.3 found this residual was 99.9% the a_t*z_t interaction for a SYMBOLIC zero-velocity null; `final_residual_over_s_loc_sd` close to 1 on the REAL generator says the same is true here, and settles design A6's control-set decision toward option (a) or (b) (extend the control set, or make s_shape the DIR read-out) rather than (c).  A ratio well above 1 would mean transport-specific content survives the full control set at this generator, strengthening the case for (c) or the status quo control set."
+  },
+  "measurement_4_r5_rescore": {
+    "atom_sd": 1.1863782807792356,
+    "r5_unstd_over_r5_fixed_ratio_mean": 1.045269652419887,
+    "level_scan": [
+      [
+        0.7,
+        0.0035121539107232625
+      ],
+      [
+        0.72,
+        0.003505035673983491
+      ],
+      [
+        0.74,
+        0.0034986908846993538
+      ],
+      [
+        0.76,
+        0.0034930915016442815
+      ],
+      [
+        0.7799999999999999,
+        0.003488213420413976
+      ],
+      [
+        0.7999999999999999,
+        0.003484033026756278
+      ],
+      [
+        0.82,
+        0.0034805279913389863
+      ],
+      [
+        0.84,
+        0.0034776735355481125
+      ],
+      [
+        0.86,
+        0.0034754460396122636
+      ],
+      [
+        0.8799999999999999,
+        0.0034738251105769324
+      ],
+      [
+        0.8999999999999999,
+        0.003472791083366947
+      ],
+      [
+        0.9199999999999999,
+        0.003472325260147702
+      ],
+      [
+        0.94,
+        0.0034724080488677954
+      ],
+      [
+        0.96,
+        0.0034730228716128206
+      ],
+      [
+        0.98,
+        0.0034741514442373357
+      ],
+      [
+        1.0,
+        0.003475776213271826
+      ],
+      [
+        1.02,
+        0.0034778839081927976
+      ],
+      [
+        1.04,
+        0.003480463302088103
+      ],
+      [
+        1.06,
+        0.003483498554396853
+      ],
+      [
+        1.08,
+        0.0034869738934095126
+      ],
+      [
+        1.1,
+        0.0034908759177330177
+      ],
+      [
+        1.1199999999999999,
+        0.003495193564622941
+      ],
+      [
+        1.14,
+        0.003499917430233803
+      ],
+      [
+        1.16,
+        0.003505032931195181
+      ],
+      [
+        1.18,
+        0.0035105281894914483
+      ],
+      [
+        1.2,
+        0.003516391957105022
+      ],
+      [
+        1.22,
+        0.0035226141104037012
+      ],
+      [
+        1.24,
+        0.003529186161255757
+      ],
+      [
+        1.26,
+        0.003536097992412954
+      ],
+      [
+        1.2799999999999998,
+        0.0035433392987472244
+      ],
+      [
+        1.2999999999999998,
+        0.0035509000974772178
+      ],
+      [
+        1.3199999999999998,
+        0.0035587729355653036
+      ],
+      [
+        1.3399999999999999,
+        0.0035669508154070294
+      ],
+      [
+        1.3599999999999999,
+        0.0035754261791689393
+      ],
+      [
+        1.38,
+        0.0035841924722940397
+      ],
+      [
+        1.4,
+        0.0035932409558995814
+      ]
+    ],
+    "comparisons": {
+      "location_vs_marginal_shape (R4/R3)": {
+        "skill": -0.005774980482934344,
+        "ci_lo": -0.010321531152993972,
+        "ci_hi": -0.0017321095556415247,
+        "p_le_zero": 0.9965
+      },
+      "scale_UNSTD_vs_location (R5_unstd/R4) [PRE-FIX, for comparison only]": {
+        "skill": 0.009904997487505063,
+        "ci_lo": 0.0059555481714658,
+        "ci_hi": 0.013820386995026683,
+        "p_le_zero": 0.0
+      },
+      "scale_FIXED_vs_location (R5_fixed/R4) [POST-FIX, \u00a7M.2]": {
+        "skill": 0.007230152877725549,
+        "ci_lo": 0.002775853840196638,
+        "ci_hi": 0.01158335479752721,
+        "p_le_zero": 0.00075
+      },
+      "model_vs_R5_UNSTD_shape [PRE-FIX, for comparison only]": {
+        "skill": 0.004346372677827226,
+        "ci_lo": 0.0026017776138796884,
+        "ci_hi": 0.006095548340453025,
+        "p_le_zero": 0.0
+      },
+      "model_vs_R5_FIXED_shape [POST-FIX, \u00a7M.2]": {
+        "skill": 0.007028987128668951,
+        "ci_lo": 0.004396399554086145,
+        "ci_hi": 0.00976890449390491,
+        "p_le_zero": 0.0
+      },
+      "model_vs_marginal_shape (PRIMARY -- never touches R5, unaffected by this fix)": {
+        "skill": 0.008515391638914016,
+        "ci_lo": 0.0027417489562268495,
+        "ci_hi": 0.013965108786584671,
+        "p_le_zero": 0.00275
+      },
+      "model_vs_gauss_R1 (secondary binding reference)": {
+        "skill": 0.01917477105969323,
+        "ci_lo": 0.012714584864886273,
+        "ci_hi": 0.025328370273291184,
+        "p_le_zero": 0.0
+      },
+      "model_vs_R3_level_optimised (lower bound, \u00a7M.2)": {
+        "skill": 0.007530009610906996,
+        "ci_lo": 0.0016386704016774834,
+        "ci_hi": 0.013058200707870499,
+        "p_le_zero": 0.0055,
+        "optimal_level_lambda": 0.9199999999999999
+      }
+    },
+    "interpretation": "'scale_FIXED_vs_location' and 'model_vs_R5_FIXED_shape' are the CORRECTED scale/shape channel split (\u00a7M.2); the _UNSTD rows are kept alongside to show the size of the correction (r5_unstd_over_r5_fixed_ratio_mean should be close to atom_sd). 'model_vs_R3_level_optimised' is a stricter lower bound on the primary skill: if it collapses toward/through zero, most of the headline model-vs-R3 skill is explained by train->eval LEVEL drift rather than conditional content; if it survives with a CI excluding zero, that is stronger evidence of real conditional information, immune to the level-drift objection."
+  }
+}
