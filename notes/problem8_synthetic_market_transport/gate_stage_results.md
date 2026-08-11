@@ -3356,3 +3356,269 @@ needs a GPU at all.**
 §7.4(b), or move `ρ_detectable`, or promote `s_shape` to the DIR read-out because it clears V2c⊥
 — each of those would be a threshold moved after seeing the number it is graded against, which is
 the one failure mode this document has caught itself in four times and has never yet committed.
+
+---
+
+# M. Adversarial verification of §L (2026-08-11, independent pass)
+
+**Verdict: DOWNGRADED.** §L's headline — *"§7.4(d4) passes on both binding references; the pass
+is certified in the MAG dimension only; nothing is decided for DIR"* — survives on the **pass**
+and survives on **DIR**. What does **not** survive is its *attribution*: §L.1.3's
+*"Conditional SCALE information is established, decisively"* rests on a reference (`R5`) that is
+mis-scaled by ~16 % by construction, and the scale/shape split is therefore **not determined by
+this run**. §L is also over-cautious in one place that matters more than any of its downgrades:
+the location channel carries **2.2–3.3 σ** of evidence *against* the pure-noise hypothesis, which
+§L leaves as a hedged "inference, not a measurement".
+
+Every number below is re-derived from `results/gate_dev.json` and `results/gate_v2.json` alone by
+`research/problem8_synthetic_transport/p8_verify_section_L.py` (new, read-only, re-runnable,
+numpy + scipy, ~30 s; it prints `ALL CHECKS PASS`). Simulation blocks are seeded.
+
+## M.1 What verifies clean — and it is nearly all of the arithmetic
+
+Recomputing **every** `skill_d4` comparison from `crps_mean` alone reproduces the reported value
+to 8 significant figures in all 8 cases, and the three-channel decomposition composes
+multiplicatively to the primary to the same precision. So does everything else §L asserts:
+
+| §L claim | verified |
+|---|---|
+| location −0.572 %, CI [−1.052, −0.137], DM `t` −2.31, `p_le_zero` 0.990–0.995 at all four block lengths | ✔ exact |
+| scale +0.995 % (DM `t` 5.00, `p_le_zero` 0.0), shape +0.359 % (`t` 3.79), primary +0.787 % (`t` 2.66), R1 +1.854 % (`t` 5.90) | ✔ exact |
+| plug-in primary +0.394 %, CI [−0.175, +0.910], p 0.094 — the primary would **not** pass under it | ✔ exact |
+| `u = 0.1477`; 17.9 % of `Var(m̂)` is 256-path Monte-Carlo noise | ✔ exact |
+| the pure-noise CRPS penalties **+1.08 / +1.21 / +1.35 %** | ✔ independently simulated: **+1.094 / +1.226 / +1.367 %** |
+| β = 0.24–0.29, shrunk gain +0.06–0.12 %, raw `ρ(m̂,Y) ≈ 0.035–0.048` | ✔ 0.239–0.291, +0.062–0.116 %, 0.0353–0.0481; the algebra `β=(P−p)/2P`, gain `β²P` is correct |
+| location resolution 2 SE ⟹ ρ ≈ 0.098, and ≈ 0.058 at full scale | ✔ 0.0982 / 0.0586 |
+| λ⊥ = 0.7997 from `σ_s⊥/√(σ_s⊥²+σ_n²)`; `N*` = 442; the exponent sweep 442/465/506/709 | ✔ exact |
+| at most **13.5 %** of what V2c⊥ resolves is `s_loc` | ✔ 13.47 % |
+| ACF excess ratio **0.594**; rms 3.573 half-widths; lag-1 −7.83 vs CI and +12.27 above the floor | ✔ exact |
+| paired ODE excess ratio 4×/1× **1.008–1.062**, mean(lags 1–5) 1.027 | ✔ exact |
+| V2b: selected bias **−0.0186 ± 0.0173** against a graded **−0.1182** | ✔ — and the ±0.0173 is *recoverable*: inverting the four leave-one-seed-out means gives per-seed biases {−0.0662, −0.0221, +0.0032, +0.0106}, mean −0.018628, sd 0.0347, SE 0.0173 |
+| the monotonicity asymmetry: floor 113.7, `s₂=0.6` → 176.9 (excess 63.2), `s₂=1.4` → 258.2 (excess 144.4) | ✔ ratio **2.29×**; and 199.6 (`s₂=1.25`) > 176.9 (`s₂=0.6`), the rank inversion |
+
+Three cosmetic corrections, none of which moves anything: `R3 ÷ R1` is **+1.0751 %**, not
++1.087 % (that figure is `|1 − CRPS(R1)/CRPS(R3)|`, the reciprocal comparison), so the free
+share of the R1 headline is **58.0 %**, not 59 %; closing the ACF amplitude gap needs **×1.68**,
+not ×1.64; and run 2's `N*` of 342 was computed with the **old 1.751 literal** (fixed only in
+`6bb2cc9`) — on run 3's constant it is 340, so the run-to-run move is **+30 %**, not +29 %.
+
+`skill_d4.pass` is read correctly. `p8_skill.d4_report` sets
+`directional_component_significant = (loc.skill > 0 and loc.ci.lo > 0)`; A7's rule covers a
+negative location; the routing is compliant and the pipeline did not promote a MAG result into a
+DIR one. §L.1.2 is also right that this is a **fifth** outcome §K.1.4 never enumerated. One
+internal inconsistency in §L itself: §L.1.1 blesses the `interpretation` field as "right", while
+§L.1.2 rejects the very wording that field contains — the string says the DIR premise *"remains
+untested"*, which is the outcome-2 gloss §L.1.2 correctly calls the wrong description of a
+significantly negative estimate. The field is **compliant but imprecise**, and `p8_skill.py`
+should emit a distinct string for this branch.
+
+## M.2 The finding §L missed — `R5` is mis-scaled by construction, and it breaks the channel split
+
+`ShapeCRPS.crps(y, loc, scale)` scores the law `loc + scale·W`. **`W` is not standardised**:
+`shape_reference.atom_sd = 1.18638`. So
+
+- `R3 = σ̂_t√60 · W` and `R4 = m̂_t + σ̂_t√60 · W` have width `1.186 · σ̂_t√60` — which is
+  *correct on average by construction*, because `W`'s atoms are exactly `Y/(σ̂√60)` on the
+  training region;
+- `R5 = m̂_t + ŝ_t · W` has width `1.186 · ŝ_t` — i.e. **1.186× the generator's own conditional
+  sd**, not `ŝ_t`.
+
+Against the realised conditional scale the offset is
+`sd(W) × dispersion_ratio = 1.18638 × 0.97573 = 1.1576`, and that derivation uses only
+quantities measured **on the eval window** (`dispersion_ratio` is `a_gen_rms/a_real`), so it does
+not depend on any train→eval stability assumption. The design's own description of R5 — *"R3 with
+the generator's own location **and scale**"* (§K.1.1, A7) — is therefore inaccurate: R5 carries
+the generator's scale *multiplied by* `sd(W)`.
+
+Simulated CRPS cost of a 15.8 % width offset on a `W`-shaped reference (seeded, block M.3 of
+`p8_verify_section_L.py`):
+
+| conditional outcome shape | CRPS effect on R5 |
+|---|---|
+| Gaussian | **−0.573 %** (R5 *helped*) |
+| `t6` | −0.012 % |
+| `t4.6` | +0.256 % |
+| `t4.15` (matched to `W`) | +0.412 % |
+
+Against `model_vs_locscale = +0.359 %` and `locscale_vs_location = +0.995 %`, **the artefact is
+the same size as the entire shape channel and up to 58 % of the scale channel, and its sign is
+not determined by anything in the JSON.** Three consequences:
+
+1. **§L.1.3's "Conditional SCALE information is established, *decisively*" must be withdrawn.**
+   R5-vs-R4 compares two references whose implied scale estimates differ by a systematic ~19 %
+   level factor on top of whatever conditional content `ŝ_t` has. The comparison is not clean in
+   either direction: if the conditional outcome law is fat (`t4.6`+) the +0.995 % *understates*
+   real scale skill; if it is closer to Gaussian, up to −0.573 pp of it is level artefact.
+2. **§L.1.3's diagnosis of the shape channel is the wrong mechanism.** It attributes the
+   +0.359 % to train→eval *tail* drift, evidenced by `atom_kurtosis = 43.71` against
+   `kurt_real = 12.75`. **Those two numbers are not comparable.** `atom_kurtosis` is the
+   kurtosis of `Y/(σ̂√60)` — a *volatility-standardised* series — on the training region;
+   `kurt_real` is computed in `cmd_dev` as `kurt(s.read[b_te,0] / std)`, i.e. the eval window's
+   raw block returns divided by their **pooled** sd (and on `b_te`, not `b_te+1`). Volatility
+   standardisation normally *lowers* kurtosis, so the pair cannot be read as "the eval window has
+   thinner tails than `W`". Worse, `atom_kurtosis` on 14,392 atoms of a law this heavy is itself
+   a wildly unstable statistic (a seeded 14,392-draw from a kurtosis-43.7 mixture returned a
+   sample kurtosis of 106). The **shape channel is confounded — by the level offset above**, and
+   the tail-drift story is unevidenced rather than wrong.
+3. **The primary binding comparison is unaffected.** `model_vs_marginal_shape` never touches R5.
+   +0.787 % (p = 0.00275) stands exactly as reported, and §L.1.3's own instruction to quote it
+   rather than +1.854 % stands.
+
+What §K.1.1 got backwards, §L correctly caught: train→eval drift **handicaps** the frozen
+reference and therefore makes the model's pass *easier*, not harder. That correction is right and
+is retained. The quantitative residue: from the same simulation, a **10 %** train→eval drift in
+the level of `Y/(σ̂√60)` is worth roughly 0.07–0.47 % of CRPS — i.e. a moderate drift can account
+for a large fraction of a +0.787 % ± 0.28 % headline. That is a *quantified* version of §L.1.3's
+worry and, like everything else on this list, it is a free CPU test once `dev_signals.npz` exists.
+
+**Fix, and it is a few lines:** score R5 as `m̂_t + (ŝ_t/sd(W))·W` so its law's sd is exactly
+`ŝ_t`, and report the primary against a reference whose level is chosen conservatively (the
+CRPS-minimising `λ·σ̂_t√60·W` over `λ`, estimated on the training region) as a lower bound. Both
+are re-scorable from the stored per-event inputs; neither needs a GPU.
+
+## M.3 Where §L **under**-claims — the location channel is 2.2–3.3 σ away from pure noise
+
+§L.1.4(b) computes the pure-noise penalty and calls the conclusion *"an inference from an assumed
+sensitivity coefficient, not a measurement"*. The sensitivity coefficient is not assumed — it is
+simulable, and this pass reproduces it. What §L then does not do is turn it into a test statistic.
+Observed penalty **0.572 %**, bootstrap SE **0.241 %**, against a pure-noise expectation of
+1.094 / 1.226 / 1.367 %:
+
+    z = +2.17  (Gaussian F / Gaussian y)
+    z = +2.71  (Gaussian F / t4.6 y)
+    z = +3.30  (t4.15 F / t4.6 y, matched to the observed kurtoses)
+
+So the run contains **positive, if indirect, evidence that `m̂_t` is not an uninformative shift**,
+at an implied raw `ρ(m̂_t, Y) ≈ 0.035–0.048` — which is **1.4–1.9× `ρ_floor`**, not below it.
+This is the single most DIR-relevant number produced in three runs and §L buries it under a
+hedge. Two caveats keep it from being a result: it is a *marginal* correlation, and it depends on
+the pure-noise benchmark being the right null (the R3 reference is not literally the ideal
+forecast the simulation assumes).
+
+It also sharpens §L.1.4(b)'s own reconciliation. `DIR:Sminus_vs_D` gives `ρ_raw = −0.055`,
+`ρ_partial = −0.046`: marginal content positive, incremental content over arm D negative. **The
+live hypothesis for DIR is therefore L3 redundancy — "simulating reproduces what forecasting
+already knows" — not "there is no directional content", and the two are distinguished by one
+free regression.** §L says this; the z-scores are what make it more than a story.
+
+## M.4 Three further downgrades to §L
+
+1. **§L.2.2's third MAG caution is wrong about what it criticises.** It says *"the haircut is
+   capped at 1.0 on the most persistent series in the run"*, citing `acf_s_mag` running
+   0.685 → 0.452. But `neff["MAG"]` is computed by `p8_gate_run` on
+   `(s_mag − mean)·e_mag` — the **moment P1 actually tests**, which is what design amendment A5
+   pre-registered — and that series' measured ACF has `max|ρ| = 0.053` over ten lags. The haircut
+   is measured on the right object and the criticism does not survive; it is a carry-over from
+   §D.3/§I.6.6 that should be struck. (What *is* fair: the capped 1.0 is far more generous than
+   the design's own planning haircut of 0.6 in §6.3's power table, and the two should be
+   reconciled before any pooled `n_eff` is quoted.)
+2. **§L.5 item 2 over-states.** *"A bias-constrained selection can only ever choose σ = 0"* is
+   false on this very sweep: the admissible set was `{(16, 0.0), (16, 0.25)}` and `(16, 0.25)`
+   was the runner-up. The bias is monotone in σ only where it is negative (`bins ∈ {8,12,16}`);
+   at `bins ∈ {24, 32}` it is positive and smoothing partly *cancels* it. The **specification
+   conflict is real and is the important part** — grading a smoothed estimator against the
+   *unsmoothed* analytic `AW₂²` charges σ > 0 a bias that is not an error, and the frozen `s^mag`
+   has consequently lost design §1.2's Larsson–Park–Wiesel basis — but the mechanism is
+   *systematic disadvantage*, not prohibition.
+3. **`N* = 450 ± 150` is unearned precision.** Two draws give one contrast; the observed 30 % gap
+   estimates √2·σ, so σ ≈ 21 % with the sampling error of a single χ²₁. The *action* (choose
+   `N = 1024`, not 512) is right and conservative; the interval should not be quoted as if it
+   were measured.
+
+## M.5 One new V2b defect, and one omission in §L.7's citation of §7.6(i)
+
+- **New (a fourth defect, alongside §L.5's three): the 5 % bias screen is applied to a statistic
+  whose own seed-level sd is 3.5 %.** At the selected cell the per-seed biases span
+  [−0.066, +0.011]. Cells were therefore excluded from the admissible set at well under one
+  standard error beyond the tolerance — `(16, 0.5)` at 0.59 SE, `(24, 0.5)` at 0.89 SE. "The bias
+  screen removed 13 of 15 cells" is itself a noisy selection, and A8 principle (iii)
+  ("treat candidates within one standard error of the best as tied") is applied to the
+  *resolution* statistic but **not** to the *bias* screen. It should be applied to both, or the
+  screen should be stated as a one-sided test rather than a threshold on a point estimate.
+- **§L.7 cites only V2c⊥ for §7.6(i).** `gate_v2.json`'s verdict block fails **four of five**
+  binding flags: `V2a_joint_rate_pass` (γ = 0.3229 against 0.40), `V2b_bias_pass`,
+  `V2b_monotone_pass` and `V2c_toy_pass`; only `V2b_resolves_25pct_at_2sd` passes. V2a's failure
+  is an *independent* reason design §7.2's rate claim is not reproduced, and §L never mentions it.
+  The `V2b_bias_pass` consequence string is also, as §L.5 says, now false (*"no configuration in
+  the sweep met it"* — two did).
+
+## M.6 §L.3's V2b-regression answer is checkable, and it checks out — with one sharpening
+
+The question §L.3 answers ("why did λ⊥ go *backwards* after a fix that was supposed to help?") has
+a real answer, not a plausible-sounding one, and it is verifiable at three independent levels:
+
+1. **`TR.s_dir(sim_read, real_read, eps, iters, coord)` has no `bins`/`sigma` argument** — read
+   directly from `p8_transport.py`. `(bins, σ)` enter `aw2_smoothed` and therefore `s_mag` alone.
+   `_config.eps_dir = 0.05` in **both** committed JSONs. The V2b fix provably cannot touch `s_dir`.
+2. **The CRN change provably does not perturb the main sampling stream either.** `git diff
+   0614fb2 097313b -- p8_gate_run.py` shows the §7.4(d3) legs now draw `zbase` from a **separate**
+   generator `g_ode` (seed 7000) and call `S.sample(..., gen=None, base=zbase)`, which bypasses
+   `gen` entirely; the previous code likewise used a throwaway generator. The `ga`/`gb` draws that
+   produce `s_dir_a`/`s_dir_b` consume exactly the same RNG sequence in both runs.
+3. **A different device RNG cannot bias `σ_noise`.** Philox sub-sequence reassignment across SM
+   counts changes *which* value lands at element *k*; the marginal law is still i.i.d. normal.
+   `σ_noise` is an average over 3,000 events × 256 paths, so a re-draw of the *same* law moves it
+   by O(1.3 %), not 11.7 %. Elimination therefore leaves the **trained weights** — and only the
+   weights — as the cause, which is §L.3's answer.
+
+**The sharpening §L.3 stops one step short of.** §L notes the generator is "indistinguishable on
+every summary the calibration gate reads" yet 12 % noisier in the `m = 3` barycentric readout, and
+treats the coincidence as remarkable. It is not a coincidence: **§7.4(d)'s entire calibration
+block is computed on readout coordinate 0 only** (`simret = sr[:, :, 0]`; `pit`, `cov50/90`,
+`a_gen`, the ODE dispersion — all coordinate 0), while `s_dir`'s Sinkhorn cost is built on all
+three coordinates `(block return, block realised vol, normalised signed path area)`. The
+calibration gate is **structurally blind** to the two coordinates that can move the barycentric
+map's Monte-Carlo error without moving anything the gate measures. That is a gate-coverage gap,
+not a generator mystery, and it is the reason `N*` is a random variable across draws. §L.3's
+conclusion (an `N`-sweep must run **two generator seeds**) is right and should be strengthened:
+the sweep should also report `a_t`, dispersion and PIT **per readout coordinate**.
+
+## M.7 Final status of problem 8, stated precisely
+
+**On the frozen protocol: NO-GO, unchanged, and now on four V2 flags plus fidelity.** §7.6(iv)
+fires on §7.4(b) for the third consecutive run, with discretisation now *excluded* as the cause
+(paired, 4× steps buys ×1.03 of a needed ×1.68). §7.6(i) is not cleared, and is further from
+being cleared than at run 2.
+
+**What is now concluded, and it is the first positive result in problem 8:**
+
+- `μ̂_t` carries **conditional information beyond the flow's reference measure and beyond the free
+  pooled marginal shape** — `+0.787 %`, CI [+0.215, +1.305], `p_le_zero = 0.00275`, robust across
+  all four block lengths, DM `t` = 2.66. Pre-registered reference, pre-registered estimator,
+  pre-registered pass rule. This is a property of the **generator**, not of the transport signal.
+- That information is **not in the location** at any magnitude this instrument can resolve, and the
+  location point estimate is significantly *negative*.
+- **Which of scale and shape carries it is NOT determined by this run** (§M.2). "MAG only" is the
+  right *direction* — the DIR premise is excluded either way — but "conditional scale, decisively"
+  is not supported.
+- The primary would **not** pass under the plug-in CRPS (+0.394 %, p = 0.094). The fair estimator
+  is correct and pre-registered, so the pass stands; the sensitivity travels with the headline.
+
+**For the DIR hypothesis specifically: nothing is concluded, and this is not a NO-GO.**
+Three runs have produced no positive DIR evidence, which is a genuine bearish update on the prior.
+But (i) the location instrument resolves ρ ≈ 0.089–0.098 against a `ρ_floor` of 0.025 — 3.6–4×
+too coarse at dev scale, 2.3× too coarse at full scale; (ii) the **A6 control-set decision is
+still open**, so "the DIR family" does not yet name a fixed statistic; (iii) §7.6(iv) is explicit
+that a fidelity failure means the hypothesis *was not tested*, never evidence against H0; and
+(iv) the one new DIR-relevant measurement points the *other* way — 2.2–3.3 σ against pure noise,
+implied raw `ρ(m̂_t, Y) ≈ 0.035–0.048`, above `ρ_floor`, with `Sminus_vs_D` at `ρ_partial = −0.046`.
+**The live DIR failure mode is L3 redundancy, not absence of content**, and it is one uncommitted
+`.npz` and one regression away from being settled. Declaring a DIR NO-GO here would be a threshold
+moved after seeing the number.
+
+**Is further RunPod spend justified right now? No.** This is a genuine stopping point pending user
+direction, and the reason is not caution but ordering: every open question is either free, or
+downstream of a decision only the user can take.
+
+| # | action | cost | why in this order |
+|---|---|---|---|
+| 1 | **Commit `dev_signals.npz`** (asked for in six sections now) and run the four free measurements: `ρ(m̂_t, Y)` directly; the shrunk-location CRPS scan over `λ ∈ [0,1]`; `s_dir`'s residual on `[1, z_t, a_t, a_t·z_t]` at the real generator; **and (new) re-score R5 at `ŝ_t/sd(W)` plus the level-optimised R3 lower bound** (§M.2) | minutes, CPU | settles §M.3's z-score into a measurement, settles the scale/shape attribution, and hands A6 its input |
+| 2 | **Put the A6 control-set decision and the DIR/MAG scope question to the user as one question** | none | commissioning decision, deferred through six sections; it defines the estimand and decides whether the generator is still the object of study |
+| 3 | Fix the four V2b defects (§L.5's three + §M.5's noisy bias screen), and amend §7.2 so the bias target is the *smoothed* analytic `AW₂^{(σ)}` | ~1 h + 10 GPU-min | on the critical path only if MAG survives item 2 |
+| 4 | **§J.3.4 item 2 — ACF amplitude at 10/20/40 epochs** | ~1 GPU-h | the only cheap under-fit-vs-structural discriminator left; **buy it immediately after a "keep going" decision, not before** |
+| 5 | If and only if 1–4 keep DIR alive: the `N ∈ {256, 512, 1024}` sweep at **two generator seeds** and **per readout coordinate** (§M.6), then the capacity ladder, then V0/V1/V4/V3 | 1 + 12 + few GPU-h | required by §7.6 clause 1, pointless before the estimand is fixed |
+
+**Do not rent the instance for the frozen protocol.** And the standing prohibitions hold: no
+tolerance band on §7.4(b), no movement of `ρ_detectable`, no promotion of `s_shape` to the DIR
+read-out because it clears V2c⊥ — and now one more, earned this pass: **do not quote the
+scale/shape attribution of `skill_d4` until R5 is re-scaled.**
