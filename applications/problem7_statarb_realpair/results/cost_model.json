@@ -1,0 +1,139 @@
+{
+ "fee_per_leg": 0.00075,
+ "roll_start_ms": 1642723200000,
+ "roll_days": 14,
+ "legs": {
+  "IOSTUSDT": {
+   "symbol": "IOSTUSDT",
+   "n_min_bars": 20160,
+   "roll_cov": -1.1637298098269013e-07,
+   "roll_spread": 0.0006822696856308072,
+   "half_spread": 0.0003411348428154036,
+   "tick_rel": 0.00041914231257802423,
+   "quoted_today_spread": 0.001743679163033855,
+   "k_leg_T1_taker": 0.0010911348428154035,
+   "k_leg_T2_maker": 0.00075
+  },
+  "KSMUSDT": {
+   "symbol": "KSMUSDT",
+   "n_min_bars": 20160,
+   "roll_cov": 3.2366066476569615e-09,
+   "roll_spread": 0.0,
+   "half_spread": 0.0002847556808964384,
+   "tick_rel": 0.0005695113617928768,
+   "quoted_today_spread": 0.0033167495854063787,
+   "k_leg_T1_taker": 0.0010347556808964385,
+   "k_leg_T2_maker": 0.00075
+  },
+  "AAVEUSDT": {
+   "symbol": "AAVEUSDT",
+   "n_min_bars": 20160,
+   "roll_cov": 6.318250384356023e-08,
+   "roll_spread": 0.0,
+   "half_spread": 0.0003244472969478856,
+   "tick_rel": 0.0006488945938957712,
+   "quoted_today_spread": 0.00011266970874886053,
+   "k_leg_T1_taker": 0.0010744472969478856,
+   "k_leg_T2_maker": 0.00075
+  },
+  "COMPUSDT": {
+   "symbol": "COMPUSDT",
+   "n_min_bars": 20160,
+   "roll_cov": -1.0173795322143965e-07,
+   "roll_spread": 0.0006379277489541889,
+   "half_spread": 0.00039819151526519195,
+   "tick_rel": 0.0007963830305303839,
+   "quoted_today_spread": 0.0006069802731412178,
+   "k_leg_T1_taker": 0.0011481915152651919,
+   "k_leg_T2_maker": 0.00075
+  },
+  "XLMUSDT": {
+   "symbol": "XLMUSDT",
+   "n_min_bars": 20160,
+   "roll_cov": 6.81712991645157e-08,
+   "roll_spread": 0.0,
+   "half_spread": 0.0002528557206510527,
+   "tick_rel": 0.0005057114413021054,
+   "quoted_today_spread": 0.0006228589224539956,
+   "k_leg_T1_taker": 0.0010028557206510527,
+   "k_leg_T2_maker": 0.00075
+  },
+  "RSRUSDT": {
+   "symbol": "RSRUSDT",
+   "n_min_bars": 20160,
+   "roll_cov": -8.462703676728578e-08,
+   "roll_spread": 0.000581814529785174,
+   "half_spread": 0.000290907264892587,
+   "tick_rel": 0.0005452603554629936,
+   "quoted_today_spread": 0.0007964954201512671,
+   "k_leg_T1_taker": 0.001040907264892587,
+   "k_leg_T2_maker": 0.00075
+  },
+  "STORJUSDT": {
+   "symbol": "STORJUSDT",
+   "n_min_bars": 20160,
+   "roll_cov": -2.973371122857842e-07,
+   "roll_spread": 0.0010905725327290876,
+   "half_spread": 0.0005452862663645438,
+   "tick_rel": 9.04034471767043e-05,
+   "quoted_today_spread": 0.0023501762632196456,
+   "k_leg_T1_taker": 0.0012952862663645438,
+   "k_leg_T2_maker": 0.00075
+  },
+  "BATUSDT": {
+   "symbol": "BATUSDT",
+   "n_min_bars": 20160,
+   "roll_cov": -7.869579873698541e-08,
+   "roll_spread": 0.0005610554294790682,
+   "half_spread": 0.0002805277147395341,
+   "tick_rel": 0.00012349032314267692,
+   "quoted_today_spread": 0.0015491866769946224,
+   "k_leg_T1_taker": 0.001030527714739534,
+   "k_leg_T2_maker": 0.00075
+  },
+  "AVAXUSDT": {
+   "symbol": "AVAXUSDT",
+   "n_min_bars": 20160,
+   "roll_cov": 1.3747590055530253e-07,
+   "roll_spread": 0.0,
+   "half_spread": 7.470450145264337e-05,
+   "tick_rel": 0.00014940900290528675,
+   "quoted_today_spread": 0.00015428527347069874,
+   "k_leg_T1_taker": 0.0008247045014526434,
+   "k_leg_T2_maker": 0.00075
+  },
+  "NEARUSDT": {
+   "symbol": "NEARUSDT",
+   "n_min_bars": 20160,
+   "roll_cov": 2.0308819305355385e-07,
+   "roll_spread": 0.0,
+   "half_spread": 4.428310613217732e-05,
+   "tick_rel": 8.856621226435464e-05,
+   "quoted_today_spread": 0.0006311139160617797,
+   "k_leg_T1_taker": 0.0007942831061321774,
+   "k_leg_T2_maker": 0.00075
+  },
+  "ADAUSDT": {
+   "symbol": "ADAUSDT",
+   "n_min_bars": 20160,
+   "roll_cov": -1.8901202520851948e-08,
+   "roll_spread": 0.00027496328861033027,
+   "half_spread": 0.0004693559240050778,
+   "tick_rel": 0.0009387118480101556,
+   "quoted_today_spread": 0.0005357621216180913,
+   "k_leg_T1_taker": 0.0012193559240050778,
+   "k_leg_T2_maker": 0.00075
+  },
+  "XTZUSDT": {
+   "symbol": "XTZUSDT",
+   "n_min_bars": 20160,
+   "roll_cov": 8.769889302870288e-09,
+   "roll_spread": 0.0,
+   "half_spread": 0.00015546653896596733,
+   "tick_rel": 0.00031093307793193467,
+   "quoted_today_spread": 0.0005056890012643073,
+   "k_leg_T1_taker": 0.0009054665389659673,
+   "k_leg_T2_maker": 0.00075
+  }
+ }
+}
