@@ -1,0 +1,74 @@
+resuming with 16 grid points already done
+block gibbs / local flip done
+baselines: {
+ "block_gibbs_sweep": {
+  "lambda_1": 0.9999999999999993,
+  "slem": 0.964409580189117,
+  "gap": 0.035590419810882956,
+  "relaxation_steps": 28.09744884476515
+ },
+ "single_spin_flip": {
+  "lambda_1": 0.9999999999999981,
+  "lambda_2": 0.9981375459834468,
+  "lambda_min": -0.45301597906553703,
+  "slem": 0.9981375459834468,
+  "gap": 0.0018624540165531611,
+  "relaxation_steps": 536.926007897203
+ },
+ "uniform_proposal": {
+  "lambda_1": 0.9999999813012403,
+  "lambda_2": 0.9868986702735174,
+  "lambda_min": 4.989479931515418e-05,
+  "slem": 0.9868986702735174,
+  "gap": 0.013101329726482591,
+  "relaxation_steps": 76.32813011175753
+ }
+}
+  gamma=0.40 t=  8.0 gap=0.00003 tau=  31572.7 (25s)
+  gamma=0.40 t= 13.0 gap=0.00730 tau=    137.0 (33s)
+  gamma=0.50 t=  1.0 gap=0.00238 tau=    420.4 (27s)
+  gamma=0.50 t=  2.0 gap=0.01756 tau=     57.0 (29s)
+  gamma=0.50 t=  3.0 gap=0.00994 tau=    100.6 (37s)
+  gamma=0.50 t=  5.0 gap=0.00379 tau=    264.0 (30s)
+  gamma=0.50 t=  8.0 gap=0.00756 tau=    132.3 (37s)
+  gamma=0.50 t= 13.0 gap=0.00049 tau=   2026.8 (30s)
+  gamma=0.60 t=  1.0 gap=0.00556 tau=    180.0 (32s)
+  gamma=0.60 t=  2.0 gap=0.02330 tau=     42.9 (30s)
+  gamma=0.60 t=  3.0 gap=0.01158 tau=     86.4 (30s)
+  gamma=0.60 t=  5.0 gap=0.00012 tau=   8244.8 (26s)
+  gamma=0.60 t=  8.0 gap=0.01445 tau=     69.2 (31s)
+  gamma=0.60 t= 13.0 gap=0.01250 tau=     80.0 (42s)
+  gamma=0.70 t=  1.0 gap=0.01282 tau=     78.0 (28s)
+  gamma=0.70 t=  2.0 gap=0.01392 tau=     71.9 (28s)
+  gamma=0.70 t=  3.0 gap=0.01183 tau=     84.5 (38s)
+  gamma=0.70 t=  5.0 gap=0.00123 tau=    814.1 (26s)
+  gamma=0.70 t=  8.0 gap=0.00438 tau=    228.4 (24s)
+  gamma=0.70 t= 13.0 gap=0.00098 tau=   1022.1 (25s)
+layden randomised: {
+ "n_draws": 16,
+ "gamma_range": [
+  0.25,
+  0.6
+ ],
+ "t_range": [
+  2.0,
+  20.0
+ ],
+ "lambda_1": 1.0000000041178734,
+ "lambda_2": 0.9873762436550049,
+ "lambda_min": 0.19530611494937727,
+ "slem": 0.9873762436550049,
+ "gap": 0.01262375634499513,
+ "relaxation_steps": 79.21572412132815
+}
+best fixed: {
+ "gamma": 0.6,
+ "t": 2.0,
+ "lambda_1": 0.9999999748255357,
+ "lambda_2": 0.976700264387125,
+ "lambda_min": -0.04348877144382629,
+ "slem": 0.976700264387125,
+ "gap": 0.023299735612875017,
+ "relaxation_steps": 42.91894194058656,
+ "sec": 29.8
+}

@@ -1,0 +1,240 @@
+operating point: gamma=0.6 t=2.0 gap=0.023299735612875017
+
+=== D:\market-dynamics-research\research\problem8_synthetic_transport\nisq\nq_dryrun.py 0.6 2.0 10000 ===
+{
+ "state": 3009,
+ "pi": 0.009317408769361225,
+ "collision_prob_sum_q2": 0.002285127987138509,
+ "self_return_Q_ss": 9.480503806111368e-06,
+ "exact_escape_rate": 0.04782234067019915,
+ "exact_gap_upper_bound": 0.04827211166675859,
+ "noiseless": {
+  "tvd": 0.21186471819311867,
+  "fidelity": 0.826858663896222,
+  "lam_xeb": 0.007996373441878491,
+  "lam_xeb_se": 0.016032607395681114,
+  "lam_mle": 5.363445511637444e-07,
+  "lam_xeb_minus_mle": 0.007995837097327327,
+  "escape_rate": 0.04880372451804661,
+  "escape_rate_se": 0.0015510812038849898,
+  "gap_upper_bound": 0.04926272546832785,
+  "gap_upper_bound_se": 0.0015656691836668055
+ },
+ "noisy": {
+  "tvd": 0.28382567610740783,
+  "fidelity": 0.7910615023442354,
+  "lam_xeb": 0.27599940825046576,
+  "lam_xeb_se": 0.013708886873239805,
+  "lam_mle": 0.10777885719771174,
+  "lam_xeb_minus_mle": 0.16822055105275402,
+  "escape_rate": 0.03815198334564984,
+  "escape_rate_se": 0.001336767052941937,
+  "gap_upper_bound": 0.03851080425089226,
+  "gap_upper_bound_se": 0.0013493393996975235
+ },
+ "sim_seconds": 119.2
+}
+{
+ "state": 4094,
+ "pi": 1.3741794107733678e-10,
+ "collision_prob_sum_q2": 0.0013591323404269834,
+ "self_return_Q_ss": 4.884424456053801e-06,
+ "exact_escape_rate": 0.9999951155755453,
+ "exact_gap_upper_bound": 0.9999951157129626,
+ "noiseless": {
+  "tvd": 0.24010676015405877,
+  "fidelity": 0.8038775015787013,
+  "lam_xeb": 0.01681766789949081,
+  "lam_xeb_se": 0.015749311757741722,
+  "lam_mle": 0.0020513946685801676,
+  "lam_xeb_minus_mle": 0.014766273230910641,
+  "escape_rate": 1.0,
+  "escape_rate_se": 0.0,
+  "gap_upper_bound": 1.000000000137418,
+  "gap_upper_bound_se": 0.0
+ },
+ "noisy": {
+  "tvd": 0.29638388726308446,
+  "fidelity": 0.7708137087010886,
+  "lam_xeb": 0.2463598109272352,
+  "lam_xeb_se": 0.013942774055916405,
+  "lam_mle": 0.0953116537854732,
+  "lam_xeb_minus_mle": 0.151048157141762,
+  "escape_rate": 1.0,
+  "escape_rate_se": 0.0,
+  "gap_upper_bound": 1.000000000137418,
+  "gap_upper_bound_se": 0.0
+ },
+ "sim_seconds": 119.2
+}
+{
+ "state": 3285,
+ "pi": 4.022498676729909e-06,
+ "collision_prob_sum_q2": 0.002497590642995788,
+ "self_return_Q_ss": 1.3000922578630505e-05,
+ "exact_escape_rate": 0.5412315541221399,
+ "exact_gap_upper_bound": 0.5412337312341076,
+ "noiseless": {
+  "tvd": 0.21069397825345687,
+  "fidelity": 0.8318534758924152,
+  "lam_xeb": -0.007757606212268426,
+  "lam_xeb_se": 0.017965797797527463,
+  "lam_mle": 0.0004158228946566514,
+  "lam_xeb_minus_mle": -0.008173429106925078,
+  "escape_rate": 0.5419608811206125,
+  "escape_rate_se": 0.003971628347292015,
+  "gap_upper_bound": 0.5419630611663089,
+  "gap_upper_bound_se": 0.00397164432322605
+ },
+ "noisy": {
+  "tvd": 0.2843689021052407,
+  "fidelity": 0.7885682878325639,
+  "lam_xeb": 0.28357617216457226,
+  "lam_xeb_se": 0.014992516608374716,
+  "lam_mle": 0.10124660898966081,
+  "lam_xeb_minus_mle": 0.18232956317491145,
+  "escape_rate": 0.5522582479180127,
+  "escape_rate_se": 0.004054174102142163,
+  "gap_upper_bound": 0.55226046938502,
+  "gap_upper_bound_se": 0.004054190410117722
+ },
+ "sim_seconds": 117.4
+}
+{
+ "state": 2641,
+ "pi": 0.005325688711651505,
+ "collision_prob_sum_q2": 0.0022577571238514517,
+ "self_return_Q_ss": 4.704615637092342e-06,
+ "exact_escape_rate": 0.06915890866610272,
+ "exact_gap_upper_bound": 0.0695291995392189,
+ "noiseless": {
+  "tvd": 0.21509468440299373,
+  "fidelity": 0.8241205994300318,
+  "lam_xeb": -0.01115384230732048,
+  "lam_xeb_se": 0.016417597075003353,
+  "lam_mle": 0.0007764393804185138,
+  "lam_xeb_minus_mle": -0.011930281687738995,
+  "escape_rate": 0.06732698384842306,
+  "escape_rate_se": 0.0021377571141430727,
+  "gap_upper_bound": 0.0676874662232083,
+  "gap_upper_bound_se": 0.0021492031008362427
+ },
+ "noisy": {
+  "tvd": 0.2848072996557133,
+  "fidelity": 0.7894338650581095,
+  "lam_xeb": 0.2633483682607394,
+  "lam_xeb_se": 0.014191414234522371,
+  "lam_mle": 0.10052478356038337,
+  "lam_xeb_minus_mle": 0.16282358470035602,
+  "escape_rate": 0.05805667666550139,
+  "escape_rate_se": 0.00194562600283188,
+  "gap_upper_bound": 0.05836752392881614,
+  "gap_upper_bound_se": 0.001956043280450075
+ },
+ "sim_seconds": 118.5
+}
+{
+ "noiseless_lam_mle_mean": 0.0008110483220516242,
+ "noiseless_lam_mle_max": 0.0020513946685801676,
+ "noisy_lam_mle_mean": 0.10121547588330727,
+ "noisy_lam_mle_sd": 0.005112439561057744,
+ "noisy_lam_xeb_mean": 0.2673209399007531,
+ "noisy_tvd_mean": 0.2873464412828616,
+ "noiseless_tvd_mean_SHOT_FLOOR": 0.219440035250907,
+ "noisy_fidelity_mean": 0.7849693409839993,
+ "noiseless_fidelity_mean_SHOT_FLOOR": 0.8216775601993425,
+ "depolarizing_model_misfit_max_abs_xeb_minus_mle": 0.18232956317491145,
+ "exact_gap_upper_bound_min": 0.04827211166675859,
+ "noisy_gap_upper_bound_min": 0.03851080425089226,
+ "noisy_gap_upper_bound_min_se": 0.0013493393996975235
+}
+
+=== D:\market-dynamics-research\research\problem8_synthetic_transport\nisq\nq_noise_curve.py 0.6 2.0 ===
+tightest exact gap upper bound: 0.02532123900048028 at states [3585, 3649, 3617, 3841]
+  lam=0.00 gap=0.023300 tau=     42.9
+  lam=0.05 gap=0.022907 tau=     43.7
+  lam=0.10 gap=0.022507 tau=     44.4
+  lam=0.20 gap=0.021683 tau=     46.1
+  lam=0.30 gap=0.020824 tau=     48.0
+  lam=0.40 gap=0.019926 tau=     50.2
+  lam=0.50 gap=0.018984 tau=     52.7
+  lam=0.60 gap=0.017995 tau=     55.6
+  lam=0.70 gap=0.016959 tau=     59.0
+  lam=0.80 gap=0.015880 tau=     63.0
+  lam=0.90 gap=0.014763 tau=     67.7
+  lam=0.95 gap=0.014192 tau=     70.5
+  lam=1.00 gap=0.013101 tau=     76.3
+{
+ "perron_eigenvalue": 0.9999999799306127,
+ "tv_from_gibbs": 0.0077380465980178385,
+ "kl_from_gibbs": 0.00018606208396706726
+}
+{
+ "block_gibbs_sweep": 0.0,
+ "uniform_proposal": null,
+ "single_spin_flip": null
+}
+
+=== D:\market-dynamics-research\research\problem8_synthetic_transport\nisq\nq_hw_plan.py --shots 20000 ===
+{
+ "backend": "ibm_marrakesh",
+ "why_backend": "shortest queue of the three operational 156q Herons at plan time (16 pending vs 429 / 384); re-check at submit",
+ "physical_qubits_path_order": [
+  13,
+  14,
+  15,
+  19,
+  35,
+  34,
+  33,
+  39,
+  53,
+  54,
+  55,
+  59,
+  75
+ ],
+ "initial_layout": [
+  13,
+  14,
+  15,
+  19,
+  35,
+  34,
+  33,
+  39,
+  53,
+  54,
+  55,
+  59,
+  75
+ ],
+ "n_circuits": 6,
+ "shots_per_circuit": 20000,
+ "total_shots": 120000,
+ "best_fixed_gamma_t": {
+  "gamma": 0.6,
+  "t": 2.0,
+  "exact_gap": 0.023299735612875017
+ },
+ "layden_randomised_gap": 0.01262375634499513,
+ "cost_model": {
+  "rep_delay_s": 0.00025,
+  "job_overhead_s_assumed": 10.0,
+  "sum_per_shot_s_over_circuits": 0.00154556,
+  "execution_seconds": 30.9112,
+  "total_qpu_seconds_estimate": 40.9112,
+  "monthly_budget_s": 600.0,
+  "fraction_of_budget": 0.06818533333333333,
+  "safety_margin_x": 14.665910557500146
+ },
+ "budget_guard_pass": true
+}
+  primary                  g=0.6 t=2.0 state= 3585 cz= 106 czdepth= 34 dur=    6.89 us cz_on_device=107
+  primary                  g=0.6 t=2.0 state= 3649 cz= 106 czdepth= 34 dur=    6.89 us cz_on_device=107
+  primary                  g=0.6 t=2.0 state= 3617 cz= 106 czdepth= 34 dur=    6.89 us cz_on_device=107
+  primary                  g=0.6 t=2.0 state= 3841 cz= 106 czdepth= 34 dur=    6.89 us cz_on_device=107
+  layden_randomised_draw   g=0.42 t=11.0 state= 3585 cz= 106 czdepth= 34 dur=    6.93 us cz_on_device=107
+  mirror_control           g=0.6 t=2.0 state= 3585 cz= 212 czdepth= 68 dur=   11.06 us cz_on_device=213
+
+ALL DONE

@@ -1,0 +1,18 @@
+{
+ "ising_map_is_energy_shift": true,
+ "energy_shift_constant": 0.7284423629506389,
+ "energy_shift_ptp": 1.2434497875801753e-14,
+ "tv_binary_vs_ising_gibbs": 7.001230153055892e-16,
+ "tv_stored_pi_vs_recomputed": 0.0,
+ "max_abs_err_f": 0.0,
+ "max_abs_err_J": 0.0,
+ "logZ_full_2pow13": 11.890357299826443,
+ "logZ_hidden_enumeration": 11.890357299826443,
+ "logZ_abs_err": 0.0,
+ "tv_visible_marginal_vs_analytic": 6.157455188088301e-16,
+ "entropy_nats": 6.255720937712365,
+ "max_prob": 0.009317408769361225,
+ "min_prob": 1.3741794107733678e-10,
+ "support_99pct_states": 3120,
+ "ALL_CHECKS_PASS": true
+}

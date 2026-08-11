@@ -1,0 +1,118 @@
+{
+ "fetched_utc": "2026-08-11T16:47:05+00:00",
+ "backends": {
+  "ibm_marrakesh": {
+   "num_qubits": 156,
+   "operational": true,
+   "status_msg": "active",
+   "pending_jobs": 16,
+   "dt_s": 4e-09,
+   "median_duration_s": {
+    "sx": 3.6e-08,
+    "x": 3.6e-08,
+    "cz": 6.8e-08,
+    "measure": 2.684e-06
+   },
+   "basis_gates": [
+    "cz",
+    "delay",
+    "id",
+    "if_else",
+    "measure",
+    "measure_2",
+    "reset",
+    "rz",
+    "sx",
+    "x"
+   ],
+   "default_rep_delay": 0.00025,
+   "rep_delay_range": [
+    0.0,
+    0.002
+   ],
+   "max_shots": 100000,
+   "max_experiments": 300,
+   "processor_type": {
+    "family": "Heron",
+    "revision": "2"
+   }
+  },
+  "ibm_fez": {
+   "num_qubits": 156,
+   "operational": true,
+   "status_msg": "active",
+   "pending_jobs": 429,
+   "dt_s": 4e-09,
+   "median_duration_s": {
+    "sx": 2.4e-08,
+    "x": 2.4e-08,
+    "cz": 6.8e-08,
+    "measure": 1.66e-06
+   },
+   "basis_gates": [
+    "cz",
+    "delay",
+    "id",
+    "if_else",
+    "measure",
+    "measure_2",
+    "reset",
+    "rz",
+    "sx",
+    "x"
+   ],
+   "default_rep_delay": 0.00025,
+   "rep_delay_range": [
+    0.0,
+    0.002
+   ],
+   "max_shots": 100000,
+   "max_experiments": 300,
+   "processor_type": {
+    "family": "Heron",
+    "revision": "2"
+   }
+  },
+  "ibm_kingston": {
+   "num_qubits": 156,
+   "operational": true,
+   "status_msg": "active",
+   "pending_jobs": 384,
+   "dt_s": 4e-09,
+   "median_duration_s": {
+    "sx": 3.2e-08,
+    "x": 3.2e-08,
+    "cz": 6.8e-08,
+    "measure": 2.18e-06
+   },
+   "basis_gates": [
+    "cz",
+    "delay",
+    "id",
+    "if_else",
+    "measure",
+    "measure_2",
+    "reset",
+    "rz",
+    "sx",
+    "x"
+   ],
+   "default_rep_delay": 0.00025,
+   "rep_delay_range": [
+    0.0,
+    0.002
+   ],
+   "max_shots": 100000,
+   "max_experiments": 300,
+   "processor_type": {
+    "family": "Heron",
+    "revision": "2"
+   }
+  }
+ },
+ "operational": [
+  "ibm_fez",
+  "ibm_kingston",
+  "ibm_marrakesh"
+ ]
+}

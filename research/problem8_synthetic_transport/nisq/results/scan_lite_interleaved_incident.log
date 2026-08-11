@@ -1,0 +1,42 @@
+block gibbs / local flip done
+baselines: {
+ "block_gibbs_sweep": {
+  "lambda_1": 0.9999999999999993,
+  "slem": 0.964409580189117,
+  "gap": 0.035590419810882956,
+  "relaxation_steps": 28.09744884476515
+ },
+ "single_spin_flip": {
+  "lambda_1": 1.0000000000000013,
+  "lambda_2": 0.99813754598345,
+  "lambda_min": -0.45301597906553764,
+  "slem": 0.99813754598345,
+  "gap": 0.0018624540165500525,
+  "relaxation_steps": 536.9260078980992
+ },
+ "uniform_proposal": {
+  "lambda_1": 0.9999999943600736,
+  "lambda_2": 0.9868986920450594,
+  "lambda_min": 4.9891056012803595e-05,
+  "slem": 0.9868986920450594,
+  "gap": 0.013101307954940578,
+  "relaxation_steps": 76.3282569526117
+ }
+}
+  gamma=0.20 t=  1.0 gap=0.00038 tau=   2657.2 (71s)
+  gamma=0.20 t=  2.0 gap=0.00162 tau=    617.3 (64s)
+  gamma=0.20 t=  3.0 gap=0.00343 tau=    291.4 (66s)
+  gamma=0.20 t=  5.0 gap=0.00828 tau=    120.8 (71s)
+  gamma=0.20 t=  8.0 gap=0.01209 tau=     82.7 (74s)
+  gamma=0.20 t= 13.0 gap=0.00294 tau=    340.6 (91s)
+  gamma=0.30 t=  1.0 gap=0.00065 tau=   1547.4 (106s)
+  gamma=0.30 t=  2.0 gap=0.00356 tau=    280.6 (53s)
+  gamma=0.30 t=  3.0 gap=0.00577 tau=    173.3 (52s)
+  gamma=0.30 t=  5.0 gap=0.01408 tau=     71.0 (69s)
+  gamma=0.30 t=  8.0 gap=0.00502 tau=    199.3 (60s)
+s)
+  gamma=0.30 t= 13.0 gap=0.00520 tau=    192.4 (62s)
+  gamma=0.40 t=  1.0 gap=0.00112 tau=    894.6 (63s)
+ gamma=0.40 t=  2.0 gap=0.00746 tau=    134.1 (56s)
+  gamma=0.40 t=  3.0 gap=0.01070 tau=     93.4 (74s)
+  gamma=0.40 t=  5.0 gap=0.01095 tau=     91.3 (60s)

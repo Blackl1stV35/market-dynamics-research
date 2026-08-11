@@ -1,0 +1,196 @@
+{
+ "gamma": 0.6,
+ "t": 2.0,
+ "alpha": 1.3023018018311123,
+ "shots_per_state": 10000,
+ "backend_snapshot": "ibm_marrakesh",
+ "snapshot_utc": "2026-08-11T15:35:03+00:00",
+ "physical_line_order": [
+  13,
+  14,
+  15,
+  19,
+  35,
+  34,
+  33,
+  39,
+  53,
+  54,
+  55,
+  59,
+  75
+ ],
+ "counts": {
+  "sx": 270,
+  "rz": 214,
+  "cz": 106,
+  "measure": 13,
+  "x": 2
+ },
+ "depth": 134,
+ "cz_depth": 34,
+ "scheduled_duration_s": 6.892000000000005e-06,
+ "readout_asymmetry": {
+  "mean_p10": 0.003718449519230769,
+  "mean_p01": 0.009502704326923076,
+  "max_abs_asymmetry": 0.02001953125
+ },
+ "escape_rate_self_check": {
+  "escape_from_energy_min": 0.01297924524868996,
+  "expected_from_energy_min": 0.01297924524868996,
+  "escape_from_energy_max": 0.9998779296875,
+  "expected_from_energy_max": 0.9998779296875,
+  "max_dev_vs_nq_kernels_1_minus_Pss": 4.9600885176914744e-08,
+  "PASS": true
+ },
+ "state_source": "noise_curve argmin of eps(s)/(1-pi(s))",
+ "per_state": [
+  {
+   "state": 3585,
+   "pi": 0.00896237707707873,
+   "collision_prob_sum_q2": 0.0012585584356947608,
+   "self_return_Q_ss": 1.71638240869307e-05,
+   "exact_escape_rate": 0.02509428173595743,
+   "exact_gap_upper_bound": 0.025321220058170443,
+   "noiseless": {
+    "tvd": 0.25310716954898577,
+    "fidelity": 0.7907521538280838,
+    "lam_xeb": 0.030922546508232607,
+    "lam_xeb_se": 0.018040514059241404,
+    "lam_mle": 0.00410780794498091,
+    "lam_xeb_minus_mle": 0.026814738563251696,
+    "escape_rate": 0.024666295570689382,
+    "escape_rate_se": 0.0011224190212867533,
+    "gap_upper_bound": 0.024889363430966153,
+    "gap_upper_bound_se": 0.00113256953653923
+   },
+   "noisy": {
+    "tvd": 0.3136297760496247,
+    "fidelity": 0.7539589357669509,
+    "lam_xeb": 0.2653541266333483,
+    "lam_xeb_se": 0.01564604592248191,
+    "lam_mle": 0.12640877932618091,
+    "lam_xeb_minus_mle": 0.13894534730716737,
+    "escape_rate": 0.02212190030657806,
+    "escape_rate_se": 0.0010458712186571838,
+    "gap_upper_bound": 0.022321958112279064,
+    "gap_upper_bound_se": 0.0010553294793920526
+   },
+   "sim_seconds": 122.6
+  },
+  {
+   "state": 3649,
+   "pi": 0.004411740771464041,
+   "collision_prob_sum_q2": 0.0012821317350297547,
+   "self_return_Q_ss": 2.065651456767886e-05,
+   "exact_escape_rate": 0.03387531484238043,
+   "exact_gap_upper_bound": 0.03402542620242411,
+   "noiseless": {
+    "tvd": 0.24718196117512764,
+    "fidelity": 0.7969542398785944,
+    "lam_xeb": 0.018408993584346726,
+    "lam_xeb_se": 0.017479621993763694,
+    "lam_mle": 0.001381722706094738,
+    "lam_xeb_minus_mle": 0.01702727087825199,
+    "escape_rate": 0.032550886399236006,
+    "escape_rate_se": 0.0014285133893894566,
+    "gap_upper_bound": 0.032695128832133,
+    "gap_upper_bound_se": 0.001434843547167166
+   },
+   "noisy": {
+    "tvd": 0.30137903915189806,
+    "fidelity": 0.7642314819595298,
+    "lam_xeb": 0.2509136192498302,
+    "lam_xeb_se": 0.015333758278287781,
+    "lam_mle": 0.11143178984283454,
+    "lam_xeb_minus_mle": 0.13948182940699566,
+    "escape_rate": 0.03136087702401444,
+    "escape_rate_se": 0.0013805702759716488,
+    "gap_upper_bound": 0.03149984617970027,
+    "gap_upper_bound_se": 0.0013866879838874643
+   },
+   "sim_seconds": 120.4
+  },
+  {
+   "state": 3617,
+   "pi": 0.004614697249356418,
+   "collision_prob_sum_q2": 0.0012771417190190258,
+   "self_return_Q_ss": 2.363634116647541e-05,
+   "exact_escape_rate": 0.03427322641499172,
+   "exact_gap_upper_bound": 0.03443212022548577,
+   "noiseless": {
+    "tvd": 0.25023462008543496,
+    "fidelity": 0.7926506809281293,
+    "lam_xeb": 0.001996350696668871,
+    "lam_xeb_se": 0.01779348331186723,
+    "lam_mle": 0.004688298025057927,
+    "lam_xeb_minus_mle": -0.0026919473283890556,
+    "escape_rate": 0.033223465365321884,
+    "escape_rate_se": 0.0014449440334252178,
+    "gap_upper_bound": 0.03337749238763351,
+    "gap_upper_bound_se": 0.0014516429260430764
+   },
+   "noisy": {
+    "tvd": 0.3137072640065788,
+    "fidelity": 0.7566191236459473,
+    "lam_xeb": 0.27625103579405513,
+    "lam_xeb_se": 0.015312462692626545,
+    "lam_mle": 0.1314906500611601,
+    "lam_xeb_minus_mle": 0.14476038573289504,
+    "escape_rate": 0.0320366072166695,
+    "escape_rate_se": 0.0014131078854191434,
+    "gap_upper_bound": 0.03218513185611609,
+    "gap_upper_bound_se": 0.0014196591827447794
+   },
+   "sim_seconds": 113.8
+  },
+  {
+   "state": 3841,
+   "pi": 0.003539308085164344,
+   "collision_prob_sum_q2": 0.0013044395890791775,
+   "self_return_Q_ss": 1.9504392496001353e-05,
+   "exact_escape_rate": 0.034663616285634365,
+   "exact_gap_upper_bound": 0.03478673726609675,
+   "noiseless": {
+    "tvd": 0.2456595917260737,
+    "fidelity": 0.7962945380175418,
+    "lam_xeb": -0.015622824181335607,
+    "lam_xeb_se": 0.0175817957905898,
+    "lam_mle": 0.0020017356095229557,
+    "lam_xeb_minus_mle": -0.017624559790858564,
+    "escape_rate": 0.03381856974733505,
+    "escape_rate_se": 0.0014403965794409072,
+    "gap_upper_bound": 0.033938689224507226,
+    "gap_upper_bound_se": 0.0014455126942067207
+   },
+   "noisy": {
+    "tvd": 0.3049928528618471,
+    "fidelity": 0.7671203668719003,
+    "lam_xeb": 0.25998414139957055,
+    "lam_xeb_se": 0.015132666386825323,
+    "lam_mle": 0.12604415027902618,
+    "lam_xeb_minus_mle": 0.13393999112054436,
+    "escape_rate": 0.033740831796861624,
+    "escape_rate_se": 0.0014475350348802233,
+    "gap_upper_bound": 0.03386067515821823,
+    "gap_upper_bound_se": 0.0014526765045780046
+   },
+   "sim_seconds": 107.2
+  }
+ ],
+ "summary": {
+  "noiseless_lam_mle_mean": 0.0030448910714141325,
+  "noiseless_lam_mle_max": 0.004688298025057927,
+  "noisy_lam_mle_mean": 0.12384384237730042,
+  "noisy_lam_mle_sd": 0.008640080483544995,
+  "noisy_lam_xeb_mean": 0.26312573076920104,
+  "noisy_tvd_mean": 0.30842723301748715,
+  "noiseless_tvd_mean_SHOT_FLOOR": 0.24904583563390553,
+  "noisy_fidelity_mean": 0.7604824770610821,
+  "noiseless_fidelity_mean_SHOT_FLOOR": 0.7941629031630874,
+  "depolarizing_model_misfit_max_abs_xeb_minus_mle": 0.14476038573289504,
+  "exact_gap_upper_bound_min": 0.025321220058170443,
+  "noisy_gap_upper_bound_min": 0.022321958112279064,
+  "noisy_gap_upper_bound_min_se": 0.0010553294793920526
+ }
+}

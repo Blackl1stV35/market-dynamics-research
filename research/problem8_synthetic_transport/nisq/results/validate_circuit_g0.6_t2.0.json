@@ -1,0 +1,95 @@
+{
+ "gamma": 0.6,
+ "t": 2.0,
+ "alpha": 1.3023018018311123,
+ "shots": 8192,
+ "A_frugal_vs_nq_kernels": {
+  "n": 7,
+  "max_abs_diff_vs_nq_kernels": 0.0,
+  "max_asymmetry": 3.725290298461914e-08,
+  "max_row_sum_dev": 4.76837158203125e-07
+ },
+ "A_exact_column_vs_proposal_Q_maxabs": 3.228171278901737e-08,
+ "A_stored_E_vs_rederived_maxabs": 0.0,
+ "states": [
+  {
+   "index": 3009,
+   "pi": 0.009317408769361225,
+   "E": -7.94292894479671
+  },
+  {
+   "index": 4094,
+   "pi": 1.3741794107733678e-10,
+   "E": 10.089194506360991
+  },
+  {
+   "index": 3285,
+   "pi": 4.022498676729909e-06,
+   "E": -0.19519237573007198
+  },
+  {
+   "index": 2641,
+   "pi": 0.005325688711651505,
+   "E": -7.383586422548725
+  },
+  {
+   "index": 3805,
+   "pi": 2.403799176496263e-05,
+   "E": -1.9829246737592132
+  },
+  {
+   "index": 4222,
+   "pi": 0.007633613128048115,
+   "E": -7.7436056593447224
+  },
+  {
+   "index": 737,
+   "pi": 0.0005004964917710407,
+   "E": -5.018889694095046
+  }
+ ],
+ "gate_counts": {
+  "logical_all_to_all_rzz": 36,
+  "line_pre_transpile": {
+   "rzz": 36,
+   "swap": 36,
+   "rx": 26,
+   "rz": 13
+  },
+  "line_transpiled": {
+   "sx": 275,
+   "rz": 211,
+   "cz": 106,
+   "measure": 13,
+   "x": 2
+  },
+  "line_transpiled_depth": 134,
+  "line_transpiled_cz_depth": 34
+ },
+ "B_logical_circuit_vs_exact": {
+  "tvd_max": 7.117247209587086e-16,
+  "tvd_mean": 6.691767862234206e-16,
+  "fidelity_min": 1.0000000000000036,
+  "fidelity_mean": 1.0000000000000038
+ },
+ "C_line_swapnetwork_vs_exact": {
+  "tvd_max": 7.276764937920676e-16,
+  "tvd_mean": 6.919622387367034e-16,
+  "fidelity_min": 1.0000000000000036,
+  "fidelity_mean": 1.0000000000000038
+ },
+ "D_transpiled_line_vs_exact": {
+  "tvd_max": 9.2031986223701e-15,
+  "tvd_mean": 6.520552869861591e-15,
+  "fidelity_min": 1.0000000000000089,
+  "fidelity_mean": 1.0000000000000098
+ },
+ "E_shot_sampled_vs_exact": {
+  "tvd_max": 0.26594472222299986,
+  "tvd_mean": 0.24134183887598765,
+  "fidelity_min": 0.772474478149993,
+  "fidelity_mean": 0.7973052629416975
+ },
+ "E_note": "finite-shot floor: TV/fidelity a PERFECT device would still show at 8192 shots over 2^13 outcomes",
+ "GATE1_PASS": true
+}
