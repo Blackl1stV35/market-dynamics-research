@@ -164,7 +164,7 @@ def main():
     print(f"projected at a={a_cal:.3f}: sigma_signal {ss_cal:.4f}, sigma_noise(N=256) {sn_cal:.4f}"
           f" -> lambda {lam_cal:.4f}, attenuated floor {0.025*lam_cal:.5f} vs 0.0217 -> "
           f"{'PASS' if 0.025*lam_cal >= 0.0217 else 'FAIL'}")
-    need = ss_cal / 1.751                               # lambda >= 0.868
+    need = ss_cal / 1.74803                             # lambda >= 0.868
     print(f"  N needed for lambda >= 0.868: sigma_noise <= {need:.4f} -> "
           f"N ~ {256*(sn_cal/need)**2:.0f} (1/sqrt(N)) to "
           f"{256*(sn_cal/need)**(1/0.456):.0f} (measured gamma=0.456)")

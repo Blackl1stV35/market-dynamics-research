@@ -524,7 +524,7 @@ def cmd_dev(epochs=30, rung="mid", seed=0, n_ev=3000, n_paths=256, stride=15,
             "lambda_att_orthogonal": float(lo),
             "rho_floor_attenuated_orthogonal": float(RHO_FLOOR * lo),
             "pass": bool(RHO_FLOOR * lo >= 0.0217),
-            "N_for_lambda_0868": (int(np.ceil(n_paths * (sn / (so / 1.751)) ** 2))
+            "N_for_lambda_0868": (int(np.ceil(n_paths * (sn / (so / 1.74803)) ** 2))
                                   if so > 0 else None)}
 
     # ---- §7.4 fidelity ----
