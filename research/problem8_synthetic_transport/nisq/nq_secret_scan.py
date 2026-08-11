@@ -41,6 +41,15 @@ def main() -> int:
     secrets = _secrets()
     print(f"loaded {len(secrets)} credential value(s) to search for "
           f"(values never printed)")
+    # FAIL CLOSED.  Without the env vars set this loaded nothing, the
+    # literal-value search below was vacuous, and the script would still have
+    # printed CLEAN -- a scan that cannot fail is not a scan.  Found by the
+    # 2026-08-12 adversarial pass (design doc sec 12).
+    if len(secrets) < 2:
+        print("  !! REFUSING TO REPORT CLEAN: expected 2 credential values, got "
+              f"{len(secrets)}.  Set IBM_QUANTUM_APIKEY_FILE and "
+              "IBM_QUANTUM_CRN_FILE and re-run.")
+        return 2
     files = sorted(p for p in HERE.rglob("*")
                    if p.is_file() and "__pycache__" not in p.parts)
     bad = 0

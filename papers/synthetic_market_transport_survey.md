@@ -710,6 +710,12 @@ machine could do in 2035. But it is dispositive for the experiment being designe
 
 ### 4.4 Would real quantum hardware change this?
 
+> **[Addendum pointer, 2026-08-12] This section's "No" has since been tested on real gate-model
+> hardware** — an IBM Heron r2 (`ibm_marrakesh`, 156 qubits), on the user's own Kasetsart University
+> account, for 34 of 600 monthly QPU-seconds. It is no longer only an argument. **See §8.** The
+> conclusion is unchanged and the measured margin is *wider* than this section predicted; two things
+> the pre-hardware modelling got **wrong** are recorded there rather than buried.
+
 **No, and the brief was right to ask.** Concretely:
 
 - **D-Wave Leap free tier: 1 minute of QPU time** (plus 20 min of *hybrid classical-quantum*
@@ -988,9 +994,12 @@ either way.
    classical control. Unread. If that claim survives an appendix-level read against a *properly
    tuned* classical baseline, §3's conclusion needs revising. If it does not, it is another instance
    of the Bowles et al. pattern. Either way it is the single highest-value verification target left.
-5. **Layden et al., *Nature* 619 (2023), quantum-enhanced MCMC** — unread, and the strongest
-   existing counter-case to §3.4's conclusion. It concerns gate-model hardware, not annealers, and
-   is where a serious quantum-sampling revisit would have to start.
+5. ~~**Layden et al., *Nature* 619 (2023), quantum-enhanced MCMC** — unread, and the strongest
+   existing counter-case to §3.4's conclusion.~~ **CLOSED 2026-08-12 for this task class only.**
+   Their proposal kernel was implemented, verified against exact enumeration to machine precision,
+   and run on a real 156-qubit IBM Heron; it loses to a block-Gibbs sweep on the market-generator
+   RBM at the scale where ground truth exists. **See §8.** It remains open — and is *not* refuted —
+   for the hard, frustrated Ising instances their paper actually claims advantage on.
 6. **The stoquasticity argument (§3.4.1) is stated in its weak form on purpose.** "Sign-problem-free"
    is not a theorem of efficiency — StoqMA-completeness and exponential QMC thermalisation times
    are both real. Sharpening this into a genuine no-go for QBM-based generative modelling of
@@ -1001,6 +1010,99 @@ either way.
    that estimation error in an optimal-policy setting can be entirely first-order-free by the
    envelope theorem, and entirely *not* free elsewhere, this deserves the same treatment before the
    protocol is frozen.
+
+---
+
+## 8. Addendum (2026-08-12) — §4.4 tested on real quantum hardware
+
+*Added after the survey was otherwise frozen. Full pre-registration and results:
+`notes/problem8_synthetic_market_transport/nisq_validation_design.md`; code and raw shot data:
+`research/problem8_synthetic_transport/nisq/`. This section reports only what was measured.*
+
+§4.4 answered *"would real quantum hardware change this?"* with **"No"**, on a resource argument.
+§7.5 recorded the one serious counter-case — **Layden et al., *Nature* 619, 282 (2023)**,
+quantum-enhanced MCMC — as *unread*. Both have now been closed empirically, on the user's own IBM
+Quantum account, at a cost of **34 of 600 monthly QPU-seconds**.
+
+**What was run.** The Layden proposal kernel `U(γ,t) = A·B·A` (`A = ⊗ᵢ RX(γt)`, `B` the diagonal
+energy phase) was implemented as an actual circuit for a 13-unit market-generator RBM
+(`n_v = 9`, `n_h = 4`, complete bipartite, trained by the *exact* log-likelihood gradient on 400 000
+encoded BTCUSDT-perp 1-minute log returns) — 13 units being the exact-representation ceiling §4.1
+identified, i.e. the largest instance where the full `2ⁿ` Gibbs measure is available as ground truth.
+Routed onto a 13-qubit line by a bipartite swap network at **106 CZ / CZ-depth 34** (the topology-blind
+alternative needs 78 blocks; the bipartite structure needs exactly 36). One job, six circuits,
+20 000 shots each, `ibm_marrakesh` (Heron r2), job `d9tm50ntfhrs73du5qq0`, submitted once, no re-runs.
+
+**The question was settled before the hardware, by exact enumeration.** Absolute spectral gaps over
+all `2¹³` states:
+
+| sampler | gap | relaxation steps |
+|---|---|---|
+| **block Gibbs sweep — what RBM training actually uses** | **0.035590** | **28.1** |
+| quantum, best fixed `(γ=0.6, t=2.0)`, tuned against the exact target | 0.023300 | 42.9 |
+| **quantum, MEASURED on `ibm_marrakesh`** | **≤ 0.019422 ± 0.000689** | **≥ 51.5** |
+| uniform-proposal independence Metropolis | 0.013101 | 76.3 |
+| quantum, Layden's *actual* randomised-`(γ,t)` mixture | 0.012624 | 79.2 |
+
+The steel-manned quantum kernel — `(γ,t)` chosen with exact knowledge of the target, which is not an
+available move in practice — already loses by 1.53× in iteration count, each iteration being a
+106-CZ circuit plus a ~257 µs shot cycle against 36 multiply-adds. And the *entire* range hardware
+noise can move it across is `[0.013101, 0.023300]`, because the global-depolarizing limit of the
+quantum kernel **is** the uniform-proposal sampler; both ends are below the classical baseline. So
+no hardware outcome could have flipped the sign, and that was stated in writing before submission.
+
+**What the hardware added.** The read-out was an escape rate `ε(s₀)`, whose sample mean is unbiased
+under any noise channel, converted through the standard variational bound
+`gap ≤ ε(s₀)/(1−π(s₀))`. Measured **0.019422 ± 0.000689** at the bound-optimal state, against
+**0.035590** for block Gibbs — **23.5 σ below**, versus 17.7 σ pre-registered, and inside the
+noise-reachable window fixed by exact enumeration beforehand. All four primary states and the Layden
+randomised draw land below the classical baseline.
+
+**Two things the pre-hardware modelling got wrong, which are the transferable findings:**
+
+1. **An Aer noise model built from IBM's own published calibration is optimistic by 2–3×.** The
+   mirror control (`U·U†`, whose ideal output is one bitstring, model-free) returned
+   `P(s₀) = 0.19115` where the calibration-derived simulation predicted `0.3052`; the effective
+   per-CZ infidelity is **0.00737 against a calibrated 0.00233**. Substituting the *measured*
+   penalty into §4.2's extrapolation drags the published `K(64,30)` finance RBM's surviving
+   amplitude from `1.4e−6` to **`3.1e−19`** — thirteen orders of magnitude harsher than a
+   calibration-based estimate. *(Attribution caveat: that effective rate absorbs single-qubit and
+   idle-decoherence loss as well as CZ error; removing the calibrated SX contribution alone brings
+   it to 2.89×. The order-of-magnitude conclusion is unaffected — `1.2e−17`.)*
+2. **The global-depolarizing description of the device fails.** Circuit depth is identical across
+   `(γ,t)` — only angles change — so a depolarizing device must report the same `λ`. It does not
+   (0.399 vs 0.476 by XEB, an 8.3-SE split), and XEB and MLE disagree by up to 0.194. This matters
+   beyond bookkeeping: **global depolarizing noise is exactly the regime in which Layden's chain
+   stays correct.** Outside it, the noise biases the chain's stationary law rather than merely
+   slowing it — and the predicted signature is present, a mean Hamming-weight shift of **−0.371
+   bits**, negative on every circuit, which depolarizing noise cannot produce. Readout asymmetry
+   accounts for only ~15 % of it; the rest is `T1` during the circuit. Readout-error *mitigation*
+   cannot repair this, because a Metropolis proposal must be an actual drawn bitstring and
+   mitigation corrects histograms.
+
+**What this does and does not establish.** It does **not** refute Layden et al., whose claim is
+about *hard* Ising instances; an `n_h = 4` bipartite RBM is an easy one, and easy for a structural
+reason rather than an accidental one. What it establishes is narrower and is what §4.4 needed: *for
+the market-generator RBM task class, at the scale where ground truth exists, the quantum proposal
+kernel is slower than the classical sampler it would replace, on real 156-qubit hardware.* One
+further caveat, stated because the design document states it a notch too strongly: the *estimator*
+of `ε` is assumption-free, but its *conversion into a gap bound* assumes the proposal is symmetric —
+which finding (2) shows it is not on hardware. That does not rescue the quantum route (an asymmetric
+proposal makes the algorithm incorrect, which is worse than slow), but the hardware number is best
+read as "a bound under the algorithm's own correctness assumption" rather than as fully
+assumption-free.
+
+**Status: VERIFIED-HERE.** Independently re-checked 2026-08-12 by a separate adversarial pass: the
+exact Gibbs measure and `(f,J)` re-derived from `(W,a,b)` by Walsh recovery (max deviation `1e−15`);
+the block-Gibbs gap recomputed from conditionals read out of the exact `2¹³` joint table with its
+spectrum taken via the `16×16` matrix rather than the `512×512` one, plus power iteration
+(0.035590 by all three routes); the quantum and uniform gaps rebuilt from a batched
+statevector construction (0.023300 / 0.013101); proposal symmetry confirmed at `|Q−Qᵀ| = 1.1e−16`;
+the hardware bound recomputed outcome-by-outcome from the raw shot file (0.019422 ± 0.000689);
+the six circuits **pulled back from IBM as executed** and statevector-verified against the exact
+kernel at worst-case TV `8.7e−15`; and the committed shot histograms re-fetched from IBM and found
+**bit-identical**. The account shows **exactly one job ever submitted**, 34 s charged, 566 s
+remaining.
 
 ---
 

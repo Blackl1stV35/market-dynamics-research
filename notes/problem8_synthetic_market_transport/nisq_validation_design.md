@@ -4,9 +4,12 @@
 `papers/synthetic_market_transport_survey.md` §3.4/§4.4 and
 `notes/problem8_synthetic_market_transport/design.md` §1.4/§3.6.*
 
-**Status: RUN ON REAL HARDWARE, COMPLETE.** §§1–10 are the pre-registration,
-committed as `4794258` **before** submission and unmodified since; **§11 is the
-result.** The job ran **once** on `ibm_marrakesh` and consumed **34 of the 600
+**Status: RUN ON REAL HARDWARE, COMPLETE, INDEPENDENTLY VERIFIED.** §§1–10 are the
+pre-registration, committed as `4794258` **before** submission and unmodified
+since; **§11 is the result**; **§12 is a separate adversarial verification pass
+(2026-08-12) — verdict CONFIRMED, with three corrections, all of which weaken
+over-stated wording rather than any number the verdict rests on.** The job ran
+**once** on `ibm_marrakesh` and consumed **34 of the 600
 monthly QPU-seconds (5.7 %)** against a 40.9 s estimate. Everything in §§1–10 was
 produced on local simulators (Qiskit Aer) and exact classical enumeration; the
 only network traffic before submission was read-only calibration/queue metadata,
@@ -602,11 +605,16 @@ to four different sources.
 
 | state | exact (noiseless, `lam`=0) | noiseless 20 k-shot floor | noise-model **prediction** (§5.1) | **REAL HARDWARE** | sigma below block Gibbs |
 |---|---|---|---|---|---|
-| **3585** | 0.025321 | 0.025338 ± 0.000844 | 0.022322 ± 0.001055 | **0.019422 ± 0.000689** | **23.5** |
-| 3649 | 0.034025 | 0.034044 ± 0.001045 | 0.031500 ± 0.001387 | 0.027876 ± 0.000922 | 8.4 |
-| 3617 | 0.034432 | 0.034481 ± 0.000963 | 0.032185 ± 0.001420 | 0.028274 ± 0.000922 | 7.9 |
-| 3841 | 0.034787 | 0.034693 ± 0.001114 | 0.033861 ± 0.001453 | 0.031131 ± 0.000982 | 4.5 |
-| Layden draw (0.42, 11.0) | 0.013537 | 0.013560 ± 0.000531 | — | **0.012748 ± 0.000505** | **45.2** |
+| **3585** | 0.025321 | 0.025370 ± 0.000818 | 0.022322 ± 0.001055 | **0.019422 ± 0.000689** | **23.5** |
+| 3649 | 0.034025 | 0.033881 ± 0.001021 | 0.031500 ± 0.001387 | 0.027876 ± 0.000922 | 8.4 |
+| 3617 | 0.034432 | 0.034805 ± 0.001048 | 0.032185 ± 0.001420 | 0.028274 ± 0.000922 | 7.9 |
+| 3841 | 0.034787 | 0.035218 ± 0.001058 | 0.033861 ± 0.001453 | 0.031131 ± 0.000982 | 4.5 |
+| Layden draw (0.42, 11.0) | 0.013537 | 0.012403 ± 0.000501 | — | **0.012748 ± 0.000505** | **45.2** |
+
+*(The "noiseless 20 k-shot floor" column was **corrected on 2026-08-12** to the values actually
+stored in `hw_comparison.json`; the figures first written here were not traceable to any committed
+result file. See §11.9, correction C1. No other column changed, and the correction does not touch
+the hardware column or any conclusion.)*
 
 Block Gibbs, the sampler RBM training actually uses, has gap **0.035590**.
 
@@ -624,8 +632,12 @@ Three things about this table are worth stating plainly.
   but the *magnitude* was under-predicted by roughly a factor of two. The device
   is noisier than its own published calibration implies (§11.5).
 * **The estimator is unbiased and the pipeline is wired correctly**: the
-  noiseless 20 000-shot column reproduces the exact bound to well inside one
-  standard error at all five points (e.g. 0.025338 ± 0.000844 vs 0.025321).
+  noiseless 20 000-shot column reproduces the exact bound to within 0.4 standard
+  errors at all four primary points (e.g. 0.025370 ± 0.000818 vs 0.025321). The
+  Layden draw sits 2.2 SE low, which is an unremarkable single fluctuation among
+  five; 400 independent 20 000-shot multinomial draws from the exact kernel
+  confirm the estimator is unbiased and that its theoretical standard error
+  matches the empirical one to a few per cent (§11.9).
 * **The headline number was re-derived by a disjoint code path** — energies
   rebuilt from `(f, J)` by an explicit loop, acceptance evaluated one outcome at
   a time — and reproduces `0.019422` exactly. The design phase had already lost
@@ -660,6 +672,16 @@ All four primary points land inside the depolarizing-reachable window, at
 **`lam` = 0.546 ± 0.047** — but the Layden draw lands *below both ends*, which no
 depolarizing fraction can produce. So §5.1's caveat is confirmed on hardware,
 and more sharply than on the simulator.
+
+**Weight this leg lightly (correction C2, 2026-08-12).** At the Layden draw the
+depolarizing-reachable window is `[0.013537, 0.013612]` — only **0.6 % wide**,
+because at `(0.42, 11.0)` the kernel is already almost structureless, so the test
+has nearly no dynamic range. The measured point is **1.56 SE** below the near
+end, not decisively outside it, and the table above quotes it without an
+uncertainty. The §11.5 conclusion that the depolarizing picture fails does *not*
+rest on this: it rests on the `lam` split between two circuits of **identical
+depth** (0.399 vs 0.476 by XEB — an **8.3 SE** separation) and on the XEB-vs-MLE
+disagreement of up to 0.194. Those legs are strong; this one is suggestive.
 
 ### 11.5 R2 and R3 — the noise model was optimistic, by a measured factor
 
@@ -757,3 +779,110 @@ kernel is slower than the classical sampler it would replace — and that the NI
 penalty for scaling it to the published 94-unit finance model is roughly thirteen
 orders of magnitude harsher than a calibration-based estimate suggests.** Survey
 §4.4's *"would real quantum hardware change this? No"* is now a measurement.
+
+---
+
+## 12. Independent adversarial verification (2026-08-12)
+
+A separate pass re-derived every load-bearing number by routes sharing no code
+with `research/problem8_synthetic_transport/nisq/`, re-checked the run's
+authenticity directly against IBM, and swept the whole branch history for
+credential leakage. **Verdict: CONFIRMED.** Three corrections, all outside the
+load path, are recorded below.
+
+### 12.1 What was re-derived, and by what different route
+
+| claim | independent route | result |
+|---|---|---|
+| exact `(f, J)` from `(W, a, b)` | Walsh-coefficient recovery from the binary RBM energy table, not the algebraic map | max deviation **9.4e−16** |
+| RBM→Ising is a pure energy shift | `ptp` of `E_ising − E_binary` | **1.2e−14** |
+| Gibbs measure `pi` | rebuilt from binary energies | TV **7.0e−16** |
+| visible marginal = analytic `p(v)` | `2^13` joint marginalised vs free-energy form | TV **3.2e−16** |
+| **block Gibbs gap 0.035590** | conditionals read out of the exact `2^13` **joint table** (not sigmoid formulas); spectrum via the **16×16** `B·A` matrix (not the 512×512 `A·B`); plus 400-step power iteration | **0.035590 by all three routes** |
+| **quantum exact gap 0.023300** | proposal matrix rebuilt **column-block-wise by batched statevector propagation** | **0.023300** |
+| **uniform-proposal gap 0.013101** | same Metropolis symmetrisation, independent implementation | **0.013101** |
+| proposal symmetry (the correctness precondition) | `max abs(Q − Qᵀ)` on the full `8192²` matrix | **1.11e−16** |
+| exact bounds 0.025321 / 0.034025 / 0.034432 / 0.034787 / 0.013537 | tensordot statevector propagation over a `(2,)^13` tensor | **all reproduce** |
+| uniform-limit bounds 0.013612 / 0.023937 / 0.023242 / 0.027736 | direct | **all reproduce** |
+| **hardware bound 0.019422 ± 0.000689** | escape rate recomputed **outcome-by-outcome** from the raw `.npz`, energies rebuilt from the *recovered* `(f, J)` | **0.019422 ± 0.000689** |
+| 23.5 sigma | against the *independently recomputed* block-Gibbs gap | **23.45** |
+| mirror control chain (0.19115 → 0.20839 → 0.007371 → 3.158×) | rebuilt from the snapshot | **reproduces** |
+| R4 survival `3.12e−19` / `1.43e−06` | direct | **reproduces** |
+| `lam` = 0.546 ± 0.047 measured vs 0.210 predicted | re-inverted from the bounds | **reproduces** |
+| estimator unbiasedness | 400 independent 20 000-shot multinomial draws per state | theoretical SE matches empirical to **1–8 %** |
+
+### 12.2 Authenticity, checked against IBM directly (read-only, 0 QPU-s)
+
+* Job `d9tm50ntfhrs73du5qq0` exists on the account: `ibm_marrakesh`, `DONE`,
+  6 pubs, `default_shots = 20000`, `twirling.enable_gates/​enable_measure = false`,
+  `dynamical_decoupling.enable = false`, `rep_delay = 250 µs` — exactly as §11
+  states.
+* **The account's full job list contains exactly one job.** No re-runs, no
+  discarded attempts, nothing hidden. Live usage: **34 s charged, 566 s
+  remaining of 600**.
+* The **six circuits IBM actually executed** were pulled back from the platform,
+  remapped from their 156-qubit form via each circuit's own measure
+  instructions, and statevector-verified against the exact kernel: worst-case
+  TV **8.66e−15**, fidelity 1.0 to 13 decimals, CZ counts 106/106/106/106/106/212
+  on physical qubits `[13,14,15,19,33,34,35,39,53,54,55,59,75]`. This checks the
+  payload the device ran, not a local rebuild of it.
+* The committed `hw_counts.npz` was compared against a fresh retrieval of the
+  job's results: **all six histograms bit-identical**, max difference 0.
+* Credential sweep: the API key and CRN (plus prefix/suffix/segment fragments)
+  were searched across the full branch diff, **all 551 blobs in the branch
+  history**, every object in the git object database including unreachable ones,
+  the reflog, all tracked/untracked/ignored files, and local+global git config.
+  **CLEAN**, with the scanner self-testing positive on a synthetic leak. No
+  rotation needed.
+
+### 12.3 Corrections
+
+* **C1 — §11.3's "noiseless 20 k-shot floor" column was not traceable.** The
+  figures originally printed there appear in no committed result file, and all
+  five sat within 0.1 SE of the exact value, which is not plausible for genuine
+  20 000-shot draws. They have been replaced with the values actually stored in
+  `hw_comparison.json`. The point the column supports — that the estimator is
+  unbiased — stands, and is now backed by 400 explicit multinomial draws.
+  The document's claim that no number in it is hand-transcribed did not hold for
+  that one column.
+* **C2 — "the Layden draw lands outside the depolarizing-reachable range
+  entirely" is a 1.56-sigma statement**, quoted without an uncertainty, across a
+  window only 0.6 % wide. Annotated in §11.4. The §11.5 conclusion is unaffected;
+  it rests on the 8.3-SE `lam` split at identical circuit depth.
+* **C3 — "assumption-free bound" is a notch too strong for the hardware number.**
+  The *estimator* of `eps` is assumption-free, as §6.1 says. The *conversion*
+  `gap ≤ eps/(1−pi)` requires the chain to be reversible w.r.t. `pi`, i.e. the
+  proposal to be symmetric — which is exact for the noiseless kernel
+  (`|Q − Qᵀ| = 1.1e−16`, verified) but is precisely what §11.6 measures to be
+  **false on hardware** (Hamming shift −0.371 bits; readout asymmetry accounts
+  for only ~15 % of it, `T1` for the rest). The hardware figure is therefore best
+  read as *a bound under the algorithm's own correctness assumption*. This cannot
+  rescue the quantum route — an asymmetric proposal makes the algorithm
+  **incorrect**, which is a worse failure than being slow — and it does not touch
+  §4, which is a noiseless exact enumeration with a provably symmetric kernel.
+* **C4 — `nq_secret_scan.py` failed *open*.** Its `_secrets()` returns an empty
+  list when `IBM_QUANTUM_APIKEY_FILE` / `IBM_QUANTUM_CRN_FILE` are unset and the
+  `~/` fallbacks are absent; the literal-value search then had nothing to search
+  for, and the script still printed **CLEAN**. A scan that cannot fail is not a
+  scan. Fixed here: it now refuses to report clean and exits 2 unless both
+  credential values loaded. Re-run with the env vars actually set, it reports a
+  genuine CLEAN over all 50 files. (The independent sweep in §12.2 was never
+  affected — it loads the credentials directly and self-tests on a synthetic
+  leak.)
+* **Not a correction, but worth recording:** the 3.16× per-CZ penalty is an
+  *upper* attribution. It assigns all non-readout loss in the mirror control to
+  the 212 CZs, when the circuit also contains 526 SX gates and 11.06 µs of
+  wall time. Removing only the calibrated SX contribution gives 2.89×, and the
+  `K(64,30)` survival moves from `3.1e−19` to `1.2e−17` — still thirteen orders
+  below the calibration-based `1.4e−6`. The doc's "2–3×" phrasing is right; the
+  single figure 3.16× is the ceiling of that range.
+
+### 12.4 What survived unchanged
+
+Every number the verdict rests on: **0.035590**, **0.023300**, **0.013101**,
+**0.025321**, **0.019422 ± 0.000689**, **23.5 sigma**, the window
+`[0.013101, 0.023300]`, the 34 QPU-second cost, and the `1.4e−6 → 3.1e−19`
+extrapolation. The escape-rate self-check passes on re-run
+(`4.96e−08` against `nq_kernels`' independent Metropolis construction). Nothing
+found in this pass moves the verdict, and the three corrections all make the
+document weaker in exactly the places where it was over-stated, not stronger.
