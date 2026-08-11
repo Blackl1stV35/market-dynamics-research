@@ -1,0 +1,18 @@
+{
+ "n_v": 9,
+ "n_h": 4,
+ "n_qubits": 13,
+ "n_samples": 400000,
+ "train_seed": 0,
+ "train_steps": 4000,
+ "nll_nats_per_sample": 5.365439106689032,
+ "nll_uniform_baseline": 6.238324625039508,
+ "log_Z": 11.890357299826443,
+ "abs_field_mean": 0.2671965641807969,
+ "abs_coupling_mean": 0.24053667617830893,
+ "abs_coupling_max": 1.2286621821574057,
+ "entropy_nats": 6.255720937712365,
+ "entropy_uniform_nats": 9.010913347279288,
+ "max_prob": 0.009317408769361225,
+ "effective_support_99pct": 3120
+}
