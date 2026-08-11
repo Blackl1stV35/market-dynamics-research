@@ -1,6 +1,6 @@
 # Synthesis — results across the surveyed open problems
 
-2026-08-02 (problems 1–6); **updated 2026-08-06** with survey area #6 / problem 7; **updated 2026-08-10** with problem 7 attempt 2 (hedge-ratio error) and its adversarial verification.
+2026-08-02 (problems 1–6); **updated 2026-08-06** with survey area #6 / problem 7; **updated 2026-08-10** with problem 7 attempt 2 (hedge-ratio error) and its adversarial verification; **updated 2026-08-11** with problem 7's **third** applied test (the first on a genuine estimated-`β` pair) and its adversarial verification.
 Full detail and verification chains in `ROADMAP.md` and `notes/*/attempt*.md`.
 This file is the compressed executive view.
 
@@ -14,7 +14,7 @@ This file is the compressed executive view.
 | 4 | Kyle-Back uniqueness | concrete | **PARTIAL** — frozen-linear theory now complete and provably sharp (round 2); real nonlinear problem (OP-A/OP-B) still open, with the exact remaining fence identified |
 | 5 | N-player execution rigidity | genuinely deep | **CONFIRMED** — full convex-cost rigidity theorem, extending a 2026 published result from the quadratic case to the general convex case |
 | 6 | Volterra pathwise uniqueness | genuinely deep | **STILL OPEN, as expected** — two new confirmed theorems (one answering a question the source paper posed as open), problem genuinely harder than 1-4 |
-| 7 | Break-even data span for OU stat-arb (survey area #6) | high tractability | **SOLVED (a),(b); (c) as a sketch; (d) REFUTED-as-posed and restated** — the strongest single result in the programme: an explicit, adversarially verified `1/T` law for the plug-in Bertram policy. Priority for the *oracle-side* closed forms lost to a contemporaneous preprint (see below); the estimation layer is untouched by anyone. **Pre-registered real-data test run 2026-08-06 and then adversarially verified the same day: every number reproduces (byte-exactly from the frozen seed) and there is no look-ahead, but the verdict is DOWNGRADED from REFUTING to a NO-GO on the instrument — the PnL rule deletes the monthly roll increment, which carries 124 % of HO's, 93 % of RB's and 55 % of NG's measured mean reversion, so the traded series is a unit-root process in all four cases and the test could not bear on OP1's applicability**. **Attempt 2 (2026-08-07/10, branch `problem7-statarb-hedgeratio`) closes the programme's own sharpest open item, hedge-ratio error, and was adversarially verified 2026-08-10: CONFIRMED at `χ = 0` at every level, with one DOWNGRADE (the `χ ≠ 0` rate theorem omits a channel linear in `β̂`'s error) and no refutation.** |
+| 7 | Break-even data span for OU stat-arb (survey area #6) | high tractability | **SOLVED (a),(b); (c) as a sketch; (d) REFUTED-as-posed and restated** — the strongest single result in the programme: an explicit, adversarially verified `1/T` law for the plug-in Bertram policy. Priority for the *oracle-side* closed forms lost to a contemporaneous preprint (see below); the estimation layer is untouched by anyone. **Pre-registered real-data test run 2026-08-06 and then adversarially verified the same day: every number reproduces (byte-exactly from the frozen seed) and there is no look-ahead, but the verdict is DOWNGRADED from REFUTING to a NO-GO on the instrument — the PnL rule deletes the monthly roll increment, which carries 124 % of HO's, 93 % of RB's and 55 % of NG's measured mean reversion, so the traded series is a unit-root process in all four cases and the test could not bear on OP1's applicability**. **Attempt 2 (2026-08-07/10, branch `problem7-statarb-hedgeratio`) closes the programme's own sharpest open item, hedge-ratio error, and was adversarially verified 2026-08-10: CONFIRMED at `χ = 0` at every level, with one DOWNGRADE (the `χ ≠ 0` rate theorem omits a channel linear in `β̂`'s error) and no refutation.** **Third applied test 2026-08-11 (branch `applications/problem7-statarb-realpair`) — the first ever on a genuinely *estimated* hedge ratio: verdict NOT RUN on a pre-registered clause, adversarially verified the same day and CONFIRMED (the verdict reproduces from independent code and is robust to every specification tested), with five write-up corrections. Neither theorem has yet been confirmed or refuted on data, and no live edge is supported.** |
 
 **Zero refutations across all seven.** Every verification pass found real content to confirm and real gaps to
 report; none of the seven attempts turned out to be hollow or fabricated. Three attempts (2, 4, 7)
@@ -79,6 +79,25 @@ worked as designed, not just the initial-attempt machinery.
   rebuilt every number with code that imports nothing from the attempt, and found one real gap:
   at `χ ≠ 0` the adiabatic hypothesis omits a channel that is **linear** in the hedge-ratio
   error (measured at `230σ`), in the unfavourable direction.
+- **Problem 7, applied round 3 (2026-08-11): validate the *gates* on ground truth, not only the
+  statistics.** The third pre-registered test — Binance spot×spot cross-coin pairs, `β` by
+  Engle–Granger, 1 596 pairs screened, panel of 6, and the first round in this programme whose
+  hedge ratio is actually *estimated* — returned **NOT RUN** on its own frozen clause and then
+  explained why with two measurements that are worth more than the verdict. (i) **`κ` collapsed
+  market-wide**: median `Θ@730d` over all 1 596 screened pairs fell 14.36 → 2.52 between the two
+  halves of a 5.6-year sample, by the *same* factor for the 1 450 pairs the screen rejected as for
+  the 146 it admitted — so this is a regime change in the instrument class, not a winner's curse,
+  and out of sample 92–93 % of pairs fail the reversion-speed gate regardless of screening.
+  (ii) **Two of the design's own gates were then run on exact Model M and found blind**: the
+  anchor-local cointegration gate passes at 0.90 on an exactly-cointegrated pair at the screening
+  `κ` and at ≤ 0.14 at the realised one (so "6 of 6 pairs fail" is a statement about the gate's
+  power, not the pairs), and the theorem-calibrated `β`-stability statistic `Z_β` moves only
+  0.82 → 0.99 as a `β₀` random walk is swept from zero to **five times `β₀`'s own size**. The
+  generalisable products are a **checkable pre-flight condition** — freeze a design only if exact
+  Model M passes its own anchor-local gate at ≥ 50 % in simulation — and a **correction to the
+  theory's own diagnostic**: Proposition 1's predicted `sd(β̂)` is ≈ 0.24 on a 400-day block
+  against `β̂ ≈ 0.63`, so any statistic standardised by it is comparing a drift signal to a noise
+  floor of the same size.
 
 ## What stayed open, honestly
 
@@ -87,6 +106,29 @@ real open mathematics — not because the attempts were weak, but because (per t
 survey's own depth ratings) these were flagged low-probability-of-clean-win going in. That
 calibration held. "Still open, here's the exact fence" was the correct outcome for the hardest
 targets, and is now a documented, precise fence rather than a vague one.
+
+**And, after three applied rounds, problem 7's empirical side stayed open too — which is the
+programme's most instructive negative.** The theory is settled: OP1 and the hedge-ratio extension
+are proven and adversarially verified. **Neither has ever been confirmed or refuted on data.**
+Test 1 (NYMEX calendar spreads) failed at the *instrument* — the traded series was not the modelled
+series, because the reversion lived inside a monthly roll no position holder can hold through.
+Test 2 (crypto perp–spot basis) failed at the *regime* — the cost-to-volatility ratio moved
+1.32 → 4.86 between calibration and evaluation, and one instrument passed the screen. Test 3
+(cross-coin spot pairs, the first with a genuinely estimated hedge ratio) closed both of those
+holes and *measured them absent*, then failed at the one parameter it had gated on rather than
+defended: reversion speed, which fell 5.7× across the whole 57-symbol universe between the sample
+halves. Three rounds, three strictly more sophisticated obstructions, each one correctly predicted
+by the previous round's post-mortem and each one displaced by the next.
+
+The honest reading of the exploratory numbers in round 3, after adversarial verification, is that
+they are **not** evidence for the hedge-ratio mechanism: the headline significance test
+(`D_trip > 0`) is non-negative by construction and 99.5 % of its pooled value comes from that
+non-negative term; the one clean clause is graded inside a factor-7.7 band against a null
+mis-calibrated in `κ` for half the panel; and the two quantities that are *not*
+construction-guaranteed both point away from the model — the induced random-walk share is 14–77 %
+where the theorem says a few percent, and the cross channel `χ²g₅ ≥ 0` measures −3.6 to +3.3.
+**No live, implementable statistical-arbitrage edge is supported by anything in this programme**,
+and round 3 computed no PnL number at all, by design and in advance.
 
 ## Process note
 
@@ -119,6 +161,20 @@ and check, element by element, that the control actually differs from the data i
 Corollary: **always test the series that generates PnL, not the series you fitted the model to** —
 here they differ by one deleted increment per month, and that difference is the whole result.
 
+**Sharpened again 2026-08-11 by problem 7's third applied test: validate the *gates* on ground
+truth, not only the statistics — and check whether your test statistic can fail.** That round
+validated every *statistic* against matched simulation before freezing, which caught two unusable
+ones. It did not do the same for its *gates*, and both blocking gates turned out to be blind:
+the anchor-local cointegration gate passes at 0.90 on an exactly-cointegrated series at the
+calibration `κ` and at ≤ 0.14 at the realised one, and the `β`-stability gate is insensitive to a
+`β₀` random walk five times `β₀`'s own size. A gate that fires tells you nothing until you know
+what it would have said on data that obeys the model. **The adversarial pass added a second rule of
+the same family**: before reading a rejected null as evidence, check whether the statistic could
+have gone the other way — that round's headline test (`D_trip > 0`, pooled `p = 0.0021`) is
+non-negative anchor-by-anchor by construction, and 99.5 % of its pooled value comes from the
+non-negative term. Rule going forward: for every primary statistic, state the configuration of the
+data that would make it fail, and confirm that configuration is reachable.
+
 ## Natural next steps (not started, listed for whoever picks this up)
 
 1. Problem 1's masking counterexample → the missing two-sided Tauberian lemma.
@@ -130,8 +186,42 @@ here they differ by one deleted increment per month, and that difference is the 
 4. Problem 1's validation bridge to xauusd_system's measured crossover horizons needs
    per-instrument τ_m (sign-autocorrelation cutoff) measurements that don't currently exist in
    either repo.
-5. **Problem 7's mis-specification item — hedge-ratio error — is now THEORY-COMPLETE, and what
-   is missing is a third applied test on a genuine two-asset constructed pair.**
+5. **Problem 7's mis-specification item — hedge-ratio error — is THEORY-COMPLETE, the third
+   applied test has now been RUN on a genuine estimated-`β` pair, and it did not get far enough
+   to test the mechanism. A fourth is needed, and its requirements are now specific.**
+
+   *Round 3 (2026-08-11, `applications/problem7_statarb_realpair_results.md`; verified the same
+   day, CONFIRMED).* Binance spot×spot cross-coin pairs, `β` by Engle–Granger, 1 596 pairs
+   screened on the first 40 %, 146 admissible, symbol-disjoint panel of 6 stratified on `χ̂²`.
+   Verdict **NOT RUN** on the frozen anchor-local-admissibility clause and, independently, on the
+   `β₀`-drift-null clause. Attributed: `κ` collapsed market-wide (median `Θ@730d` 14.36 → 2.52
+   over all 1 596 pairs, same factor for rejected as for admitted), so the cointegration gate lost
+   its power rather than detecting broken cointegration; and `Z_β`, the gate meant to screen for
+   drifting hedge ratios, is blind to a `β₀` random walk five times `β₀`'s own size. The rate and
+   path arms were declared NOT RUN *in advance* on screening evidence (0.6–2.3 band reversals per
+   28-day window against the 8 required) and **no PnL number was computed**.
+
+   **What a fourth round needs, in dependency order** (this supersedes the bullets below, which
+   are kept because their reasoning still stands and rounds 2–3 confirmed most of it):
+   * an instrument whose `β₀` is **structurally pinned but still estimated** — dual-listed shares,
+     two share classes of one issuer, an ETF against a sub-basket. Crypto majors' cointegrating
+     relations are measurably not stable over the spans the theorem needs;
+   * **`Θ` over a trader-realistic anchor-local lookback large enough that exact Model M passes
+     that lookback's own cointegration gate at ≥ 50 %** — checkable in simulation before freezing,
+     and the cheapest single lesson of round 3;
+   * nulls calibrated at **held-out** parameters, carrying a non-zero `β₀`, and *verified to
+     reproduce the real anchor-local `κ̂`* — round 3's nulls were calibrated on the full sample and
+     under-reproduce the realised anchor-local `κ̂` for 3 of 6 pairs, and both headline statistics
+     are linear in it;
+   * a primary statistic that is **not non-negative by construction**: the signed, `χ`-specific
+     cross channel `Θ̂·mean(m̂_op1 ν) → χ²g₅` is the natural candidate, and it is the one round 3's
+     panel already fails;
+   * training windows disjoint from the selection sample at **every** span in the grid (round 3's
+     longest span overlaps the screening subsample at 61 % of anchors);
+   * and only then a PnL arm, which is where `ℬ/𝒜 ∈ [1.64, 2]`, Corollary 8, Corollary 9's `√τ`
+     law and Theorem 9 actually live.
+
+   *The round-2-era design notes, retained — rounds 2 and 3 bore most of them out:*
    Attempt 2 (`notes/problem7_statistical_arbitrage/attempt2_hedgeratio.md`, adversarially
    verified 2026-08-10) quantifies the item that the two paragraphs below identify as the
    outstanding one. It is no longer open as *theory*; it is open as *evidence*. The two applied

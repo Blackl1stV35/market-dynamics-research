@@ -533,3 +533,236 @@ next instrument class must have a `β₀` **structurally pinned** (dual-listed s
 sub-basket, two share classes of one issuer) yet still estimated. This round adds a checkable
 pre-flight condition: **`Θ` over the anchor-local window must be large enough that exact Model M
 passes the anchor-local gate at ≥ 50 %** — measurable in simulation alone, before freezing.
+
+#### Hedge-ratio real-pair test — adversarial verification, 2026-08-11 → **CONFIRMED (verdict), with five write-up corrections and two design weaknesses**
+
+Independent re-derivation with code that imports none of `p7_rp_*`: own Engle–Granger (own OLS,
+own ADF regression, MacKinnon `N = 2` used only for the p-value *mapping*), own Model-M simulator,
+own batching, own `t`-test, own `κ`-decay pass on a fresh random 400-pair subsample, own `Z_β`
+sweep. All of it in `research/problem7_statarb/p7_rp_adversarial_verify.py` (checks A–F,
+independently runnable).
+
+**What reproduces exactly.** G7's admissible fractions (0.363 / 0.205 / 0.053 / 0.222 / 0.006 /
+0.099 at `T_max = 730 d`) to three decimals; every exploratory statistic recomputed from the raw
+per-anchor `.npz` — `D_trip` per pair at all four spans, pooled `t`/`p` (0.0021 at 112 d, 0.0215 at
+224 d), the `Γ₀`/`2Γ₁` decomposition, `Ĝ₂` ratios, `R̂W`; V6's full coverage table
+(0.853–0.870 at `n_b = 2`, the only passing level); `corr(u, Δx)` = 0.9981–0.9998; the breadth arm
+(median admissible 0.094, 4 of 146 ≥ 50 %, `Θ@730d` 28.58 → 3.73, 20 of 146 ≥ 12 out of sample).
+Data QC independently checked: 48 898 aligned bars, 7 gaps > 1 h in 5.6 years. **No PnL exists
+anywhere in the round** (the only occurrences of the word are disclaimers).
+
+**Pre-registration integrity: clean.** `git diff 0afa5ba HEAD` on the pre-registration file is
+empty; every run script post-dates the freeze commit by 11–78 minutes; `screen.py`, `screen2.py`
+and `form_panel2.py` slice to `[:ns]` everywhere it matters (checked line by line); the four
+`synthetic_validation*.py` files load no price file at all; no NaN-driven exclusions; every anchor
+enters every batching; both tails of every null are reported.
+
+**The verdict survives, and the binding gate is not a specification artifact.** Sweeping the ADF
+lag length of the anchor-local Engle–Granger over 0 / 6 / 24 / 48 moves the admissible fractions to
+at most **0.427** (IOST/KSM at lag 0) and leaves **6 of 6 pairs below 50 % at every lag**. §9.4
+fires under every reading of both ambiguous choices.
+
+**The two headline attributions are confirmed, one of them more strongly than claimed.**
+
+* *`κ` collapse.* An independent 400-pair random subsample with an independently written AR(1) fit
+  gives `Θ@730d` 14.33 → 2.43 (reported 14.36 → 2.52), admitted 28.24 → 3.09, rejected
+  13.86 → 2.33 — and the collapse survives a **completely different estimator** (ACF at `h = 168`:
+  13.19 → 3.18), so it is not an artifact of the lag-1 AR(1). Not a winner's curse: confirmed.
+* *`Z_β` blindness.* Confirmed and **understated**. Extending the sweep two decades past the
+  document's grid, the simulated `Z_β` median moves 0.82 → 0.99 as `σ_β` goes 0 → 1e−2, i.e. at a
+  `β₀` wander of **3.3 — five times `β₀` itself** — `Z_β` is still inside its own null. G6 has no
+  power against `β₀` drift over eight orders of magnitude, not six.
+  **A finding the round leaves on the table follows immediately:** the *real* held-out `Z_β` is
+  **3.92** (IOST/KSM) and **2.24** (XLM/RSR) against a Model-M null whose median is 0.82 at zero
+  drift and still only 0.99 at a `β₀` wander of 3.3. For 2 of 6 pairs the block-to-block dispersion
+  of `β̂` is therefore outside what Model M produces **with or without** the drift alternative —
+  so N5's failure to separate from N1 is not only an identification problem, it is a place where
+  *neither* null reaches the data. That is evidence *against* Model M's account of `β̂`'s
+  dispersion in these pairs, and it is recorded here for the first time.
+
+**Five corrections to the write-up (none changes the verdict).**
+
+1. **The nulls are calibrated at the FULL-sample parameters, not the held-out ones.**
+   `p7_rp_nulls.py` sets `cal = {kappa_full, s_full, sigB_full, chi_full, driftB_full}`; §2 and the
+   §6 attribution table both say "at the pair's **held-out** `κ`". `κ_full` is **1.4–3.9×**
+   `κ_heldout` (e.g. AVAX/NEAR 7.28e−4 vs 1.86e−4). Re-running V9 at the true held-out calibration
+   gives median G7 pass rates of **0.00–0.14** instead of the reported 0.012–0.196, so
+   IOST/KSM (0.363), AAVE/COMP (0.205) and STORJ/BAT (0.222) sit **above** the correctly-labelled
+   null's q95 and the sentence "five of six real pass rates lie inside the held-out-`κ` null's own
+   5–95 % band" does not survive. The direction *preserves and strengthens* the conclusion — the
+   real pairs are at least as certifiable as an exactly-cointegrated pair at their own realised
+   `κ`, so G7 measured lost power rather than broken cointegration — but the sentence is wrong as
+   written.
+2. **The V9 null's `c` sub-gate is mis-matched by construction.** Model M is simulated with
+   `β₀ = 0`, so the null's `c = 2·fee·(1+|β̂|)/s` is missing the `(1+|β̂|)` factor the real pairs
+   carry (`|β̂| = 0.44–1.04`). Measured: the null's `c` sub-gate passes at **0.47–0.65**
+   (AAVE/COMP) and **0.58–0.65** (STORJ/BAT) where the real data passes at 0.69 and 0.97. The
+   null's ALL-gate rate is therefore depressed for 3 of 6 pairs by a mechanism unrelated to
+   Engle–Granger power. Engle–Granger is the binding sub-gate in the null everywhere anyway
+   (0.01–0.31), so the qualitative reading holds.
+3. **§4(ii)'s first reason for P3 being unidentified is not supported.** "The panel's `χ̂²` range
+   collapses 0.253 → 0.130 out of sample, below §9.1's own ≥ 0.15 requirement" is an artifact of
+   measuring the held-out `χ̂` at the **full-sample re-fitted `β`**. At the **frozen screening `β`**
+   — the `β` a trader holds, and the convention the 146-pair stability check itself uses — the
+   panel's held-out `χ̂` is −0.095 / −0.107 / −0.254 / −0.315 / −0.542 / −0.327,
+   `corr(χ̂_screen, χ̂_heldout) = 0.852`, and the held-out `χ̂²` range is **0.284 — above the
+   ≥ 0.15 requirement**. The two halves of the document's own argument use two different `β`
+   conventions. P3 remains unidentified on its *second* reason (the 4–5× compression of the
+   response relative to the closed-form regressor), which is unaffected.
+   *(The unsourced 146-pair figures are correct: `corr = 0.833`, Spearman on `χ̂²` = 0.710,
+   24/146 sign flips — reproduced exactly, though no committed script computes them.)*
+4. **The cross term is graded against the wrong yardstick.** "−3.6 to +3.3 against a closed-form
+   `χ²g₅ ∈ [0.004, 0.415]` — an order of magnitude too big" compares an estimate to a limit
+   constant the document elsewhere forbids comparing to. The matched null's own 5–95 % band on the
+   same statistic is **[−1.5, +2.0]**. On that yardstick the real cross term is outside for **3 of
+   6** pairs (IOST/KSM +3.35, AAVE/COMP −2.69, XLM/RSR −3.65) and inside for 3. "Model M does not
+   describe the covariance between the trader's mean error and the hedge-ratio wander" holds for
+   half the panel, not all of it.
+5. **Minor numeric inconsistency.** The §6 attribution table gives the closed-form `χ` effect as
+   "8–33 %" where §4(ii) gives "0.4–44 %". The latter is right (`χ̂²·(g₃/4 − g₁)/g₁` at the
+   full-sample `χ̂`).
+
+**Two design weaknesses the round does not flag as such.**
+
+* **P4's null is close to a design tautology.** `D_trip = Θ̂·mean(ν²)/2 + Θ̂·mean(m̂_op1 ν)`, and
+  the first term is non-negative **anchor by anchor**. Measured, it supplies **99.5 %** of the
+  pooled 224 d value (2.500 of 2.513) and 80.5 % at 112 d. So "pooled `D_trip > 0` at
+  `p = 0.0021`" tests a quantity the construction makes positive whenever `β̂_T ≠ β̂_L` — which is
+  every finite sample — and only a strongly negative cross term could overturn it. The document
+  notes the term is "mechanically ≥ 0" and still calls the sign test "the decisive contrast"; the
+  informative content is the magnitude, not the sign. Both surviving CONFIRMING-style clauses are
+  also graded inside very wide bands: P2's spans a factor of **5.9–7.7** (XLM/RSR is inside by
+  0.1 %: 2.660 against a q95 of 2.663) and P4's a factor of **17–180**. They exclude gross
+  mis-scaling and little else.
+* **The "matched" null is not matched on the parameter that scales both headline statistics.**
+  The real median anchor-local `κ̂` at `T = 224 d` lies **outside N1's 5–95 % band, high, for 3 of
+  6 pairs** (IOST/KSM 4.48e−3 against a band ending at 2.78e−3; STORJ/BAT and ADA/XTZ marginally
+  out). `D_trip` and `Ĝ₂` are both linear in `Θ̂ = κ̂T`, so part of the real-vs-null excess is a
+  `κ` mismatch rather than hedge-ratio physics. A crude `κ̂`-normalisation leaves P2 at 5/6 in band
+  and moves STORJ/BAT's `D_trip` *into* band, so nothing flips — but the mismatch is real and
+  undisclosed. Relatedly, **N4's fitted fast-component weight sits at the lower boundary of its own
+  grid (`w = 0.05`, from `linspace(0.05, 0.95, 19)`) for 5 of 6 pairs**, so "the residual is
+  90–95 % a single slow OU" and "N1 and N4 agree to within a few percent" are partly grid
+  artifacts, and N4 fails to reproduce the real anchor-local `κ̂` either. §9.5's mandatory
+  conclusion — "nothing in §4 is attributable to the OU specification" — is therefore **not
+  established**.
+
+**One undisclosed structural overlap (backward-looking, so not look-ahead).** For the longer spans
+the *training* windows reach back into the screening subsample that selected the pairs: **9.4 % of
+anchors at `T = 112 d`, 18.7 % at 224 d, 37.4 % at 448 d, 61.4 % at 730 d.** The pre-registration
+discloses this only for `β̂_L`. Restricting to anchors whose training window lies entirely after the
+split moves the headline pooled `p` from 0.0021 → **0.0082** (112 d) and 0.0215 → **0.0540**
+(224 d, 5/6 → 4/6 pairs positive). No future data is used anywhere; but "held out" is a weaker
+description at the long spans than the document implies.
+
+**Two pre-registration-compliance gaps.** (i) **Arm 4** (`κ̂` from the ACF ladder at
+`h ∈ {24, 168, 720}` instead of the AR(1) MLE) is the only one of the thirteen arms with **no
+disposition at all** — neither run nor excused — and it is the arm that would have tested the
+sensitivity of `D_trip` and `Ĝ₂` to exactly the estimator that honest-limitation 3 says is 2–7×
+upward-biased. (ii) `results/cost_model.json` was produced at 19:52, **33 minutes after** the
+pre-registration freeze commit (19:20) and after the first held-out numbers existed (19:39), while
+the pre-registration's own header states it was written after "a measured per-leg cost model".
+Immaterial — `c̃` enters no primary statistic and the rate arm is NOT RUN — but undisclosed.
+
+**One reproducibility defect.** The per-pair null seeds are `SEED + abs(hash(key)) % 100000` with
+`key` a Python `str`, and CPython randomises string hashing per process: three fresh interpreters
+give 20 201, 1 515, 99 320 for `"IOST/KSM"`. **The reported nulls cannot be regenerated**, contrary
+to the pre-registration's §11 reproducibility clause. Immaterial at 2 000 draws for N1/N2
+quantiles; material for V9's 100-replication medians and N5/N5r's 400-replication bands.
+
+**Net.** **CONFIRMED.** The NOT-RUN verdict is right, reproduces independently, and is robust to
+every specification choice tested. The round's two contributions — the market-wide `κ` collapse and
+the demonstration that a design's *gates* need ground-truth validation just as its statistics do —
+both survive verification, and the `Z_β` finding is stronger than reported. The exploratory section
+is more fragile than it reads: its one clean clause (P2) sits in a factor-7.7 band against a null
+mis-calibrated in `κ` for half the panel, its headline significance test is near-tautological by
+construction, and its two-timescale control is a grid-boundary artifact. **The hedge-ratio
+mechanism still has not been tested, and this verification does not move it closer.**
+
+**What a fourth round must add**, on top of the round's own prescription (a structurally pinned but
+still estimated `β₀`, and `Θ` large enough that exact Model M passes the anchor-local gate at
+≥ 50 % in simulation before freezing):
+
+* calibrate every null at the **held-out** parameters and *verify* that the null reproduces the
+  real **anchor-local** `κ̂` distribution, not merely the full-sample `κ̂`;
+* give the null a non-zero `β₀` so that gates involving `β̂` (here, `c`) are matched;
+* replace the `D_trip > 0` sign test with a statistic that is **not** non-negative by construction
+  — the cross term `Θ̂·mean(m̂_op1 ν) → χ²g₅` is the natural candidate: it is signed, it is
+  `χ`-specific, and it is the one the panel already fails;
+* require an evaluation window whose *training* side is disjoint from the selection sample at
+  every span in the grid;
+* fix the seeding (`hash()` on a `str` is not reproducible) and give the two-timescale control a
+  grid whose optimum is interior.
+
+---
+
+### Problem 7 — consolidated state of the **applied** programme after three rounds (2026-08-11)
+
+The theory side is settled and is not at issue below: attempt 1 (OP1, the directly-observed OU
+spread) and attempt 2 (the hedge-ratio extension) are both proven and both adversarially verified,
+attempt 2 with one DOWNGRADE (the `χ ≠ 0` rate theorem omits a channel linear in `β̂`'s error).
+What follows is only the record of trying to **see either mechanism in data**.
+
+| | test 1 — NYMEX front calendar spreads | test 2 — crypto perp–spot basis | test 3 — Binance spot×spot cross-coin pairs |
+|---|---|---|---|
+| date / branch | 2026-08-06, `applications/problem7-statarb-test` | 2026-08-06, `applications/problem7-statarb-perpbasis` | 2026-08-11, `applications/problem7-statarb-realpair` |
+| hedge ratio | contractual `(+1, −1)` | same asset, weight 1 | **estimated, Engle–Granger OLS** |
+| theorem addressed | OP1 only | OP1 only | **the hedge-ratio theorem** (first attempt ever) |
+| stated verdict | REFUTING → **DOWNGRADED** to a NO-GO on the instrument | **NOT RUN** (narrowly; DOWNGRADED) | **NOT RUN** |
+| verified verdict | DOWNGRADED | DOWNGRADED | **CONFIRMED** (this pass) |
+| what actually failed | the **traded** series ≠ the **modelled** series: the PnL rule deleted the monthly roll increment, which carried 55–124 % of the measured reversion, so the PnL-bearing stream had a unit root | the **traded regime** ≠ the **screened regime**: `c = c̃/s` moved 1.32 → 4.86 between calibration and evaluation, and only 1 of 57 instruments passed the screen | the **reversion speed** collapsed market-wide: median `Θ@730d` over all 1 596 screened pairs fell 14.36 → 2.52 between sample halves, so the anchor-local cointegration gate lost its power |
+| PnL computed | yes (and negative before costs in 3 of 4) | partially | **none at all** — the rate and path arms were declared NOT RUN *in advance*, on screening evidence (0.6–2.3 band reversals per window against the 8 required) |
+| the transferable by-product | on an increment-permuted martingale placebo the fitted `1/T` slope is negative in 66.5 % of runs, so "more data helped" is not evidence of an estimation-error law | below ≈ 2 band reversals per window the pipeline returns a *negative* realised rate on data that is exactly an OU obeying the theorem — a floor discoverable in simulation | **validate the gates on ground truth, not only the statistics**: the same G7 gate passes at 0.90 on exact Model M at the screening `κ` and ≤ 0.14 at the realised one, and `Z_β` — the theory-calibrated `β`-stability screen — is blind to a `β₀` random walk five times `β₀`'s own size |
+
+**Three rounds, three different obstructions, and they are strictly nested in sophistication.**
+Test 1 failed at the *instrument* (the object traded was not the object modelled). Test 2 failed at
+the *regime* (the object traded was modelled, but in a different cost world than it was screened
+in). Test 3 closed both of those holes — measured absent, with numbers: `corr(u, Δx) ≥ 0.9981`,
+`c` never leaving 0.008–0.047 where `𝒜_eff` is flat to < 0.1 %, execution-lag loss 0–8 %, 146
+admissible pairs instead of 1 — and failed at the *parameter it had gated on rather than defended*.
+Each round's post-mortem correctly named the next round's binding constraint and each round then
+found it had moved again.
+
+**What is now known about the instrument classes, independent of any theorem.** Cross-coin spot
+pairs are on every fidelity axis the best instrument this programme has used, and they are still
+not a usable test bed: out of sample **92–93 % of 1 596 pairs fail `Θ@730d ≥ 12`** whether or not
+they passed a screen designed to select for it, and anchor-local Engle–Granger certifies
+cointegration at ≤ 44 % of anchors under the most favourable ADF specification tested. Calendar
+spreads carry their reversion inside an event no position holder can hold through. The perp–spot
+basis is a 5–20 bp object whose cost ratio is order 1.
+
+**Status of the two theorems as *evidence*, stated plainly.**
+
+* **OP1** — proven, verified; **never confirmed or refuted on data.** Test 1 could not bear on it
+  (unit-root traded series); test 2 could not run.
+* **The hedge-ratio theorem** — proven, verified (with the `χ ≠ 0` DOWNGRADE); **never tested on
+  data at all.** Test 3 is the only round that even *could* have tested it, and its primary did not
+  run. Its exploratory numbers are not evidence for the mechanism: the headline significance test
+  (`D_trip > 0`) is non-negative by construction and 99.5 % of its pooled value comes from that
+  non-negative term; the one clean clause (P2, the level of `Γ₂`) is graded inside a factor-7.7
+  band against a null mis-calibrated in `κ` for half the panel. The two exploratory numbers that
+  are *not* construction-guaranteed both point the other way: the induced random-walk share is
+  14–77 % against a theorem prediction of "a few percent", and the cross term `→ χ²g₅ ≥ 0` measures
+  −3.6 to +3.3 and lies outside the matched null for 3 of 6 pairs.
+* **Live edge** — **none is supported, and none was claimed.** No PnL number exists in round 3, and
+  rounds 1–2's were negative or unusable. Nothing in this programme currently supports an
+  implementable statistical-arbitrage strategy.
+
+**What a genuine POC would still require** (union of the three post-mortems, in dependency order):
+
+1. an instrument whose `β₀` is **structurally pinned but still estimated** — dual-listed shares,
+   two share classes of one issuer, an ETF against a sub-basket — so that `β₀` drift is bounded by
+   construction rather than by a screen that has been measured to have no power;
+2. `Θ` over a **trader-realistic anchor-local lookback** large enough that exact Model M passes
+   that lookback's own cointegration gate at ≥ 50 % — a pre-flight check runnable in simulation
+   before freezing, and the single cheapest thing this programme has learned;
+3. ≥ 8 completed band reversals per evaluation window (below ≈ 2 the pipeline is known to return a
+   negative rate on data that obeys the theorem exactly), with ≥ 12 non-overlapping windows;
+4. a traded increment that *is* the modelled increment (`corr ≥ 0.97`), verified out of sample;
+5. `c = c̃/s` measured on the **held-out** sample, at a cost tier that needs no fill assumption;
+6. nulls calibrated at held-out parameters and **verified to reproduce the real anchor-local
+   `κ̂`**, with a non-zero `β₀` so that `β̂`-dependent gates are matched;
+7. a primary statistic that is **not** non-negative by construction — the cross channel `χ²g₅` is
+   the natural candidate;
+8. and only then a PnL arm, which is where the theorems' actual claims (`ℬ/𝒜 ∈ [1.64, 2]`,
+   Corollary 8, Corollary 9's `√τ` law, Theorem 9) live.

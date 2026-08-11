@@ -15,6 +15,31 @@ document is organised so that each of their named defect classes is answered wit
 
 ---
 
+> **ADVERSARIALLY VERIFIED 2026-08-11 — VERDICT: CONFIRMED, with five corrections to this
+> document and two design weaknesses it does not flag.** The NOT-RUN verdict reproduces from
+> code that imports nothing from `p7_rp_*` and is robust to every specification tested (an ADF
+> lag sweep 0/6/24/48 leaves 6 of 6 pairs below 50 %). Both headline attributions reproduce, and
+> the `Z_β` one is stronger than claimed. **Corrections, in the order they appear below:**
+> (1) §2/§6 — the nulls are calibrated at the **full-sample** parameters, not the held-out ones
+> (`κ_full` is 1.4–3.9× `κ_heldout`); at the true held-out calibration V9's median pass rate is
+> 0.00–0.14, so "five of six real rates inside the held-out-`κ` null's 5–95 % band" does not
+> survive (the direction strengthens the conclusion). (2) §2 — the V9 null's `c` sub-gate is
+> mis-matched because Model M is simulated with `β₀ = 0`. (3) §4(ii) reason 1 — the `χ̂²`-range
+> collapse is an artifact of measuring held-out `χ̂` at the **re-fitted** `β`; at the frozen `β`
+> the panel's held-out `χ̂²` range is **0.284**, above the ≥ 0.15 requirement. (4) §4(iii) — the
+> cross term should be graded against the matched null's own band `[−1.5, +2.0]` (3 of 6 out),
+> not the closed form. (5) §6 — "8–33 %" should read "0.4–44 %". **Weaknesses:** `D_trip`'s
+> quadratic term is non-negative anchor-by-anchor and supplies 99.5 % of the pooled 224 d value,
+> so P4's sign test is near-tautological; and the "matched" null does not reproduce the real
+> anchor-local `κ̂` for 3 of 6 pairs, which is the quantity both headline statistics are linear
+> in. Also: training windows overlap the screening subsample at 9–61 % of anchors depending on
+> span (backward-looking, so not look-ahead, but undisclosed); arm 4 has no disposition; the null
+> seeds use `hash()` on a `str` and are not reproducible. Full record and the fourth round's
+> requirements: `ROADMAP.md`, "Hedge-ratio real-pair test — adversarial verification".
+> Verification code: `research/problem7_statarb/p7_rp_adversarial_verify.py`.
+
+---
+
 > ## THE HEADLINE, STATED FIRST
 >
 > **The frozen decision rule declares the primary test NOT RUN, and it is right to.**
@@ -874,4 +899,5 @@ That is now the measured situation, and the added evidence sharpens the requirem
 | `research/problem7_statarb/p7_rp_arms.py` (+ `rp_arms.json`) | robustness arms 2/3/6/7/9/10, and the not-run arms' reasons |
 | `research/problem7_statarb/p7_rp_breadth.py` (+ `rp_breadth_g7.json`) | arm 13: G7 on all 146 admissible pairs |
 | `research/problem7_statarb/p7_rp_kappadecay.py` (+ `rp_kappadecay.json`) | the added `κ`-collapse attribution over all 1 596 pairs |
+| `research/problem7_statarb/p7_rp_adversarial_verify.py` | **the adversarial verification pass** (2026-08-11): independent Engle–Granger + ADF lag sweep, independent Model-M simulator, `D_trip`/P2/P5 and the `Γ₀`+2`Γ₁` decomposition rebuilt from the raw `.npz` with hand-written batching, V9 with a sub-gate breakdown at three `κ` calibrations, the `κ`-collapse pass on a fresh 400-pair subsample with two estimators, the extended `Z_β` sweep, and the `χ`-stability figures at the frozen vs re-fitted `β` |
 | `applications/problem7_statarb_realpair/*.py` (+ `results/screen*.json`, `panel_final.json`, `synthetic_validation*.json`, `cost_model.json`) | the pre-registration-stage artefacts, all frozen before this run |
