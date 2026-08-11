@@ -4,7 +4,11 @@
 **updated 2026-08-09** with survey area #7 / problem 8 (design + gate stage, in progress);
 **updated 2026-08-10** with problem 8's second dev-scale gate run and its adversarial verification;
 **updated 2026-08-11** with problem 8's third dev-scale run — the first measurement of design
-§7.4(d4), the first positive result in the problem — and its adversarial verification.
+§7.4(d4), the first positive result in the problem — and its adversarial verification;
+**updated again 2026-08-11** with problem 8's **fourth** dev-scale run and its verification —
+the first *direct*, baseline-free measurement of the directional hypothesis, the discovery that
+the comparison arm every prior statistic was measured against is worse than a constant, and the
+decision to **stop the hypothesis-testing investigation there**.
 Full detail and verification chains in `ROADMAP.md` and `notes/*/attempt*.md`.
 This file is the compressed executive view.
 
@@ -19,9 +23,11 @@ This file is the compressed executive view.
 | 5 | N-player execution rigidity | genuinely deep | **CONFIRMED** — full convex-cost rigidity theorem, extending a 2026 published result from the quadratic case to the general convex case |
 | 6 | Volterra pathwise uniqueness | genuinely deep | **STILL OPEN, as expected** — two new confirmed theorems (one answering a question the source paper posed as open), problem genuinely harder than 1-4 |
 | 7 | Break-even data span for OU stat-arb (survey area #6) | high tractability | **SOLVED (a),(b); (c) as a sketch; (d) REFUTED-as-posed and restated** — the strongest single result in the programme: an explicit, adversarially verified `1/T` law for the plug-in Bertram policy. Priority for the *oracle-side* closed forms lost to a contemporaneous preprint (see below); the estimation layer is untouched by anyone. **Pre-registered real-data test run 2026-08-06 and then adversarially verified the same day: every number reproduces (byte-exactly from the frozen seed) and there is no look-ahead, but the verdict is DOWNGRADED from REFUTING to a NO-GO on the instrument — the PnL rule deletes the monthly roll increment, which carries 124 % of HO's, 93 % of RB's and 55 % of NG's measured mean reversion, so the traded series is a unit-root process in all four cases and the test could not bear on OP1's applicability** |
-| 8 | Synthetic-simulation transport displacement as a lead indicator (survey area #7) | applied, empirical | **IN PROGRESS — design frozen-pending, gate stage live, NO OOS number computed, total GPU spend ~30 minutes. Now at a genuine STOPPING POINT pending one user decision.** The commissioning hypothesis was restated (Proposition 1: a simulator cannot lead its own conditioning set, so the testable residue is *comparative*) and the proposed quantum-classical RBM was replaced by **Arm Q0**, which has been **run and closes the quantum route on the user's own data**: the exactly-enumerated negative phase beats CD-25 by only ~0.47 nats and the capacity ladder is flat, so a better sampler has nothing to buy. G1/G2/positive control **PASS**. Three dev-scale runs and five adversarial passes later, the gate stage has falsified four things before any OOS number exists — a 4× generator under-dispersion (root-caused to the flow's **reference measure**, not to training, and **fixed**: dispersion ratio 0.26 → **0.979**, and 1.0035 once the paired discretisation drift is accounted for, against an analytic prediction of 0.997 made in advance); the design's own claim that the primary signal is "~92 % structurally collinear with a baseline input, and no amount of generator quality removes it" (**arithmetically wrong**; amendment A6, and the control set is now an open design decision); its two *new* gates, both of which pass for a generator that has learned nothing; and, in the third run, **discretisation as the explanation for the fidelity failure** (a common-random-numbers paired check: 4× the ODE steps buys ×1.03 of a needed ×1.68). **The third run also produced the problem's first positive result.** Design §7.4(d4) — CRPS skill against two conditionally uninformative references — passed on both: the generator beats the flow's own reference measure by +1.854 % and the *harder* primary reference (that same null handed the correct pooled fat tail for free) by **+0.787 %, CI [+0.215, +1.305], p = 0.00275**. So `μ̂_t` carries real conditional information. It is **not in the location**: that component is significantly *negative* (−0.572 %, CI [−1.052, −0.137]) — a fifth outcome the pre-registration never enumerated — and the adversarial pass (§M) shows the run does **not** determine whether the pass is carried by conditional scale or shape, because the `R5` reference is mis-scaled by 15.8 % by construction (`W` is not standardised). **`skill_d4` is a property of the GENERATOR, not of the transport signal**, so it does not touch L2/L3 for either family. **Current verdict: NO-GO on the 60–120 GPU-h frozen protocol; INCONCLUSIVE by design §7.6's own rule (four of five binding V2 flags fail; §7.4(b) fails for the third run running); and explicitly NOT a NO-GO for the directional hypothesis** — the location instrument resolves ρ ≈ 0.089–0.098 against a `ρ_floor` of 0.025, and the one new DIR-relevant number points the *other* way (the location channel is 2.2–3.3 σ from a pure-noise shift, implying a raw `ρ(m̂_t,Y) ≈ 0.035–0.048`, above the floor, while `Sminus_vs_D` gives `ρ_partial = −0.046` — i.e. the live failure mode is **L3 redundancy**, not absence of content). |
+| 8 | Synthetic-simulation transport displacement as a lead indicator (survey area #7) | applied, empirical | **INCONCLUSIVE by the design's own rule, and STOPPED there — with a measured direct null as the substantive finding. Design frozen-pending, gate stage complete as an investigation, NO OOS number ever computed, total GPU spend ~40 minutes.** Four dev-scale rounds and six adversarial passes. **The DIRECTION hypothesis — the commissioning question — now has a direct, baseline-free measurement for the first time: `ρ(s_dir, Y_{t+h}) = +0.0017`, CI [−0.058, +0.059]; A6-controlled −0.0120, CI [−0.063, +0.043]; every rung of the ablation ladder inside its own CI on Pearson, Spearman and Kendall alike.** It is **not refuted and not supported**: resolution at dev scale is ±0.05, i.e. 2.2× the pre-registered `ρ_floor` of 0.025, so genuine uncertainty survives only in the band `ρ ∈ (0.018, 0.05]` and only at a full protocol scale the design's own gates forbid buying (§7.6(iv) fires for the fourth consecutive run; §7.6(i) is not cleared). Two further findings make the stop decisive rather than merely cautious. **(a) The comparison arm the hypothesis is *defined against* does not work**: arm D's return head has out-of-sample **R² = −0.406** — worse than forecasting a constant, optimal shrinkage −0.005 — while the same network's log-RV head is fine (R² = +0.285), and arm S's *own* location head on identical inputs is properly shrunk (amplitude 0.121× the outcome's, versus arm D's 0.633×). So every `S vs D` statistic in the whole record was measured against a broken baseline, §7.6 clause 3's `ΔR²_OOS > 0` guard is currently **un-protective**, and the one apparently-significant DIR statistic of the run (`ρ(m̂, Y − f^D) = −0.073`) is **96 % an `m̂ ↔ f^D` agreement term** that vanishes to +0.006 when `f^D` is given a free coefficient. **(b) That exposes a specification defect in the design's own primary test** — P1's null `E[(Y − f^D)s] = 0` is the orthogonality condition of an *efficient* forecast, so it is false a priori against an inefficient one: the same *class* of defect §1.1 rejected Giacomini–White for. Amendment **A10** re-states P1 in Chong–Hendry form with the baseline entered freely; P2 (`ΔR²_OOS`) was already immune. The one prior positive DIR-relevant number (an indirect CRPS back-solve giving `ρ ≈ 0.035–0.048`) is **not corroborated** by the direct measurement and was retired by the same pass that produced it. Prior status, all of which stands: The commissioning hypothesis was restated (Proposition 1: a simulator cannot lead its own conditioning set, so the testable residue is *comparative*) and the proposed quantum-classical RBM was replaced by **Arm Q0**, which has been **run and closes the quantum route on the user's own data**: the exactly-enumerated negative phase beats CD-25 by only ~0.47 nats and the capacity ladder is flat, so a better sampler has nothing to buy. G1/G2/positive control **PASS**. Three dev-scale runs and five adversarial passes later, the gate stage has falsified four things before any OOS number exists — a 4× generator under-dispersion (root-caused to the flow's **reference measure**, not to training, and **fixed**: dispersion ratio 0.26 → **0.979**, and 1.0035 once the paired discretisation drift is accounted for, against an analytic prediction of 0.997 made in advance); the design's own claim that the primary signal is "~92 % structurally collinear with a baseline input, and no amount of generator quality removes it" (**arithmetically wrong**; amendment A6, and the control set is now an open design decision); its two *new* gates, both of which pass for a generator that has learned nothing; and, in the third run, **discretisation as the explanation for the fidelity failure** (a common-random-numbers paired check: 4× the ODE steps buys ×1.03 of a needed ×1.68). **The third run also produced the problem's first positive result.** Design §7.4(d4) — CRPS skill against two conditionally uninformative references — passed on both: the generator beats the flow's own reference measure by +1.854 % and the *harder* primary reference (that same null handed the correct pooled fat tail for free) by **+0.787 %, CI [+0.215, +1.305], p = 0.00275**. So `μ̂_t` carries real conditional information. It is **not in the location**: that component is significantly *negative* (−0.572 %, CI [−1.052, −0.137]) — a fifth outcome the pre-registration never enumerated — and the adversarial pass (§M) shows the run does **not** determine whether the pass is carried by conditional scale or shape, because the `R5` reference is mis-scaled by 15.8 % by construction (`W` is not standardised). **`skill_d4` is a property of the GENERATOR, not of the transport signal**, so it does not touch L2/L3 for either family — and at run 4, with the `R5` reference corrected, the split is finally determined: conditional **scale +0.723 %** and conditional **shape +0.703 %**, both significant and roughly equal, with the location channel significantly negative (−0.577 %). The primary skill survives a level-optimised reference (+0.753 %), bounding the train→eval drift objection; the standing sensitivity is that under the *plug-in* ensemble CRPS it would be +0.459 %, p = 0.068, i.e. would not pass. **Final verdict: NO-GO on the 60–120 GPU-h frozen protocol; DIR INCONCLUSIVE and stopped there, with the direct null as the finding and the scientific prior now decisively bearish on direct evidence rather than on accumulated nulls; MAG's only positive is a generator-fidelity result, and the transport statistic's incremental content has never been tested in either family.** |
 
-**Zero refutations across all seven** (problem 8 is still in its gate stage and has no verdict).
+**Zero refutations across all seven** (problem 8 reached no verdict: its gate stage returned a
+design-compliant INCONCLUSIVE, with a measured direct null as the substantive finding, and stopped
+there rather than buying a protocol its own gates forbid).
 Every verification pass found real content to confirm and real gaps to
 report; none of the seven attempts turned out to be hollow or fabricated. Three attempts (2, 4, 7)
 found and fixed real errors made earlier in this same research program (a misread theorem in
@@ -105,7 +111,29 @@ worked as designed, not just the initial-attempt machinery.
   construction warnings, both earned: use the *fair* ensemble CRPS or the criterion's strictness
   becomes a function of the path count; and standardise the empirical shape law before plugging
   model quantities into it, or the location/scale/shape decomposition silently mis-attributes its
-  own channels (§M.2).
+  own channels (§M.2). Applied at the fourth round with the second warning fixed, it splits the
+  pass cleanly: **conditional scale +0.723 % and conditional shape +0.703 %, both significant and
+  roughly equal**, location significantly negative, and the whole thing surviving a
+  level-optimised reference (+0.753 %) that bounds the train→eval drift objection.
+  **Added 2026-08-11 (fourth round) — a portable negative result about forecast-comparison tests
+  themselves.** The standard incremental-content test regresses a baseline's *forecast error* on
+  the candidate signal, `E[(Y − f^D)·s] = 0`. That null is the orthogonality condition of an
+  **efficient** forecast; against an inefficient `f^D` it is false *a priori* for every
+  `F_t`-measurable `s` correlated with `f^D`, and the rejection it produces is uninterpretable —
+  structurally the same objection that invalidated Giacomini–White for this design (§1.1) and, as
+  far as the searches here found, not stated about the encompassing form. Measured live: a baseline
+  with OOS R² = **−0.41** produced a "significantly negative" incremental statistic of which
+  **96 %** was the signal↔baseline agreement term, vanishing to zero the moment the baseline was
+  given a free coefficient; a *replicated* "the baseline under-fits its own input" finding turned
+  out to be **70 %** the baseline's own spurious loading. **The Chong–Hendry / Fair–Shiller form
+  (baseline entered freely, `δ̂` reported as a health diagnostic) is the fix, an `ΔR²`-style
+  comparison that estimates every coefficient freely is already immune, and the baseline's own R²,
+  optimal shrinkage and error-orthogonality belong in every run's output as first-class
+  diagnostics.** A companion diagnostic tell, also portable: when a forecaster is worse than a
+  constant on a near-unpredictable target, compare its emitted amplitude against another arm on the
+  identical information set — here a generative arm's location head sat at 0.12× the outcome's sd
+  where the direct forecaster sat at 0.63× — because that separates "the target is unforecastable"
+  from "this head has no shrinkage".
 
 ## What stayed open, honestly
 
@@ -115,11 +143,36 @@ survey's own depth ratings) these were flagged low-probability-of-clean-win goin
 calibration held. "Still open, here's the exact fence" was the correct outcome for the hardest
 targets, and is now a documented, precise fence rather than a vague one.
 
-**Problem 8 is open in a different sense: it is mid-protocol by design.** The hypothesis has not
-been tested and must not be, because two of the design's own pre-registered INCONCLUSIVE triggers
-are currently live (§7.6(i) — four of five binding V2 flags fail — and §7.6(iv) — §7.4(b) fails
-for the third consecutive run). That is the intended behaviour of a gate stage whose whole point
-is that inconclusiveness is discovered *before* the answer is seen rather than claimed after it.
+**Problem 8 is open in a different sense: it was stopped mid-protocol, by design, with a measured
+null in hand.** The hypothesis was never tested and must not be, because two of the design's own
+pre-registered INCONCLUSIVE triggers are live (§7.6(i) — four of five binding V2 flags fail, plus
+`V2b_selection_stable` — and §7.6(iv) — §7.4(b) fails for the fourth consecutive run). That is the
+intended behaviour of a gate stage whose whole point is that inconclusiveness is discovered
+*before* the answer is seen rather than claimed after it. **What is new at the fourth round is that
+"inconclusive" is no longer the *only* thing the stage can say.** The primary signal's directional
+content has now been measured **directly and baseline-free** — `ρ(s_dir, Y) = +0.0017`
+[−0.058, +0.059], A6-controlled −0.0120 [−0.063, +0.043], with every ablation rung inside its own
+CI on Pearson, Spearman and Kendall — so the bearish prior rests on evidence about the signal
+rather than on an accumulation of nulls. **The honest fence: uncertainty survives only in
+`ρ ∈ (0.018, 0.05]`, at a scale the gates forbid buying.**
+
+**Two findings from the fourth round are worth more than the null itself, because they invalidate
+what came before rather than extending it.** First, **the comparison arm the hypothesis is defined
+against does not work**: arm D's return head has OOS R² = **−0.406**, worse than a constant, with
+an optimal shrinkage of −0.005 — while the same network's log-RV head is fine (+0.285) and arm S's
+*own* location head, on identical inputs at identical capacity, is properly shrunk (amplitude
+0.121× the outcome's against arm D's 0.633×). So the defect is a free, unanchored quantile head
+rather than an unforecastable target, every `S vs D` number ever computed here was measured against
+it, and §7.6 clause 3's `ΔR²_OOS > 0` guard is currently **un-protective** — buying the frozen
+protocol before this measurement could have manufactured a REJECT out of the baseline's condition
+alone. Second, and consequently, **the design's own primary test carries a specification defect**:
+P1's null `E[(Y − f^D)s] = 0` is the orthogonality condition of an *efficient* forecast, false a
+priori against an inefficient one for every `F_t`-measurable `s` correlated with it — the same
+*class* of defect §1.1 rejected Giacomini–White for. It is exactly what produced the round's one
+apparently-significant DIR statistic (`ρ(m̂, Y − f^D) = −0.073`, of which 96 % is an `m̂ ↔ f^D`
+agreement term, collapsing to +0.006 with `f^D` free). Amendment **A10** re-states P1 in
+Chong–Hendry form with the baseline entered freely; P2 was already immune, so **the design has one
+sound and one unsound primary statistic, and only the unsound one was ever computed.**
 
 **The open question moved three times, and the third move is the one that produced an answer.**
 It was "can this generator produce a *calibrated* conditional law?" — **answered yes** (dispersion
@@ -133,16 +186,20 @@ at **+0.787 %, CI [+0.215, +1.305], `p_le_zero` = 0.00275**, stable across all f
 block lengths. **That is the first positive result in problem 8.** It is now a third question, and
 these three must not be merged:
 
-1. **Where is the conditional content?** *Not* in the location: the location component is
-   **−0.572 %**, CI [−1.052, −0.137], `p_le_zero` 0.990–0.995 at every block length — a **fifth**
-   outcome the pre-registration never enumerated (it foresaw a CI straddling zero, not one
-   excluding it from below). Whether the pass is carried by conditional *scale* or by conditional
-   *shape* is **undetermined**: the adversarial pass found that the reference used to split those
-   two channels (`R5 = m̂ + ŝ·W`) has width `sd(W)·ŝ = 1.186·ŝ`, i.e. sits **15.8 % wide** of the
-   generator's own calibrated scale, and the CRPS cost of that offset (−0.57 % to +0.41 %,
-   depending on the conditional outcome shape) is the same size as the entire shape channel and up
-   to 58 % of the scale channel. Re-scoring `R5` at `ŝ/sd(W)` is a few lines of CPU work and
-   settles it. **Do not quote the scale-vs-shape attribution until it is done.**
+1. **Where is the conditional content? — ANSWERED at round 4.** *Not* in the location: that
+   component is **−0.577 %**, CI [−1.032, −0.173] — a **fifth** outcome the pre-registration never
+   enumerated (it foresaw a CI straddling zero, not one excluding it from below). Whether the pass
+   was carried by conditional *scale* or *shape* was undetermined at round 3, because the reference
+   splitting those channels (`R5 = m̂ + ŝ·W`) had width `sd(W)·ŝ = 1.186·ŝ`, **15.8 % wide** of the
+   generator's calibrated scale. With `R5` re-scored at `ŝ/sd(W)`: **conditional scale +0.723 %
+   (CI [+0.278, +1.158]) and conditional shape +0.703 % (CI [+0.440, +0.977]) — both significant,
+   at roughly equal size**, i.e. about half of what round 3 attributed to scale alone. The
+   train→eval level-drift objection is also bounded and answered: R3's own level fitted to the
+   evaluation window (optimal `λ = 0.92`) still leaves **+0.753 %, CI [+0.164, +1.306]**, so only
+   ~0.10 pp of the headline is level drift. **The one sensitivity that must travel with any quote
+   of it:** under the *plug-in* ensemble CRPS the primary is +0.459 %, CI [−0.142, +1.022],
+   p = 0.068 — it would **not** pass. The fair estimator is correct and was pre-registered, so the
+   pass stands, but 46 % of the headline is the finite-ensemble correction.
 2. **Is the ~0.6 ACF amplitude deficit under-fitting or structural?** One branch is now **closed**:
    with common random numbers, the same base draws integrated at 8 and 32 ODE steps move the
    excess ratio by only ×1.008–1.062 where closing the gap needs **×1.68**, so discretisation is
@@ -153,27 +210,37 @@ these three must not be merged:
    clustering is an odd model to deliver that. One ~1 GPU-h experiment discriminates (ACF
    amplitude checkpointed at 10/20/40 epochs); it should be bought *after* the scope decision, not
    before.
-3. **Does any of this bear on the commissioning question?** **Not yet, and this is the honest
-   part.** `skill_d4` is a property of the **generator**, not of the transport functional; it says
-   nothing about whether the transport statistic adds anything over a matched direct forecaster
-   (L2/L3). The DIR family is still **INCONCLUSIVE, and explicitly not a NO-GO**: the location
-   comparison resolves ρ ≈ 0.089–0.098 against a `ρ_floor` of 0.025 (3.6–4× too coarse at dev
-   scale, 2.3× at full scale); the A6 control-set decision is still open, so "the DIR family" does
-   not yet name a fixed statistic; §7.6(iv) is explicit that a fidelity failure means the
-   hypothesis *was not tested*, never evidence against H0; and the one new DIR-relevant number
-   points the *other* way — the location channel sits **2.2–3.3 σ** away from what a pure-noise
-   shift of the observed size would cost, implying a raw `ρ(m̂_t, Y) ≈ 0.035–0.048`, i.e. **above**
-   `ρ_floor`, while `Sminus_vs_D` gives `ρ_partial = −0.046`. **The live DIR failure mode is L3
-   redundancy — "simulating reproduces what forecasting already knows" — not "there is no
-   directional content"**, and one free regression on an uncommitted `.npz` separates them.
+3. **Does any of this bear on the commissioning question? — MEASURED at round 4, and the answer
+   is a null.** `skill_d4` is a property of the **generator**, not of the transport functional, so
+   it never spoke to L2/L3 for either family. The transport signal itself now has a direct,
+   baseline-free measurement: `ρ(s_dir, Y) = +0.0017` [−0.058, +0.059]; A6-controlled **−0.0120**
+   [−0.063, +0.043]; `s⁻` +0.0145, `s_static` +0.0487, `s_shape` −0.0429, `s_loc` +0.0119,
+   `m̂` +0.0038 — all inside their own CIs, with Spearman/Kendall/sign-agreement null as well
+   (largest |Spearman| 0.031, smallest p 0.090, every sign-agreement within 0.008 of a coin flip).
+   The round-3 indirect inference (`ρ ≈ 0.035–0.048`, back-solved from a CRPS penalty under an
+   assumed noise model) is **not corroborated** — three independent direct estimators put it at
+   0.004–0.017 — though it is **not refuted**, since the direct CI does not exclude it. The label
+   stays **INCONCLUSIVE**: resolution ±0.05 is 2.2× `ρ_floor`; §7.6(iv) fires a fourth time and
+   §7.6(i) is not cleared; and the comparison arm is broken, so L2/L3 have never been meaningfully
+   tested in either direction. **What changed is the ground the bearishness stands on** — direct
+   evidence about the signal, not an accumulation of nulls against a baseline.
 
-Until (3) is answered, a V2c pass remains ≥ 86 % a statement about a trailing-state interaction
-that needs no simulation to compute. And one measurement this run added that generalises beyond
-problem 8: **`N*`, the sample size the estimator needs, is a random variable across generator
-training draws** — 340 vs 442 on two draws of an *identical* procedure whose validation loss agrees
-to 4 significant figures, because the calibration gate instruments only one of the three readout
-coordinates the estimator actually uses. Any sample-size sweep run at a single generator seed will
-re-measure training variance and call it a convergence exponent.
+Also settled at round 4: the A6 control-set decision's one un-measured input. `s_disp` lies
+**exactly** in the span of `[z_t, a_t, a_t·z_t]` (residual 1.9 × 10⁻⁸, confirming the algebraic
+argument the decision rested on), what survives the full control set is the entropic map's
+non-affine remainder `s_shape` rather than trailing-state leakage, and the resolution cost of the
+wider control set is **+3 % on `N*`** — not the order-of-magnitude blow-up the decision's own "most
+pessimistic reading" allowed for.
+
+Two measurements here generalise beyond problem 8. **(a) `N*`, the sample size an estimator needs,
+is a random variable across model training draws** — 340 / 442 / 366 across three draws of an
+*identical* procedure whose validation loss agrees to 4 significant figures, because the
+calibration gate instruments only one of the three readout coordinates the estimator actually uses.
+Any sample-size sweep at a single seed will re-measure training variance and call it a convergence
+exponent. **(b) Which resolution binds is a calculation, not a judgement.** Raising the path count
+buys only *Monte-Carlo* resolution — it lowers the attenuation λ = 0.821, moving ρ = −0.0120 to
+−0.0146 — while what binds is *event-count* resolution, which no amount of sampling supplies. That
+is what makes "stop, do not buy the sweep" arithmetic rather than fatigue.
 
 ## Process note
 
@@ -301,6 +368,45 @@ each earned by a specific mistake in the criterion that finally produced a resul
     moved. **Any `n`-sweep must run at least two model seeds and report calibration on every
     coordinate the statistic actually uses, or it will fit an exponent to seed noise.**
 
+**Sharpened again 2026-08-11 by problem 8's fourth run and its verification. Three more rules,
+and the first of them is the most portable thing the whole problem produced:**
+
+11. **Measure your baseline before you interpret anything measured against it — and a comparison
+    test whose baseline is entered at a forced coefficient of 1 inherits every one of its errors.**
+    The design's primary test regressed the baseline's *forecast error* on the signal, i.e.
+    `E[(Y − f^D)·s] = 0`. That null is the orthogonality condition of an **efficient** forecast; the
+    moment `f^D` is inefficient it is false *a priori* for every `F_t`-measurable `s` correlated
+    with `f^D`, and it fails in whichever direction that correlation points. Here the baseline's
+    out-of-sample R² was **−0.41** — worse than forecasting a constant, optimal shrinkage −0.005 —
+    and the test duly produced a "significantly negative" result of which **96 % was the
+    signal↔baseline agreement term**, collapsing to zero the instant the baseline was given a free
+    coefficient. Four rounds of `S vs D` statistics, and a replicated "the baseline under-fits its
+    own input" finding that turned out to be **70 % the baseline's own spurious loading**, were all
+    measured against it. **Report the baseline's own R², shrinkage and error-orthogonality in every
+    run as a first-class diagnostic, and prefer the Chong–Hendry / Fair–Shiller encompassing form
+    (baseline entered freely, `δ̂` reported) to any differenced form.** Note the asymmetry that made
+    this findable: an `ΔR²_OOS`-style comparison that estimates every coefficient freely is immune,
+    so a design carrying both statistics has one sound and one unsound test — and it is worth
+    checking which one you have actually been computing.
+12. **"Worse than a constant" is a diagnosis about regularisation, not about capacity or the
+    target.** The tell was that the *same network's* other head was fine (R² +0.285) and that a
+    second arm on the identical information set, at identical capacity, emitted a location forecast
+    with **0.12×** the outcome's amplitude where the broken one emitted **0.63×**. So it was not
+    "the target is unforecastable, every arm looks bad": one arm handled exactly that situation
+    correctly, because its architecture anchored it (a generative flow's reference measure pins the
+    location when the learned field contributes nothing) and the other had a free head with no
+    anchor and fitted noise at full amplitude. **When a forecaster is worse than a constant on a
+    near-unpredictable target, look for the missing shrinkage / early stopping / validation
+    selection before reaching for the capacity ladder.**
+13. **Deciding to stop is a claim, and it should be audited like one.** The test is not whether the
+    stop is comfortable but whether the stopping document behaves against its own interest: it kept
+    the label at INCONCLUSIVE rather than promoting a measured null to a verdict; it retired its own
+    best pro-hypothesis evidence on direct measurement; the items it added to the list were the two
+    that *invalidate* prior conclusions; and the purchases it declined were declined on an
+    arithmetic argument (path-count resolution cannot move a statistic whose event-count CI is what
+    binds) rather than on cost. **A stop that fails any of those four is fatigue wearing a
+    verdict's clothes.**
+
 ## Natural next steps (not started, listed for whoever picks this up)
 
 1. Problem 1's masking counterexample → the missing two-sided Tauberian lemma.
@@ -367,36 +473,38 @@ each earned by a specific mistake in the criterion that finally produced a resul
    theorem is about the expected long-run rate, not the dispersion of realised PnL over a finite
    horizon.
 
-6. **Problem 8's gate stage — the generator question is ANSWERED; the blocker is now one
-   commissioning decision, and the next move is free.**
-   `notes/problem8_synthetic_market_transport/gate_stage_results.md` §M.7 lists the queue; ROADMAP's
-   gate-stage section carries the costed version. **No RunPod spend is justified right now** — not
-   because of caution, but because every open question is either free or downstream of a decision
-   only the user can take. In order:
-   **(1)** **commit `dev_signals.npz`** (asked for in six sections) and run the four free CPU
-   measurements it unlocks: `ρ(m̂_t, Y)` directly, which converts the 2.2–3.3 σ pure-noise
-   comparison into a measurement; the shrunk-location CRPS scan over `λ ∈ [0,1]`; `s_dir`'s
-   residual on `[1, z_t, a_t, a_t·z_t]` at the real generator, which is exactly the input A6 has
-   been waiting on; and re-scoring `R5` at `ŝ_t/sd(W)` plus a level-optimised `R3` lower bound, which
-   settles whether the §7.4(d4) pass is carried by conditional scale or by conditional shape.
-   **(2)** put the **A6 control-set decision** and the **DIR/MAG scope question** to the user as
-   ONE question. A6 fixes what DIR *means* (control on `[z_t, a_t, a_t·z_t]`, or promote `s_shape`
-   to the DIR read-out, or declare the state × vol interaction in scope); the scope question asks
-   whether DIR is still what is being bought, given that the only demonstrated conditional content
-   is in the generator's **non-directional** dimension and that `skill_d4` is a property of the
-   generator rather than of the transport functional. Both are commissioning decisions, not fixes,
-   and neither should be taken unilaterally.
-   **(3)** fix the four V2b defects, and **amend design §7.2 so the bias target is the *smoothed*
-   analytic `AW₂^{(σ)}`** — as frozen, `s^mag` is an *unsmoothed* nested-OT statistic, i.e. the
-   bias screen has silently de-selected design §1.2's own central technical change and with it the
-   `n^{−1/2}` estimability basis. That is a dated amendment, not a patch.
-   **(4)** only after a "keep going" decision: the ~1 GPU-h epoch-checkpointed ACF, which is the
-   last cheap discriminator between under-fit and structural now that discretisation is closed.
-   **(5)** then `N ∈ {256, 512, 1024}` at **two generator seeds** and reported **per readout
-   coordinate** (a single-seed sweep would re-measure training variance and call it an exponent;
-   `N = 1024`, not 512, is the margin-carrying choice), then the capacity ladder, V0, V1, V4, V3.
-   Re-runnable verification: `p8_verify_section_L.py` (new — re-derives every §L/§M number from the
-   committed JSON alone), `p8_adversarial_verify.py`, `p8_review_fixes.py`.
-   **Do not rent the 4090 for the frozen protocol until §7.6(i) and §7.6(iv) are genuinely cleared**
-   — the pipeline is validated and ran the full dev configuration in 8.5 minutes, so the cloud
-   step is a solved problem waiting on the science, not the other way round.
+6. **Problem 8's gate stage — CLOSED as an investigation. Three free documentation items, then
+   conclude. Nothing left needs a GPU.**
+   `notes/problem8_synthetic_market_transport/gate_stage_results.md` §P.5.2 / §Q.8 carry the list;
+   ROADMAP's gate-stage section carries the reasoning. **No RunPod spend is justified** — the single
+   decisive fact is baseline-free and already measured: the transport-specific component of the
+   primary signal does not correlate with the outcome. In order:
+   **(1)** write **amendment A10** — P1 in Chong–Hendry form with the baseline forecast entered
+   freely and `δ̂` reported as a baseline-health diagnostic, the differenced (δ ≡ 1) form reported
+   but never binding. Free, and it must be dated *before* any OOS number exists. Record alongside it
+   the implementation gap that §N.1.5's A6 control set is in `design.md` but not in `cmd_dev`.
+   **(2)** **diagnose arm D's return head** (OOS R² = −0.41) and re-score every `S vs D` statistic
+   in the record against a corrected baseline. It cannot rescue DIR — a *working* baseline makes L3
+   strictly harder, and the suppression bound says even an implausibly good repaired baseline moves
+   the partial correlation to −0.03, inside the CI and the wrong sign — but it is the only
+   outstanding item that *invalidates* prior conclusions rather than extending them. Scope
+   regularisation/early stopping with the rung, not the rung alone.
+   **(3)** carry `skill_d4`'s plug-in CRPS sensitivity with every future quote of its headline
+   (+0.459 %, p = 0.068, i.e. it would not pass under that estimator), restoring a standing
+   condition the fourth round's write-up dropped.
+   **(4)** then **conclude**: DIR **INCONCLUSIVE** by §7.6's own rule with the direct null as the
+   substantive finding; MAG's `skill_d4` as the one positive, and a *generator* property; the
+   transport functional's incremental content untested in both families and unlikely on this
+   evidence. §7.6's INCONCLUSIVE branch is a complete, reportable outcome under the commissioning
+   instruction's "no partial complete", precisely because it is evaluable before any OOS number
+   exists — which is what four rounds have now done.
+   **Explicitly do not buy:** the capacity ladder in full, V0/V1/V4, the V3 re-run, the
+   `N ∈ {256, 512, 1024}` sweep, or the 60–120 GPU-h frozen protocol. If the problem is ever
+   resumed, what it inherits is: a validated pipeline that runs the full dev configuration in ~9
+   minutes, a calibrated generator with demonstrated conditional scale *and* shape content, a
+   settled control set whose resolution cost is measured at +3 %, a broken arm D, an unwritten A10,
+   a fidelity gap that four rounds could not attribute to discretisation or to capacity, and four of
+   five binding V2 flags still failing.
+   Re-runnable verification: `p8_verify_section_Q.py` (independent recomputation of the fourth
+   round), `p8_verify_section_P.py`, `p8_verify_section_L.py`, `p8_adversarial_verify.py`,
+   `p8_review_fixes.py`.
