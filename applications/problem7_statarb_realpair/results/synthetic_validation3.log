@@ -1,0 +1,18 @@
+chi=0.0 T=56d Theta=1.9 TL/T=32.1 | trip_full=0.696 trip_op1=0.538 ratio=1.29 disjoint=False | G2_hat=0.79 (true 10.76)
+chi=0.0 T=112d Theta=3.8 TL/T=16.1 | trip_full=1.080 trip_op1=0.691 ratio=1.56 disjoint=False | G2_hat=2.12 (true 10.76)
+chi=0.0 T=224d Theta=7.6 TL/T=8.0 | trip_full=1.380 trip_op1=0.769 ratio=1.79 disjoint=False | G2_hat=3.90 (true 10.76)
+chi=0.0 T=448d Theta=15.3 TL/T=4.0 | trip_full=1.463 trip_op1=0.742 ratio=1.97 disjoint=False | G2_hat=5.82 (true 10.76)
+chi=0.0 T=730d Theta=24.9 TL/T=2.5 | trip_full=1.462 trip_op1=0.610 ratio=2.40 disjoint=False | G2_hat=6.16 (true 10.76)
+chi=0.3 T=56d Theta=1.9 TL/T=32.1 | trip_full=0.758 trip_op1=0.522 ratio=1.45 disjoint=False | G2_hat=1.01 (true 14.23)
+chi=0.3 T=112d Theta=3.8 TL/T=16.1 | trip_full=1.190 trip_op1=0.686 ratio=1.73 disjoint=False | G2_hat=2.16 (true 14.23)
+chi=0.3 T=224d Theta=7.6 TL/T=8.0 | trip_full=1.686 trip_op1=0.781 ratio=2.16 disjoint=False | G2_hat=4.48 (true 14.23)
+chi=0.3 T=448d Theta=15.3 TL/T=4.0 | trip_full=1.821 trip_op1=0.654 ratio=2.78 disjoint=True | G2_hat=6.47 (true 14.23)
+chi=0.3 T=730d Theta=24.9 TL/T=2.5 | trip_full=1.531 trip_op1=0.580 ratio=2.64 disjoint=True | G2_hat=6.52 (true 14.23)
+chi=0.5 T=56d Theta=1.9 TL/T=32.1 | trip_full=0.876 trip_op1=0.547 ratio=1.60 disjoint=False | G2_hat=1.03 (true 20.39)
+chi=0.5 T=112d Theta=3.8 TL/T=16.1 | trip_full=1.333 trip_op1=0.701 ratio=1.90 disjoint=False | G2_hat=2.64 (true 20.39)
+chi=0.5 T=224d Theta=7.6 TL/T=8.0 | trip_full=2.022 trip_op1=0.767 ratio=2.64 disjoint=True | G2_hat=5.45 (true 20.39)
+chi=0.5 T=448d Theta=15.3 TL/T=4.0 | trip_full=2.187 trip_op1=0.743 ratio=2.94 disjoint=True | G2_hat=7.25 (true 20.39)
+chi=0.5 T=730d Theta=24.9 TL/T=2.5 | trip_full=2.328 trip_op1=0.602 ratio=3.87 disjoint=True | G2_hat=8.85 (true 20.39)
+  slope of ln mean(e^2) on ln T at chi=0.0: -1.203
+  slope of ln mean(e^2) on ln T at chi=0.3: -1.248
+  slope of ln mean(e^2) on ln T at chi=0.5: -1.176

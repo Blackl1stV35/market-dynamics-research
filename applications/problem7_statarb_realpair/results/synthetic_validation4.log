@@ -1,0 +1,11 @@
+chi=0.0 T=112d Theta=3.8 | D_trip=0.5127 frac+=0.603 power40=0.711 power240=1.000 | RW=0.1754 (pred 1.4093)
+chi=0.0 T=224d Theta=7.6 | D_trip=0.8718 frac+=0.647 power40=0.887 power240=1.000 | RW=0.1031 (pred 0.3523)
+chi=0.0 T=448d Theta=15.3 | D_trip=0.9230 frac+=0.677 power40=0.949 power240=1.000 | RW=0.0421 (pred 0.0881)
+chi=0.0 T=730d Theta=24.9 | D_trip=1.0479 frac+=0.679 power40=0.970 power240=1.000 | RW=0.0200 (pred 0.0332)
+chi=0.5 T=112d Theta=3.8 | D_trip=0.8099 frac+=0.641 power40=0.919 power240=1.000 | RW=0.3501 (pred 2.6709)
+chi=0.5 T=224d Theta=7.6 | D_trip=1.3275 frac+=0.663 power40=0.967 power240=1.000 | RW=0.2033 (pred 0.6677)
+chi=0.5 T=448d Theta=15.3 | D_trip=1.5675 frac+=0.691 power40=0.971 power240=1.000 | RW=0.0734 (pred 0.1669)
+chi=0.5 T=730d Theta=24.9 | D_trip=1.6231 frac+=0.675 power40=0.943 power240=1.000 | RW=0.0342 (pred 0.0629)
+  chi=0.0: D_trip by Theta: [0.5127, 0.8718, 0.923, 1.0479]
+  chi=0.5: D_trip by Theta: [0.8099, 1.3275, 1.5675, 1.6231]
+  chi grading D_trip(0.5)/D_trip(0): {'3.81696': 1.5796769063840248, '7.63392': 1.5227315863061601, '15.26784': 1.6982265545775872, '24.8784': 1.5489067409584822}

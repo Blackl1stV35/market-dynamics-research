@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
 .venv/
+data/realpair_spot/
+data/crypto_perpbasis/
