@@ -436,3 +436,100 @@ e-foldings; use a continuously quoted single series with no re-basing (Amaral's 
 regime, or a spot instrument); enough independent evaluation windows that the interval construction
 does not decide the verdict; and a per-instrument requirement in the REFUTING branch symmetric with
 CONFIRMING's.
+
+---
+
+### Hedge-ratio theorem — pre-registered REAL-DATA test on genuine estimated-`β` pairs, 2026-08-11, branch `applications/problem7-statarb-realpair`
+
+Pre-registration `applications/problem7_statarb_realpair_preregistration.md` (frozen at `0afa5ba`,
+before any held-out quantity existed); results `applications/problem7_statarb_realpair_results.md`;
+scripts `research/problem7_statarb/p7_rp_*.py`; raw output
+`applications/problem7_statarb_realpair/results/`.
+
+**Why this round existed.** Both previous applied tests (NYMEX calendar spreads; crypto perp–spot
+basis) deliberately used a **fixed, non-estimated** hedge ratio, precisely so hedge-ratio error
+could not confound them — so the mechanism attempt 2 describes, which dominates OP1's own two
+channels by 1.64–2× at every cost level, had **never been tested**. Instrument: Binance SPOT×SPOT
+cross-coin pairs, log prices, `β` by Engle–Granger OLS. 57-symbol universe inherited verbatim from
+the perp-basis round, all 1 596 pairs screened on the first 40 %, 146 admissible, panel of 6,
+symbol-disjoint, stratified on `χ̂²` (range 0.253). Rate and path arms (predictions (v)–(vi))
+declared NOT RUN in advance on screening evidence; **no PnL number exists in this round**.
+
+**Verdict: NOT RUN**, on the frozen rule of §9.4, and on **two independent blocking clauses**.
+
+* **G7** — anchor-local admissibility is **0.006–0.363**, below 50 % for **6 of 6** pairs, under
+  *both* readings of the ambiguous `T_max` (730 d and 224 d). Binding sub-gate is G1: anchor-local
+  Engle–Granger `p ≤ 0.05` holds at 0.6–55 % of anchors. The drift and cost sub-gates pass at
+  79–100 % and 52–100 %.
+* **V7** — N1's and N5's P1-slope bands are not disjoint for any pair, so P1 (the statistic built
+  to separate estimation error from genuine `β₀` drift) is unidentified.
+
+**Both failures are attributed rather than left bare, and the attributions are this round's real
+content.**
+
+1. **`κ` collapsed, market-wide** (`p7_rp_kappadecay.py`, added). Median `Θ@730d` over **all 1 596
+   screened pairs** falls 14.36 → 2.52 between the two halves of the sample, and by the *same*
+   factor for the 1 450 pairs the screen **rejected** (13.69 → 2.46) as for the 146 it admitted
+   (28.58 → 2.99). Not a winner's curse: out of sample only **6.8–8.2 %** of pairs satisfy G5
+   whether or not they passed the screen. The panel's AR(1)-MLE half-life goes 6–26 d → 80–205 d.
+2. **V9 (added): validate the *gates* on ground truth, not just the statistics.** Running the
+   identical G7 gate on **exact Model M** at each pair's own parameters gives a median pass rate of
+   **0.901** at the pair's *screening* `κ` and **0.044** at its *held-out* `κ`, against the real
+   data's 0.006–0.363 — **five of six real rates inside the held-out-`κ` null's own 5–95 % band**.
+   **G7 detected a loss of Engle–Granger power at the realised `Θ`, not a broken cointegration.**
+3. **`Z_β`, the statistic G6 is built on, is nearly blind to the alternative it screens for.**
+   Sweeping the `β₀` random-walk volatility over **six orders of magnitude** moves the simulated
+   `Z_β` only from 0.71 to 0.81; at the level where `β₀` wanders by **35 % of its own value** it is
+   still inside its null. Mechanism: Prop 1's *predicted* dispersion (the denominator) is
+   `ŝ_b√(2Γ₂)/(σ̂_B√κ̂_b n_b)`, and drift inflates `ŝ_b` and depresses `κ̂_b` almost as fast as it
+   inflates the realised dispersion. Consequence for the theory's own diagnostics: **`Z_β ≈ 1` is
+   equally consistent with no drift and with a 35 % random walk in `β₀`**, so the pre-registration's
+   §11 disclosure ("the block dispersion of `β̂` is what Proposition 1 predicts") does not license
+   the inference §5 violation 2 drew from it. G6 removed 400 of 1 596 pairs and, whatever it
+   removed, did not remove drifting hedge ratios.
+
+**Exploratory read-outs (no verdict, reported in full).** P4: pooled `D_trip > 0` at `p = 0.0021`
+(`T = 112 d`, 6/6 pairs positive) and `0.0215` (224 d, 5/6) against an OP1-only model under which it
+is identically zero; magnitude inside the matched-null band for 4/6; but **0/6 pairs individually
+significant** after Holm, because V6's *measured* coverage leaves **two** independent batches per
+pair (0.853–0.870 at `n_b=2`, 0.72–0.83 at every larger `n_b`) — reproducing the perp-basis round's
+own `n_b = 2`. P2: `Ĝ₂^real/median_{N1}` = 0.67–5.02, inside N1's 5–95 % band for **5 of 6** — the
+one CONFIRMING clause that reads clean, i.e. the *amount* of hedge-ratio error in real
+estimated-`β` pairs is what Model M says it should be. P5: the induced random-walk share is
+**14–77 %** against exactly zero under OP1, but a median **1.9×** more than Model M produces. P3:
+unidentified — the panel's `χ̂²` range collapses 0.253 → **0.130** out of sample (below §9.1's own
+≥ 0.15 requirement; `χ̂` is stable across the 146 admissible pairs at `corr = 0.83`, so this is a
+panel-formation artifact of taking extreme-`EG t` pairs *within* `χ̂`-strata), and the *estimable*
+`χ` effect measured directly as N1-vs-N2 is **2–6 %** where the closed form predicts **0.4–44 %**.
+**Where Model M visibly breaks:** `D_trip = Θ̂mean(ν²)/2 + Θ̂mean(m̂_op1ν)`; the first term measures
+1.03–4.88 against a closed-form `Γ₀` of 2.01–2.91 (right), the second measures **−3.6 to +3.3**
+against a closed-form `χ²g₅ ∈ [0.004, 0.415]` — an order of magnitude too large and of either sign,
+and it produces every negative `D_trip` in the panel.
+
+**Arms.** DOLS (the Conjecture 11 arm) changes `mean(ê²)` by ≤ 1.5 % where the conjecture predicts
+1.4–1.7× at these `χ` — but 4 leads/lags at `Δ = 1 h` spans 0.1 % of a `κ^{-1}`, so the arm should
+be re-run with leads/lags scaled to `1/κ` before Conjecture 11 is called untested rather than
+unsupported. Anchor step moves `D_trip` by < 4 %; `T_L` moves it by 2–5×; orientation flip gives
+`D_trip > 0` at 6/6. Breadth (all 146 admissible pairs): anchor-local admissible fraction median
+**0.094**, only **4 of 146** at or above 50 % — the panel is not unlucky.
+
+**The prior rounds' defect classes, answered with numbers.** Test 1's traded-vs-modelled wedge:
+absent, `corr(u, Δx) = 0.9981–0.9998` out of sample. Test 2's execution-lag class: absent,
+`b_lag0/b_lag1 = 0.98–1.08` (test 2: 3.4–10.6). Test 2's cost-regime class: **absent and measured
+absent** — `c = c̃/s` is 0.010–0.022 at freeze and never leaves 0.008–0.047 afterwards at either
+cost tier, where `𝒜_eff` is flat to < 0.1 %; the spread scale `s` *rose* 1.1–3.9× out of sample, so
+`c` fell. Test 2's panel-size class: absent (146 admissible, panel of 6). **The design closed every
+hole the previous two rounds found, and the binding constraint moved again — to the one parameter
+the design had gated on rather than defended.**
+
+**One forced deviation (D1).** The frozen `T_L = 1 800 d` proxy window is arithmetically
+incompatible with the frozen ≈170-anchor design on a 2 037-day sample (a full 1 800-day lookback
+exists only for the last 30 anchors, which fails G8). `T_L` was capped at the available history,
+`T_L,eff = min(1 800 d, e)`; every matched null carries the identical rule. Realised `T_L/T` is
+{8.4, 4.2, 2.1, 1.3} against the nominal {16, 8, 4, 2.5}.
+
+**Where this points.** The pre-registration wrote its own answer before seeing any of this: the
+next instrument class must have a `β₀` **structurally pinned** (dual-listed shares, an ETF against a
+sub-basket, two share classes of one issuer) yet still estimated. This round adds a checkable
+pre-flight condition: **`Θ` over the anchor-local window must be large enough that exact Model M
+passes the anchor-local gate at ≥ 50 %** — measurable in simulation alone, before freezing.

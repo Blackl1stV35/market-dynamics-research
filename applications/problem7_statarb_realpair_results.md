@@ -42,7 +42,7 @@ document is organised so that each of their named defect classes is answered wit
 > parameters. At the pair's **screening** `κ` an exactly-cointegrated Model-M pair passes G7 at a
 > median rate of **0.901** (0.433–0.915 across pairs); at the pair's **held-out** `κ` it passes at a
 > median of **0.044** (0.012–0.196) — against the real data's **0.006–0.363**. **Five of the six
-> real pass rates lie inside the held-out-`κ` null's own 5–95 % band**, and four of six are above
+> real pass rates lie inside the held-out-`κ` null's own 5–95 % band**, and five of six are above
 > its median. **G7 did not detect a broken cointegration; it detected that Engle–Granger has almost
 > no power at the `Θ` this instrument class had in 2023–2026.**
 >
@@ -119,6 +119,12 @@ cells each plus 12 full `anchor_stats` cells: worst relative discrepancy **3.8e�
 `m̂_full` 9e−13, `κ̂` 4e−10). The fast Engle–Granger p-value used inside the nulls reproduces
 `statsmodels.tsa.stattools.coint` to **4.0e−13** on `p` and **1.2e−12** on the `t`-statistic, at
 17.7× the speed.
+
+**Declared violation 8 (panel members co-move), verified at run time.** Symbol-disjointness was
+enforced at panel formation; `max |corr(Δx_i, Δx_j)|` over the 15 held-out pairings is **0.373**
+(AAVE/COMP vs ADA/XTZ 0.337, XLM/RSR vs ADA/XTZ 0.373, AAVE/COMP vs XLM/RSR 0.249, all others
+≤ 0.066), against the pre-registered 0.6. The pooled statistics are therefore not far from
+independent across pairs.
 
 **Resources.** Single process, no multiprocessing at any point (the pre-registration permits ≤ 4
 workers; the machine had 0.5–1.1 GB free, so none were used). Measured peak RSS **147 MB** against
@@ -350,8 +356,8 @@ On the ADMISSIBLE set: 5/5 evaluable pairs positive at 224 d, pooled mean 2.310,
   requires "a strict majority of pairs individually (Holm)": **0/6.**
 * **The magnitude is broadly right, and the fact that it can be wrong is what makes this a test.**
   4 of 6 pairs sit inside N1's 5–95 % band; AAVE/COMP is below it and STORJ/BAT above. N1's own
-  median is 1.46–1.72, against the closed-form `Γ₀+2Γ₁ = 2 + g₁χ²` of 2.2–3.6 at the panel's
-  held-out `χ²` — i.e. the matched simulation reproduces V0b's finding that the estimable statistic
+  median is 1.46–1.72, against the closed-form `Γ₀+2Γ₁ = 2 + g₁χ²` of **2.01–3.32** at the panel's
+  full-sample `χ̂²` (which is what N1 is calibrated at) — i.e. the matched simulation reproduces V0b's finding that the estimable statistic
   is roughly half its closed-form limit at this geometry, and the real data sits in the same place.
 * **The decomposition shows the sign is not free.** `D_trip = Θ̂·mean(ν²)/2 + Θ̂·mean(m̂_op1·ν)`
   with `ν = ê(P^B_e − P̄^B_T)/ŝ_L`. The first term is mechanically `≥ 0` and estimates `Γ₀`; the
@@ -362,9 +368,9 @@ On the ADMISSIBLE set: 5/5 evaluable pairs positive at 224 d, pooled mean 2.310,
   | `Θ̂ mean(ν²)/2` (→ `Γ₀`) | 1.378 | 1.030 | 4.293 | 4.875 | 1.406 | 2.016 |
   | `Θ̂ mean(m̂_op1 ν)` (→ `2Γ₁`) | **+3.349** | **−2.691** | **−3.645** | +1.354 | +1.232 | +0.482 |
 
-  The `Γ₀` estimates (1.03–4.88) bracket the closed-form 2.0–3.9 sensibly. The cross term, which
-  the theorem says is a small non-negative `χ²g₅ ∈ [0.01, 0.42]` at these `χ`, measures **−3.6 to
-  +3.3** — an order of magnitude too large and of either sign. That, not the quadratic term, is
+  The `Γ₀` estimates (1.03–4.88) bracket the closed-form `Γ₀ = 2φ_μ(1−χ²)+χ²g₄/4` of **2.01–2.91**
+  sensibly. The cross term, which the theorem says is a small non-negative `χ²g₅ ∈ [0.004, 0.415]`
+  at these `χ`, measures **−3.6 to +3.3** — an order of magnitude too large and of either sign. That, not the quadratic term, is
   what drives the two out-of-band pairs and the whole span-to-span instability. **Model M does not
   describe the covariance between the trader's mean error and the hedge-ratio wander in these data.**
 
@@ -435,7 +441,7 @@ is **−0.09**: there is no monotone relation between `Ĝ₂` and `χ̂²` acros
    spanning **0.253**. Held-out `χ̂` is −0.346 / +0.249 / +0.134 / −0.316 / −0.384 / +0.133, i.e.
    `χ̂²` spanning **0.130** — **below §9.1 clause 4's own ≥ 0.15 identification requirement** — and
    the rank correlation between the two is **−0.26**. The pair with the *smallest* screening `χ̂²`
-   (IOST/KSM, 0.003) has the *third largest* held-out `χ̂²` (0.120); the pair with the largest
+   (IOST/KSM, 0.003) has the *second largest* held-out `χ̂²` (0.120); the pair with the largest
    (ADA/XTZ, 0.256) has the smallest (0.018). *This is a panel-formation artifact, not a property of
    the instrument:* across the 146 admissible pairs, `χ̂` is quite stable
    (`corr(χ̂_screen, χ̂_heldout) = 0.833`, Spearman on `χ̂²` = 0.71, 24/146 sign flips). The panel
@@ -444,8 +450,8 @@ is **−0.09**: there is no monotone relation between `Ĝ₂` and `χ̂²` acros
 2. **The estimable `χ` effect is an order of magnitude smaller than the closed-form `ρ_i`.** The
    direct measurement is N1 (at the real `χ̂`) against N2 (`χ = 0`), running the identical
    estimator: `median Ĝ₂` is 6.243 vs 5.899, 4.901 vs 4.649, 4.746 vs 4.780, 5.810 vs 5.559,
-   6.396 vs 6.158, 5.168 vs 5.222 — a **2–6 %** effect where the closed form predicts **8–33 %** at
-   the same `χ`. The proxy attenuation `Λ` acts on the `χ` channel harder than on the total (V1
+   6.396 vs 6.158, 5.168 vs 5.222 — a **2–6 %** effect where the closed form
+   `Γ₂(χ)/Γ₂(0) − 1` predicts **0.4–44 %** at the same `χ` (33 %, 44 %, 9 %, 37 %, 41 %, 0.4 %). The proxy attenuation `Λ` acts on the `χ` channel harder than on the total (V1
    measured exactly this: `Λ` = 0.99 at `χ=0` vs 0.91 at `χ=0.5`), so the *response* of `S` is
    compressed by roughly 4–5× relative to the *regressor* it is being graded against. V2′ measured
    `S`'s power at a simulated panel spanning `χ = 0 … 0.75`; the real panel spans `|χ| ≤ 0.38` out
@@ -750,9 +756,9 @@ the window mean/sd by `O(1/Θ)`, inside its own sampling noise here. Arms 11–1
    roll-increment wedge was test 1's.
 
 6. **A concrete, transferable correction to the theory's own `Z_β` diagnostic.** Proposition 1
-   predicts `sd(β̂) = s√(2Γ₂)/(σ_B√κ · n)`. At the panel's parameters that is **0.19–0.24 on a
-   400-day block against `β̂ ≈ 0.6–1.0`**, i.e. the hedge ratio is estimated to ±25–40 % over a
-   window longer than any real desk would use. Any stability statistic that standardises by that
+   predicts `sd(β̂) = s√(2Γ₂)/(σ_B√κ · n)`. Measured on IOST/KSM's own parameters that is
+   **0.239 on a 400-day block against `β̂ ≈ 0.63`** (realised block dispersion 0.186), i.e. the hedge
+   ratio is estimated to about ±35 % over a window longer than any real desk would use. Any stability statistic that standardises by that
    prediction is comparing a drift signal to a noise floor of the same size. The usable form of the
    test is not `Z_β` but a direct comparison of `β̂` dispersion against a *simulated* drifting
    alternative — which is what N5 was for, and which is why N5's failure to separate is the
