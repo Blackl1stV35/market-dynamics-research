@@ -1,0 +1,417 @@
+{
+ "universe": [
+  [
+   "GOOG_GOOGL",
+   "GOOG",
+   "GOOGL",
+   "Alphabet C (non-voting) vs A (1 vote); identical dividend and liquidation rights"
+  ],
+  [
+   "FOX_FOXA",
+   "FOX",
+   "FOXA",
+   "Fox Corp B (voting) vs A (non-voting); equal dividends"
+  ],
+  [
+   "NWS_NWSA",
+   "NWS",
+   "NWSA",
+   "News Corp B (voting) vs A (non-voting); equal dividends"
+  ],
+  [
+   "BRKA_BRKB",
+   "BRK-A",
+   "BRK-B",
+   "Berkshire A convertible 1:1500 into B; fixed conversion ratio"
+  ],
+  [
+   "CCL_CUK",
+   "CCL",
+   "CUK",
+   "Carnival DLC: Carnival Corp vs Carnival plc ADS, 1:1 equalisation agreement"
+  ],
+  [
+   "HEI_HEIA",
+   "HEI",
+   "HEI-A",
+   "HEICO common vs Class A (1/10 vote); equal per-share dividends"
+  ],
+  [
+   "LEN_LENB",
+   "LEN",
+   "LEN-B",
+   "Lennar A vs B (10 votes); equal per-share dividends"
+  ],
+  [
+   "MOGA_MOGB",
+   "MOG-A",
+   "MOG-B",
+   "Moog A vs B (voting); fixed dividend relation"
+  ],
+  [
+   "BFA_BFB",
+   "BF-A",
+   "BF-B",
+   "Brown-Forman A (voting) vs B (non-voting); equal dividends"
+  ],
+  [
+   "GEF_GEFB",
+   "GEF",
+   "GEF-B",
+   "Greif A vs B; charter-fixed 1.5:1 dividend proportion"
+  ],
+  [
+   "BIO_BIOB",
+   "BIO",
+   "BIO-B",
+   "Bio-Rad A vs B (voting); equal dividends"
+  ],
+  [
+   "CENT_CENTA",
+   "CENT",
+   "CENT-A",
+   "Central Garden & Pet common vs Class A (non-voting); equal dividends"
+  ],
+  [
+   "CWEN_CWENA",
+   "CWEN",
+   "CWEN-A",
+   "Clearway Energy C vs A; equal dividends"
+  ],
+  [
+   "Z_ZG",
+   "Z",
+   "ZG",
+   "Zillow A vs C; identical economics, no dividend"
+  ],
+  [
+   "RUSHA_RUSHB",
+   "RUSHA",
+   "RUSHB",
+   "Rush Enterprises A vs B (voting); equal dividends"
+  ],
+  [
+   "CRDA_CRDB",
+   "CRD-A",
+   "CRD-B",
+   "Crawford & Co A (non-voting) vs B (voting); charter dividend relation"
+  ],
+  [
+   "HVT_HVTA",
+   "HVT",
+   "HVT-A",
+   "Haverty common vs Class A; charter-fixed dividend relation"
+  ],
+  [
+   "AGM_AGMA",
+   "AGM",
+   "AGM-A",
+   "Farmer Mac C vs A; equal dividends"
+  ],
+  [
+   "STZ_STZB",
+   "STZ",
+   "STZ-B",
+   "Constellation Brands A vs B (10 votes); charter dividend relation"
+  ],
+  [
+   "WSO_WSOB",
+   "WSO",
+   "WSO-B",
+   "Watsco common vs Class B; equal dividends"
+  ],
+  [
+   "TAP_TAPA",
+   "TAP",
+   "TAP-A",
+   "Molson Coors B vs A (voting); equal dividends"
+  ],
+  [
+   "LGFA_LGFB",
+   "LGF-A",
+   "LGF-B",
+   "Lionsgate A (voting) vs B (non-voting); equal dividends"
+  ],
+  [
+   "UHAL_UHALB",
+   "UHAL",
+   "UHAL-B",
+   "U-Haul Holding N/V vs voting; equal dividends"
+  ],
+  [
+   "PARAA_PARA",
+   "PARAA",
+   "PARA",
+   "Paramount A (voting) vs B (non-voting); equal dividends"
+  ]
+ ],
+ "tickers": {
+  "AGM": {
+   "n": 8171,
+   "first": 760890600,
+   "last": 1785504600,
+   "cached": false
+  },
+  "AGM-A": {
+   "n": 8213,
+   "first": 755793000,
+   "last": 1785504600,
+   "cached": false
+  },
+  "BF-A": {
+   "n": 13424,
+   "first": 105283800,
+   "last": 1785504600,
+   "cached": false
+  },
+  "BF-B": {
+   "n": 11688,
+   "first": 322151400,
+   "last": 1785504600,
+   "cached": false
+  },
+  "BIO": {
+   "n": 11701,
+   "first": 320509800,
+   "last": 1785504600,
+   "cached": false
+  },
+  "BIO-B": {
+   "n": 6756,
+   "first": 937920600,
+   "last": 1785504600,
+   "cached": false
+  },
+  "BRK-A": {
+   "n": 11688,
+   "first": 322151400,
+   "last": 1785504600,
+   "cached": false
+  },
+  "BRK-B": {
+   "n": 7605,
+   "first": 831648600,
+   "last": 1785504600,
+   "cached": false
+  },
+  "CCL": {
+   "n": 9829,
+   "first": 554131800,
+   "last": 1785504600,
+   "cached": false
+  },
+  "CENT": {
+   "n": 8571,
+   "first": 711207000,
+   "last": 1785504600,
+   "cached": false
+  },
+  "CENT-A": {
+   "error": "RuntimeError('CENT-A: HTTP Error 404: Not Found')"
+  },
+  "CRD-A": {
+   "n": 9066,
+   "first": 649431000,
+   "last": 1785504600,
+   "cached": false
+  },
+  "CRD-B": {
+   "n": 11688,
+   "first": 322151400,
+   "last": 1785504600,
+   "cached": false
+  },
+  "CUK": {
+   "error": "RuntimeError('CUK: HTTP Error 404: Not Found')"
+  },
+  "CWEN": {
+   "n": 2819,
+   "first": 1431696600,
+   "last": 1785504600,
+   "cached": false
+  },
+  "CWEN-A": {
+   "error": "RuntimeError('CWEN-A: HTTP Error 404: Not Found')"
+  },
+  "FOX": {
+   "n": 1857,
+   "first": 1552483800,
+   "last": 1785504600,
+   "cached": false
+  },
+  "FOXA": {
+   "n": 1858,
+   "first": 1552397400,
+   "last": 1785504600,
+   "cached": false
+  },
+  "GEF": {
+   "n": 7655,
+   "first": 825517800,
+   "last": 1785504600,
+   "cached": false
+  },
+  "GEF-B": {
+   "n": 5740,
+   "first": 1065533400,
+   "last": 1785504600,
+   "cached": false
+  },
+  "GOOG": {
+   "n": 5522,
+   "first": 1092922200,
+   "last": 1785504600,
+   "cached": false
+  },
+  "GOOGL": {
+   "n": 5522,
+   "first": 1092922200,
+   "last": 1785504600,
+   "cached": false
+  },
+  "HEI": {
+   "n": 11688,
+   "first": 322151400,
+   "last": 1785504600,
+   "cached": false
+  },
+  "HEI-A": {
+   "n": 7110,
+   "first": 893683800,
+   "last": 1785504600,
+   "cached": false
+  },
+  "HVT": {
+   "n": 11688,
+   "first": 322151400,
+   "last": 1785504600,
+   "cached": false
+  },
+  "HVT-A": {
+   "n": 10123,
+   "first": 517584600,
+   "last": 1785504600,
+   "cached": false
+  },
+  "LEN": {
+   "n": 11688,
+   "first": 322151400,
+   "last": 1785504600,
+   "cached": false
+  },
+  "LEN-B": {
+   "n": 5856,
+   "first": 1051104600,
+   "last": 1785504600,
+   "cached": false
+  },
+  "LGF-A": {
+   "error": "RuntimeError('LGF-A: HTTP Error 404: Not Found')"
+  },
+  "LGF-B": {
+   "error": "RuntimeError('LGF-B: HTTP Error 404: Not Found')"
+  },
+  "MOG-A": {
+   "n": 11637,
+   "first": 328455000,
+   "last": 1785504600,
+   "cached": false
+  },
+  "MOG-B": {
+   "n": 11688,
+   "first": 322151400,
+   "last": 1785504600,
+   "cached": false
+  },
+  "NWS": {
+   "n": 3299,
+   "first": 1371648600,
+   "last": 1785504600,
+   "cached": false
+  },
+  "NWSA": {
+   "n": 3299,
+   "first": 1371648600,
+   "last": 1785504600,
+   "cached": false
+  },
+  "PARA": {
+   "n": 1372,
+   "first": 1613140200,
+   "last": 1785504600,
+   "cached": false
+  },
+  "PARAA": {
+   "error": "RuntimeError('PARAA: HTTP Error 404: Not Found')"
+  },
+  "RUSHA": {
+   "n": 6054,
+   "first": 1026307800,
+   "last": 1785504600,
+   "cached": false
+  },
+  "RUSHB": {
+   "n": 7585,
+   "first": 834154200,
+   "last": 1785504600,
+   "cached": false
+  },
+  "STZ": {
+   "n": 8654,
+   "first": 700842600,
+   "last": 1785504600,
+   "cached": false
+  },
+  "STZ-B": {
+   "error": "RuntimeError('STZ-B: HTTP Error 404: Not Found')"
+  },
+  "TAP": {
+   "n": 12891,
+   "first": 171811800,
+   "last": 1785504600,
+   "cached": false
+  },
+  "TAP-A": {
+   "n": 5139,
+   "first": 1141050600,
+   "last": 1785504600,
+   "cached": false
+  },
+  "UHAL": {
+   "n": 7986,
+   "first": 783959400,
+   "last": 1785504600,
+   "cached": false
+  },
+  "UHAL-B": {
+   "n": 932,
+   "first": 1668090600,
+   "last": 1785504600,
+   "cached": false
+  },
+  "WSO": {
+   "n": 10619,
+   "first": 455463000,
+   "last": 1785504600,
+   "cached": false
+  },
+  "WSO-B": {
+   "n": 11688,
+   "first": 322151400,
+   "last": 1785504600,
+   "cached": false
+  },
+  "Z": {
+   "n": 2765,
+   "first": 1438608600,
+   "last": 1785504600,
+   "cached": false
+  },
+  "ZG": {
+   "n": 3780,
+   "first": 1311168600,
+   "last": 1785504600,
+   "cached": false
+  }
+ }
+}

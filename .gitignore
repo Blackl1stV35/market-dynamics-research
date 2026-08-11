@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 data/realpair_spot/
 data/crypto_perpbasis/
+data/pinnedpair/

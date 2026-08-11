@@ -1,0 +1,221 @@
+{
+ "universe2": [
+  [
+   "SPY_IVV",
+   "SPY",
+   "IVV",
+   "S&P 500; SPDR UIT vs iShares 1940-Act, same basket"
+  ],
+  [
+   "SPY_VOO",
+   "SPY",
+   "VOO",
+   "S&P 500"
+  ],
+  [
+   "IVV_VOO",
+   "IVV",
+   "VOO",
+   "S&P 500"
+  ],
+  [
+   "QQQ_QQQM",
+   "QQQ",
+   "QQQM",
+   "Nasdaq-100; same issuer, same index"
+  ],
+  [
+   "GLD_IAU",
+   "GLD",
+   "IAU",
+   "allocated gold bullion, fixed ounces per share"
+  ],
+  [
+   "GLD_GLDM",
+   "GLD",
+   "GLDM",
+   "allocated gold, same sponsor"
+  ],
+  [
+   "SLV_SIVR",
+   "SLV",
+   "SIVR",
+   "allocated silver bullion"
+  ],
+  [
+   "VTI_ITOT",
+   "VTI",
+   "ITOT",
+   "total US market (CRSP vs S&P TMI -- near-identical)"
+  ],
+  [
+   "VTI_SCHB",
+   "VTI",
+   "SCHB",
+   "total US market"
+  ],
+  [
+   "EFA_IEFA",
+   "EFA",
+   "IEFA",
+   "MSCI EAFE / EAFE IMI, same sponsor"
+  ],
+  [
+   "EEM_IEMG",
+   "EEM",
+   "IEMG",
+   "MSCI EM / EM IMI, same sponsor"
+  ],
+  [
+   "AGG_BND",
+   "AGG",
+   "BND",
+   "US aggregate bond index"
+  ],
+  [
+   "IWM_VTWO",
+   "IWM",
+   "VTWO",
+   "Russell 2000"
+  ],
+  [
+   "MDY_IJH",
+   "MDY",
+   "IJH",
+   "S&P MidCap 400"
+  ],
+  [
+   "IJR_VIOO",
+   "IJR",
+   "VIOO",
+   "S&P SmallCap 600"
+  ]
+ ],
+ "tickers": {
+  "AGG": {
+   "n": 5746,
+   "first": 1064842200,
+   "last": 1785504600
+  },
+  "BND": {
+   "n": 4859,
+   "first": 1176211800,
+   "last": 1785504600
+  },
+  "EEM": {
+   "n": 5862,
+   "first": 1050327000,
+   "last": 1785504600
+  },
+  "EFA": {
+   "n": 6268,
+   "first": 998919000,
+   "last": 1785504600
+  },
+  "GLD": {
+   "n": 5458,
+   "first": 1100788200,
+   "last": 1785504600
+  },
+  "GLDM": {
+   "n": 2035,
+   "first": 1530019800,
+   "last": 1785504600
+  },
+  "IAU": {
+   "n": 5410,
+   "first": 1106922600,
+   "last": 1785504600
+  },
+  "IEFA": {
+   "n": 3460,
+   "first": 1351085400,
+   "last": 1785504600
+  },
+  "IEMG": {
+   "n": 3460,
+   "first": 1351085400,
+   "last": 1785504600
+  },
+  "IJH": {
+   "n": 6583,
+   "first": 959347800,
+   "last": 1785504600
+  },
+  "IJR": {
+   "n": 6583,
+   "first": 959347800,
+   "last": 1785504600
+  },
+  "ITOT": {
+   "n": 5666,
+   "first": 1074868200,
+   "last": 1785504600
+  },
+  "IVV": {
+   "n": 6588,
+   "first": 958743000,
+   "last": 1785504600
+  },
+  "IWM": {
+   "n": 6583,
+   "first": 959347800,
+   "last": 1785504600
+  },
+  "MDY": {
+   "n": 7862,
+   "first": 799594200,
+   "last": 1785504600
+  },
+  "QQQ": {
+   "n": 6891,
+   "first": 921076200,
+   "last": 1785504600
+  },
+  "QQQM": {
+   "n": 1456,
+   "first": 1602595800,
+   "last": 1785504600
+  },
+  "SCHB": {
+   "n": 4210,
+   "first": 1257258600,
+   "last": 1785504600
+  },
+  "SIVR": {
+   "n": 4281,
+   "first": 1248442200,
+   "last": 1785504600
+  },
+  "SLV": {
+   "n": 5096,
+   "first": 1146231000,
+   "last": 1785504600
+  },
+  "SPY": {
+   "n": 8433,
+   "first": 728317800,
+   "last": 1785504600
+  },
+  "VIOO": {
+   "n": 3997,
+   "first": 1284039000,
+   "last": 1785504600
+  },
+  "VOO": {
+   "n": 3997,
+   "first": 1284039000,
+   "last": 1785504600
+  },
+  "VTI": {
+   "n": 6318,
+   "first": 992611800,
+   "last": 1785504600
+  },
+  "VTWO": {
+   "n": 3988,
+   "first": 1285162200,
+   "last": 1785504600
+  }
+ }
+}
