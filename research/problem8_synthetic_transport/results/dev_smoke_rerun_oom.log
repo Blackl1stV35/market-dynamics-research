@@ -1,0 +1,22 @@
+[01:05:43] dev bins=16 device=cuda kw={'epochs': 3, 'rung': 'small', 'n_ev': 150, 'stride': 240, 'out_tag': 'dev_smoke'}
+[01:06:10] dev train S 0.3 min, D 0.1 min
+Traceback (most recent call last):
+  File "D:\market-dynamics-research\research\problem8_synthetic_transport\p8_gate_run.py", line 673, in <module>
+    globals()[f"cmd_{cmd}"](**kw)
+  File "D:\market-dynamics-research\research\problem8_synthetic_transport\p8_gate_run.py", line 230, in cmd_dev
+    P = S.sample(batch, n_paths, 8, gg, chunk=16)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\xauusd_system\.venv-train\Lib\site-packages\torch\utils\_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\market-dynamics-research\research\problem8_synthetic_transport\p8_gen.py", line 156, in sample
+    h = self.bb.trunk_cached(cache, z, cond, n)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\market-dynamics-research\research\problem8_synthetic_transport\p8_gen.py", line 114, in trunk_cached
+    pre = cc.repeat_interleave(rep, 0)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: CUDA error: out of memory
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+

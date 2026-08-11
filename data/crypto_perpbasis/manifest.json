@@ -1,0 +1,684 @@
+{
+ "rule": ", FIXED BEFORE THIS SCRIPT RAN (see the pre-registration \u00a72):\n    Binance USDT-margined PERPETUAL futures with\n      * contractType == PERPETUAL, quoteAsset == USDT, status == TRADING\n      * onboardDate <= 2020-12-31\n      * a Binance SPOT <BASE>USDT pair with status == TRADING whose own first\n        1d kline is <= 2020-12-31\n      * base asset not a stablecoin / index / leveraged token\n    ranked by perp quote volume summed over the SCREENING window only\n    (2021-01-01 .. screening end); top 5 taken.  No PnL, no basis statistic and no\n    stationarity statistic enters the ranking.\n\n",
+ "start_utc": "2021-01-01T00:00:00+00:00",
+ "end_utc": "2026-08-01T00:00:00+00:00",
+ "screen_end_ms": 1679892480000,
+ "screen_end_utc": "2023-03-27T04:48:00+00:00",
+ "fetched_utc": "2026-08-06T07:45:59.906360+00:00",
+ "ranking": [
+  {
+   "symbol": "BTCUSDT",
+   "base": "BTC",
+   "perp_onboard": "2019-09-08",
+   "screen_quote_volume": 12253723537042.654,
+   "spot_first_bar": "2017-08-17",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ETHUSDT",
+   "base": "ETH",
+   "perp_onboard": "2019-11-27",
+   "screen_quote_volume": 6182983414329.544,
+   "spot_first_bar": "2017-08-17",
+   "spot_ok": true
+  },
+  {
+   "symbol": "XRPUSDT",
+   "base": "XRP",
+   "perp_onboard": "2020-01-06",
+   "screen_quote_volume": 924816844190.4982,
+   "spot_first_bar": "2018-05-04",
+   "spot_ok": true
+  },
+  {
+   "symbol": "SOLUSDT",
+   "base": "SOL",
+   "perp_onboard": "2020-09-14",
+   "screen_quote_volume": 830983547714.0776,
+   "spot_first_bar": "2020-08-11",
+   "spot_ok": true
+  },
+  {
+   "symbol": "DOGEUSDT",
+   "base": "DOGE",
+   "perp_onboard": "2020-07-10",
+   "screen_quote_volume": 824344391779.6337,
+   "spot_first_bar": "2019-07-05",
+   "spot_ok": true
+  },
+  {
+   "symbol": "BNBUSDT",
+   "base": "BNB",
+   "perp_onboard": "2020-02-10",
+   "screen_quote_volume": 767801383006.6349,
+   "spot_first_bar": "2017-11-06",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ADAUSDT",
+   "base": "ADA",
+   "perp_onboard": "2020-01-31",
+   "screen_quote_volume": 614702959162.551,
+   "spot_first_bar": "2018-04-17",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ETCUSDT",
+   "base": "ETC",
+   "perp_onboard": "2020-01-16",
+   "screen_quote_volume": 439490416419.72644,
+   "spot_first_bar": "2018-06-12",
+   "spot_ok": true
+  },
+  {
+   "symbol": "DOTUSDT",
+   "base": "DOT",
+   "perp_onboard": "2020-08-22",
+   "screen_quote_volume": 402085761186.4552,
+   "spot_first_bar": "2020-08-18",
+   "spot_ok": true
+  },
+  {
+   "symbol": "LTCUSDT",
+   "base": "LTC",
+   "perp_onboard": "2020-01-09",
+   "screen_quote_volume": 372190587842.2408,
+   "spot_first_bar": "2017-12-13",
+   "spot_ok": true
+  },
+  {
+   "symbol": "AVAXUSDT",
+   "base": "AVAX",
+   "perp_onboard": "2020-09-23",
+   "screen_quote_volume": 359996022702.6136,
+   "spot_first_bar": "2020-09-22",
+   "spot_ok": true
+  },
+  {
+   "symbol": "LINKUSDT",
+   "base": "LINK",
+   "perp_onboard": "2020-01-17",
+   "screen_quote_volume": 334126641949.4031,
+   "spot_first_bar": "2019-01-16",
+   "spot_ok": true
+  },
+  {
+   "symbol": "AXSUSDT",
+   "base": "AXS",
+   "perp_onboard": "2020-11-20",
+   "screen_quote_volume": 316312034017.14636,
+   "spot_first_bar": "2020-11-04",
+   "spot_ok": true
+  },
+  {
+   "symbol": "FILUSDT",
+   "base": "FIL",
+   "perp_onboard": "2020-10-16",
+   "screen_quote_volume": 249079264239.7427,
+   "spot_first_bar": "2020-10-15",
+   "spot_ok": true
+  },
+  {
+   "symbol": "NEARUSDT",
+   "base": "NEAR",
+   "perp_onboard": "2020-10-15",
+   "screen_quote_volume": 245894834198.5814,
+   "spot_first_bar": "2020-10-14",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ATOMUSDT",
+   "base": "ATOM",
+   "perp_onboard": "2020-02-07",
+   "screen_quote_volume": 216396575382.46014,
+   "spot_first_bar": "2019-04-29",
+   "spot_ok": true
+  },
+  {
+   "symbol": "BCHUSDT",
+   "base": "BCH",
+   "perp_onboard": "2019-12-19",
+   "screen_quote_volume": 195701447269.031,
+   "spot_first_bar": "2019-11-28",
+   "spot_ok": true
+  },
+  {
+   "symbol": "TRXUSDT",
+   "base": "TRX",
+   "perp_onboard": "2020-01-15",
+   "screen_quote_volume": 173203396939.97433,
+   "spot_first_bar": "2018-06-11",
+   "spot_ok": true
+  },
+  {
+   "symbol": "AAVEUSDT",
+   "base": "AAVE",
+   "perp_onboard": "2020-10-16",
+   "screen_quote_volume": 134341357947.9057,
+   "spot_first_bar": "2020-10-15",
+   "spot_ok": true
+  },
+  {
+   "symbol": "CRVUSDT",
+   "base": "CRV",
+   "perp_onboard": "2020-09-01",
+   "screen_quote_volume": 133840206387.9504,
+   "spot_first_bar": "2020-08-15",
+   "spot_ok": true
+  },
+  {
+   "symbol": "SUSHIUSDT",
+   "base": "SUSHI",
+   "perp_onboard": "2020-09-04",
+   "screen_quote_volume": 133580163327.1991,
+   "spot_first_bar": "2020-09-01",
+   "spot_ok": true
+  },
+  {
+   "symbol": "UNIUSDT",
+   "base": "UNI",
+   "perp_onboard": "2020-09-18",
+   "screen_quote_volume": 126686354267.47481,
+   "spot_first_bar": "2020-09-17",
+   "spot_ok": true
+  },
+  {
+   "symbol": "THETAUSDT",
+   "base": "THETA",
+   "perp_onboard": "2020-05-27",
+   "screen_quote_volume": 111775723584.4007,
+   "spot_first_bar": "2019-04-10",
+   "spot_ok": true
+  },
+  {
+   "symbol": "XLMUSDT",
+   "base": "XLM",
+   "perp_onboard": "2020-01-20",
+   "screen_quote_volume": 109917873452.72894,
+   "spot_first_bar": "2018-05-31",
+   "spot_ok": true
+  },
+  {
+   "symbol": "VETUSDT",
+   "base": "VET",
+   "perp_onboard": "2020-02-14",
+   "screen_quote_volume": 103324905959.20253,
+   "spot_first_bar": "2018-07-25",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ZILUSDT",
+   "base": "ZIL",
+   "perp_onboard": "2020-06-18",
+   "screen_quote_volume": 101635925482.43031,
+   "spot_first_bar": "2019-02-19",
+   "spot_ok": true
+  },
+  {
+   "symbol": "XTZUSDT",
+   "base": "XTZ",
+   "perp_onboard": "2020-02-06",
+   "screen_quote_volume": 96902128124.1624,
+   "spot_first_bar": "2019-09-24",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ALGOUSDT",
+   "base": "ALGO",
+   "perp_onboard": "2020-06-16",
+   "screen_quote_volume": 96816974986.45769,
+   "spot_first_bar": "2019-06-22",
+   "spot_ok": true
+  },
+  {
+   "symbol": "RUNEUSDT",
+   "base": "RUNE",
+   "perp_onboard": "2020-09-04",
+   "screen_quote_volume": 94075632284.0224,
+   "spot_first_bar": "2020-09-04",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ENJUSDT",
+   "base": "ENJ",
+   "perp_onboard": "2020-09-29",
+   "screen_quote_volume": 76820493962.49902,
+   "spot_first_bar": "2019-04-18",
+   "spot_ok": true
+  },
+  {
+   "symbol": "GRTUSDT",
+   "base": "GRT",
+   "perp_onboard": "2020-12-18",
+   "screen_quote_volume": 75106914454.56914,
+   "spot_first_bar": "2020-12-17",
+   "spot_ok": true
+  },
+  {
+   "symbol": "EGLDUSDT",
+   "base": "EGLD",
+   "perp_onboard": "2020-09-14",
+   "screen_quote_volume": 68537863470.5754,
+   "spot_first_bar": "2020-09-03",
+   "spot_ok": true
+  },
+  {
+   "symbol": "YFIUSDT",
+   "base": "YFI",
+   "perp_onboard": "2020-08-31",
+   "screen_quote_volume": 67711654146.0408,
+   "spot_first_bar": "2020-08-10",
+   "spot_ok": true
+  },
+  {
+   "symbol": "1INCHUSDT",
+   "base": "1INCH",
+   "perp_onboard": "2020-12-25",
+   "screen_quote_volume": 66837010343.8489,
+   "spot_first_bar": "2020-12-25",
+   "spot_ok": true
+  },
+  {
+   "symbol": "KNCUSDT",
+   "base": "KNC",
+   "perp_onboard": "2020-06-22",
+   "screen_quote_volume": 66706274307.69142,
+   "spot_first_bar": "2020-06-12",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ZECUSDT",
+   "base": "ZEC",
+   "perp_onboard": "2020-02-05",
+   "screen_quote_volume": 65744217245.25069,
+   "spot_first_bar": "2019-03-21",
+   "spot_ok": true
+  },
+  {
+   "symbol": "NEOUSDT",
+   "base": "NEO",
+   "perp_onboard": "2020-02-17",
+   "screen_quote_volume": 56925915389.33666,
+   "spot_first_bar": "2017-11-20",
+   "spot_ok": true
+  },
+  {
+   "symbol": "SNXUSDT",
+   "base": "SNX",
+   "perp_onboard": "2020-08-14",
+   "screen_quote_volume": 56162877679.8151,
+   "spot_first_bar": "2020-07-09",
+   "spot_ok": true
+  },
+  {
+   "symbol": "RSRUSDT",
+   "base": "RSR",
+   "perp_onboard": "2020-10-19",
+   "screen_quote_volume": 54777591482.5122,
+   "spot_first_bar": "2020-08-27",
+   "spot_ok": true
+  },
+  {
+   "symbol": "RLCUSDT",
+   "base": "RLC",
+   "perp_onboard": "2020-07-31",
+   "screen_quote_volume": 53189950349.04318,
+   "spot_first_bar": "2019-11-14",
+   "spot_ok": true
+  },
+  {
+   "symbol": "KAVAUSDT",
+   "base": "KAVA",
+   "perp_onboard": "2020-07-28",
+   "screen_quote_volume": 53127414947.00074,
+   "spot_first_bar": "2019-10-25",
+   "spot_ok": true
+  },
+  {
+   "symbol": "KSMUSDT",
+   "base": "KSM",
+   "perp_onboard": "2020-10-14",
+   "screen_quote_volume": 52126818530.9074,
+   "spot_first_bar": "2020-09-04",
+   "spot_ok": true
+  },
+  {
+   "symbol": "STORJUSDT",
+   "base": "STORJ",
+   "perp_onboard": "2020-09-16",
+   "screen_quote_volume": 52091752349.3243,
+   "spot_first_bar": "2020-07-30",
+   "spot_ok": true
+  },
+  {
+   "symbol": "QTUMUSDT",
+   "base": "QTUM",
+   "perp_onboard": "2020-02-20",
+   "screen_quote_volume": 50884078201.9965,
+   "spot_first_bar": "2018-03-19",
+   "spot_ok": true
+  },
+  {
+   "symbol": "BANDUSDT",
+   "base": "BAND",
+   "perp_onboard": "2020-07-29",
+   "screen_quote_volume": 47095547966.57637,
+   "spot_first_bar": "2019-09-18",
+   "spot_ok": true
+  },
+  {
+   "symbol": "COMPUSDT",
+   "base": "COMP",
+   "perp_onboard": "2020-06-30",
+   "screen_quote_volume": 45813347709.92505,
+   "spot_first_bar": "2020-06-25",
+   "spot_ok": true
+  },
+  {
+   "symbol": "BELUSDT",
+   "base": "BEL",
+   "perp_onboard": "2020-11-18",
+   "screen_quote_volume": 45696557018.93588,
+   "spot_first_bar": "2020-09-15",
+   "spot_ok": true
+  },
+  {
+   "symbol": "TRBUSDT",
+   "base": "TRB",
+   "perp_onboard": "2020-09-03",
+   "screen_quote_volume": 45418273327.8522,
+   "spot_first_bar": "2020-08-29",
+   "spot_ok": true
+  },
+  {
+   "symbol": "IOSTUSDT",
+   "base": "IOST",
+   "perp_onboard": "2020-02-21",
+   "screen_quote_volume": 44818279119.25104,
+   "spot_first_bar": "2019-03-22",
+   "spot_ok": true
+  },
+  {
+   "symbol": "DASHUSDT",
+   "base": "DASH",
+   "perp_onboard": "2020-02-04",
+   "screen_quote_volume": 43970303979.67609,
+   "spot_first_bar": "2019-03-28",
+   "spot_ok": true
+  },
+  {
+   "symbol": "IOTAUSDT",
+   "base": "IOTA",
+   "perp_onboard": "2020-02-12",
+   "screen_quote_volume": 38414086068.81297,
+   "spot_first_bar": "2018-05-31",
+   "spot_ok": true
+  },
+  {
+   "symbol": "BATUSDT",
+   "base": "BAT",
+   "perp_onboard": "2020-02-13",
+   "screen_quote_volume": 37935787291.88101,
+   "spot_first_bar": "2019-03-04",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ONTUSDT",
+   "base": "ONT",
+   "perp_onboard": "2020-02-11",
+   "screen_quote_volume": 35443159486.47585,
+   "spot_first_bar": "2018-06-08",
+   "spot_ok": true
+  },
+  {
+   "symbol": "SKLUSDT",
+   "base": "SKL",
+   "perp_onboard": "2020-08-24",
+   "screen_quote_volume": 34511230330.97272,
+   "spot_first_bar": "2020-12-01",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ZRXUSDT",
+   "base": "ZRX",
+   "perp_onboard": "2020-06-24",
+   "screen_quote_volume": 31371800824.46019,
+   "spot_first_bar": "2019-02-28",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ZENUSDT",
+   "base": "ZEN",
+   "perp_onboard": "2020-11-24",
+   "screen_quote_volume": 29894129438.1621,
+   "spot_first_bar": "2020-07-06",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ICXUSDT",
+   "base": "ICX",
+   "perp_onboard": "2020-09-15",
+   "screen_quote_volume": 29229507472.2293,
+   "spot_first_bar": "2018-06-13",
+   "spot_ok": true
+  }
+ ],
+ "chosen": [
+  {
+   "symbol": "BTCUSDT",
+   "base": "BTC",
+   "perp_onboard": "2019-09-08",
+   "screen_quote_volume": 12253723537042.654,
+   "spot_first_bar": "2017-08-17",
+   "spot_ok": true
+  },
+  {
+   "symbol": "ETHUSDT",
+   "base": "ETH",
+   "perp_onboard": "2019-11-27",
+   "screen_quote_volume": 6182983414329.544,
+   "spot_first_bar": "2017-08-17",
+   "spot_ok": true
+  },
+  {
+   "symbol": "XRPUSDT",
+   "base": "XRP",
+   "perp_onboard": "2020-01-06",
+   "screen_quote_volume": 924816844190.4982,
+   "spot_first_bar": "2018-05-04",
+   "spot_ok": true
+  },
+  {
+   "symbol": "SOLUSDT",
+   "base": "SOL",
+   "perp_onboard": "2020-09-14",
+   "screen_quote_volume": 830983547714.0776,
+   "spot_first_bar": "2020-08-11",
+   "spot_ok": true
+  },
+  {
+   "symbol": "DOGEUSDT",
+   "base": "DOGE",
+   "perp_onboard": "2020-07-10",
+   "screen_quote_volume": 824344391779.6337,
+   "spot_first_bar": "2019-07-05",
+   "spot_ok": true
+  },
+  {
+   "symbol": "BNBUSDT",
+   "base": "BNB",
+   "perp_onboard": "2020-02-10",
+   "screen_quote_volume": 767801383006.6349,
+   "spot_first_bar": "2017-11-06",
+   "spot_ok": true
+  },
+  {
+   "symbol": "KNCUSDT",
+   "base": "KNC",
+   "perp_onboard": "2020-06-22",
+   "screen_quote_volume": 66706274307.69142,
+   "spot_first_bar": "2020-06-12",
+   "spot_ok": true
+  },
+  {
+   "symbol": "FILUSDT",
+   "base": "FIL",
+   "perp_onboard": "2020-10-16",
+   "screen_quote_volume": 249079264239.7427,
+   "spot_first_bar": "2020-10-15",
+   "spot_ok": true
+  },
+  {
+   "symbol": "THETAUSDT",
+   "base": "THETA",
+   "perp_onboard": "2020-05-27",
+   "screen_quote_volume": 111775723584.4007,
+   "spot_first_bar": "2019-04-10",
+   "spot_ok": true
+  }
+ ],
+ "series": [
+  {
+   "symbol": "BTCUSDT",
+   "n_perp_1h": 48912,
+   "n_spot_1h": 48898,
+   "n_funding": 6117,
+   "perp_first_ms": 1609459200000,
+   "spot_first_ms": 1609459200000,
+   "funding_first_utc": "2020-12-31T00:00:00.009000+00:00",
+   "funding_info": {
+    "symbol": "BTCUSDT",
+    "adjustedFundingRateCap": "0.00300",
+    "adjustedFundingRateFloor": "-0.00300",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+   }
+  },
+  {
+   "symbol": "ETHUSDT",
+   "n_perp_1h": 48912,
+   "n_spot_1h": 48898,
+   "n_funding": 6117,
+   "perp_first_ms": 1609459200000,
+   "spot_first_ms": 1609459200000,
+   "funding_first_utc": "2020-12-31T00:00:00.009000+00:00",
+   "funding_info": {
+    "symbol": "ETHUSDT",
+    "adjustedFundingRateCap": "0.00300",
+    "adjustedFundingRateFloor": "-0.00300",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+   }
+  },
+  {
+   "symbol": "XRPUSDT",
+   "n_perp_1h": 48912,
+   "n_spot_1h": 48898,
+   "n_funding": 6117,
+   "perp_first_ms": 1609459200000,
+   "spot_first_ms": 1609459200000,
+   "funding_first_utc": "2020-12-31T00:00:00.009000+00:00",
+   "funding_info": {
+    "symbol": "XRPUSDT",
+    "adjustedFundingRateCap": "0.00375",
+    "adjustedFundingRateFloor": "-0.00375",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+   }
+  },
+  {
+   "symbol": "SOLUSDT",
+   "n_perp_1h": 48912,
+   "n_spot_1h": 48898,
+   "n_funding": 6192,
+   "perp_first_ms": 1609459200000,
+   "spot_first_ms": 1609459200000,
+   "funding_first_utc": "2020-12-31T00:00:00.009000+00:00",
+   "funding_info": {
+    "symbol": "SOLUSDT",
+    "adjustedFundingRateCap": "0.00375",
+    "adjustedFundingRateFloor": "-0.00375",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+   }
+  },
+  {
+   "symbol": "DOGEUSDT",
+   "n_perp_1h": 48912,
+   "n_spot_1h": 48898,
+   "n_funding": 6117,
+   "perp_first_ms": 1609459200000,
+   "spot_first_ms": 1609459200000,
+   "funding_first_utc": "2020-12-31T00:00:00.009000+00:00",
+   "funding_info": {
+    "symbol": "DOGEUSDT",
+    "adjustedFundingRateCap": "0.004875",
+    "adjustedFundingRateFloor": "-0.004875",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+   }
+  },
+  {
+   "symbol": "BNBUSDT",
+   "n_perp_1h": 48912,
+   "n_spot_1h": 48898,
+   "n_funding": 6117,
+   "funding_info": {
+    "symbol": "BNBUSDT",
+    "adjustedFundingRateCap": "0.00375",
+    "adjustedFundingRateFloor": "-0.00375",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+   }
+  },
+  {
+   "symbol": "KNCUSDT",
+   "n_perp_1h": 48912,
+   "n_spot_1h": 48898,
+   "n_funding": 6117,
+   "funding_info": {
+    "symbol": "KNCUSDT",
+    "adjustedFundingRateCap": "0.02000000",
+    "adjustedFundingRateFloor": "-0.02000000",
+    "fundingIntervalHours": 8,
+    "disclaimer": false,
+    "updateTime": 1698656021175
+   }
+  },
+  {
+   "symbol": "FILUSDT",
+   "n_perp_1h": 48912,
+   "n_spot_1h": 48898,
+   "n_funding": 6117,
+   "funding_info": {
+    "symbol": "FILUSDT",
+    "adjustedFundingRateCap": "0.02000000",
+    "adjustedFundingRateFloor": "-0.02000000",
+    "fundingIntervalHours": 8,
+    "disclaimer": false,
+    "updateTime": 1760927722257
+   }
+  },
+  {
+   "symbol": "THETAUSDT",
+   "n_perp_1h": 48912,
+   "n_spot_1h": 48898,
+   "n_funding": 6117,
+   "funding_info": {
+    "symbol": "THETAUSDT",
+    "adjustedFundingRateCap": "0.02000000",
+    "adjustedFundingRateFloor": "-0.02000000",
+    "fundingIntervalHours": 8,
+    "disclaimer": false,
+    "updateTime": 1698655888638
+   }
+  }
+ ],
+ "chosen_note": "BTCUSDT/ETHUSDT/XRPUSDT/SOLUSDT/DOGEUSDT were fetched first by the volume rule; BNBUSDT/KNCUSDT were added after the universe-wide screen (scan_universe.py) because the pre-registered gates admit them. No PnL was computed at any point in that decision."
+}

@@ -1,0 +1,8 @@
+{
+ "symbol": "DOGEUSDT",
+ "adjustedFundingRateCap": "0.004875",
+ "adjustedFundingRateFloor": "-0.004875",
+ "fundingIntervalHours": 8,
+ "disclaimer": true,
+ "updateTime": null
+}

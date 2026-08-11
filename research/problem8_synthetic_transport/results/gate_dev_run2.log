@@ -1,0 +1,4 @@
+[17:46:59] dev device=cuda kw={'epochs': 40, 'rung': 'mid', 'n_ev': 3000}
+[17:56:14] dev train S 4.6 min, D 4.7 min
+[17:58:18] dev signals 2.1 min
+[17:58:18] wrote /workspace/mdr/research/problem8_synthetic_transport/results/gate_dev.json

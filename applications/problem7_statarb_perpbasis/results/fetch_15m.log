@@ -1,0 +1,16 @@
+DOGEUSDT
+  wrote DOGEUSDT_perp_15m.csv: 195648 bars
+  wrote DOGEUSDT_spot_15m.csv: 195578 bars
+BNBUSDT
+  wrote BNBUSDT_perp_15m.csv: 195648 bars
+  wrote BNBUSDT_spot_15m.csv: 195578 bars
+FILUSDT
+  wrote FILUSDT_perp_15m.csv: 195648 bars
+  wrote FILUSDT_spot_15m.csv: 195578 bars
+THETAUSDT
+  wrote THETAUSDT_perp_15m.csv: 195648 bars
+  wrote THETAUSDT_spot_15m.csv: 195578 bars
+KNCUSDT
+  wrote KNCUSDT_perp_15m.csv: 195648 bars
+  wrote KNCUSDT_spot_15m.csv: 195578 bars
+done
