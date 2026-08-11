@@ -126,6 +126,15 @@ enforced at panel formation; `max |corr(Δx_i, Δx_j)|` over the 15 held-out pai
 ≤ 0.066), against the pre-registered 0.6. The pooled statistics are therefore not far from
 independent across pairs.
 
+**Independent recomputation of the headline exploratory number.** The pooled `D_trip` test was
+recomputed from the raw per-anchor `.npz` alone, with a hand-written two-way split instead of
+`np.array_split` and no import of the statistics module: `T = 112 d` pooled mean 2.2904, `t` = 3.631,
+one-sided `p` = **0.0020** (pipeline: 2.292, `p` = 0.0021); `T = 224 d` pooled mean 2.5155,
+`t` = 2.303, `p` = **0.0209** (pipeline: 2.513, `p` = 0.0215). The residual difference is the
+`np.array_split` batching of an odd 171 anchors into 86 + 85 rather than 85 + 86. The G7 admissible
+fractions that decide the verdict are computed **twice, by two separate scripts, both calling
+`statsmodels.tsa.stattools.coint` directly** (`p7_rp_real.py` and `p7_rp_g7.py`), and agree exactly.
+
 **Resources.** Single process, no multiprocessing at any point (the pre-registration permits ≤ 4
 workers; the machine had 0.5–1.1 GB free, so none were used). Measured peak RSS **147 MB** against
 the 7.5 GB total. Chunked at 40 replications × 48 898 bars; float64 on every regression on levels,
