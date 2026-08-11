@@ -20,3 +20,15 @@ calibration and queue metadata.
 | `noise_curve.json` | `nq_noise_curve.py` | exact gap vs depolarizing fraction, exact escape rates for all 8192 states, and the stationary bias from asymmetric readout / T1 |
 | `hw_plan.json` | `nq_hw_plan.py` | the exact circuits, shot counts and QPU-second estimate of the planned hardware job |
 | `run_all2.log` | `nq_run_all.py` | console transcript of the final sequential pipeline |
+
+## The real-hardware run (2026-08-11, `ibm_marrakesh`, job `d9tm50ntfhrs73du5qq0`)
+
+| file | produced by | contents |
+|---|---|---|
+| `backend_snapshot_ibm_marrakesh_presubmit.json` | `nq_backend_snapshot.py --qubits ...` | calibration re-fetched at submission time for the **pre-registered** 13 qubits (not a fresh beam search), so a recalibration could not silently move the experiment |
+| `presubmit_check.json` | `nq_presubmit_check.py` | the sec 9.3 conditions: subgraph still a path, calibration drift vs the committed snapshot, Gate 1 re-run |
+| `submission.json` | `nq_submit.py` | the exact submitted payload, its per-circuit statevector verification against the exact kernel, the guards, the cost estimate and the job id |
+| `hw_counts.npz` | `nq_fetch.py` | **RAW hardware shot histograms**, one length-2^13 integer vector per circuit, indexed by Ising site |
+| `hw_job.json` | `nq_fetch.py` | job metadata and the real QPU seconds the platform charged |
+| `hw_comparison.json` | `nq_compare.py` | the four-way table (exact / noiseless-sim / noise-model-predicted / hardware) and readouts R1-R4 |
+| `usage_log.json` | `nq_usage.py` | QPU-second tally before submission, after submission and after completion. Account identifiers are redacted at write time |

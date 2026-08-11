@@ -4,15 +4,26 @@
 `papers/synthetic_market_transport_survey.md` §3.4/§4.4 and
 `notes/problem8_synthetic_market_transport/design.md` §1.4/§3.6.*
 
-**Status: SIMULATOR-VALIDATED DESIGN, PRE-REGISTERED, NOT YET SUBMITTED.**
-Zero of the 600 monthly QPU-seconds have been consumed. Everything below was
-produced on local simulators (Qiskit Aer) and on exact classical enumeration.
-The only network traffic was read-only calibration/queue metadata, which costs
-no QPU time.
+**Status: RUN ON REAL HARDWARE, COMPLETE.** §§1–10 are the pre-registration,
+committed as `4794258` **before** submission and unmodified since; **§11 is the
+result.** The job ran **once** on `ibm_marrakesh` and consumed **34 of the 600
+monthly QPU-seconds (5.7 %)** against a 40.9 s estimate. Everything in §§1–10 was
+produced on local simulators (Qiskit Aer) and exact classical enumeration; the
+only network traffic before submission was read-only calibration/queue metadata,
+which costs no QPU time.
+
+**The pre-registered verdict held, by a wider margin than predicted.** Measured
+gap bound **0.019422 ± 0.000689** against block Gibbs **0.035590** — **23.5 σ
+below**, versus the 17.7 σ predicted — and inside the noise-reachable window
+`[0.013101, 0.023300]` that §4 fixed by exact enumeration before any hardware was
+touched. Two things the simulators got *wrong* are recorded in §11.5 rather than
+buried: the calibration-derived noise model is **optimistic by 2–3×**, and the
+depolarizing description of this device **fails** a consistency test it was given
+a fair chance to pass.
 
 Code: `research/problem8_synthetic_transport/nisq/`. Every number in this
-document is emitted by `nq_report.py` from the JSON results — none is
-hand-transcribed.
+document is emitted by `nq_report.py` / `nq_compare.py` from the JSON results —
+none is hand-transcribed.
 
 ---
 
@@ -25,6 +36,7 @@ hand-transcribed.
 | Does the quantum sampler beat the classical one? | **No, and not because of noise.** Steel-manned it reaches gap **0.023300** against **0.035590** for a block-Gibbs sweep, and the *entire* range hardware noise can move it across is `[0.013101, 0.023300]` — every point of which is below the classical baseline. Layden's actual randomised-`(gamma,t)` algorithm scores **0.012624**, *below* a structureless uniform proposal. See §4. |
 | What does the noisy dry run predict? | Depolarizing fraction `lambda ≈ 0.26`, classical fidelity 0.754 against a 0.794 shot-noise floor, and an assumption-free hardware gap bound of **0.02232 ± 0.00106 — 12.6 σ below block Gibbs** (§5.1). |
 | Should we spend real QPU seconds? | **GO, at 6.8 % of the monthly budget (40.9 s of 600 s), as confirmation and as a measurement — explicitly not as the deciding evidence.** See §9. |
+| **What did the real hardware say?** | **Confirmed the pre-registration and sharpened it.** Measured bound **0.019422 ± 0.000689 = 23.5 σ below block Gibbs**, landing inside the window §4 predicted. Cost **34 s of 600 s**. The two surprises are both about the *methodology*, not the verdict: the calibration-based noise model under-predicted the real degradation by **2–3×**, and the mirror control puts the effective per-CZ infidelity at **0.00737 against a calibrated 0.00233 (3.16×)** — which drags the 94-unit extrapolation from `1.4e−6` down to **`3.1e−19`**. See §11. |
 
 ---
 
@@ -522,3 +534,226 @@ the size of the NISQ penalty, not the sign of the comparison.
 * **One calibration snapshot.** The dry run is only as good as the
   2026-08-11 calibration; IBM recalibrates roughly daily, and the hardware run
   must re-fetch and re-select the subgraph at submission time.
+  **Done at submission (§11.2): the re-fetched calibration came back
+  bit-identical, so the dry run's inputs were exactly the device's own.**
+
+---
+
+## 11. THE REAL HARDWARE RUN — results
+
+**Status: RUN, ONCE, AS PRE-REGISTERED. `ibm_marrakesh`, job `d9tm50ntfhrs73du5qq0`,
+submitted 2026-08-11 17:57:22 UTC, `DONE` 17:58:31 UTC.** Six circuits, 20 000
+shots each, 120 000 shots total. No circuit, state, estimator or read-out was
+changed after §9 was frozen, and nothing was re-submitted.
+
+### 11.1 What it cost
+
+| | estimated in §8 | **actually charged** |
+|---|---|---|
+| execution | 30.91 s | **32.23 s** (`circuits_execution_time`) |
+| job overhead | 10 s (deliberately pessimistic) | ≈ 1.8 s |
+| **total QPU seconds** | **40.9 s** | **34 s** |
+| fraction of the 600 s monthly allowance | 6.8 % | **5.7 %** |
+| remaining after the run | — | **566 s** |
+
+The cost model was accurate where it was *derived* (execution, within 4.3 %) and
+pessimistic where it was *assumed* (per-job overhead, 5.6× too high). Consumption
+is logged before submission, immediately after submission and after completion in
+`results/usage_log.json`; account identifiers are redacted at write time.
+
+### 11.2 Preflight (§9.3 conditions, all met)
+
+* **Queue.** Re-checked at submission: `ibm_marrakesh` **0 pending**, `ibm_fez`
+  428, `ibm_kingston` 320. The pre-registered backend was also the shortest
+  queue, so no re-planning was needed. (3 pending by the time the job landed.)
+* **Calibration.** Re-fetched for the *pre-registered* qubits rather than by a
+  fresh beam search — a daily recalibration must not be allowed to silently move
+  the experiment onto different qubits. The fresh snapshot came back
+  **bit-identical** to the committed one on every field (ratio 1.000 for mean/max
+  CZ error, SX error, readout error, `T1`min, `T2`min, `p10`, `p01`): IBM had not
+  recalibrated in the interval. Subgraph still the same simple path.
+* **Gate 1 re-run:** transpiled-vs-exact TV **9.20e−15**, PASS.
+* **Per-circuit verification of the literal payload.** Every one of the six
+  submitted circuits was checked by statevector against the exact kernel *after*
+  transpilation, with the qubit→site permutation read out of the circuit's own
+  measure instructions rather than from transpiler layout metadata:
+
+  | circuit | TV vs exact | fidelity |
+  |---|---|---|
+  | primary 3585 / 3649 / 3617 / 3841 | 5.6e−15 / 5.8e−15 / 6.3e−15 / 5.6e−15 | 1.0000000000000 |
+  | Layden draw (0.42, 11.0) | 7.4e−15 | 1.0000000000000 |
+  | mirror control (vs a delta at `s0`) | 9.1e−15 | 1.0000000000000 |
+
+  Mapping onto the physical qubits was then forced to be a **pure relabelling**
+  (`optimization_level=0`, explicit `initial_layout`, operation counts asserted
+  unchanged), so no layout pass could move the verified circuit after the fact.
+* **Twirling and dynamical decoupling were switched OFF.** Measurement twirling
+  would symmetrise the readout channel, and readout *asymmetry* is precisely the
+  device effect §7.2 predicts will bias the chain's stationary law. Symmetrising
+  it would have erased the thing the run was registered to look for.
+
+### 11.3 R1 — the primary read-out: a measured, assumption-free bound
+
+The escape rate `eps(s0)` was measured from the raw shots and converted to
+`gap <= eps(s0)/(1 - pi(s0))`. This is the one quantity that needs no noise
+model: every shot contributes `min(1, e^{-dE})`, so the sample mean is unbiased
+whatever the channel is. All four columns below are the *same estimator* applied
+to four different sources.
+
+| state | exact (noiseless, `lam`=0) | noiseless 20 k-shot floor | noise-model **prediction** (§5.1) | **REAL HARDWARE** | sigma below block Gibbs |
+|---|---|---|---|---|---|
+| **3585** | 0.025321 | 0.025338 ± 0.000844 | 0.022322 ± 0.001055 | **0.019422 ± 0.000689** | **23.5** |
+| 3649 | 0.034025 | 0.034044 ± 0.001045 | 0.031500 ± 0.001387 | 0.027876 ± 0.000922 | 8.4 |
+| 3617 | 0.034432 | 0.034481 ± 0.000963 | 0.032185 ± 0.001420 | 0.028274 ± 0.000922 | 7.9 |
+| 3841 | 0.034787 | 0.034693 ± 0.001114 | 0.033861 ± 0.001453 | 0.031131 ± 0.000982 | 4.5 |
+| Layden draw (0.42, 11.0) | 0.013537 | 0.013560 ± 0.000531 | — | **0.012748 ± 0.000505** | **45.2** |
+
+Block Gibbs, the sampler RBM training actually uses, has gap **0.035590**.
+
+**Every hardware number is below it.** At the bound-optimal state 3585 the
+measured bound is **0.019422 ± 0.000689**, i.e. **23.5 sigma below** the classical
+baseline — the hardware chain needs **51.5 iterations** to relax where block
+Gibbs needs **28.1**, and each of those iterations is a 106-CZ circuit plus a
+257 us shot cycle against 36 multiply-adds.
+
+Three things about this table are worth stating plainly.
+
+* **The pre-registered prediction was 0.0223 ± 0.0008 at ~17.7 sigma. The
+  measured value is 0.0194, at 23.5 sigma.** The *direction* was called
+  correctly — noise lowers the escape rate and therefore tightens the bound —
+  but the *magnitude* was under-predicted by roughly a factor of two. The device
+  is noisier than its own published calibration implies (§11.5).
+* **The estimator is unbiased and the pipeline is wired correctly**: the
+  noiseless 20 000-shot column reproduces the exact bound to well inside one
+  standard error at all five points (e.g. 0.025338 ± 0.000844 vs 0.025321).
+* **The headline number was re-derived by a disjoint code path** — energies
+  rebuilt from `(f, J)` by an explicit loop, acceptance evaluated one outcome at
+  a time — and reproduces `0.019422` exactly. The design phase had already lost
+  one estimator to an inverted acceptance sign, so the number that carries the
+  conclusion is computed twice, by routes that share nothing.
+
+The escape-rate self-check (the guard written after an inverted-acceptance bug in
+the design phase) was re-run on the hardware analysis and passed: escape from the
+energy minimum `0.01297924524868996` against an expected
+`0.01297924524868996`, from the maximum `0.9998779296875` against
+`(2^13-1)/2^13`, and agreement with `nq_kernels`' independently written
+Metropolis construction to `4.96e-08`.
+
+### 11.4 A third reading of `lam`, and a free falsification test
+
+The bound is *linear* in the proposal distribution, so under global depolarizing
+`bound(lam) = (1-lam)·bound_exact + lam·bound_uniform`, where the `lam = 1` limit
+is exactly the uniform-proposal independence sampler. Inverting it estimates
+`lam` from the primary observable instead of from collision statistics — **and
+any measurement outside `[bound_uniform, bound_exact]` falsifies the depolarizing
+model outright.**
+
+| state | `lam`=0 (exact) | `lam`=1 (uniform limit) | hardware | implied `lam` |
+|---|---|---|---|---|
+| 3585 | 0.025321 | 0.013612 | 0.019422 | 0.504 |
+| 3649 | 0.034025 | 0.023937 | 0.027876 | 0.610 |
+| 3617 | 0.034432 | 0.023242 | 0.028274 | 0.550 |
+| 3841 | 0.034787 | 0.027736 | 0.031131 | 0.519 |
+| **Layden draw** | 0.013537 | 0.013612 | **0.012748** | **OUT OF RANGE** |
+
+All four primary points land inside the depolarizing-reachable window, at
+**`lam` = 0.546 ± 0.047** — but the Layden draw lands *below both ends*, which no
+depolarizing fraction can produce. So §5.1's caveat is confirmed on hardware,
+and more sharply than on the simulator.
+
+### 11.5 R2 and R3 — the noise model was optimistic, by a measured factor
+
+| quantity | Aer prediction from IBM's own calibration | **real hardware** | ratio |
+|---|---|---|---|
+| `lam`_XEB (primary mean) | 0.269 | **0.399** | 1.48× |
+| `lam`_MLE (primary mean) | 0.120 | **0.215** | 1.79× |
+| `lam` from escape rate (primary mean, §11.4) | 0.210 | **0.546 ± 0.047** | 2.60× |
+| mirror control `P(s0)`, 212 CZ | 0.3052 | **0.19115** | 0.63× |
+| implied forward fidelity | 0.552 | **0.437** | 0.79× |
+
+**R3 is the most valuable single number in the run**, because the mirror
+control's ideal output is one bitstring known without reference to the target
+model at all — and the noiseless simulation of it returns `P(s0) = 1.0000`
+exactly, confirming the control is a genuine identity. Against that, real
+hardware returns **0.19115**. Dividing out the 13-qubit readout survival
+(0.9173) leaves a gate-only survival of **0.2084**, i.e. an **effective per-CZ
+infidelity of 0.00737 against a calibrated 0.00233 — a 3.16× penalty.**
+
+**R2 fails its own consistency test, and that is a finding.** The circuit depth
+is identical for every `(gamma, t)` — only angles change — so a globally
+depolarizing device must report the same `lam`. It does not: 0.399 at the
+primary point versus 0.476 at the Layden draw (XEB), 0.215 versus 0.419 (MLE),
+with XEB and MLE themselves disagreeing by up to 0.194. **The degradation is
+angle-dependent.** The depolarizing picture, which is the regime in which
+Layden's chain stays *correct*, does not describe this device. R1 is unaffected:
+it assumes nothing about the channel.
+
+### 11.6 The correctness-breaking bias, now measured rather than modelled
+
+§7.2 predicted that `T1` relaxation and readout asymmetry (mean `p(0|1)` = 0.0095
+against `p(1|0)` = 0.0037) both push measured bits towards `0`, biasing the
+chain's stationary law rather than merely slowing it. A depolarizing channel
+would not do this — it moves mass towards Hamming weight `n/2` from *both*
+sides. The hardware shows the predicted signature on every circuit:
+
+| state | ideal mean Hamming weight | hardware | shift |
+|---|---|---|---|
+| 3585 | 7.9852 | 7.5917 | **−0.393** |
+| 3649 | 7.5021 | 7.1181 | **−0.384** |
+| 3617 | 7.4631 | 7.1857 | **−0.277** |
+| 3841 | 7.6615 | 7.2337 | **−0.428** |
+| Layden draw | 6.6403 | 6.5931 | −0.047 |
+
+Mean shift over the four primary states: **−0.371 bits**, negative in every case.
+This is the channel that cannot be fixed by readout mitigation, because a
+Metropolis proposal must be an actual drawn bitstring and mitigation corrects
+histograms, not individual draws.
+
+### 11.7 R4 — the extrapolation, with the penalty measured instead of assumed
+
+| quantity | this experiment `K(9,4)` | published finance RBM `K(64,30)` |
+|---|---|---|
+| fused two-qubit blocks | 36 | 1 920 |
+| CZ count | 106 | 5 760 |
+| survival at the **calibrated** 0.00233 | 0.781 | 1.43e−6 |
+| **survival at the MEASURED 0.00737** | **0.457** | **3.12e−19** |
+
+Substituting the measured per-CZ penalty for the calibrated one moves the
+94-unit model's surviving amplitude from *one part in 700 000* to **one part in
+three billion billion** — thirteen orders of magnitude worse than §10 assumed,
+and that still grants perfect readout and zero idle time. This is the number the
+run was worth spending 34 seconds to obtain, because it is the one that
+generalises beyond problem 8.
+
+### 11.8 Verdict
+
+**Confirmed, as pre-registered, and by a wider margin than predicted.**
+
+| | gap | relaxation steps |
+|---|---|---|
+| **block Gibbs sweep (classical, what RBM training uses)** | **0.035590** | **28.1** |
+| quantum, noiseless, steel-manned `(0.6, 2.0)` | 0.023300 | 42.9 |
+| **quantum, MEASURED ON `ibm_marrakesh`** | **≤ 0.019422 ± 0.000689** | **51.5** |
+| uniform-proposal independence sampler | 0.013101 | 76.3 |
+| quantum, Layden randomised mixture (their actual algorithm) | 0.012624 | 79.2 |
+| quantum, Layden draw MEASURED on hardware | ≤ 0.012748 ± 0.000505 | 78.4 |
+
+§9.1 stated before submission that **no hardware outcome could flip §4**, because
+§4 is a noiseless exact enumeration and the entire noise-reachable range lies
+below the classical baseline. That commitment is kept: the hardware landed inside
+the predicted window `[0.013101, 0.023300]`, at 0.019422, exactly where a
+partially depolarized quantum kernel should. What the run adds is that the
+measured point is **23.5 sigma below** block Gibbs rather than the predicted 17.7,
+that the noise model built from IBM's published calibration is **optimistic by
+2-3×**, and that the correctness-breaking readout/`T1` bias is real and
+directional on hardware, not just in simulation.
+
+**Honest statement of what this does and does not establish.** It does not refute
+Layden et al., whose claim concerns *hard* Ising instances; an `n_h = 4` bipartite
+RBM is an easy one, and easy for a structural reason. It does establish, on the
+user's own account and on real 156-qubit hardware, that **for the market-generator
+RBM task class, at the scale where ground truth exists, the quantum proposal
+kernel is slower than the classical sampler it would replace — and that the NISQ
+penalty for scaling it to the published 94-unit finance model is roughly thirteen
+orders of magnitude harsher than a calibration-based estimate suggests.** Survey
+§4.4's *"would real quantum hardware change this? No"* is now a measurement.

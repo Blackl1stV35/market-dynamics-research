@@ -1,0 +1,79 @@
+"""Pre-commit secret scan.  Prints only COUNTS -- never the secret, never a match.
+
+Reads the two credential files through the same env-var indirection nq_creds
+uses, then searches every tracked/untracked file under this directory (and the
+staged diff, if asked) for those literal values, for any IBM Cloud CRN, and for
+the IAM-key shape.  Exit code 1 on any hit.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+
+PATTERNS = {
+    "ibm_cloud_crn": re.compile(rb"crn:v1:[a-z]+:"),
+    "iam_apikey_shape": re.compile(rb"(?<![A-Za-z0-9_\-])[A-Za-z0-9_\-]{44}(?![A-Za-z0-9_\-])"),
+    "bearer_token": re.compile(rb"(?i)\b(api[_-]?key|token|secret)\s*[:=]\s*['\"][^'\"]{16,}"),
+}
+
+
+def _secrets() -> list[bytes]:
+    out = []
+    for env, dflt in (("IBM_QUANTUM_APIKEY_FILE", ".ibm_quantum_apikey"),
+                      ("IBM_QUANTUM_CRN_FILE", ".ibm_quantum_crn")):
+        p = os.environ.get(env)
+        path = Path(p) if p else Path.home() / dflt
+        if path.is_file():
+            v = path.read_text(encoding="utf-8").strip().encode()
+            if v:
+                out.append(v)
+    return out
+
+
+def main() -> int:
+    secrets = _secrets()
+    print(f"loaded {len(secrets)} credential value(s) to search for "
+          f"(values never printed)")
+    files = sorted(p for p in HERE.rglob("*")
+                   if p.is_file() and "__pycache__" not in p.parts)
+    bad = 0
+    for p in files:
+        data = p.read_bytes()
+        for i, s in enumerate(secrets):
+            if s in data:
+                print(f"  !! LITERAL CREDENTIAL #{i} in {p.relative_to(REPO)}")
+                bad += 1
+        for name, rx in PATTERNS.items():
+            n = len(rx.findall(data))
+            if n and name != "iam_apikey_shape":
+                print(f"  !! {name} x{n} in {p.relative_to(REPO)}")
+                bad += 1
+            elif n and p.suffix in (".json", ".md", ".txt", ".log"):
+                print(f"  ?  {name} x{n} in {p.relative_to(REPO)} (shape only, review)")
+    try:
+        diff = subprocess.run(["git", "diff", "HEAD"], cwd=REPO,
+                              capture_output=True).stdout
+        for i, s in enumerate(secrets):
+            if s in diff:
+                print(f"  !! LITERAL CREDENTIAL #{i} IN THE GIT DIFF")
+                bad += 1
+        if PATTERNS["ibm_cloud_crn"].search(diff):
+            print("  !! CRN pattern in the git diff")
+            bad += 1
+    except Exception as e:
+        print(f"  (git diff scan skipped: {type(e).__name__})")
+
+    print(f"scanned {len(files)} files under {HERE.relative_to(REPO)}: "
+          f"{'CLEAN' if not bad else str(bad) + ' HIT(S)'}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

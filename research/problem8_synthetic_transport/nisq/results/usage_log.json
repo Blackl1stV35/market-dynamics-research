@@ -1,0 +1,79 @@
+[
+ {
+  "tag": "before_any_submission",
+  "utc": "2026-08-11T17:52:51+00:00",
+  "usage": {
+   "instance_id": "<redacted>",
+   "plan_id": "<redacted>",
+   "usage_consumed_seconds": 0,
+   "usage_period": {
+    "start_time": "2026-07-14T17:52:53.772Z",
+    "end_time": "2026-08-11T17:52:53.772Z"
+   },
+   "usage_limit_seconds": 600,
+   "usage_limit_reached": false,
+   "usage_remaining_seconds": 600
+  }
+ },
+ {
+  "tag": "immediately_after_submission",
+  "utc": "2026-08-11T17:58:05+00:00",
+  "usage": {
+   "instance_id": "<redacted>",
+   "plan_id": "<redacted>",
+   "usage_consumed_seconds": 0,
+   "usage_period": {
+    "start_time": "2026-07-14T17:58:07.911Z",
+    "end_time": "2026-08-11T17:58:07.911Z"
+   },
+   "usage_limit_seconds": 600,
+   "usage_limit_reached": false,
+   "usage_remaining_seconds": 600
+  },
+  "job_id": "d9tm50ntfhrs73du5qq0",
+  "job_status": "RUNNING",
+  "job_metrics": {
+   "caller": "qiskit_ibm_runtime~sampler.py",
+   "qiskit_version": "qiskit_ibm_runtime-0.49.0,qiskit-2.5.1*,qiskit_aer-0.17.2*",
+   "timestamps": {
+    "created": "2026-08-11T17:57:22.481863Z",
+    "finished": null,
+    "running": "2026-08-11T17:57:23.314403Z"
+   }
+  },
+  "job_usage_seconds": null
+ },
+ {
+  "tag": "after_completion",
+  "utc": "2026-08-11T18:10:44+00:00",
+  "usage": {
+   "instance_id": "<redacted>",
+   "plan_id": "<redacted>",
+   "usage_consumed_seconds": 34,
+   "usage_period": {
+    "start_time": "2026-07-14T18:10:48.051Z",
+    "end_time": "2026-08-11T18:10:48.051Z"
+   },
+   "usage_limit_seconds": 600,
+   "usage_limit_reached": false,
+   "usage_remaining_seconds": 566
+  },
+  "job_id": "d9tm50ntfhrs73du5qq0",
+  "job_status": "DONE",
+  "job_metrics": {
+   "caller": "qiskit_ibm_runtime~sampler.py",
+   "qiskit_version": "qiskit_ibm_runtime-0.49.0,qiskit-2.5.1*,qiskit_aer-0.17.2*",
+   "timestamps": {
+    "created": "2026-08-11T17:57:22.481863Z",
+    "finished": "2026-08-11T17:58:31.108869Z",
+    "running": "2026-08-11T17:57:23.314403Z"
+   },
+   "usage": {
+    "qpu_charge_time_seconds": 34,
+    "status": "complete"
+   },
+   "circuits_execution_time_ns": 32232367872
+  },
+  "job_usage_seconds": null
+ }
+]

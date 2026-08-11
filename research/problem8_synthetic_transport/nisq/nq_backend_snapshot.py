@@ -113,6 +113,12 @@ def main():
     ap.add_argument("--backend", default="ibm_marrakesh")
     ap.add_argument("--nq", type=int, default=13)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--qubits", default=None,
+                    help="comma-separated physical qubits to snapshot INSTEAD of "
+                         "running the beam search.  Used at submission time to "
+                         "re-fetch calibration for the PRE-REGISTERED layout, so "
+                         "that a daily recalibration cannot silently move the "
+                         "experiment onto different qubits.")
     args = ap.parse_args()
 
     RESULTS.mkdir(parents=True, exist_ok=True)
@@ -144,7 +150,17 @@ def main():
     x_err = _one_qubit_errors(target, "x")
     ro_err = _one_qubit_errors(target, "measure")
 
-    score, chosen, edges = grow_subgraph(args.nq, adj, und, ro_err, sx_err)
+    if args.qubits:
+        chosen = sorted(int(x) for x in args.qubits.split(","))
+        missing = [q for q in chosen if q not in adj]
+        if missing:
+            raise RuntimeError(f"requested qubits absent from the live coupling "
+                               f"map / have no calibration: {missing}")
+        edges = _subgraph_edges(chosen, und)
+        score = _cost(frozenset(chosen), und, ro_err, sx_err)
+        print(f"\nusing FIXED (pre-registered) qubits, beam search skipped")
+    else:
+        score, chosen, edges = grow_subgraph(args.nq, adj, und, ro_err, sx_err)
 
     # Asymmetric readout: p(meas 1 | prep 0) and p(meas 0 | prep 1).  These are
     # NOT interchangeable for this experiment -- an asymmetric readout channel
