@@ -593,10 +593,18 @@ Per §1.1, GW is dropped. On the pooled OOS sample, for each target family:
   given `z_t` (Frisch–Waugh); `ρ_floor` is a statement about that quantity. The uncontrolled
   regression is reported alongside and is **never** the read-out — without the control a
   rejection is equally consistent with arm D under-fitting one of its own inputs (§10/A5).
+  **Superseded by A6 (§10, resolved 2026-08-11): the binding control set widens to
+  `[z_t, a_t, a_t·z_t]`,** `Y_{t+h} − f^D_t = α + γ₁ z_t + γ₂ a_t + γ₃ (a_t·z_t) + β s_t + u`,
+  because the linear `z_t`-only control leaves the `a_t·z_t` interaction — itself `F_t`-measurable
+  and available to D — unremoved (`gate_stage_results.md` §H.3.3, §N.1). This paragraph's
+  equation and the `z_t`-only statistic it defines are retained and reported alongside, never as
+  the read-out, per the same "report every option, bind one" discipline this paragraph already
+  uses for the uncontrolled regression.
 - **P2 (non-redundancy, L3):** `ΔR²_OOS(S vs D)`, paired across folds and seeds; null `≤ 0`.
   Amendment A5: the comparison is `(f^D, z_t)` versus `(f^D, z_t, s_t)`, with every coefficient
   estimated recursively on strictly prior events, so a positive `ΔR²` means the signal beats a
-  baseline that already exploits the shared input.
+  baseline that already exploits the shared input. **Superseded by A6: the binding comparison is
+  `(f^D, z_t, a_t, a_t·z_t, s_t)` versus `(f^D, z_t, a_t, a_t·z_t)`**, for the same reason.
 - **P3 (ablation):** the same two statistics for **S vs S⁻** (does transport add over the
   generator?) and **S⁻ vs D** (does generating add over forecasting?), and **S vs S_static**
   (does the smoothed/adapted machinery add over plain OT?).
@@ -760,7 +768,7 @@ trusting it on real data.**
 |---|---|---|---|
 | **V0 — recovery** | a DGP where the transport displacement provably carries signal (two-regime process whose conditional law shifts one block *before* its mean does) | pipeline recovers the planted effect at ≥80 % power at the design's `n` | proves the pipeline *can* detect what it is looking for |
 | **V1 — size, and the sharp control** | **GARCH(1,1) with i.i.d. symmetric innovations.** Conditional mean given `F_t` is exactly zero; volatility clustering is strong. | DIR family rejects at ≤ nominal rate; **MAG family *does* reject** | this is the control that "varies exactly the dimension claimed" (`SYNTHESIS.md` 2026-08-06). A DIR rejection here is a false positive by construction; a MAG non-rejection means the pipeline is blind |
-| **V2 — estimator resolution** ⚠ | Gaussian-to-Gaussian, where the entropic map and `AW_2^{(σ)}` are analytically known | measured convergence in `N` consistent with `n^{−1/2}`, **and** the estimator's noise floor at `N`, `K = 128` below `ρ_floor = 0.025` in signal units — **amendment A5: measured on the `z_t`-orthogonalised signal, and `N` is a free parameter set by this criterion rather than fixed at 256** | **the stop condition.** §1.2/§4.1 rest on asymptotic rates I did not verify in the primary sources. If the estimator cannot resolve an effect of the size the study is powered for, the study is void *before* it starts. The raw-signal version of this criterion is **not** sufficient: at the first dev-scale generator it passed with +14.7 % margin while the transport-specific component failed by 0.5 %, and the pass was an artefact of a defect the run's own calibration would have flagged (§10/A2, A4) |
+| **V2 — estimator resolution** ⚠ | Gaussian-to-Gaussian, where the entropic map and `AW_2^{(σ)}` are analytically known | measured convergence in `N` consistent with `n^{−1/2}`, **and** the estimator's noise floor at `N`, `K = 128` below `ρ_floor = 0.025` in signal units — **amendment A5: measured on the `z_t`-orthogonalised signal, and `N` is a free parameter set by this criterion rather than fixed at 256; superseded by A6 (resolved 2026-08-11): measured on the `[z_t, a_t, a_t·z_t]`-orthogonalised signal** | **the stop condition.** §1.2/§4.1 rest on asymptotic rates I did not verify in the primary sources. If the estimator cannot resolve an effect of the size the study is powered for, the study is void *before* it starts. The raw-signal version of this criterion is **not** sufficient: at the first dev-scale generator it passed with +14.7 % margin while the transport-specific component failed by 0.5 %, and the pass was an artefact of a defect the run's own calibration would have flagged (§10/A2, A4). At three dev-scale runs the `z_t`-only-orthogonalised criterion has since failed outright (`gate_stage_results.md` §I.2, §L.7) with at most 10.8–13.5 % of what it resolves being transport-specific content — the A6-widened criterion is stricter still and has not yet been measured at a real generator (§10/A6, `gate_stage_results.md` §N.1.6) |
 | **V3 — interval coverage** | the real design's overlapping/serial geometry, synthetic DGP | nominal-90 % interval covers in [0.85, 0.95] at every fold | problem 7's V2 failed exactly here and the naive bootstrap had to be discarded |
 | **V4 — surrogate size and the shared-generator shortcut** | N1/N2 surrogates on a martingale DGP | placebo rejection rate ≤ nominal; the §6.1 shortcut's variance inflation measured and reported | validates the null *and* the budget compromise that makes it affordable |
 
@@ -871,11 +879,12 @@ exceeds the prior on "discovery".
 
 **REJECT H0** (the user's hypothesis is supported) requires **all** of:
 1. G1, G2, V0–V4 passed, and the §7.3 positive control passed;
-2. on **BTCUSDT**, DIR-family `β ≠ 0` **in the `z_t`-controlled P1 regression** (A5) with
+2. on **BTCUSDT**, DIR-family `β ≠ 0` **in the `[z_t, a_t, a_t·z_t]`-controlled P1 regression**
+   (A5, superseded by A6 §10, resolved 2026-08-11 — `gate_stage_results.md` §N.1) with
    `|ρ̂_partial| ≥ 0.025`, N1 surrogate `p < 0.0125` (Holm), consistent sign in
    **≥ 4 of 6 folds**;
-3. `ΔR²_OOS > 0` pooled for `(f^D, z_t, s_t)` over `(f^D, z_t)` (A5), N1 `p < 0.0125` — i.e.
-   **L3 holds, not just L2**;
+3. `ΔR²_OOS > 0` pooled for `(f^D, z_t, a_t, a_t·z_t, s_t)` over `(f^D, z_t, a_t, a_t·z_t)`
+   (A5/A6), N1 `p < 0.0125` — i.e. **L3 holds, not just L2**;
 4. replication with the same sign and uncorrected `p < 0.05` on **≥ 1 of the 2 secondary
    instruments**;
 5. §7.5 not triggered, or triggered and cleared by re-audit.
@@ -891,11 +900,11 @@ matched direct forecaster on the same information set, at ρ ≥ 0.025, on this 
 horizon* — with the ablation ladder (§3.2) reported to say **where** it failed.
 
 **INCONCLUSIVE / UNDERPOWERED** — declared loudly, never absorbed — if **any** of:
-- **(i)** V2 fails: the estimator's own noise floor **on the `z_t`-orthogonalised signal** (A5)
-  exceeds `ρ_floor`;
+- **(i)** V2 fails: the estimator's own noise floor **on the `[z_t, a_t, a_t·z_t]`-orthogonalised
+  signal** (A5, superseded by A6 §10) exceeds `ρ_floor`;
 - **(ii)** the §7.3 positive control fails: the pipeline cannot see a known signal;
-- **(iii)** the measured serial-dependence haircut — measured on the **controlled** moment (A5) —
-  pushes `n_eff` below the requirement for `ρ = 0.03` (12,390);
+- **(iii)** the measured serial-dependence haircut — measured on the **controlled** moment
+  (A5/A6) — pushes `n_eff` below the requirement for `ρ = 0.03` (12,390);
 - **(iv)** the §7.4 fidelity gate fails, **criteria (a)–(c), the calibration criterion (d)** (A4)
   **or the conditional-skill criterion (d4)** (A7): `μ̂_t` is not a market simulation, or its
   conditional law is not calibrated, or it carries no conditional information beyond the reference
@@ -1202,6 +1211,27 @@ anti-fooling clause, which would also require saying why it belongs in DIR rathe
 *Why it is left open.* The choice changes the estimand, so it is a commissioning decision, not a
 defect fix; and `gate_stage_results.md` §G.8 item 4 measures `a_t`'s realised dispersion at the
 actual generator, which is the input any of the three options should be decided on.
+
+> **A6 RESOLVED, 2026-08-11 (`gate_stage_results.md` §N).** This is a **later, dated resolution
+> of an amendment that was itself already an amendment** — not a silent rewrite of the paragraph
+> above, which stands as the historical record of what was found and why the decision was left
+> open at the time. The decision was deferred through six subsequent sections
+> (`gate_stage_results.md` §H.4, §I.7, §J.4, §L.7, §M.7) and is settled here, with full reasoning,
+> in `gate_stage_results.md` §N.1. **Option (a) — extend the DIR control set to
+> `[z_t, a_t, a_t·z_t]` — is adopted as PRIMARY / binding.** Options (b) (`s_shape` as the
+> read-out) and the raw uncontrolled `s_dir` statistic are retained as reported, non-binding
+> cross-checks; option (c) (declaring the interaction in scope for DIR) is rejected on the
+> replicated evidence that arm D under-fits `z_t` (`CONTROL_ONLY z_t vs D`, `t = 2.155 → 2.431`
+> across two independent generator draws — `gate_stage_results.md` §I.4, §L.6). The P1/P2
+> equations in §5.1 and the V2c criterion in §7.2 are amended below to reflect this; §7.6's
+> decision rule is amended to match. The choice is stated as a rule, not a preference: it
+> completes an action A5 already committed to (removing dispersion-modulated content from the DIR
+> read-out) that the linear `z_t`-only control did not achieve, and it does so by an *exact*
+> algebraic identity — `s_disp = −(1 − a_t)·z_t = −z_t + a_t·z_t` lies exactly in the span of the
+> extended control set, so `s_disp` is removed in full, not only its linear-in-`z_t` part. The
+> honest cost is stated in `gate_stage_results.md` §N.1.4 and is not minimised here: this makes
+> V2c resolution strictly harder, not easier, and the amended statistic's resolution at a real
+> (non-null) generator has not yet been measured.
 
 
 ### 2026-08-11 — A7 and A8, downstream of the adversarial verification of the second dev-scale gate run
