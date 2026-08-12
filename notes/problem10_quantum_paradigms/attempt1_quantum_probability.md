@@ -27,10 +27,19 @@ accelerate) and problem 9 (quantum amplitude estimation, killed by three indepen
 random-bit/qubit-count wall, a reset-time/gate-time wall, and a new theorem that an unknown
 coherent phase collapses the speedup to exactly classical). This candidate needs **no quantum
 hardware anywhere** — every claim below is checked by ordinary linear algebra, ODE integration, and
-Monte Carlo on this laptop — so problem 9's device-snapshot numbers
-(`research/problem8_synthetic_transport/nisq/results/backend_snapshot_ibm_marrakesh.json`,
-`ibm_marrakesh`, 156 qubits, device-median two-qubit error 0.00331, the 13-qubit subgraph's worst
-per-CZ infidelity 0.00737) are cited only for contrast in §5, never as a load-bearing input.
+Monte Carlo on this laptop — so problem 9's device-snapshot numbers (`ibm_marrakesh`, 156 qubits,
+device-median *calibrated* two-qubit error **0.00331**,
+`research/problem8_synthetic_transport/nisq/results/backend_snapshot_ibm_marrakesh.json`, and a
+separately *measured* effective per-CZ infidelity of **0.00737** backed out of a real 212-CZ
+mirror-control circuit's hardware fidelity decay — 3.2x worse than that same circuit's own
+calibrated prediction of 0.00233 —
+`research/problem8_synthetic_transport/nisq/results/hw_comparison.json`,
+`R3_mirror_control.hw_effective_per_cz_infidelity` vs. `R3_mirror_control.calibrated_mean_cz_error`)
+are cited only for contrast in §5, never as a load-bearing input. *(Corrected during adversarial
+verification — see preamble below — from an earlier draft that mislabelled 0.00737 as "the 13-qubit
+subgraph's worst calibrated per-CZ infidelity" from `backend_snapshot_ibm_marrakesh.json`; that
+file's actual worst calibrated edge in the subgraph is 0.003638. Both 0.00331 and 0.00737 are real,
+repo-sourced numbers — the fix is only which file and which quantity each belongs to.)*
 
 Code: `research/problem10_quantum_paradigms/` (`p10_pathintegral_gbm.py`,
 `p10_pathintegral_stochvol.py`, `p10_forward_rate_field.py`, `p10_quantum_walk.py`,
@@ -38,6 +47,40 @@ Code: `research/problem10_quantum_paradigms/` (`p10_pathintegral_gbm.py`,
 `research/problem10_quantum_paradigms/results/*.json` by those scripts. None is hand-transcribed.
 Total wall-clock for every numerical claim in this document: **193.0 s** on this laptop, 0
 QPU-seconds, 0 GPU-hours.
+
+---
+
+> **ADVERSARIALLY VERIFIED 2026-08-12 — VERDICT: CONFIRMED, with four corrections, by three
+> independent verifiers (converging PARTIAL -> CONFIRMED-with-corrections; none found any error
+> that touches the headline NO-GO).** All three verifiers independently re-derived the Q1
+> stochastic-volatility moment-ODE system from Ito's lemma by hand (one via sympy symbolic
+> differentiation) and solved it with a different integrator (scipy RK45/Radau) than the note's own
+> fixed-step RK4, matching to ~1e-13; independently reproduced Konno's exact constant
+> `1-1/sqrt(2)` via a from-scratch quantum-walk simulator and, separately, direct integration of
+> Konno's published closed-form limiting density; independently reproduced the Q3 interference
+> arithmetic and the `p=1` exact-classical-walk reduction; and confirmed the 193.0s total and every
+> cited repo file/number are real and traceable, not invented. Two verifiers ran a Cox-Ross-Rubinstein
+> binomial tree and/or an independent Milstein-scheme Monte Carlo neither of which the original note
+> used, as a further cross-check on the base-case duality. **Four corrections, applied above:**
+> (1) the `0.28%` interference-free-phase-range figure (§0, §3.1) was a 721-point grid-quantization
+> artefact (2 of 721 grid points land exactly on `cos`'s zero-crossings because 720 is divisible by
+> 4) overstating the true continuum measure `~0.142%` by roughly 2x; the qualitative conclusion is
+> unaffected. (2) The `0.00737` device number (§0) was mislabelled as "the 13-qubit subgraph's worst
+> calibrated per-CZ infidelity" from `backend_snapshot_ibm_marrakesh.json` (whose actual worst edge
+> is `0.003638`); it is in fact a different, real, repo-sourced number — an empirically *measured*
+> effective per-CZ infidelity from a 212-CZ mirror-control hardware run
+> (`hw_comparison.json:R3_mirror_control.hw_effective_per_cz_infidelity`). Explicitly non-load-bearing
+> either way. (3) §1.2's Crank-Nicolson convergence ratios were mis-rounded (`4.05, 4.02, 4.03`
+> stated; `4.046, 4.016, 4.006` computed exactly from the note's own committed JSON) — still
+> converging to the correct `O(dx^2)` value of 4. (4) Proposition 2 (§4.1) originally cited "the
+> direct simulation in §3.2" as evidence of a continuum-in-`p` collapse for Q3; that script tests
+> only the two endpoints (`p=0`, `p=1`), not a `p`-sweep like Q2's genuine 8-point one — reworded to
+> claim only what each simulation actually shows. One attribution imprecision (§2.1, Kendon-Tregenna
+> vs. the broader contemporaneous decoherent-quantum-walk literature) was softened but not counted as
+> a numeric correction, since no claimed number was wrong. Verification code:
+> `D:/Temp/claude/d--xauusd-system/9c564d34-654f-4a6b-bd23-31779955c95a/scratchpad/p10_verify/`
+> (session scratchpad, not repo-committed, per this project's convention for independent-verification
+> scripts that share no code with the attempt under test).
 
 ---
 
@@ -49,7 +92,10 @@ QPU-seconds, 0 GPU-hours.
 | **Q1 (continued) — Baaquie stochastic-volatility path integral (the harder, headline claim).** Same duality for the 2-factor "Merton–Garman" OU-volatility model his 1997 paper is titled after? | **Yes, confirmed by two independent classical routes that never mention a path integral.** A hand-derived, closed 4-moment ODE system (Ito's lemma + Gaussian OU moments, no Monte Carlo, no PDE grid) gives `E[x_T]=4.613905`, `Var[x_T]=0.033326`. Direct Euler–Maruyama simulation of the same SDE (400k paths): `E[x_T]=4.613936±0.000288` (z=-0.11), `Var[x_T]=0.033160±0.000081` (z=2.04 at dt=1e-3, shrinking to **z=-0.32** at 4× finer dt) — the residual is Euler discretisation bias, not a real disagreement, confirmed by its own convergence. §2. |
 | **Q1 — forward-rate quantum field theory.** Is Baaquie's "Gaussian quantum field" for the whole forward curve a distinct object from the classical stochastic-string HJM covariance kernel it is used to justify? | **No — they are defined to be the same number.** New general statement (Proposition 1, §1.4): for *any* Gaussian action, the path-integral propagator is algebraically identical to the inverse of the action's quadratic form, i.e. the covariance matrix of a classical Gaussian random field with that density — not merely equal in value but the same completing-the-square computation. Verified on a toy 8-maturity stiffness matrix: propagator by direct inversion vs. an independent linear-solve route agree to **1.0e-15**; Monte-Carlo-simulated covariance of a classical correlated-Brownian-shock construction converges to the propagator as sample size grows (rel. Frobenius error 0.079 → 0.0017 over `10^2`–`10^6` draws, log-log slope **-0.40**, consistent with the `n^{-1/2}` law an ordinary sample-covariance estimator obeys). §1.4. |
 | **Q2 — quantum walks.** Is there a market-relevant regime with genuinely non-Gaussian statistics? | **Only in a regime that cannot observe a market at all.** Built a real 1D Hadamard quantum walk on this laptop and measured, not cited: the fully coherent walk's variance/`T^2` converges to **0.292894** at `T=800` against Konno's exact closed-form constant `1-1/√2 = 0.292893` — agreement to 5 significant figures — with fitted log-log slope **1.9997** (exactly the theorem's ballistic exponent 2). Adding a per-step position-measurement probability `p` (the Kendon–Tregenna decoherence model, implemented here as an explicit quantum-trajectory Monte Carlo, not assumed) collapses the slope smoothly and monotonically: **1.9983 (p=0) → 1.9087 (p=0.01) → 1.8398 (0.02) → 1.6497 (0.05) → 1.4674 (0.1) → 1.2547 (0.2) → 1.0847 (0.5) → 0.9755 (p=1, the pure classical random walk)**. Any nonzero tick-by-tick observation of price is a `p>0` measurement in this sense. §2. |
-| **Q3 — quantum probability / quantum-like decision theory.** Is there genuinely non-Kolmogorov mathematical content anywhere in this candidate? | **Yes — the one candidate where the answer is really yes**, verified two independent ways (raw complex-amplitude arithmetic vs. the closed-form interference identity, agreeing to **1.1e-16**) on a toy two-path choice model: interference term **+0.2245**, nonzero for 99.7% of phase values scanned. But it requires *exactly* the same structural condition as Q2's non-classical regime — the intermediate variable must never be measured. Verified directly: simulating the "measured" arm (2,000,000 trials) converges to the classical law (z = -0.52 SD from classical, **z = -636 SD from the quantum prediction**); the "unmeasured" arm converges to the quantum law (z = -0.72 SD from quantum, **z = +634 SD from classical**). The specific Yukalov–Sornette "quarter law" numeric claim was **not** independently reproduced (their construction was not read here); a generic uniform-phase toy calculation on this attempt's own model gives an average interference magnitude of 0.286, honestly labelled as not their result. No bridge from this micro-level object to any market-level (price-process) statistic was found or constructed here — same negative the survey already reported. §3. |
+| **Q3 — quantum probability / quantum-like decision theory.** Is there genuinely non-Kolmogorov mathematical content anywhere in this candidate? | **Yes — the one candidate where the answer is really yes**, verified two independent ways (raw complex-amplitude arithmetic vs. the closed-form interference identity, agreeing to **1.1e-16**) on a toy two-path choice model: interference term **+0.2245**, nonzero (exceeding `1e-3`) for
+**~99.86%** of phase values by continuum measure (closed form: `|cos(theta)|<0.00223` on an
+interval of total measure `~0.142%` around `cos`'s two zeros — see §3.1's correction note for why
+the naive 721-point grid count is a worse estimate of this). But it requires *exactly* the same structural condition as Q2's non-classical regime — the intermediate variable must never be measured. Verified directly: simulating the "measured" arm (2,000,000 trials) converges to the classical law (z = -0.52 SD from classical, **z = -636 SD from the quantum prediction**); the "unmeasured" arm converges to the quantum law (z = -0.72 SD from quantum, **z = +634 SD from classical**). The specific Yukalov–Sornette "quarter law" numeric claim was **not** independently reproduced (their construction was not read here); a generic uniform-phase toy calculation on this attempt's own model gives an average interference magnitude of 0.286, honestly labelled as not their result. No bridge from this micro-level object to any market-level (price-process) statistic was found or constructed here — same negative the survey already reported. §3. |
 | **New argument this attempt adds** (the "genuinely new" bar the task set). | **Proposition 2, the "measurement fence" (§4.1).** Q2's and Q3's non-classical regimes are not two unrelated facts; they are the *same* structural requirement — coherent superposition over an unmeasured intermediate degree of freedom — applied to two different objects (a walker's position; a decision-maker's unresolved context). Both vanish identically, for reasons independent of the specific numbers, the instant that intermediate object is measured. A continuously-quoted market is, definitionally, a sequence of executed trades, each of which *is* a measurement of the price process in exactly this operational sense — so no market-price observable can retain either non-classical feature, for the same reason in both cases. This is the direct structural echo, in an unrelated sub-field, of problem 9's own Theorem 2 (an unknown coherent phase collapses QAE's speedup to exactly classical): coherence-dependent quantum advantages evaporate under precisely the condition — repeated observation — that a real, continuously-traded market imposes by construction. |
 | **Resource check (inverted, as the survey found).** | No hardware wall exists to check — every computation in this document is small classical linear algebra, ODE integration, or Monte Carlo. That *removes* the fastest kill-path this repo's discipline usually reaches for; the verdict rests entirely on the mathematical-equivalence arguments above. Total wall-clock for every numerical result in this document: **193.0 s** (1.77 s + 96.43 s + 0.32 s + 94.33 s + 0.15 s across the five scripts), 0 QPU-seconds of the 566 remaining, 0 GPU-hours. §5. |
 | **Overall verdict** | **NO-GO.** None of the three formalism families supplies a market-*process* model with mathematical content beyond its classical dual, in any regime a real, continuously-observed price series could occupy. Q1 is a proven, numerically airtight duality (not new — Feynman-Kac is a century-old theorem — but checked here rather than only cited, including for the harder stochastic-volatility and forward-rate cases the survey did not independently verify). Q2 and Q3 both contain genuinely non-classical mathematics, but Proposition 2 shows, for a new and general structural reason, that neither survives contact with an observable price process. §6. |
@@ -103,10 +149,13 @@ way) if the object being approximated is not already closed-form. The `9.1e-6` g
 and (A) is a *discretisation-grid* artefact of the convolution's finite `dx`, orthogonal to `N`.
 **The independent finite-difference route (D), which shares no code and no derivation with (B)/(C),
 converges to the same number from a completely different direction, with its own characteristic
-error law** — the ratio of successive (D) errors as the grid is doubled is `0.2107/0.0521=4.05`,
-`0.0521/0.0130=4.02`, `0.0130/0.0032=4.03`, matching Crank–Nicolson's `O(dx^2+dt^2)` second-order
-convergence exactly (halving the grid step should quarter the error; it does, three times in a
-row). Three unrelated numerical methods, one number.
+error law** — the ratio of successive (D) errors as the grid is doubled, computed exactly from the
+full-precision values in `results/p10_gbm_results.json` (`0.21074/0.05209 = 4.046`,
+`0.05209/0.01297 = 4.016`, `0.01297/0.00324 = 4.006`; corrected during adversarial verification from
+an earlier draft's rounding slip of `4.05, 4.02, 4.03`), matching Crank–Nicolson's `O(dx^2+dt^2)`
+second-order convergence exactly (halving the grid step should quarter the error; it does, three
+times in a row, converging toward the theoretical ratio of 4.0 as the grid refines). Three unrelated
+numerical methods, one number.
 
 ### 1.3 The harder claim — Baaquie's own headline result, the stochastic-volatility model
 
@@ -219,9 +268,15 @@ by construction, for every choice of action.
 rescaled position of a fully coherent (zero intermediate measurement) 1D discrete-time Hadamard
 quantum walk converges in law to a compactly supported, non-Gaussian, doubly-peaked distribution,
 with `Var(X_t) ~ c * t^2` (ballistic), `c = 1 - 1/sqrt(2)` for the symmetric initial coin state used
-here. **Kendon & Tregenna** (*Phys. Rev. A* 67, 042315, 2003): any nonzero per-step decoherence
-drives the walk from this ballistic regime back into the classical diffusive
-(`Var(X_t) ~ t`) universality class.
+here. **Kendon & Tregenna** (*Phys. Rev. A* 67, 042315, 2003) and the contemporaneous **Brun,
+Carteret & Ambainis** (*Phys. Rev. Lett.* 91, 130602, 2003): the decoherent quantum-walk literature
+of that period establishes that any nonzero per-step decoherence drives the walk from this ballistic
+regime back into the classical diffusive (`Var(X_t) ~ t`) universality class. *(Attribution note,
+adversarial verification: Kendon & Tregenna's own paper derives a decay-rate bound on how the
+ballistic variance shrinks as `p` grows from 0; the general crossover result is more commonly
+credited jointly to that paper and to Brun-Carteret-Ambainis. The qualitative claim used below —
+and independently reproduced by direct simulation in §2.3 — is not in doubt; only the single-paper
+attribution was over-precise.)*
 
 ### 2.2 Building the walk and reproducing Konno's constant
 
@@ -302,10 +357,21 @@ relative phase `theta2-theta1 = pi/3` between the two branches' probability ampl
   algebraically exact, not a curve fit.
 * **Interference term:** `q = P_quantum - P_classical = +0.2245`. Scanning `theta`
   over its full range (721 points, half-degree resolution): `P_quantum` is
-  indistinguishable from `P_classical` (within `1e-3`) at only **0.28%** of phase values —
-  generically, the interference term is a real, nonzero departure from Kolmogorov probability, in
-  contrast to Q1's path integrals (where the "quantum" answer is the classical answer at *every*
-  parameter value, not just most of them).
+  indistinguishable from `P_classical` (within `1e-3`) at only **0.28%** of the *grid points*
+  scanned — generically, the interference term is a real, nonzero departure from Kolmogorov
+  probability, in contrast to Q1's path integrals (where the "quantum" answer is the classical
+  answer at *every* parameter value, not just most of them).
+  **Correction (adversarial verification):** that 0.28% figure is a grid-resolution artefact, not a
+  resolution-independent statistic — 721 is chosen so that 2 of its grid points land exactly on
+  `cos(theta)`'s zero-crossings (`theta = pi/2, 3*pi/2`, where `q(theta)` is smallest), because
+  `(721-1)=720` is divisible by 4; a differently-phased 1000-point grid gives a different figure
+  (`0.20%`). The correct, grid-independent quantity is the continuum measure of
+  `{theta : |q(theta)| < 1e-3}`: since `q(theta) = 0.44900*cos(theta)`, the condition is
+  `|cos(theta)| < 0.002227`, which by the small-angle approximation near each of `cos`'s two zeros
+  has total measure `~4*0.002227 = 0.008908` radians out of `2*pi`, i.e. **`~0.142%`** — about half
+  the originally reported figure. The qualitative conclusion (interference is nonzero at all but a
+  negligible sliver of phase values) is unaffected either way; only the specific reported percentage
+  changes.
 
 ### 3.2 The fence: it requires zero intermediate measurement, verified directly
 
@@ -362,10 +428,12 @@ variance), by two entirely different simulations.
 > produces) statistics *because* it is computed via coherent superposition over an intermediate,
 > structurally unmeasured degree of freedom `Z` — a quantum walker's coin/position history before
 > the readout (Q2), or a decision-maker's unresolved context before the choice (Q3). Then:
-> (i) the non-classical content of `Y`'s law is a strictly decreasing function of the probability
-> `p` that `Z` is measured along the way, vanishing identically at `p=1` and — by Kendon–Tregenna's
-> theorem for Q2 and by the direct simulation in §3.2 for Q3 — collapsing rapidly even for small
-> `p>0`; (ii) a continuously-quoted, continuously-traded market is, by definition, a process in
+> (i) the non-classical content of `Y`'s law vanishes identically at `p=1` (fully measured) and is
+> present at `p=0` (fully unmeasured) — established directly for both Q2 and Q3 (§2.3's explicit
+> 8-point sweep and §3.2's two endpoints, respectively) — and, for Q2 specifically, §2.3's sweep
+> shows this is not merely a two-point fact but a smooth, monotonic collapse in `p`, already losing
+> most of its ballistic character by `p=0.05`; (ii) a continuously-quoted, continuously-traded
+> market is, by definition, a process in
 > which every executed trade constitutes an observation of the price (and, for any microstructural
 > `Z` a model might posit as "intermediate" — order-book state, latent regime, market-maker
 > inventory — every subsequent quote or fill is *evidence about* `Z`, which is operationally a
