@@ -1,0 +1,39 @@
+{
+  "toy_model_params": {
+    "pb1": 0.4,
+    "pb2": 0.6,
+    "pa1_b1": 0.7,
+    "pa1_b2": 0.3,
+    "theta1": 0.0,
+    "theta2": 1.0471975511965976
+  },
+  "P_classical": 0.45999999999999996,
+  "P_quantum_amplitude_route": 0.6844994432064364,
+  "P_quantum_closed_form_route": 0.6844994432064365,
+  "route_agreement_abs_diff": 1.1102230246251565e-16,
+  "interference_term": 0.22449944320643653,
+  "theta_scan": {
+    "frac_theta_where_indistinguishable_from_classical": 0.0027739251040221915,
+    "P_quantum_range_over_theta": [
+      0.01100111358712702,
+      0.9089988864128729
+    ]
+  },
+  "measurement_check": {
+    "n_trials": 2000000,
+    "freq_measured_arm": 0.459815,
+    "freq_unmeasured_arm": 0.6842435,
+    "binomial_se": 0.00035355339059327376,
+    "z_measured_vs_classical": -0.523259018078019,
+    "z_measured_vs_quantum": -635.5035736735797,
+    "z_unmeasured_vs_quantum": -0.7239167074792394,
+    "z_unmeasured_vs_classical": 634.2563979480224
+  },
+  "toy_uniform_phase_interference_magnitude": {
+    "NOTE": "NOT the Yukalov-Sornette quarter law -- their specific construction was not read for this attempt. This is only this script's own generic uniform-phase calculation on the toy two-path model above.",
+    "mean_abs_q_monte_carlo": 0.2859398540624884,
+    "mean_abs_q_closed_form_E_abs_cos_times_amplitude": 0.2858415688614607,
+    "as_fraction_of_max_possible_q": 0.636838670908317
+  },
+  "elapsed_seconds": 0.15020251274108887
+}

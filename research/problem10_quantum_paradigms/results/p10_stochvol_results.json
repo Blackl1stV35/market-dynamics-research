@@ -1,0 +1,53 @@
+{
+  "params": {
+    "S0": 100.0,
+    "K": 100.0,
+    "T": 0.5,
+    "r": 0.05,
+    "k": 3.0,
+    "vbar": 0.25,
+    "eps": 0.15,
+    "rho": -0.5,
+    "v0": 0.25
+  },
+  "eq_std_v": 0.06123724356957946,
+  "route1_moment_ode": {
+    "E_x_T": 4.613904627529169,
+    "Var_x_T": 0.03332618968460821,
+    "richardson_max_diff_vs_half_step": 1.7763568394002505e-14
+  },
+  "route2_monte_carlo": {
+    "n_paths": 400000,
+    "n_steps": 500,
+    "E_x_T": 4.61393643219544,
+    "se_E_x_T": 0.00028792492521538993,
+    "Var_x_T": 0.033160305024115155,
+    "se_Var_x_T_approx": 8.133841955375014e-05,
+    "z_score_mean": -0.11046166373922717,
+    "z_score_var": 2.0394379605991
+  },
+  "option_price_cross_check": {
+    "mc_seed_A": {
+      "price": 8.335313909746096,
+      "se": 0.01817893967733402,
+      "seed": 20260812
+    },
+    "mc_seed_B": {
+      "price": 8.349052779003873,
+      "se": 0.018222217576367772,
+      "seed": 999999
+    },
+    "z_score_A_vs_B": -0.5337654890608223
+  },
+  "route2b_monte_carlo_finer_dt": {
+    "n_paths": 400000,
+    "n_steps": 2000,
+    "E_x_T": 4.6139981564613795,
+    "se_E_x_T": 0.0002887579661878695,
+    "Var_x_T": 0.033352465214781926,
+    "se_Var_x_T_approx": 8.14737561587954e-05,
+    "z_score_var_vs_ode": -0.322502992528105,
+    "note": "same seed as mc_seed_A, 4x finer dt (2.5e-4 vs 1e-3); z_score_var should shrink toward 0 relative to the 500-step run's z_score_var=2.04 if that gap is Euler discretisation bias rather than a real disagreement with route 1."
+  },
+  "elapsed_seconds": 96.42977285385132
+}
