@@ -1,0 +1,19 @@
+TARGET: one-sided empirical tail of D_trip under the matched Model-M null N1, problem 7 real-pair study, primary span 224 d
+  STORJ/BAT: p_hat = 0.0205 +- 0.0031 at 2 000 reps; Holm threshold 0.00833
+  oracle: 97,797 Gaussians, 4.34e+06 flops, 9.7 ms
+C0 noiseless query comparison (csAE vs classical MC):
+   decision_tolerance   eps=0.00608: classical       2087 reps (20.2 s) vs csAE     1415 A-calls at depth 42  -> speedup 1.47x
+   eps_0.01             eps=0.01000: classical        771 reps (7.4 s) vs csAE      860 A-calls at depth 26  -> speedup 0.90x
+   eps_0.005            eps=0.00500: classical       3084 reps (29.8 s) vs csAE     1720 A-calls at depth 51  -> speedup 1.79x
+   eps_0.001            eps=0.00100: classical      77098 reps (744.6 s) vs csAE     8600 A-calls at depth 256  -> speedup 8.96x
+C1 noise cap: FAIL   S_max(smallest built oracle, k=3) = 0.5293 all-to-all / 0.2886 routed
+   largest admissible permutation test: measured [1, 2, 4], calibrated [7, 4, 40]
+   random bits: budget 48, target task 3,129,504  (6.520e+04x)
+C2 wall clock: FAIL   Phi = 150.4 (survey assumption) -> 5075 (measured CZ/op)
+C3 coherent phase: FAIL   Theorem 2 max I_eff/(4 N_calls) = 0.6174 over 3000 schedules
+GATE 2 VERDICT: NO-GO
+GATE 3 designed job would cost 36.1 QPU-s (6.4 % of the 566 s remaining) -- DO NOT SUBMIT
+  GATE 4 classical: p_ref=1.00e-02  naive rel-RMSE 0.231  GPD rel-RMSE 0.216  -> 1.1x
+  GATE 4 classical: p_ref=3.02e-03  naive rel-RMSE 0.461  GPD rel-RMSE 0.363  -> 1.6x
+  GATE 4 classical: p_ref=1.02e-03  naive rel-RMSE 0.886  GPD rel-RMSE 0.567  -> 2.4x
+  GATE 4 classical: p_ref=5.25e-04  naive rel-RMSE 1.278  GPD rel-RMSE 0.727  -> 3.1x

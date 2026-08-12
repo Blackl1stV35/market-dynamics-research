@@ -1,0 +1,354 @@
+{
+ "generated_from": [
+  "p9_target",
+  "p9_bound",
+  "p9_circuit",
+  "p9_oracle",
+  "p9_control"
+ ],
+ "target": {
+  "task": "one-sided empirical tail of D_trip under the matched Model-M null N1, problem 7 real-pair study, primary span 224 d",
+  "pair": "STORJ/BAT",
+  "observed": 6.2289812107025915,
+  "p_hat": 0.02048975512243878,
+  "mc_se_at_2000": 0.0031304951684997056,
+  "holm_threshold": 0.008333333333333333,
+  "eps_needed_for_decision": 0.006078210894552723,
+  "N_needed_for_decision": 2086.8460111798327,
+  "N_run": 2000,
+  "seconds_per_replication": 0.009657912500017574,
+  "seconds_per_replication_g7": 0.8557773124983328,
+  "gaussians_per_replication": 97797,
+  "flops_per_replication": 4344084.0
+ },
+ "C0_noiseless_query_comparison": {
+  "note": "even with a free, noiseless oracle, this is the entire prize; a > 1 speedup at the tolerance the DECISION needs is the precondition for the question to be worth asking",
+  "rows": [
+   {
+    "name": "decision_tolerance",
+    "eps": 0.006078210894552723,
+    "classical_samples": 2086.8460111798327,
+    "csae_A_applications": 1414.890030832477,
+    "speedup": 1.4749174605124598,
+    "max_grover_depth": 42.11765673175746,
+    "classical_seconds": 20.15457617698552,
+    "classical_seconds_g7": 1785.875471045343
+   },
+   {
+    "name": "eps_0.01",
+    "eps": 0.01,
+    "classical_samples": 770.9779064265466,
+    "csae_A_applications": 860.0,
+    "speedup": 0.8964859377052867,
+    "max_grover_depth": 25.6,
+    "classical_seconds": 7.446037159714324,
+    "classical_seconds_g7": 659.7854007573011
+   },
+   {
+    "name": "eps_0.005",
+    "eps": 0.005,
+    "classical_samples": 3083.9116257061864,
+    "csae_A_applications": 1720.0,
+    "speedup": 1.7929718754105735,
+    "max_grover_depth": 51.2,
+    "classical_seconds": 29.784148638857296,
+    "classical_seconds_g7": 2639.1416030292044
+   },
+   {
+    "name": "eps_0.001",
+    "eps": 0.001,
+    "classical_samples": 77097.79064265467,
+    "csae_A_applications": 8600.0,
+    "speedup": 8.964859377052868,
+    "max_grover_depth": 256.0,
+    "classical_seconds": 744.6037159714324,
+    "classical_seconds_g7": 65978.54007573012
+   }
+  ]
+ },
+ "C1_noise_cap": {
+  "smallest_built_oracle": {
+   "k": 3,
+   "b": 4,
+   "n_qubits": 7,
+   "cz_A_alltoall": 43,
+   "cz_A_heavyhex": 84
+  },
+  "S_max_smallest_alltoall": 0.5293173263354547,
+  "S_max_smallest_heavyhex": 0.2885909007939922,
+  "S_max_smallest_alltoall_calibrated": 1.6703950172525304,
+  "cz_budget_measured": 21,
+  "largest_admissible_perm_test_measured": [
+   1,
+   2,
+   4
+  ],
+  "largest_admissible_perm_test_calibrated": [
+   7,
+   4,
+   40
+  ],
+  "random_bit_budget_measured": 48,
+  "random_bits_target_task": 3129504,
+  "target_oracle_min_cz_from_LB1": 1564752.0,
+  "target_oracle_qubits_at_32bit": 3131552,
+  "verdict": "FAIL",
+  "shortfall_random_bits": 65198.0,
+  "passes": false
+ },
+ "C2_wall_clock": {
+  "Phi_survey": 150.37323049052816,
+  "Phi_measured_gate_per_flop_routed": 5075.096529055325,
+  "measured_cz_per_classical_op_alltoall": 16.125,
+  "measured_cz_per_classical_op_routed": 33.75,
+  "reset_over_gate": 54.19117647058823,
+  "passes": false,
+  "verdict": "FAIL"
+ },
+ "C3_coherent_phase": {
+  "theorem2_max_ratio": 0.6173738935732289,
+  "theorem2_trials": 3000,
+  "theorem1_max_rank": 2,
+  "eta_lower_bound_from_problem8": 0.21163835206263576,
+  "eps_c_examples": [
+   {
+    "G_2q_per_iterate": 3,
+    "delta_per_gate_rad": 0.07900851335552672,
+    "eps_c_random_sign": 0.1368467593622565,
+    "bias_floor_random_sign": 0.06837000188344278
+   },
+   {
+    "G_2q_per_iterate": 14,
+    "delta_per_gate_rad": 0.07900851335552672,
+    "eps_c_random_sign": 0.29562278761473415,
+    "bias_floor_random_sign": 0.14727374579298305
+   },
+   {
+    "G_2q_per_iterate": 27,
+    "delta_per_gate_rad": 0.07900851335552672,
+    "eps_c_random_sign": 0.41054027808676946,
+    "bias_floor_random_sign": 0.20383163507166746
+   },
+   {
+    "G_2q_per_iterate": 106,
+    "delta_per_gate_rad": 0.07900851335552672,
+    "eps_c_random_sign": 0.8134424314977349,
+    "bias_floor_random_sign": 0.39560014945385724
+   }
+  ],
+  "eps_c_is_measured_on_heron": false,
+  "passes": false,
+  "verdict": "FAIL -- eps_c is unmeasured on Heron-class hardware, and Theorem 2 makes an unknown eps_c sufficient on its own to remove the entire speedup"
+ },
+ "gate2_pre_registered_verdict": {
+  "C1": false,
+  "C2": false,
+  "C3": false,
+  "overall": "NO-GO",
+  "statement": "All three pre-registered conditions fail, by 2-4 orders of magnitude on C1/C2 and structurally on C3.  No hardware outcome can flip any of them."
+ },
+ "gate3_designed_job": {
+  "backend": "ibm_marrakesh (re-check queue at submission)",
+  "oracle": {
+   "k": 3,
+   "b": 4,
+   "n_qubits": 7,
+   "a_exact": 0.625
+  },
+  "shots_per_circuit": 20000,
+  "n_circuits": 6,
+  "circuits": [
+   {
+    "m": 0,
+    "x_A_applications": 1,
+    "cz": 84,
+    "scheduled_duration_s": 6.06e-06,
+    "predicted_survival_measured": 0.5372065718082684,
+    "signal_to_shot_noise": 75.97248196472091,
+    "usable": true
+   },
+   {
+    "m": 1,
+    "x_A_applications": 3,
+    "cz": 493,
+    "scheduled_duration_s": 2.2420000000000002e-05,
+    "predicted_survival_measured": 0.026072731867550474,
+    "signal_to_shot_noise": 3.6872411015207076,
+    "usable": true
+   },
+   {
+    "m": 2,
+    "x_A_applications": 5,
+    "cz": 902,
+    "scheduled_duration_s": 3.878e-05,
+    "predicted_survival_measured": 0.0012654114501037816,
+    "signal_to_shot_noise": 0.1789562034718973,
+    "usable": false
+   },
+   {
+    "m": 3,
+    "x_A_applications": 7,
+    "cz": 1311,
+    "scheduled_duration_s": 5.514e-05,
+    "predicted_survival_measured": 6.141535709369426e-05,
+    "signal_to_shot_noise": 0.00868544309398891,
+    "usable": false
+   },
+   {
+    "m": 4,
+    "x_A_applications": 9,
+    "cz": 1720,
+    "scheduled_duration_s": 7.15e-05,
+    "predicted_survival_measured": 2.980727009097822e-06,
+    "signal_to_shot_noise": 0.00042153845619979317,
+    "usable": false
+   },
+   {
+    "m": "mirror",
+    "cz": 168,
+    "scheduled_duration_s": 9.42e-06,
+    "predicted_survival_measured": 0.2885909007939922
+   }
+  ],
+  "twirling": "OFF",
+  "dynamical_decoupling": "OFF",
+  "reason_twirling_off": "measurement twirling symmetrises the readout channel and would erase the directional bias being sought -- problem 8 section 11.2's reason, verbatim",
+  "estimated_qpu_seconds": 36.0664,
+  "monthly_allowance_s": 600.0,
+  "already_spent_s": 34.0,
+  "remaining_s": 566.0,
+  "fraction_of_remaining": 0.06372155477031802,
+  "usable_grover_powers": [
+   0,
+   1
+  ],
+  "why_the_job_cannot_even_measure_what_it_is_for": "Fitting BOTH a decay D_m and a phase phi_m needs at least three Grover powers with signal.  At the measured per-CZ infidelity the predicted signal-to-shot-noise at 20 000 shots falls below 3 at m = 2 and below 1 at m = 3, so only m = 0 and m = 1 carry information -- two points for a two-parameter model, with no degrees of freedom left to separate decay from phase.  The job cannot deliver its own read-out.",
+  "recommendation": "DO NOT SUBMIT",
+  "why_not": "Problem 8's GO rested on two things this job does not have. (i) It calibrated the simulation stack -- but that calibration has already been done on this exact device, and its output (the 3.16x per-CZ penalty) is the input this analysis uses, so there is nothing left to calibrate. (ii) Its measurement could not change the verdict but produced a number that generalised. Here the only genuinely new measurable is eps_c, and by Theorem 2 eps_c can only make the verdict worse: it is a quantity whose every possible value confirms NO-GO. Spending QPU-seconds to measure a quantity that cannot change a decision is exactly what problem 8 section 9.1's discipline forbids.",
+  "condition_to_revisit": "Run it only if (a) this account gains access to a device with per-two-qubit-gate infidelity <= 1e-4 -- 74x better than measured, at which point C1 admits a k=121 permutation test -- or (b) the phi_m constant is needed for a DIFFERENT question than QAE speedup."
+ },
+ "gate4_classical_control": {
+  "n_reference": 40000,
+  "rows": [
+   {
+    "p_target": 0.01,
+    "x": 6.9208944441650635,
+    "p_reference": 0.010024749381265468,
+    "n_blocks": 20,
+    "naive_mean": 0.010494752623688156,
+    "naive_sd": 0.002327151830463154,
+    "naive_rel_bias": 0.04688428852905213,
+    "naive_rel_rmse": 0.23106915310484852,
+    "naive_rmse_log10": 0.09023062588411211,
+    "gpd_mean": 0.010475201650838938,
+    "gpd_sd": 0.0021728687405982773,
+    "gpd_rel_bias": 0.04493401804291364,
+    "gpd_rel_rmse": 0.21598791054540578,
+    "gpd_rmse_log10": 0.08426046392671677,
+    "cf_mean": 0.012263799116114762,
+    "cf_sd": 0.0034529725453219477,
+    "cf_rel_bias": 0.22335219063268474,
+    "cf_rel_rmse": 0.40323230767262547,
+    "cf_rmse_log10": 0.13564595558893724,
+    "naive_rel_rmse_theory": 0.2222083675370738,
+    "N_naive_to_match_gpd": 2116.8589784647265,
+    "speedup_vs_theory_gpd": 1.0584294892323634,
+    "speedup_vs_measured_naive_gpd": 1.1445244082923565,
+    "N_naive_to_match_cf": 607.351587218515,
+    "speedup_vs_theory_cf": 0.3036757936092575,
+    "speedup_vs_measured_naive_cf": 0.328377432345939,
+    "classical_speedup_at_2000": 1.1445244082923565
+   },
+   {
+    "p_target": 0.003,
+    "x": 8.699259553748282,
+    "p_reference": 0.003024924376890578,
+    "n_blocks": 20,
+    "naive_mean": 0.003498250874562718,
+    "naive_sd": 0.0013468389083870808,
+    "naive_rel_bias": 0.15647548126763033,
+    "naive_rel_rmse": 0.4613212934381726,
+    "naive_rmse_log10": 0.1669769894585,
+    "gpd_mean": 0.002828348898453336,
+    "gpd_sd": 0.0011068866592959586,
+    "gpd_rel_bias": -0.0649852538261827,
+    "gpd_rel_rmse": 0.3625287746988752,
+    "gpd_rmse_log10": 0.168052429661563,
+    "cf_mean": 0.0038937906216441344,
+    "cf_sd": 0.0019070958501834813,
+    "cf_rel_bias": 0.2872356913750993,
+    "cf_rel_rmse": 0.6783147988392308,
+    "cf_rmse_log10": 0.21328376373780983,
+    "naive_rel_rmse_theory": 0.4059475193048383,
+    "N_naive_to_match_gpd": 2507.753313822165,
+    "speedup_vs_theory_gpd": 1.2538766569110826,
+    "speedup_vs_measured_naive_gpd": 1.619280312532893,
+    "N_naive_to_match_cf": 716.3201944358723,
+    "speedup_vs_theory_cf": 0.3581600972179361,
+    "speedup_vs_measured_naive_cf": 0.4625348043312352,
+    "classical_speedup_at_2000": 1.619280312532893
+   },
+   {
+    "p_target": 0.001,
+    "x": 10.427284188460069,
+    "p_reference": 0.001024974375640609,
+    "n_blocks": 20,
+    "naive_mean": 0.0014992503748125934,
+    "naive_sd": 0.00079432225311247,
+    "naive_rel_bias": 0.4627198595824036,
+    "naive_rel_rmse": 0.8858082026129759,
+    "naive_rmse_log10": 0.25821905143944257,
+    "gpd_mean": 0.0008373228105889021,
+    "gpd_sd": 0.0005646216997068251,
+    "gpd_rel_bias": -0.18307927447886163,
+    "gpd_rel_rmse": 0.5672713898205933,
+    "gpd_rmse_log10": 0.37015587099396413,
+    "cf_mean": 0.001370560134339202,
+    "cf_sd": 0.0009578805528793042,
+    "cf_rel_bias": 0.3371652666756686,
+    "cf_rel_rmse": 0.9712769482522935,
+    "cf_rmse_log10": 0.3035187048283976,
+    "naive_rel_rmse_theory": 0.6980809932742272,
+    "N_naive_to_match_gpd": 3028.7251344982487,
+    "speedup_vs_theory_gpd": 1.5143625672491243,
+    "speedup_vs_measured_naive_gpd": 2.4383589251827735,
+    "N_naive_to_match_cf": 1033.1311584317064,
+    "speedup_vs_theory_cf": 0.5165655792158532,
+    "speedup_vs_measured_naive_cf": 0.831750809062342,
+    "classical_speedup_at_2000": 2.4383589251827735
+   },
+   {
+    "p_target": 0.0005,
+    "x": 11.303925338471606,
+    "p_reference": 0.0005249868753281168,
+    "n_blocks": 20,
+    "naive_mean": 0.0009995002498750624,
+    "naive_sd": 0.0004864210528658547,
+    "naive_rel_bias": 0.9038575950120178,
+    "naive_rel_rmse": 1.2776972035776009,
+    "naive_rmse_log10": 0.3103359512995302,
+    "gpd_mean": 0.0004717674271505633,
+    "gpd_sd": 0.00038802174837285463,
+    "gpd_rel_bias": -0.10137291174049134,
+    "gpd_rel_rmse": 0.7274904806943892,
+    "gpd_rmse_log10": 0.49651826818615064,
+    "cf_mean": 0.0008289994859345141,
+    "cf_sd": 0.0006634526271657777,
+    "cf_rel_bias": 0.5790861160412617,
+    "cf_rel_rmse": 1.3610854892081696,
+    "cf_rmse_log10": 0.3606006396488002,
+    "naive_rel_rmse_theory": 0.9756560674257921,
+    "N_naive_to_match_gpd": 3597.2354550669256,
+    "speedup_vs_theory_gpd": 1.7986177275334627,
+    "speedup_vs_measured_naive_gpd": 3.0846170782412536,
+    "N_naive_to_match_cf": 1027.6676539143373,
+    "speedup_vs_theory_cf": 0.5138338269571686,
+    "speedup_vs_measured_naive_cf": 0.8812214923421827,
+    "classical_speedup_at_2000": 3.0846170782412536
+   }
+  ],
+  "best_classical_speedup": 3.0846170782412536,
+  "best_at_p": 0.0005249868753281168,
+  "comparison": "survey section 5.4 puts QAE's speedup at p = 1e-3, 3 % relative at 45.7x in ORACLE CALLS, before any noise, and C1 shows that oracle cannot be built. The classical figure here is achieved, on this laptop, on the real workload."
+ }
+}

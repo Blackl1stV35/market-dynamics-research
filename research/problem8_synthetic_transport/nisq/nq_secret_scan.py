@@ -4,6 +4,12 @@ Reads the two credential files through the same env-var indirection nq_creds
 uses, then searches every tracked/untracked file under this directory (and the
 staged diff, if asked) for those literal values, for any IBM Cloud CRN, and for
 the IAM-key shape.  Exit code 1 on any hit.
+
+Extra roots may be passed on the command line (repo-relative or absolute) so
+that other sub-projects can be swept with the same scanner, e.g.
+
+    python nq_secret_scan.py research/problem9_quantum_monte_carlo \
+                             notes/problem9_quantum_monte_carlo
 """
 
 from __future__ import annotations
@@ -37,6 +43,15 @@ def _secrets() -> list[bytes]:
     return out
 
 
+def _rel(p: Path) -> str:
+    """Repo-relative path where possible; absolute otherwise (extra roots may
+    live outside the repo).  Never prints file *contents*."""
+    try:
+        return str(p.relative_to(REPO))
+    except ValueError:
+        return str(p)
+
+
 def main() -> int:
     secrets = _secrets()
     print(f"loaded {len(secrets)} credential value(s) to search for "
@@ -50,22 +65,31 @@ def main() -> int:
               f"{len(secrets)}.  Set IBM_QUANTUM_APIKEY_FILE and "
               "IBM_QUANTUM_CRN_FILE and re-run.")
         return 2
-    files = sorted(p for p in HERE.rglob("*")
-                   if p.is_file() and "__pycache__" not in p.parts)
+    roots = [HERE]
+    for arg in sys.argv[1:]:
+        p = Path(arg)
+        p = p if p.is_absolute() else (REPO / p)
+        p = p.resolve()
+        if not p.exists():
+            print(f"  !! REFUSING TO REPORT CLEAN: extra root {arg} does not exist")
+            return 2
+        roots.append(p)
+    files = sorted({p for root in roots for p in root.rglob("*")
+                    if p.is_file() and "__pycache__" not in p.parts})
     bad = 0
     for p in files:
         data = p.read_bytes()
         for i, s in enumerate(secrets):
             if s in data:
-                print(f"  !! LITERAL CREDENTIAL #{i} in {p.relative_to(REPO)}")
+                print(f"  !! LITERAL CREDENTIAL #{i} in {_rel(p)}")
                 bad += 1
         for name, rx in PATTERNS.items():
             n = len(rx.findall(data))
             if n and name != "iam_apikey_shape":
-                print(f"  !! {name} x{n} in {p.relative_to(REPO)}")
+                print(f"  !! {name} x{n} in {_rel(p)}")
                 bad += 1
             elif n and p.suffix in (".json", ".md", ".txt", ".log"):
-                print(f"  ?  {name} x{n} in {p.relative_to(REPO)} (shape only, review)")
+                print(f"  ?  {name} x{n} in {_rel(p)} (shape only, review)")
     try:
         diff = subprocess.run(["git", "diff", "HEAD"], cwd=REPO,
                               capture_output=True).stdout
@@ -79,7 +103,8 @@ def main() -> int:
     except Exception as e:
         print(f"  (git diff scan skipped: {type(e).__name__})")
 
-    print(f"scanned {len(files)} files under {HERE.relative_to(REPO)}: "
+    where = ", ".join(_rel(r) for r in roots)
+    print(f"scanned {len(files)} files under {where}: "
           f"{'CLEAN' if not bad else str(bad) + ' HIT(S)'}")
     return 1 if bad else 0
 

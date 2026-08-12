@@ -1,0 +1,15 @@
+reference null sample: STORJ/BAT, span 224 d, 40000 replications, observed D_trip = 6.2290
+    5000/40000  60s  (12.0 ms/rep)
+    10000/40000  114s  (11.4 ms/rep)
+    15000/40000  167s  (11.2 ms/rep)
+    20000/40000  219s  (10.9 ms/rep)
+    25000/40000  270s  (10.8 ms/rep)
+    30000/40000  321s  (10.7 ms/rep)
+    35000/40000  377s  (10.8 ms/rep)
+    40000/40000  420s  (10.5 ms/rep)
+reference: 40000 replications, empirical tail at observed = 0.01710
+blocks of 2 000: B = 20
+  p_ref=1.00e-02 (x=6.921): naive rel-RMSE 0.231 | GPD rel-RMSE 0.216 -> naive would need 2.12e+03 reps = 1.1x the 2 000 actually spent
+  p_ref=3.02e-03 (x=8.699): naive rel-RMSE 0.461 | GPD rel-RMSE 0.363 -> naive would need 2.51e+03 reps = 1.3x the 2 000 actually spent
+  p_ref=1.02e-03 (x=10.427): naive rel-RMSE 0.886 | GPD rel-RMSE 0.567 -> naive would need 3.03e+03 reps = 1.5x the 2 000 actually spent
+  p_ref=5.25e-04 (x=11.304): naive rel-RMSE 1.278 | GPD rel-RMSE 0.727 -> naive would need 3.6e+03 reps = 1.8x the 2 000 actually spent
