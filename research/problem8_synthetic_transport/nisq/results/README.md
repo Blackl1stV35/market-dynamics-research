@@ -32,3 +32,16 @@ calibration and queue metadata.
 | `hw_job.json` | `nq_fetch.py` | job metadata and the real QPU seconds the platform charged |
 | `hw_comparison.json` | `nq_compare.py` | the four-way table (exact / noiseless-sim / noise-model-predicted / hardware) and readouts R1-R4 |
 | `usage_log.json` | `nq_usage.py` | QPU-second tally before submission, after submission and after completion. Account identifiers are redacted at write time |
+
+## figures/ — visual record of the real hardware run
+
+Requested purely for visual inspection ("what does the real quantum hardware
+run actually look like") -- these plots feed no gate and change no
+conclusion; everything in them is already covered by the tables above.
+
+| file | produced by | contents |
+|---|---|---|
+| `quantum_circuit.png` | `nq_visualize.py` | the exact 13-qubit circuit submitted (`nq_circuit.line_circuit`), Qiskit `draw("mpl")` |
+| `quantum_device_topology.png` | `nq_visualize.py` | ibm_marrakesh's real 156-qubit / 176-coupling graph, with the 13-qubit physical path used on this job highlighted |
+| `quantum_real_histogram.png` | `nq_visualize.py` | top-25 measured bitstrings, actual 20,000-shot counts, `primary_s3585_g0.6_t2.0` circuit |
+| `quantum_calibration.png` | `nq_visualize.py` | real per-qubit readout error and T1 for the 13 qubits used, plus the device-wide 2-qubit gate error distribution (170 working couplings, 6 flagged dead) |
