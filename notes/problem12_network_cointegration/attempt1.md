@@ -13,15 +13,13 @@ Engle–Granger cointegrating vector (hedge ratio) — plugging directly into pr
 proven variance-channel constants (`g1=10.7583` for orthogonal legs) as a concrete numeric
 target, either to tighten it or to prove a clean no-free-lunch negative."*
 
-**Status: the no-free-lunch/genericity result is CONFIRMED at the population level to
-machine precision, and connected to problem 7's `g1` corner by an exact continuum-limit
-derivation, not an analogy. The minimal common-factor restriction the survey anticipated is
-also CONFIRMED (an exact monotone map, Spearman ρ=1.000000). Both are PARTIAL, not final —
-this is one attempt, not yet independently adversarially verified — and one genuine, honest
-complication was found and is reported, not buried: at realistic finite training spans
-(`Θ≈100–400`, matching problem 7's own worked calibration table) the population-level
-"zero information" result is not exactly what a finite sample delivers, and this attempt does
-not derive the finite-sample correction analytically.**
+**Status: the no-free-lunch/genericity result (Theorem 1) is CONFIRMED at the population
+level to machine precision, connected to problem 7's `g1` corner by an exact continuum-limit
+derivation, not an analogy — this half survived independent adversarial verification cleanly.
+The "minimal common-factor restriction" result (originally labelled Theorem 2) does NOT
+survive verification and is corrected below, not left standing: it is true for the one
+example this attempt checked, but false as the general claim it was written as. No simple
+positive characterization is established by this attempt — see the correction preamble.**
 
 Code: `research/problem12_network_cointegration/` (`p12_lib.py`, `p12_formula_check.py`,
 `p12_genericity_check.py`, `p12_common_factor_theorem2.py`, `p12_regime_counterexample.py`,
@@ -31,17 +29,68 @@ hand-transcribed. Total run time under five minutes (the finite-sample Monte Car
 
 ---
 
+> **ADVERSARIALLY VERIFIED 2026-08-14 — VERDICT: PARTIAL, one headline theorem withdrawn as
+> generally stated, by three independent verifiers converging on the same finding.** All three
+> independently re-derived Theorem 1's closed forms by hand, re-implemented the GFEVD/VECM
+> machinery from scratch, and independently re-derived the exact continuum-limit bridge to
+> problem 7 — all confirmed, no issues. All three also independently tested "Theorem 2" (§3,
+> the rank-1 common-factor restriction, originally claimed to give exact monotonicity "over
+> the entire range of `c` for which the VAR is stable") beyond the single `(v,w,ρ₀,χ)` point
+> this attempt itself checked, and all three found it **false as a general claim**:
+>
+> - Verifier 1 constructed an explicit, exact counterexample within the theorem's own stated
+>   hypotheses (`v=(0.4,1.0), w=(1.0,-0.5), ρ₀=0.7, χ=±0.25`) giving `Ω_{11·2}` **strictly
+>   decreasing** in `c` (Spearman `ρ=-1.0000` exactly) while the spillover index is strictly
+>   increasing — the literal reverse of the claim — and a 60-draw random sweep within the
+>   stated class found the claimed direction in only 11/60 draws (32/60 reversed, 17/60
+>   non-monotone); even an "economically plausible" positive-loading sub-class failed 38% of
+>   the time.
+> - Verifier 2 found that, using this attempt's own literal `(v,w,ρ₀,χ)` from §3.1, the
+>   *same* stable range of `c` extends to negative values (down to `c≈-2.07`) that this
+>   attempt's own script never scanned (it only tried `c≥0.01`) — and there, `Ω_{11·2}` is
+>   non-monotone with Spearman `ρ=-1.0000`, again the reverse of the claim.
+> - Verifier 3 ran a 193-trial random sweep and found monotonicity failing in 62.2% of valid
+>   draws within the exact stated class, including a clean counterexample built from this
+>   attempt's own literal `ρ₀=0.85, k=30`.
+>
+> **Root cause, identified independently by all three and confirmed correct:** the original
+> §3 argument correctly shows that under the rank-1 restriction, `Ψ_h` for `h≥1` collapses to
+> a single scalar sequence `λ_h(c)` times a fixed matrix — but then incorrectly infers that
+> `Ω_{11·2}` (the Phillips-ratio *conditional* variance, a nonlinear/rational function of
+> `Ω`'s entries, `Ω_11 − Ω_12²/Ω_22`) must inherit monotonicity from that scalar collapse. It
+> does not in general: `Ω_22` also grows with `c` in the general case, and partialling it out
+> of `Ω_11` can make the conditional variance behave non-monotonically even while both the raw
+> variance and the spillover index move monotonically. This is a genuine logical gap, not an
+> unlucky numerical instance — confirmed by three independent proof attempts at explaining it
+> the same way. Corrected throughout §0/§3/§6 below; nothing in Theorem 1, §4's problem-7
+> bridge, or §5's regime-counterexample is affected (§5's exact reported noise-decay threshold
+> was only loosely, not exactly, reproduced by one verifier — its qualitative shape held; not
+> a correction, noted for completeness).
+>
+> One housekeeping gap, also found by all three: `papers/market_dynamics_survey_area9.md`,
+> which this note quotes as "the survey's own words," is absent from this branch's own tree
+> (it lives on a sibling branch) — the quoted content is verbatim-accurate, but a reader
+> checking out only this branch cannot verify it without fetching elsewhere. Not fixed here
+> (this branch was built off `main`, per its own stated instruction, and merging the survey
+> branch in is left to whoever finalizes this line of work — flagged so it is not forgotten).
+>
+> Independent verification code:
+> `D:/Temp/claude/d--xauusd-system/9c564d34-654f-4a6b-bd23-31779955c95a/scratchpad/p12_verify/`
+> (session scratchpad, three verifiers, not repo-committed, per this project's convention).
+
+---
+
 ## 0. Verdict, stated first
 
 | question | answer |
 |---|---|
 | In an **unrestricted** VECM, does DY-style spillover-network centrality (built from the short-run `Γ_j` matrices) carry provable information about, or a bound on, the asymptotic variance of an Engle–Granger-estimated cointegrating vector? | **No — a genuine no-free-lunch/genericity theorem (Theorem 1), confirmed to machine precision.** The classical Phillips (1991) asymptotic law for `T(β̂−β₀)` depends on short-run dynamics only through the single aggregate transfer-function value `Ψ(1)=(I−ΣΓ_j)^{-1}` (a textbook fact: `Ω=Ψ(1)ΣΨ(1)′`). The Pesaran–Shin (1998) generalized FEVD that Diebold–Yilmaz centrality is built from is a horizon-resolved **sum-of-squares** functional of the *full* `{Γ_j}` sequence that does not factor through `Ψ(1)` alone. Verified: 6 genuinely different AR-shapes at fixed aggregate persistence give `Ω,Δ` identical to **1e-15 relative** (§2.3) while the DY total spillover index varies by up to **6.1%** across the same shapes (§2.4). |
 | Does this hold in problem 7's own model? | **Yes, in the sharpest possible way.** Problem 7's spread is a pure OU/AR(1) process — `Γ` is **identically zero** (no extra short-run lags at all), so a `Γ`-based spillover network does not merely carry no information, it **does not exist**. Yet `Var(β̂)` is fully alive and precisely quantified (`g₁=10.7583` etc.). This note's own general `Δ_{21}=χσ₁σ₂(ψ(1)−1)` formula reduces **exactly** to problem 7's own `χσσ_B/κ` in the continuous-time limit — verified: relative error `= κΔt` **exactly**, at 9 grid points from `Δt=1` to `Δt=10⁻⁴` (§4.1). |
-| Is there a minimal restriction under which centrality **does** carry information, as the survey anticipated ("characterizing the minimal common-factor/proportional-dynamics restriction")? | **Yes (Theorem 2).** Under a rank-1 "single common dynamic factor" restriction — `Γ_j = c·ρ₀^{j−1}·M` for a *fixed* shape direction `M` and decay `ρ₀`, only the scalar loading `c` free — the precision-relevant `Ω_{11·2}` and the DY spillover index become **both exactly monotone increasing in `c`**. Verified: Spearman `ρ=1.000000` across a 24-point grid spanning the entire stable range of `c` (§3). |
+| Is there a minimal restriction under which centrality **does** carry information, as the survey anticipated ("characterizing the minimal common-factor/proportional-dynamics restriction")? | **No — not established, corrected after adversarial verification.** §3 originally claimed a rank-1 "single common dynamic factor" restriction (`Γ_j = c·ρ₀^{j−1}·M`, only the scalar loading `c` free) makes `Ω_{11·2}` and the DY spillover index both exactly monotone in `c`, "over the entire range of `c` for which the VAR is stable." This is true for the single `(v,w,ρ₀,χ)` point originally checked (Spearman `ρ=1.000000`) but **false as a general claim** — three independent verifiers each found explicit counterexamples within the theorem's own stated hypotheses, including cases where `Ω_{11·2}` and the spillover index move in *opposite* directions (Spearman `ρ=-1.0000`). The rank-1 restriction alone is not sufficient; no simple sufficient condition is established by this attempt. See §3. |
 | Strongest attempted counterexample: does a **shared regime** driving both short-run propagation and long-run persistence rescue the general case, as the task explicitly asked to test? | **Partially, and fragile.** A single latent "connectedness regime" `r` that mechanically drives both the extra-lag strength and the aggregate persistence gives real correlation at exact coupling (Spearman `ρ=0.876–0.90`). But the correlation **collapses to statistical insignificance** (`ρ=0.109, p=0.50`) once modest *independent* shape noise (`sd=0.20`, about a third of the regime-loading scale) is layered on top, and turns **significantly negative** at larger noise (`ρ=−0.48` at `sd=0.80`, `p=0.0017`) (§5). |
 | Even in the best case (exact coupling, or the exact Theorem-2 restriction), is the relationship practically useful? | **Weakly, at best.** Over the entire stable range of the regime strength (`Ω₁₁` spanning `3.4` to `135`, a 40× range), the DY spillover index moves only from `28.18%` to `28.33%` — a `<1%`-relative range. A perfect rank correlation describes an *ordering*, not a usable *magnitude*: realistic estimation noise in an empirical spillover index would swamp this range (§5, §6). |
 | Is the population-level genericity result (Theorem 1) also exactly true finite-sample, at realistic training spans? | **Not fully, and this is the note's most important honest complication.** Finite-`T` Engle–Granger Monte Carlo (`T` up to 32,000 steps, 3,000–8,000 reps per cell) shows the across-shape spread in `Var(β̂)` shrinking from `~18%` (`Θ=100`) to `~8%` (`Θ=800–3200`) as span grows — consistent with convergence toward the population-flat prediction, but the residual `~8%` at `Θ=3200` sits `3–4×` above the raw per-shape Monte Carlo noise floor and is **not conclusively distinguished from a genuine non-vanishing finite-sample effect** with the compute used here (§2.5). At problem 7's own realistic operating spans (`Θ≈100–400`), a real `~10–18%` shape-dependent effect is present, and this attempt does not derive its rate analytically. |
-| Overall | The survey's own expected shape is **confirmed**: a genuine, machine-precision no-free-lunch result for the unrestricted case, sharpened by an exact continuum-limit bridge to problem 7's own `g₁=10.7583` and its `Γ=0` corner; a real, exactly-monotone positive result under the minimal common-factor restriction the survey itself named; and an honest, adversarially-tested account of how fragile the positive case is and how large a finite-sample residual remains open. **Nothing here is REFUTED.** Full generality (`N>2` assets, other centrality measures, Johansen ML/FM-OLS/DOLS worked through explicitly rather than argued, the exact order of the finite-sample correction) is honestly out of scope of one attempt — see §6. |
+| Overall | The survey's negative expectation is **confirmed decisively**; its positive expectation is **not established**. A genuine, machine-precision no-free-lunch result for the unrestricted case (Theorem 1), sharpened by an exact continuum-limit bridge to problem 7's own `g₁=10.7583` and its `Γ=0` corner, survived independent adversarial verification cleanly. The claimed positive result under a common-factor restriction (originally "Theorem 2") is **REFUTED as generally stated** — true for one checked example, false for the majority of the same hypothesis class, per three independent counterexample constructions. What remains standing on the positive side is only §5's fragile, noise-sensitive regime-linked case (real at exact coupling, collapsing under modest independent shape noise) — real, but not a clean characterization. Full generality (`N>2` assets, other centrality measures, Johansen ML/FM-OLS/DOLS worked through explicitly rather than argued, the exact order of the finite-sample correction, and now also a genuine sufficient condition for the positive case) is out of scope of this attempt — see §6. |
 
 ---
 
@@ -246,23 +295,32 @@ this project's house rule.
 
 ---
 
-## 3. Theorem 2 — the minimal common-factor restriction
+## 3. The minimal common-factor restriction — attempted, and refuted as a general claim
 
-> **Theorem 2.** In a general 2-variable VAR(`k`)-in-differences with
+**Corrected after adversarial verification — read this section as a documented failure of a
+specific proof attempt, not as an established result.** The original claim was:
+
+> ~~**Theorem 2.** In a general 2-variable VAR(`k`)-in-differences with
 > `Γ_j = c·ρ₀^{j-1}·M` (`M=vw'` a *fixed* rank-1 shape direction, `ρ₀` a *fixed* known decay
 > rate, only the scalar "loading strength" `c` free), the precision-relevant
-> `Ω_{11·2}=[Ψ(1)ΣΨ(1)']_{11·2}` and the DY total spillover index `S(H)` are **both strictly
-> monotone increasing functions of `c` alone**, for any fixed `H≥1`, over the entire range of
-> `c` for which the VAR is stable.
+> `Ω_{11·2}=[Ψ(1)ΣΨ(1)']_{11·2}` and the DY total spillover index `S(H)` are both strictly
+> monotone increasing functions of `c` alone, for any fixed `H≥1`, over the entire range of
+> `c` for which the VAR is stable.**~~
 
-This is the survey's own anticipated "minimal common-factor/proportional-dynamics
-restriction." Why it works: with a single shared direction `M` and a fixed geometric shape,
-`Ψ_h ∝` (for `h≥1`) a *single scalar sequence* `λ_h(c)` times a fixed matrix — i.e. `{Γ_j}`'s
-entire remaining freedom (the multi-dimensional "shape" that broke Theorem 1) has been
-collapsed to one number. Both `Ψ(1)=Σλ_h` and the GFEVD energy `Σλ_h²` are then increasing
-functions of that same one number, so no cancellation-vs-energy tension (§2.1) is possible.
+This was the survey's own anticipated "minimal common-factor/proportional-dynamics
+restriction," and the original argument for it ran: with a single shared direction `M` and a
+fixed geometric shape, `Ψ_h ∝` (for `h≥1`) a single scalar sequence `λ_h(c)` times a fixed
+matrix — `{Γ_j}`'s entire remaining freedom has collapsed to one number — so both `Ψ(1)=Σλ_h`
+and the GFEVD energy `Σλ_h²` increase with `c`, and "no cancellation-vs-energy tension is
+possible." **This last inferential step is the error.** `Ω_{11·2}` is not `Ψ(1)` or the GFEVD
+energy directly — it is the *conditional* variance `Ω_11 − Ω_12²/Ω_22`, a nonlinear/rational
+function of `Ω`'s entries, and `Ω_22` also grows with `c` in the general (both-legs-carry-`Γ`)
+case. Partialling `Ω_22` out of `Ω_11` can make the conditional variance move
+non-monotonically even while the raw variance and the spillover index both move
+monotonically. The scalar collapse of `Ψ_h` is real; the inference from it to monotonicity of
+`Ω_{11·2}` does not follow, and does not hold in general.
 
-### 3.1 Numerical verification (`p12_common_factor_theorem2.py`)
+### 3.1 The original numerical check — real, but a single point, not a proof
 
 `M=v w'`, `v=(1,0.3)`, `w=(0.6,1)`, `ρ₀=0.85`, `k=30` lags (long enough that the geometric
 tail beyond it is negligible), `χ=0.2`, `H=10`. Stability holds for `c∈(0, 0.17)`; `c` swept
@@ -276,9 +334,37 @@ over `[0.02, 0.9×0.17]`, 24 points:
 0.1530    226.1329     4.4444     12.3570
 ```
 (4 of 24 rows shown; full table in the committed JSON.) Both `Omega11.2` and `spillover%` are
-monotone increasing at **every** step of the 24-point grid (`np.all(np.diff(·)>0)` both
-`True`). **Spearman `ρ(Ω_{11·2}, S(H)) = 1.000000` (`p=1.1e-173`)** across the entire stable
-range — an exact, not merely statistical, monotone relationship.
+monotone increasing at **every** step of this 24-point grid, and Spearman
+`ρ(Ω_{11·2}, S(H)) = 1.000000` there. **This computation is correct and independently
+reproduced exactly by all three verifiers** — the error is not in this arithmetic, it is in
+generalizing from one `(v,w,ρ₀,χ)` point (and, per §3.2 below, from only the positive-`c`
+half of even that one point's own stable range) to a universal claim.
+
+### 3.2 Three independent refutations, within the theorem's own stated hypotheses
+
+- **An exact, closed-form counterexample** (verifier 1): `v=(0.4,1.0)`, `w=(1.0,-0.5)`,
+  `ρ₀=0.7`, `χ=±0.25` — over the entire stable range of `c`, `Ω_{11·2}` is **strictly
+  decreasing** (Spearman `ρ=-1.0000` exactly) while the spillover index is strictly
+  **increasing** — the literal reverse of the original claim, not a borderline or noisy case.
+  A 60-draw random sweep over `(v,w,ρ₀,χ)` within the same stated class found the originally-
+  claimed direction in only 11/60 draws; 32/60 gave the reverse direction, 17/60 were
+  non-monotone. Restricting to an "economically plausible" positive-loading sub-class
+  (`v,w>0`, `χ∈[0,0.9)`) still failed 38% of the time.
+- **The same `(v,w,ρ₀,χ)` as §3.1 itself, just a wider range of `c`** (verifier 2): the
+  stable range for this attempt's own example extends to negative `c` (down to `c≈-2.07`),
+  which the original `p12_common_factor_theorem2.py` never scanned (it only tried
+  `c≥0.01`). In that unscanned region, `Ω_{11·2}` is non-monotone and Spearman
+  `ρ(Ω_{11·2}, S) = -1.0000` — again the reverse of the claim, on the exact parameters this
+  note itself chose.
+- **A systematic sweep** (verifier 3): 193 trials within the stated hypothesis class found
+  `Ω_{11·2}` fails to be monotone in `c` in 62.2% of valid draws, including a clean
+  counterexample built from this attempt's own literal `ρ₀=0.85, k=30`.
+
+**Conclusion:** the rank-1 common-factor restriction alone is not a sufficient condition for
+centrality to carry provable information about hedge-ratio precision. Whether some *narrower*
+restriction (e.g. an added sign or convexity condition on `v,w` relative to `c`) is sufficient
+is not established either way — this attempt's positive claim is withdrawn, not replaced with
+a corrected one, since no correct general characterization was found in the time available.
 
 ---
 
@@ -391,7 +477,8 @@ reintroduced — a materially more nuanced finding than a clean yes/no, exactly 
 anticipated might be necessary.
 
 **A further honesty check on even the best case.** Even at `ρ=0.876–1.000` (exact coupling,
-or Theorem 2's exact restriction), the *magnitude* is unimpressive: §3.1's spillover index
+or §3.1's single checked common-factor example — not a general result, see §3), the
+*magnitude* is unimpressive: §3.1's spillover index
 moved `3.9%→12.4%` (a real range) as `Ω` moved `40×`-plus, but §5's exact-coupling spillover
 index moved only `28.18%→28.33%` — under half a percentage point — while `Ω_11` moved `40×`.
 A rank correlation of exactly `1` is a mathematical fact about ordering; it says nothing about
@@ -422,10 +509,13 @@ signal-to-noise bound.
   limit — this note's own general discrete-time `Δ_21` formula reduces to problem 7's own
   `χσσ_B/κ`, with the relative error equal to `κΔt` exactly (verified at 9 grid points,
   `Δt=1` to `10⁻⁴`).
-- **Established, exact, numerically confirmed:** Theorem 2 — under the rank-1 common-factor
-  restriction, `Ω_{11·2}` and the DY spillover index are both strictly monotone in the single
-  loading parameter `c`; Spearman `ρ=1.000000` across a 24-point grid spanning the entire
-  stable range.
+- **Refuted as a general claim, corrected after adversarial verification:** the rank-1
+  common-factor restriction (§3) does NOT in general make `Ω_{11·2}` and the DY spillover
+  index co-monotone in the loading parameter `c` — true for the one `(v,w,ρ₀,χ)` point
+  originally checked (Spearman `ρ=1.000000`, independently reproduced exactly), false for the
+  majority of the same hypothesis class per three independent counterexample constructions
+  (§3.2), including exact `Spearman ρ=-1.0000` reversals. No sufficient condition for the
+  positive case is established by this attempt.
 - **Established, numerically demonstrated, and the note's own honest self-check:** the
   regime-linked counterexample (§5) — real at exact coupling (`ρ≈0.88–0.90`), collapsing to
   insignificance under modest independent shape noise (`ρ≈0.11` at `sd=0.20`), turning
@@ -437,6 +527,13 @@ signal-to-noise bound.
   Monte Carlo noise with the compute used here, and at realistic spans (`Θ≈100–400`) the effect
   is unambiguously real and **not derived analytically**.
 - **Not established / explicitly out of scope of this attempt:**
+  - **A genuine sufficient condition under which centrality DOES carry provable information
+    about hedge-ratio precision — the survey's own explicitly-requested positive
+    characterization.** §3's rank-1 common-factor restriction is refuted as sufficient; §5's
+    regime-linked case shows a real relationship exists somewhere but is fragile to
+    independent shape noise and was not reduced to a clean condition. What (if anything)
+    distinguishes the `(v,w,ρ₀,χ)` combinations where §3.2's monotonicity holds from the
+    majority where it does not was not characterized.
   - **Only the bivariate (`N=2`) case is treated.** The survey's own object (a genuine
     multi-asset spillover *network*, with `N>2` centrality measures like eigenvector
     centrality or PageRank-style scores, not just the scalar DY total-connectedness index)
