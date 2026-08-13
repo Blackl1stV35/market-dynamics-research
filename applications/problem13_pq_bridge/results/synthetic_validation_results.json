@@ -1,0 +1,370 @@
+{
+  "generated_utc": "2026-08-13T15:39:14Z",
+  "elapsed_seconds": 353.1923587322235,
+  "scope": "Blocking pre-flight gate only: V-IV (S5.1), V-P (S5.2), V-BOOT (S5.4). V-DVOL (S5.3) intentionally NOT run here -- it requires the real implied panel to exist first, per the pre-registration's own sequencing; deferred to the later Test-phase build.",
+  "master_seed": 20260813,
+  "gjr_hurst_source": "applications/vol_forecasting/hyperrough.py @ applications/volatility-forecasting-rough-vol (runtime import, not merged)",
+  "fgn_selftest": [
+    {
+      "H": 0.05,
+      "empirical_var": 0.9983922053002081,
+      "empirical_lag1_acf": -0.46408331262853664,
+      "theoretical_lag1_acf": -0.46411326873185343,
+      "ok": true
+    },
+    {
+      "H": 0.1,
+      "empirical_var": 1.0011029207712705,
+      "empirical_lag1_acf": -0.4259509202813952,
+      "theoretical_lag1_acf": -0.42565082250148256,
+      "ok": true
+    },
+    {
+      "H": 0.15,
+      "empirical_var": 1.0010092157608803,
+      "empirical_lag1_acf": -0.38542647124240387,
+      "theoretical_lag1_acf": -0.38442779332754184,
+      "ok": true
+    },
+    {
+      "H": 0.2,
+      "empirical_var": 0.9998930589143247,
+      "empirical_lag1_acf": -0.3395788289401399,
+      "theoretical_lag1_acf": -0.3402460446135529,
+      "ok": true
+    },
+    {
+      "H": 0.3,
+      "empirical_var": 1.0002687053079937,
+      "empirical_lag1_acf": -0.2418842626272296,
+      "theoretical_lag1_acf": -0.242141716744801,
+      "ok": true
+    },
+    {
+      "H": 0.4,
+      "empirical_var": 1.0008677624688296,
+      "empirical_lag1_acf": -0.12997457187352685,
+      "theoretical_lag1_acf": -0.12944943670387588,
+      "ok": true
+    }
+  ],
+  "V_IV": {
+    "section": "preregistration.md S5.1",
+    "document_criterion_quote": "\"run the identical S3.1-S3.4 pipeline, and report the recovered-Hhat_Q vs true-H bias/RMSE table. Must complete before S8's primary test uses any real skew number.\" -- no explicit numeric bias/RMSE threshold is stated in S5.1 itself; see 'operational_pass_criterion' below for this script's own disclosed reading of 'recover a known answer.'",
+    "operational_pass_criterion": "monotone mean-Hhat_Q across the H grid AND mean|bias| <= 0.05 (this script's own disclosed operationalization, not a literal document number)",
+    "modeling_substitution_disclosed": "closed-form small-maturity ATM-skew asymptotic psi(tau)~C*tau_yr^(H-1/2) used in place of full rough-Bergomi/rough-Heston Monte-Carlo option pricing, per S5.1's own explicit permission for this substitution",
+    "params": {
+      "C_MAG": 0.0458,
+      "SIGN": -1.0,
+      "C0": 0.65,
+      "noise_std": 0.02,
+      "spot_range": [
+        27000.0,
+        105000.0
+      ],
+      "n_replicates_per_H": 1000
+    },
+    "per_H": [
+      {
+        "H_true": 0.05,
+        "n_replicates": 1000,
+        "n_gate_pass": 1000,
+        "n_gate_fail": 0,
+        "gate_pass_rate": 1.0,
+        "mean_Hhat_Q": 0.049561976703247385,
+        "bias": -0.0004380232967526182,
+        "rmse": 0.02079843267191615,
+        "std": 0.020793819687583405,
+        "mean_R2_step2": 0.9913151522089211
+      },
+      {
+        "H_true": 0.1,
+        "n_replicates": 1000,
+        "n_gate_pass": 1000,
+        "n_gate_fail": 0,
+        "gate_pass_rate": 1.0,
+        "mean_Hhat_Q": 0.09946066509907764,
+        "bias": -0.0005393349009223669,
+        "rmse": 0.025625659915964757,
+        "std": 0.02561998368448602,
+        "mean_R2_step2": 0.9835365404733171
+      },
+      {
+        "H_true": 0.15,
+        "n_replicates": 1000,
+        "n_gate_pass": 1000,
+        "n_gate_fail": 0,
+        "gate_pass_rate": 1.0,
+        "mean_Hhat_Q": 0.150366868401555,
+        "bias": 0.0003668684015550039,
+        "rmse": 0.030844413163206234,
+        "std": 0.030842231290205167,
+        "mean_R2_step2": 0.9690000840416845
+      },
+      {
+        "H_true": 0.2,
+        "n_replicates": 1000,
+        "n_gate_pass": 1000,
+        "n_gate_fail": 0,
+        "gate_pass_rate": 1.0,
+        "mean_Hhat_Q": 0.1981808442023109,
+        "bias": -0.0018191557976890982,
+        "rmse": 0.037537429017054876,
+        "std": 0.03749332273077658,
+        "mean_R2_step2": 0.9388731608228473
+      },
+      {
+        "H_true": 0.3,
+        "n_replicates": 1000,
+        "n_gate_pass": 953,
+        "n_gate_fail": 47,
+        "gate_pass_rate": 0.953,
+        "mean_Hhat_Q": 0.29615557431340267,
+        "bias": -0.003844425686597319,
+        "rmse": 0.05357234109062398,
+        "std": 0.05343422237733408,
+        "mean_R2_step2": 0.7672783712259079
+      },
+      {
+        "H_true": 0.4,
+        "n_replicates": 1000,
+        "n_gate_pass": 500,
+        "n_gate_fail": 500,
+        "gate_pass_rate": 0.5,
+        "mean_Hhat_Q": 0.3537395329468847,
+        "bias": -0.04626046705311532,
+        "rmse": 0.10702678371652528,
+        "std": 0.09651270186214614,
+        "mean_R2_step2": 0.5925125028965996
+      }
+    ],
+    "pass": true,
+    "pass_detail": "monotone=True, mean_abs_bias=0.0089 (bound 0.05), pass=True"
+  },
+  "V_P": {
+    "section": "preregistration.md S5.2",
+    "document_criterion_quote": "\"run gjr_hurst unmodified, and report the same bias/RMSE table for the physical side.\" -- no explicit numeric bias/RMSE threshold is stated in S5.2 itself; see 'operational_pass_criterion' below.",
+    "operational_pass_criterion": "monotone mean-Hhat_P across the H grid AND mean|bias| <= 0.05 (this script's own disclosed operationalization, not a literal document number)",
+    "modeling_substitution_disclosed": "spot-variance path's log constructed as an exact fBm(H) (Davies-Harte), within-day variance held constant (no additional intra-day roughness layered on top); RV_t built from 1440 simulated 1-minute returns per day via S4.2's exact aggregation formula",
+    "params": {
+      "n_days": 750,
+      "mu_logvar": -6.76,
+      "nu": 0.4,
+      "minutes_per_day": 1440,
+      "n_replicates_per_H": 500
+    },
+    "per_H": [
+      {
+        "H_true": 0.05,
+        "n_replicates": 500,
+        "mean_Hhat_P": 0.04926265071104011,
+        "bias": -0.0007373492889598959,
+        "rmse": 0.011856450863299872,
+        "std": 0.011833500880969867
+      },
+      {
+        "H_true": 0.1,
+        "n_replicates": 500,
+        "mean_Hhat_P": 0.0986820071662545,
+        "bias": -0.0013179928337455071,
+        "rmse": 0.01810162059627144,
+        "std": 0.018053574801173145
+      },
+      {
+        "H_true": 0.15,
+        "n_replicates": 500,
+        "mean_Hhat_P": 0.14706821571487363,
+        "bias": -0.00293178428512636,
+        "rmse": 0.022748183444202038,
+        "std": 0.022558468275052587
+      },
+      {
+        "H_true": 0.2,
+        "n_replicates": 500,
+        "mean_Hhat_P": 0.1957719040986192,
+        "bias": -0.004228095901380818,
+        "rmse": 0.02640225036400531,
+        "std": 0.026061504740370334
+      },
+      {
+        "H_true": 0.3,
+        "n_replicates": 500,
+        "mean_Hhat_P": 0.29552014847386326,
+        "bias": -0.0044798515261367244,
+        "rmse": 0.03503311857797788,
+        "std": 0.03474550802049711
+      },
+      {
+        "H_true": 0.4,
+        "n_replicates": 500,
+        "mean_Hhat_P": 0.39538552213611966,
+        "bias": -0.004614477863880362,
+        "rmse": 0.035744691873727176,
+        "std": 0.03544558634289262
+      }
+    ],
+    "pass": true,
+    "pass_detail": "monotone=True, mean_abs_bias=0.0031 (bound 0.05), pass=True"
+  },
+  "V_BOOT": {
+    "section": "preregistration.md S5.4",
+    "document_criterion_quote": "\"checking nominal-90% interval coverage against a grid of candidate block lengths {1, 2, 3, 4, 6} months, PASS = coverage in [0.85, 0.95]\"",
+    "modeling_note": "Physical side: ONE long single-H0 simulation with Hhat_P(t) computed on the REAL, genuinely-overlapping trailing-750-day gjr_hurst windows (not an approximated proxy). Implied side: 64 monthly V-IV-pipeline draws at the same H0, with a disclosed 6-month moving-average 'regime' factor perturbing the skew amplitude, standing in for S5.4's 'persistent market regimes.' True mean gap for coverage purposes is measured directly (not assumed to be exactly 0), since a single-H world still has Ehat[Gap_raw] = bias_Q(H0)-bias_P(H0) != 0 in general.",
+    "H0": 0.15,
+    "n_months": 64,
+    "true_mean_gap_this_DGP": 0.0022394930871632336,
+    "outer_reps": 500,
+    "inner_bootstrap_reps": 2000,
+    "coverage_band": [
+      0.85,
+      0.95
+    ],
+    "per_block_length": [
+      {
+        "block_length_months": 1,
+        "coverage": 0.414,
+        "pass": false
+      },
+      {
+        "block_length_months": 2,
+        "coverage": 0.446,
+        "pass": false
+      },
+      {
+        "block_length_months": 3,
+        "coverage": 0.476,
+        "pass": false
+      },
+      {
+        "block_length_months": 4,
+        "coverage": 0.494,
+        "pass": false
+      },
+      {
+        "block_length_months": 6,
+        "coverage": 0.534,
+        "pass": false
+      }
+    ],
+    "any_block_length_passes": false,
+    "chosen_block_length_months": null,
+    "example_gap_panel": [
+      -0.0023745746991360728,
+      -0.0026095616065833493,
+      -0.03219057503238615,
+      -0.012204459738886342,
+      -0.003284418193879257,
+      0.03517725712211747,
+      0.02260665524314956,
+      -0.02273841798042897,
+      0.03173707786366803,
+      0.0069997063376998625,
+      0.03641028954315212,
+      0.010751855161822782,
+      -0.004362932260219887,
+      -0.021367973059848416,
+      -0.029147276600013816,
+      0.02371254876826928,
+      -0.003441057668365971,
+      0.004352771716135101,
+      0.02717312845421782,
+      -0.05166736072964262,
+      -0.03122379190997443,
+      -0.051769547032647606,
+      0.022641193443810187,
+      -0.028270954566153056,
+      0.027379119217370268,
+      -0.007587378823810859,
+      -0.03504040491071986,
+      -0.08868254643053153,
+      -0.01013566713199715,
+      0.032838985857164826,
+      -0.00510120336987846,
+      -0.0008566174125466397,
+      -0.0046926167839335675,
+      -0.023640887392834153,
+      0.06900729070558592,
+      -0.03254482599680944,
+      0.0017399229446846964,
+      -0.03162093695518367,
+      -0.024554125717115738,
+      -0.04580097004235681,
+      -0.04454824939635135,
+      0.023683358814365257,
+      0.03959068316144618,
+      -0.08141131414530736,
+      -0.031011558384693577,
+      -0.02750619266826901,
+      0.027921655687388053,
+      -0.022447231750675645,
+      -0.02685453933542245,
+      -0.059800310943043,
+      -0.009779687452371705,
+      -0.012829020340636765,
+      -0.003344188056416314,
+      0.0014247924296386105,
+      -8.222160590048988e-05,
+      0.05998116195788372,
+      -0.09281604510468011,
+      -0.0530621780221264,
+      0.016775840188164498,
+      0.009144652763156291,
+      -0.018643477994151475,
+      0.019557427523195836,
+      -0.012973357164785898,
+      0.02606549862407348
+    ],
+    "pass": false
+  },
+  "effect_size_floor": {
+    "rule": "floor := max(0.05, 2 * max(RMSE_Q(H*), RMSE_P(H*)))",
+    "absolute_floor_component": 0.05,
+    "status": "NOT FINALIZED -- H* is data-dependent (S6.2: real panel's own median Hhat_P(t)) and the real implied/physical panel has not been built in this pre-flight step (out of scope per task sequencing, V-DVOL S5.3 deferred). The Test phase must evaluate this table's RMSE_Q(H)/RMSE_P(H) at the real H* it measures (interpolating between grid points if needed) to obtain the final scalar floor.",
+    "rmse_lookup_table": [
+      {
+        "H": 0.05,
+        "RMSE_Q": 0.02079843267191615,
+        "RMSE_P": 0.011856450863299872,
+        "floor_if_H_star_were_here": 0.05
+      },
+      {
+        "H": 0.1,
+        "RMSE_Q": 0.025625659915964757,
+        "RMSE_P": 0.01810162059627144,
+        "floor_if_H_star_were_here": 0.051251319831929515
+      },
+      {
+        "H": 0.15,
+        "RMSE_Q": 0.030844413163206234,
+        "RMSE_P": 0.022748183444202038,
+        "floor_if_H_star_were_here": 0.06168882632641247
+      },
+      {
+        "H": 0.2,
+        "RMSE_Q": 0.037537429017054876,
+        "RMSE_P": 0.02640225036400531,
+        "floor_if_H_star_were_here": 0.07507485803410975
+      },
+      {
+        "H": 0.3,
+        "RMSE_Q": 0.05357234109062398,
+        "RMSE_P": 0.03503311857797788,
+        "floor_if_H_star_were_here": 0.10714468218124797
+      },
+      {
+        "H": 0.4,
+        "RMSE_Q": 0.10702678371652528,
+        "RMSE_P": 0.035744691873727176,
+        "floor_if_H_star_were_here": 0.21405356743305057
+      }
+    ]
+  },
+  "overall_gate": {
+    "V_IV_pass": true,
+    "V_P_pass": true,
+    "V_BOOT_pass": false,
+    "V_DVOL_status": "NOT RUN -- deferred to Test phase per task scope (requires real implied panel)",
+    "all_blocking_synthetic_validations_pass": false,
+    "primary_test_status": "NOT_RUN -- per S5's own rule ('If any of V-IV, V-P, V-DVOL, V-BOOT fails its stated criterion, the primary test is NOT RUN'), the primary S6-S9 test must not be run on real data until every blocking pre-flight validation passes."
+  }
+}
