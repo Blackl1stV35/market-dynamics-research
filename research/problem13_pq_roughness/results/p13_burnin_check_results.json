@@ -1,0 +1,43 @@
+{
+  "description": "Burn-in check: does restricting the structure-function estimator to the second half / last quarter of the path (letting a large-theta equilibrium-shift transient decay) shrink the P/Q Hhat gap at FIXED mesh (n_steps=4096)?",
+  "H": 0.2,
+  "kappa": 2.0,
+  "b": 0.04,
+  "nu": 0.3,
+  "v0": 0.04,
+  "n_paths": 300,
+  "n_steps": 4096,
+  "seed": 909,
+  "mean_V_P_terminal": 0.02174669256807157,
+  "mean_V_Q_terminal": 0.0891298128119539,
+  "rows": [
+    {
+      "segment": "full_path_[0,T]",
+      "n_obs": 4097,
+      "Hhat_P_mean": 0.11082438721461588,
+      "Hhat_Q_mean": 0.16037901282401854,
+      "diff_mean": 0.04955462560940266,
+      "welch_t": -5.859671305372926,
+      "welch_p": 7.691644778839641e-09
+    },
+    {
+      "segment": "second_half_[T/2,T]",
+      "n_obs": 2049,
+      "Hhat_P_mean": 0.09491269320715993,
+      "Hhat_Q_mean": 0.16817447678743172,
+      "diff_mean": 0.07326178358027179,
+      "welch_t": -6.335304422944393,
+      "welch_p": 4.878883309882178e-10
+    },
+    {
+      "segment": "last_quarter_[3T/4,T]",
+      "n_obs": 1025,
+      "Hhat_P_mean": 0.09975555345416347,
+      "Hhat_Q_mean": 0.16479688851524743,
+      "diff_mean": 0.06504133506108396,
+      "welch_t": -4.417783157282385,
+      "welch_p": 1.2056606509559556e-05
+    }
+  ],
+  "runtime_sec": 21.70413303375244
+}

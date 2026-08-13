@@ -1,0 +1,52 @@
+{
+  "description": "Mesh-refinement check on the worst-offending main-sweep case (H=0.20, theta=const 2.0): does the P/Q Hhat difference shrink as dt->0, as the discretization-artifact hypothesis predicts?",
+  "H": 0.2,
+  "kappa": 2.0,
+  "b": 0.04,
+  "nu": 0.3,
+  "v0": 0.04,
+  "n_paths": 300,
+  "seed": 555,
+  "rows": [
+    {
+      "n_steps": 2048,
+      "dt": 0.00048828125,
+      "j_lo": 3,
+      "j_hi": 9,
+      "Hhat_P_mean": 0.12339594324186592,
+      "Hhat_Q_mean": 0.1723294581149489,
+      "diff_mean": 0.04893351487308298,
+      "pooled_se": 0.008252892023430334,
+      "diff_over_se": 5.929256645326089,
+      "welch_t": -5.929256645326089,
+      "welch_p": 5.146963489382525e-09
+    },
+    {
+      "n_steps": 4096,
+      "dt": 0.000244140625,
+      "j_lo": 4,
+      "j_hi": 10,
+      "Hhat_P_mean": 0.13305582653589898,
+      "Hhat_Q_mean": 0.1496183870249263,
+      "diff_mean": 0.016562560489027323,
+      "pooled_se": 0.008565897847698662,
+      "diff_over_se": 1.9335463466304428,
+      "welch_t": -1.9335463466304428,
+      "welch_p": 0.05364147846043879
+    },
+    {
+      "n_steps": 8192,
+      "dt": 0.0001220703125,
+      "j_lo": 5,
+      "j_hi": 11,
+      "Hhat_P_mean": 0.1182695840801831,
+      "Hhat_Q_mean": 0.1531958224251295,
+      "diff_mean": 0.0349262383449464,
+      "pooled_se": 0.009033133339020488,
+      "diff_over_se": 3.866458850338818,
+      "welch_t": -3.866458850338818,
+      "welch_p": 0.00012261150653411265
+    }
+  ],
+  "runtime_sec": 139.9184753894806
+}

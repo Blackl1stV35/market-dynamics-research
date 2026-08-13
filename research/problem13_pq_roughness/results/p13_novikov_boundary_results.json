@@ -1,0 +1,153 @@
+{
+  "description": "Empirical Radon-Nikodym / Novikov-admissibility boundary exploration: E_P[Z_T] and effective sample size as theta grows more singular. NOT a roughness counterexample search.",
+  "n_steps": 4096,
+  "n_paths": 500,
+  "T": 1.0,
+  "H": 0.15,
+  "kappa": 2.0,
+  "b": 0.04,
+  "nu": 0.3,
+  "v0": 0.04,
+  "seed": 777,
+  "rows": [
+    {
+      "family": "heston",
+      "param": 0.0,
+      "EP_Z_T": 1.0,
+      "std_Z_T": 0.0,
+      "max_Z_T": 1.0,
+      "ess_frac": 1.0,
+      "kappa_minus_lambda": 2.0
+    },
+    {
+      "family": "heston",
+      "param": 0.5,
+      "EP_Z_T": 1.0033034335263795,
+      "std_Z_T": 0.33532269278267457,
+      "max_Z_T": 3.7131299192509366,
+      "ess_frac": 0.8995215628033669,
+      "kappa_minus_lambda": 1.5
+    },
+    {
+      "family": "heston",
+      "param": 1.0,
+      "EP_Z_T": 0.952684001882915,
+      "std_Z_T": 0.6792074736934884,
+      "max_Z_T": 9.206051851122725,
+      "ess_frac": 0.6630047356705754,
+      "kappa_minus_lambda": 1.0
+    },
+    {
+      "family": "heston",
+      "param": 1.5,
+      "EP_Z_T": 0.91543515716207,
+      "std_Z_T": 0.9998716041865477,
+      "max_Z_T": 14.995683192306524,
+      "ess_frac": 0.4560004353850326,
+      "kappa_minus_lambda": 0.5
+    },
+    {
+      "family": "heston",
+      "param": 1.9,
+      "EP_Z_T": 0.7731563350729618,
+      "std_Z_T": 1.077803569908487,
+      "max_Z_T": 13.576672108609543,
+      "ess_frac": 0.33975224504070334,
+      "kappa_minus_lambda": 0.10000000000000009
+    },
+    {
+      "family": "heston",
+      "param": 1.99,
+      "EP_Z_T": 0.8513921458159494,
+      "std_Z_T": 1.688321271476918,
+      "max_Z_T": 26.838876248542576,
+      "ess_frac": 0.2027435832026547,
+      "kappa_minus_lambda": 0.010000000000000009
+    },
+    {
+      "family": "heston",
+      "param": 2.0,
+      "EP_Z_T": 1.2682899721084049,
+      "std_Z_T": 10.07848506544827,
+      "max_Z_T": 223.87542323309506,
+      "ess_frac": 0.01558916978881176,
+      "kappa_minus_lambda": 0.0
+    },
+    {
+      "family": "heston",
+      "param": 2.5,
+      "EP_Z_T": 0.6358247740281242,
+      "std_Z_T": 1.4283928490725046,
+      "max_Z_T": 18.062799896301428,
+      "ess_frac": 0.16537534596518108,
+      "kappa_minus_lambda": -0.5
+    },
+    {
+      "family": "heston",
+      "param": 3.5,
+      "EP_Z_T": 0.40975676902750485,
+      "std_Z_T": 2.712360188449343,
+      "max_Z_T": 55.02392845948767,
+      "ess_frac": 0.022312971165721854,
+      "kappa_minus_lambda": -1.5
+    },
+    {
+      "family": "heston",
+      "param": 5.0,
+      "EP_Z_T": 0.029912742301264117,
+      "std_Z_T": 0.06838407318807094,
+      "max_Z_T": 1.0933424062015267,
+      "ess_frac": 0.16060805595582645,
+      "kappa_minus_lambda": -3.0
+    },
+    {
+      "family": "blowup_sqrt",
+      "param": 0.0,
+      "EP_Z_T": 1.0,
+      "std_Z_T": 0.0,
+      "max_Z_T": 1.0,
+      "ess_frac": 1.0
+    },
+    {
+      "family": "blowup_sqrt",
+      "param": 0.2,
+      "EP_Z_T": 1.0259126090231439,
+      "std_Z_T": 0.6514678753917066,
+      "max_Z_T": 5.589633606695717,
+      "ess_frac": 0.7126356829531847
+    },
+    {
+      "family": "blowup_sqrt",
+      "param": 0.5,
+      "EP_Z_T": 0.828001633475402,
+      "std_Z_T": 1.4771275507373234,
+      "max_Z_T": 13.36614903584851,
+      "ess_frac": 0.23908927523232387
+    },
+    {
+      "family": "blowup_sqrt",
+      "param": 1.0,
+      "EP_Z_T": 1.158011677149411,
+      "std_Z_T": 14.040429701501516,
+      "max_Z_T": 305.3490785863491,
+      "ess_frac": 0.006756484999211011
+    },
+    {
+      "family": "blowup_sqrt",
+      "param": 2.0,
+      "EP_Z_T": 0.003120814146217683,
+      "std_Z_T": 0.03247857115561163,
+      "max_Z_T": 0.510865125970055,
+      "ess_frac": 0.009148513792857131
+    },
+    {
+      "family": "blowup_sqrt",
+      "param": 4.0,
+      "EP_Z_T": 1.740675848478854e-16,
+      "std_Z_T": 3.88836507757383e-15,
+      "max_Z_T": 8.703356392956222e-14,
+      "ess_frac": 0.0020000105014474556
+    }
+  ],
+  "runtime_sec": 660.5803692340851
+}

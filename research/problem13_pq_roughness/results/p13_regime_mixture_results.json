@@ -1,0 +1,20 @@
+{
+  "description": "Two-regime latent-H mixture: bounded reweighting of the regime probability shifts the LAW of Hhat while preserving shared null sets (every path keeps positive probability under both P and Q).",
+  "n_steps": 4096,
+  "n_paths": 1200,
+  "T": 1.0,
+  "j_lo": 4,
+  "j_hi": 10,
+  "H1": 0.1,
+  "H2": 0.35,
+  "p_physical": 0.7,
+  "q_target": 0.25,
+  "seed": 31415,
+  "EP_reweight_factor": 0.9910714285714285,
+  "min_RN_weight": 0.35714285714285715,
+  "P_frac_near_H1": 0.5925,
+  "Q_frac_near_H1": 0.26036036036036037,
+  "P_mean_Hhat": 0.18633674167292302,
+  "Q_mean_Hhat": 0.282886339829983,
+  "runtime_sec": 3.6749439239501953
+}
