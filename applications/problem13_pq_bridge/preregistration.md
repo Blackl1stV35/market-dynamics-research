@@ -710,3 +710,253 @@ deliberately stops short of.
 
 *Frozen on commit. Any change after this commit is an amendment, dated and appended, and the
 original text is not edited.*
+
+---
+
+## Amendment 1 — 2026-08-13, ~16:00 UTC: V-BOOT's block bootstrap replaced by V-BOOT2 (Newey-West HAC, overlap-tied bandwidth) — V-BOOT2 also FAILS; primary test remains NOT RUN
+
+*Appended per this document's own frozen closing line immediately above ("Any change after this
+commit is an amendment, dated and appended, and the original text is not edited"). Nothing above
+this heading is edited by what follows. This amendment supersedes, for every purpose downstream
+of this point, this document's own references to `V-BOOT` (§5.4, §6.2, §9.4, §11) with `V-BOOT2`
+as defined below; `V-BOOT`'s own run and its FAIL verdict stand, unmodified, as the historical
+record that motivated this amendment.*
+
+### A0. What triggered this amendment, and the peeking discipline restated
+
+`V-BOOT` (§5.4) was run exactly as pre-registered — a matched synthetic simulation of the whole
+pipeline, a single-`H0` ground-truth process feeding both a synthetic RV series (real, genuinely
+overlapping trailing-750-day `gjr_hurst` windows) and a synthetic skew term structure with
+realistic serial dependence — and recorded in `results/synthetic_validation_results.json`
+(`generated_utc: 2026-08-13T15:39:14Z`). It found **coverage 0.414–0.534 at every one of the five
+candidate block lengths `{1,2,3,4,6}` months**, against the pre-registered `[0.85, 0.95]` target
+band — FAIL at all five, `any_block_length_passes: false`. Per §5's own rule ("If any of `V-IV`,
+`V-P`, `V-DVOL`, `V-BOOT` fails its stated criterion, the primary test is NOT RUN"), the primary
+test (§6–§9) is, and as of this amendment remains, **NOT RUN** — recorded verbatim in that file's
+own `overall_gate.primary_test_status`.
+
+This amendment is written in direct response to that failure — unlike the original document
+above, which was frozen strictly before any validation number existed (§0), this text is written
+with `V-BOOT`'s own synthetic coverage numbers already known. That is disclosed plainly rather
+than hidden. What remains true, and is the discipline that actually matters for this document's
+integrity: **no real Deribit option price, no real BTC implied vol, no real `Ĥ_P`, `Ĥ_Q`, or
+`Ĥ_DVOL` number, and no real P/Q gap of any kind has been computed at any point before or during
+this amendment.** `V-BOOT`'s failure is a synthetic-only calibration fact about a proposed
+*inference procedure* — it says nothing about BTC. Revising the CI-construction method in
+response to that synthetic diagnostic, before any real data is touched, is exactly the use §5
+itself anticipates for a failed pre-flight gate ("the failure is written up with the same detail
+a positive validation would get"); the alternative paths not taken here are (a) quietly loosening
+the `[0.85, 0.95]` band until something passes, and (b) declaring the whole test dead without
+attempting the standard literature fix for this exact overlap shape. Neither is done. This
+amendment attempts the literature fix in good faith (§A3–A5) and reports the result honestly,
+whichever way it lands — and, as it turns out (§A6), it lands on FAIL too.
+
+### A1. Root cause (diagnosis, not new — stated precisely once here)
+
+`V-BOOT`'s failure is not a block-length tuning problem. The physical-roughness estimator's
+trailing window is, by §4.3's own frozen design, 750 calendar days — at the panel's monthly
+sampling (§2.4, ~30.44 days/month), that is `ceil(750/30.44) = 25` months of shared underlying
+realized-variance data between the two most-overlapping adjacent as-of dates. Any two monthly
+`Ĥ_P(t)` observations less than 25 months apart share real, non-trivial raw data; the ~64-month
+panel therefore contains **at most `64/25 ≈ 2.5`, i.e. roughly 2–3, effectively independent
+25-month blocks** — not the ~64 the raw monthly count suggests. A block bootstrap resamples
+*blocks* of the panel to approximate the sampling distribution of the mean; with only 2–3
+effectively independent blocks to draw from, no choice of block length can make that
+approximation behave like a large-`n` resampling scheme is supposed to — this is why *every*
+candidate length in `{1,2,3,4,6}` months failed at essentially the same order of magnitude
+(0.41–0.53): the binding constraint is the panel's information content, not the block-length
+knob.
+
+### A2. Scope — what this amendment does and does not touch
+
+**Untouched, in full:** §§1–4 (the theorem under test, data sources, the implied-roughness
+estimator §3, the physical-roughness estimator §4 including the 750-day trailing window itself),
+§6.1 (what counts as a real gap), §6.2's `Gap_raw`/`Gap_corr` *definitions*, §6.3 (the effect-size
+floor rule), §7 (diagnostic controls), §9.1–§9.3's CONFIRMING/REFUTING/AMBIGUOUS logical
+structure, §10 (robustness arms), §11's multiplicity discipline (still exactly one primary
+statistic), §12–§13. In particular: **this amendment does not shrink the panel, shorten the
+750-day physical window, or change the monthly sampling frequency** — the task that produced this
+amendment was explicit that none of that is in scope, and nothing here does it.
+
+**Amended:** only the *method by which the gap statistic's sampling uncertainty is quantified* —
+§5.4's `V-BOOT` gate (replaced by `V-BOOT2`, §A5 below) and §6.2/§6.4's CI-construction step for
+`T_raw`/`T_corr` (block bootstrap → Newey-West HAC, §A3–A4, held in reserve per §A7 since V-BOOT2
+itself fails). The point-estimate definitions themselves (`Gap_raw(t)`, `Gap_corr(t)`, and their
+sample means) are unchanged; only how the interval around the mean would be built changes.
+
+### A3. The replacement estimator (exact, cited)
+
+**Newey & West (1987) Bartlett-kernel HAC (heteroskedasticity-and-autocorrelation-consistent)
+long-run-variance estimator**, applied to the (bias-corrected or raw) gap series' sample mean, in
+place of the block bootstrap.
+
+Given a demeaned series `e_t = Gap(t) - mean(Gap)`, `t=1..n`:
+
+```
+gamma_0   := (1/n) * sum_t e_t^2
+gamma_j   := (1/n) * sum_{t=j+1}^n e_t * e_{t-j}          (j = 1..L)
+S_hat     := gamma_0 + 2 * sum_{j=1}^L  w_j * gamma_j,     w_j := 1 - j/(L+1)
+Var(mean) := S_hat / n
+```
+
+(Newey & West 1987, *Econometrica* 55(3), 703–708, eqs. 2.4–2.5.) A two-sided CI for the mean is
+then `mean ± z * sqrt(Var(mean))`.
+
+**Why Newey–West's tapered (Bartlett) kernel and not the raw Hansen & Hodrick (1980) rectangular
+kernel**, even though the *truncation length* itself (§A4) is chosen by Hansen–Hodrick's own
+logic: Hansen & Hodrick (1980, *Journal of Political Economy* 88(5), 829–853) established the
+template for exactly this problem shape — overlapping-horizon return regressions whose induced
+error series is, by construction, MA(`q`−1) where `q` is the overlap length — and truncate their
+variance estimator's lag sum at exactly `q`−1 with **equal (rectangular) weights**. That
+rectangular-kernel estimator is well known not to guarantee a positive-semi-definite variance
+estimate in finite samples; Newey & West (1987) introduce the linear (Bartlett) taper
+specifically to guarantee `S_hat ≥ 0` for *any* sample — their own stated motivation. That
+guarantee is not a minor refinement here: the chosen truncation lag (`L=24`, §A4) is 24/64 = 37.5%
+of the panel length, deep in the regime where an untapered estimator is most exposed to a
+non-positive-semi-definite (i.e. nonsensical) variance estimate. Newey–West's kernel is used;
+Hansen–Hodrick's *truncation logic* is used to fix the bandwidth (§A4) — the two papers are
+combined for the reason each is individually strongest at.
+
+### A4. The bandwidth/lag-truncation rule (fixed here, before any coverage number in this
+amendment's own new validation existed)
+
+```
+L := ceil(750 / 30.44) - 1 = 25 - 1 = 24   (months)
+```
+
+Tied directly to §4.3's own frozen 750-day trailing-window length at §2.4's own frozen monthly
+sampling rate — i.e. to a **known, mechanical fact about this pipeline's design**, not to a
+generic HAC growth-rate rule (e.g. Newey & West's own `floor(4*(T/100)^(2/9))`) and not
+(primarily) to a rule estimated from the gap series itself. This mirrors Hansen & Hodrick's own
+reasoning precisely: their truncation lag is fixed by the *known* overlap horizon of their return
+regression, not estimated, because the overlap horizon is a design fact, not a nuisance
+parameter. The analogous design fact here is the physical estimator's trailing-window length,
+frozen since §4.3 and unrelated to anything this amendment introduces.
+
+**Reported secondary, non-primary, cannot override A4's fixed rule** (matching this whole
+document's own primary/secondary convention, §6.2/§11): the Andrews (1991) AR(1) plug-in
+automatic bandwidth for a Bartlett kernel (restated for the scalar case in Newey & West 1994,
+*Review of Economic Studies* 61(4), 631–653) — `L_Andrews := round(1.1447 * (alpha_hat(1) * n)^(1/3))`,
+`alpha_hat(1) := 4*rho_hat^2 / [(1-rho_hat)^2 * (1+rho_hat)^2]`, `rho_hat` the OLS AR(1)
+coefficient of the demeaned gap series on its own lag — computed mechanically per replicate, never
+chosen by inspection. This is the "stated data-driven rule applied mechanically" alternative that
+was also worth attempting; both are calibrated in §A5 for a fully honest comparison, with A4's
+fixed overlap-tied rule as the sole primary criterion.
+
+### A5. `V-BOOT2` — the new synthetic validation, replacing `V-BOOT`'s role
+
+Implemented in `applications/problem13_pq_bridge/vboot2_validation.py`; results in
+`applications/problem13_pq_bridge/results/vboot2_results.json`.
+
+**Same DGP as `V-BOOT`, reused verbatim (not re-derived, not made easier):** the physical-side
+generator (`_vboot_physical_side`) and implied-side generator (`_vboot_implied_side`) are imported
+directly from `synthetic_validation.py` and called unmodified — the identical single-`H0=0.15`
+ground truth, the identical genuinely-overlapping trailing-750-day `gjr_hurst` windows on the
+physical side, the identical persistent 6-month-moving-average "regime" proxy on the implied side,
+the identical 64-month panel length. **Same coverage target as `V-BOOT`:** nominal-90% two-sided
+interval, PASS band `[0.85, 0.95]` — unchanged from §5.4's own frozen band, since the replacement
+must clear the *same* bar, not a relaxed one.
+
+**What changed in the calibration loop:** instead of resampling each simulated 64-month gap panel
+in contiguous blocks (`V-BOOT`), each replicate's CI is now built directly from §A3/A4's
+closed-form Newey-West formula (`L=24`, primary) and, separately, from the Andrews-plug-in
+bandwidth (secondary). Coverage is the fraction of replicates whose CI contains the DGP's true
+mean gap (itself measured directly from `N_CALIB=300` fresh panels, exactly `V-BOOT`'s own
+convention, since a single-`H0` world's true `E[Gap]` is `bias_Q(H0) - bias_P(H0) ≠ 0` in general,
+not assumed zero). `OUTER_REPS=1500` (3× `V-BOOT`'s own 500) — affordable because no inner
+resampling loop is needed, giving a tighter estimate of the coverage rate itself (binomial SE
+≈ 0.013 at a true coverage near 0.5–0.6, versus `V-BOOT`'s own ≈0.022 at 500 reps).
+
+### A6. Result — honest, and it is a FAIL
+
+Run recorded 2026-08-13T15:59:42Z, `applications/problem13_pq_bridge/results/vboot2_results.json`,
+`elapsed_seconds: 493.7`, `master_seed: 20260813` (same seed convention as `synthetic_validation.py`,
+disjoint RNG-stream offsets).
+
+* `true_mean_gap_this_DGP = 0.0028476` (`V-BOOT`'s own independent run measured `0.0022395` —
+  same order of magnitude, different RNG stream and rep count; consistent, sanity-check passes).
+* **Primary (Newey-West, `L=24`, overlap-tied fixed bandwidth): coverage = `0.6187`** (1500 outer
+  reps), target `[0.85, 0.95]` — **FAIL**. Mean CI width `0.0265`.
+* **Secondary (Andrews 1991 AR(1) plug-in bandwidth, data-driven): coverage = `0.5160`** — also
+  **FAIL**, and worse than the primary fixed rule. Mean bandwidth actually selected by the plug-in
+  was only `3.1` months (range `1`–`11`) — far short of the mechanically-known `24`-month overlap,
+  because Andrews' AR(1) plug-in fits its own persistence estimate from the same noisy 64-point
+  gap panel it is trying to correct for, and at this sample size that estimate is itself too
+  unstable to recover anything close to the true overlap-induced dependence length. This is a
+  genuinely informative negative result in its own right: it is direct evidence *against* using a
+  data-driven bandwidth rule in this exact regime, and *for* the decision (§A4) to fix the
+  bandwidth from the known mechanical overlap instead of estimating it — the fixed rule at least
+  outperforms the data-driven one (`0.6187` vs `0.5160`), even though neither clears the bar.
+* Both numbers are a real improvement over `V-BOOT`'s own worst-performing block lengths
+  (`0.41`–`0.45` at 1–2 months) but land in the same failing region as `V-BOOT`'s
+  best-performing one (`0.534` at 6 months) — i.e. switching the entire *method family*, from
+  resampling to closed-form asymptotic HAC theory, moved the needle only modestly and not
+  anywhere near the `[0.85, 0.95]` target.
+
+**Verdict: `V-BOOT2` FAILS its stated criterion**, at both the primary overlap-tied bandwidth and
+the secondary data-driven cross-check.
+
+### A7. Consequence for the decision rule (§9.4's `V-BOOT` reference superseded by `V-BOOT2`, still failing)
+
+Per §5's own rule, now read with `V-BOOT2` substituted for `V-BOOT` (§A0 of this amendment), the
+primary test (§6–§9) **remains NOT RUN**. This is a materially stronger negative finding than
+`V-BOOT`'s failure alone: two structurally different CI-construction philosophies — resampling
+(block bootstrap, `V-BOOT`) and closed-form asymptotic HAC theory tied to the exact known overlap
+(Newey-West/Hansen-Hodrick, `V-BOOT2`) — now **both independently fail** to achieve nominal
+coverage on the same overlap structure, at comparable magnitude (`0.41`–`0.53` vs `0.52`–`0.62`).
+That convergence is itself evidence for §A1's diagnosis (a genuine information-content limit, not
+a method artifact): it is no longer plausible that a *different* inference technique within this
+same broad family — resampling or closed-form long-run-variance — would rescue this panel at its
+current design. Sections §3–§4 (the estimators and the physical window itself) remain fully valid
+and untouched (§A2) — what this means is that *this specific panel, at this specific resolution
+(750-day physical window, 64-month panel, monthly sampling), cannot support a calibrated
+confidence interval for the gap statistic's mean by either method attempted so far (`V-BOOT`,
+`V-BOOT2`).*
+
+Since `V-BOOT2` fails, §6.4's CI-construction step is **not** unblocked by this amendment; it
+remains specified only in the abstract (§A3, for the record, in case a future amendment finds a
+way to make it clear its own bar) and is not usable on real data until some *further* amendment
+either (a) finds and validates a different inference method that does clear `[0.85, 0.95]` on
+this exact overlap structure, or (b) changes the panel design itself (out of scope for this
+amendment, §A2) in a way a subsequent, separately-dated amendment would have to justify on its
+own terms.
+
+**Genuinely different next steps, NOT attempted by this amendment and explicitly out of its
+scope:**
+
+1. A coarser panel with materially less window overlap (e.g. quarterly or semi-annual sampling,
+   trading panel length for effectively-independent-block count) — this would touch §2.4's frozen
+   sampling frequency, which this amendment was explicitly not permitted to change.
+2. **Fixed-`b` asymptotics** (Kiefer & Vogelsang 2005, *Econometric Theory* 21(6), 1130–1164),
+   which replace the standard Gaussian/chi-squared HAC reference distribution with one calibrated
+   to the bandwidth-to-sample-size ratio `b = L/n` itself, and are specifically designed for the
+   regime where `b` is non-negligible — exactly this panel's regime (`b = 24/64 = 0.375`). This is
+   a real, literature-standard candidate for a future amendment; it was not attempted here because
+   it was not the tool this amendment's own instructions named, and because it changes the
+   *reference distribution* for the significance test (§6.4) in a way that itself deserves its own
+   pre-registered, dated treatment rather than being folded silently into this one.
+3. Accepting that this window/panel design cannot support inference on the primary gap statistic
+   at all under either method tried, and that the P/Q roughness-gap question for BTC on this
+   instrument needs either a fundamentally shorter physical-side estimation window (which would
+   itself need its own synthetic re-validation of `gjr_hurst`'s bias/RMSE at that shorter window,
+   since §5.2's `V-P` was only validated at 750 days) or a non-overlapping panel design from the
+   start.
+
+None of these is decided by this amendment. This amendment's own scope ends at: attempt the
+standard literature fix in good faith, calibrate it honestly on the real overlap structure, and
+report the result — done, and the result is FAIL.
+
+### A8. Reproduction (addendum to §14)
+
+```
+applications/problem13_pq_bridge/vboot2_validation.py   # this amendment: V-BOOT2, Newey-West HAC
+                                                          # coverage calibration, overlap-tied
+                                                          # bandwidth (A3-A5); results ->
+                                                          # applications/problem13_pq_bridge/results/vboot2_results.json
+```
+
+---
+
+*This amendment frozen on its own commit. Any further change is a subsequent, separately dated
+amendment, appended below this one — neither this amendment nor the original text above it is
+edited by a future one.*
