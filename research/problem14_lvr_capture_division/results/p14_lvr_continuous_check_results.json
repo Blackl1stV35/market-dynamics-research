@@ -1,0 +1,48 @@
+{
+  "part_a_pathwise_ito_identity": [
+    {
+      "n_steps": 2000,
+      "dt": 0.001,
+      "n_paths": 300,
+      "mean_pathwise_gap": -0.0004838520567064445,
+      "rms_pathwise_gap": 0.054780599595036866,
+      "mean_abs_relative_gap": 0.025405570669811813
+    },
+    {
+      "n_steps": 8000,
+      "dt": 0.00025,
+      "n_paths": 300,
+      "mean_pathwise_gap": 0.0018064250115767462,
+      "rms_pathwise_gap": 0.026381535158399284,
+      "mean_abs_relative_gap": 0.012291896044667008
+    },
+    {
+      "n_steps": 32000,
+      "dt": 6.25e-05,
+      "n_paths": 300,
+      "mean_pathwise_gap": -0.0004320822951552572,
+      "rms_pathwise_gap": 0.014682340323050332,
+      "mean_abs_relative_gap": 0.0064813127945714906
+    },
+    {
+      "n_steps": 128000,
+      "dt": 1.5625e-05,
+      "n_paths": 300,
+      "mean_pathwise_gap": -0.00015865858156958104,
+      "rms_pathwise_gap": 0.006892494238751607,
+      "mean_abs_relative_gap": 0.0030558140989083112
+    }
+  ],
+  "part_a_note": "Averaged over 300 fresh paths per dt (a single path's theory value is itself O(1) random so a single-path relative error is dominated by stochastic noise, not discretization bias). rms_pathwise_gap and mean_abs_relative_gap should shrink as dt shrinks (O(sqrt(dt)) Euler discretization error of the stochastic integral), confirming R_T-V_T converges pathwise to the closed-form time-integral of ell(sigma,P), not merely in expectation.",
+  "part_b_many_paths": {
+    "n_paths": 4000,
+    "n_steps": 4000,
+    "sigma": 0.6,
+    "P0": 100.0,
+    "T": 2.0,
+    "mc_mean_LVR_T": 1.7310395621380557,
+    "mc_se": 0.006951295705453016,
+    "pathwise_theory_mean_LVR_T": 1.7313622416912475,
+    "z_score_mc_vs_pathwise_theory": -0.046420058484743246
+  }
+}

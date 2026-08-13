@@ -1,0 +1,442 @@
+{
+  "baseline_params": {
+    "sigma": 0.03,
+    "gamma": 0.003,
+    "lam": 7200.0,
+    "block_time_variance": 1.9290123456790124e-08
+  },
+  "baseline_p_trade_empirical": 0.0771275,
+  "baseline_p_trade_theory": 0.07692307692307693,
+  "baseline_ARB_bar": 0.00017071167866359864,
+  "division_table_at_baseline": [
+    {
+      "N": 1,
+      "alpha": 0.1,
+      "rho_corr": NaN,
+      "searcher_share": 1.0,
+      "proposer_share": 0.0,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 0.00017071167866359864,
+      "proposer_revenue_per_day": 0.0
+    },
+    {
+      "N": 1,
+      "alpha": 1.0,
+      "rho_corr": NaN,
+      "searcher_share": 1.0,
+      "proposer_share": 0.0,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 0.00017071167866359864,
+      "proposer_revenue_per_day": 0.0
+    },
+    {
+      "N": 1,
+      "alpha": 5.0,
+      "rho_corr": 0.1589323384815005,
+      "searcher_share": 1.0,
+      "proposer_share": 0.0,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 0.00017071167866359864,
+      "proposer_revenue_per_day": 0.0
+    },
+    {
+      "N": 1,
+      "alpha": 20.0,
+      "rho_corr": 0.00978964397126415,
+      "searcher_share": 1.0,
+      "proposer_share": 0.0,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 0.00017071167866359864,
+      "proposer_revenue_per_day": 0.0
+    },
+    {
+      "N": 2,
+      "alpha": 0.1,
+      "rho_corr": NaN,
+      "searcher_share": 0.36363636363636365,
+      "proposer_share": 0.6363636363636364,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 6.207697405949042e-05,
+      "proposer_revenue_per_day": 0.00010863470460410822
+    },
+    {
+      "N": 2,
+      "alpha": 1.0,
+      "rho_corr": NaN,
+      "searcher_share": 0.5,
+      "proposer_share": 0.5,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 8.535583933179932e-05,
+      "proposer_revenue_per_day": 8.535583933179932e-05
+    },
+    {
+      "N": 2,
+      "alpha": 5.0,
+      "rho_corr": 0.1589323384815005,
+      "searcher_share": 0.6111111111111112,
+      "proposer_share": 0.3888888888888889,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 0.00010432380362775474,
+      "proposer_revenue_per_day": 6.638787503584391e-05
+    },
+    {
+      "N": 2,
+      "alpha": 20.0,
+      "rho_corr": 0.00978964397126415,
+      "searcher_share": 0.6507936507936507,
+      "proposer_share": 0.34920634920634924,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 0.00011109807659059593,
+      "proposer_revenue_per_day": 5.961360207300271e-05
+    },
+    {
+      "N": 3,
+      "alpha": 0.1,
+      "rho_corr": NaN,
+      "searcher_share": 0.26190476190476186,
+      "proposer_share": 0.7380952380952381,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 4.471020155475202e-05,
+      "proposer_revenue_per_day": 0.00012600147710884661
+    },
+    {
+      "N": 3,
+      "alpha": 1.0,
+      "rho_corr": NaN,
+      "searcher_share": 0.33333333333333337,
+      "proposer_share": 0.6666666666666666,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 5.690389288786622e-05,
+      "proposer_revenue_per_day": 0.00011380778577573242
+    },
+    {
+      "N": 3,
+      "alpha": 5.0,
+      "rho_corr": 0.1589323384815005,
+      "searcher_share": 0.4285714285714286,
+      "proposer_share": 0.5714285714285714,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 7.316214799868514e-05,
+      "proposer_revenue_per_day": 9.75495306649135e-05
+    },
+    {
+      "N": 3,
+      "alpha": 20.0,
+      "rho_corr": 0.00978964397126415,
+      "searcher_share": 0.4772727272727273,
+      "proposer_share": 0.5227272727272727,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 8.147602845308118e-05,
+      "proposer_revenue_per_day": 8.923565021051746e-05
+    },
+    {
+      "N": 5,
+      "alpha": 0.1,
+      "rho_corr": NaN,
+      "searcher_share": 0.1707317073170732,
+      "proposer_share": 0.8292682926829268,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 2.9145896357199775e-05,
+      "proposer_revenue_per_day": 0.00014156578230639888
+    },
+    {
+      "N": 5,
+      "alpha": 1.0,
+      "rho_corr": NaN,
+      "searcher_share": 0.20000000000000007,
+      "proposer_share": 0.7999999999999999,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 3.414233573271974e-05,
+      "proposer_revenue_per_day": 0.0001365693429308789
+    },
+    {
+      "N": 5,
+      "alpha": 5.0,
+      "rho_corr": 0.1589323384815005,
+      "searcher_share": 0.2592592592592592,
+      "proposer_share": 0.7407407407407408,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 4.4258583357229264e-05,
+      "proposer_revenue_per_day": 0.00012645309530636938
+    },
+    {
+      "N": 5,
+      "alpha": 20.0,
+      "rho_corr": 0.00978964397126415,
+      "searcher_share": 0.30555555555555547,
+      "proposer_share": 0.6944444444444445,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 5.216190181387735e-05,
+      "proposer_revenue_per_day": 0.00011854977684972129
+    },
+    {
+      "N": 10,
+      "alpha": 0.1,
+      "rho_corr": NaN,
+      "searcher_share": 0.0919080919080919,
+      "proposer_share": 0.9080919080919081,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 1.5689784652398677e-05,
+      "proposer_revenue_per_day": 0.00015502189401119995
+    },
+    {
+      "N": 10,
+      "alpha": 1.0,
+      "rho_corr": NaN,
+      "searcher_share": 0.09999999999999998,
+      "proposer_share": 0.9,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 1.707116786635986e-05,
+      "proposer_revenue_per_day": 0.0001536405107972388
+    },
+    {
+      "N": 10,
+      "alpha": 5.0,
+      "rho_corr": 0.1589323384815005,
+      "searcher_share": 0.12337662337662347,
+      "proposer_share": 0.8766233766233765,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 2.106183048446998e-05,
+      "proposer_revenue_per_day": 0.00014964984817912867
+    },
+    {
+      "N": 10,
+      "alpha": 20.0,
+      "rho_corr": 0.00978964397126415,
+      "searcher_share": 0.1536050156739811,
+      "proposer_share": 0.8463949843260189,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 2.6222170076853694e-05,
+      "proposer_revenue_per_day": 0.00014448950858674493
+    },
+    {
+      "N": 20,
+      "alpha": 0.1,
+      "rho_corr": NaN,
+      "searcher_share": 0.04786836200448774,
+      "proposer_share": 0.9521316379955123,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 8.171688432662926e-06,
+      "proposer_revenue_per_day": 0.00016253999023093573
+    },
+    {
+      "N": 20,
+      "alpha": 1.0,
+      "rho_corr": NaN,
+      "searcher_share": 0.050000000000000044,
+      "proposer_share": 0.95,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 8.535583933179939e-06,
+      "proposer_revenue_per_day": 0.0001621760947304187
+    },
+    {
+      "N": 20,
+      "alpha": 5.0,
+      "rho_corr": 0.1589323384815005,
+      "searcher_share": 0.057539682539682446,
+      "proposer_share": 0.9424603174603176,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 9.822695796119746e-06,
+      "proposer_revenue_per_day": 0.0001608889828674789
+    },
+    {
+      "N": 20,
+      "alpha": 20.0,
+      "rho_corr": 0.00978964397126415,
+      "searcher_share": 0.07203907203907212,
+      "proposer_share": 0.9279609279609279,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 1.2297910917157912e-05,
+      "proposer_revenue_per_day": 0.00015841376774644074
+    },
+    {
+      "N": 50,
+      "alpha": 0.1,
+      "rho_corr": NaN,
+      "searcher_share": 0.019647777644662634,
+      "proposer_share": 0.9803522223553374,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 3.3541051037294844e-06,
+      "proposer_revenue_per_day": 0.00016735757355986915
+    },
+    {
+      "N": 50,
+      "alpha": 1.0,
+      "rho_corr": NaN,
+      "searcher_share": 0.019999999999999907,
+      "proposer_share": 0.9800000000000001,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 3.414233573271957e-06,
+      "proposer_revenue_per_day": 0.0001672974450903267
+    },
+    {
+      "N": 50,
+      "alpha": 5.0,
+      "rho_corr": 0.1589323384815005,
+      "searcher_share": 0.021423384168482107,
+      "proposer_share": 0.9785766158315179,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 3.657221874056744e-06,
+      "proposer_revenue_per_day": 0.0001670544567895419
+    },
+    {
+      "N": 50,
+      "alpha": 20.0,
+      "rho_corr": 0.00978964397126415,
+      "searcher_share": 0.02529127593066205,
+      "proposer_share": 0.974708724069338,
+      "LP_residual_per_day": -0.00017071167866359864,
+      "searcher_revenue_per_day": 4.317516169667587e-06,
+      "proposer_revenue_per_day": 0.00016639416249393106
+    }
+  ],
+  "block_time_variance_sweep": [
+    {
+      "lam": 900.0,
+      "block_time_variance": 1.234567901234568e-06,
+      "ARB_bar": 0.00047591771151598493,
+      "searcher_revenue": 0.00010575949144799664,
+      "proposer_revenue": 0.0003701582200679883
+    },
+    {
+      "lam": 1800.0,
+      "block_time_variance": 3.08641975308642e-07,
+      "ARB_bar": 0.0002993652421502467,
+      "searcher_revenue": 6.652560936672149e-05,
+      "proposer_revenue": 0.00023283963278352522
+    },
+    {
+      "lam": 3600.0,
+      "block_time_variance": 7.71604938271605e-08,
+      "ARB_bar": 0.00023499025191279734,
+      "searcher_revenue": 5.2220055980621626e-05,
+      "proposer_revenue": 0.00018277019593217572
+    },
+    {
+      "lam": 7200.0,
+      "block_time_variance": 1.9290123456790124e-08,
+      "ARB_bar": 0.00016539725866303114,
+      "searcher_revenue": 3.6754946369562476e-05,
+      "proposer_revenue": 0.00012864231229346867
+    },
+    {
+      "lam": 14400.0,
+      "block_time_variance": 4.822530864197531e-09,
+      "ARB_bar": 0.00012231125027464837,
+      "searcher_revenue": 2.7180277838810746e-05,
+      "proposer_revenue": 9.513097243583762e-05
+    },
+    {
+      "lam": 28800.0,
+      "block_time_variance": 1.2056327160493827e-09,
+      "ARB_bar": 9.418938896565262e-05,
+      "searcher_revenue": 2.0930975325700582e-05,
+      "proposer_revenue": 7.325841363995204e-05
+    }
+  ],
+  "block_time_sweep_ARB_ratios_observed": [
+    0.6290273190225486,
+    0.784961708396526,
+    0.7038473184173125,
+    0.7394998639236022,
+    0.7700795205195886
+  ],
+  "block_time_sweep_ARB_ratios_expected_sqrt_law": [
+    0.7071067811865476,
+    0.7071067811865476,
+    0.7071067811865476,
+    0.7071067811865476,
+    0.7071067811865476
+  ],
+  "size_dependent_N_illustration": {
+    "N_by_decile": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      4,
+      5,
+      8,
+      12,
+      20
+    ],
+    "table": [
+      {
+        "decile": 0,
+        "N": 1,
+        "decile_profit_sum": 1.9170022457680975e-06,
+        "searcher_share": 1.0,
+        "proposer_share": 0.0
+      },
+      {
+        "decile": 1,
+        "N": 1,
+        "decile_profit_sum": 1.3854338342319924e-05,
+        "searcher_share": 1.0,
+        "proposer_share": 0.0
+      },
+      {
+        "decile": 2,
+        "N": 2,
+        "decile_profit_sum": 4.0830976169082986e-05,
+        "searcher_share": 0.5555555555555556,
+        "proposer_share": 0.4444444444444444
+      },
+      {
+        "decile": 3,
+        "N": 2,
+        "decile_profit_sum": 9.031703885333054e-05,
+        "searcher_share": 0.5555555555555556,
+        "proposer_share": 0.4444444444444444
+      },
+      {
+        "decile": 4,
+        "N": 3,
+        "decile_profit_sum": 0.0001720410715171211,
+        "searcher_share": 0.375,
+        "proposer_share": 0.625
+      },
+      {
+        "decile": 5,
+        "N": 4,
+        "decile_profit_sum": 0.00030971504608708533,
+        "searcher_share": 0.28,
+        "proposer_share": 0.72
+      },
+      {
+        "decile": 6,
+        "N": 5,
+        "decile_profit_sum": 0.0005420784553284079,
+        "searcher_share": 0.2222222222222222,
+        "proposer_share": 0.7777777777777778
+      },
+      {
+        "decile": 7,
+        "N": 8,
+        "decile_profit_sum": 0.0009399150957948672,
+        "searcher_share": 0.1358024691358024,
+        "proposer_share": 0.8641975308641976
+      },
+      {
+        "decile": 8,
+        "N": 12,
+        "decile_profit_sum": 0.0017737186511862634,
+        "searcher_share": 0.08875739644970426,
+        "proposer_share": 0.9112426035502957
+      },
+      {
+        "decile": 9,
+        "N": 20,
+        "decile_profit_sum": 0.005621910459195516,
+        "searcher_share": 0.05215419501133789,
+        "proposer_share": 0.9478458049886621
+      }
+    ],
+    "aggregate_searcher_share_size_dependent": 0.09873543665926796,
+    "aggregate_proposer_share_size_dependent": 0.9012645633407318,
+    "volume_weighted_flat_N_equivalent": 15.356724009895846,
+    "aggregate_searcher_share_if_flat_N_used": 0.06861238672674319,
+    "aggregate_proposer_share_if_flat_N_used": 0.9313876132732568
+  }
+}
