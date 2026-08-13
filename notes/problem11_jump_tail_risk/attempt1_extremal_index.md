@@ -14,9 +14,10 @@ arXiv:2311.02655); (iii) Hill/POT consistency and CLTs under exactly this kind
 of mixing are already proven (Hsing 1991; Drees 2000; Resnick–Stărică 1998).
 Per instructions, (iii)'s theorems are cited and used, not re-derived.*
 
-**Status: PARTIAL. Two separable, genuinely checkable findings, one
-conditionally negative and one positive-with-a-catch — no positive result was
-manufactured where the numbers did not support one.**
+**Status: NO-GO for the specific proof route attempted, established for three
+independent reasons — and one of this attempt's own headline "positive"
+claims did not survive its own most careful test. Corrected below, not
+buried.**
 
 Code: `research/problem11_jump_tail_risk/` (`p11_mixing_feasibility.py`,
 `p11_cluster_moments.py`, `p11_multivariate_mean.py`, `p11_extremal_index_sim.py`,
@@ -26,18 +27,100 @@ by those scripts; none is hand-transcribed. Total run time: well under a minute.
 
 ---
 
+> **ADVERSARIALLY VERIFIED 2026-08-13 — VERDICT: PARTIAL → CORRECTED HERE, net
+> NO-GO, by three independent verifiers, all converging on the same two major
+> flaws.** All three re-fetched and read the full primary text (not
+> abstract-only) of all three source papers, confirmed every quoted theorem
+> and every committed JSON number is genuine and non-fabricated (no
+> transcription errors beyond one minor range overstatement in §3.7, now
+> corrected below), and each independently wrote fresh Monte Carlo code using
+> a **different** simulation algorithm than this note's own scripts (Ogata
+> thinning vs. explicit branching-tree generation; Otter/Dwass hitting-time
+> Galton-Watson simulation vs. generation-vectorized arrays; a disjoint-blocks
+> extremal-index estimator vs. Ferro-Segers intervals) — and all three
+> reproduced the same corrected picture below, not merely failed to refute the
+> original.
+>
+> **Correction 1 (major, headline-reversing): θ(m)=1−m is refuted as a
+> characterization of the extremal index this open problem asked for.** §3.4's
+> derivation substitutes E[N]=E[S] (the branching process's *unconditional*
+> mean total cluster size, a threshold-independent quantity) into the
+> classical Leadbetter formula θ=1/E[N] — but in that formula "N" is properly
+> the *u→∞-limiting* mean number of threshold-*exceedances* per cluster, a
+> generally smaller, threshold-dependent quantity that →1 whenever extreme
+> *values* do not propagate deterministically through the branching structure.
+> This is a definitional substitution error, not merely an extra assumption.
+> **The note's own §3.8 data already shows this**: at m=0.95 (T1) predicts
+> C(u)→1/θ=20, but the note's own IID-control table (§3.8) shows C(u)→1.008 by
+> q=0.99997 — the note's own most careful evidence directly contradicts its
+> own headline formula, a tension its verdict-assembly script names in a dict
+> key (`part2_iid_mark_asymptotic_theta_is_1_not_1_minus_m`) that the markdown
+> prose never carried through to §0/§4. All three verifiers independently
+> reproduced θ_hat→1 (not 1−m) via three different simulation methods. See the
+> corrected §3.4/§3.9 below for what (T1) actually establishes (a different,
+> real, still-useful quantity — the dispersion index κ — not the Hill/POT
+> extremal index).
+>
+> **Correction 2 (major): the "γ>1, universal" rate-condition threshold is not
+> universal.** Re-deriving the exact two-sequence Hsing/Drees-style condition
+> from this note's own cited secondary source (arXiv:1804.10948, Assumption
+> 2.1) rather than its single-sequence simplification: for `k_n ~ n^ρ` order
+> statistics, the feasible threshold is **γ_min = ρ/(1−ρ)**, not a flat 1 — it
+> equals 1 only at ρ=1/2 (this note's own simplification), equals 2 at ρ=2/3
+> (this note's *other* tabulated convention), and can be pushed toward 0 by
+> choosing ρ→0 (very slow order-statistic growth), at the real statistical
+> cost of using very few exceedances in the Hill estimator. This flips at
+> least one entry in §2.2's table (kernel tail exponent α=2.5, β_ceiling=1.5,
+> labelled "yes" — actually "no" under the ρ=2/3 convention, since it needs
+> γ>2). **This does not change the note's concrete, load-bearing finding**:
+> this project's own three problem-2 kernels (β_ceiling ∈ {−0.70,−0.55,−0.30},
+> all negative) fail Boly-Cheysson-Nguyen's theorem outright (it needs β>0 at
+> minimum) — a conclusion robust to *any* choice of ρ. See corrected §2.2/§2.5
+> below.
+>
+> **Correction 3 (major, newly identified, not in the original note at all): a
+> mixing-*type* mismatch.** Boly-Cheysson-Nguyen (arXiv:2311.11730) Theorem
+> 3.1 — independently re-verified against the primary source by all three
+> verifiers — proves only **α-mixing (strong mixing)**, never β-mixing, despite
+> this note's own opening framing (inherited uncritically from the survey it
+> is checking) calling it "β-mixing." But this note's own cited rate-condition
+> source (arXiv:1804.10948, Assumption 2.1) states β-mixing as a *prior*
+> requirement — a strictly stronger property never established for any Hawkes
+> kernel — and Drees (2000), one of the two headline "ingredient (iii)"
+> citations, is titled *"Weighted Approximations of Tail Processes for
+> β-Mixing Random Variables"*, confirming its own machinery needs β-mixing
+> specifically. This is a real, independent, previously-unidentified gap in
+> the combination, on top of the rate-exponent question — see new §2.5.
+>
+> **Minor, confirmed:** §3.7's claimed θ_hat range "0.95–1.00 for every
+> m∈{0.2,0.4,0.6,0.8} and every α_J∈{1.2,1.8,2.5,4.0,8.0}" does not match its
+> own committed script output on exact rerun — at α_J=1.2, θ_hat=0.816±0.135;
+> at α_J=1.8, θ_hat=0.878±0.101 — corrected below; does not change the
+> qualitative conclusion (still far from 1−m=0.5). The survey document this
+> note cites (`papers/market_dynamics_survey_area9.md`) was absent from this
+> branch at verification time (it lived only on an unmerged sibling branch) —
+> fixed by merging that branch in before this correction pass.
+>
+> Independent verification code:
+> `D:/Temp/claude/d--xauusd-system/9c564d34-654f-4a6b-bd23-31779955c95a/scratchpad/p11_verify/`
+> (session scratchpad, three verifiers, not repo-committed, per this
+> project's convention).
+
+---
+
 ## 0. Verdict, stated first
 
 | question | answer |
 |---|---|
 | Is Boly-Cheysson-Nguyen's mixing rate for subcritical multivariate Hawkes processes actually "geometric," as the survey text says? | **No.** Full-text-verified Theorem 3.1 gives α_N(τ) = O(τ^-γ) for any γ < β, a **polynomial** rate, β = the finite-moment order of the reproduction kernel. No exponential/geometric case or corollary exists in that paper. The survey's own phrase ("geometrically β-mixing," §1.4 item 1) overstates what is proven. |
-| Does that polynomial rate satisfy the Hsing(1991)/Drees(2000)-style big-block/small-block rate condition their Hill-estimator CLTs need? | **Conditionally.** The condition (∃ block length r_n=k_n^θ, θ∈(0,1), with k_n·mixing(r_n)→0) is satisfiable **iff the polynomial exponent γ>1**, algebra verified numerically (§2). Since Boly-Cheysson-Nguyen deliver γ up to (not including) β, this needs **β>1**, i.e. the Hawkes reproduction kernel must have a finite moment strictly above order 2. |
+| Does that polynomial rate satisfy the Hsing(1991)/Drees(2000)-style big-block/small-block rate condition their Hill-estimator CLTs need? | **Conditionally, and the threshold is convention-dependent — corrected in §2.5.** At the simplified single-sequence reading first used here, the condition is satisfiable iff the polynomial exponent γ>1 (β>1), algebra verified numerically (§2.1–2.2). Adversarial verification found the true threshold is γ_min=ρ/(1−ρ) for k_n~n^ρ order statistics (§2.5a) — 1 only at ρ=1/2, stricter (2) at ρ=2/3, looser as ρ→0. **Robust regardless of convention**: the kernel still needs β>0 just to enter the theorem at all. |
 | Does a real kernel this project has already used satisfy β>1? | **No.** This repo's own Hawkes kernel family (`research/p2_hawkes_hyperrough_sim.py`, problem 2), φ(x)=α(1+x)^{-(1+α)}, run in that script at α∈{0.30, 0.45 ("hyper-rough"), 0.70 ("rough control")}, gives β_ceiling=α−1 ∈ {−0.70, −0.55, −0.30} — negative in **every** case tried, including the non-hyper-rough control. Boly-Cheysson-Nguyen's theorem does not even *apply* (needs β>0), let alone satisfy the rate condition (needs β>1, i.e. kernel tail exponent α>2 — nearly 3× to nearly 7× lighter-tailed than any α this repo's own script has actually run). **This specific combination fails for every kernel this project's own problem 2 has run, control included.** |
-| Is there an explicit extremal-index-type correction as a function of the Hawkes branching ratio *and* the jump-mark tail index, as the open problem asks? | **Half of one.** In the regime where the offspring-count distribution has finite variance, θ(m) = 1−m exactly (derived via classical Galton-Watson total-progeny algebra, cross-checked three independent ways to <2% Monte Carlo error, §3.2–3.4). **It has no dependence on the mark tail index at leading order** — a first hypothesis that it *would* depend on the mark tail was built into a simulation and **falsified by that simulation** (§3.7). |
-| Does the mark/offspring tail index matter at all, then? | **Yes, but as a gate, not a multiplier.** Var(cluster size) = σ_B²/(1−m)³ is only finite when the offspring-count tail index α*>2. Blanchet-Laeven-Wang-Zwart's own Assumption 2 requires only α*∈(1,∞) — their **own headline regime routinely includes α*∈(1,2]**, exactly where this project's derived correction is undefined (§3.6). |
+| Is there an explicit extremal-index-type correction as a function of the Hawkes branching ratio *and* the jump-mark tail index, as the open problem asks? | **No — corrected after adversarial verification.** θ(m)=1−m (§3.4) is a real, correctly-derived closed form, but for a *different* quantity than the Hill/POT extremal index this open problem is about: it is the reciprocal of the compound-process **dispersion index** κ=E[S²]/E[S]², a Neyman-Scott-style count-variance-inflation factor, not the Leadbetter u→∞ exceedance-clustering quantity. The note's own §3.8 IID-control data already shows the actual extremal index **θ→1** (no correction) as the threshold grows, for every branching ratio tested including m=0.95 — directly contradicting θ(m)=1−m's implied behaviour, independently reproduced by three adversarial verifiers using three different simulation methods. See §3.9. |
+| Does the mark/offspring tail index matter at all, then? | **Yes, but as a gate on κ (the dispersion index, not the extremal index), not a multiplier on either.** Var(cluster size) = σ_B²/(1−m)³ is only finite when the offspring-count tail index α*>2. Blanchet-Laeven-Wang-Zwart's own Assumption 2 requires only α*∈(1,∞) — their **own headline regime routinely includes α*∈(1,2]**, exactly where κ is undefined (§3.6). This finding is untouched by the θ/κ correction above — it was always about κ, never about the extremal index. |
 | Is there any genuine, checkable dependence on the mark tail index anywhere? | **Yes — at finite thresholds, not asymptotically.** A "size-linked" model (mark size feeds reproduction rate, identifying α*=α_J directly — this note's own explicit modelling choice, built in the spirit of Blanchet et al.'s Remark-5 Poisson-mixture construction but going beyond what they state) shows a real, quantifiable finite-threshold clustering effect that *grows* with branching ratio m and mark-tail heaviness, but *decays* toward the trivial θ=1 limit as the threshold becomes more extreme, roughly as (1−q)^0.25 (§3.8, 1M simulated clusters, out to a 1-in-a-million tail probability). Not conclusively resolved whether the true θ=1 or some θ<1: the most extreme quantile tested still has C(u)>1 with only 29 clusters carrying an exceedance. |
 | Does the derivation extend to genuinely multivariate (d>1) Hawkes processes? | **Only the mean.** The matrix identity T=(I−B̄)^{-1} (T[j,i] = expected type-j descendants rooted at type i) is verified to <1.3% Monte Carlo error across three 2-type reproduction matrices (§3.5). The variance/dispersion side, and hence the α*>2 breakdown, was **not** re-derived for d>1 — flagged, not attempted. |
-| Overall | **A real, partial answer with a real, partial NO-GO.** The rate condition is not automatically satisfied — it is a genuine, checkable constraint on the kernel's temporal tail that the survey was right to flag as unresolved, and it fails for at least one concrete kernel family already in this project's own use. The requested "explicit correction factor as a function of branching ratio and mark tail index" exists in closed form but is *simpler* than hoped (branching-ratio-only at the asymptotic level) and is *undefined*, not just untabulated, in the regime that makes the underlying probability theory (ii) non-trivial. |
+| Does the proven mixing result even have the right *type* for the Hill/POT machinery it is meant to feed? | **No — a second, independent gap, found only in adversarial verification.** Boly-Cheysson-Nguyen prove **α-mixing (strong mixing)** only; the Hill/POT CLT machinery this combination needs (Drees 2000; this note's own cited rate-condition source, arXiv:1804.10948's Assumption 2.1) requires **β-mixing**, a strictly stronger property never established for any Hawkes kernel by anyone, in this note or the source literature. Independent of, and in addition to, the rate-exponent question above (§2.5). |
+| Overall | **NO-GO for this specific combination, established for three independent reasons — corrected after adversarial verification, not a partial success.** (1) The rate-condition threshold is a genuine, checkable, model-dependent constraint that fails outright for every kernel this project's own problem 2 has actually run (β_ceiling≤−0.3 in all three cases, needs β>0 at minimum) — this finding survives the γ-threshold correction below and is the most solid result in this note. (2) Even where the rate-exponent condition could in principle be satisfied, the proven mixing result is the wrong *type* (α-mixing, not the β-mixing the CLT machinery needs) — an unbridged gap nobody in this chain (survey, this note, or the cited literature) has closed. (3) The requested "explicit correction as a function of branching ratio and mark tail index" does not exist as originally derived: θ(m)=1−m is a correctly-derived formula for a different object (the dispersion index κ, useful in its own right for count-process variance inflation, but not the Hill/POT extremal index); the note's own §3.8 data shows the actual extremal index → 1 (no correction) for iid marks, and a real but not-yet-resolved (possibly vanishing) finite-threshold effect for mark-linked reproduction. |
 
 ---
 
@@ -111,30 +194,37 @@ warning the survey flagged, made concrete and checked.
 
 ### 2.2 Mapping back to the kernel
 
-Boly-Cheysson-Nguyen deliver γ up to (not including) β, the reproduction
-kernel's finite-moment order. So the rate condition is satisfiable **iff
-β>1**, i.e. the Hawkes excitation kernel needs a finite moment strictly above
-order 2 — a genuinely restrictive, checkable condition on the *temporal* shape
-of the kernel (how long-lived the self-excitation is), logically independent
-of how heavy the *offspring-count* tail (α* in Blanchet et al.'s notation) is.
+**Corrected after adversarial verification — the β>1 threshold below is NOT
+universal; see the boxed correction.** Boly-Cheysson-Nguyen deliver γ up to
+(not including) β, the reproduction kernel's finite-moment order. The
+original version of this section claimed the rate condition is satisfiable
+"iff β>1," treating θ (the big-block exponent, r_n=k_n^θ) as the only free
+parameter. That is only one slice of the true two-free-parameter condition —
+see §2.5 for the corrected threshold, which depends on how fast the number of
+order statistics k_n itself is allowed to grow.
 
 For a generic power-law kernel φ(x)~x^{-(1+α)} (finite p-th moment iff p<α,
 so β_ceiling=α−1), `p11_mixing_feasibility.py`'s `kernel_moment_ceiling`
-table gives:
+table gives, **at the k_n=n^{1/2} convention only** (the note's original,
+simplified reading — do not read the "yes/no" column below as convention-free;
+§2.5 gives the corrected, convention-dependent version):
 
-| kernel tail exponent α | β ceiling = α−1 | Boly et al.'s theorem applies at all (β>0) | rate condition satisfiable (β>1) |
+| kernel tail exponent α | β ceiling = α−1 | Boly et al.'s theorem applies at all (β>0) | rate condition satisfiable at k_n=n^0.5 (β>1) |
 |---:|---:|:---:|:---:|
 | 1.0 | 0.0 | no | no |
 | 1.5 | 0.5 | yes | no |
 | 2.0 | 1.0 | yes | **no (boundary)** |
-| 2.5 | 1.5 | yes | **yes** |
+| 2.5 | 1.5 | yes | **yes at ρ=1/2 — but "no" at ρ=2/3, see §2.5** |
 | 3.0 | 2.0 | yes | **yes** |
 | 5.0 | 4.0 | yes | **yes** |
 
-The threshold is sharp: a kernel needs tail exponent **strictly above 2** (a
-temporal-decay rate faster than most textbook "power-law memory" kernels used
-in rough-volatility-style Hawkes modelling) before this specific route to a
-Hill/POT CLT is even conceivable.
+**What is robust regardless of convention**: a kernel needs β>0 (finite
+moment of *some* positive order) even to enter Boly-Cheysson-Nguyen's theorem
+at all, and every additional order of k_n-growth-rate demanded pushes the
+needed β higher, never lower — so the "how much moment order is enough"
+question is convention-dependent, but "does this kernel have any hope at all"
+(β>0) is not, and that weaker bar is what §2.3's concrete kernel-family
+finding actually rests on.
 
 ### 2.3 A concrete, already-real failure: this project's own kernel family
 
@@ -188,8 +278,55 @@ machine-readable form in this session (paywalled; the raw PDF/OCR extraction
 attempted here did not yield clean, quotable formula text — see §5 for what
 was and was not directly verified). **The exact normalising constants in front
 of the mixing coefficient differ across editions of this condition in the
-literature**; what is robust across every version found is the qualitative
-γ>1 threshold for polynomial mixing, which is what §2.1–2.3 rely on.
+literature**; §2.5 below, added during adversarial verification, shows the
+γ>1 threshold itself is not the convention-free constant §2.1–2.3 originally
+treated it as.
+
+### 2.5 Corrections from adversarial verification: the true rate threshold, and a mixing-type gap
+
+**(a) The rate threshold depends on the order-statistic growth rate, not just
+on θ.** §2.1's algebra fixed r_n=k_n^θ but treated k_n itself as given. Working
+through arXiv:1804.10948's actual two-sequence condition
+((n/r_n)·β(l_n)→0, r_n=o(n/k_n), l_n=o(r_n), k_n:=n·F̄(u_n)) with k_n~n^ρ,
+r_n~n^b (b<1−ρ), l_n~n^c (c<b) and polynomial mixing β(l)~l^{-γ}: the
+condition becomes γ>(1−b)/c, and since nothing in the stated hypotheses
+lower-bounds how slowly k_n itself may grow, taking ρ→0 pushes the feasible
+γ arbitrarily close to 0. The honest, convention-explicit statement is
+**γ_min = ρ/(1−ρ)** for k_n~n^ρ: **1** at ρ=1/2 (this note's original
+simplification), **2** at ρ=2/3 (this note's *other* tabulated convention,
+which the original §2.2 table did not apply consistently), and →0 as ρ→0 — at
+the real statistical cost of a Hill estimator built from very few order
+statistics (high variance, poor finite-sample behaviour), which is not a free
+escape hatch even though it is mathematically "allowed." This means §2.2's
+flat "β>1" framing was an artifact of implicitly fixing ρ=1/2, not a
+convention-free fact — a genuine correction, credited to adversarial
+verification (two of three verifiers independently re-derived this,
+converging on the same γ_min=ρ/(1−ρ) form). **It does not rescue this
+project's own problem-2 kernels**: their β_ceiling is negative (β_ceiling∈
+{−0.70,−0.55,−0.30}), so they fail Boly-Cheysson-Nguyen's theorem at the β>0
+entry bar itself, before the ρ-dependent threshold is even reached, for
+*any* ρ∈(0,1).
+
+**(b) A second, independent gap: mixing type.** Boly-Cheysson-Nguyen's
+Theorem 3.1 (re-verified word-for-word against the full primary text during
+adversarial verification) proves **α-mixing (strong mixing)** —
+`α_N(τ)=O(τ^{-γ})` — and nothing stronger. It never establishes β-mixing.
+But arXiv:1804.10948's own Assumption 2.1, the source this note uses for the
+rate condition in (a), states as a *prior*, separate clause: "the sequence is
+β-mixing with rate β_n" — β-mixing is a strictly stronger property than
+α-mixing (β-mixing ⟹ α-mixing, not conversely), and Drees (2000) — one of
+this note's two headline citations for ingredient (iii) — is titled
+*"Weighted Approximations of Tail Processes for β-Mixing Random Variables,"*
+confirming its machinery needs β-mixing specifically, not merely α-mixing.
+**This means that even for a kernel with β>0 satisfying the rate-exponent
+condition in (a), the specific theorem this note cites (Boly-Cheysson-Nguyen)
+does not supply the *type* of mixing the downstream CLT machinery needs** —
+an independent obstruction on top of (a), not resolved here, and (per
+verifier 1's explicit caveat) not resolvable from this session alone, since
+whether Hsing (1991) specifically needs α- or β-mixing could not be checked
+against its paywalled primary text. Whether some *other*, unexplored proof of
+β-mixing exists for subcritical multivariate Hawkes processes (Boly-Cheysson-
+Nguyen's own paper does not attempt one) is left open.
 
 ---
 
@@ -243,31 +380,44 @@ against Horst-Xu's own rate formulas:
 | cluster-branching E[S], Var(S) vs. closed form | 0.92% (mean), 0.79% (var) |
 | full point process E[N(T)]/T, Var(N(T))/T vs. Horst-Xu | 0.19% (mean rate), 0.87% (var rate) |
 
-### 3.4 θ(m)=1−m and κ(m)=1/(1−m): the closed-form correction in the tame regime
+### 3.4 κ(m)=1/(1−m): a real closed form — but for the dispersion index, not the extremal index
 
-The classical ("Leadbetter") extremal index for iid marks decorating a cluster
-process, independent of cluster membership, with finite E[N] (folklore
-compound/Poisson-cluster-process fact, e.g. via Leadbetter 1983's own
-"reciprocal-mean-cluster-size" characterisation): θ = 1/E[N]. Substituting
-E[N]=E[S]=1/(1−m):
+**Corrected after adversarial verification — this section originally
+mislabelled its own result. The formula below is correct arithmetic; the
+name attached to it was wrong.**
 
-```
-θ(m) = 1 − m.                                                          (T1)
-```
+The compound-process **index of dispersion** κ:=E[S²]/E[S]² (a classical
+Neyman-Scott/cluster-process variance-inflation factor, e.g. Daley &
+Vere-Jones, *An Introduction to the Theory of Point Processes*, Ch. 6)
+specialises, for Poisson offspring, to κ(m)=[1/(1−m)³]/[1/(1−m)²]=1/(1−m).
+`p11_cluster_moments.py` `step3_dispersion_index` verifies κ_sim vs. 1/(1−m)
+to ≤1.63% relative error across m∈{0.2,0.5,0.7,0.85} — this arithmetic is
+solid and independently reconfirmed by all three adversarial verifiers.
 
-Separately, the compound-process **index of dispersion**
-κ:=E[S²]/E[S]² (a classical Neyman-Scott/cluster-process variance-inflation
-factor, e.g. Daley & Vere-Jones, *An Introduction to the Theory of Point
-Processes*, Ch. 6) specialises, for Poisson offspring, to
-κ(m)=[1/(1−m)³]/[1/(1−m)²]=1/(1−m)=1/θ(m) — the two independent
-"extremal-index-type" objects **coincide** in this regime. `p11_cluster_moments.py`
-`step3_dispersion_index` verifies κ_sim vs. 1/(1−m) to ≤1.63% relative error
-across m∈{0.2,0.5,0.7,0.85}.
+The original draft of this section additionally claimed this equals the
+Leadbetter extremal index, via θ=1/E[N], N:="mean cluster size", giving
+θ(m):=1/κ(m)=1−m. **This equality does not hold**, because the "N" in
+Leadbetter's formula is not E[S] (the branching process's unconditional mean
+*total* cluster size, a threshold-independent quantity) — it is the u→∞
+*limiting* mean number of threshold-*exceedances* per cluster, a
+threshold-dependent quantity that generally differs from, and is bounded
+above by, E[S] (an exceedance-cluster can contain at most as many exceedances
+as the whole cluster has points, and typically far fewer, since not every
+point in a cluster is itself extreme). Substituting one for the other is a
+definitional error, not an extra assumption — caught only in adversarial
+verification, via the note's own §3.8 data (see §3.9 below) and independently
+reproduced by all three verifiers using three different simulation methods
+(Ogata thinning + a blocks estimator; Otter/Dwass hitting-time simulation +
+a blocks estimator; a direct re-run of this note's own Ferro-Segers code).
 
-**Note explicitly what (T1) does *not* contain: no dependence on the mark tail
-index at all.** This is the first half of the survey's request (a function of
-the branching ratio) delivered exactly; the second half (a function of the
-mark tail index too) is addressed, and complicated, below.
+**What survives**: κ(m)=1/(1−m) is a real, correctly-derived, and
+independently-useful quantity — the count-process variance-inflation factor a
+risk-sizing calculation would want if it cared how much a Hawkes cluster's
+*size* varies (relevant to, e.g., how bursty the *number* of jumps in a
+window is). **What does not survive**: calling 1/κ(m)=1−m "the extremal
+index," or presenting it as an answer to the open problem's request for a
+Hill/POT tail-index correction. The actual extremal index is addressed in
+the corrected §3.9 below.
 
 ### 3.5 Multivariate extension of the mean (numerator only)
 
@@ -343,9 +493,15 @@ structure, and estimate the extremal index of the resulting mark sequence via
 the standard Ferro & Segers (2003, *JRSS-B* 65(3):545–556) intervals
 estimator (used exactly as published, no free tuning parameter beyond the
 threshold). `p11_extremal_index_sim.py` implements this and gets
-**θ_hat≈0.95–1.00 for every m∈{0.2,0.4,0.6,0.8} and every
-α_J∈{1.2,1.8,2.5,4.0,8.0}** — flatly inconsistent with (T1)'s θ=1−m
-prediction, which should range from 0.8 down to 0.2 across that m grid.
+**θ_hat mostly in 0.8–1.00 across m∈{0.2,0.4,0.6,0.8} and
+α_J∈{1.2,1.8,2.5,4.0,8.0}**, with the two lightest-tail cases somewhat lower
+and noisier (θ_hat=0.816±0.135 at α_J=1.2, 0.878±0.101 at α_J=1.8 — corrected
+here from an earlier, tighter "0.95–1.00" range that did not match the
+script's own committed output on exact rerun, caught in adversarial
+verification) — still flatly inconsistent with a θ=1−m prediction, which
+should range from 0.8 down to 0.2 across that m grid, and, per §3.9 below,
+not actually what this simulation should have been checked against in the
+first place.
 
 This is correct, not a bug, and on reflection it should have been expected:
 if marks are truly iid and independent of *which point belongs to which
@@ -430,6 +586,35 @@ finite-threshold quantity, and the evidence available here points toward it
 vanishing, not stabilising, in the idealised u→∞ limit the classical extremal
 index formalism is defined in.**
 
+### 3.9 What §3.8's own data actually says about the extremal index — added on adversarial verification
+
+§3.8's **IID-control table** (no size-link) is, in retrospect, the note's own
+direct measurement of the real extremal index: `C(u)` there is defined as the
+mean number of *exceedances* per cluster given at least one exceedance —
+exactly Leadbetter's u→∞ object, not E[S]. Read as such: **C(u)→1 for every
+branching ratio tested, including m=0.95**, cleanly by q=0.9999–0.99997. Since
+θ=1/C(u) in the u→∞ limit, this **is** the note's own answer to "what is the
+extremal index for a subcritical Hawkes process with iid marks," and it is
+**θ→1**, not θ=1−m — a real, if less exciting, closed-form answer: *for iid
+marks, no extremal-index correction is needed asymptotically, at any
+branching ratio*. This makes sense on reflection (§3.7 already gives the
+mechanism: iid marks make the joint-exceedance probability of two cluster
+members O(p(u)²), negligible next to a single exceedance's O(p(u)), no matter
+how strongly *arrival times* cluster) — Hawkes self-excitation clusters
+*timing*, and the size-linked model of §3.8 is precisely what is needed to
+make it also cluster *extremeness*, which is where the real, still-open,
+finite-threshold effect documented in §3.8's second table lives.
+
+**The corrected Part B answer to the open problem, in one sentence:** the
+requested "explicit correction factor as a function of branching ratio and
+mark tail index" does not exist as a clean closed form for a Hill/POT
+extremal index — for iid marks, the asymptotic extremal index is trivially 1
+(no correction, for any branching ratio); a genuine, non-trivial,
+branching-ratio-*and*-mark-tail-dependent finite-threshold effect exists only
+under a specific mark-linked-reproduction coupling, and whether that effect
+survives to the true u→∞ limit or vanishes there (as the (1−q)^0.25 decay in
+§3.8 suggests but does not prove) is not resolved by this attempt.
+
 ---
 
 ## 4. What is and is not established
@@ -437,43 +622,57 @@ index formalism is defined in.**
 - **Established, numerically checked, closed-form:** E[S]=1/(1−m),
   Var(S)=σ_B²/(1−m)³ for a subcritical branching/cluster process (classical
   Galton-Watson algebra, not new mathematics, but independently re-derived and
-  cross-checked three ways against Horst-Xu's exact asymptotics); the
-  multivariate mean matrix T=(I−B̄)^{-1}; θ(m)=1−m and κ(m)=1/(1−m) in the
-  finite-offspring-variance regime, with **no leading-order dependence on the
-  mark tail index** (a real, checkable, if partly deflationary, answer to the
-  survey's "explicit correction... as a function of the branching ratio and
-  jump-mark tail index" request).
-- **Established, a genuine conditional NO-GO:** the Hsing/Drees-style rate
-  condition on Boly-Cheysson-Nguyen's polynomial mixing rate is satisfiable
-  iff the Hawkes reproduction kernel has a finite moment of order strictly
-  above 2 — and this fails outright for every one of the three kernel
-  configurations this project's own problem 2 script has actually run
-  (α=0.30, 0.45, and even the 0.70 "control"). This is exactly the kind of
-  "mixing rate could in principle be too slow" outcome the survey flagged as
-  a live possibility; it is confirmed as a **real** possibility for concrete
-  kernels already in use here, not merely a hypothetical.
+  cross-checked three ways against Horst-Xu's exact asymptotics, and again by
+  all three adversarial verifiers using two further, differently-coded
+  simulation methods); the multivariate mean matrix T=(I−B̄)^{-1}; κ(m)=1/(1−m),
+  the count-process dispersion index, in the finite-offspring-variance regime.
+  **κ(m) is not the Hill/POT extremal index** — see the corrected §3.4/§3.9;
+  this bullet is scoped to what genuinely survives.
+- **Established, the extremal index itself, for iid marks:** θ→1 (no
+  correction, at any branching ratio) as the threshold grows, read directly
+  off this note's own §3.8 IID-control table and independently reproduced by
+  all three adversarial verifiers via three different simulation
+  algorithms/estimators (§3.9). This is the *actual*, corrected answer to
+  "what is the extremal index of a subcritical Hawkes-driven point process
+  with iid marks" — simpler and less useful than the originally-claimed
+  θ(m)=1−m, but real.
+- **Established, a genuine conditional NO-GO, now on three independent
+  grounds:** (1) the corrected Hsing/Drees-style rate-condition threshold
+  γ_min=ρ/(1−ρ) (§2.5, depends on the order-statistic growth rate k_n~n^ρ, not
+  a flat "β>1") still fails outright, for *any* ρ∈(0,1), for every one of the
+  three kernel configurations this project's own problem 2 script has
+  actually run (α=0.30, 0.45, and even the 0.70 "control") — they fail the
+  weaker β>0 entry bar itself. (2) Independently of the rate exponent, Boly-
+  Cheysson-Nguyen's proven mixing type (α-mixing) does not match the type
+  (β-mixing) the downstream Hill/POT CLT machinery requires — an unbridged
+  gap, found only in adversarial verification (§2.5b), that would block the
+  combination even for a kernel that *did* clear the rate-exponent bar.
 - **Established, a genuine gap between two papers' interesting regimes:**
   Blanchet-Laeven-Wang-Zwart's own Assumption 2 (α*∈(1,∞)) routinely admits
-  α*∈(1,2], exactly where the classical variance-based extremal-index
-  correction this note derives is undefined (σ_B²=∞). The two cited papers'
-  headline regimes do not fully overlap with the machinery this note builds
-  from them.
+  α*∈(1,2], exactly where κ (not the extremal index — corrected above) is
+  undefined (σ_B²=∞). The two cited papers' headline regimes do not fully
+  overlap with the machinery this note builds from them.
 - **Established, with an explicit numeric caveat:** a real, m-and-α_J-dependent
   clustering correction exists at finite/practical thresholds in a
   mark-linked-reproduction model, decaying roughly as (1−q)^0.25 toward the
   trivial θ=1 limit — evidenced out to a 1-in-a-million tail probability but
   not proven to converge there (only 29 clusters at the most extreme point
-  tested).
+  tested). This remains the note's one genuinely open, unresolved-either-way
+  finding.
 - **Not established / explicitly out of scope of this attempt:**
   - The primary texts of Hsing (1991) and Drees (2000) were not obtained in
     clean, quotable form in this session (paywalled; only a secondary source,
     arXiv:1804.10948, which cites and uses their results, was fully read and
-    is quoted in §2.4). The *exact* normalising constants of their rate
-    condition were not independently verified against the primary source —
-    only the qualitative γ>1 threshold, which is robust across every
-    secondary statement of the condition found.
+    is quoted in §2.4/§2.5). Whether Hsing (1991) specifically needs α- or
+    β-mixing (as opposed to Drees 2000, confirmed β-mixing by its own title)
+    was not resolved — flagged by adversarial verification as a residual
+    unknown, not assumed either way.
   - The variance/dispersion side of the multivariate (d>1) extension (§3.5's
     T=(I−B̄)^{-1} covers the mean only) was not attempted.
+  - Whether some other, unexplored proof of β-mixing (as opposed to the
+    α-mixing Boly-Cheysson-Nguyen actually establish) exists for subcritical
+    multivariate Hawkes processes was not investigated — genuinely open,
+    found only in adversarial verification (§2.5b).
   - Whether the finite-threshold C(u) correction of §3.8 truly converges to 1,
     or plateaus at some θ<1, was not resolved — the Monte Carlo evidence is
     suggestive (monotone decrease, no plateau visible) but not conclusive at
