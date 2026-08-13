@@ -1,0 +1,76 @@
+{
+  "by_currency_and_time": [
+    {
+      "days_back": 0,
+      "date": "2026-08-13",
+      "n_trades": 1000
+    },
+    {
+      "days_back": 1,
+      "date": "2026-08-12",
+      "n_trades": 1000
+    },
+    {
+      "days_back": 2,
+      "date": "2026-08-11",
+      "n_trades": 0
+    },
+    {
+      "days_back": 3,
+      "date": "2026-08-10",
+      "n_trades": 0
+    },
+    {
+      "days_back": 5,
+      "date": "2026-08-08",
+      "n_trades": 0
+    },
+    {
+      "days_back": 10,
+      "date": "2026-08-03",
+      "n_trades": 0
+    },
+    {
+      "days_back": 30,
+      "date": "2026-07-14",
+      "n_trades": 0
+    }
+  ],
+  "by_instrument": [
+    {
+      "instrument_name": "BTC-31JUL26-100000-C",
+      "age_days": 13,
+      "n_trades": 0
+    },
+    {
+      "instrument_name": "BTC-30JUL26-57000-P",
+      "age_days": 14,
+      "n_trades": 0
+    },
+    {
+      "instrument_name": "BTC-29JUL26-57000-P",
+      "age_days": 15,
+      "n_trades": 0
+    },
+    {
+      "instrument_name": "BTC-28JUL26-57000-P",
+      "age_days": 16,
+      "n_trades": 0
+    },
+    {
+      "instrument_name": "BTC-27JUL26-58000-P",
+      "age_days": 17,
+      "n_trades": 0
+    },
+    {
+      "instrument_name": "BTC-26JUL26-58000-P",
+      "age_days": 18,
+      "n_trades": 0
+    },
+    {
+      "instrument_name": "BTC-25JUL26-59000-P",
+      "age_days": 19,
+      "n_trades": 0
+    }
+  ]
+}

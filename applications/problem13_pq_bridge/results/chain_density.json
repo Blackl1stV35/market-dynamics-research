@@ -1,0 +1,1120 @@
+{
+  "as_of": [
+    {
+      "date": "2021-06-01",
+      "spot": 37107.13,
+      "maturities": [
+        {
+          "tenor_days": 1,
+          "expiry_date": "2021-06-02",
+          "n_candidates_tried": 46,
+          "n_instruments_found": 18,
+          "sample_checked": [
+            {
+              "strike": 30000,
+              "type": "C",
+              "name": "BTC-2JUN21-30000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 30000,
+              "type": "P",
+              "name": "BTC-2JUN21-30000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0.1
+            },
+            {
+              "strike": 32000,
+              "type": "C",
+              "name": "BTC-2JUN21-32000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 32000,
+              "type": "P",
+              "name": "BTC-2JUN21-32000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0.1
+            }
+          ]
+        },
+        {
+          "tenor_days": 2,
+          "expiry_date": "2021-06-03",
+          "n_candidates_tried": 46,
+          "n_instruments_found": 18,
+          "sample_checked": [
+            {
+              "strike": 30000,
+              "type": "C",
+              "name": "BTC-3JUN21-30000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 30000,
+              "type": "P",
+              "name": "BTC-3JUN21-30000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 32000,
+              "type": "C",
+              "name": "BTC-3JUN21-32000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 32000,
+              "type": "P",
+              "name": "BTC-3JUN21-32000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 7,
+          "expiry_date": "2021-06-08",
+          "n_candidates_tried": 46,
+          "n_instruments_found": 16,
+          "sample_checked": [
+            {
+              "strike": 30000,
+              "type": "C",
+              "name": "BTC-8JUN21-30000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 30000,
+              "type": "P",
+              "name": "BTC-8JUN21-30000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 32000,
+              "type": "C",
+              "name": "BTC-8JUN21-32000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 32000,
+              "type": "P",
+              "name": "BTC-8JUN21-32000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 14,
+          "expiry_date": "2021-06-15",
+          "n_candidates_tried": 46,
+          "n_instruments_found": 20,
+          "sample_checked": [
+            {
+              "strike": 30000,
+              "type": "C",
+              "name": "BTC-15JUN21-30000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 30000,
+              "type": "P",
+              "name": "BTC-15JUN21-30000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 32000,
+              "type": "C",
+              "name": "BTC-15JUN21-32000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 32000,
+              "type": "P",
+              "name": "BTC-15JUN21-32000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 30,
+          "expiry_date": "2021-07-01",
+          "n_candidates_tried": 46,
+          "n_instruments_found": 16,
+          "sample_checked": [
+            {
+              "strike": 30000,
+              "type": "C",
+              "name": "BTC-1JUL21-30000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 30000,
+              "type": "P",
+              "name": "BTC-1JUL21-30000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 32000,
+              "type": "C",
+              "name": "BTC-1JUL21-32000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 32000,
+              "type": "P",
+              "name": "BTC-1JUL21-32000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2022-06-01",
+      "spot": 31818.9,
+      "maturities": [
+        {
+          "tenor_days": 1,
+          "expiry_date": "2022-06-02",
+          "n_candidates_tried": 44,
+          "n_instruments_found": 14,
+          "sample_checked": [
+            {
+              "strike": 27000,
+              "type": "C",
+              "name": "BTC-2JUN22-27000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 27000,
+              "type": "P",
+              "name": "BTC-2JUN22-27000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 29000,
+              "type": "C",
+              "name": "BTC-2JUN22-29000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 29000,
+              "type": "P",
+              "name": "BTC-2JUN22-29000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 2.0
+            }
+          ]
+        },
+        {
+          "tenor_days": 2,
+          "expiry_date": "2022-06-03",
+          "n_candidates_tried": 44,
+          "n_instruments_found": 18,
+          "sample_checked": [
+            {
+              "strike": 22000,
+              "type": "C",
+              "name": "BTC-3JUN22-22000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 22000,
+              "type": "P",
+              "name": "BTC-3JUN22-22000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 25000,
+              "type": "C",
+              "name": "BTC-3JUN22-25000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 25000,
+              "type": "P",
+              "name": "BTC-3JUN22-25000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 7,
+          "expiry_date": "2022-06-08",
+          "n_candidates_tried": 44,
+          "n_instruments_found": 14,
+          "sample_checked": [
+            {
+              "strike": 27000,
+              "type": "C",
+              "name": "BTC-8JUN22-27000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 27000,
+              "type": "P",
+              "name": "BTC-8JUN22-27000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 29000,
+              "type": "C",
+              "name": "BTC-8JUN22-29000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 29000,
+              "type": "P",
+              "name": "BTC-8JUN22-29000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 14,
+          "expiry_date": "2022-06-15",
+          "n_candidates_tried": 44,
+          "n_instruments_found": 8,
+          "sample_checked": [
+            {
+              "strike": 22000,
+              "type": "C",
+              "name": "BTC-15JUN22-22000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 22000,
+              "type": "P",
+              "name": "BTC-15JUN22-22000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 25000,
+              "type": "C",
+              "name": "BTC-15JUN22-25000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 25000,
+              "type": "P",
+              "name": "BTC-15JUN22-25000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 30,
+          "expiry_date": "2022-07-01",
+          "n_candidates_tried": 44,
+          "n_instruments_found": 20,
+          "sample_checked": [
+            {
+              "strike": 22000,
+              "type": "C",
+              "name": "BTC-1JUL22-22000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 22000,
+              "type": "P",
+              "name": "BTC-1JUL22-22000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 25000,
+              "type": "C",
+              "name": "BTC-1JUL22-25000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 25000,
+              "type": "P",
+              "name": "BTC-1JUL22-25000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2023-06-01",
+      "spot": 27202.9,
+      "maturities": [
+        {
+          "tenor_days": 1,
+          "expiry_date": "2023-06-02",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 28,
+          "sample_checked": [
+            {
+              "strike": 19000,
+              "type": "C",
+              "name": "BTC-2JUN23-19000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 19000,
+              "type": "P",
+              "name": "BTC-2JUN23-19000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 22000,
+              "type": "C",
+              "name": "BTC-2JUN23-22000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 22000,
+              "type": "P",
+              "name": "BTC-2JUN23-22000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 2,
+          "expiry_date": "2023-06-03",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 16,
+          "sample_checked": [
+            {
+              "strike": 24000,
+              "type": "C",
+              "name": "BTC-3JUN23-24000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 24000,
+              "type": "P",
+              "name": "BTC-3JUN23-24000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 24500,
+              "type": "C",
+              "name": "BTC-3JUN23-24500-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 24500,
+              "type": "P",
+              "name": "BTC-3JUN23-24500-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 24.2
+            }
+          ]
+        },
+        {
+          "tenor_days": 7,
+          "expiry_date": "2023-06-08",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 18,
+          "sample_checked": [
+            {
+              "strike": 23000,
+              "type": "C",
+              "name": "BTC-8JUN23-23000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 23000,
+              "type": "P",
+              "name": "BTC-8JUN23-23000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 24000,
+              "type": "C",
+              "name": "BTC-8JUN23-24000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 24000,
+              "type": "P",
+              "name": "BTC-8JUN23-24000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 14,
+          "expiry_date": "2023-06-15",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 16,
+          "sample_checked": [
+            {
+              "strike": 23000,
+              "type": "C",
+              "name": "BTC-15JUN23-23000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 23000,
+              "type": "P",
+              "name": "BTC-15JUN23-23000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 24000,
+              "type": "C",
+              "name": "BTC-15JUN23-24000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 24000,
+              "type": "P",
+              "name": "BTC-15JUN23-24000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 30,
+          "expiry_date": "2023-07-01",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 12,
+          "sample_checked": [
+            {
+              "strike": 27000,
+              "type": "C",
+              "name": "BTC-1JUL23-27000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 27000,
+              "type": "P",
+              "name": "BTC-1JUL23-27000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 28000,
+              "type": "C",
+              "name": "BTC-1JUL23-28000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 28000,
+              "type": "P",
+              "name": "BTC-1JUL23-28000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2024-06-01",
+      "spot": 67608.7,
+      "maturities": [
+        {
+          "tenor_days": 1,
+          "expiry_date": "2024-06-02",
+          "n_candidates_tried": 50,
+          "n_instruments_found": 16,
+          "sample_checked": [
+            {
+              "strike": 61000,
+              "type": "C",
+              "name": "BTC-2JUN24-61000-C",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 61000,
+              "type": "P",
+              "name": "BTC-2JUN24-61000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0.9
+            },
+            {
+              "strike": 64000,
+              "type": "C",
+              "name": "BTC-2JUN24-64000-C",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 64000,
+              "type": "P",
+              "name": "BTC-2JUN24-64000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0.1
+            }
+          ]
+        },
+        {
+          "tenor_days": 2,
+          "expiry_date": "2024-06-03",
+          "n_candidates_tried": 50,
+          "n_instruments_found": 16,
+          "sample_checked": [
+            {
+              "strike": 61000,
+              "type": "C",
+              "name": "BTC-3JUN24-61000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 61000,
+              "type": "P",
+              "name": "BTC-3JUN24-61000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 1.0
+            },
+            {
+              "strike": 64000,
+              "type": "C",
+              "name": "BTC-3JUN24-64000-C",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 64000,
+              "type": "P",
+              "name": "BTC-3JUN24-64000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 7,
+          "expiry_date": "2024-06-08",
+          "n_candidates_tried": 50,
+          "n_instruments_found": 16,
+          "sample_checked": [
+            {
+              "strike": 64000,
+              "type": "C",
+              "name": "BTC-8JUN24-64000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 64000,
+              "type": "P",
+              "name": "BTC-8JUN24-64000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 66000,
+              "type": "C",
+              "name": "BTC-8JUN24-66000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 66000,
+              "type": "P",
+              "name": "BTC-8JUN24-66000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 14,
+          "expiry_date": "2024-06-15",
+          "n_candidates_tried": 50,
+          "n_instruments_found": 18,
+          "sample_checked": [
+            {
+              "strike": 61000,
+              "type": "C",
+              "name": "BTC-15JUN24-61000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 61000,
+              "type": "P",
+              "name": "BTC-15JUN24-61000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 64000,
+              "type": "C",
+              "name": "BTC-15JUN24-64000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 64000,
+              "type": "P",
+              "name": "BTC-15JUN24-64000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 30,
+          "expiry_date": "2024-07-01",
+          "n_candidates_tried": 50,
+          "n_instruments_found": 18,
+          "sample_checked": [
+            {
+              "strike": 54000,
+              "type": "C",
+              "name": "BTC-1JUL24-54000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 54000,
+              "type": "P",
+              "name": "BTC-1JUL24-54000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 57000,
+              "type": "C",
+              "name": "BTC-1JUL24-57000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 57000,
+              "type": "P",
+              "name": "BTC-1JUL24-57000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2025-06-01",
+      "spot": 104599.5,
+      "maturities": [
+        {
+          "tenor_days": 1,
+          "expiry_date": "2025-06-02",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 14,
+          "sample_checked": [
+            {
+              "strike": 94000,
+              "type": "C",
+              "name": "BTC-2JUN25-94000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 94000,
+              "type": "P",
+              "name": "BTC-2JUN25-94000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 99000,
+              "type": "C",
+              "name": "BTC-2JUN25-99000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 99000,
+              "type": "P",
+              "name": "BTC-2JUN25-99000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 1.6
+            }
+          ]
+        },
+        {
+          "tenor_days": 2,
+          "expiry_date": "2025-06-03",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 14,
+          "sample_checked": [
+            {
+              "strike": 94000,
+              "type": "C",
+              "name": "BTC-3JUN25-94000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 94000,
+              "type": "P",
+              "name": "BTC-3JUN25-94000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0.3
+            },
+            {
+              "strike": 99000,
+              "type": "C",
+              "name": "BTC-3JUN25-99000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 99000,
+              "type": "P",
+              "name": "BTC-3JUN25-99000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 18.8
+            }
+          ]
+        },
+        {
+          "tenor_days": 7,
+          "expiry_date": "2025-06-08",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 14,
+          "sample_checked": [
+            {
+              "strike": 94000,
+              "type": "C",
+              "name": "BTC-8JUN25-94000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 94000,
+              "type": "P",
+              "name": "BTC-8JUN25-94000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 99000,
+              "type": "C",
+              "name": "BTC-8JUN25-99000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 99000,
+              "type": "P",
+              "name": "BTC-8JUN25-99000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 14,
+          "expiry_date": "2025-06-15",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 16,
+          "sample_checked": [
+            {
+              "strike": 94000,
+              "type": "C",
+              "name": "BTC-15JUN25-94000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 94000,
+              "type": "P",
+              "name": "BTC-15JUN25-94000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 102000,
+              "type": "C",
+              "name": "BTC-15JUN25-102000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 102000,
+              "type": "P",
+              "name": "BTC-15JUN25-102000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 30,
+          "expiry_date": "2025-07-01",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 12,
+          "sample_checked": [
+            {
+              "strike": 102000,
+              "type": "C",
+              "name": "BTC-1JUL25-102000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 102000,
+              "type": "P",
+              "name": "BTC-1JUL25-102000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 105000,
+              "type": "C",
+              "name": "BTC-1JUL25-105000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 105000,
+              "type": "P",
+              "name": "BTC-1JUL25-105000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-06-01",
+      "spot": 73659.5,
+      "maturities": [
+        {
+          "tenor_days": 1,
+          "expiry_date": "2026-06-02",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 16,
+          "sample_checked": [
+            {
+              "strike": 66000,
+              "type": "C",
+              "name": "BTC-2JUN26-66000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 66000,
+              "type": "P",
+              "name": "BTC-2JUN26-66000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 70000,
+              "type": "C",
+              "name": "BTC-2JUN26-70000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 70000,
+              "type": "P",
+              "name": "BTC-2JUN26-70000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 2.1
+            }
+          ]
+        },
+        {
+          "tenor_days": 2,
+          "expiry_date": "2026-06-03",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 18,
+          "sample_checked": [
+            {
+              "strike": 63000,
+              "type": "C",
+              "name": "BTC-3JUN26-63000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 63000,
+              "type": "P",
+              "name": "BTC-3JUN26-63000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 66000,
+              "type": "C",
+              "name": "BTC-3JUN26-66000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 66000,
+              "type": "P",
+              "name": "BTC-3JUN26-66000-P",
+              "chart_ticks": 7,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 7,
+          "expiry_date": "2026-06-08",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 8,
+          "sample_checked": [
+            {
+              "strike": 59000,
+              "type": "C",
+              "name": "BTC-8JUN26-59000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 59000,
+              "type": "P",
+              "name": "BTC-8JUN26-59000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 63000,
+              "type": "C",
+              "name": "BTC-8JUN26-63000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 63000,
+              "type": "P",
+              "name": "BTC-8JUN26-63000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 14,
+          "expiry_date": "2026-06-15",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 8,
+          "sample_checked": [
+            {
+              "strike": 59000,
+              "type": "C",
+              "name": "BTC-15JUN26-59000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 59000,
+              "type": "P",
+              "name": "BTC-15JUN26-59000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 63000,
+              "type": "C",
+              "name": "BTC-15JUN26-63000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 63000,
+              "type": "P",
+              "name": "BTC-15JUN26-63000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        },
+        {
+          "tenor_days": 30,
+          "expiry_date": "2026-07-01",
+          "n_candidates_tried": 48,
+          "n_instruments_found": 6,
+          "sample_checked": [
+            {
+              "strike": 59000,
+              "type": "C",
+              "name": "BTC-1JUL26-59000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 59000,
+              "type": "P",
+              "name": "BTC-1JUL26-59000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 63000,
+              "type": "C",
+              "name": "BTC-1JUL26-63000-C",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            },
+            {
+              "strike": 63000,
+              "type": "P",
+              "name": "BTC-1JUL26-63000-P",
+              "chart_ticks": 0,
+              "chart_volume_sum": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

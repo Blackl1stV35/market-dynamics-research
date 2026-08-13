@@ -1,0 +1,22 @@
+{
+  "files": [
+    {
+      "path": "D:\\market-dynamics-research\\data\\problem8\\BTCUSDT_perp_1m.npz",
+      "exists": true,
+      "n_rows": 3461760,
+      "first_utc": "2020-01-01T00:00:00+00:00",
+      "last_utc": "2026-07-31T23:59:00+00:00",
+      "n_gaps_over_60s": 0,
+      "size_bytes": 103140410
+    },
+    {
+      "path": "D:\\market-dynamics-research\\data\\problem8\\BTCUSDT_perp_1m_2019.npz",
+      "exists": true,
+      "n_rows": 164523,
+      "first_utc": "2019-09-08T17:57:00+00:00",
+      "last_utc": "2020-01-01T00:00:00+00:00",
+      "n_gaps_over_60s": 1,
+      "size_bytes": 4808409
+    }
+  ]
+}
