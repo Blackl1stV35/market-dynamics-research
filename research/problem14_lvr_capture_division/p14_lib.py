@@ -256,6 +256,182 @@ def sample_pareto(alpha, v_min, size, rng):
 
 
 # ---------------------------------------------------------------------------
+# FLOOR CORRECTION (adversarial-verification fix, 2026-08-14): the note's own general
+# posterior formula (attempt1.md sec 4.1) is Pareto(z, alpha+k) with
+# z = max(v_min, v_1, ..., v_k) for k EXACT Uniform(0,V) observations -- the location
+# parameter is floored at v_min, not just at the largest observed signal. The functions
+# above (spsb_bid_multiplier / proposer_share_spsb / english_auction_price) silently drop
+# this floor: they use x (or x[-2]) directly with no max(v_min, .) anywhere. Since
+# P(X_i < v_min) = alpha/(alpha+1) under the Pareto(v_min,alpha) prior (closed form,
+# derived and verified below) -- a SUBSTANTIAL, sometimes-dominant probability -- this is
+# not a negligible edge case. The functions below are the corrected replacements, derived
+# independently from scratch in notes/attempt1.md's corrected sec 4 (2026-08-14 revision).
+# The uncorrected functions above are KEPT, unmodified, because they are now understood to
+# be the exact V0>>v_min / v_min->0 asymptote of the corrected formulas below, and are used
+# by p14_floor_correction_check.py to demonstrate why the original bug survived three
+# adversarial verification passes (it only ever gets exercised in that asymptotic regime).
+# ---------------------------------------------------------------------------
+
+def p_signal_below_vmin(alpha):
+    """
+    P(X_i < v_min) for a single signal X_i | V ~ Uniform(0,V), V ~ Pareto(v_min,alpha).
+    Closed form: P(X_i<v_min) = E_V[v_min/V] = alpha/(alpha+1) (independent of v_min,
+    a scale-free quantity in its own right -- derived by direct integration, verified
+    numerically in p14_floor_correction_check.py Part A).
+    """
+    alpha = np.asarray(alpha, dtype=float)
+    return alpha / (alpha + 1.0)
+
+
+def v_xy_floor(x, y, N, alpha, v_min):
+    """
+    v(x,y) := E[V | X_1=x, Y=y], Y = max_{j=2..N} X_j, for the conditionally-iid-
+    Uniform(0,V) / Pareto(v_min,alpha) model, general (not-necessarily-tied) x,y.
+    Closed form (derived in attempt1.md's corrected sec 4.1): the joint density of
+    (X_1=x, Y=y, V=v) is proportional to v^{-(alpha+N+1)} on v >= max(v_min,x,y) (the
+    y^{N-2} normalizing factor from Y's density does not depend on v), so the posterior
+    of V is Pareto(max(v_min,x,y), alpha+N) regardless of whether x=y:
+        v(x,y) = max(v_min,x,y) * (alpha+N)/(alpha+N-1) = m_N(alpha) * max(v_min,x,y)
+    At x=y this is the SPSB/English equilibrium bid b(x) = v(x,x).
+    """
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    z = np.maximum(v_min, np.maximum(x, y))
+    return spsb_bid_multiplier(N, alpha) * z
+
+
+def spsb_bid_floor(x, N, alpha, v_min):
+    """
+    CORRECTED SPSB/English equilibrium bid: b(x) = v(x,x) = m_N(alpha) * max(v_min, x).
+    Piecewise: b(x) = m_N(alpha)*x for x>=v_min (identical to the uncorrected formula
+    there); b(x) = m_N(alpha)*v_min, a CONSTANT, for x<v_min (the "pooling" region --
+    a signal below v_min carries zero incremental information about V's LOCATION beyond
+    "V>=v_min", which is already common knowledge from the prior, though it still carries
+    COUNT information, which is why beta=alpha+N throughout, not alpha+N-1 restricted to
+    high signals only).
+    """
+    return v_xy_floor(x, x, N, alpha, v_min)
+
+
+def g_order_stat_floor(c, N):
+    """
+    E[max(c, U_(N-1))] for U_(N-1) the second-highest of N i.i.d. Uniform(0,1) draws
+    (equivalently U_(N-1) ~ Beta(N-1,2)), c in [0,1]. Closed form (derived in attempt1.md
+    sec 4.4, via the elementary-polynomial incomplete-beta identity for integer shape
+    parameters I_x(a,2) = x^a[(a+1)-a x]):
+        g(c) = c^N + (N-1)/(N+1) * (1 - c^{N+1})
+    g(0) = (N-1)/(N+1) (recovers the uncorrected/floor-free formula); g(1) = 1 (the floor
+    always binds when v_min=V0 exactly).
+    """
+    c = np.asarray(c, dtype=float)
+    N = np.asarray(N, dtype=float)
+    return c ** N + (N - 1.0) / (N + 1.0) * (1.0 - c ** (N + 1.0))
+
+
+def proposer_share_floor(N, alpha, v_min, V0):
+    """
+    CORRECTED per-realization proposer share of a SPECIFIC realized common value V0:
+        p(N,alpha,v_min,V0) = m_N(alpha) * g_order_stat_floor(v_min/V0, N)
+    Genuinely depends on v_min/V0 (an ABSOLUTE scale) -- this is the sense in which the
+    original sec 4.4 scale-invariance lemma is FALSE per-realization: two blocks with the
+    same (N,alpha) but different V0 (relative to the fixed v_min) get different shares.
+    Reduces to the uncorrected proposer_share_spsb(N,alpha) exactly as V0/v_min -> infinity
+    (c->0), and to m_N(alpha) exactly as V0 -> v_min (c->1).
+    """
+    c = v_min / V0
+    return spsb_bid_multiplier(N, alpha) * g_order_stat_floor(c, N)
+
+
+def proposer_share_aggregate(N, alpha):
+    """
+    CORRECTED aggregate (opportunity-size-weighted) proposer share:
+        P_agg(N,alpha) := E[price] / E[V0],  V0 ~ Pareto(v_min,alpha), for ANY fixed v_min
+                        = 1 - N / (alpha+N-1)^2                          (alpha > 1)
+    Derived in attempt1.md sec 4.4 by integrating proposer_share_floor(N,alpha,v_min,V0)
+    against V0's own Pareto(v_min,alpha) density (equivalently, T:=v_min/V0 ~ Beta(alpha,1))
+    and dividing by E[V0]=v_min*alpha/(alpha-1); v_min cancels exactly in the ratio because
+    Pareto(v_min,alpha) is itself a pure scale family in v_min (V0 =_d v_min * Pareto(1,alpha)).
+    Requires alpha>1 for E[V0] to be finite (an ordinary Pareto-mean-existence condition,
+    NOT an artifact of the floor correction). At N=1 there is no second bidder; by the SAME
+    convention as the uncorrected model, P_agg(1,alpha):=0 (NOT the N->1 limit of the general
+    formula, which is 1-1/alpha^2 != 0 -- this discontinuity is real and is the corrected
+    formula's one honest wrinkle relative to the original, which zeroed out automatically
+    at N=1 via its own (N-1) factor).
+    """
+    N = np.asarray(N, dtype=float)
+    alpha = np.asarray(alpha, dtype=float)
+    out = np.where(N >= 2, 1.0 - N / (alpha + N - 1.0) ** 2, 0.0)
+    return out
+
+
+def searcher_share_floor(N, alpha, v_min, V0):
+    return 1.0 - proposer_share_floor(N, alpha, v_min, V0)
+
+
+def english_auction_price_floor(signals, alpha, v_min=0.0):
+    """
+    CORRECTED English/button-auction price, floored: same recursive sufficiency argument
+    as the uncorrected english_auction_price, but the running max z is seeded at v_min
+    (not 0) so that a run of low signals correctly floors at v_min rather than at the
+    largest observed (possibly sub-v_min) signal.
+    """
+    x = np.sort(np.asarray(signals, dtype=float))
+    N = len(x)
+    beta = alpha + N
+    z = max(v_min, x[-2]) if N >= 2 else v_min
+    return z * beta / (beta - 1.0)
+
+
+def spsb_auction_price_floor(signals, alpha, v_min):
+    """SPSB price = b(x_(N-1)) = m_N(alpha) * max(v_min, x_(N-1))."""
+    x = np.sort(np.asarray(signals, dtype=float))
+    N = len(x)
+    return spsb_bid_floor(x[-2], N, alpha, v_min)
+
+
+# ---------------------------------------------------------------------------
+# FPSB with the floor (corrected sec 4.6): the same conjugate machinery, worked through
+# for the first-price mechanism. See attempt1.md sec 4.6 for the full derivation summary.
+# ---------------------------------------------------------------------------
+
+def fpsb_bid_high_floor(x, N, alpha, v_min):
+    """
+    FPSB equilibrium bid for x >= v_min (the "high" branch): solves the standard
+    affiliated-values ODE beta'(x) + (N-1)/x * beta(x) = (N-1)*m_N(alpha) -- shown in
+    attempt1.md sec 4.6 to be UNCHANGED by the floor correction for x>=v_min (the hazard
+    rate L(x,x)=(N-1)/x and v(x,x)=m_N(alpha)*x are both floor-invariant once x>=v_min) --
+    general solution beta(x) = (N-1)/N * m_N(alpha) * x + C * x^{1-N}, with C fixed by
+    CONTINUITY at x=v_min against the low/pooling branch (see fpsb_bid_floor below):
+        C = m_N(alpha) * v_min^N / N
+    This C is algebraically IDENTICAL to what the original (uncorrected) note's own
+    boundary condition beta(v_min)=v(v_min,v_min) already implied -- the boundary
+    CONDITION was right; the bug was applying this high-branch formula for x<v_min too
+    (unboundedly, via the x^{1-N} term) instead of switching to the flat low branch.
+    """
+    x = np.asarray(x, dtype=float)
+    m = spsb_bid_multiplier(N, alpha)
+    C = m * v_min ** N / N
+    return (N - 1.0) / N * m * x + C * x ** (1.0 - N)
+
+
+def fpsb_bid_floor(x, N, alpha, v_min):
+    """
+    Full piecewise FPSB equilibrium bid: constant m_N(alpha)*v_min for x<v_min (a genuine
+    pooling equilibrium -- verified, not merely assumed, in p14_floor_correction_check.py
+    Part I: for a bidder with true signal x<v_min, deviating to ANY bid strictly above the
+    pool is shown analytically to earn strictly negative expected payoff, while any bid at
+    or below the pool earns exactly zero, so the flat bid is a weak best response with a
+    STRICT reason not to overbid, unlike SPSB's fully flat/degenerate indifference), and
+    fpsb_bid_high_floor(x,...) for x>=v_min.
+    """
+    x = np.asarray(x, dtype=float)
+    m = spsb_bid_multiplier(N, alpha)
+    lo = m * v_min
+    hi = fpsb_bid_high_floor(np.maximum(x, v_min), N, alpha, v_min)
+    return np.where(x < v_min, lo, hi)
+
+
+# ---------------------------------------------------------------------------
 # English (button) auction: exact recursive Bayesian-conjugate implementation
 # ---------------------------------------------------------------------------
 

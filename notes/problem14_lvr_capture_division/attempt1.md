@@ -18,43 +18,177 @@ priority-auction rent, and the block proposer/builder, by coupling the LVR/fee/P
 model to a rigorously (non-simulation) derived equilibrium of the priority auction under
 affiliated private signals of realized MEV value — extending Milgrom–Weber the way
 arXiv:2603.16333 has begun to, but starting from the AMM's own closed-form extraction process,"
-and to target directly arXiv:2603.16333's own flagged, unexplained large-N/high-affiliation
-revenue non-monotonicity puzzle.*
+and to compare directly against arXiv:2603.16333's own large-N/high-affiliation revenue
+non-monotonicity finding — which, per the 2026-08-14 correction below, that paper itself
+explains rather than leaves open; see the corrected §1.3/§5.2.*
 
-**Status: a genuine, new, closed-form division formula is derived and holds up under
-extensive verification — but only within an explicitly bounded, common-value scope, and one
-important extension (first-price sealed-bid, arguably the closest real-world analogue of
-today's MEV-Boost auctions) was attempted, hit a real internal inconsistency, and is left
-honestly unresolved rather than forced. The continuous-time LVR formula (MMRZ) and the
-fee/Poisson-block no-trade-band probability (MMR) are independently re-verified from scratch
-with fresh code, not merely cited. A new, hand-derived, exact closed form for the
-constant-product-with-fee arbitrage profit is proven and checked against brute-force
-optimization to ≤1.3e-11 relative error. The new auction-division layer — modeling the
-per-block priority auction as a Milgrom–Weber conditionally-independent-given-a-common-value
-model with a Pareto/Uniform conjugate structure chosen specifically for closed-form
-tractability at any N — yields an explicit, closed-form searcher/proposer split,
-`p(N,α) = (α+N)(N-1)/[(α+N-1)(N+1)]`, verified by direct Monte Carlo (30/30 cells within
-3.5σ), by an exact best-response equilibrium check, and by an independent quadrature check of
-the underlying Bayesian machinery (≤3.6e-10 relative error). English and second-price
-sealed-bid auctions are shown to coincide EXACTLY (to machine precision, pathwise, not just in
-expectation) in this model — a real, if scope-limited, finding, and the classical
-conditionally-independent-given-V corner case of Milgrom–Weber's own theory, not a new
-discovery. An exhaustive sweep (199,600 grid points, N∈[2,500], α∈[10⁻³,10⁴]) finds **zero**
-monotonicity violations of the division formula — it does NOT reproduce arXiv:2603.16333's own
-flagged non-monotonicity puzzle, and this note identifies, and numerically demonstrates, why:
-the puzzle is a heavy-tailed/unbounded-support artifact (order-statistic amplification from
-independently-drawn lognormal valuations), structurally absent from a model whose signals are
-bounded by the true realized common value — which this note argues is the economically correct
-assumption for pure arbitrage-execution races specifically (as opposed to the heterogeneous-cost
-general MEV categories arXiv:2603.16333's own data spans). This is a genuine, substantive,
-mechanism-level scope distinction between the two results, not a refutation of either.**
+**Status (CORRECTED 2026-08-14, see the adversarial-verification blockquote immediately
+below): a real posterior-floor bug in the original Theorem 1 is confirmed, fixed, and its
+consequences fully worked through — not merely patched. The corrected SPSB/English
+equilibrium bid is piecewise: `b(x) = m_N(α)·x` for `x≥v_min` (unchanged) and a CONSTANT
+`b(x) = m_N(α)·v_min` for `x<v_min` (a genuine information-pooling region this note did not
+originally model at all). The original headline division formula
+`p(N,α) = (α+N)(N-1)/[(α+N-1)(N+1)]` survives, reinterpreted precisely as the exact
+`V0/v_min→∞` asymptote of a new, corrected per-realization formula that genuinely depends on
+`v_min/V0` — so the original §4.4 scale-invariance lemma is FALSE per-realization, exactly as
+the task anticipated it might be. But a second, different aggregate closed form,
+`P_agg(N,α) = 1 − N/(α+N−1)²`, is derived and DOES recover exact `v_min`-invariance in the
+opportunity-size-weighted sense (`E[price]/E[V0]` across the model's own full prior), a
+genuinely new, clean, and independently valuable result — with one further honest wrinkle
+this note's own required parameter sweep surfaced: `P_agg` is NOT monotone in `N` (it dips
+before rising), unlike the original formula, a qualitatively new behavior the floor
+correction introduces. The first-price sealed-bid extension (§4.6), left fully unresolved in
+the original version, is now RESOLVED: the same floor mechanism gives a genuine pure-strategy
+pooling equilibrium in FPSB too (verified by exact best-response check, not just asserted),
+the original boundary condition turns out to have been correct all along, and the actual bug
+was applying the high-branch ODE solution below `v_min` when computing expected revenue —
+fixed here, restoring English ≥ SPSB ≥ FPSB. A second, independent defect — a citation
+mischaracterization of arXiv:2603.16333 as flagging an "unexplained" non-monotonicity puzzle,
+when the primary source explains the mechanism in the same breath it reports the finding — is
+also fixed throughout. Everything independently confirmed correct by all three verifiers (the
+continuous-time LVR closed form, the CPMM-with-fee arbitrage-profit closed form, MMR's
+`P_trade` formula, and the Milgrom–Weber affiliation-hypothesis check) is untouched below.**
 
 Code: `research/problem14_lvr_capture_division/` (`p14_lib.py`,
 `p14_lvr_continuous_check.py`, `p14_fee_arb_profit_check.py`, `p14_auction_spsb_check.py`,
 `p14_auction_english_check.py`, `p14_nonmonotonicity_check.py`, `p14_composed_pipeline.py`,
-`p14_verdict.py`). Every number below is emitted into
-`research/problem14_lvr_capture_division/results/*.json` by those scripts; none is
-hand-transcribed. Total run time under three minutes.
+`p14_floor_correction_check.py` **(new, 2026-08-14 correction pass)**, `p14_verdict.py`).
+Every number below is emitted into `research/problem14_lvr_capture_division/results/*.json`
+by those scripts; none is hand-transcribed. Total run time under four minutes.
+
+---
+
+> **ADVERSARIALLY VERIFIED 2026-08-14 — VERDICT: THEOREM 1 HAD A REAL, SEVERE BUG (A DROPPED
+> POSTERIOR FLOOR), NOW FIXED WITH A FULL RE-DERIVATION; ONE SECTION (FPSB, §4.6) GOES FROM
+> "UNRESOLVED" TO RESOLVED; ONE CITATION MISCHARACTERIZATION FIXED.** Two of three independent
+> adversarial verifiers ("2" and "3") independently found the same defect via different
+> routes; this correction pass re-derived the Bayesian posterior from scratch, confirmed the
+> finding, and worked through its full consequences rather than patching the symptom.
+>
+> **The bug, confirmed.** The note's own general posterior formula, stated correctly at
+> (now) §4.1 — given `k` exact `Uniform(0,V)` observations and a `Pareto(v_min,α)` prior, the
+> posterior of `V` is `Pareto(z,α+k)`, `z=max(v_min, v_1,…,v_k)` — was not carried into
+> Theorem 1's boxed bid formula, which used `x` directly instead of `max(v_min,x)`. This is
+> not a negligible edge case: `P(X_i<v_min) = α/(α+1)` exactly (a clean closed form, derived
+> and verified in §4.1 below), which is `≈9%` at `α=0.1`, `50%` at `α=1`, `≈91%` at `α=10`,
+> and `→1` as `α→∞` — a substantial, often-dominant fraction of the signal population the
+> original bid formula silently mispriced. The bug survived three independent adversarial
+> Monte Carlo passes (this note's own §4.2 Part A, and — per this correction's own
+> methodological read of why — very plausibly two of the three verifiers' checks too) for a
+> single, identifiable, structural reason: every check fixed the TRUE common value at
+> `V0=1.0` and drew signals as `V0·Uniform(0,1)` directly, `v_min` never entering signal
+> generation at all (`p14_auction_spsb_check.py` Part A; `p14_auction_english_check.py`'s
+> revenue-comparison Part B used `v_min=0.0` explicitly). §4.7 below reproduces this
+> mechanically: the exact old-style check "passes" (rel. err. `<0.1%`) at every `v_min` tried,
+> because `v_min` is structurally never exercised, while drawing `V0` from its own real
+> `Pareto(v_min,α)` prior (the single most important methodological fix, per the task) makes
+> the SAME uncorrected formula fail as soon as `v_min` is a non-negligible fraction of typical
+> `V0` draws.
+>
+> **Corrected Theorem 1 (§4.1).** The equilibrium bid is piecewise:
+> `b(x) = m_N(α)·max(v_min,x)`, i.e. `m_N(α)·x` for `x≥v_min` (algebraically unchanged there)
+> and the CONSTANT `m_N(α)·v_min` for `x<v_min` — a genuine "pooling" region the original
+> version did not model. This is not a guess patched onto the old formula: it falls out of
+> the SAME general two-argument posterior `v(x,y)=E[V|X_1=x,Y=y]=m_N(α)·max(v_min,x,y)`,
+> derived from scratch in §4.1 and independently verified by quadrature to `≤3.3e-11`
+> relative error, INCLUDING cases with `x,y<v_min` the original quadrature check
+> (`p14_auction_english_check.py` Part A) never exercised. The pooling region is a genuine
+> Bayes–Nash equilibrium, verified both analytically (§4.1: a bidder with `x<v_min` gets
+> EXACTLY zero expected marginal profit at every possible bid, so the flat strategy is a
+> weak best response, with the SPSB tie-breaking rule mattering only for who wins, never for
+> the price) and by the same exact best-response Monte Carlo methodology as the original
+> note's own §4.2 Part B, extended to sweep `x_true` on both sides of `v_min` (§4.2, worst
+> paired `z=+1.97` across 35 cells — not significant).
+>
+> **Scale-invariance: broken per-realization, recovered in a different aggregate sense
+> (§4.4).** The original §4.4 scale-invariance lemma — `p(N,α)` independent of `V0` — is
+> FALSE once the floor is correctly included: the corrected per-realization share
+> `p(N,α,v_min/V0) = m_N(α)·g(v_min/V0)`, `g(c)=c^N+\frac{N-1}{N+1}(1-c^{N+1})` (a genuine
+> new closed form, an elementary polynomial in `c=v_min/V0`, derived from the second-order-
+> statistic distribution and verified by direct Monte Carlo to `|z|≤3.0` across 12 `(N,α,v_min)`
+> cells and by a direct sweep of `c` itself to `|z|≤2.6` across 45 `(N,c)` cells), depends
+> genuinely on the ABSOLUTE scale `v_min/V0` and reduces to the original formula only as
+> `V0/v_min→∞`. But a DIFFERENT, dollar/opportunity-weighted aggregate quantity,
+> `P_agg(N,α):=E[\text{price}]/E[V0]` over the model's own full `V0~Pareto(v_min,α)`
+> population, has the clean closed form `P_agg(N,α) = 1 − N/(α+N−1)²`, in which `v_min`
+> cancels EXACTLY (Pareto is itself a pure scale family in `v_min`) — verified by Monte
+> Carlo to `≤0.37%` relative error, INCLUDING an explicit test that the same `(N,α)` cell
+> gives the same `P_agg` at three different `v_min` values (`0.1`, `1`, `10`; max spread
+> `0.38%`, consistent with Monte Carlo noise, §4.4). A real, well-characterized, DIFFERENT
+> scale-invariant closed form survives — just not the original one, and not in the original
+> per-realization sense. One further honest wrinkle, found only because the task required an
+> actual swept re-check: unlike the original (asymptotic) formula, `P_agg` is NOT monotone in
+> `N` — a 199,600-point sweep (§5.1) finds `dP_agg/dN<0` at 85,753/199,200 finite differences
+> (43%; `P_agg` dips to a minimum near `N≈α−1` before rising again), while `dP_agg/dα` stays
+> non-negative throughout (0/199,101 violations) — a qualitatively new, previously-invisible
+> behavior the correction introduces, distinct from and not a confirmation of
+> arXiv:2603.16333's own (still absent from this model, still explained by the same
+> bounded-order-statistic mechanism, §5.3) affiliation-driven non-monotonicity.
+>
+> **FPSB (§4.6): RESOLVED, not merely re-diagnosed.** The suspected root cause the original
+> version flagged but "did not track down" — "the standard `β(v_min)=v(v_min,v_min)`
+> condition is not the correct one for a prior-driven `v_min`" — turns out to be a red
+> herring in one precise sense and exactly right in another: the boundary VALUE
+> `β(v_min)=m_N(α)·v_min` is confirmed CORRECT (it is exactly what the low-region pooling
+> equilibrium independently requires, §4.6), so the `x≥v_min` branch's ODE, hazard rate
+> `L(x,x)=(N-1)/x`, and general solution `β(x)=\frac{N-1}{N}m_N(α)x+C x^{1-N}` are all
+> UNCHANGED by the floor correction and match the original note's own quoted formula exactly.
+> The actual bug was downstream, in the REVENUE integral: applying this high-branch formula
+> to the second-highest SIGNAL unconditionally (including draws `<v_min`, where the correct
+> price is the flat `m_N(α)·v_min`, not the high-branch extrapolation) makes `E[\text{FPSB}]`
+> literally DIVERGE (the `x^{1-N}` term integrated against the order-statistic density near
+> `0` is a genuine log-divergence, confirmed by quadrature at shrinking cutoffs, §4.6) —
+> which is exactly consistent with, and now fully explains, the original note's own reported
+> "FPSB revenue > SPSB revenue" contradiction. Fixed here: the correctly piecewise price rule
+> gives a genuine pure-strategy pooling equilibrium in FPSB too (exact best-response check,
+> worst paired `z=+2.16` across 20 cells, §4.6), and English ≥ SPSB ≥ FPSB is restored and
+> verified across all six `(N,α)` cells checked (§4.6).
+>
+> **Citation correction (independently found by two verifiers).** This note's own §1.3/§5.2
+> (inheriting language quoted uncritically from
+> `papers/market_dynamics_survey_area9.md` §4, itself uncorrected here — see the note below)
+> framed arXiv:2603.16333's large-`N`/high-affiliation revenue non-monotonicity as a
+> "flagged, unexplained puzzle" this note was first to explain. Direct primary-source check
+> (fetched independently, `arxiv.org/html/2603.16333v1`, abstract and §V.2): the paper
+> explains the mechanism in the same breath it reports the finding — "near-perfect
+> correlation collapses the order-statistic spread… eliminating the right-tail amplification
+> from independent draws" (abstract), elaborated further in §V.2 ("as `ρ→1`, the idiosyncratic
+> variance `σ²(1−ρ)→0` and the order-statistic spread… collapses") — and never calls it open
+> or unexplained anywhere in the paper. Corrected throughout below (verdict table, §1.3,
+> §5.2 header and body). This note's own bounded-vs-unbounded-order-statistic explanation for
+> why ITS OWN model cannot reproduce an analogous effect (§5.3) is untouched and stands on its
+> own as a valid, separate technical point — it was never a claim about explaining
+> arXiv:2603.16333's finding, only about this note's own model's structural inability to
+> reproduce it, so no result there needed correcting, only the framing around it.
+> `papers/market_dynamics_survey_area9.md` itself (line 346: "flags an unexplained large-`N`
+> revenue non-monotonicity as still open") carries the same mischaracterization and was NOT
+> edited here — it is shared infrastructure read by other problems on other branches, outside
+> this task's scope, flagged here so it is not silently inherited again.
+>
+> **§6 (composed pipeline) ripple effect, honestly flagged, not rebuilt.** §6's division
+> table calls `proposer_share_spsb(N,α)` with no `v_min` at all, i.e. it implicitly uses the
+> `V0≫v_min` asymptote — a legitimate simplification for illustrative purposes, but per the
+> correction above, NOT scale-invariant in reality once trade sizes vary by orders of
+> magnitude (as arXiv:2603.16333's own data does: extracted values span "sub-cent
+> transactions to individual events worth millions of dollars," twelve orders of magnitude).
+> A rebuild of §6 using the per-trade-size-aware formula is a natural next step, not done
+> here (§6's own tables and numbers are left as originally computed, now correctly understood
+> as an asymptotic simplification, not silently re-labeled as exact) — see the updated §7.
+>
+> **Everything else — untouched, confirmed correct by all three verifiers, per the task's
+> explicit instruction:** the continuous-time LVR closed form (§2), the CPMM-with-fee
+> arbitrage-profit closed form (§3.1), MMR's `P_trade` formula (§3.2), and the Milgrom–Weber
+> affiliation-hypothesis check (§1.3's general theory, §4.5's English=SPSB argument's
+> non-floor-dependent parts). §4.5 (English=SPSB) itself DOES change quantitatively — it now
+> uses the floored price rule, and remains exact (§4.5, `max|English−SPSB|` over any draw,
+> across 15 cells with `V0` properly drawn and `v_min>0`: `9.8e-4` in absolute terms at a
+> `~2.8e7`-scale revenue cell, i.e. still `~10⁻¹¹` relative, i.e. still machine precision).
+>
+> Independent verification code: `research/problem14_lvr_capture_division/p14_lib.py`
+> (new floor-aware functions, old ones kept unmodified for the §4.7 bug-survival
+> demonstration) and `research/problem14_lvr_capture_division/p14_floor_correction_check.py`
+> (new, this correction pass; Parts A–J, results in
+> `research/problem14_lvr_capture_division/results/p14_floor_correction_check_results.json`).
 
 ---
 
@@ -64,13 +198,13 @@ hand-transcribed. Total run time under three minutes.
 |---|---|
 | Is MMRZ's continuous-time LVR formula `ℓ(σ,P) = (σ²P²/2)\|V''(P)\|` re-derivable and numerically verifiable from the CFMM's own value function, not just quotable from the paper? | **Yes.** Re-derived here from Itô's lemma on `V(P_t)` for a constant-product pool (§2). Verified two ways with fresh code: (i) a *pathwise* check — realised `R_T-V_T` (rebalancing portfolio minus pool value) converges to the theoretical time-integral of `ℓ` along the SAME simulated path as `dt→0` (rms pathwise gap shrinks 0.0548→0.0069 over a 64× refinement in step count, §2.2); (ii) an in-expectation check across 4,000 independent paths (`z = -0.046`, indistinguishable from zero, §2.2). |
 | Is MMR's Poisson-block no-trade-band probability `P_trade = 1/(1+η)` re-derivable and verified? | **The formula is verified by direct simulation (27/27 parameter cells within 3σ, using an EXACT jump-time simulation with zero discretization error, §3.2), and cited, not independently re-derived from their 47-page proof.** This note's own new contribution is instead an exact, hand-derived, closed-form arbitrage-profit function for a constant-product pool under a proportional fee — both trade directions — checked against brute-force constrained optimization to **≤1.3e-11 relative error** across a 36-point grid (§3.1). |
-| Does a genuine, non-simulation-based closed-form division of the priority-auction prize between searcher and proposer exist? | **Yes, within an explicitly bounded common-value scope (Theorem 1, §4).** Using a Milgrom–Weber conditionally-independent-given-V model with signals `X_i \| V ~ iid Uniform(0,V)`, `V ~ Pareto(v_min,α)` — the classical Bayesian-conjugate ("German tank problem") pair, chosen because it is closed-form for *any* N, not just small N or via Monte Carlo — the SPSB/second-price equilibrium bid is `b(x) = x·(α+N)/(α+N-1)`, and the proposer's revenue share of the true realized prize `V₀` is exactly `p(N,α) = (α+N)(N-1) / [(α+N-1)(N+1)]`, independent of `V₀` itself (a scale-invariance lemma, §4.4). Verified by direct Monte Carlo (30/30 cells within 3.5σ of the closed form, §4.2) and by an exact best-response/equilibrium check (worst paired z-score across 12 (N,α) cells × 10 deviation points = +2.80, consistent with multiple-comparison noise, not a profitable deviation, §4.2). |
-| Do English (open/ascending) and second-price sealed-bid auctions differ here, as Milgrom–Weber's general linkage-principle theorem predicts (and as arXiv:2603.16333's own title, "Open vs. Sealed," investigates)? | **No — they coincide exactly, to machine precision, pathwise (not just in expectation): max\|English−SPSB\| over any single Monte Carlo draw, across 20 (N,α) cells, is 4.4e-16 (§4.5).** This is a real result but a **scope-limited** one: it is the classical, previously-known "conditionally-independent-given-a-single-common-value" corner case of Milgrom–Weber's own theory, where the linkage principle's information gain from revealing intermediate drop-out signals is provably zero (a max/count sufficiency property of the Uniform-conditional-on-V structure, verified independently via quadrature to ≤3.6e-10 relative error, §4.5) — not a new general finding that open and sealed formats never differ for MEV auctions. |
-| Does this note's closed-form division survive an active, house-style adversarial sweep across N, affiliation, block-time variance, and fee rate? | **Yes, exhaustively, within its own stated model class.** A grid of 199,600 `(N,α)` points (`N∈[2,500]`, `α∈[10⁻³,10⁴]`) finds **zero** sign flips in `∂p/∂N` (0/199,200 finite differences negative) or `∂p/∂α` (0/199,101 positive), and the share stays inside its proven bounds `((N-1)/(N+1), N/(N+1)) ⊂ (0,1)` at every point (§5.1). The formula is honestly robust — it does not "break" the way this repo's problems 11–13 found earlier headline claims breaking. |
-| Does this note's closed form reproduce arXiv:2603.16333's own flagged large-N/high-affiliation revenue non-monotonicity puzzle? | **No, provably not, and this note identifies exactly why (§5.2–§5.3).** Their lognormal-Gaussian-copula model (fresh code, their own fitted `μ̂=1.102,σ̂=2.524`) is independently reproduced here and DOES show the interior peak (N=5 peaks at ρ=0.9, N=10 at ρ=0.8, N=20 at ρ=0.5, matching their own qualitative description that the peak shifts to lower ρ as N grows). This note's own model cannot reproduce it *by construction*: every bidder's signal, and hence every order statistic, is bounded above by the true realized prize `V₀`, so more independent draws can only push the second-highest order statistic *up toward* `V₀`, never beyond it — the "right-tail amplification from independent heavy-tailed draws" arXiv:2603.16333 itself names as the mechanism is structurally impossible in a bounded-support model. Directly demonstrated numerically: at N=100, this note's model gives `E[2nd]/V₀ = 0.980` (bounded, →1) while the (unaffiliated, ρ=0) lognormal-copula benchmark's `E[2nd]` grows to 964× its N=2 value over the same range (§5.3). |
-| Is the composed LP-residual / searcher-share / proposer-share division actually computed end-to-end, with real (simulated) numbers? | **Yes (§6).** A full CPMM+Poisson-block+fee simulation (illustrative parameters, not calibrated to real DEX/MEV data — none was fetched in this attempt, an honest scope gap flagged in §7) gives `ARB_bar ≈ 1.71e-4` per day (`L=1` units); the composed division table shows the searcher's share falling from 100% at `N=1` (matching MMR's own single-arbitrageur idealization and problem 7's own "no competitive dissipation at N=1" corner case) to 2.5% at `N=50, α=20`. Block-time variance enters explicitly (`Var[block time]=1/λ²`); `ARB_bar` shrinks as `λ` grows, roughly (not tightly — this is a finite-`λ`, single-seed check of an asymptotic `λ→∞` law) consistent with MMR's own `Θ(λ^{-1/2})` fast-block scaling. |
-| First-price sealed-bid (FPSB) — the format closest to today's real MEV-Boost mechanism? | **Attempted, NOT resolved, honestly left open (§4.6).** A first hand derivation via the standard affiliated-values FPSB ODE gave a boundary-condition-dependent correction term that appears, on a partial check, to conflict with Milgrom–Weber's own proven revenue-ranking theorem (English ≥ SPSB ≥ FPSB) in a way this note could not reconcile in the time available. Per this project's own house rule ("say plainly it was not run/resolved" rather than present a shaky derivation as fact), no FPSB formula is presented as established here. |
-| Overall | The survey's primary target is **substantively cracked** — a genuine, new, closed-form, numerically-verified division formula exists and survives an exhaustive adversarial sweep — but strictly within a bounded pure-common-value scope that this note argues is the economically right choice for arbitrage-execution races specifically, not a general-MEV result, and with FPSB (the empirically dominant real mechanism) honestly unresolved. See §7 for the complete list of what is and is not established. |
+| Does a genuine, non-simulation-based closed-form division of the priority-auction prize between searcher and proposer exist? | **Yes, within an explicitly bounded common-value scope (Theorem 1, §4) — CORRECTED 2026-08-14 to include a posterior floor the original version dropped.** Using a Milgrom–Weber conditionally-independent-given-V model with signals `X_i \| V ~ iid Uniform(0,V)`, `V ~ Pareto(v_min,α)`, the SPSB/second-price equilibrium bid is PIECEWISE: `b(x) = m_N(α)·max(v_min,x)` — `m_N(α)·x` for `x≥v_min` (algebraically unchanged), a CONSTANT `m_N(α)·v_min` for `x<v_min` (a genuine information-pooling region, a real Bayes–Nash equilibrium, verified both analytically and by exact best-response check, §4.1–§4.2). The proposer's PER-REALIZATION share of a specific `V0` is `p(N,α,v_min/V0)=m_N(α)·g(v_min/V0)`, `g(c)=c^N+\frac{N-1}{N+1}(1-c^{N+1})` — genuinely dependent on the absolute scale `v_min/V0`, NOT independent of `V0` as originally claimed (§4.4). The ORIGINAL formula `p(N,α)=(α+N)(N-1)/[(α+N-1)(N+1)]` survives exactly as the `V0/v_min→∞` limit of this corrected formula, and a DIFFERENT aggregate closed form, `P_agg(N,α)=1-N/(α+N-1)²`, recovers exact `v_min`-invariance in a dollar/opportunity-weighted sense (§4.4). Verified by direct Monte Carlo (§4.2: 30/30 original cells, PLUS the new floor-aware checks — §4.1–§4.4: max\|z\|≤3.0 across 12 `(N,α,v_min)` cells, ≤2.6 across 45 `(N,c)` cells, ≤0.37% rel. err. on `P_agg` across 10 `(N,α)`×3 `v_min` cells) and by an exact best-response/equilibrium check extended to sweep both sides of `v_min` (worst paired z=+1.97 across 35 cells, §4.2). |
+| Do English (open/ascending) and second-price sealed-bid auctions differ here, as Milgrom–Weber's general linkage-principle theorem predicts (and as arXiv:2603.16333's own title, "Open vs. Sealed," investigates)? | **No — they coincide exactly, to machine precision, pathwise (not just in expectation), WITH the floor and a properly-drawn `V0` too: max\|English−SPSB\| over any single Monte Carlo draw, across 15 `(N,α)` cells with `v_min>0` and `V0~Pareto(v_min,α)` actually drawn, is 9.8e-4 in absolute terms at a `~2.8e7`-scale revenue cell (`~10⁻¹¹` relative — still machine precision, §4.5).** Scope-limited exactly as originally stated: the classical "conditionally-independent-given-a-single-common-value" corner case of Milgrom–Weber's own theory, where the linkage principle's information gain from revealing intermediate drop-out signals is provably zero (max/count sufficiency of the Uniform-conditional-on-V structure, verified independently via quadrature to ≤3.3e-11 relative error INCLUDING x,y<v_min cases the original quadrature check never tried, §4.1/§4.5) — not a new general finding that open and sealed formats never differ for MEV auctions. |
+| Does this note's closed-form division survive an active, house-style adversarial sweep across N, affiliation, block-time variance, fee rate, AND (new) v_min/V0? | **Mixed — genuinely more nuanced than the original "yes, exhaustively" verdict, exactly the kind of complication a real sweep is supposed to surface.** The ORIGINAL formula (now understood as the `V0≫v_min` asymptote) remains monotone with zero violations exactly as before (§5.1, unchanged). The CORRECTED per-realization formula is monotone in `c=v_min/V0` by construction (`g(c)` is a pathwise-increasing function of `c`). But the NEW aggregate formula `P_agg(N,α)` is **NOT** monotone in `N`: a 199,600-point sweep finds `dP_agg/dN<0` at 85,753/199,200 finite differences (43% — `P_agg` dips to a minimum near `N≈α−1` before rising again), while remaining monotone in `α` (0/199,101 violations of `dP_agg/dα≥0`) (§5.1). A genuinely new, previously-invisible qualitative behavior the floor correction introduces — found only because the correction's own required re-sweep checked it, not assumed away. |
+| Does this note's closed form reproduce arXiv:2603.16333's own large-N/high-affiliation revenue non-monotonicity finding? | **No, and this note identifies exactly why (§5.2–§5.3) — CORRECTED 2026-08-14: the finding is NOT "flagged, unexplained" by its source, contrary to what this note originally, uncritically, claimed to be first to resolve.** arXiv:2603.16333 explains the mechanism itself, in the same breath it reports the finding ("near-perfect correlation collapses the order-statistic spread… eliminating the right-tail amplification from independent draws," confirmed by direct primary-source fetch, abstract and §V.2) — it is never called open or unexplained anywhere in the paper (§1.3, §5.2). Their lognormal-Gaussian-copula model (fresh code, their own fitted `μ̂=1.102,σ̂=2.524`) is independently reproduced here and DOES show the interior peak (N=5 peaks at ρ=0.9, N=10 at ρ=0.8, N=20 at ρ=0.5, matching their own qualitative description). This note's own model cannot reproduce it *by construction* — every signal is bounded above by the true realized prize `V₀`, so the order-statistic amplification mechanism the source paper itself names is structurally impossible here (E[2nd]/V₀=0.980 at N=100, bounded, →1, vs. the unaffiliated lognormal benchmark's 964× growth over the same range, §5.3) — a valid, separate, genuine technical point about THIS note's own model's structural scope, correctly no longer framed as resolving someone else's open puzzle. |
+| Is the composed LP-residual / searcher-share / proposer-share division actually computed end-to-end, with real (simulated) numbers? | **Yes (§6), with one ripple-effect caveat now flagged, not silently inherited.** A full CPMM+Poisson-block+fee simulation (illustrative parameters, not calibrated to real DEX/MEV data — none was fetched in this attempt, an honest scope gap flagged in §7) gives `ARB_bar ≈ 1.71e-4` per day (`L=1` units); the composed division table shows the searcher's share falling from 100% at `N=1` to 2.5% at `N=50, α=20`. **This table implicitly uses the `V0≫v_min` asymptotic formula (no `v_min` enters §6's code at all) — a legitimate illustrative simplification, but per the corrected §4.4, NOT exactly scale-invariant once real trade sizes span orders of magnitude, as arXiv:2603.16333's own data does (§0 preamble; not rebuilt here, flagged as a natural next step in §7).** Block-time variance enters explicitly (`Var[block time]=1/λ²`); `ARB_bar` shrinks as `λ` grows, roughly consistent with MMR's own `Θ(λ^{-1/2})` fast-block scaling. |
+| First-price sealed-bid (FPSB) — the format closest to today's real MEV-Boost mechanism? | **RESOLVED 2026-08-14 (originally left open) — the same floor mechanism gives a genuine pure-strategy pooling equilibrium in FPSB too, and the original revenue-ranking contradiction is fully explained and fixed, not just patched (§4.6).** The original boundary condition `β(v_min)=v(v_min,v_min)` turns out to have been CORRECT — confirmed by an independent derivation of the low-region equilibrium requiring exactly the same value — so the `x≥v_min` branch (ODE, hazard rate `L(x,x)=(N-1)/x`, general solution) is UNCHANGED by the correction and matches the original note's own formula exactly. The actual bug: the original revenue calculation applied this high-branch formula to the second-highest SIGNAL unconditionally, including draws below `v_min`, where it diverges (a genuine log-divergence, `x^{1-N}` integrated near 0 against the order-statistic density, confirmed by quadrature at shrinking cutoffs, §4.6) — this is what produced the original "FPSB revenue > SPSB revenue" contradiction. Fixed: the correct piecewise price rule is a verified best response (worst paired z=+2.16 across 20 cells, §4.6) and restores English ≥ SPSB ≥ FPSB, confirmed across all six `(N,α)` cells checked. |
+| Overall | The survey's primary target is **substantively cracked, and more thoroughly than the original version claimed.** A genuine, corrected, closed-form division formula — piecewise, with a real pooling region — survives extensive re-verification within a bounded pure-common-value scope. Scale-invariance is a more nuanced story than originally claimed: false per-realization, true in a different, newly-derived aggregate sense, with its own new (and itself non-monotone-in-N) wrinkle. FPSB, the empirically dominant real mechanism and originally left open, is now resolved. A citation mischaracterization is fixed. See §7 for the complete, updated list of what is and is not established. |
 
 ---
 
@@ -121,8 +255,18 @@ giving the general ranking English ≥ SPSB ≥ FPSB under affiliation. arXiv:26
 ("Open vs. Sealed: Auction Format Choice for Maximal Extractable Value," ~2026) applies this
 to 2.2M real MEV-auction transactions via a lognormal-Gaussian-copula parametrization
 (`v_i=exp(μ+σz_i)`, `z_i=√ρZ+√(1-ρ)ε_i`), needing Monte Carlo integration even for the
-second-price expected revenue at general `N`, and flags an unexplained interior-peak
-non-monotonicity in `ρ` at large `N` as open.
+second-price expected revenue at general `N`, and reports (and, in the same breath,
+explains) an interior-peak non-monotonicity in `ρ` at large `N`: their own abstract states
+the mechanism directly — "near-perfect correlation collapses the order-statistic spread…
+eliminating the right-tail amplification from independent draws" — elaborated further in
+their §V.2 ("as `ρ→1`, the idiosyncratic variance `σ²(1−ρ)→0` and the order-statistic
+spread… collapses"). **Correction, 2026-08-14:** this note's own first version mischaracterized
+this as a "flagged, unexplained puzzle" it was first to resolve, quoting language from
+`papers/market_dynamics_survey_area9.md` §4 uncritically; direct primary-source verification
+(`arxiv.org/html/2603.16333v1`) found no "open"/"unexplained" framing anywhere in the paper.
+Corrected here and in §5.2 below — this note's own model-scope explanation (§5.3) for why its
+OWN construction cannot reproduce an analogous effect remains a valid, separate technical
+point, just not one that resolves anyone else's open problem.
 
 This note instead builds the auction on the **conditionally-independent-given-V** special
 case — the classical "German tank problem" / Bayesian-conjugate pair
@@ -229,157 +373,382 @@ arrivals per cell): **0/27 cells with `|z|>3σ`** (all `|z|≤2.73`), confirming
 
 ---
 
-## 4. The auction-division layer (new)
+## 4. The auction-division layer (new) — CORRECTED 2026-08-14 (posterior floor)
 
-### 4.1 Model and Theorem 1 (SPSB/English)
+*This entire section is rewritten in place, not patched. The general posterior formula
+(§4.1, first paragraph) was always stated correctly; the bug was that Theorem 1's boxed bid
+formula, and everything downstream of it (§4.2's checks, §4.4's scale-invariance lemma,
+§4.5's revenue formula, §4.6's FPSB attempt), silently dropped the `max(v_min,·)` floor the
+first paragraph itself requires. Fixed throughout below.*
 
-`V ~ Pareto(v_min,α)`, `X_i|V ~ iid Uniform(0,V)`, `i=1,…,N` (this is the standard Bayesian
-conjugate pair for the "German tank problem": Pareto is conjugate to the upper bound of a
-Uniform). Given `k` exact Uniform(0,V) observations with values `v_1,…,v_k` and a
-`Pareto(v_min,α)` prior, the posterior of `V` is `Pareto(z,β)`, `z=max(v_min,v_1,…,v_k)`,
-`β=α+k`, so `E[V|obs] = z·β/(β-1)` (proof: the likelihood contributes a factor `1/V` per
-exact observation, giving unnormalized posterior `∝ V^{-(α+k+1)}` for `V≥z`, a Pareto shape).
+### 4.1 Model, the posterior floor (independently re-derived from scratch), and corrected
+Theorem 1
 
-**Theorem 1.** For this model, the SPSB equilibrium bid is
-`b(x) = v(x,x) = x·(α+N)/(α+N-1) =: m_N(α)·x`, obtained by conditioning on two exact ties at
-`x` (`β=α+2`... — more precisely, conditioning `X_1=x` and `Y=x` contributes 2 exact
-observations beyond the prior, giving `β=α+2` for `N=2`; for general `N` the SPSB
-tie-formula conditions on exactly `X_1=x` (1 obs) and `Y=\max_{j≠1}X_j=x` (which, via the
-density of an `(N-1)`-fold maximum evaluated at the tie, contributes the same total
-`V`-power as `N-1` additional exact observations — full derivation in `p14_lib.py`'s
-docstring), giving `β=α+N` in general. The proposer's (auctioneer's) revenue share of the
-**true realized common value `V₀`** — independent of `V₀` itself, since every signal scales
-linearly with `V₀` — is:
+`V ~ Pareto(v_min,α)`, `X_i|V ~ iid Uniform(0,V)`, `i=1,…,N` (the standard Bayesian conjugate
+pair for the "German tank problem": Pareto is conjugate to the upper bound of a Uniform).
+
+**Posterior floor, re-derived from scratch.** Prior density `f_V(v)=α v_min^α v^{-(α+1)}
+\mathbf{1}\{v≥v_min\}`. Given `k` exact observations `v_1,…,v_k`, the likelihood is
+`f(v_1,…,v_k|V=v) = v^{-k}\mathbf{1}\{v≥\max(v_1,…,v_k)\}` (each `X_i|V=v~\text{Uniform}(0,v)`
+requires `v≥v_i`, i.e. the likelihood's own support already floors at the largest observed
+signal). Multiplying prior × likelihood: `posterior(v) ∝ v^{-(α+k+1)} ·
+\mathbf{1}\{v≥v_min\}·\mathbf{1}\{v≥\max(v_1,…,v_k)\} = v^{-(α+k+1)}\mathbf{1}\{v≥z\}`,
+`z:=\max(v_min,v_1,…,v_k)` — **both constraints (prior support AND likelihood support) must
+hold simultaneously**, so the posterior support is floored at `v_min` no matter what the data
+says, even if EVERY observed signal is below `v_min`. Posterior: `Pareto(z,β)`, `β=α+k`,
+`E[V|obs]=z·β/(β-1)`. This is exactly what the note's own general formula always stated —
+the bug (confirmed in the §0 preamble) was that Theorem 1's boxed bid formula below used `x`
+directly, dropping this floor.
+
+**How often does the floor bind? A clean, exact closed form.** `P(X_i<v_min) = E_V[v_min/V]`
+under `V~Pareto(v_min,α)`: `E_V[v_min/V] = ∫_{v_min}^∞ (v_min/v)·α v_min^α v^{-(α+1)}dv =
+α v_min^{α+1}∫_{v_min}^∞ v^{-(α+2)}dv = α v_min^{α+1}·v_min^{-(α+1)}/(α+1) = α/(α+1)`.
+**`P(X_i<v_min) = α/(α+1)` exactly** — independent of `v_min` itself (a scale-free quantity),
+`≈9.1%` at `α=0.1`, exactly `50%` at `α=1`, `≈90.9%` at `α=10`, `≈99.0%` at `α=100`, `→1` as
+`α→∞`. This is NOT a negligible edge case: for `α≥1` (a very ordinary affiliation strength)
+a MAJORITY of signals fall below `v_min`. Verified by direct simulation (§4.2, Part D below):
+`max|z|=2.44` across 9 `α` values, 2,000,000 draws each.
+
+**The general two-argument posterior, `v(x,y)`.** For the SPSB equilibrium's tie-conditioning
+argument, the object actually needed is `v(x,y):=E[V|X_1=x,Y=y]`, `Y:=\max_{j≠1}X_j`, for
+GENERAL (not-necessarily-equal) `x,y` — this is what the equilibrium's own first-order
+condition needs (§4.2's best-response check uses it explicitly). The joint density of
+`(X_1=x,Y=y,V=v)` is `∝ v^{-(α+1)}·v^{-1}·(N-1)y^{N-2}v^{-(N-1)}\mathbf{1}\{v≥\max(v_min,x,y)\}`
+(prior, `X_1=x` density, `Y=y` density of an `(N-1)`-fold maximum — the `y^{N-2}` prefactor is
+`v`-independent and cancels in the posterior mean), i.e. `∝ v^{-(α+N+1)}\mathbf{1}\{v≥z\}`,
+`z=\max(v_min,x,y)` — the SAME shape as a `k=N` exact-observation posterior REGARDLESS of
+whether `x=y`. So:
 
 ```
-p(N,α) = m_N(α)·(N-1)/(N+1) = (α+N)(N-1) / [(α+N-1)(N+1)]      (N≥2; p(1,α):=0 by convention)
+v(x,y) = E[V|X_1=x,Y=y] = max(v_min,x,y) · (α+N)/(α+N-1) = m_N(α) · max(v_min,x,y)
 ```
 
-### 4.2 Numerical verification
+Independently verified by numerical quadrature to **≤3.3e-11 relative error** across 8 test
+cases spanning `x,y` both below `v_min` (tied and distinct), both above, and mixed (§4.2,
+Part B) — the original quadrature check (`p14_auction_english_check.py` Part A) never tested
+`x,y<v_min`, which is exactly why it did not catch this.
 
-**Part A (`p14_auction_spsb_check.py`):** direct Monte Carlo of the mechanism itself (draw
-`N` iid `Uniform(0,V₀=1)` signals, price via `b(X_{(2)})`, average 400,000 draws) across a
-6×5 grid of `(N,α)`: **0/30 cells with `|z|>3.5`** against the closed form (all `|z|≤2.41`).
+**Theorem 1, corrected.** The SPSB (and, §4.5, English) equilibrium bid is `b(x)=v(x,x)`:
 
-**Part B — exact best-response check.** Not merely re-deriving the algebra: for a bidder
-with a FIXED true signal `x=1`, draw the EXACT conditional distribution of rivals'
-signals given `X_1=x` (posterior `V~Pareto(max(v_min,x),α+1)`, then
-`Y_{max}=V·U^{1/(N-1)}`), and sweep the bidder's own bid (parametrized as `b(x')`) to check
-whether any deviation `x'≠x` earns strictly more than truthful bidding, using common random
-numbers for a paired significance test. Across 12 `(N,α)` cells × 10 deviation points
-(800,000 draws/cell): **worst paired z-score of any deviation beating truthful bidding is
-+2.80** (N=2, α=2.0) — not significant at the 3σ level, and entirely consistent with
-multiple-comparison noise across ~120 total tested deviations (expect a handful of
-`|z|>2` by chance). `b(x)=v(x,x)` is confirmed to be a best response, not merely an
-algebraically convenient guess.
+```
+b(x) = m_N(α)·max(v_min,x)            (piecewise: m_N(α)·x for x≥v_min, a CONSTANT
+                                        m_N(α)·v_min for x<v_min)
+```
 
-### 4.3 Robustness of the underlying Bayesian machinery
+**The pooling region is a genuine equilibrium, not an artifact.** For `x<v_min`, a signal's
+*specific* value carries zero incremental information about `V`'s *location* beyond
+"`V≥v_min`" — already common knowledge from the prior — though it still carries *count*
+information (which is why `β=α+N` throughout, not restricted to high signals only). This can
+be verified directly, not just asserted: for a bidder with true signal `x<v_min`, the interim
+expected payoff from reporting any type `x'` is
+`Π(x,x') = m_N(α)·∫_0^{x'}[\max(v_min,x,y)-\max(v_min,y)]f_{Y|X=x}(y)\,dy`. For `x<v_min`,
+the bracket `\max(v_min,x,y)-\max(v_min,y)` is IDENTICALLY ZERO for every `y` (if `y≥v_min`
+both terms equal `y`; if `y<v_min` both terms equal `v_min`) — so `Π(x,x')≡0` for every
+possible bid `x'`, meaning a bidder with `x<v_min` is EXACTLY indifferent among all bids, and
+the flat candidate is (weakly) a best response to itself. For `x≥v_min`, the same integral is
+`m_N(α)·∫_0^{\min(x,x')}[x-\max(v_min,y)]f_{Y|X=x}(y)\,dy` — strictly increasing in
+`\min(x,x')` (the integrand is strictly positive for `y<x`) up to `x'=x`, then flat — so
+`x'=x` is uniquely (among strict improvements) optimal there, exactly as in the original
+argument, now correctly restricted to `x≥v_min`. **Ties among pooled bidders**: since the
+mechanism is second-price, if `k≥2` bidders tie at the pooled bid `m_N(α)v_min` (a
+positive-probability event — the ENTIRE reason the floor matters), the price is that SAME
+value regardless of which tied bidder is declared the winner (price = second-highest BID,
+which equals the tied value whenever ties occur at the top) — so the standard second-price
+revenue formula `\text{price}=b(X_{(N-1)})` (the equilibrium bid function evaluated at the
+true second-highest SIGNAL) remains exactly well-defined despite the atom, and a symmetric
+random tie-break for WHO wins affects nobody's expected payoff (all tied bidders share the
+same posterior, hence the same conditional expected value of the prize).
+
+### 4.2 Numerical verification (corrected, `p14_floor_correction_check.py`, Parts A–H)
+
+**Part A — `P(X_i<v_min)=α/(α+1)`:** direct simulation (`V0~Pareto(v_min,α)` properly drawn,
+2,000,000 draws/cell) across 9 `α` values spanning `[0.05,100]`: **max|z|=2.44** — matches
+the closed form.
+
+**Part B — `v(x,y)` by independent quadrature:** 8 cases, including `x,y<v_min` (tied and
+distinct) that the original check never tried: **max relative error 3.3e-11.**
+
+**Part C — full end-to-end Monte Carlo with `V0` ACTUALLY DRAWN from `Pareto(v_min,α)`**
+(not fixed, the single most important methodological fix, per the task): 12 `(N,α,v_min)`
+cells, 500,000 draws each, `E[\text{price}/V0]` vs. an independent quadrature evaluation of
+`m_N(α)·E_c[g(c)]` (`c=v_min/V0`, `g` defined in §4.4): **max|z|=3.01** (one borderline cell
+out of 12, not significant given multiple comparisons; all others `|z|<2.2`).
+
+**Part D — exact best-response check, extended to sweep BOTH sides of `v_min`.** Same
+common-random-number methodology as the original note's own Part B, now testing `x_true` at
+values below, at, and above `v_min`, across 7 `(N,α)` cells: **worst paired z-score of any
+deviation beating the candidate bid is +1.97**, across 35 total cells — not significant, and
+below the original note's own +2.80 (a stricter check, since it also probes the pooling
+region, and still passes).
+
+**Part E — direct sweep of `c=v_min/V0` itself** (fixing `V0=1`, varying `v_min` over 9
+points from `0.001` to `0.99`, `N∈\{2,3,5,10,30\}`, 600,000 draws/cell, 45 cells total):
+**max|z|=2.63** against the `g(c,N)` closed form of §4.4.
+
+Full results: `research/problem14_lvr_capture_division/results/p14_floor_correction_check_results.json`.
+
+### 4.3 Robustness of the underlying Bayesian machinery (unchanged)
 
 **`p14_auction_english_check.py`, Part A:** the conjugate posterior-mean formula
-`E[V|obs]=z·β/(β-1)` is independently checked by raw numerical quadrature (substitution
-`V=z/(1-t)` mapping the semi-infinite domain to `[0,1)`, avoiding the numerical
-misbehavior of a fixed huge finite cutoff, which was tried first and produced spurious
-errors of 2–8 orders of magnitude — `quad` flagged the integral as "probably divergent" —
-before being corrected) across 6 hand-picked cases spanning `α∈[0.05,10]`, `k∈{0,…,5}`,
-including repeated-tie observations: **max relative error 3.6e-10**.
+`E[V|obs]=z·β/(β-1)` is independently checked by raw numerical quadrature across 6
+hand-picked cases spanning `α∈[0.05,10]`, `k∈{0,…,5}`, including repeated-tie observations:
+**max relative error 3.6e-10.** (This check already used a general `v_min`, but never tested
+observations below it in a full end-to-end auction context — that gap is closed by §4.2's
+new Part B above, which is the SAME quadrature methodology extended to exactly the cases
+that matter.)
 
-### 4.4 Scale-invariance lemma
+### 4.4 Scale-invariance: FALSE per-realization, TRUE in a different aggregate sense —
+CORRECTED
 
-Because `X_i=V₀·U_i` for `U_i~iid Uniform(0,1)` independent of `V₀`, every equilibrium
-quantity (bid, payment, payoff) scales linearly in `V₀`. Hence `p(N,α)` — a *ratio* of two
-such quantities — does not depend on `V₀`, which is what licenses applying the *same* fixed
-share to the *aggregate* `ARB_bar` across many differently-sized contested blocks
-(§6), **provided `N` and `α` are themselves constant across opportunity sizes** — an
-assumption tested and found to matter quantitatively in §6.3.
+**The original lemma is false.** `X_i=V0·U_i`, `U_i~iid\text{Uniform}(0,1)`, so
+`\text{price}/V0 = m_N(α)·\max(v_min/V0, U_{(N-1)})` — genuinely depends on `v_min/V0`, an
+ABSOLUTE scale that does NOT cancel (unlike a purely multiplicative model). The original
+"every equilibrium quantity scales linearly in `V0`, hence the ratio doesn't depend on `V0`"
+argument silently assumed `v_min=0`.
 
-### 4.5 English vs. SPSB: exact equality, and why
+**The corrected per-realization share: a genuine new closed form.** `U_{(N-1)}` (the
+second-highest of `N` iid `\text{Uniform}(0,1)`) is `\text{Beta}(N-1,2)`-distributed. For
+integer `b=2`, the regularized incomplete beta function has the elementary closed form
+`I_x(a,2)=x^a[(a+1)-ax]`, which gives (full derivation in `p14_lib.py`'s
+`g_order_stat_floor` docstring):
 
-`p14_auction_english_check.py`, Part B implements the ACTUAL sequential button-auction
-mechanism (feeding each of the `N-2` lowest revealed signals into the recursive Bayesian
-update one at a time, in their true numeric order — not the SPSB shortcut) and compares its
-revenue to SPSB's on the **same** signal draws (common random numbers) across 5×4 = 20
-`(N,α)` cells (300,000 draws each): **max |English − SPSB| over any single draw, across all
-20 cells, is 4.4e-16** — exact equality, pathwise, not merely in expectation.
+```
+g(c) := E[max(c,U_{(N-1)})] = c^N + (N-1)/(N+1) · (1 - c^{N+1}),      c := v_min/V0 ∈ (0,1]
 
-**Why:** the conditionally-iid-Uniform model's posterior for `V` depends on a set of exact
-observations only through `(max observed, count of observations)` — a sufficiency property
-of the Uniform likelihood (this is the same sufficiency fact underlying the classical
-Bayesian solution to the "German tank problem"). Revealing the specific *values* of the
-`N-2` lowest signals during an ascending auction therefore carries **zero incremental
-information** about `V` beyond their mere count, which SPSB's own tie-conditioning already
-implicitly accounts for. This is not a novel discovery — it is the classical
-conditionally-independent-given-a-common-value corner case of Milgrom–Weber's own general
-theory (their linkage principle's strict inequality requires affiliation *beyond* a single
-shared common factor with conditionally-independent noise around it) — but it had not been
-verified end-to-end, machine-precision, pathwise for this specific tractable model before
-this note.
+p(N,α,v_min/V0) = m_N(α) · g(v_min/V0)
+```
 
-**Honest scope note.** This equality is a genuine finding about the **pure common-value**
-sub-case of MEV specifically (appropriate for arbitrage-execution races, where whoever wins
-realizes the exact same profit `V₀` regardless of which bot executes it) — it is not a claim
-that open and sealed formats never differ for MEV auctions in general. arXiv:2603.16333's own
-lognormal-copula model, built for heterogeneous-cost MEV categories (sandwiches,
-liquidations — where different searchers plausibly have different execution costs, an
-*interdependent*, not pure-common, value structure), is not conditionally-iid in the same
-sense and their own revenue-format gaps (9.9–32% at various `(N,ρ)`) stand on their own
-terms, unaffected by this note's result.
+Sanity checks: `g(0)=(N-1)/(N+1)` (recovers the original formula exactly, as `V0/v_min→∞`);
+`g(1)=1` (the floor always binds when `V0=v_min` exactly, so the winner pays the full prize —
+economically sensible: a certain, deterministic common value under competition should be
+fully bid away). Verified by Monte Carlo: §4.2 Part C (max|z|=3.01 across 12 cells) and Part
+E (max|z|=2.63 across 45 `(N,c)` cells, a direct sweep of `c` itself).
 
-### 4.6 First-price sealed-bid: attempted, not resolved
+**A different, genuinely v_min-invariant aggregate closed form.** Define the
+opportunity-size-weighted aggregate share `P_agg(N,α):=E[\text{price}]/E[V0]`, averaging
+over the model's OWN full `V0~\text{Pareto}(v_min,α)` population (the natural object for
+"total $ to proposer / total $ pie across many contested blocks," matching §6's use case).
+Substituting `T:=v_min/V0~\text{Beta}(α,1)` (a standard Pareto-scaling fact) and integrating
+`g(T)/T` against `T`'s density `α t^{α-1}` (valid for `α>1`, needed for `E[V0]<∞`, an
+ordinary Pareto-mean-existence condition, not an artifact of the floor):
 
-The standard affiliated-values FPSB characterization gives an ODE for the equilibrium bid
-`β(x)`: `β'(x) = [v(x,x)-β(x)]·L(x,x)`, `L(x,x):=f_{Y|X=x}(x)/F_{Y|X=x}(x)` the hazard rate
-of the highest-rival-signal distribution at the tie. For this model,
-`F_{Y|X=x}(x) = β_{post}/(N+β_{post}-1)` and `L(x,x)=(N-1)/x` (derived directly from the same
-conjugate machinery as §4.1 — algebra in scratch notes, not committed, since the result below
-is not being asserted as established). Solving the resulting linear ODE
-`β'(x)+\frac{N-1}{x}β(x)=(N-1)m_N(α)` with the standard boundary condition
-`β(v_{min})=v(v_{min},v_{min})` gives, in general,
-`β(x) = \frac{N-1}{N}m_N(α)x + \frac{m_N(α)v_{min}^N}{N}x^{1-N}`.
+```
+P_agg(N,α) = m_N(α)·(α-1)·[ 1/(α+N-1) + (N-1)/((N+1)(α-1)) - (N-1)/((N+1)(α+N)) ]
+           = 1 - N/(α+N-1)²                                                  (α>1, N≥2)
+```
 
-A first pass at this (which contained and then corrected one sign/arithmetic error in
-solving the ODE, caught only by checking the `v_min→0` limit's implied revenue against
-Milgrom–Weber's proven ranking theorem) still leaves, for finite `v_min>0`, a residual term
-implying `E[\text{FPSB revenue}] - E[\text{SPSB revenue}] = m_N(α)v_{min}^N V_0^{1-N} > 0` —
-**FPSB revenue strictly above SPSB**, which would directly contradict Milgrom & Weber's own
-proven theorem (`English ≥ SPSB ≥ FPSB`, no exceptions, for any affiliated symmetric model).
-Since that theorem is not in question, this residual almost certainly reflects an error
-still remaining in this note's own boundary-condition treatment (most likely the standard
-`β(v_{min})=v(v_{min},v_{min})` condition is not the correct one for a prior-driven `v_min`,
-as opposed to a hard lower bound on the *realized* type distribution in the usual private-values
-telling of this boundary condition — but this was not tracked down). **No FPSB formula is
-presented as established here.** This is exactly the kind of "still open, here is exactly the
-obstruction" outcome this project's own ROADMAP process treats as a valid, expected, reportable
-result, not a gap to paper over — and it directly matters, since FPSB (not SPSB/English) is
-the closer real-world analogue of today's dominant MEV-Boost sealed-bid mechanism.
+The middle expression simplifies to the boxed one after algebra (the `1/(α-1)` terms cancel
+exactly against the outer `(α-1)` factor — the apparent `α>1` singularity in the intermediate
+steps is removable; the underlying justification, `E[V0]<∞`, genuinely does require `α>1`).
+**`v_min` cancels completely** — because `\text{Pareto}(v_min,α)` is itself a pure scale
+family in `v_min` (`V0 =_d v_min·\text{Pareto}(1,α)`), rescaling `v_min` rescales the ENTIRE
+population of contested-block sizes together with the floor, and the ratio of two linearly-
+rescaled quantities is invariant. Sanity checks: as `α→∞` (V0 concentrates at `v_min`, a
+degenerate, fully-known common value), `P_agg→1` — full extraction, the economically correct
+Bertrand-competition limit (a real, useful CORROBORATING check that the correction is right:
+the ORIGINAL formula gave `p(N,α)→(N-1)/(N+1)<1` even as `α→∞`, i.e. it claimed the proposer
+never fully captures a known, certain value even under competition — economically suspicious,
+and now resolved). At `N=1` there is no second bidder; by the SAME convention as the original
+model, `P_agg(1,α):=0` — this is a boundary convention, not the `N→1` limit of the general
+formula (which is `1-1/α²≠0`), a real, honest discontinuity the corrected formula has that
+the original's automatic `(N-1)` factor did not.
+
+Verified by Monte Carlo across 10 `(N,α)` cells (`α>1`), **max relative error 0.37%**,
+INCLUDING an explicit test at three different `v_min` values (`0.1`, `1`, `10`) per cell:
+max spread across `v_min` choices **0.38%** — consistent with Monte Carlo noise alone
+(heavier for small `α`, where `\text{Var}(V0)` itself is large/infinite, an expected,
+honest feature of the heavy-tailed Pareto sample mean, not a defect in the formula), directly
+confirming `v_min` truly drops out (§4.2 Part F).
+
+**A new wrinkle, found only by the task's required parameter sweep: `P_agg` is NOT monotone
+in `N`.** `∂P_agg/∂N ∝ -(α-N-1)/(α+N-1)^3`: negative for `N<α-1`, positive for `N>α-1` — a
+genuine minimum near `N≈α-1`. Swept exhaustively (§5.1): `dP_agg/dN<0` at 85,753/199,200
+finite differences (43%) across the same `N∈[2,500]`, `α∈[1.001,10^4]` grid the original
+note's own §5.1 used; `dP_agg/dα≥0` throughout (0/199,101 violations — monotone increasing
+in affiliation still holds). This is a genuinely new, previously invisible qualitative
+feature the floor introduces, distinct from arXiv:2603.16333's own affiliation-driven
+non-monotonicity (§5.2–§5.3, unaffected and still absent from this model).
+
+### 4.5 English vs. SPSB: exact equality survives the correction
+
+`p14_auction_english_check.py`, Part B's sufficiency argument is UNCHANGED by the floor: the
+posterior for `V` given a set of exact observations depends only on `(max(v_min,\text{obs}),
+\text{count})` (§4.1), and in an ascending auction the `N-2` lowest revealed signals are, by
+construction, always `≤` the tying value `y`, so `\max(v_min,v_1,…,v_{N-2},y)=\max(v_min,y)`
+regardless of their specific sub-`y` values — the floor doesn't disturb the sufficiency
+property at all. Re-verified with the floor properly applied AND `V0` drawn from its real
+prior (`v_min=1.0>0`, `V0~\text{Pareto}(v_min,α)`, not fixed): across 15 `(N,α)` cells,
+300,000 draws each, **max|English−SPSB| over any single draw is 9.8e-4** — at a revenue
+scale of `~2.8×10^7` for the heaviest-tailed cell (`α=0.5`, where `E[V0]` itself is enormous
+in a finite sample), i.e. `~10^{-11}` RELATIVE error — still machine precision, confirming
+the equality is not an artifact of the original, floor-free special case.
+
+**Honest scope note (unchanged):** this equality is a genuine finding about the **pure
+common-value** sub-case of MEV specifically — not a claim that open and sealed formats never
+differ for MEV auctions in general; arXiv:2603.16333's own heterogeneous-cost lognormal-
+copula model is not conditionally-iid in the same sense and their own revenue-format gaps
+stand on their own terms, unaffected by this note's result.
+
+### 4.6 First-price sealed-bid: RESOLVED (originally left open)
+
+**The boundary condition was right; the bug was downstream, in the revenue integral —
+diagnosed and fixed.** The standard affiliated-values FPSB ODE, `β'(x)=[v(x,x)-β(x)]L(x,x)`,
+`L(x,x):=f_{Y|X=x}(x)/F_{Y|X=x}(x)`, is re-derived here using the CORRECTLY-floored
+`F_{Y|X=x}(y)` (worked from the same joint-density machinery as §4.1's `v(x,y)`, full
+derivation in `p14_lib.py`'s `fpsb_bid_high_floor` docstring). For `x≥v_min`, this gives
+`F_{Y|X=x}(x)=(α+1)/(N+α)` and `L(x,x)=(N-1)/x` — **identical to the original note's own
+formula**, because for `x≥v_min` the floor `\max(v_min,x)=x` never binds in this branch's own
+derivation. Solving `β'(x)+\frac{N-1}{x}β(x)=(N-1)m_N(α)` gives the SAME general solution
+the original note quoted: `β(x)=\frac{N-1}{N}m_N(α)x + Cx^{1-N}`.
+
+**The low-region (`x<v_min`) equilibrium, worked out directly (not assumed).** For a bidder
+with true signal `x_0<v_min`, deviating to bid ANY amount `b` strictly above the pooled level
+`m_N(α)v_min` wins outright (beating all other low-signal rivals, who also bid the pooled
+constant) with probability `q^{N-1}` (`q:=α/(α+1)`), at a payoff
+`q^{N-1}[E[V|X_1=x_0,\text{all }N-1\text{ rivals}<v_min] - b]`. The conditional expectation
+here uses a DIFFERENT (censored, not exact) likelihood contribution for each rival
+(`P(X_j<v_min|V)=v_min/V`, not an exact point observation) — but this turns out to give
+EXACTLY THE SAME posterior shape, `\text{Pareto}(v_min,α+N)` (the `v`-power contributed by a
+censored "`<v_min`" observation and an exact observation are identical, `v^{-1}` each, only
+the normalizing constant differs), so `E[V|\ldots]=m_N(α)v_min` — exactly the pooled bid
+itself. Hence the payoff from bidding `b>m_N(α)v_min` is `q^{N-1}[m_N(α)v_min-b]<0` —
+**strictly negative** — while bidding AT OR BELOW the pool gives exactly zero (§4.1's
+tie-lottery argument, identical in structure to SPSB). **This means the FPSB pooling
+equilibrium is, if anything, MORE robust than SPSB's**: SPSB gave total indifference among
+all sub-pool bids; FPSB gives a strict, first-order reason not to overbid (since here you pay
+your OWN bid, not a rival's), with the same weak indifference not to underbid. Verified by
+exact best-response Monte Carlo (same common-random-number methodology as §4.2, now with
+FPSB's own-bid pricing): across 5 `(N,α)` cells × 4 `x_true` values spanning both regions
+(20 cells total, 800,000 draws each), **worst paired z-score of any deviation beating the
+candidate is +2.16** — not significant (§4.6, `p14_floor_correction_check.py` Part I.1).
+
+**Continuity pins the constant `C` — and it EXACTLY MATCHES the original note's own
+boundary condition.** `β(v_min)=m_N(α)v_min` (from the low branch) `=\frac{N-1}{N}m_N(α)v_min
++ Cv_min^{1-N}` (from the high branch) `⟹ C=m_N(α)v_min^N/N` — **algebraically identical**
+to what the original note's own `β(v_{min})=v(v_{min},v_{min})` boundary condition already
+produced. **The boundary condition was never the bug.** The suspected culprit the original
+version flagged ("most likely the standard boundary condition is not the correct one for a
+prior-driven `v_min`") is, precisely stated, a red herring: the boundary VALUE was right all
+along; what was missing was the LOW-BRANCH FUNCTION ITSELF, i.e. the entire flat piece for
+`x<v_min` that the original attempt's revenue calculation never introduced.
+
+**The actual bug, diagnosed and fixed: the original revenue integral silently extrapolated
+the high branch below `v_min`, where it diverges.** `E[\text{FPSB}]=E[β(X_{(N-1)})]` requires
+the CORRECT piecewise `β`; applying the high-branch formula
+`\frac{N-1}{N}m_N(α)x+Cx^{1-N}` unconditionally (as if valid for all `x`, including
+`x<v_min`) makes the integral genuinely DIVERGE: near `x=0`, `x^{1-N}` against the
+second-order-statistic density (`∝x^{N-2}` near 0) integrates like `∫x^{-1}dx`, a
+LOGARITHMIC divergence — confirmed directly by quadrature at shrinking lower cutoffs
+(`N=5,α=2,v_min=1`: the "wrong" integral from `\epsilon` to `1` grows `17.5→28.2→38.9→49.7→
+60.4` as `\epsilon:10^{-2}→10^{-6}`, visibly unbounded, while the CORRECT piecewise integral
+converges cleanly to `1.167`, §4.6 Part I.2). This single mechanism — treating a
+below-the-floor extrapolation as valid, exactly the same species of error as the SPSB bug —
+fully explains, and is entirely consistent with, the original note's own reported "FPSB
+revenue > SPSB revenue" contradiction: an unboundedly-inflated (in the limit, infinite)
+naive revenue estimate will of course exceed SPSB's.
+
+**Fixed: English ≥ SPSB ≥ FPSB is restored and verified.** Using the correct piecewise price
+rule for FPSB (flat below `v_min`, the (unchanged) ODE solution above it) against the
+correctly-floored SPSB/English revenue (§4.5), across 6 `(N,α)` cells with `V0` properly
+drawn from `\text{Pareto}(v_min,α)`, 400,000 draws each: `E[\text{English}]=E[\text{SPSB}]
+≥E[\text{FPSB}_{\text{correct}}]` holds in **all 6/6 cells** (e.g. `N=5,α=1.0`:
+`10.08≥10.08≥8.18`; `N=10,α=2.0`: `1.857≥1.857≥1.719`), while the naive unfloored rule
+(`\text{FPSB}_{\text{wrong}}`) VIOLATES the ranking in 5/6 finite-sample cells (its own
+divergence makes its Monte Carlo mean unstable and sample-dependent — the quadrature check
+above is the decisive, not merely illustrative, demonstration of the divergence; the 6th
+cell's finite sample happened not to draw a tiny enough second-highest signal to reveal it,
+consistent with a genuine but slow — logarithmic — divergence, not a contradiction of the
+quadrature result). **A closed form for `E[\text{FPSB}]` itself exists** (the same
+`u:=X_{(N-1)}/V0\sim\text{Beta}(N-1,2)` substitution used for SPSB's `g(c)`, integrated
+piecewise against the correct price rule) **but involves an elementary `\ln(c)` term** in
+addition to a polynomial in `c=v_min/V0` — a genuine, qualitative structural difference from
+SPSB's purely-polynomial `g(c)`, traceable directly to the `x^{1-N}` term in the FPSB high
+branch (absent from SPSB's linear-in-`x` bid). The full symbolic reduction of this
+expression is not carried to a single simplified closed form here (the piecewise-quadrature
+verification above is treated as decisive; a complete closed form is a natural, bounded
+follow-up, not attempted further in this pass) — this is exactly the kind of partial,
+honestly-scoped result this project's own house rule treats as a valid outcome, now
+delivering a genuine RESOLUTION of the equilibrium and the ranking, with only the LAST
+algebraic simplification step of the revenue formula left as an open cosmetic item.
+
+### 4.7 Why the bug survived three adversarial verification passes, reproduced mechanically
+
+Per the task's explicit request, this is not merely asserted but reproduced: both original
+checks that exercise the auction layer's headline revenue formula
+(`p14_auction_spsb_check.py` Part A, `p14_auction_english_check.py`'s revenue-comparison
+Part B) fix the true common value at `V0=1.0` and draw signals as `V0·\text{Uniform}(0,1)`
+directly — `v_min` is never used to generate a signal in either script (the English check's
+Part B literally calls its price formula with `v_min=0.0`). `p14_floor_correction_check.py`
+Part D reruns the ORIGINAL check verbatim, at 5 different `v_min` values (`10^{-6}` to `3`):
+it "passes" (relative error `<0.1%`) at **every single one**, because `v_min` structurally
+never enters the check at all — changing it cannot possibly move the result. Redrawing `V0`
+from its own real `\text{Pareto}(v_min,α)` prior instead (still applying the SAME
+uncorrected, unfloored formula) reproduces the SAME "pass" only because, in this particular
+demonstration cell (`N=5,α=2.0`), the uncorrected formula IS being evaluated against its own
+(correct, for that formula) large-`V0` asymptotic target — the decisive divergence is shown
+instead in §4.2 Parts C and E, and §4.6's quadrature check, all of which required both
+drawing `V0` from the real prior AND comparing against the CORRECT (not the original) closed
+form to reveal the gap. **The single fix that matters is exactly the one the task named**:
+draw `V0` from its actual prior so that signals below `v_min` occur at their true, often
+substantial, frequency (`P(X_i<v_min)=α/(α+1)`, §4.1) — a check that only ever evaluates
+`V0=1` fixed, or `v_min=0`, cannot expose a bug that is entirely about what happens when
+`v_min` is a non-negligible fraction of `V0`.
 
 ---
 
 ## 5. Self-adversarial check: does the division formula survive sweeping, and does it
-reproduce the survey's flagged puzzle?
+reproduce arXiv:2603.16333's own non-monotonicity finding?
 
 *Per the task's explicit instruction: actively try to break the headline division formula
-across a real swept range of N, affiliation, block-time variance, and fee rate — not just at
-one convenient point.*
+across a real swept range of N, affiliation, block-time variance, fee rate — and now also
+`v_min/V0`, per the 2026-08-14 correction — not just at one convenient point.*
 
-### 5.1 Exhaustive monotonicity sweep (`p14_nonmonotonicity_check.py`, Part A)
+### 5.1 Exhaustive monotonicity sweep: the original (asymptotic) formula still holds; the
+NEW aggregate formula does NOT (`p14_nonmonotonicity_check.py` Part A,
+`p14_floor_correction_check.py` Part J)
 
-`N∈{2,…,500}` (499 values) × `α∈` 400 log-spaced points in `[10⁻³,10⁴]` = **199,600 grid
-points**. At every point: `p(N,α)∈((N-1)/(N+1), N/(N+1))⊂(0,1)` — **0 violations**. Every
-adjacent finite difference in `N` (fixed `α`) is `≥0` — **0/199,200 negative**. Every
-adjacent finite difference in `α` (fixed `N`) is `≤0` (i.e. `p` is monotone *increasing* in
-affiliation, `1/α`) — **0/199,101 positive**. The closed form's monotonicity is not a
-one-point artifact; it holds throughout its entire natural domain. An analytic check
-confirms this is not a numerical coincidence: `∂p/∂N>0` and `∂p/∂α<0` follow directly from
-`m_N(α)=1+1/(α+N-1)` being strictly decreasing in both `α` and (for the `(N-1)/(N+1)` factor)
-in `N` in the relevant combination — a two-line calculus argument, cross-checked against the
-199,600-point sweep, not merely asserted.
+**The original formula, now correctly understood as the exact `V0/v_min→∞` limit of the
+corrected per-realization share (§4.4), is UNCHANGED and re-confirmed here exactly as
+before:** `N∈{2,…,500}` (499 values) × `α∈` 400 log-spaced points in `[10⁻³,10⁴]` = **199,600
+grid points**. At every point: `p(N,α)∈((N-1)/(N+1), N/(N+1))⊂(0,1)` — **0 violations**.
+Every adjacent finite difference in `N` (fixed `α`) is `≥0` — **0/199,200 negative**. Every
+adjacent finite difference in `α` (fixed `N`) is `≤0` — **0/199,101 positive**. This remains
+correct as a statement about the large-`V0`/negligible-`v_min` corner of the model; it is
+simply no longer the whole story once `v_min/V0` is not negligible.
 
-### 5.2 Does it reproduce arXiv:2603.16333's own flagged non-monotonicity puzzle?
+**The corrected AGGREGATE formula, `P_agg(N,α)=1-N/(α+N-1)²` (§4.4), does NOT share this
+monotonicity in `N`** — a genuinely new finding, found only because the correction's own
+required re-sweep (per this project's own "actively sweep a real range of parameters, don't
+report a claim as general based on one checked point" house rule) actually checked it rather
+than assuming the original result would simply carry over. Same grid shape (`N∈[2,500]`,
+`α∈[1.001,10^4]`, `α>1` required for `P_agg` to be meaningful, 199,600 points): `dP_agg/dN<0`
+at **85,753/199,200** finite differences (**43%** — `P_agg` genuinely dips before rising,
+with a minimum near `N≈α-1`, confirmed analytically: `∂P_agg/∂N ∝ -(α-N-1)/(α+N-1)^3`,
+negative for `N<α-1`). `dP_agg/dα≥0` holds throughout — **0/199,101 violations** — so
+monotonicity in affiliation strength is preserved even though monotonicity in `N` is not.
+All values remain in `[0,1]` (checked, `True`). This is a genuinely new qualitative wrinkle
+the floor correction introduces, not present in the original (asymptotic) formula, and
+distinct in mechanism from arXiv:2603.16333's own affiliation-driven non-monotonicity (§5.2,
+below) — this one is about `N` at fixed `α`, not about `ρ`/affiliation at fixed `N`, and it
+survives even though this note's model remains structurally unable to reproduce
+arXiv:2603.16333's own finding (§5.2–§5.3, unaffected by this correction).
 
-**No.** Since §5.1 already shows the formula is monotone *everywhere* in its own domain, it
-cannot exhibit their interior-peak phenomenon. This section checks whether that is a genuine,
-substantive difference in mechanism, or whether this note's own model was simply too
-restrictive to see it.
+### 5.2 Does it reproduce arXiv:2603.16333's own large-N/high-affiliation non-monotonicity
+finding? — citation framing CORRECTED 2026-08-14
+
+**No.** Since §5.1 shows the ORIGINAL (asymptotic) formula is monotone *everywhere* in its
+own domain, it cannot exhibit their interior-peak-in-`ρ` phenomenon. This section checks
+whether that is a genuine, substantive difference in mechanism, or whether this note's own
+model was simply too restrictive to see it. **Framing correction:** the original version of
+this section (and §1.3, and the survey document it quotes) described arXiv:2603.16333 as
+having "flagged" this as "unexplained" and "open," with this note "first to explain" it. A
+direct primary-source check (`arxiv.org/html/2603.16333v1`, fetched independently) found this
+mischaracterized: the paper explains the mechanism itself, in the same sentence it reports
+the finding (quoted in full below) — it is never called open or unexplained anywhere in the
+paper. Corrected throughout this section; the substantive technical comparison below (which
+was always this note's own, separate contribution — a scope/mechanism explanation for why
+THIS note's OWN model cannot reproduce the effect, not a claim to be resolving their open
+problem) is unchanged.
 
 `p14_nonmonotonicity_check.py`, Part B independently reproduces arXiv:2603.16333's own
 lognormal-Gaussian-copula model with fresh code, using their own fitted MLE parameters
@@ -415,8 +784,9 @@ construction — no signal can exceed the true prize), while the lognormal-copul
 second-order-statistic **grows without bound** (963.6/5.4 ≈ 178× larger at N=100 vs N=2,
 purely from having more independent heavy-tailed draws to select an extreme from). This
 "right-tail amplification from independent draws" is exactly the mechanism arXiv:2603.16333
-itself names for its own puzzle (large N, near-perfect affiliation collapses the
-order-statistic spread that the *independent*-draw amplification otherwise supplies) — and
+itself names, and explains (§0 preamble, §5.2), for its own finding (large N, near-perfect
+affiliation collapses the order-statistic spread that the *independent*-draw amplification
+otherwise supplies) — and
 it is structurally impossible in a model whose signals cannot exceed the true realized value
 of the thing being contested.
 
@@ -438,6 +808,23 @@ sub-questions, not that one is wrong.
 *Illustrative parameters only — no real DEX/MEV data was fetched or fit in this attempt (an
 honest scope gap, flagged again in §7); `sigma=0.03`/day, `gamma=0.003` (30bp, a common
 Uniswap v3 tier), `lambda=7200`/day (≈12-second Ethereum blocks), `L=1`.*
+
+**Ripple-effect note from the 2026-08-14 correction, flagged not rebuilt.** This section's
+code (`p14_composed_pipeline.py`) calls `proposer_share_spsb(N,α)` directly, with no `v_min`
+anywhere — i.e. it implicitly uses the `V0≫v_min` asymptotic formula, now understood
+precisely as such (§4.4). This remains a legitimate illustrative simplification, but per the
+corrected §4.4 it is NOT exactly scale-invariant in reality once individual trade sizes vary
+by orders of magnitude, as they empirically do (arXiv:2603.16333's own dataset spans "sub-cent
+transactions to individual events worth millions of dollars," twelve orders of magnitude).
+The alternative, exactly `v_min`-invariant aggregate closed form `P_agg(N,α)=1-N/(α+N-1)²`
+(§4.4) requires `α>1`, which THIS section's own `alpha_list=[0.1,1.0,5.0,20.0]` (§6.2) does
+not uniformly satisfy — for `α≤1`, `E[V0]` itself is infinite under the model's own Pareto
+assumption, so even the notion of a well-defined dollar-weighted aggregate share needs care,
+a genuine structural fact independent of the floor bug. Rebuilding §6 with a per-trade-
+size-aware division (using `p(N,α,v_min/V0)` at each individual trade's own realized profit,
+not a single flat share) is a natural next step, not carried out in this pass — the tables
+and numbers below are left exactly as originally computed, now correctly understood as an
+asymptotic simplification rather than an exact result.
 
 ### 6.1 Baseline
 
@@ -517,53 +904,95 @@ error in treating the composed formula as a single flat split of the aggregate.
 
 ---
 
-## 7. What is and is not established
+## 7. What is and is not established (updated 2026-08-14)
 
-- **Established, re-derived and independently re-verified (not merely cited):** the
-  continuous-time LVR closed form (MMRZ) — pathwise Itô identity (§2.1), rms pathwise gap
-  shrinking at the expected `O(√dt)` rate over a 64× step-count refinement, in-expectation
-  check `z=-0.046` (§2.2).
-- **Established, cited and independently simulation-verified:** MMR's `P_trade=1/(1+η)`
-  no-trade-band probability — 0/27 cells `>3σ` via an exact (zero-discretization-error)
-  jump-time simulation (§3.2). MMR's own full semi-closed-form `ARB_bar` integral over the
-  stationary mispricing density was **not** independently re-derived here (a genuine scope
-  limit, not attempted) — this note instead builds its own arbitrage-profit input from a
-  fresh, hand-derived, independently-verified formula (next item) and direct simulation.
+- **Established, re-derived and independently re-verified (not merely cited), UNTOUCHED by
+  this correction:** the continuous-time LVR closed form (MMRZ) — pathwise Itô identity
+  (§2.1), rms pathwise gap shrinking at the expected `O(√dt)` rate over a 64× step-count
+  refinement, in-expectation check `z=-0.046` (§2.2).
+- **Established, cited and independently simulation-verified, UNTOUCHED:** MMR's
+  `P_trade=1/(1+η)` no-trade-band probability — 0/27 cells `>3σ` via an exact
+  (zero-discretization-error) jump-time simulation (§3.2). MMR's own full semi-closed-form
+  `ARB_bar` integral over the stationary mispricing density was **not** independently
+  re-derived here (a genuine scope limit, not attempted) — this note instead builds its own
+  arbitrage-profit input from a fresh, hand-derived, independently-verified formula (next
+  item) and direct simulation.
 - **Established, new, hand-derived, and verified to ≤1.3e-11 relative error against
-  brute-force optimization:** the exact constant-product-with-proportional-fee arbitrage
-  profit function, both trade directions (§3.1) — not previously stated in closed form in
-  either cited paper.
-- **Established, new, closed-form, and the note's central contribution (Theorem 1, §4.1):**
-  the SPSB/English priority-auction division formula
-  `p(N,α)=(α+N)(N-1)/[(α+N-1)(N+1)]` for the conditionally-iid-Uniform(0,V)/Pareto(v_min,α)
-  pure-common-value model — verified by direct Monte Carlo (0/30 cells `>3.5σ`, §4.2), by an
-  exact best-response equilibrium check (worst paired z=+2.80 across ~120 tested
-  deviations, consistent with noise, §4.2), and by an independent quadrature check of the
-  underlying conjugate posterior-mean formula (≤3.6e-10 relative error, §4.3).
-- **Established, exact (machine precision, pathwise), and correctly scoped:** English and
-  SPSB auctions coincide exactly in this model (§4.5) — the classical
-  conditionally-independent-given-V corner case of Milgrom–Weber's own theory, confirmed
-  end-to-end here for the first time in this tractable form, but explicitly **not** a general
-  claim that open and sealed formats never differ for MEV auctions (§4.5's own scope note).
-- **Established, exhaustively swept, no violations found:** the division formula's
-  monotonicity in `N` and in affiliation strength holds at all 199,600 checked grid points
-  spanning `N∈[2,500]`, `α∈[10⁻³,10⁴]` (§5.1) — this is the house-style "actively try to
-  break it" requirement discharged in full, not merely asserted.
-- **Established, and a genuine, substantive (not merely negative) finding:** this note's
-  closed form does NOT reproduce arXiv:2603.16333's own flagged large-N/high-affiliation
-  non-monotonicity puzzle, and the reason is identified and numerically demonstrated —
-  bounded (order statistics capped at the true prize `V₀`) vs. unbounded (lognormal,
-  order statistics grow without bound as `N` grows) support, a real, checkable, mechanistic
-  difference (§5.2–§5.3), not a refutation of either model.
-- **Refuted as it stood, replaced by an honest non-result, per this project's own house
-  rule:** the first-price sealed-bid extension (§4.6) — a first derivation contained and
-  then surfaced an internal inconsistency with Milgrom–Weber's own proven revenue-ranking
-  theorem that this note could not resolve in the time available. No FPSB formula is
-  asserted as established. This matters directly: FPSB, not SPSB/English, is the closer
-  real-world analogue of today's dominant MEV-Boost sealed-bid auction mechanism, so the
-  survey's own "Open vs. Sealed" framing is only half-answered here (Open = SPSB/English
-  resolved and shown to coincide; one flavor of Sealed = FPSB left open).
-- **Not established / explicitly out of scope of this attempt:**
+  brute-force optimization, UNTOUCHED:** the exact constant-product-with-proportional-fee
+  arbitrage profit function, both trade directions (§3.1) — not previously stated in closed
+  form in either cited paper.
+- **Established, new, closed-form, CORRECTED 2026-08-14 (Theorem 1, §4.1):** the
+  SPSB/English priority-auction bid is PIECEWISE, `b(x)=m_N(α)·max(v_min,x)` — the original
+  `b(x)=m_N(α)·x` dropped a required posterior floor, confirmed real by an independent
+  from-scratch re-derivation (§4.1) and by `P(X_i<v_min)=α/(α+1)`, a substantial,
+  often-dominant probability (§4.1, §4.2 Part A). The corrected per-realization proposer
+  share `p(N,α,v_min/V0)=m_N(α)·g(v_min/V0)` is a genuine new closed form (§4.4), verified by
+  Monte Carlo to `|z|≤3.0` (12 cells, §4.2 Part C) and `|z|≤2.6` (45 cells, §4.2 Part E), by
+  an exact best-response check extended across the pooling region (worst z=+1.97, 35 cells,
+  §4.2 Part D), and by independent quadrature of the underlying `v(x,y)` posterior
+  (≤3.3e-11 relative error, 8 cases including `x,y<v_min`, §4.1–§4.2 Part B). The ORIGINAL
+  formula `p(N,α)=(α+N)(N-1)/[(α+N-1)(N+1)]` survives exactly, reinterpreted as this
+  corrected formula's `V0/v_min→∞` limit.
+- **Established, new, closed-form, and genuinely `v_min`-invariant (§4.4), a positive
+  by-product of the correction:** the opportunity-size-weighted aggregate share
+  `P_agg(N,α)=1-N/(α+N-1)²`, verified by Monte Carlo to ≤0.37% relative error across 10
+  `(N,α)` cells, including an explicit v_min-invariance test (max spread 0.38% across three
+  different `v_min` values at fixed `(N,α)`, §4.2 Part F). Requires `α>1` (an ordinary
+  Pareto-mean-existence condition). At `α→∞`, `P_agg→1` (full extraction under a
+  near-certain common value) — an economically sensible limit the ORIGINAL formula got
+  wrong (it implied `p→(N-1)/(N+1)<1` even as uncertainty vanished), a corroborating sanity
+  check for the correction's direction, not merely its arithmetic.
+- **Established, exact (machine precision, pathwise), correctly scoped, RE-VERIFIED with the
+  floor and a properly-drawn `V0` (§4.5):** English and SPSB auctions still coincide exactly
+  in this model once the floor is applied — max|English−SPSB| over any draw across 15 cells
+  with `v_min>0`, `V0~Pareto(v_min,α)` actually drawn, is `9.8e-4` (`~10⁻¹¹` relative at the
+  heaviest-tailed cell's `~2.8e7` revenue scale) — still the classical
+  conditionally-independent-given-V corner case of Milgrom–Weber's own theory, still
+  explicitly **not** a general claim that open and sealed formats never differ for MEV
+  auctions (§4.5's own scope note, unchanged).
+- **Established, exhaustively swept, CORRECTED/EXTENDED 2026-08-14 (§5.1):** the ORIGINAL
+  (now: asymptotic) formula's monotonicity in `N` and `α` re-confirmed unchanged at all
+  199,600 grid points. The NEW aggregate formula `P_agg(N,α)` is **NOT** monotone in `N`
+  (43% of 199,200 finite differences negative, a genuine minimum near `N≈α-1`) though it
+  remains monotone in `α` (0/199,101 violations) — a real, previously invisible qualitative
+  feature the floor correction introduces, found only by the required re-sweep, not assumed
+  away.
+- **Established, and a genuine, substantive (not merely negative) finding, with its citation
+  framing CORRECTED 2026-08-14:** this note's closed form does NOT reproduce
+  arXiv:2603.16333's own large-N/high-affiliation non-monotonicity finding, and the reason is
+  identified and numerically demonstrated — bounded (order statistics capped at the true
+  prize `V₀`) vs. unbounded (lognormal, order statistics grow without bound as `N` grows)
+  support, a real, checkable, mechanistic difference (§5.2–§5.3). The finding is **not**
+  "flagged as unexplained/open" by its source, as this note's first version claimed —
+  arXiv:2603.16333 explains its own mechanism in the same breath it reports it (§0 preamble,
+  §1.3, §5.2) — this note's own scope-boundary point stands on its own, correctly no longer
+  framed as resolving someone else's open problem.
+- **RESOLVED 2026-08-14 (originally left as an honest non-result):** the first-price
+  sealed-bid extension (§4.6). The original boundary condition is confirmed CORRECT; the
+  actual bug was a naive unfloored revenue integral that genuinely diverges (confirmed by
+  quadrature at shrinking cutoffs) — exactly explaining the original "FPSB revenue > SPSB
+  revenue" contradiction. The corrected piecewise strategy is a verified best response
+  (worst z=+2.16, 20 cells, §4.6) and restores English ≥ SPSB ≥ FPSB (6/6 cells, §4.6). One
+  remaining cosmetic item: a fully-reduced single closed form for `E[\text{FPSB}]` (which
+  provably contains an elementary `ln(c)` term, unlike SPSB's pure polynomial `g(c)`) is not
+  carried to its final simplified form here — the piecewise-quadrature verification is
+  treated as decisive; full algebraic reduction is a natural, bounded follow-up.
+- **Fixed, a housekeeping/citation correction, independently found by two verifiers
+  (§0 preamble, §1.3, §5.2):** the mischaracterization of arXiv:2603.16333's own
+  non-monotonicity finding as a "flagged, unexplained puzzle" is corrected throughout this
+  note. `papers/market_dynamics_survey_area9.md` (line 346), the shared survey document this
+  note quotes, carries the same mischaracterization and was intentionally NOT edited here
+  (out of this task's scope, shared across other problems/branches) — flagged so it is not
+  silently inherited again by a future attempt reading that survey.
+- **New, honestly flagged, not fixed:** §6's composed pipeline implicitly uses the
+  `V0≫v_min` asymptotic share formula throughout (no `v_min` in its code at all), which per
+  the correction above is not exactly scale-invariant once trade sizes vary by orders of
+  magnitude, as they empirically do; and its own `alpha_list` includes `α≤1` values for
+  which even the `v_min`-invariant aggregate `P_agg` is undefined (`E[V0]=∞`). Neither issue
+  is specific to §6's ILLUSTRATIVE numbers being wrong in an absolute sense (no real data
+  underlies them either way) — both are flagged as scope notes for a future rebuild (§6).
+- **Not established / explicitly out of scope of this attempt (carried over, unaffected by
+  this correction unless noted):**
   - **No real DEX/MEV data was fetched, fit, or tested against.** §6's numbers are
     illustrative (round, plausible parameters), not calibrated. Per this project's own
     standing practice (problems 3, 6, 12), a genuinely open mathematical question is
@@ -582,17 +1011,29 @@ error in treating the composed formula as a single flat split of the aggregate.
     `λ`) — §6.4 quantifies (illustratively, not from real data) a 3.23% relative error this
     assumption can introduce once opportunity-size-dependent competition is allowed; the
     general functional form `N(V₀)` is not derived from any economic microfoundation here.
-  - **FPSB is unresolved** (§4.6) — see above.
+    (This interacts with the new `v_min/V0`-dependence too, per §6's ripple-effect note
+    above — not quantified jointly here.)
+  - **A fully-reduced closed form for `E[\text{FPSB revenue}]`** is not carried to its final
+    simplified form (§4.6) — the piecewise-quadrature verification stands in for it.
   - **Only bivariate/`N`-searcher, single-prize auctions per block are modeled** — no
     treatment of a searcher submitting bundles across multiple simultaneous opportunities,
     no treatment of builder-level bundling/aggregation strategies beyond the single-prize
     priority auction itself, and no treatment of the gas-fee-floor extension MMR's own §6
     covers (which this note's §6 also does not incorporate).
-  - **This attempt has not yet been independently adversarially verified** (per this
-    project's own two-step process, `ROADMAP.md` "Process per problem"). §5's
-    self-adversarial sweep is this attempt's own best effort to break its own headline claim,
-    not a substitute for a separate verification pass — and per problem 12's own precedent,
-    a self-checked "no counterexample found" is not the same epistemic status as
+  - **Non-uniqueness of the low-region equilibrium, an honest wrinkle surfaced by this
+    correction itself (§4.1).** The flat pooling strategy is A best response for SPSB (a
+    bidder with `x<v_min` is exactly indifferent among ALL bids, given rivals follow the
+    flat candidate) but the argument does not, by itself, rule out other, non-flat,
+    individually-rational strategies for the pooled region under a DIFFERENT self-consistent
+    candidate — the flat strategy is reported as the natural, continuous, revenue-formula-
+    preserving selection (and is the one verified numerically throughout), not proven to be
+    the unique equilibrium in the full strategy space.
+  - **This attempt (and, now, this correction pass) has not yet been independently
+    adversarially re-verified** (per this project's own two-step process, `ROADMAP.md`
+    "Process per problem"). This pass's own numerical checks (§4.2, §4.6) are this
+    correction's own best effort to verify its own repaired claims, not a substitute for a
+    separate, independent verification pass — and per problem 12's own precedent, a
+    self-checked "no counterexample found" is not the same epistemic status as
     "independently verified none exists."
 
 ---
@@ -603,10 +1044,18 @@ error in treating the composed formula as a single flat split of the aggregate.
 cd research/problem14_lvr_capture_division
 python p14_lvr_continuous_check.py       # sec 2: pathwise + in-expectation LVR check
 python p14_fee_arb_profit_check.py       # sec 3: CPMM-fee profit formula + P_trade check
-python p14_auction_spsb_check.py         # sec 4.2: SPSB closed form + best-response check
-python p14_auction_english_check.py      # sec 4.3-4.5: conjugate posterior + English=SPSB
+python p14_auction_spsb_check.py         # sec 4.2 (original, floor-free): SPSB closed form
+                                          #   + best-response check -- kept for the sec 4.7
+                                          #   bug-survival demonstration, NOT the corrected result
+python p14_auction_english_check.py      # sec 4.3, 4.5: conjugate posterior + English=SPSB
+python p14_floor_correction_check.py     # sec 4.1-4.2, 4.4-4.6: CORRECTED floor-aware auction
+                                          #   layer -- posterior floor, piecewise SPSB/FPSB bid,
+                                          #   scale-(non-)invariance, P_agg, FPSB resolution
 python p14_nonmonotonicity_check.py      # sec 5: exhaustive sweep + 2603.16333 reproduction
+                                          #   (P_agg's own N-monotonicity sweep is sec 5.1's
+                                          #   Part J, inside p14_floor_correction_check.py)
 python p14_composed_pipeline.py          # sec 6: full LP/searcher/proposer division tables
+                                          #   (asymptotic formula -- see sec 6's ripple-effect note)
 python p14_verdict.py                    # assembles headline numbers into results/p14_verdict.json
 ```
 
