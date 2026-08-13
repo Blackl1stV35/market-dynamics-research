@@ -1,0 +1,63 @@
+{
+  "theorem1_no_free_lunch": {
+    "population_level_shape_invariance": "Omega, Delta21 exactly invariant (relative spread ~1e-15, machine precision) across 6 genuinely different AR(k) shapes at fixed kappa_eff, per p12_formula_check.py Part C.",
+    "gfevd_varies_at_fixed_kappa_eff": {
+      "1": {
+        "S_returns_min": 30.27605477388843,
+        "S_returns_max": 30.27605477388843,
+        "S_levels_min": 16.075105993408066,
+        "S_levels_max": 16.075105993408066
+      },
+      "5": {
+        "S_returns_min": 28.325076881636747,
+        "S_returns_max": 30.140747664459553,
+        "S_levels_min": 16.075105993408066,
+        "S_levels_max": 16.07510599340808
+      },
+      "10": {
+        "S_returns_min": 28.288750973135357,
+        "S_returns_max": 30.07508064548361,
+        "S_levels_min": 16.075105993408066,
+        "S_levels_max": 16.07510599340808
+      },
+      "40": {
+        "S_returns_min": 28.284316730067182,
+        "S_returns_max": 30.040240386237492,
+        "S_levels_min": 16.075105993408066,
+        "S_levels_max": 16.07510599340808
+      }
+    },
+    "finite_sample_confirms_asymptotic_flatness_but_with_a_caveat": {
+      "spread_pct_by_Theta": {
+        "Theta_100": "18.2% (MC noise floor ~1.6%)",
+        "Theta_200": "14.6% (MC noise floor ~1.6%)",
+        "Theta_400": "9.5% (MC noise floor ~1.6%)",
+        "Theta_800": "8.2% (MC noise floor ~1.8%)",
+        "Theta_3200": "8.1% (MC noise floor ~2.6%)"
+      },
+      "note": "population Var(beta_hat)-scale is exactly shape-flat (Theorem 1), and the finite-T Monte Carlo (p12_genericity_check.py) shows the shape-dependence shrinking substantially (18%->8%) as Theta grows from 100 to 800, then plateauing near 8% out to Theta=3200 -- 3-4x the per-shape MC noise floor, plausibly an order-statistics range effect across 6 shapes but not conclusively distinguished from a small non-vanishing residual with the compute used here. At realistic training spans (Theta~100-400, matching problem 7's own worked calibration table) a real ~10-18% finite-sample shape effect is present and NOT derived analytically in this attempt."
+    }
+  },
+  "theorem2_common_factor_restriction": {
+    "spearman_rho_Omega_vs_spillover": 0.9999999999999999,
+    "both_exactly_monotone_in_c": true
+  },
+  "adversarial_counterexample_regime_link": {
+    "exact_coupling_spearman_rho": 0.8761538461538461,
+    "degradation_by_shape_noise_sd": {
+      "0.0": 0.901500938086304,
+      "0.02": 0.9183864915572235,
+      "0.05": 0.901688555347092,
+      "0.1": 0.7120075046904316,
+      "0.2": 0.10938086303939965,
+      "0.4": -0.1836772983114447,
+      "0.8": -0.4812382739212009
+    },
+    "note": "correlation collapses from ~0.90 to statistically insignificant (rho=0.11, p=0.50) once independent shape noise at ~1/3 of the regime-loading scale is added on top of the shared regime -- the positive result needs near-EXACT common-factor coupling, not merely 'correlated on average'."
+  },
+  "problem7_bridge": {
+    "delta_vu_continuum_limit_confirms_chi_sigma_sigmaB_over_kappa": true,
+    "relative_error_equals_kappa_times_dt_exactly": true,
+    "gamma0_corner_gfevd_levels_convention_is_exactly_degenerate": true
+  }
+}
