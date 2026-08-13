@@ -1,0 +1,635 @@
+{
+  "feasibility_threshold_table": [
+    {
+      "gamma": 0.1,
+      "feasible": false,
+      "theta_lower_bound_1_over_gamma": 10.0,
+      "feasible_theta_range": null
+    },
+    {
+      "gamma": 0.3,
+      "feasible": false,
+      "theta_lower_bound_1_over_gamma": 3.3333333333333335,
+      "feasible_theta_range": null
+    },
+    {
+      "gamma": 0.5,
+      "feasible": false,
+      "theta_lower_bound_1_over_gamma": 2.0,
+      "feasible_theta_range": null
+    },
+    {
+      "gamma": 0.8,
+      "feasible": false,
+      "theta_lower_bound_1_over_gamma": 1.25,
+      "feasible_theta_range": null
+    },
+    {
+      "gamma": 1.0,
+      "feasible": false,
+      "theta_lower_bound_1_over_gamma": 1.0,
+      "feasible_theta_range": null
+    },
+    {
+      "gamma": 1.01,
+      "feasible": true,
+      "theta_lower_bound_1_over_gamma": 0.9900990099009901,
+      "feasible_theta_range": [
+        0.9900990099009901,
+        1.0
+      ]
+    },
+    {
+      "gamma": 1.2,
+      "feasible": true,
+      "theta_lower_bound_1_over_gamma": 0.8333333333333334,
+      "feasible_theta_range": [
+        0.8333333333333334,
+        1.0
+      ]
+    },
+    {
+      "gamma": 1.5,
+      "feasible": true,
+      "theta_lower_bound_1_over_gamma": 0.6666666666666666,
+      "feasible_theta_range": [
+        0.6666666666666666,
+        1.0
+      ]
+    },
+    {
+      "gamma": 2.0,
+      "feasible": true,
+      "theta_lower_bound_1_over_gamma": 0.5,
+      "feasible_theta_range": [
+        0.5,
+        1.0
+      ]
+    },
+    {
+      "gamma": 3.0,
+      "feasible": true,
+      "theta_lower_bound_1_over_gamma": 0.3333333333333333,
+      "feasible_theta_range": [
+        0.3333333333333333,
+        1.0
+      ]
+    },
+    {
+      "gamma": 5.0,
+      "feasible": true,
+      "theta_lower_bound_1_over_gamma": 0.2,
+      "feasible_theta_range": [
+        0.2,
+        1.0
+      ]
+    },
+    {
+      "gamma": 10.0,
+      "feasible": true,
+      "theta_lower_bound_1_over_gamma": 0.1,
+      "feasible_theta_range": [
+        0.1,
+        1.0
+      ]
+    }
+  ],
+  "numeric_illustration": {
+    "k_n=n^0.5": {
+      "gamma=0.5": {
+        "theta_used": 0.99,
+        "values_at_each_n": [
+          5.721369546523264,
+          7.651560209006901,
+          10.232929922807541,
+          13.685163802518217,
+          18.30206106311056,
+          24.476538534101465,
+          32.73406948788382,
+          43.77740356320126,
+          58.54637363205772,
+          78.29787941891024,
+          104.71285480508996,
+          140.03932217331132,
+          187.28370830175487,
+          250.46670357235874,
+          334.9654391578277,
+          447.97110286470365,
+          599.1009386113539,
+          801.2167131981433,
+          1071.5193052376064,
+          1433.0125702369628,
+          1916.4610627353866,
+          2563.008225652556,
+          3427.6778654645036,
+          4584.0569030573215,
+          6130.557921498207
+        ],
+        "monotone_decreasing_over_grid": false,
+        "vanishes_asymptotically": false,
+        "value_at_n=1e15": 6130.557921498207,
+        "value_at_n=1e3": 5.721369546523264
+      },
+      "gamma=0.8": {
+        "theta_used": 0.99,
+        "values_at_each_n": [
+          2.051162178825565,
+          2.312064790175594,
+          2.6061535499988953,
+          2.93764965196153,
+          3.3113112148259103,
+          3.732501577957205,
+          4.20726628384444,
+          4.7424198526024455,
+          5.345643593969715,
+          6.025595860743576,
+          6.792036326171843,
+          7.65596606911256,
+          8.6297854776697,
+          9.727472237769646,
+          10.964781961431845,
+          12.3594743344451,
+          13.931568029453024,
+          15.703628043335517,
+          17.701089583174202,
+          19.952623149688787,
+          22.490546058357797,
+          25.351286304979062,
+          28.57590543374945,
+          32.210687912834324,
+          36.30780547701011
+        ],
+        "monotone_decreasing_over_grid": false,
+        "vanishes_asymptotically": false,
+        "value_at_n=1e15": 36.30780547701011,
+        "value_at_n=1e3": 2.051162178825565
+      },
+      "gamma=1.0": {
+        "theta_used": 0.99,
+        "values_at_each_n": [
+          1.035142166679344,
+          1.0411181076233396,
+          1.0471285480508996,
+          1.0531736871297162,
+          1.0592537251772889,
+          1.0653688636675633,
+          1.0715193052376064,
+          1.077705253694322,
+          1.0839269140212036,
+          1.0901844923851278,
+          1.096478196143185,
+          1.102808233849552,
+          1.1091748152624012,
+          1.1155781513508525,
+          1.1220184543019636,
+          1.1284959375277617,
+          1.135010815672315,
+          1.1415633046188458,
+          1.1481536214968828,
+          1.1547819846894583,
+          1.1614486138403428,
+          1.1681537298613247,
+          1.1748975549395297,
+          1.181680312544784,
+          1.1885022274370187
+        ],
+        "monotone_decreasing_over_grid": false,
+        "vanishes_asymptotically": false,
+        "value_at_n=1e15": 1.1885022274370187,
+        "value_at_n=1e3": 1.035142166679344
+      },
+      "gamma=1.5": {
+        "theta_used": 0.8333333333333333,
+        "values_at_each_n": [
+          0.4216965034285822,
+          0.3651741272548377,
+          0.31622776601683794,
+          0.27384196342643613,
+          0.23713737056616552,
+          0.2053525026457146,
+          0.1778279410038923,
+          0.1539926526059492,
+          0.1333521432163324,
+          0.11547819846894582,
+          0.1,
+          0.08659643233600653,
+          0.07498942093324558,
+          0.06493816315762113,
+          0.05623413251903491,
+          0.04869675251658631,
+          0.042169650342858224,
+          0.03651741272548377,
+          0.03162277660168379,
+          0.02738419634264361,
+          0.023713737056616554,
+          0.02053525026457146,
+          0.01778279410038923,
+          0.01539926526059492,
+          0.01333521432163324
+        ],
+        "monotone_decreasing_over_grid": true,
+        "vanishes_asymptotically": true,
+        "value_at_n=1e15": 0.01333521432163324,
+        "value_at_n=1e3": 0.4216965034285822
+      },
+      "gamma=2.0": {
+        "theta_used": 0.75,
+        "values_at_each_n": [
+          0.1778279410038923,
+          0.1333521432163324,
+          0.1,
+          0.07498942093324558,
+          0.056234132519034905,
+          0.042169650342858224,
+          0.03162277660168379,
+          0.023713737056616554,
+          0.01778279410038923,
+          0.01333521432163324,
+          0.01,
+          0.007498942093324558,
+          0.005623413251903491,
+          0.004216965034285822,
+          0.0031622776601683794,
+          0.0023713737056616554,
+          0.001778279410038923,
+          0.001333521432163324,
+          0.001,
+          0.0007498942093324559,
+          0.0005623413251903491,
+          0.00042169650342858224,
+          0.00031622776601683794,
+          0.00023713737056616554,
+          0.0001778279410038923
+        ],
+        "monotone_decreasing_over_grid": true,
+        "vanishes_asymptotically": true,
+        "value_at_n=1e15": 0.0001778279410038923,
+        "value_at_n=1e3": 0.1778279410038923
+      },
+      "gamma=5.0": {
+        "theta_used": 0.6,
+        "values_at_each_n": [
+          0.001,
+          0.00031622776601683794,
+          0.0001,
+          3.1622776601683795e-05,
+          9.999999999999997e-06,
+          3.1622776601683796e-06,
+          1e-06,
+          3.162277660168379e-07,
+          1e-07,
+          3.162277660168379e-08,
+          1e-08,
+          3.1622776601683787e-09,
+          1e-09,
+          3.162277660168379e-10,
+          1e-10,
+          3.1622776601683794e-11,
+          1.0000000000000001e-11,
+          3.1622776601683786e-12,
+          1e-12,
+          3.1622776601683787e-13,
+          9.999999999999999e-14,
+          3.162277660168379e-14,
+          1e-14,
+          3.1622776601683794e-15,
+          1e-15
+        ],
+        "monotone_decreasing_over_grid": true,
+        "vanishes_asymptotically": true,
+        "value_at_n=1e15": 1e-15,
+        "value_at_n=1e3": 0.001
+      }
+    },
+    "k_n=n^(2/3)": {
+      "gamma=0.5": {
+        "theta_used": 0.99,
+        "values_at_each_n": [
+          10.23292992280754,
+          15.077638737284527,
+          22.21604091955811,
+          32.734069487883815,
+          48.23178482239306,
+          71.06678465427844,
+          104.71285480508993,
+          154.28842060004092,
+          227.33518989206294,
+          334.9654391578276,
+          493.55247413948047,
+          727.2214272064855,
+          1071.519305237606,
+          1578.8225959008741,
+          2326.3050671536253,
+          3427.6778654645022,
+          5050.487881097584,
+          7441.605902968051,
+          10964.781961431845,
+          16155.980984398731,
+          23804.916731255136,
+          35075.187395256784,
+          51681.28856326032,
+          76149.43171822299,
+          112201.84543019628
+        ],
+        "monotone_decreasing_over_grid": false,
+        "vanishes_asymptotically": false,
+        "value_at_n=1e15": 112201.84543019628,
+        "value_at_n=1e3": 10.23292992280754
+      },
+      "gamma=0.8": {
+        "theta_used": 0.99,
+        "values_at_each_n": [
+          2.606153549998895,
+          3.0572667518776515,
+          3.5864655757295996,
+          4.207266283844439,
+          4.935524741394804,
+          5.789841390942708,
+          6.792036326171842,
+          7.967706598699532,
+          9.346879992136525,
+          10.964781961431843,
+          12.862735325893446,
+          15.089215694935879,
+          17.7010895831742,
+          20.765066837550407,
+          24.35940447292025,
+          28.575905433749448,
+          33.5222633322734,
+          39.324813050056186,
+          46.131757456037896,
+          54.11695265464632,
+          63.48434844296007,
+          74.47319739059883,
+          87.3641655874021,
+          102.4865011334468,
+          120.22644346174116
+        ],
+        "monotone_decreasing_over_grid": false,
+        "vanishes_asymptotically": false,
+        "value_at_n=1e15": 120.22644346174116,
+        "value_at_n=1e3": 2.606153549998895
+      },
+      "gamma=1.0": {
+        "theta_used": 0.99,
+        "values_at_each_n": [
+          1.0471285480508996,
+          1.0551964788902404,
+          1.0633265716371614,
+          1.0715193052376064,
+          1.0797751623277096,
+          1.0880946292622264,
+          1.096478196143185,
+          1.104926356848759,
+          1.1134396090623615,
+          1.1220184543019636,
+          1.130663397949639,
+          1.139374949281337,
+          1.1481536214968828,
+          1.1569999317502113,
+          1.165914401179832,
+          1.1748975549395297,
+          1.183949922229302,
+          1.193072036326534,
+          1.2022644346174132,
+          1.2115276586285886,
+          1.2208622540590715,
+          1.2302687708123818,
+          1.2397477630289444,
+          1.2492997891187334,
+          1.2589254117941675
+        ],
+        "monotone_decreasing_over_grid": false,
+        "vanishes_asymptotically": false,
+        "value_at_n=1e15": 1.2589254117941675,
+        "value_at_n=1e3": 1.0471285480508996
+      },
+      "gamma=1.5": {
+        "theta_used": 0.8333333333333333,
+        "values_at_each_n": [
+          0.31622776601683794,
+          0.2610157215682537,
+          0.2154434690031884,
+          0.1778279410038923,
+          0.14677992676220697,
+          0.12115276586285886,
+          0.10000000000000002,
+          0.08254041852680186,
+          0.06812920690579614,
+          0.05623413251903492,
+          0.046415888336127795,
+          0.03831186849557288,
+          0.0316227766016838,
+          0.026101572156825372,
+          0.021544346900318843,
+          0.017782794100389233,
+          0.014677992676220698,
+          0.012115276586285887,
+          0.010000000000000002,
+          0.008254041852680187,
+          0.006812920690579614,
+          0.005623413251903493,
+          0.00464158883361278,
+          0.003831186849557289,
+          0.0031622776601683803
+        ],
+        "monotone_decreasing_over_grid": true,
+        "vanishes_asymptotically": true,
+        "value_at_n=1e15": 0.0031622776601683803,
+        "value_at_n=1e3": 0.31622776601683794
+      },
+      "gamma=2.0": {
+        "theta_used": 0.75,
+        "values_at_each_n": [
+          0.10000000000000002,
+          0.06812920690579614,
+          0.046415888336127795,
+          0.0316227766016838,
+          0.021544346900318843,
+          0.0146779926762207,
+          0.010000000000000002,
+          0.006812920690579614,
+          0.00464158883361278,
+          0.0031622776601683807,
+          0.0021544346900318843,
+          0.00146779926762207,
+          0.0010000000000000005,
+          0.0006812920690579616,
+          0.0004641588833612781,
+          0.0003162277660168381,
+          0.00021544346900318848,
+          0.00014677992676220703,
+          0.00010000000000000005,
+          6.812920690579616e-05,
+          4.641588833612781e-05,
+          3.162277660168381e-05,
+          2.154434690031885e-05,
+          1.4677992676220705e-05,
+          1.0000000000000006e-05
+        ],
+        "monotone_decreasing_over_grid": true,
+        "vanishes_asymptotically": true,
+        "value_at_n=1e15": 1.0000000000000006e-05,
+        "value_at_n=1e3": 0.10000000000000002
+      },
+      "gamma=5.0": {
+        "theta_used": 0.6,
+        "values_at_each_n": [
+          0.00010000000000000006,
+          2.154434690031885e-05,
+          4.641588833612782e-06,
+          1.000000000000001e-06,
+          2.1544346900318854e-07,
+          4.641588833612784e-08,
+          1.000000000000001e-08,
+          2.154434690031886e-09,
+          4.641588833612784e-10,
+          1.0000000000000015e-10,
+          2.1544346900318868e-11,
+          4.6415888336127854e-12,
+          1.0000000000000016e-12,
+          2.1544346900318873e-13,
+          4.641588833612788e-14,
+          1.0000000000000019e-14,
+          2.154434690031888e-15,
+          4.641588833612788e-16,
+          1.0000000000000021e-16,
+          2.1544346900318886e-17,
+          4.6415888336127884e-18,
+          1.0000000000000024e-18,
+          2.1544346900318885e-19,
+          4.641588833612791e-20,
+          1.0000000000000027e-20
+        ],
+        "monotone_decreasing_over_grid": true,
+        "vanishes_asymptotically": true,
+        "value_at_n=1e15": 1.0000000000000027e-20,
+        "value_at_n=1e3": 0.00010000000000000006
+      }
+    },
+    "n_grid": [
+      1000.0,
+      3162.2776601683795,
+      10000.0,
+      31622.776601683792,
+      100000.0,
+      316227.7660168379,
+      1000000.0,
+      3162277.6601683795,
+      10000000.0,
+      31622776.60168379,
+      100000000.0,
+      316227766.01683795,
+      1000000000.0,
+      3162277660.1683793,
+      10000000000.0,
+      31622776601.683792,
+      100000000000.0,
+      316227766016.83795,
+      1000000000000.0,
+      3162277660168.3794,
+      10000000000000.0,
+      31622776601683.793,
+      100000000000000.0,
+      316227766016837.94,
+      1000000000000000.0
+    ]
+  },
+  "kernel_moment_ceiling": {
+    "generic_powerlaw_kernel_grid": [
+      {
+        "kernel_tail_exponent_alpha": 0.1,
+        "kernel_moment_order_ceiling_beta": -0.9,
+        "boly_et_al_theorem_applies_at_all": false,
+        "hsing_drees_rate_condition_satisfiable": false
+      },
+      {
+        "kernel_tail_exponent_alpha": 0.2,
+        "kernel_moment_order_ceiling_beta": -0.8,
+        "boly_et_al_theorem_applies_at_all": false,
+        "hsing_drees_rate_condition_satisfiable": false
+      },
+      {
+        "kernel_tail_exponent_alpha": 0.3,
+        "kernel_moment_order_ceiling_beta": -0.7,
+        "boly_et_al_theorem_applies_at_all": false,
+        "hsing_drees_rate_condition_satisfiable": false
+      },
+      {
+        "kernel_tail_exponent_alpha": 0.5,
+        "kernel_moment_order_ceiling_beta": -0.5,
+        "boly_et_al_theorem_applies_at_all": false,
+        "hsing_drees_rate_condition_satisfiable": false
+      },
+      {
+        "kernel_tail_exponent_alpha": 0.9,
+        "kernel_moment_order_ceiling_beta": -0.09999999999999998,
+        "boly_et_al_theorem_applies_at_all": false,
+        "hsing_drees_rate_condition_satisfiable": false
+      },
+      {
+        "kernel_tail_exponent_alpha": 1.0,
+        "kernel_moment_order_ceiling_beta": 0.0,
+        "boly_et_al_theorem_applies_at_all": false,
+        "hsing_drees_rate_condition_satisfiable": false
+      },
+      {
+        "kernel_tail_exponent_alpha": 1.5,
+        "kernel_moment_order_ceiling_beta": 0.5,
+        "boly_et_al_theorem_applies_at_all": true,
+        "hsing_drees_rate_condition_satisfiable": false
+      },
+      {
+        "kernel_tail_exponent_alpha": 2.0,
+        "kernel_moment_order_ceiling_beta": 1.0,
+        "boly_et_al_theorem_applies_at_all": true,
+        "hsing_drees_rate_condition_satisfiable": false
+      },
+      {
+        "kernel_tail_exponent_alpha": 2.001,
+        "kernel_moment_order_ceiling_beta": 1.001,
+        "boly_et_al_theorem_applies_at_all": true,
+        "hsing_drees_rate_condition_satisfiable": true
+      },
+      {
+        "kernel_tail_exponent_alpha": 2.5,
+        "kernel_moment_order_ceiling_beta": 1.5,
+        "boly_et_al_theorem_applies_at_all": true,
+        "hsing_drees_rate_condition_satisfiable": true
+      },
+      {
+        "kernel_tail_exponent_alpha": 3.0,
+        "kernel_moment_order_ceiling_beta": 2.0,
+        "boly_et_al_theorem_applies_at_all": true,
+        "hsing_drees_rate_condition_satisfiable": true
+      },
+      {
+        "kernel_tail_exponent_alpha": 5.0,
+        "kernel_moment_order_ceiling_beta": 4.0,
+        "boly_et_al_theorem_applies_at_all": true,
+        "hsing_drees_rate_condition_satisfiable": true
+      }
+    ],
+    "this_repos_problem2_kernel_family": [
+      {
+        "problem2_alpha": 0.3,
+        "problem2_label": "hyper-rough alpha=0.30",
+        "kernel_moment_order_ceiling_beta": -0.7,
+        "boly_et_al_theorem_applies_at_all": false
+      },
+      {
+        "problem2_alpha": 0.45,
+        "problem2_label": "hyper-rough alpha=0.45",
+        "kernel_moment_order_ceiling_beta": -0.55,
+        "boly_et_al_theorem_applies_at_all": false
+      },
+      {
+        "problem2_alpha": 0.7,
+        "problem2_label": "rough control alpha=0.70",
+        "kernel_moment_order_ceiling_beta": -0.30000000000000004,
+        "boly_et_al_theorem_applies_at_all": false
+      }
+    ]
+  },
+  "conclusion": "The Hsing(1991)/Drees(2000)-type big-block/small-block rate condition for the polynomial mixing rate alpha_N(tau)=O(tau^{-gamma}) proven by Boly-Cheysson-Nguyen (2311.11730) Theorem 3.1 is satisfiable iff gamma>1, and Boly-Cheysson-Nguyen only deliver gamma up to (not including) beta, the reproduction kernel's finite-moment order. So the condition is satisfiable iff beta>1, i.e. iff the Hawkes excitation kernel has a finite moment of order strictly greater than 2. This fails outright (beta_ceiling <= 0, the Boly-Cheysson-Nguyen theorem does not even apply) for this repo's own problem-2 hyper-rough kernel family (alpha in (0,1/2], giving beta_ceiling = alpha-1 <= -0.5)."
+}

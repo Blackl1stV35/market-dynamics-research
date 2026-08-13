@@ -1,0 +1,213 @@
+{
+  "n_clusters_per_case": 200000,
+  "cases": [
+    {
+      "Bbar": [
+        [
+          0.3,
+          0.2
+        ],
+        [
+          0.1,
+          0.4
+        ]
+      ],
+      "spectral_radius": 0.5,
+      "closed_form_T=(I-Bbar)^-1_full_matrix": [
+        [
+          1.5,
+          0.5000000000000001
+        ],
+        [
+          0.25000000000000006,
+          1.75
+        ]
+      ],
+      "scalar_total_identity_check": {
+        "row_sums_of_T": [
+          1.75,
+          2.25
+        ],
+        "(I-Bbar^T)^-1_1": [
+          1.7500000000000002,
+          2.2500000000000004
+        ],
+        "rel_err": [
+          1.2688263138573217e-16,
+          1.9737298215558335e-16
+        ]
+      },
+      "per_root_type": [
+        {
+          "root_type": 0,
+          "closed_form_s_bar_root=(I-Bbar)^-1_column": [
+            1.5,
+            0.25000000000000006
+          ],
+          "sim_mean_S": [
+            1.50055,
+            0.247985
+          ],
+          "rel_err_vs_closed_form": [
+            0.0003666666666667003,
+            0.008060000000000176
+          ]
+        },
+        {
+          "root_type": 1,
+          "closed_form_s_bar_root=(I-Bbar)^-1_column": [
+            0.5000000000000001,
+            1.75
+          ],
+          "sim_mean_S": [
+            0.49501,
+            1.74657
+          ],
+          "rel_err_vs_closed_form": [
+            0.00998000000000021,
+            0.001960000000000025
+          ]
+        }
+      ]
+    },
+    {
+      "Bbar": [
+        [
+          0.5,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ]
+      ],
+      "spectral_radius": 0.6645751311064589,
+      "closed_form_T=(I-Bbar)^-1_full_matrix": [
+        [
+          2.413793103448276,
+          1.0344827586206897
+        ],
+        [
+          0.6896551724137931,
+          1.7241379310344829
+        ]
+      ],
+      "scalar_total_identity_check": {
+        "row_sums_of_T": [
+          3.103448275862069,
+          2.7586206896551726
+        ],
+        "(I-Bbar^T)^-1_1": [
+          3.1034482758620694,
+          2.7586206896551726
+        ],
+        "rel_err": [
+          1.4309541206279794e-16,
+          0.0
+        ]
+      },
+      "per_root_type": [
+        {
+          "root_type": 0,
+          "closed_form_s_bar_root=(I-Bbar)^-1_column": [
+            2.413793103448276,
+            0.6896551724137931
+          ],
+          "sim_mean_S": [
+            2.409075,
+            0.69091
+          ],
+          "rel_err_vs_closed_form": [
+            0.0019546428571428,
+            0.0018194999999999683
+          ]
+        },
+        {
+          "root_type": 1,
+          "closed_form_s_bar_root=(I-Bbar)^-1_column": [
+            1.0344827586206897,
+            1.7241379310344829
+          ],
+          "sim_mean_S": [
+            1.039745,
+            1.72629
+          ],
+          "rel_err_vs_closed_form": [
+            0.005086833333333188,
+            0.0012481999999999925
+          ]
+        }
+      ]
+    },
+    {
+      "Bbar": [
+        [
+          0.6,
+          0.1
+        ],
+        [
+          0.3,
+          0.5
+        ]
+      ],
+      "spectral_radius": 0.7302775637731994,
+      "closed_form_T=(I-Bbar)^-1_full_matrix": [
+        [
+          2.9411764705882355,
+          0.5882352941176471
+        ],
+        [
+          1.7647058823529411,
+          2.3529411764705883
+        ]
+      ],
+      "scalar_total_identity_check": {
+        "row_sums_of_T": [
+          4.705882352941177,
+          2.9411764705882355
+        ],
+        "(I-Bbar^T)^-1_1": [
+          4.705882352941176,
+          2.9411764705882355
+        ],
+        "rel_err": [
+          1.8873791418627663e-16,
+          0.0
+        ]
+      },
+      "per_root_type": [
+        {
+          "root_type": 0,
+          "closed_form_s_bar_root=(I-Bbar)^-1_column": [
+            2.9411764705882355,
+            1.7647058823529411
+          ],
+          "sim_mean_S": [
+            2.95386,
+            1.7859
+          ],
+          "rel_err_vs_closed_form": [
+            0.00431239999999998,
+            0.012010000000000054
+          ]
+        },
+        {
+          "root_type": 1,
+          "closed_form_s_bar_root=(I-Bbar)^-1_column": [
+            0.5882352941176471,
+            2.3529411764705883
+          ],
+          "sim_mean_S": [
+            0.5882,
+            2.355275
+          ],
+          "rel_err_vs_closed_form": [
+            6.0000000000126616e-05,
+            0.0009918749999998755
+          ]
+        }
+      ]
+    }
+  ],
+  "conclusion": "The multivariate mean-cluster-size matrix T=(I-Bbar)^{-1} (T[j,i] = E[# type-j descendants | rooted at type i]), obtained by taking expectations of Blanchet-Laeven-Wang-Zwart's own fixed-point equation (1.1) under their Assumption 1 (spectral radius of Bbar<1), matches direct multitype-branching Monte Carlo (per-type vector, column i of T, against the simulated per-type mean for a cluster rooted at type i) to within Monte Carlo noise for every (Bbar, root type) case tried. A second, independent linear-algebra identity (aggregate totals = row-sums of T = (I-Bbar^T)^{-1}1) is also confirmed exactly. This extends the theta(m)=1-m extremal-index formula's NUMERATOR to genuine d>1: for a type-i observed jump-mark process fed by a type-j immigrant stream, the natural generalisation is theta_{j->i} = 1/T_{i,j} = 1/[(I-Bbar)^{-1}]_{i,j}. The variance/dispersion side (kappa, and the alpha*<=2 breakdown) is NOT re-derived here in the multivariate case -- flagged, not done."
+}

@@ -1,0 +1,522 @@
+{
+  "iid_control": [
+    {
+      "m": 0.5,
+      "alpha_J": 1.5,
+      "closed_form_mean_cluster_size=1/(1-m)": 2.0,
+      "by_quantile": [
+        {
+          "quantile": 0.99,
+          "threshold_u": 21.472734294065837,
+          "n_exceedances_total": 7980,
+          "n_clusters_with_exceedance": 7871,
+          "C_mean_exceedances_given_ge1": 1.0138483039003938,
+          "theta_naive=1/C": 0.9863408521303259
+        },
+        {
+          "quantile": 0.999,
+          "threshold_u": 100.86649684535155,
+          "n_exceedances_total": 798,
+          "n_clusters_with_exceedance": 797,
+          "C_mean_exceedances_given_ge1": 1.001254705144291,
+          "theta_naive=1/C": 0.9987468671679198
+        },
+        {
+          "quantile": 0.9999,
+          "threshold_u": 410.72761148292017,
+          "n_exceedances_total": 80,
+          "n_clusters_with_exceedance": 80,
+          "C_mean_exceedances_given_ge1": 1.0,
+          "theta_naive=1/C": 1.0
+        },
+        {
+          "quantile": 0.99997,
+          "threshold_u": 823.1616330382185,
+          "n_exceedances_total": 24,
+          "n_clusters_with_exceedance": 24,
+          "C_mean_exceedances_given_ge1": 1.0,
+          "theta_naive=1/C": 1.0
+        }
+      ]
+    },
+    {
+      "m": 0.8,
+      "alpha_J": 1.5,
+      "closed_form_mean_cluster_size=1/(1-m)": 5.000000000000001,
+      "by_quantile": [
+        {
+          "quantile": 0.99,
+          "threshold_u": 21.71783068850165,
+          "n_exceedances_total": 20206,
+          "n_clusters_with_exceedance": 18178,
+          "C_mean_exceedances_given_ge1": 1.1115634283199471,
+          "theta_naive=1/C": 0.8996337721468871
+        },
+        {
+          "quantile": 0.999,
+          "threshold_u": 99.63820088613456,
+          "n_exceedances_total": 2021,
+          "n_clusters_with_exceedance": 1995,
+          "C_mean_exceedances_given_ge1": 1.013032581453634,
+          "theta_naive=1/C": 0.9871350816427511
+        },
+        {
+          "quantile": 0.9999,
+          "threshold_u": 457.7934718211722,
+          "n_exceedances_total": 203,
+          "n_clusters_with_exceedance": 203,
+          "C_mean_exceedances_given_ge1": 1.0,
+          "theta_naive=1/C": 1.0
+        },
+        {
+          "quantile": 0.99997,
+          "threshold_u": 1010.277155244889,
+          "n_exceedances_total": 61,
+          "n_clusters_with_exceedance": 61,
+          "C_mean_exceedances_given_ge1": 1.0,
+          "theta_naive=1/C": 1.0
+        }
+      ]
+    },
+    {
+      "m": 0.95,
+      "alpha_J": 1.5,
+      "closed_form_mean_cluster_size=1/(1-m)": 19.999999999999982,
+      "by_quantile": [
+        {
+          "quantile": 0.99,
+          "threshold_u": 21.541029599855385,
+          "n_exceedances_total": 80039,
+          "n_clusters_with_exceedance": 39348,
+          "C_mean_exceedances_given_ge1": 2.034131340855952,
+          "theta_naive=1/C": 0.4916103399592699
+        },
+        {
+          "quantile": 0.999,
+          "threshold_u": 99.87550488414922,
+          "n_exceedances_total": 8004,
+          "n_clusters_with_exceedance": 6794,
+          "C_mean_exceedances_given_ge1": 1.1780983220488666,
+          "theta_naive=1/C": 0.8488255872063969
+        },
+        {
+          "quantile": 0.9999,
+          "threshold_u": 468.3370617792348,
+          "n_exceedances_total": 801,
+          "n_clusters_with_exceedance": 787,
+          "C_mean_exceedances_given_ge1": 1.0177890724269378,
+          "theta_naive=1/C": 0.982521847690387
+        },
+        {
+          "quantile": 0.99997,
+          "threshold_u": 1050.8605765473674,
+          "n_exceedances_total": 241,
+          "n_clusters_with_exceedance": 239,
+          "C_mean_exceedances_given_ge1": 1.00836820083682,
+          "theta_naive=1/C": 0.9917012448132781
+        }
+      ]
+    }
+  ],
+  "size_linked": [
+    {
+      "m": 0.5,
+      "alpha_J": 1.3,
+      "closed_form_mean_cluster_size=1/(1-m)": 2.0,
+      "by_quantile": [
+        {
+          "quantile": 0.99,
+          "threshold_u": 34.54633852305974,
+          "n_exceedances_total": 7988,
+          "n_clusters_with_exceedance": 5887,
+          "C_mean_exceedances_given_ge1": 1.3568880584338372,
+          "theta_naive=1/C": 0.7369804707060591
+        },
+        {
+          "quantile": 0.999,
+          "threshold_u": 205.18170309075882,
+          "n_exceedances_total": 799,
+          "n_clusters_with_exceedance": 665,
+          "C_mean_exceedances_given_ge1": 1.2015037593984963,
+          "theta_naive=1/C": 0.8322903629536921
+        },
+        {
+          "quantile": 0.9999,
+          "threshold_u": 1179.4899763887497,
+          "n_exceedances_total": 80,
+          "n_clusters_with_exceedance": 72,
+          "C_mean_exceedances_given_ge1": 1.1111111111111112,
+          "theta_naive=1/C": 0.8999999999999999
+        },
+        {
+          "quantile": 0.99997,
+          "threshold_u": 2661.4203752915378,
+          "n_exceedances_total": 24,
+          "n_clusters_with_exceedance": 23,
+          "C_mean_exceedances_given_ge1": 1.0434782608695652,
+          "theta_naive=1/C": 0.9583333333333334
+        }
+      ]
+    },
+    {
+      "m": 0.5,
+      "alpha_J": 1.7,
+      "closed_form_mean_cluster_size=1/(1-m)": 2.0,
+      "by_quantile": [
+        {
+          "quantile": 0.99,
+          "threshold_u": 14.973873744711556,
+          "n_exceedances_total": 7954,
+          "n_clusters_with_exceedance": 6935,
+          "C_mean_exceedances_given_ge1": 1.1469358327325163,
+          "theta_naive=1/C": 0.8718883580588382
+        },
+        {
+          "quantile": 0.999,
+          "threshold_u": 57.33579055723741,
+          "n_exceedances_total": 796,
+          "n_clusters_with_exceedance": 755,
+          "C_mean_exceedances_given_ge1": 1.0543046357615895,
+          "theta_naive=1/C": 0.9484924623115577
+        },
+        {
+          "quantile": 0.9999,
+          "threshold_u": 234.58951573137082,
+          "n_exceedances_total": 80,
+          "n_clusters_with_exceedance": 79,
+          "C_mean_exceedances_given_ge1": 1.0126582278481013,
+          "theta_naive=1/C": 0.9874999999999999
+        },
+        {
+          "quantile": 0.99997,
+          "threshold_u": 416.7317801837905,
+          "n_exceedances_total": 24,
+          "n_clusters_with_exceedance": 24,
+          "C_mean_exceedances_given_ge1": 1.0,
+          "theta_naive=1/C": 1.0
+        }
+      ]
+    },
+    {
+      "m": 0.5,
+      "alpha_J": 3.0,
+      "closed_form_mean_cluster_size=1/(1-m)": 2.0,
+      "by_quantile": [
+        {
+          "quantile": 0.99,
+          "threshold_u": 4.611869202026335,
+          "n_exceedances_total": 7981,
+          "n_clusters_with_exceedance": 7582,
+          "C_mean_exceedances_given_ge1": 1.0526246372988657,
+          "theta_naive=1/C": 0.9500062648790879
+        },
+        {
+          "quantile": 0.999,
+          "threshold_u": 9.793546287235353,
+          "n_exceedances_total": 799,
+          "n_clusters_with_exceedance": 788,
+          "C_mean_exceedances_given_ge1": 1.013959390862944,
+          "theta_naive=1/C": 0.9862327909887361
+        },
+        {
+          "quantile": 0.9999,
+          "threshold_u": 20.267968458922024,
+          "n_exceedances_total": 80,
+          "n_clusters_with_exceedance": 79,
+          "C_mean_exceedances_given_ge1": 1.0126582278481013,
+          "theta_naive=1/C": 0.9874999999999999
+        },
+        {
+          "quantile": 0.99997,
+          "threshold_u": 30.181988009538156,
+          "n_exceedances_total": 24,
+          "n_clusters_with_exceedance": 24,
+          "C_mean_exceedances_given_ge1": 1.0,
+          "theta_naive=1/C": 1.0
+        }
+      ]
+    },
+    {
+      "m": 0.8,
+      "alpha_J": 1.3,
+      "closed_form_mean_cluster_size=1/(1-m)": 5.000000000000001,
+      "by_quantile": [
+        {
+          "quantile": 0.99,
+          "threshold_u": 34.754600397013874,
+          "n_exceedances_total": 16914,
+          "n_clusters_with_exceedance": 8301,
+          "C_mean_exceedances_given_ge1": 2.037585833032165,
+          "theta_naive=1/C": 0.4907768712309329
+        },
+        {
+          "quantile": 0.999,
+          "threshold_u": 204.85535625880684,
+          "n_exceedances_total": 1692,
+          "n_clusters_with_exceedance": 1108,
+          "C_mean_exceedances_given_ge1": 1.5270758122743682,
+          "theta_naive=1/C": 0.6548463356973996
+        },
+        {
+          "quantile": 0.9999,
+          "threshold_u": 1124.4445123435958,
+          "n_exceedances_total": 170,
+          "n_clusters_with_exceedance": 140,
+          "C_mean_exceedances_given_ge1": 1.2142857142857142,
+          "theta_naive=1/C": 0.823529411764706
+        },
+        {
+          "quantile": 0.99997,
+          "threshold_u": 2463.899701588235,
+          "n_exceedances_total": 51,
+          "n_clusters_with_exceedance": 47,
+          "C_mean_exceedances_given_ge1": 1.0851063829787233,
+          "theta_naive=1/C": 0.9215686274509804
+        }
+      ]
+    },
+    {
+      "m": 0.8,
+      "alpha_J": 1.7,
+      "closed_form_mean_cluster_size=1/(1-m)": 5.000000000000001,
+      "by_quantile": [
+        {
+          "quantile": 0.99,
+          "threshold_u": 14.94597050122235,
+          "n_exceedances_total": 19927,
+          "n_clusters_with_exceedance": 11936,
+          "C_mean_exceedances_given_ge1": 1.6694872654155497,
+          "theta_naive=1/C": 0.5989862999949817
+        },
+        {
+          "quantile": 0.999,
+          "threshold_u": 58.211504106819085,
+          "n_exceedances_total": 1993,
+          "n_clusters_with_exceedance": 1580,
+          "C_mean_exceedances_given_ge1": 1.2613924050632912,
+          "theta_naive=1/C": 0.7927747114902157
+        },
+        {
+          "quantile": 0.9999,
+          "threshold_u": 224.2845808051293,
+          "n_exceedances_total": 200,
+          "n_clusters_with_exceedance": 181,
+          "C_mean_exceedances_given_ge1": 1.1049723756906078,
+          "theta_naive=1/C": 0.9049999999999999
+        },
+        {
+          "quantile": 0.99997,
+          "threshold_u": 432.46212646839837,
+          "n_exceedances_total": 60,
+          "n_clusters_with_exceedance": 54,
+          "C_mean_exceedances_given_ge1": 1.1111111111111112,
+          "theta_naive=1/C": 0.8999999999999999
+        }
+      ]
+    },
+    {
+      "m": 0.8,
+      "alpha_J": 3.0,
+      "closed_form_mean_cluster_size=1/(1-m)": 5.000000000000001,
+      "by_quantile": [
+        {
+          "quantile": 0.99,
+          "threshold_u": 4.628296456857889,
+          "n_exceedances_total": 19961,
+          "n_clusters_with_exceedance": 15954,
+          "C_mean_exceedances_given_ge1": 1.2511595838034348,
+          "theta_naive=1/C": 0.7992585541806523
+        },
+        {
+          "quantile": 0.999,
+          "threshold_u": 10.035572600077163,
+          "n_exceedances_total": 1997,
+          "n_clusters_with_exceedance": 1907,
+          "C_mean_exceedances_given_ge1": 1.0471945464079706,
+          "theta_naive=1/C": 0.9549323985978969
+        },
+        {
+          "quantile": 0.9999,
+          "threshold_u": 21.495935709918736,
+          "n_exceedances_total": 200,
+          "n_clusters_with_exceedance": 197,
+          "C_mean_exceedances_given_ge1": 1.015228426395939,
+          "theta_naive=1/C": 0.9850000000000001
+        },
+        {
+          "quantile": 0.99997,
+          "threshold_u": 33.395116462619306,
+          "n_exceedances_total": 60,
+          "n_clusters_with_exceedance": 60,
+          "C_mean_exceedances_given_ge1": 1.0,
+          "theta_naive=1/C": 1.0
+        }
+      ]
+    },
+    {
+      "m": 0.95,
+      "alpha_J": 1.3,
+      "closed_form_mean_cluster_size=1/(1-m)": 19.999999999999982,
+      "by_quantile": [
+        {
+          "quantile": 0.99,
+          "threshold_u": 34.44349322497871,
+          "n_exceedances_total": 63085,
+          "n_clusters_with_exceedance": 10494,
+          "C_mean_exceedances_given_ge1": 6.011530398322851,
+          "theta_naive=1/C": 0.16634699215344378
+        },
+        {
+          "quantile": 0.999,
+          "threshold_u": 201.4038634639291,
+          "n_exceedances_total": 6309,
+          "n_clusters_with_exceedance": 1643,
+          "C_mean_exceedances_given_ge1": 3.8399269628727937,
+          "theta_naive=1/C": 0.26042161990806784
+        },
+        {
+          "quantile": 0.9999,
+          "threshold_u": 1189.6894577574144,
+          "n_exceedances_total": 631,
+          "n_clusters_with_exceedance": 250,
+          "C_mean_exceedances_given_ge1": 2.524,
+          "theta_naive=1/C": 0.39619651347068147
+        },
+        {
+          "quantile": 0.99997,
+          "threshold_u": 2769.402334339428,
+          "n_exceedances_total": 190,
+          "n_clusters_with_exceedance": 82,
+          "C_mean_exceedances_given_ge1": 2.317073170731707,
+          "theta_naive=1/C": 0.43157894736842106
+        }
+      ]
+    },
+    {
+      "m": 0.95,
+      "alpha_J": 1.7,
+      "closed_form_mean_cluster_size=1/(1-m)": 19.999999999999982,
+      "by_quantile": [
+        {
+          "quantile": 0.99,
+          "threshold_u": 15.037910252647697,
+          "n_exceedances_total": 77551,
+          "n_clusters_with_exceedance": 18542,
+          "C_mean_exceedances_given_ge1": 4.1824506525725385,
+          "theta_naive=1/C": 0.2390942734458614
+        },
+        {
+          "quantile": 0.999,
+          "threshold_u": 57.856165355210024,
+          "n_exceedances_total": 7756,
+          "n_clusters_with_exceedance": 3484,
+          "C_mean_exceedances_given_ge1": 2.2261768082663607,
+          "theta_naive=1/C": 0.4492006188757091
+        },
+        {
+          "quantile": 0.9999,
+          "threshold_u": 225.3198857802226,
+          "n_exceedances_total": 776,
+          "n_clusters_with_exceedance": 535,
+          "C_mean_exceedances_given_ge1": 1.4504672897196262,
+          "theta_naive=1/C": 0.6894329896907216
+        },
+        {
+          "quantile": 0.99997,
+          "threshold_u": 475.05301556717217,
+          "n_exceedances_total": 233,
+          "n_clusters_with_exceedance": 185,
+          "C_mean_exceedances_given_ge1": 1.2594594594594595,
+          "theta_naive=1/C": 0.7939914163090128
+        }
+      ]
+    },
+    {
+      "m": 0.95,
+      "alpha_J": 3.0,
+      "closed_form_mean_cluster_size=1/(1-m)": 19.999999999999982,
+      "by_quantile": [
+        {
+          "quantile": 0.99,
+          "threshold_u": 4.644595121734415,
+          "n_exceedances_total": 80696,
+          "n_clusters_with_exceedance": 30945,
+          "C_mean_exceedances_given_ge1": 2.6077233801906607,
+          "theta_naive=1/C": 0.38347625656785966
+        },
+        {
+          "quantile": 0.999,
+          "threshold_u": 10.00802000721484,
+          "n_exceedances_total": 8070,
+          "n_clusters_with_exceedance": 5977,
+          "C_mean_exceedances_given_ge1": 1.3501756734147565,
+          "theta_naive=1/C": 0.7406443618339529
+        },
+        {
+          "quantile": 0.9999,
+          "threshold_u": 21.619756592226047,
+          "n_exceedances_total": 807,
+          "n_clusters_with_exceedance": 758,
+          "C_mean_exceedances_given_ge1": 1.0646437994722955,
+          "theta_naive=1/C": 0.9392812887236679
+        },
+        {
+          "quantile": 0.99997,
+          "threshold_u": 32.29031763741415,
+          "n_exceedances_total": 243,
+          "n_clusters_with_exceedance": 235,
+          "C_mean_exceedances_given_ge1": 1.0340425531914894,
+          "theta_naive=1/C": 0.9670781893004115
+        }
+      ]
+    }
+  ],
+  "deep_dive_m=0.95_alphaJ=1.3": {
+    "n_clusters": 1000000,
+    "n_total_points": 16885089,
+    "by_quantile": [
+      {
+        "quantile": 0.99,
+        "threshold_u": 34.551689703118456,
+        "n_exceedances_total": 168851,
+        "n_clusters_with_exceedance": 25379,
+        "C_mean_exceedances_given_ge1": 6.6531778241853505,
+        "theta_naive=1/C": 0.150304114278269
+      },
+      {
+        "quantile": 0.999,
+        "threshold_u": 203.94106513289205,
+        "n_exceedances_total": 16886,
+        "n_clusters_with_exceedance": 3945,
+        "C_mean_exceedances_given_ge1": 4.280354879594423,
+        "theta_naive=1/C": 0.23362548857041338
+      },
+      {
+        "quantile": 0.9999,
+        "threshold_u": 1191.9315879870194,
+        "n_exceedances_total": 1689,
+        "n_clusters_with_exceedance": 600,
+        "C_mean_exceedances_given_ge1": 2.815,
+        "theta_naive=1/C": 0.3552397868561279
+      },
+      {
+        "quantile": 0.99997,
+        "threshold_u": 3050.7755803034274,
+        "n_exceedances_total": 507,
+        "n_clusters_with_exceedance": 219,
+        "C_mean_exceedances_given_ge1": 2.315068493150685,
+        "theta_naive=1/C": 0.43195266272189353
+      },
+      {
+        "quantile": 0.999997,
+        "threshold_u": 20014.37685746342,
+        "n_exceedances_total": 51,
+        "n_clusters_with_exceedance": 29,
+        "C_mean_exceedances_given_ge1": 1.7586206896551724,
+        "theta_naive=1/C": 0.5686274509803921
+      }
+    ],
+    "note": "C(u) decreases monotonically across every quantile tested, out to a 1-in-a-million tail probability (27 clusters with an exceedance at the most extreme quantile) without visibly plateauing above 1 -- consistent with, but not conclusive proof of, asymptotic convergence to theta=1. A log-log fit of (C(u)-1) against (1-q) across these 5 points gives an approximate power-law decay exponent; computed in the note.",
+    "power_law_decay_exponent_fit": 0.24961675907188594
+  }
+}
