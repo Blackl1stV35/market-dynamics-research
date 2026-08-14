@@ -144,7 +144,10 @@ equilibrium is the *only* Nash equilibrium (over the full $(N-1)$-dimensional jo
 system, allowing free players to disagree) if and only if $g_T^{\mathrm{ind}}$ is
 injective on $\mathbb R$ — sufficient condition: $c_T^F$ is strictly
 $\lambda/2$-strongly-convex everywhere, or $c_T^F$ is $C^1$ with curvature uniformly
-at-or-below $\lambda/2$ everywhere (both give an injective, monotone-in-*some*-direction
+strictly below $\lambda/2$ everywhere -- **not** "at-or-below": curvature *exactly equal*
+to $\lambda/2$ everywhere is the resonant case $g_T^{\mathrm{ind}}\equiv0$ (see M8), the
+single most degenerate, least injective case possible, so the boundary must be excluded
+(both give an injective, monotone-in-*some*-direction
 $g_T^{\mathrm{ind}}$). Whenever this fails — any kink, or curvature crossing $\lambda/2$
 — **genuine additional (asymmetric) equilibria exist for a nonempty set of $b^D$.**
 
@@ -278,7 +281,9 @@ $D^+c_0^F(a)\le m_+<\infty$ for all $a$, $\psi_0(a)\le m_+-\tfrac{\lambda}{2}(N-
 $a\to-\infty$. An interval unbounded in both directions is all of $\mathbb R$. $\blacksquare$
 
 Uniqueness within (E2) is **not** automatic: if $c_0^F$ is additionally smooth with
-curvature uniformly at-or-below the threshold everywhere (e.g. $c_0^F\equiv0$), $\psi_0$
+curvature uniformly *strictly below* the threshold everywhere (e.g. $c_0^F\equiv0$;
+**not** "at-or-below" -- curvature exactly *at* the threshold is the resonant case (b)
+below, $\psi_0\equiv0$, the most degenerate possible), $\psi_0$
 is a smooth, strictly *decreasing* (still injective, order-reversing) bijection — unique.
 If $c_0^F$ has a kink (the proportional case) or its curvature crosses the threshold
 anywhere without a kink (§2.4), $\psi_0$ is **not** injective and multiple symmetric
@@ -287,9 +292,11 @@ values can solve the same target.
 **(N) Resonant knife-edge — PROVEN, attempt1's cases (b),(c), correctly scoped, preserved.**
 Genuine non-existence for large $|a^D|$ occurs *only* in the narrow regime where
 $c_0^F$'s growth asymptotically matches the threshold quadratic
-$\tfrac{\lambda}{4}(N-2)a^2$ to within a *bounded* correction — i.e. $h_0$ itself has a
-finite (or bounded-oscillation) limit at $\pm\infty$ rather than diverging in either
-direction as in (E1) or (E2). Attempt1's cases (b) [$C=C^*$ exactly, no kink: $\psi_0\equiv0$,
+$\tfrac{\lambda}{4}(N-2)a^2$ closely enough that $c_0^F$ itself has *finite recession
+slope* (no superlinear growth) rather than diverging faster than linear as in (E2) --
+$h_0$ need not be bounded (case (c) below has $h_0(a)=\kappa|a|-\tfrac{\lambda}{4}(N-2)a^2\to
+-\infty$), only non-superlinear-growing, a correction to this repair's own first-draft
+wording independently caught by re-verifier 2. Attempt1's cases (b) [$C=C^*$ exactly, no kink: $\psi_0\equiv0$,
 solves *only* $a^D=0$ — with total degeneracy: every $a$ works at that one target] and
 (c) [$C=C^*$ plus a kink: $\psi_0\equiv\kappa\,\mathrm{sgn}(a)$, range exactly
 $[-\kappa,\kappa]$, genuinely fails for $|a^D|>2\kappa/\lambda$] are both **correctly
