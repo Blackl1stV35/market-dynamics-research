@@ -666,6 +666,7 @@ cd research/problem15_discrete_hedging_rough_vol
 python p15_moment_check.py       # sec 2: discrete-scheme Delta_t^{2H} scaling, memory-sum S_H(k)
 python p15_pricer_sanity.py      # sec 5.2: BS degenerate limit, monotonicity, Gamma_VV stability
 python p15_hedging_sweep.py      # sec 5.3: main H x n sweep, log-log slopes + bootstrap CIs
+python p15_extended_n_check.py   # sec 5.3.1: n up to 128 at H in {0.30,0.50}, small-n vs large-n
 python p15_rho_check.py          # sec 5.4: rho in {-0.7,0.0} at H in {0.15,0.40}
 ```
 
