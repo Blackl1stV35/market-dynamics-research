@@ -1,0 +1,297 @@
+{
+  "generated_utc": "2026-08-14T01:24:48Z",
+  "elapsed_seconds": 89.58272767066956,
+  "scope": "S8's four mandatory blocking pre-flight validations for the LVR capture-division bridge (problem 14): V-EVENT (S8.1), V-RELAY (S8.2), V-DECODE (S8.3), V-BOOT (S8.4). Computes NO V0_hat, N_proxy, Paid_proposer, or Resid(e) number for the real 30-day comparison panel (S2) -- that is S9's separate, out-of-scope-here job (gap_test.py, not yet written).",
+  "master_seed": 20260814,
+  "individual_verdicts": {
+    "V-EVENT": "PASS",
+    "V-RELAY": "PASS",
+    "V-DECODE": "PASS",
+    "V-BOOT": "FAIL"
+  },
+  "note_on_S10_4s_literal_scope": "preregistration.md S10.4's own literal enumeration of what blocks the primary test by name is 'V-EVENT, V-RELAY, or V-BOOT' -- THREE checks, not four. V-DECODE is listed under S8's 'mandatory pre-flight validation (blocking, NOT YET RUN)' section header alongside the other three, but S8.3's own text frames it explicitly as reuse of an ALREADY-PASSED stage-1 check ('not re-run as a fresh gate'), and S10.4 does not name it among the NOT_RUN triggers. This script reports V-DECODE's re-confirmation result honestly regardless, and surfaces this literal-text asymmetry here rather than silently picking one reading.",
+  "S10_4_blocking_checks_all_pass": false,
+  "V_DECODE_reconfirmation_pass": true,
+  "all_four_checks_pass": false,
+  "primary_test_status_per_S10_4": "NOT_RUN per S10.4: 'The entire primary test is NOT RUN if V-EVENT, V-RELAY, or V-BOOT fails its stated criterion.' At least one of these three FAILED -- see individual_verdicts above. This is a complete, honestly-reported outcome, not a partial result; per this repo's own recent precedent (problem 13's V-BOOT failure and its subsequent dated amendment), the fix is a disclosed amendment to preregistration.md, not a silent retune of this script.",
+  "results": {
+    "V-EVENT": {
+      "check": "V-EVENT",
+      "prereg_section": "8.1",
+      "data_source": "REUSED stage-1 cached compact dump (one_week_swaps_compact.json), a real live eth_getLogs fetch of this exact block range (recorded block_range=[25699375, 25749775] in one_week_swap_count.json, matching S8.1's cited window [25699375, 25749775]) -- not a fresh re-fetch, not required by S8.1.",
+      "block_window_checked": [
+        25699375,
+        25749775
+      ],
+      "window_days": 7.029305555555555,
+      "n_swaps_in_window": 26018,
+      "theta_move": 0.005,
+      "theta_revert": 0.0015,
+      "case_study_block": 25733451,
+      "case_study_block_flagged_as_qualifying": true,
+      "pass_criterion_quoted_from_preregistration": "Pass: block 25,733,451 is flagged as a qualifying event by the frozen rule (S3), with no manual adjustment to theta_move/theta_revert after seeing this result. Fail: if the frozen thresholds do not recover this known real event, the thresholds are miscalibrated for this pool's real price-noise scale, and the entire primary test is NOT RUN (S10.4).",
+      "verdict": "PASS",
+      "n_blocks_with_swaps": 17069,
+      "n_candidate_blocks": 3,
+      "n_qualifying_events": 1,
+      "qualifying_blocks": [
+        25733451
+      ],
+      "candidate_blocks": [
+        25704715,
+        25725870,
+        25733451
+      ],
+      "candidate_detail": [
+        {
+          "block": 25704715,
+          "n_swaps": 39,
+          "P_prev": 1907.645761934373,
+          "P_peak": 1920.080160120389,
+          "move_pct": 0.6518190344420909,
+          "P_end": 1918.4639497208707,
+          "revert_pct": 0.5670962608659543,
+          "is_qualifying": false
+        },
+        {
+          "block": 25725870,
+          "n_swaps": 12,
+          "P_prev": 1873.497412504692,
+          "P_peak": 1862.4907491110414,
+          "move_pct": 0.587492852682176,
+          "P_end": 1870.3678586471387,
+          "revert_pct": 0.16704340431243492,
+          "is_qualifying": false
+        },
+        {
+          "block": 25733451,
+          "n_swaps": 5,
+          "P_prev": 1862.8730534982783,
+          "P_peak": 1896.507589338843,
+          "move_pct": 1.8055194784960038,
+          "P_end": 1863.1598558008484,
+          "revert_pct": 0.015395697631221335,
+          "is_qualifying": true
+        }
+      ]
+    },
+    "V-RELAY": {
+      "check": "V-RELAY",
+      "prereg_section": "8.2",
+      "slot": "14970645",
+      "case_study_block": 25733451,
+      "real_block_hash_via_eth_getBlockByNumber": "0x5782d0a082c3202af9b6f8443f7cea684875878a4f5a5ff6a71096c1bde1ac9c",
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "n_proxy": {
+        "stage1_recorded": 48,
+        "freshly_refetched": 48,
+        "diff_abs": 0,
+        "tolerance_abs": 5,
+        "pass": true,
+        "per_relay": {
+          "flashbots": {
+            "http_status": 200,
+            "n_bid_records": 684,
+            "n_distinct_builders": 12
+          },
+          "ultrasound": {
+            "http_status": 200,
+            "n_bid_records": 3109,
+            "n_distinct_builders": 32
+          },
+          "bloxroute_maxprofit": {
+            "http_status": 200,
+            "n_bid_records": 9783,
+            "n_distinct_builders": 25
+          },
+          "agnostic": {
+            "http_status": 200,
+            "n_bid_records": 542,
+            "n_distinct_builders": 13
+          },
+          "aestus": {
+            "http_status": 200,
+            "n_bid_records": 1307,
+            "n_distinct_builders": 21
+          },
+          "titan": {
+            "http_status": 200,
+            "n_bid_records": 7853,
+            "n_distinct_builders": 26
+          }
+        }
+      },
+      "paid_proposer": {
+        "stage1_recorded_eth": 1.1100972486313505,
+        "stage1_recorded_wei": 1110097248631350583,
+        "freshly_refetched_eth": 1.1100972486313505,
+        "freshly_refetched_wei": 1110097248631350583,
+        "rel_diff": 0.0,
+        "tolerance_frac": 0.1,
+        "relay_value_agreement_across_matched_relays": true,
+        "pass": true,
+        "per_relay_delivered": {
+          "flashbots": {
+            "http_status": 200,
+            "value_wei": null,
+            "block_hash": null,
+            "hash_match": false
+          },
+          "ultrasound": {
+            "http_status": 200,
+            "value_wei": null,
+            "block_hash": null,
+            "hash_match": false
+          },
+          "bloxroute_maxprofit": {
+            "http_status": 200,
+            "value_wei": "1110097248631350583",
+            "block_hash": "0x5782d0a082c3202af9b6f8443f7cea684875878a4f5a5ff6a71096c1bde1ac9c",
+            "hash_match": true
+          },
+          "agnostic": {
+            "http_status": 200,
+            "value_wei": null,
+            "block_hash": null,
+            "hash_match": false
+          },
+          "aestus": {
+            "http_status": 200,
+            "value_wei": null,
+            "block_hash": null,
+            "hash_match": false
+          },
+          "titan": {
+            "http_status": 200,
+            "value_wei": null,
+            "block_hash": null,
+            "hash_match": false
+          }
+        }
+      },
+      "pass_criterion_quoted_from_preregistration": "Pass: the freshly-computed N_proxy and Paid_proposer for this slot fall within a real, disclosed tolerance of stage 1's own recorded numbers (N_proxy within +/-5 of the recorded 48-builder union; Paid_proposer within +/-10% of the recorded 1.1101 ETH bloXroute value, allowing for relay data being a live, mutable log that can still append or reclassify entries for a slot this old). Fail: if the methodology cannot reproduce a number stage 1 already recorded by hand, the attribution logic itself (not just the thresholds) is broken, and the primary test is NOT RUN.",
+      "verdict": "PASS"
+    },
+    "V-DECODE": {
+      "check": "V-DECODE",
+      "prereg_section": "8.3",
+      "stage1_baseline_relative_error": 0.00097,
+      "fresh_block_checked": 25749964,
+      "fresh_block_timestamp_utc": "2026-08-14T01:23:23Z",
+      "fresh_block_in_new_window": true,
+      "new_window_utc": [
+        "2026-07-15T00:00:00Z",
+        "2026-08-14T00:00:00Z"
+      ],
+      "decoded_usd_per_eth": 1886.7993102344267,
+      "binance_reference": {
+        "open_time": 1786670580,
+        "open": 1888.33,
+        "high": 1889.45,
+        "low": 1888.13,
+        "close": 1889.36
+      },
+      "relative_error_vs_binance": 0.0013553212545905574,
+      "disclosed_pass_bound": 0.01,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "pass_criterion_quoted_from_preregistration": "Stage 1 S2.3 already cross-validated the swap decode to 0.097% against Binance on a real, independent sample; this is REUSED, not re-run as a fresh gate. S8.3's own text: 'its pass/fail status is re-confirmed on one fresh block from the new 30-day window as a cheap smoke test before the full panel fetch.' S8.3 states no new explicit numeric tolerance for this specific re-confirmation; this script's disclosed interpretation (stated here, not silently assumed) is PASS iff relative error <= 1% (order-of-magnitude consistent with stage 1's own 0.097% baseline) AND the checked block's timestamp actually falls inside the new 2026-07-15..2026-08-14 window.",
+      "verdict": "PASS"
+    },
+    "V-BOOT": {
+      "check": "V-BOOT",
+      "prereg_section": "8.4",
+      "dgp": {
+        "true_mean_target": 0.0,
+        "sigma_day_within_day_effect": 0.06,
+        "sigma_idio_per_event": 0.12,
+        "lambda_per_day_events": 0.14226156369168758,
+        "lambda_per_day_source": "V-EVENT's own empirically-observed qualifying-event rate over the real 7-day case-study window (n_qualifying_events / window_days), extrapolated only for picking a realistic synthetic event-arrival rate -- NOT used for Resid's mean or noise scale, both fixed by construction/disclosed judgment call above.",
+        "n_calendar_days": 30
+      },
+      "outer_reps": 500,
+      "inner_bootstrap_reps": 2000,
+      "coverage_band": [
+        0.85,
+        0.95
+      ],
+      "per_block_length": [
+        {
+          "block_length_days": 1,
+          "coverage": 0.6571428571428571,
+          "n_valid_outer_reps": 490,
+          "pass": false
+        },
+        {
+          "block_length_days": 2,
+          "coverage": 0.6530612244897959,
+          "n_valid_outer_reps": 490,
+          "pass": false
+        },
+        {
+          "block_length_days": 3,
+          "coverage": 0.6448979591836734,
+          "n_valid_outer_reps": 490,
+          "pass": false
+        },
+        {
+          "block_length_days": 5,
+          "coverage": 0.636734693877551,
+          "n_valid_outer_reps": 490,
+          "pass": false
+        }
+      ],
+      "any_block_length_passes": false,
+      "chosen_block_length_days": null,
+      "mean_synthetic_panel_size": 4.0,
+      "min_synthetic_panel_size": 0,
+      "max_synthetic_panel_size": 11,
+      "admissibility_floor_note": "S10's admissibility floors (clean panel >=8, full panel >=15, NOT_RUN if <5 total qualifying events) are a SEPARATE gate from V-BOOT's own coverage calibration. If the real 30-day panel's qualifying-event rate resembles this calibration's input rate (0.142/day, extrapolated to ~4.3 events over 30 days), the real panel may itself land near or under those floors independent of whether V-BOOT passes -- a real, disclosed risk flagged here, not a V-BOOT verdict.",
+      "example_gap_panel_by_day": [
+        [],
+        [],
+        [],
+        [
+          0.007388069663042764
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          0.07263201671091708
+        ],
+        [],
+        [],
+        [],
+        [
+          -0.010357751084858289
+        ],
+        [],
+        [
+          -0.03769076008739503
+        ],
+        [],
+        [],
+        [],
+        [],
+        [
+          0.30430677252230004
+        ],
+        [],
+        [],
+        [
+          -0.11188277192158369
+        ],
+        [],
+        []
+      ],
+      "pass_criterion_quoted_from_preregistration": "Calibration: simulate a synthetic panel under the CONFIRMING null (Resid(e) drawn with mean exactly 0, a within-day random effect plus idiosyncratic noise at a variance matched to a rough guess...), check the block bootstrap's nominal-90% CI achieves empirical coverage in [0.85, 0.95] across candidate block lengths {1, 2, 3, 5} calendar days... If V-BOOT fails at every candidate length..., the primary test is NOT RUN (S10.4) and a Newey-West HAC companion is reported instead, exactly as an amendment to this document, not silently substituted.",
+      "verdict": "FAIL"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "check": "V-RELAY",
+  "prereg_section": "8.2",
+  "slot": "14970645",
+  "case_study_block": 25733451,
+  "real_block_hash_via_eth_getBlockByNumber": "0x5782d0a082c3202af9b6f8443f7cea684875878a4f5a5ff6a71096c1bde1ac9c",
+  "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+  "n_proxy": {
+    "stage1_recorded": 48,
+    "freshly_refetched": 48,
+    "diff_abs": 0,
+    "tolerance_abs": 5,
+    "pass": true,
+    "per_relay": {
+      "flashbots": {
+        "http_status": 200,
+        "n_bid_records": 684,
+        "n_distinct_builders": 12
+      },
+      "ultrasound": {
+        "http_status": 200,
+        "n_bid_records": 3109,
+        "n_distinct_builders": 32
+      },
+      "bloxroute_maxprofit": {
+        "http_status": 200,
+        "n_bid_records": 9783,
+        "n_distinct_builders": 25
+      },
+      "agnostic": {
+        "http_status": 200,
+        "n_bid_records": 542,
+        "n_distinct_builders": 13
+      },
+      "aestus": {
+        "http_status": 200,
+        "n_bid_records": 1307,
+        "n_distinct_builders": 21
+      },
+      "titan": {
+        "http_status": 200,
+        "n_bid_records": 7853,
+        "n_distinct_builders": 26
+      }
+    }
+  },
+  "paid_proposer": {
+    "stage1_recorded_eth": 1.1100972486313505,
+    "stage1_recorded_wei": 1110097248631350583,
+    "freshly_refetched_eth": 1.1100972486313505,
+    "freshly_refetched_wei": 1110097248631350583,
+    "rel_diff": 0.0,
+    "tolerance_frac": 0.1,
+    "relay_value_agreement_across_matched_relays": true,
+    "pass": true,
+    "per_relay_delivered": {
+      "flashbots": {
+        "http_status": 200,
+        "value_wei": null,
+        "block_hash": null,
+        "hash_match": false
+      },
+      "ultrasound": {
+        "http_status": 200,
+        "value_wei": null,
+        "block_hash": null,
+        "hash_match": false
+      },
+      "bloxroute_maxprofit": {
+        "http_status": 200,
+        "value_wei": "1110097248631350583",
+        "block_hash": "0x5782d0a082c3202af9b6f8443f7cea684875878a4f5a5ff6a71096c1bde1ac9c",
+        "hash_match": true
+      },
+      "agnostic": {
+        "http_status": 200,
+        "value_wei": null,
+        "block_hash": null,
+        "hash_match": false
+      },
+      "aestus": {
+        "http_status": 200,
+        "value_wei": null,
+        "block_hash": null,
+        "hash_match": false
+      },
+      "titan": {
+        "http_status": 200,
+        "value_wei": null,
+        "block_hash": null,
+        "hash_match": false
+      }
+    }
+  },
+  "pass_criterion_quoted_from_preregistration": "Pass: the freshly-computed N_proxy and Paid_proposer for this slot fall within a real, disclosed tolerance of stage 1's own recorded numbers (N_proxy within +/-5 of the recorded 48-builder union; Paid_proposer within +/-10% of the recorded 1.1101 ETH bloXroute value, allowing for relay data being a live, mutable log that can still append or reclassify entries for a slot this old). Fail: if the methodology cannot reproduce a number stage 1 already recorded by hand, the attribution logic itself (not just the thresholds) is broken, and the primary test is NOT RUN.",
+  "verdict": "PASS"
+}

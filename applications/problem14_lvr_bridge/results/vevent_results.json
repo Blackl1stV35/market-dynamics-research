@@ -1,0 +1,60 @@
+{
+  "check": "V-EVENT",
+  "prereg_section": "8.1",
+  "data_source": "REUSED stage-1 cached compact dump (one_week_swaps_compact.json), a real live eth_getLogs fetch of this exact block range (recorded block_range=[25699375, 25749775] in one_week_swap_count.json, matching S8.1's cited window [25699375, 25749775]) -- not a fresh re-fetch, not required by S8.1.",
+  "block_window_checked": [
+    25699375,
+    25749775
+  ],
+  "window_days": 7.029305555555555,
+  "n_swaps_in_window": 26018,
+  "theta_move": 0.005,
+  "theta_revert": 0.0015,
+  "case_study_block": 25733451,
+  "case_study_block_flagged_as_qualifying": true,
+  "pass_criterion_quoted_from_preregistration": "Pass: block 25,733,451 is flagged as a qualifying event by the frozen rule (S3), with no manual adjustment to theta_move/theta_revert after seeing this result. Fail: if the frozen thresholds do not recover this known real event, the thresholds are miscalibrated for this pool's real price-noise scale, and the entire primary test is NOT RUN (S10.4).",
+  "verdict": "PASS",
+  "n_blocks_with_swaps": 17069,
+  "n_candidate_blocks": 3,
+  "n_qualifying_events": 1,
+  "qualifying_blocks": [
+    25733451
+  ],
+  "candidate_blocks": [
+    25704715,
+    25725870,
+    25733451
+  ],
+  "candidate_detail": [
+    {
+      "block": 25704715,
+      "n_swaps": 39,
+      "P_prev": 1907.645761934373,
+      "P_peak": 1920.080160120389,
+      "move_pct": 0.6518190344420909,
+      "P_end": 1918.4639497208707,
+      "revert_pct": 0.5670962608659543,
+      "is_qualifying": false
+    },
+    {
+      "block": 25725870,
+      "n_swaps": 12,
+      "P_prev": 1873.497412504692,
+      "P_peak": 1862.4907491110414,
+      "move_pct": 0.587492852682176,
+      "P_end": 1870.3678586471387,
+      "revert_pct": 0.16704340431243492,
+      "is_qualifying": false
+    },
+    {
+      "block": 25733451,
+      "n_swaps": 5,
+      "P_prev": 1862.8730534982783,
+      "P_peak": 1896.507589338843,
+      "move_pct": 1.8055194784960038,
+      "P_end": 1863.1598558008484,
+      "revert_pct": 0.015395697631221335,
+      "is_qualifying": true
+    }
+  ]
+}

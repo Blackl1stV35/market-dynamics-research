@@ -1,0 +1,25 @@
+{
+  "check": "V-DECODE",
+  "prereg_section": "8.3",
+  "stage1_baseline_relative_error": 0.00097,
+  "fresh_block_checked": 25749964,
+  "fresh_block_timestamp_utc": "2026-08-14T01:23:23Z",
+  "fresh_block_in_new_window": true,
+  "new_window_utc": [
+    "2026-07-15T00:00:00Z",
+    "2026-08-14T00:00:00Z"
+  ],
+  "decoded_usd_per_eth": 1886.7993102344267,
+  "binance_reference": {
+    "open_time": 1786670580,
+    "open": 1888.33,
+    "high": 1889.45,
+    "low": 1888.13,
+    "close": 1889.36
+  },
+  "relative_error_vs_binance": 0.0013553212545905574,
+  "disclosed_pass_bound": 0.01,
+  "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+  "pass_criterion_quoted_from_preregistration": "Stage 1 S2.3 already cross-validated the swap decode to 0.097% against Binance on a real, independent sample; this is REUSED, not re-run as a fresh gate. S8.3's own text: 'its pass/fail status is re-confirmed on one fresh block from the new 30-day window as a cheap smoke test before the full panel fetch.' S8.3 states no new explicit numeric tolerance for this specific re-confirmation; this script's disclosed interpretation (stated here, not silently assumed) is PASS iff relative error <= 1% (order-of-magnitude consistent with stage 1's own 0.097% baseline) AND the checked block's timestamp actually falls inside the new 2026-07-15..2026-08-14 window.",
+  "verdict": "PASS"
+}
