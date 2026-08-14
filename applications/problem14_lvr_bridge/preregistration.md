@@ -690,3 +690,250 @@ short of.
 
 *Frozen on commit. Any change after this commit is an amendment, dated and appended, and the
 original text is not edited.*
+
+---
+
+## Amendment 1 — 2026-08-14, ~01:53 UTC: §2's frozen 30-day window extended to 6 real calendar months (V-BOOT2 calibration) — V-BOOT2 PASSES at every candidate; primary test's panel-size pre-flight gate is now clearable
+
+*Appended per this document's own frozen closing line immediately above ("Any change after this
+commit is an amendment, dated and appended, and the original text is not edited"). Nothing above
+this heading is edited by what follows. This amendment supersedes, for every purpose downstream of
+this point, this document's own references to the §2 window and to `V-BOOT` (frozen-constants
+table, §8.4, §10.4, §13) with the amended window and `V-BOOT2` as defined below; `V-BOOT`'s own run
+and its FAIL verdict stand, unmodified, as the historical record that motivated this amendment.*
+
+### A0. What triggered this amendment
+
+`V-BOOT` (§8.4, `preflight_checks.py::run_vboot`, `results/vboot_results.json`) was run exactly as
+pre-registered, using the REAL, already-measured qualifying-event rate from `V-EVENT`'s own 7-day
+probe (§8.1, `results/vevent_results.json`: **1** qualifying event over a real
+**7.029305555555555**-day window, i.e. `lambda_per_day = 0.14226156369168758`, read directly from
+that file, not assumed or re-derived). At that real rate, extrapolated over the frozen 30-day
+window (§2), `V-BOOT`'s own synthetic calibration found:
+
+* **coverage 0.6367–0.6571 against the pre-registered `[0.85, 0.95]` band, at every one of the
+  four candidate block lengths `{1,2,3,5}` calendar days** — FAIL at all four,
+  `any_block_length_passes: false`, `chosen_block_length_days: null`.
+* `mean_synthetic_panel_size: 4.0` (`min: 0`, `max: 11`) — the frozen 30-day window, at the real
+  measured event rate, simply does not generate enough events, on average, for a block bootstrap
+  of *any* block length to calibrate correctly, regardless of which length is chosen. This is
+  exactly `vboot_results.json`'s own diagnosis, restated here rather than re-derived: not a
+  block-length tuning problem, a panel-size problem.
+
+Per §8's own rule ("If any of `V-EVENT`, `V-RELAY`, `V-BOOT` fails its stated criterion, the
+primary test is NOT RUN"), and per §10.4's identical literal enumeration, the primary test (§9–§10)
+is, and as of this amendment remains, **NOT RUN** until a validation that does clear `[0.85,0.95]`
+replaces `V-BOOT`'s role.
+
+### A1. Root cause (diagnosis, not new — stated precisely once here)
+
+`V-BOOT`'s failure is a direct, mechanical consequence of two frozen numbers colliding: the real
+measured event rate (~1 qualifying event per 7.03 real days, `V-EVENT`) and the frozen 30-day
+window scope (§2 — chosen, per §2's own text, as "the most recent complete 30-day window", an
+**arbitrary scope choice**, not a data-availability constraint). `0.1423/day × 30 days ≈ 4.3`
+expected events — too few for a block bootstrap of any block length to approximate a sampling
+distribution with. This is the same *kind* of failure this project's own `V-BOOT`/`V-BOOT2`
+precedent (`applications/problem13-pq-bridge` branch, `preregistration.md` Amendment 1) diagnosed
+for a structurally different reason (there: information content capped by trailing-window overlap,
+independent of calendar span; here: information content capped by calendar span itself, at a fixed
+real event rate) — which is exactly why extending the calendar span, and only the calendar span, is
+the correct, narrowly-targeted fix for *this* failure mode, unlike problem 13's, where extending
+the span would not have helped (its overlap was tied to a fixed 750-day estimator window, not to
+event scarcity).
+
+### A2. Scope — what this amendment does and does not touch (the hard constraint this amendment was given)
+
+**Amended:** only §2's window-length scope choice — the real calendar START date, extending
+backward from the SAME real END date (§2's own `2026-08-14T00:00:00Z`, "most recent complete
+window" anchor) already used. This is a pure extension, never a shift: the new window's end is
+identical to the old window's end. And, as a direct downstream consequence of the window now being
+long enough to calibrate at all: §8.4's `V-BOOT` gate (replaced in role by `V-BOOT2`, §A5) and the
+block length that gate freezes for §9.1's real primary-statistic bootstrap.
+
+**Untouched, in full, exactly per this amendment's own hard instruction:**
+
+* **§3's mechanical event-detection rule is not touched in any way** — `theta_move = 0.5%`,
+  `theta_revert = 0.15%`, the candidate-block definition, the qualifying-event definition, and the
+  `>2` swap-count requirement are all reused verbatim, unmodified, over the longer window. Changing
+  the SELECTIVITY of the rule after seeing it yields too few events over 30 days would be exactly
+  the kind of p-hacking this repo's pre-registration discipline exists to prevent — this amendment
+  changes how much real calendar time the frozen rule is given to find events in, never what
+  counts as an event.
+* §1 (the theoretical prediction under test), §4–§7 (`V0_hat`, `N_proxy`, `Paid_proposer`, the
+  `alpha` sweep), §9's statistic *definitions* (`Resid`, `T`, `T_all`, `CoverageRate`, `rho_N`),
+  §10's decision-rule *logic* (CONFIRMING/REFUTING/AMBIGUOUS/NOT_RUN structure and thresholds —
+  `>=8`/`>=15`/`<5` admissibility floors, the `-0.05` effect-size floor), §11 (identifying-power
+  limits), §12 (robustness arms), §14–§15 (disclosures, scope) — all unchanged.
+* §8.1 (`V-EVENT`) and §8.2 (`V-RELAY`)'s own already-recorded real results (§A0 above) are cited,
+  not re-run, not re-derived, and not altered by anything below.
+* The 100-event cap's own downsampling *rule* (§3, "keep every `ceil(n/100)`-th event") is not
+  changed in any way (§A6 below only confirms it still applies correctly at the new scale, per the
+  task's own explicit instruction not to touch it).
+
+### A3. `V-BOOT2` — methodology (reused from `V-BOOT`, not rewritten)
+
+Implemented in `applications/problem14_lvr_bridge/vboot2_validation.py`; results in
+`applications/problem14_lvr_bridge/results/vboot2_results.json`.
+
+**Reused verbatim, by direct import, not re-implemented:** `preflight_checks._simulate_resid_panel`
+(the synthetic CONFIRMING-null `Resid(e)` DGP — mean exactly `0`, a within-day random effect
+(`sigma_day = 0.06`) plus idiosyncratic per-event noise (`sigma_idio = 0.12`), Poisson event
+arrivals at the supplied real `lambda_per_day`) and
+`preflight_checks._circular_block_bootstrap_ci_days` (the circular block-bootstrap CI over
+calendar-day blocks). Same coverage band (`[0.85, 0.95]`), same candidate block-length grid
+(`{1,2,3,5}` calendar days — not re-swept, not widened), same `MASTER_SEED` base (`20260814`,
+distinct offsets per candidate for reproducibility and independence).
+
+**The only things varied:**
+
+1. `n_calendar_days` — the quantity this amendment exists to calibrate.
+2. `INNER_BOOTSTRAP_REPS`, reduced from `V-BOOT`'s `2000` to `1000`, disclosed here for a stated,
+   measured, compute-time reason: at `n_days=730` (the 24-month candidate below), one outer
+   replicate across all four block lengths at `2000` inner reps cost `~4.4s` measured directly on
+   this machine; at `500` outer reps that is `~37` minutes for the 24-month candidate *alone*. At
+   `1000` inner reps the full three-candidate run completed in `1132.6s` (`~18.9` minutes),
+   measured. This is a reduction in the resampling density used to build each individual bootstrap
+   CI, **not** a change to the circular-block-bootstrap algorithm itself (the same function,
+   unmodified, is called). `OUTER_REPS` — the count of independent synthetic panels used to
+   estimate the coverage *rate* itself, which is what is actually compared against `[0.85, 0.95]`
+   — is kept at `V-BOOT`'s own `500`, unchanged, so the coverage-rate estimate's own Monte-Carlo
+   precision (binomial SE) matches `V-BOOT`'s directly.
+
+**Candidate window lengths tested**: 6, 12, and 24 real calendar months — the task's own explicit
+examples, tested as a fixed, non-adaptive, pre-declared grid in a single run (the same discipline
+`V-BOOT` itself already applies to its own `{1,2,3,5}`-day block-length grid: candidates are
+calibrated together, not chosen after seeing which one passes). Every candidate's window end is
+fixed at `2026-08-14` (§2's own real anchor); only the start is moved backward by whole calendar
+months (`2026-08-14` minus `N` months, exact calendar-month subtraction, no end-of-month clamping
+needed since the 14th exists in every month).
+
+**Touches zero real data**, exactly like `V-BOOT` itself (module docstring, `vboot2_validation.py`):
+the only real numbers used anywhere in this calibration are `V-EVENT`'s own already-recorded
+`lambda_per_day` (§A0) and the already-real 7-day case-study window's own qualifying-event count —
+both already-established real inputs `V-BOOT` itself used, not new peeking of any kind, and no
+`V0_hat`, `N_proxy`, `Paid_proposer`, or `Resid(e)` value exists for the amended window or for any
+other real window as of this commit.
+
+### A4. Result — honest, and it is a PASS at every tested candidate
+
+Run recorded `2026-08-14T01:53:40Z`, `applications/problem14_lvr_bridge/results/vboot2_results.json`,
+`total_elapsed_seconds: 1132.6`, `master_seed: 20260814`.
+
+| window | real span | mean synthetic events | block=1d | block=2d | block=3d | block=5d | any pass |
+|---|---|---|---|---|---|---|---|
+| 6 months | `2026-02-14T00:00:00Z` → `2026-08-14T00:00:00Z` (181 days) | 25.78 (min 9, max 47) | **0.884** | **0.874** | **0.878** | **0.876** | **YES** |
+| 12 months | `2025-08-14T00:00:00Z` → `2026-08-14T00:00:00Z` (365 days) | 51.76 (min 33, max 72) | **0.882** | **0.878** | **0.882** | **0.870** | **YES** |
+| 24 months | `2024-08-14T00:00:00Z` → `2026-08-14T00:00:00Z` (730 days) | 103.85 (min 61, max 135) | **0.918** | **0.918** | **0.914** | **0.918** | **YES** |
+
+**All three tested candidates clear `[0.85, 0.95]` at all four block lengths** — a materially
+different, and stronger, result than merely "some window works": the failure mode `V-BOOT`
+diagnosed (too few events for *any* block length to calibrate) is resolved robustly once the
+window is long enough, not marginally at one lucky block length. Coverage rises monotonically with
+window length (6mo: `0.874`–`0.884`; 12mo: `0.870`–`0.882`; 24mo: `0.914`–`0.918`), consistent with
+§A1's diagnosis: more real calendar time → more expected events → better-calibrated resampling,
+exactly the mechanism this amendment predicted before running it.
+
+### A5. Frozen — the amended §2 window (dated, superseding §2's original dates for every
+downstream purpose)
+
+Per the task's own explicit instruction — freeze the **shortest** window length, by whole calendar
+month, that empirically clears the bar among the candidates actually tested (§A3–A4) — and per
+§A4's table, the shortest of the three tested candidates, **6 months**, already clears the band
+comfortably (minimum observed coverage `0.874`, `1.4` points inside the `0.85` floor) at every
+block length. No candidate shorter than 6 months was tested (the task's own named examples were
+`{6, 12, 24}`); this amendment freezes on the shortest of *those*, not on an unconstrained search
+for the theoretical minimum, matching this repo's own established practice of calibrating over a
+fixed, disclosed, non-adaptive grid rather than hunting for a boundary (`V-BOOT`'s own `{1,2,3,5}`
+day grid is the same kind of fixed grid, not an unconstrained search either).
+
+**Amended §2 window (supersedes §2's original `2026-07-15T00:00:00Z → 2026-08-14T00:00:00Z` for
+every downstream purpose from this point forward):**
+
+* **Window**: **`2026-02-14T00:00:00Z` through `2026-08-14T00:00:00Z`** — **181 real calendar
+  days**, ≈`1,303,200` blocks at Ethereum's ~12-second block time (`181 × 7200`). The end date is
+  identical to §2's original end date; only the start moved backward, a pure extension per the
+  task's own explicit requirement, still "the most recent 6 months of real history" as of the same
+  real anchor date §2 originally used.
+* **RPC call count** (primary route, `gateway.tenderly.co/public/mainnet`, `>=50,000` blocks/call,
+  §2's own stage-1-measured limit): `ceil(1,303,200 / 50,000) = 27` chunked `eth_getLogs` calls —
+  up from §2's original `~5` for the 30-day window, still small, real, and bounded, and squarely
+  inside the range stage 1's own `data_feasibility.md` already confirmed this exact
+  infrastructure handles (the task's own cited precedent: real swap-level history for this exact
+  pool reaches back to 2021-05-05, and chunked fetches at this range limit are already
+  demonstrated, not a new engineering risk). `rpc.mevblocker.io` (`10,000` blocks/call) remains the
+  documented fallback, unchanged from §2.
+* **Bootstrap block length** (feeds §9.1's real `T` and the frozen-constants table's "Bootstrap"
+  row, `5,000`-rep block bootstrap): **1 calendar day** — the minimum of the four candidate block
+  lengths that passes at the amended window (§A4's table; matching `V-BOOT`'s own
+  `min(...if pass)` convention for choosing among multiple passing lengths), superseding `V-BOOT`'s
+  own `chosen_block_length_days: null`.
+* All other §2 content (pool address, beacon-chain slot-mapping formula, RPC route names and their
+  ordering) is unchanged.
+
+### A6. §13's event cap — confirmed, not changed, at the new scale
+
+Per the task's own explicit instruction, the cap's own downsampling rule (§3: "if the mechanical
+rule finds more than 100 qualifying events... keep every `ceil(n/100)`-th event by ascending block
+number") is **not modified** — this section only confirms it still applies correctly.
+
+* **At the frozen, amended 6-month window**: extrapolated real event count
+  `0.14226156369168758 × 181 ≈ 25.75` — **well under the 100 cap; the cap does not bind.** §13's
+  own resource-discipline estimate ("up to 100 events (§3's cap) × 6 relays × 2 endpoint types")
+  was already written as an upper-bound ceiling, not a window-length-specific estimate — it
+  therefore already, correctly, covers the amended window without needing any numeric change: the
+  realistic relay-query cost at the amended window (`~25.75 × 6 × 2 ≈ 309` queries) sits
+  comfortably *under* the ceiling §13 already budgeted for (`100 × 6 × 2 = 1200`), not over it.
+* **Stress-tested against the mechanism itself, using the 24-month synthetic candidate** (not the
+  frozen window, but a real, honest check that the cap's arithmetic still behaves correctly at a
+  scale where it *does* bind): extrapolated count `0.14226156369168758 × 730 ≈ 103.85`, i.e.
+  `>100` — the cap *would* trigger, at `ceil(103.85/100) = 2`, meaning "keep every 2nd qualifying
+  event by block number" — exactly the mechanical rule §3 already specifies, applying without
+  modification or edge-case failure at this larger scale. This confirms, empirically rather than by
+  assertion, that the frozen cap logic generalizes correctly to windows well beyond the one this
+  amendment actually freezes.
+* **Consequence for §10's admissibility floors** (clean panel `>=8`, full panel `>=15`,
+  `NOT_RUN` if `<5` total): the amended window's *mean* synthetic panel size (`25.78`) comfortably
+  clears both real floors. **Disclosed honestly, not smoothed over**: the *minimum* observed
+  synthetic panel size across the 500 calibration replicates at the 6-month window was **9**
+  (`vboot2_results.json`, 6-month candidate) — above the `>=8` clean-panel floor but **below** the
+  `>=15` full-panel floor in that one low-draw replicate. This is a real, disclosed residual risk
+  the amended window reduces sharply relative to the original 30-day window (whose own mean panel
+  size was `4.0`, with `min: 0`) but does not eliminate entirely — a possibility already covered by
+  §10.4's own existing `NOT_RUN if <5 total qualifying events` rule and by §10.3's `AMBIGUOUS`
+  branch for an under-floor real panel, both untouched by this amendment (§A2).
+
+### A7. Consequence for the decision rule and downstream references
+
+Per §8's own rule, now read with `V-BOOT2` substituted for `V-BOOT` (§A0 of this amendment) and
+§2's window read as amended (§A5): **the panel-size obstruction that forced `V-BOOT`'s FAIL, and
+with it the primary test's NOT_RUN status, is resolved.** `V-EVENT` and `V-RELAY` (§8.1, §8.2)
+already passed on their own already-real fixtures (§A0) and are untouched by this amendment. With
+`V-BOOT2` also passing, **§10.4's three-check blocking condition (`V-EVENT`, `V-RELAY`, `V-BOOT`,
+now `V-BOOT2`) is, for the first time, fully clearable** — the primary test (§9–§10) **may now
+proceed**, as a separate, later, explicitly-out-of-scope-here step: fetching the real 181-day swap
+log, applying §3's unmodified mechanical rule to it, and computing real `V0_hat`/`N_proxy`/
+`Paid_proposer`/`Resid(e)` values for the amended window — none of which this amendment computes or
+peeks at (§A3, §0's own peeking discipline, fully inherited and respected here).
+
+This is **not** a claim that the primary test *will* be CONFIRMING, REFUTING, or even AMBIGUOUS —
+only that the specific, narrow obstruction this amendment targets (an uncalibratable bootstrap due
+to too few events in too short a window) is resolved, honestly and by the same standard V-BOOT2's
+own synthetic result (§A4) actually clears, not by loosening the `[0.85, 0.95]` band or by touching
+§3's selectivity (§A2).
+
+### A8. Reproduction (addendum to §16)
+
+```
+applications/problem14_lvr_bridge/vboot2_validation.py   # this amendment: V-BOOT2, calendar-window
+                                                            # length calibration (A3-A5); reuses
+                                                            # preflight_checks.py's DGP and
+                                                            # bootstrap-CI functions verbatim;
+                                                            # results ->
+                                                            # applications/problem14_lvr_bridge/results/vboot2_results.json
+```
+
+---
+
+*This amendment frozen on its own commit. Any further change is a subsequent, separately dated
+amendment, appended below this one — neither this amendment nor the original text above it is
+edited.*

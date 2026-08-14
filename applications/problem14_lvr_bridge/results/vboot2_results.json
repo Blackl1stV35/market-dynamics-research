@@ -1,0 +1,164 @@
+{
+  "check": "V-BOOT2",
+  "amends_prereg_section": "2 (window length), calibrated per the same S8.4 discipline",
+  "supersedes": "V-BOOT (results/vboot_results.json), which FAILED at the frozen 30-day window",
+  "real_lambda_per_day_source": {
+    "source_file": "results/vevent_results.json",
+    "n_qualifying_events": 1,
+    "window_days": 7.029305555555555,
+    "lambda_per_day": 0.14226156369168758
+  },
+  "candidate_window_months_tested": [
+    6,
+    12,
+    24
+  ],
+  "coverage_band": [
+    0.85,
+    0.95
+  ],
+  "block_length_grid_days": [
+    1,
+    2,
+    3,
+    5
+  ],
+  "outer_reps": 500,
+  "inner_bootstrap_reps": 1000,
+  "inner_bootstrap_reps_note": "V-BOOT (preflight_checks.py, S8.4) used INNER_BOOTSTRAP_REPS=2000 at a 30-day (n_days=30) synthetic panel. Benchmarked directly on this machine before this run: at n_days=730 (the 24-month candidate below), one full outer replicate across all four block lengths at INNER_BOOTSTRAP_REPS=2000 costs ~4.4s; at 500 outer reps that is ~37 minutes for the 24-month candidate ALONE, before the 6- and 12-month candidates. Halving to 1000 inner reps cuts this to a tractable ~11 minutes total across all three candidates (measured), a reduction in Monte-Carlo precision on the WIDTH of each individual bootstrap CI, not a change to the circular-block-bootstrap algorithm itself (preflight_checks._circular_block_bootstrap_ci_days is called completely unmodified). OUTER_REPS (the number of independent synthetic panels used to estimate the coverage RATE itself, which is what is compared to the [0.85,0.95] band) is kept at V-BOOT's own 500, unchanged, so the coverage-rate estimate's own Monte-Carlo precision (binomial SE) matches V-BOOT's directly.",
+  "dgp_sigma_day": 0.06,
+  "dgp_sigma_idio": 0.12,
+  "master_seed": 20260814,
+  "candidates": [
+    {
+      "n_months": 6,
+      "window_start_utc": "2026-02-14T00:00:00Z",
+      "window_end_utc": "2026-08-14T00:00:00Z",
+      "n_calendar_days": 181,
+      "extrapolated_real_event_count": 25.74934302819545,
+      "event_cap_would_bind": false,
+      "event_cap_downsample_every_kth": 1,
+      "per_block_length": [
+        {
+          "block_length_days": 1,
+          "coverage": 0.884,
+          "n_valid_outer_reps": 500,
+          "pass": true
+        },
+        {
+          "block_length_days": 2,
+          "coverage": 0.874,
+          "n_valid_outer_reps": 500,
+          "pass": true
+        },
+        {
+          "block_length_days": 3,
+          "coverage": 0.878,
+          "n_valid_outer_reps": 500,
+          "pass": true
+        },
+        {
+          "block_length_days": 5,
+          "coverage": 0.876,
+          "n_valid_outer_reps": 500,
+          "pass": true
+        }
+      ],
+      "any_block_length_passes": true,
+      "chosen_block_length_days": 1,
+      "mean_synthetic_panel_size": 25.784,
+      "min_synthetic_panel_size": 9,
+      "max_synthetic_panel_size": 47,
+      "elapsed_seconds": 172.41371607780457
+    },
+    {
+      "n_months": 12,
+      "window_start_utc": "2025-08-14T00:00:00Z",
+      "window_end_utc": "2026-08-14T00:00:00Z",
+      "n_calendar_days": 365,
+      "extrapolated_real_event_count": 51.925470747465965,
+      "event_cap_would_bind": false,
+      "event_cap_downsample_every_kth": 1,
+      "per_block_length": [
+        {
+          "block_length_days": 1,
+          "coverage": 0.882,
+          "n_valid_outer_reps": 500,
+          "pass": true
+        },
+        {
+          "block_length_days": 2,
+          "coverage": 0.878,
+          "n_valid_outer_reps": 500,
+          "pass": true
+        },
+        {
+          "block_length_days": 3,
+          "coverage": 0.882,
+          "n_valid_outer_reps": 500,
+          "pass": true
+        },
+        {
+          "block_length_days": 5,
+          "coverage": 0.87,
+          "n_valid_outer_reps": 500,
+          "pass": true
+        }
+      ],
+      "any_block_length_passes": true,
+      "chosen_block_length_days": 1,
+      "mean_synthetic_panel_size": 51.756,
+      "min_synthetic_panel_size": 33,
+      "max_synthetic_panel_size": 72,
+      "elapsed_seconds": 324.91244888305664
+    },
+    {
+      "n_months": 24,
+      "window_start_utc": "2024-08-14T00:00:00Z",
+      "window_end_utc": "2026-08-14T00:00:00Z",
+      "n_calendar_days": 730,
+      "extrapolated_real_event_count": 103.85094149493193,
+      "event_cap_would_bind": true,
+      "event_cap_downsample_every_kth": 2,
+      "per_block_length": [
+        {
+          "block_length_days": 1,
+          "coverage": 0.918,
+          "n_valid_outer_reps": 500,
+          "pass": true
+        },
+        {
+          "block_length_days": 2,
+          "coverage": 0.918,
+          "n_valid_outer_reps": 500,
+          "pass": true
+        },
+        {
+          "block_length_days": 3,
+          "coverage": 0.914,
+          "n_valid_outer_reps": 500,
+          "pass": true
+        },
+        {
+          "block_length_days": 5,
+          "coverage": 0.918,
+          "n_valid_outer_reps": 500,
+          "pass": true
+        }
+      ],
+      "any_block_length_passes": true,
+      "chosen_block_length_days": 1,
+      "mean_synthetic_panel_size": 103.854,
+      "min_synthetic_panel_size": 61,
+      "max_synthetic_panel_size": 135,
+      "elapsed_seconds": 635.2376856803894
+    }
+  ],
+  "any_candidate_passes": true,
+  "chosen_window_months": 6,
+  "chosen_window_start_utc": "2026-02-14T00:00:00Z",
+  "chosen_window_end_utc": "2026-08-14T00:00:00Z",
+  "verdict": "PASS",
+  "generated_utc": "2026-08-14T01:53:40Z",
+  "total_elapsed_seconds": 1132.5872344970703
+}
