@@ -1,0 +1,4840 @@
+{
+  "check": "N_PROXY_BUILD",
+  "prereg_section": "5",
+  "generated_utc": "2026-08-14T02:23:32Z",
+  "elapsed_seconds": 47.63107943534851,
+  "workers": 10,
+  "relay_names": [
+    "flashbots",
+    "ultrasound",
+    "bloxroute_maxprofit",
+    "agnostic",
+    "aestus",
+    "titan"
+  ],
+  "genesis_ts": 1606824023,
+  "slot_seconds": 12,
+  "event_cap": {
+    "source_file": "results/vevent2_results.json",
+    "source_field": "qualifying_blocks",
+    "n_qualifying_events_real": 168,
+    "implied_rate_per_day_real": 0.9317172065737824,
+    "cap_threshold": 100,
+    "cap_triggered": true,
+    "cap_step_k": 2,
+    "cap_rule": "preregistration.md S3: 'if the mechanical rule finds more than 100 qualifying events ... keep every ceil(n/100)-th event by ascending block number.' Applied here to the REAL n=168 (Amendment 2 B2), which Amendment 1 S:A6 did not re-check against (it only checked the extrapolated ~25.75 and a synthetic 24-month stress case) -- see this module's own docstring for the full disclosure.",
+    "n_events_kept_after_cap": 84,
+    "n_events_dropped_by_cap": 84,
+    "case_study_block_25733451_in_kept_panel": false,
+    "case_study_block_index_in_sorted_list_0based": 167,
+    "kept_blocks": [
+      24466057,
+      24516325,
+      24522817,
+      24525020,
+      24525372,
+      24562844,
+      24583248,
+      24585900,
+      24643308,
+      24671779,
+      24672672,
+      24675136,
+      24677681,
+      24683134,
+      24710121,
+      24752111,
+      24786046,
+      24849388,
+      24879154,
+      24880176,
+      24906181,
+      24911371,
+      24911721,
+      24912030,
+      24916759,
+      24921288,
+      24925920,
+      24938824,
+      24959276,
+      24964909,
+      24995086,
+      25047648,
+      25078931,
+      25089874,
+      25118352,
+      25186986,
+      25201860,
+      25233552,
+      25233791,
+      25233803,
+      25234226,
+      25239342,
+      25240186,
+      25242878,
+      25242906,
+      25243354,
+      25243366,
+      25243562,
+      25243573,
+      25249170,
+      25249226,
+      25249308,
+      25249351,
+      25249379,
+      25249929,
+      25251059,
+      25251486,
+      25251671,
+      25251678,
+      25251964,
+      25252133,
+      25252324,
+      25252447,
+      25252599,
+      25255982,
+      25256124,
+      25258036,
+      25288501,
+      25294987,
+      25301698,
+      25303658,
+      25309873,
+      25318371,
+      25345612,
+      25360125,
+      25384387,
+      25388643,
+      25401150,
+      25424906,
+      25425967,
+      25436462,
+      25481068,
+      25554858,
+      25624756
+    ],
+    "dropped_blocks_by_cap": [
+      24492092,
+      24517654,
+      24523229,
+      24525368,
+      24545259,
+      24579850,
+      24585072,
+      24642485,
+      24671641,
+      24672486,
+      24673861,
+      24677081,
+      24683076,
+      24684974,
+      24710901,
+      24786038,
+      24796269,
+      24864038,
+      24879973,
+      24903115,
+      24906194,
+      24911382,
+      24911732,
+      24913953,
+      24918304,
+      24922587,
+      24932424,
+      24956969,
+      24961884,
+      24968768,
+      25037314,
+      25078242,
+      25079919,
+      25102373,
+      25165705,
+      25187000,
+      25232799,
+      25233563,
+      25233798,
+      25233812,
+      25238183,
+      25239387,
+      25240926,
+      25242892,
+      25243326,
+      25243359,
+      25243558,
+      25243568,
+      25248988,
+      25249190,
+      25249250,
+      25249346,
+      25249375,
+      25249838,
+      25251013,
+      25251327,
+      25251651,
+      25251672,
+      25251943,
+      25251966,
+      25252236,
+      25252403,
+      25252534,
+      25252707,
+      25255998,
+      25258011,
+      25265197,
+      25292751,
+      25296492,
+      25303538,
+      25303660,
+      25316621,
+      25320126,
+      25346699,
+      25373011,
+      25388125,
+      25389883,
+      25416699,
+      25425958,
+      25431071,
+      25439117,
+      25530478,
+      25581807,
+      25733451
+    ]
+  },
+  "attrition": {
+    "n_kept_after_cap": 84,
+    "n_block_info_fetch_failed": 0,
+    "n_with_at_least_one_relay_match": 84,
+    "n_no_relay_data_at_all": 0
+  },
+  "n_proxy_distribution_over_events_with_relay_data": {
+    "n": 84,
+    "min": 14,
+    "max": 57,
+    "mean": 37.416666666666664,
+    "median": 39.0,
+    "values_sorted": [
+      14,
+      21,
+      22,
+      24,
+      24,
+      26,
+      27,
+      28,
+      28,
+      29,
+      29,
+      30,
+      31,
+      32,
+      32,
+      33,
+      33,
+      33,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      35,
+      35,
+      35,
+      35,
+      36,
+      36,
+      36,
+      36,
+      37,
+      37,
+      37,
+      37,
+      37,
+      37,
+      37,
+      38,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      39,
+      40,
+      40,
+      40,
+      40,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      42,
+      42,
+      42,
+      42,
+      43,
+      43,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      45,
+      45,
+      46,
+      46,
+      46,
+      48,
+      57
+    ]
+  },
+  "events": [
+    {
+      "block": 24466057,
+      "block_hash": "0x2ae5441eb1449e0f85da09c238b463e0ab62c888e09498981b91c66cf215a3e6",
+      "block_timestamp_epoch": 1771204883,
+      "block_timestamp_utc": "2026-02-16T01:21:23Z",
+      "block_gas_used": 13500486,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13698405,
+      "n_proxy": 37,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 284,
+          "n_distinct_builders": 19
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 940,
+          "n_distinct_builders": 21
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2185,
+          "n_distinct_builders": 16
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24466057,
+        "n_swaps": 4,
+        "P_prev": 1970.4822050929604,
+        "P_peak": 1958.7477811442136,
+        "move_pct": 0.5955102724814098,
+        "P_end": 1969.5688935279763,
+        "revert_pct": 0.04634964795030743,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24516325,
+      "block_hash": "0x8fb5e0aa34c8afbaf778a134c386d78affcb423aa979179fa8c054be7e826088",
+      "block_timestamp_epoch": 1771810415,
+      "block_timestamp_utc": "2026-02-23T01:33:35Z",
+      "block_gas_used": 20059824,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13748866,
+      "n_proxy": 44,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 378,
+          "n_distinct_builders": 25
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1163,
+          "n_distinct_builders": 21
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 3917,
+          "n_distinct_builders": 43
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24516325,
+        "n_swaps": 8,
+        "P_prev": 1873.0030347724085,
+        "P_peak": 1890.1511272236512,
+        "move_pct": 0.9155400249165341,
+        "P_end": 1872.2558530074107,
+        "revert_pct": 0.03989218122588722,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24522817,
+      "block_hash": "0x6abed989c37464d411387c6059812074c0ab0665041f7a7ab474f92ec7753b44",
+      "block_timestamp_epoch": 1771888643,
+      "block_timestamp_utc": "2026-02-23T23:17:23Z",
+      "block_gas_used": 16505175,
+      "block_gas_limit": 59941408,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13755385,
+      "n_proxy": 44,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 200,
+          "n_distinct_builders": 27
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 626,
+          "n_distinct_builders": 22
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1981,
+          "n_distinct_builders": 40
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24522817,
+        "n_swaps": 2,
+        "P_prev": 1865.3690555721596,
+        "P_peak": 1833.6344678114574,
+        "move_pct": 1.7012498232403848,
+        "P_end": 1863.7623566685995,
+        "revert_pct": 0.08613303082093074,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24525020,
+      "block_hash": "0xfa1d3553e025a7bf5a60927b6bd9cd9385710854d9c043c9fb797428408fee10",
+      "block_timestamp_epoch": 1771915139,
+      "block_timestamp_utc": "2026-02-24T06:38:59Z",
+      "block_gas_used": 30590632,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13757593,
+      "n_proxy": 41,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 319,
+          "n_distinct_builders": 25
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1061,
+          "n_distinct_builders": 21
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2901,
+          "n_distinct_builders": 38
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24525020,
+        "n_swaps": 8,
+        "P_prev": 1826.5747609968428,
+        "P_peak": 1841.4032954565025,
+        "move_pct": 0.8118219290168643,
+        "P_end": 1827.8480845801791,
+        "revert_pct": 0.0697110028303177,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24525372,
+      "block_hash": "0x2f6ecec5173d6cb0f67be983c6f2e7aff8f124ac5f2844bbf9347c1c2d4097b9",
+      "block_timestamp_epoch": 1771919387,
+      "block_timestamp_utc": "2026-02-24T07:49:47Z",
+      "block_gas_used": 59787862,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13757947,
+      "n_proxy": 39,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 135,
+          "n_distinct_builders": 19
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 630,
+          "n_distinct_builders": 20
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1946,
+          "n_distinct_builders": 38
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24525372,
+        "n_swaps": 39,
+        "P_prev": 1825.5618682318354,
+        "P_peak": 1846.7980068814509,
+        "move_pct": 1.1632658974293704,
+        "P_end": 1824.6812232749153,
+        "revert_pct": 0.04823966649638158,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24562844,
+      "block_hash": "0x7ef769aadc4a4eaca5896854496acad3e125022837fb2857f961bab19a628813",
+      "block_timestamp_epoch": 1772371127,
+      "block_timestamp_utc": "2026-03-01T13:18:47Z",
+      "block_gas_used": 41817678,
+      "block_gas_limit": 59941408,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13795592,
+      "n_proxy": 41,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 338,
+          "n_distinct_builders": 23
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 922,
+          "n_distinct_builders": 23
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 545,
+          "n_distinct_builders": 17
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24562844,
+        "n_swaps": 5,
+        "P_prev": 1980.7628547713143,
+        "P_peak": 1969.7011451286733,
+        "move_pct": 0.5584570417400206,
+        "P_end": 1979.4802518621805,
+        "revert_pct": 0.06475297666473746,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24583248,
+      "block_hash": "0x80e2e7542e6df7d7749fefeeab483957bfcd499609551afed0b3b74e0934468a",
+      "block_timestamp_epoch": 1772617115,
+      "block_timestamp_utc": "2026-03-04T09:38:35Z",
+      "block_gas_used": 41139858,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13816091,
+      "n_proxy": 42,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 139,
+          "n_distinct_builders": 21
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 658,
+          "n_distinct_builders": 24
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 487,
+          "n_distinct_builders": 20
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24583248,
+        "n_swaps": 10,
+        "P_prev": 2084.218565464453,
+        "P_peak": 2100.202893644274,
+        "move_pct": 0.7669218787646083,
+        "P_end": 2084.144988469634,
+        "revert_pct": 0.0035301957308292776,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24585900,
+      "block_hash": "0x7b30ae590dbc6e1a68ac126f24938962f5c5e1b890368c82c4e32c073e650153",
+      "block_timestamp_epoch": 1772649035,
+      "block_timestamp_utc": "2026-03-04T18:30:35Z",
+      "block_gas_used": 14875928,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13818751,
+      "n_proxy": 14,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 2,
+          "n_distinct_builders": 1
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1097,
+          "n_distinct_builders": 13
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24585900,
+        "n_swaps": 3,
+        "P_prev": 2157.359473552057,
+        "P_peak": 2143.592820648098,
+        "move_pct": 0.6381251280896776,
+        "P_end": 2157.9384865470215,
+        "revert_pct": 0.026838966897402543,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24643308,
+      "block_hash": "0x2aa4fbfa6a59434ba8afb2148e3519c076cdce8a13968f6cfa87d713f9e7af08",
+      "block_timestamp_epoch": 1773341699,
+      "block_timestamp_utc": "2026-03-12T18:54:59Z",
+      "block_gas_used": 10677646,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13876473,
+      "n_proxy": 43,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 249,
+          "n_distinct_builders": 19
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1918,
+          "n_distinct_builders": 21
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2146,
+          "n_distinct_builders": 21
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24643308,
+        "n_swaps": 2,
+        "P_prev": 2051.8094419438135,
+        "P_peak": 2041.225992153662,
+        "move_pct": 0.5158105608542802,
+        "P_end": 2050.4715134416692,
+        "revert_pct": 0.06520724950347803,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24671779,
+      "block_hash": "0x8a97b3ea3b9257b51926d4304fe5b4fedd600e758b1772af476d1a5d77639ff7",
+      "block_timestamp_epoch": 1773684839,
+      "block_timestamp_utc": "2026-03-16T18:13:59Z",
+      "block_gas_used": 19379359,
+      "block_gas_limit": 59999943,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13905068,
+      "n_proxy": 36,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 243,
+          "n_distinct_builders": 15
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1349,
+          "n_distinct_builders": 25
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1226,
+          "n_distinct_builders": 14
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24671779,
+        "n_swaps": 5,
+        "P_prev": 2334.2563856444312,
+        "P_peak": 2318.109882366049,
+        "move_pct": 0.6917193577227599,
+        "P_end": 2335.469483500937,
+        "revert_pct": 0.05196934938107277,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24672672,
+      "block_hash": "0x4d31f60930ba706fc6396b1bfea8be2790ba4740cffc3d3b367491d17970de69",
+      "block_timestamp_epoch": 1773695627,
+      "block_timestamp_utc": "2026-03-16T21:13:47Z",
+      "block_gas_used": 16919580,
+      "block_gas_limit": 59941351,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13905967,
+      "n_proxy": 46,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 339,
+          "n_distinct_builders": 22
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1335,
+          "n_distinct_builders": 25
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1657,
+          "n_distinct_builders": 21
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24672672,
+        "n_swaps": 6,
+        "P_prev": 2351.0689188747465,
+        "P_peak": 2365.7364844516555,
+        "move_pct": 0.6238679546633261,
+        "P_end": 2351.934578912049,
+        "revert_pct": 0.03681984948857737,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24675136,
+      "block_hash": "0x311098eb1e8c5c27ed75cf030a70f7810a51ca202a89820417bfd482a4a511df",
+      "block_timestamp_epoch": 1773725375,
+      "block_timestamp_utc": "2026-03-17T05:29:35Z",
+      "block_gas_used": 22421711,
+      "block_gas_limit": 59999943,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13908446,
+      "n_proxy": 41,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 121,
+          "n_distinct_builders": 21
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 641,
+          "n_distinct_builders": 22
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 636,
+          "n_distinct_builders": 19
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24675136,
+        "n_swaps": 6,
+        "P_prev": 2316.206946574391,
+        "P_peak": 2290.6332522250955,
+        "move_pct": 1.1041195773598085,
+        "P_end": 2315.0949583688607,
+        "revert_pct": 0.04800901781142884,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24677681,
+      "block_hash": "0xd15e787811c8a133eb972b27ebbee0c65ff3b3310b9c3a69378b83cb23e03857",
+      "block_timestamp_epoch": 1773756119,
+      "block_timestamp_utc": "2026-03-17T14:01:59Z",
+      "block_gas_used": 13586614,
+      "block_gas_limit": 59999943,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13911008,
+      "n_proxy": 42,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 203,
+          "n_distinct_builders": 21
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1427,
+          "n_distinct_builders": 25
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1641,
+          "n_distinct_builders": 17
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24677681,
+        "n_swaps": 8,
+        "P_prev": 2326.247219281696,
+        "P_peak": 2301.1247855259476,
+        "move_pct": 1.079955455616004,
+        "P_end": 2326.638618234884,
+        "revert_pct": 0.016825337820663887,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24683134,
+      "block_hash": "0x2a39e1992313d134334134ef7c66f66808f5a91742643808420ac2e1145ad39e",
+      "block_timestamp_epoch": 1773822023,
+      "block_timestamp_utc": "2026-03-18T08:20:23Z",
+      "block_gas_used": 18804476,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13916500,
+      "n_proxy": 41,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 381,
+          "n_distinct_builders": 23
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1398,
+          "n_distinct_builders": 23
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 971,
+          "n_distinct_builders": 19
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24683134,
+        "n_swaps": 6,
+        "P_prev": 2322.233370500307,
+        "P_peak": 2309.5146553184086,
+        "move_pct": 0.5476932397693653,
+        "P_end": 2319.312690064091,
+        "revert_pct": 0.12577032409050598,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24710121,
+      "block_hash": "0x54bdede551a907a7bb116cefb9c44c628b59ba7e7a69f6e8fb5557cab6e84828",
+      "block_timestamp_epoch": 1774147187,
+      "block_timestamp_utc": "2026-03-22T02:39:47Z",
+      "block_gas_used": 59119658,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13943597,
+      "n_proxy": 39,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 823,
+          "n_distinct_builders": 25
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1102,
+          "n_distinct_builders": 20
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24710121,
+        "n_swaps": 48,
+        "P_prev": 2102.8315602255702,
+        "P_peak": 2113.369083186757,
+        "move_pct": 0.5011111284660607,
+        "P_end": 2102.4365375951184,
+        "revert_pct": 0.01878527210279755,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24752111,
+      "block_hash": "0xe26672f1507d2406fa2902f2588bbb9c135bb4d1163b04804d905a6ea0eb883a",
+      "block_timestamp_epoch": 1774653275,
+      "block_timestamp_utc": "2026-03-27T23:14:35Z",
+      "block_gas_used": 17148654,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 13985771,
+      "n_proxy": 46,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 413,
+          "n_distinct_builders": 26
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1768,
+          "n_distinct_builders": 26
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1290,
+          "n_distinct_builders": 20
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24752111,
+        "n_swaps": 7,
+        "P_prev": 1984.2002320662757,
+        "P_peak": 1972.0730013783548,
+        "move_pct": 0.6111898633986178,
+        "P_end": 1983.3828812379027,
+        "revert_pct": 0.041192961031048615,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24786046,
+      "block_hash": "0x6b76c538058eb57bcde399c6b5f43a9da532fbfe366c3f3b45cc64e01ff08021",
+      "block_timestamp_epoch": 1775062151,
+      "block_timestamp_utc": "2026-04-01T16:49:11Z",
+      "block_gas_used": 14282547,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14019844,
+      "n_proxy": 27,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 264,
+          "n_distinct_builders": 23
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1944,
+          "n_distinct_builders": 16
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24786046,
+        "n_swaps": 10,
+        "P_prev": 2146.099348454373,
+        "P_peak": 2157.837197599053,
+        "move_pct": 0.5469387590622902,
+        "P_end": 2148.8514317265326,
+        "revert_pct": 0.12823652708071684,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24849388,
+      "block_hash": "0x93f7bdfce60066afdfe3066de876c0d2b8278d077962a731fed710413954cbbe",
+      "block_timestamp_epoch": 1775824871,
+      "block_timestamp_utc": "2026-04-10T12:41:11Z",
+      "block_gas_used": 24394534,
+      "block_gas_limit": 59941408,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14083404,
+      "n_proxy": 41,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 103,
+          "n_distinct_builders": 19
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 576,
+          "n_distinct_builders": 24
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1830,
+          "n_distinct_builders": 37
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24849388,
+        "n_swaps": 9,
+        "P_prev": 2224.7731130598945,
+        "P_peak": 2211.37218044159,
+        "move_pct": 0.6023505291230903,
+        "P_end": 2224.6787819729707,
+        "revert_pct": 0.0042400317753790995,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24879154,
+      "block_hash": "0x69a62750125f34920378a75864094de1b83de1b742c08a90be8449c63be62330",
+      "block_timestamp_epoch": 1776183203,
+      "block_timestamp_utc": "2026-04-14T16:13:23Z",
+      "block_gas_used": 59996627,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14113265,
+      "n_proxy": 29,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 148,
+          "n_distinct_builders": 13
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 443,
+          "n_distinct_builders": 10
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2558,
+          "n_distinct_builders": 20
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24879154,
+        "n_swaps": 7,
+        "P_prev": 2361.7285092626616,
+        "P_peak": 2343.6206529879632,
+        "move_pct": 0.766720484750033,
+        "P_end": 2358.993834075828,
+        "revert_pct": 0.11579125949948113,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24880176,
+      "block_hash": "0xe7b1a62752619b45baa8f4c4a6b2561df751b8e152ba256a78834b43c15e6dfb",
+      "block_timestamp_epoch": 1776195491,
+      "block_timestamp_utc": "2026-04-14T19:38:11Z",
+      "block_gas_used": 42510079,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14114289,
+      "n_proxy": 30,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 160,
+          "n_distinct_builders": 16
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1478,
+          "n_distinct_builders": 26
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24880176,
+        "n_swaps": 4,
+        "P_prev": 2312.0350808500707,
+        "P_peak": 2299.492044301084,
+        "move_pct": 0.5425106501573829,
+        "P_end": 2309.934622894286,
+        "revert_pct": 0.09084887911875995,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24906181,
+      "block_hash": "0x2ba0bf9e60ab6b10135f9816031283bb987ffe0cbd38992c3242f5dc38efffa5",
+      "block_timestamp_epoch": 1776508403,
+      "block_timestamp_utc": "2026-04-18T10:33:23Z",
+      "block_gas_used": 15666319,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14140365,
+      "n_proxy": 29,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 67,
+          "n_distinct_builders": 10
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2062,
+          "n_distinct_builders": 24
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24906181,
+        "n_swaps": 8,
+        "P_prev": 2361.4175415052773,
+        "P_peak": 2378.1172126903075,
+        "move_pct": 0.7071884108383915,
+        "P_end": 2363.1801058519145,
+        "revert_pct": 0.0746400971305418,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24911371,
+      "block_hash": "0x012728f1503307c811e4eb6b08ac26f85eb567795f7bd64f4a901733e7a5e911",
+      "block_timestamp_epoch": 1776570863,
+      "block_timestamp_utc": "2026-04-19T03:54:23Z",
+      "block_gas_used": 32650207,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14145570,
+      "n_proxy": 34,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 227,
+          "n_distinct_builders": 15
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2291,
+          "n_distinct_builders": 28
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24911371,
+        "n_swaps": 2,
+        "P_prev": 2343.9547200376887,
+        "P_peak": 2368.1911756503077,
+        "move_pct": 1.0339984559185218,
+        "P_end": 2345.499449184748,
+        "revert_pct": 0.06590268719159717,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24911721,
+      "block_hash": "0x1ae65f2d87a12e160cfc3017aafab0d02019399ae9c0ea3bb3521b506ec0cf39",
+      "block_timestamp_epoch": 1776575087,
+      "block_timestamp_utc": "2026-04-19T05:04:47Z",
+      "block_gas_used": 37005423,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14145922,
+      "n_proxy": 41,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 98,
+          "n_distinct_builders": 16
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 656,
+          "n_distinct_builders": 20
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2601,
+          "n_distinct_builders": 37
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24911721,
+        "n_swaps": 13,
+        "P_prev": 2329.7629700309385,
+        "P_peak": 2314.4241083327965,
+        "move_pct": 0.6583872220244903,
+        "P_end": 2330.0575437380257,
+        "revert_pct": 0.012643934635261478,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24912030,
+      "block_hash": "0xc9a550eb2d7f1f60db28d6f1e3c63d2aba3455a1e91e366c0c85fdfa84739758",
+      "block_timestamp_epoch": 1776578795,
+      "block_timestamp_utc": "2026-04-19T06:06:35Z",
+      "block_gas_used": 30316299,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14146231,
+      "n_proxy": 22,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1537,
+          "n_distinct_builders": 22
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24912030,
+        "n_swaps": 3,
+        "P_prev": 2332.3254748729214,
+        "P_peak": 2318.793367515178,
+        "move_pct": 0.5801980685599071,
+        "P_end": 2330.272154792389,
+        "revert_pct": 0.08803745886471676,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24916759,
+      "block_hash": "0x8110a480cde678c581206b0c5c768888964583749c5af659cd3ae41ba41e96d0",
+      "block_timestamp_epoch": 1776635759,
+      "block_timestamp_utc": "2026-04-19T21:55:59Z",
+      "block_gas_used": 39025376,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14150978,
+      "n_proxy": 37,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 139,
+          "n_distinct_builders": 17
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1160,
+          "n_distinct_builders": 27
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24916759,
+        "n_swaps": 4,
+        "P_prev": 2278.0098708316946,
+        "P_peak": 2262.22362226034,
+        "move_pct": 0.6929842040408257,
+        "P_end": 2277.4995208025603,
+        "revert_pct": 0.022403328258976684,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24921288,
+      "block_hash": "0xc690279635dcc8fc1ec0ef69438bdd5457db228f4dfdeb1e9d3d304de6d4d2d5",
+      "block_timestamp_epoch": 1776690239,
+      "block_timestamp_utc": "2026-04-20T13:03:59Z",
+      "block_gas_used": 13198076,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14155518,
+      "n_proxy": 24,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 124,
+          "n_distinct_builders": 15
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2452,
+          "n_distinct_builders": 18
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24921288,
+        "n_swaps": 4,
+        "P_prev": 2315.7683418707506,
+        "P_peak": 2300.8374206265207,
+        "move_pct": 0.6447502098663398,
+        "P_end": 2314.5629898579405,
+        "revert_pct": 0.052049766421647325,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24925920,
+      "block_hash": "0xe76fb0aa7f0ad63128b27361b41f4da5fc763fa20c891350812126ad8dceeb8f",
+      "block_timestamp_epoch": 1776745943,
+      "block_timestamp_utc": "2026-04-21T04:32:23Z",
+      "block_gas_used": 5353176,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14160160,
+      "n_proxy": 36,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 482,
+          "n_distinct_builders": 12
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 942,
+          "n_distinct_builders": 19
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2431,
+          "n_distinct_builders": 33
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24925920,
+        "n_swaps": 3,
+        "P_prev": 2310.44831125222,
+        "P_peak": 2295.776385616376,
+        "move_pct": 0.6350250539858151,
+        "P_end": 2307.2412333082007,
+        "revert_pct": 0.13880760406541928,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24938824,
+      "block_hash": "0x026f333d92a09c7b4f5e3983b27297389b520a3ae679a457f5a5ef01a00ecbd2",
+      "block_timestamp_epoch": 1776901355,
+      "block_timestamp_utc": "2026-04-22T23:42:35Z",
+      "block_gas_used": 30565337,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14173111,
+      "n_proxy": 41,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 191,
+          "n_distinct_builders": 13
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1040,
+          "n_distinct_builders": 24
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2579,
+          "n_distinct_builders": 37
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24938824,
+        "n_swaps": 4,
+        "P_prev": 2378.2043245234363,
+        "P_peak": 2353.3195390775504,
+        "move_pct": 1.0463686904140372,
+        "P_end": 2376.1902273060005,
+        "revert_pct": 0.08468983075453147,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24959276,
+      "block_hash": "0xfd02a94a88bbc567a0b375606643eff766c65bac338637203d26a08f8f93c5d7",
+      "block_timestamp_epoch": 1777147307,
+      "block_timestamp_utc": "2026-04-25T20:01:47Z",
+      "block_gas_used": 4051006,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14193607,
+      "n_proxy": 32,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 195,
+          "n_distinct_builders": 16
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1025,
+          "n_distinct_builders": 22
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24959276,
+        "n_swaps": 4,
+        "P_prev": 2311.2583574745954,
+        "P_peak": 2322.9748409338326,
+        "move_pct": 0.5069309288313091,
+        "P_end": 2314.7025501550966,
+        "revert_pct": 0.1490180736118335,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24964909,
+      "block_hash": "0x0845904d4955b11a7ef68c6a9e25e9c57e920ebf2797e1731d2b0cf045cf6c83",
+      "block_timestamp_epoch": 1777215083,
+      "block_timestamp_utc": "2026-04-26T14:51:23Z",
+      "block_gas_used": 17360984,
+      "block_gas_limit": 59999943,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14199255,
+      "n_proxy": 44,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 233,
+          "n_distinct_builders": 20
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 887,
+          "n_distinct_builders": 24
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1130,
+          "n_distinct_builders": 23
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24964909,
+        "n_swaps": 8,
+        "P_prev": 2349.2308735948473,
+        "P_peak": 2361.7706053302286,
+        "move_pct": 0.5337803055598682,
+        "P_end": 2352.6236449835724,
+        "revert_pct": 0.14442051766216685,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 24995086,
+      "block_hash": "0xc6730eeb987c0c92f9ee46e3b91a21111909269659b82856f07a7b62e7e89d5e",
+      "block_timestamp_epoch": 1777578203,
+      "block_timestamp_utc": "2026-04-30T19:43:23Z",
+      "block_gas_used": 17372365,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14229515,
+      "n_proxy": 33,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 295,
+          "n_distinct_builders": 20
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1412,
+          "n_distinct_builders": 22
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 24995086,
+        "n_swaps": 5,
+        "P_prev": 2264.650685762269,
+        "P_peak": 2298.281021757506,
+        "move_pct": 1.4850120686015362,
+        "P_end": 2267.1546755303402,
+        "revert_pct": 0.11056847679925742,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25047648,
+      "block_hash": "0xe952deadfe5e2ed92b8dbd7f39559984c7dd2fc2cb9db73ee5002c95f2778c8b",
+      "block_timestamp_epoch": 1778210951,
+      "block_timestamp_utc": "2026-05-08T03:29:11Z",
+      "block_gas_used": 27497279,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14282244,
+      "n_proxy": 33,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 189,
+          "n_distinct_builders": 15
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1140,
+          "n_distinct_builders": 22
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25047648,
+        "n_swaps": 11,
+        "P_prev": 2278.328535074881,
+        "P_peak": 2252.3719452333667,
+        "move_pct": 1.1392821290657849,
+        "P_end": 2277.590359425806,
+        "revert_pct": 0.0323998772657555,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25078931,
+      "block_hash": "0xe20f5419f9adf0a8d101531e15be0381639be14a348ca0373521987613e2d8dc",
+      "block_timestamp_epoch": 1778587619,
+      "block_timestamp_utc": "2026-05-12T12:06:59Z",
+      "block_gas_used": 12196738,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14313633,
+      "n_proxy": 40,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 136,
+          "n_distinct_builders": 14
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 955,
+          "n_distinct_builders": 28
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 763,
+          "n_distinct_builders": 21
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25078931,
+        "n_swaps": 9,
+        "P_prev": 2284.696953022157,
+        "P_peak": 2319.3854727819644,
+        "move_pct": 1.5182985084267848,
+        "P_end": 2284.570818364425,
+        "revert_pct": 0.005520848511869627,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25089874,
+      "block_hash": "0xe2317601fa523c2790717ea208efc6be11c6051a0e00806a448beaa78b04707a",
+      "block_timestamp_epoch": 1778719559,
+      "block_timestamp_utc": "2026-05-14T00:45:59Z",
+      "block_gas_used": 28828039,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14324628,
+      "n_proxy": 44,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 372,
+          "n_distinct_builders": 19
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 486,
+          "n_distinct_builders": 16
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1065,
+          "n_distinct_builders": 25
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 4353,
+          "n_distinct_builders": 25
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25089874,
+        "n_swaps": 5,
+        "P_prev": 2267.386724572546,
+        "P_peak": 2279.859811570621,
+        "move_pct": 0.5501084955159719,
+        "P_end": 2269.7818917584696,
+        "revert_pct": 0.10563558302455558,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25118352,
+      "block_hash": "0xbe8f79e2cc8c34e25173fcb4e804501c896d4659482f0d67c42c09066cca6c29",
+      "block_timestamp_epoch": 1779062327,
+      "block_timestamp_utc": "2026-05-17T23:58:47Z",
+      "block_gas_used": 53214529,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14353192,
+      "n_proxy": 41,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 143,
+          "n_distinct_builders": 18
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 304,
+          "n_distinct_builders": 17
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1368,
+          "n_distinct_builders": 26
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25118352,
+        "n_swaps": 18,
+        "P_prev": 2128.063751935844,
+        "P_peak": 2142.32279977934,
+        "move_pct": 0.6700479640483156,
+        "P_end": 2130.3723157836857,
+        "revert_pct": 0.10848189325822048,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25186986,
+      "block_hash": "0x23324c8f6e9bf22580caf50a1dd9442c32103b66a399cee3830255052da86e3b",
+      "block_timestamp_epoch": 1779888707,
+      "block_timestamp_utc": "2026-05-27T13:31:47Z",
+      "block_gas_used": 16247395,
+      "block_gas_limit": 59999943,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14422057,
+      "n_proxy": 37,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 121,
+          "n_distinct_builders": 15
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 351,
+          "n_distinct_builders": 14
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 644,
+          "n_distinct_builders": 22
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 776,
+          "n_distinct_builders": 21
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25186986,
+        "n_swaps": 5,
+        "P_prev": 2065.5432018722868,
+        "P_peak": 2052.112208885199,
+        "move_pct": 0.650240235833048,
+        "P_end": 2062.862251161149,
+        "revert_pct": 0.12979397907087217,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25201860,
+      "block_hash": "0x2ed1d0f2222726098d9875035a446c608ff7e004f4e39550358411c55ab5ff2e",
+      "block_timestamp_epoch": 1780067783,
+      "block_timestamp_utc": "2026-05-29T15:16:23Z",
+      "block_gas_used": 15171951,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14436980,
+      "n_proxy": 37,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 205,
+          "n_distinct_builders": 20
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1522,
+          "n_distinct_builders": 26
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25201860,
+        "n_swaps": 12,
+        "P_prev": 2021.8289254839265,
+        "P_peak": 2010.2248301370446,
+        "move_pct": 0.5739405149772712,
+        "P_end": 2018.9581226542116,
+        "revert_pct": 0.14199039263560573,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25233552,
+      "block_hash": "0x8b5ca2a9cd30aa539680b417449ae6eff8bae47730637432fec96c6a1ae983e0",
+      "block_timestamp_epoch": 1780449803,
+      "block_timestamp_utc": "2026-06-03T01:23:23Z",
+      "block_gas_used": 53999051,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14468815,
+      "n_proxy": 38,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 172,
+          "n_distinct_builders": 22
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1682,
+          "n_distinct_builders": 24
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25233552,
+        "n_swaps": 7,
+        "P_prev": 1863.1601913539691,
+        "P_peak": 1853.2094658355807,
+        "move_pct": 0.534077829945327,
+        "P_end": 1863.2808519793998,
+        "revert_pct": 0.0064761272804454185,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25233791,
+      "block_hash": "0xc107fedebb6a86411dcad11ec2ea19f21830c9416ee70bac4589b7b43febbfef",
+      "block_timestamp_epoch": 1780452671,
+      "block_timestamp_utc": "2026-06-03T02:11:11Z",
+      "block_gas_used": 37066538,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14469054,
+      "n_proxy": 24,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2209,
+          "n_distinct_builders": 24
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25233791,
+        "n_swaps": 15,
+        "P_prev": 1859.9826176353952,
+        "P_peak": 1850.0570327534788,
+        "move_pct": 0.5336385828451901,
+        "P_end": 1858.2147793063334,
+        "revert_pct": 0.09504595969338797,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25233803,
+      "block_hash": "0x278f9cc2f9843367acd4b01d22f6b65144b818ad09b29359be900abb85480f82",
+      "block_timestamp_epoch": 1780452815,
+      "block_timestamp_utc": "2026-06-03T02:13:35Z",
+      "block_gas_used": 27050281,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14469066,
+      "n_proxy": 34,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 267,
+          "n_distinct_builders": 19
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 859,
+          "n_distinct_builders": 22
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25233803,
+        "n_swaps": 10,
+        "P_prev": 1860.2102869097366,
+        "P_peak": 1850.2837819695653,
+        "move_pct": 0.5336227312591442,
+        "P_end": 1858.0167572764524,
+        "revert_pct": 0.11791836916073778,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25234226,
+      "block_hash": "0xdca80cbb0ed8c3c5402307d1d38ce98d911060c11cc53f5bb52038b7959a6944",
+      "block_timestamp_epoch": 1780457915,
+      "block_timestamp_utc": "2026-06-03T03:38:35Z",
+      "block_gas_used": 54030728,
+      "block_gas_limit": 59999943,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14469491,
+      "n_proxy": 39,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 89,
+          "n_distinct_builders": 15
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 407,
+          "n_distinct_builders": 19
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 647,
+          "n_distinct_builders": 25
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 953,
+          "n_distinct_builders": 25
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25234226,
+        "n_swaps": 12,
+        "P_prev": 1831.7617657483106,
+        "P_peak": 1769.9852143125706,
+        "move_pct": 3.372521066379123,
+        "P_end": 1830.6160284861232,
+        "revert_pct": 0.06254837739335121,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25239342,
+      "block_hash": "0x67f784557d44ec00f192519b298b353394ca94ddf5c053b177731d2303818b42",
+      "block_timestamp_epoch": 1780519619,
+      "block_timestamp_utc": "2026-06-03T20:46:59Z",
+      "block_gas_used": 13475063,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14474633,
+      "n_proxy": 39,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 72,
+          "n_distinct_builders": 16
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 539,
+          "n_distinct_builders": 18
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 672,
+          "n_distinct_builders": 24
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1606,
+          "n_distinct_builders": 32
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25239342,
+        "n_swaps": 9,
+        "P_prev": 1787.9747843490943,
+        "P_peak": 1774.5228873218332,
+        "move_pct": 0.7523538444172312,
+        "P_end": 1788.7850005872654,
+        "revert_pct": 0.04531474634112403,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25240186,
+      "block_hash": "0x5463757c942f9ca67b71955cdc275b81e7ad43a744d819d3341aa3081124afe1",
+      "block_timestamp_epoch": 1780529807,
+      "block_timestamp_utc": "2026-06-03T23:36:47Z",
+      "block_gas_used": 54864110,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14475482,
+      "n_proxy": 41,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 211,
+          "n_distinct_builders": 18
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 511,
+          "n_distinct_builders": 18
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 965,
+          "n_distinct_builders": 27
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1682,
+          "n_distinct_builders": 22
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25240186,
+        "n_swaps": 22,
+        "P_prev": 1816.9695155798213,
+        "P_peak": 1806.5873459256359,
+        "move_pct": 0.5714003215333152,
+        "P_end": 1814.9391985717316,
+        "revert_pct": 0.11174194122028473,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25242878,
+      "block_hash": "0x9ce87896436c01f932f8d6e5a6be0c170e9d4d7c82d3d1e7fdb8927a871f1102",
+      "block_timestamp_epoch": 1780562243,
+      "block_timestamp_utc": "2026-06-04T08:37:23Z",
+      "block_gas_used": 33496994,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14478185,
+      "n_proxy": 37,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 281,
+          "n_distinct_builders": 21
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1879,
+          "n_distinct_builders": 24
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25242878,
+        "n_swaps": 19,
+        "P_prev": 1773.7152806280867,
+        "P_peak": 1784.8057968339474,
+        "move_pct": 0.6252703760850193,
+        "P_end": 1773.8288357177978,
+        "revert_pct": 0.0064021035930235705,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25242906,
+      "block_hash": "0x55c21f48e1dab1400a7c099d0fbc130311fc5d80c06a52aaf6ddd68cface18db",
+      "block_timestamp_epoch": 1780562579,
+      "block_timestamp_utc": "2026-06-04T08:42:59Z",
+      "block_gas_used": 34179226,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14478213,
+      "n_proxy": 26,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 4484,
+          "n_distinct_builders": 26
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25242906,
+        "n_swaps": 3,
+        "P_prev": 1770.0722499358362,
+        "P_peak": 1800.2374472158217,
+        "move_pct": 1.7041788707256973,
+        "P_end": 1771.0144296120689,
+        "revert_pct": 0.05322831744674716,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25243354,
+      "block_hash": "0xabf8418c02f1838d88423c60a3d5fa711db66419f4533e4645cc63beae7db679",
+      "block_timestamp_epoch": 1780568015,
+      "block_timestamp_utc": "2026-06-04T10:13:35Z",
+      "block_gas_used": 53433962,
+      "block_gas_limit": 59941408,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14478666,
+      "n_proxy": 40,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 208,
+          "n_distinct_builders": 17
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 468,
+          "n_distinct_builders": 18
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2002,
+          "n_distinct_builders": 35
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25243354,
+        "n_swaps": 29,
+        "P_prev": 1757.3725906771367,
+        "P_peak": 1769.5735040442873,
+        "move_pct": 0.6942701526060262,
+        "P_end": 1758.486167772207,
+        "revert_pct": 0.06336602158118138,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25243366,
+      "block_hash": "0x71634b92860558f8af0c886d4f67c35634cbc2a669b057429554adf31eda95cb",
+      "block_timestamp_epoch": 1780568159,
+      "block_timestamp_utc": "2026-06-04T10:15:59Z",
+      "block_gas_used": 42697103,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14478678,
+      "n_proxy": 36,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 294,
+          "n_distinct_builders": 21
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1542,
+          "n_distinct_builders": 23
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25243366,
+        "n_swaps": 13,
+        "P_prev": 1752.9980401237863,
+        "P_peak": 1763.8429694603258,
+        "move_pct": 0.6186503971090409,
+        "P_end": 1754.0877043564678,
+        "revert_pct": 0.062160037132992195,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25243562,
+      "block_hash": "0x49b5f15c39dcbb395feee5e79ae591f2862a88f3b92c9579e4ca56eb5ff5c2c6",
+      "block_timestamp_epoch": 1780570523,
+      "block_timestamp_utc": "2026-06-04T10:55:23Z",
+      "block_gas_used": 52674557,
+      "block_gas_limit": 59941351,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14478875,
+      "n_proxy": 42,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 160,
+          "n_distinct_builders": 20
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 365,
+          "n_distinct_builders": 17
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2251,
+          "n_distinct_builders": 38
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25243562,
+        "n_swaps": 20,
+        "P_prev": 1732.2004693959493,
+        "P_peak": 1742.9939610669953,
+        "move_pct": 0.6231086910402411,
+        "P_end": 1732.7221271283004,
+        "revert_pct": 0.030115321036310018,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25243573,
+      "block_hash": "0xeab016edcae87f95cd0f23a569df715dec2d59be478dc4b0601764005273e20e",
+      "block_timestamp_epoch": 1780570655,
+      "block_timestamp_utc": "2026-06-04T10:57:35Z",
+      "block_gas_used": 24253344,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14478886,
+      "n_proxy": 39,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 250,
+          "n_distinct_builders": 18
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 586,
+          "n_distinct_builders": 17
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1014,
+          "n_distinct_builders": 27
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1384,
+          "n_distinct_builders": 21
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25243573,
+        "n_swaps": 8,
+        "P_prev": 1734.58082972713,
+        "P_peak": 1745.7954982693018,
+        "move_pct": 0.6465347909982316,
+        "P_end": 1736.8788181855598,
+        "revert_pct": 0.13248090945356522,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25249170,
+      "block_hash": "0x371a48b93a35b8b7659bf5e7c2e5dc058b8487d5d602c976a424f9f61fba5ba5",
+      "block_timestamp_epoch": 1780638215,
+      "block_timestamp_utc": "2026-06-05T05:43:35Z",
+      "block_gas_used": 27540749,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14484516,
+      "n_proxy": 39,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 56,
+          "n_distinct_builders": 12
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 344,
+          "n_distinct_builders": 16
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1273,
+          "n_distinct_builders": 27
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25249170,
+        "n_swaps": 8,
+        "P_prev": 1702.46368150429,
+        "P_peak": 1677.6576784121519,
+        "move_pct": 1.4570650382520711,
+        "P_end": 1701.4267838449582,
+        "revert_pct": 0.06090571391311987,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25249226,
+      "block_hash": "0xc80441b0784999a0abedd1db9b7f2cba459d2c041e015fc1439dcc58408605ad",
+      "block_timestamp_epoch": 1780638887,
+      "block_timestamp_utc": "2026-06-05T05:54:47Z",
+      "block_gas_used": 54622453,
+      "block_gas_limit": 59999943,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14484572,
+      "n_proxy": 31,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 325,
+          "n_distinct_builders": 18
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 917,
+          "n_distinct_builders": 22
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25249226,
+        "n_swaps": 21,
+        "P_prev": 1689.980068657938,
+        "P_peak": 1705.3210082205917,
+        "move_pct": 0.9077586089424288,
+        "P_end": 1690.9432559253166,
+        "revert_pct": 0.05699400160047086,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25249308,
+      "block_hash": "0x6b8923fb96ef9338aa2d6ffe6c7a9a9cc7f915a9c69a47d18da5ad1fdc926190",
+      "block_timestamp_epoch": 1780639895,
+      "block_timestamp_utc": "2026-06-05T06:11:35Z",
+      "block_gas_used": 41972357,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14484656,
+      "n_proxy": 44,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 136,
+          "n_distinct_builders": 19
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 368,
+          "n_distinct_builders": 20
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 751,
+          "n_distinct_builders": 27
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1206,
+          "n_distinct_builders": 25
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25249308,
+        "n_swaps": 15,
+        "P_prev": 1680.7001256432736,
+        "P_peak": 1644.5113639987865,
+        "move_pct": 2.1531956291510492,
+        "P_end": 1680.3158109373258,
+        "revert_pct": 0.022866345999752884,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25249351,
+      "block_hash": "0xfca7f079179b8b0fe8e163193abc5ac1d6dbb7c30200bd7e117d357df90163f3",
+      "block_timestamp_epoch": 1780640411,
+      "block_timestamp_utc": "2026-06-05T06:20:11Z",
+      "block_gas_used": 59915291,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14484699,
+      "n_proxy": 45,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 184,
+          "n_distinct_builders": 20
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 431,
+          "n_distinct_builders": 21
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1012,
+          "n_distinct_builders": 31
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1410,
+          "n_distinct_builders": 27
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25249351,
+        "n_swaps": 9,
+        "P_prev": 1661.145364645325,
+        "P_peak": 1672.7033933769337,
+        "move_pct": 0.6957867130476333,
+        "P_end": 1663.3191849600953,
+        "revert_pct": 0.13086273850780947,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25249379,
+      "block_hash": "0xe1202bd773681a2989755b5c58d157bcba99acdb9432337a5fad1852675f03e8",
+      "block_timestamp_epoch": 1780640747,
+      "block_timestamp_utc": "2026-06-05T06:25:47Z",
+      "block_gas_used": 56962009,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14484727,
+      "n_proxy": 45,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 292,
+          "n_distinct_builders": 15
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 416,
+          "n_distinct_builders": 13
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1020,
+          "n_distinct_builders": 25
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2646,
+          "n_distinct_builders": 27
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25249379,
+        "n_swaps": 11,
+        "P_prev": 1636.3988120582258,
+        "P_peak": 1623.8543854634383,
+        "move_pct": 0.7665873686995233,
+        "P_end": 1634.9507045941339,
+        "revert_pct": 0.08849355385870107,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25249929,
+      "block_hash": "0xc5ec03d184dcad6d67648c50fdbd56362558754dddea18abae53eef9ad109981",
+      "block_timestamp_epoch": 1780647419,
+      "block_timestamp_utc": "2026-06-05T08:16:59Z",
+      "block_gas_used": 51626131,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14485283,
+      "n_proxy": 41,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 262,
+          "n_distinct_builders": 13
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 605,
+          "n_distinct_builders": 18
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 995,
+          "n_distinct_builders": 26
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 3463,
+          "n_distinct_builders": 25
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25249929,
+        "n_swaps": 11,
+        "P_prev": 1666.4413894316285,
+        "P_peak": 1675.1321115494156,
+        "move_pct": 0.5215138181818236,
+        "P_end": 1668.2218090342212,
+        "revert_pct": 0.10683961727570553,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25251059,
+      "block_hash": "0x01382364ffc2a264976b5189a396b88592e4d316553b9565388dc0076798e5b6",
+      "block_timestamp_epoch": 1780661111,
+      "block_timestamp_utc": "2026-06-05T12:05:11Z",
+      "block_gas_used": 59181196,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14486424,
+      "n_proxy": 44,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 169,
+          "n_distinct_builders": 21
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 607,
+          "n_distinct_builders": 21
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 876,
+          "n_distinct_builders": 28
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1571,
+          "n_distinct_builders": 26
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25251059,
+        "n_swaps": 14,
+        "P_prev": 1652.3493768909455,
+        "P_peak": 1673.9930249508266,
+        "move_pct": 1.3098711666297673,
+        "P_end": 1653.9491331063107,
+        "revert_pct": 0.0968170677302719,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25251486,
+      "block_hash": "0x6898c972773bb4c8a15d4e443b05221e66d927e44d34e0bac3c4b5d1fca6f0ca",
+      "block_timestamp_epoch": 1780666247,
+      "block_timestamp_utc": "2026-06-05T13:30:47Z",
+      "block_gas_used": 24386352,
+      "block_gas_limit": 59999943,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14486852,
+      "n_proxy": 42,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 736,
+          "n_distinct_builders": 15
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 1280,
+          "n_distinct_builders": 17
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1621,
+          "n_distinct_builders": 25
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 5944,
+          "n_distinct_builders": 25
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25251486,
+        "n_swaps": 3,
+        "P_prev": 1663.7588192971273,
+        "P_peak": 1694.0902208488803,
+        "move_pct": 1.8230648096318964,
+        "P_end": 1662.4832697795987,
+        "revert_pct": 0.07666673214495465,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25251671,
+      "block_hash": "0x6b335983ee2dc7dd6e6ebdb01ed4fc736c8a6707c420dbfb7b1eeef04cd20770",
+      "block_timestamp_epoch": 1780668467,
+      "block_timestamp_utc": "2026-06-05T14:07:47Z",
+      "block_gas_used": 56461863,
+      "block_gas_limit": 59999943,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14487037,
+      "n_proxy": 44,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 114,
+          "n_distinct_builders": 15
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 257,
+          "n_distinct_builders": 15
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 726,
+          "n_distinct_builders": 25
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1131,
+          "n_distinct_builders": 25
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25251671,
+        "n_swaps": 9,
+        "P_prev": 1606.1229469711093,
+        "P_peak": 1576.5140072595327,
+        "move_pct": 1.8435039339556345,
+        "P_end": 1605.261990076482,
+        "revert_pct": 0.05360466932191001,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25251678,
+      "block_hash": "0x91d4ee53d0b3cf6a17671cb5512e0a4043425d04232b668311932c4fb7e4645b",
+      "block_timestamp_epoch": 1780668551,
+      "block_timestamp_utc": "2026-06-05T14:09:11Z",
+      "block_gas_used": 59923985,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14487044,
+      "n_proxy": 28,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 90,
+          "n_distinct_builders": 14
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1226,
+          "n_distinct_builders": 20
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25251678,
+        "n_swaps": 16,
+        "P_prev": 1612.0532603961508,
+        "P_peak": 1602.0568577533359,
+        "move_pct": 0.6201037452297563,
+        "P_end": 1612.7659642193407,
+        "revert_pct": 0.04421093525252376,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25251964,
+      "block_hash": "0x5f2fd74d0479fe2758db25c467489f4c48bdc55f6fc8accb7796248f972c2c2d",
+      "block_timestamp_epoch": 1780672007,
+      "block_timestamp_utc": "2026-06-05T15:06:47Z",
+      "block_gas_used": 28100723,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14487332,
+      "n_proxy": 43,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 242,
+          "n_distinct_builders": 12
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 867,
+          "n_distinct_builders": 19
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1093,
+          "n_distinct_builders": 28
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1107,
+          "n_distinct_builders": 17
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25251964,
+        "n_swaps": 8,
+        "P_prev": 1594.8137914398262,
+        "P_peak": 1583.5539927424609,
+        "move_pct": 0.7060259171197532,
+        "P_end": 1593.5353716668305,
+        "revert_pct": 0.08016106832393867,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25252133,
+      "block_hash": "0x80698bb948d0e2bdd90addc1b132609f0dfd71e2e5c4771e9c382e676230eb39",
+      "block_timestamp_epoch": 1780674035,
+      "block_timestamp_utc": "2026-06-05T15:40:35Z",
+      "block_gas_used": 16115673,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14487501,
+      "n_proxy": 32,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 61,
+          "n_distinct_builders": 15
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1533,
+          "n_distinct_builders": 23
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25252133,
+        "n_swaps": 7,
+        "P_prev": 1577.6617486562977,
+        "P_peak": 1589.2482084808978,
+        "move_pct": 0.7344070954669665,
+        "P_end": 1577.4682407334337,
+        "revert_pct": 0.01226548865932842,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25252324,
+      "block_hash": "0x3fff75c989dab9966b43949921be1150600d4793b30a9b9e9ff8ed60f6917fd7",
+      "block_timestamp_epoch": 1780676327,
+      "block_timestamp_utc": "2026-06-05T16:18:47Z",
+      "block_gas_used": 53017562,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14487692,
+      "n_proxy": 34,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 131,
+          "n_distinct_builders": 16
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 465,
+          "n_distinct_builders": 14
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 942,
+          "n_distinct_builders": 27
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25252324,
+        "n_swaps": 12,
+        "P_prev": 1598.8426413648958,
+        "P_peak": 1607.21054801507,
+        "move_pct": 0.5233727468658561,
+        "P_end": 1598.376292539342,
+        "revert_pct": 0.029167900172815737,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25252447,
+      "block_hash": "0x5ab74869bb1d3dce1cbf597634422565bd09279d4cfbdd348082b584f9420f68",
+      "block_timestamp_epoch": 1780677803,
+      "block_timestamp_utc": "2026-06-05T16:43:23Z",
+      "block_gas_used": 48908309,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14487815,
+      "n_proxy": 40,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 171,
+          "n_distinct_builders": 14
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 650,
+          "n_distinct_builders": 19
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 880,
+          "n_distinct_builders": 26
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1047,
+          "n_distinct_builders": 22
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25252447,
+        "n_swaps": 8,
+        "P_prev": 1580.400923279182,
+        "P_peak": 1588.4748627249085,
+        "move_pct": 0.5108791906406731,
+        "P_end": 1582.2341990134069,
+        "revert_pct": 0.11600067471619324,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25252599,
+      "block_hash": "0x1c2d252edbb27aec60dca0f5ebee0372df6eedccd8476519c830e18d9d126e82",
+      "block_timestamp_epoch": 1780679627,
+      "block_timestamp_utc": "2026-06-05T17:13:47Z",
+      "block_gas_used": 41373783,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14487967,
+      "n_proxy": 28,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 142,
+          "n_distinct_builders": 8
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1489,
+          "n_distinct_builders": 24
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25252599,
+        "n_swaps": 2,
+        "P_prev": 1599.3822510103828,
+        "P_peak": 1585.279430777488,
+        "move_pct": 0.8817667086142545,
+        "P_end": 1597.7196896103035,
+        "revert_pct": 0.10395022197032741,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25255982,
+      "block_hash": "0x7eb6f8bfde1b70040b9e0e74ca747d4df5f636d60f096bf97629b9d35819e828",
+      "block_timestamp_epoch": 1780720451,
+      "block_timestamp_utc": "2026-06-06T04:34:11Z",
+      "block_gas_used": 16145642,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14491369,
+      "n_proxy": 21,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 73,
+          "n_distinct_builders": 6
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1470,
+          "n_distinct_builders": 20
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25255982,
+        "n_swaps": 10,
+        "P_prev": 1511.4829116324072,
+        "P_peak": 1502.804170002141,
+        "move_pct": 0.5741872146535258,
+        "P_end": 1509.4283233226167,
+        "revert_pct": 0.1359319575483323,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25256124,
+      "block_hash": "0x3219d8b69c59a9614e5a507324ad58fa3648b7c889e89d483c8829ce714d2824",
+      "block_timestamp_epoch": 1780722167,
+      "block_timestamp_utc": "2026-06-06T05:02:47Z",
+      "block_gas_used": 49488985,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14491512,
+      "n_proxy": 37,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 120,
+          "n_distinct_builders": 16
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 433,
+          "n_distinct_builders": 15
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 759,
+          "n_distinct_builders": 22
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1449,
+          "n_distinct_builders": 23
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25256124,
+        "n_swaps": 12,
+        "P_prev": 1508.847563779068,
+        "P_peak": 1499.1964929430846,
+        "move_pct": 0.639631932851533,
+        "P_end": 1510.3278110937918,
+        "revert_pct": 0.09810449711807519,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25258036,
+      "block_hash": "0xaacf339849a4d05974faae987c057972aedeeb7ab78c9e77eaf85cca473fbd04",
+      "block_timestamp_epoch": 1780745171,
+      "block_timestamp_utc": "2026-06-06T11:26:11Z",
+      "block_gas_used": 55030466,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14493429,
+      "n_proxy": 34,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 149,
+          "n_distinct_builders": 16
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1409,
+          "n_distinct_builders": 24
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25258036,
+        "n_swaps": 22,
+        "P_prev": 1560.3016978090964,
+        "P_peak": 1578.7331607901735,
+        "move_pct": 1.1812755832386637,
+        "P_end": 1560.2974227089514,
+        "revert_pct": 0.00027399189214022965,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25288501,
+      "block_hash": "0x6bdebc37b99af1881fdfe065c159bea04ad0a274c7a5ce6ededf932356ccbb37",
+      "block_timestamp_epoch": 1781112011,
+      "block_timestamp_utc": "2026-06-10T17:20:11Z",
+      "block_gas_used": 35085984,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14523999,
+      "n_proxy": 41,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 469,
+          "n_distinct_builders": 20
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 1129,
+          "n_distinct_builders": 19
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1520,
+          "n_distinct_builders": 25
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 3373,
+          "n_distinct_builders": 28
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25288501,
+        "n_swaps": 8,
+        "P_prev": 1639.9382194303546,
+        "P_peak": 1623.2762819672034,
+        "move_pct": 1.0160100707292996,
+        "P_end": 1638.3129473208298,
+        "revert_pct": 0.09910569131618319,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25294987,
+      "block_hash": "0x334b7b28a03c6561599e8a35322cecbe87c4f04dd8ff921680617da4a23b5edb",
+      "block_timestamp_epoch": 1781190179,
+      "block_timestamp_utc": "2026-06-11T15:02:59Z",
+      "block_gas_used": 21314688,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14530513,
+      "n_proxy": 39,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 203,
+          "n_distinct_builders": 18
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 534,
+          "n_distinct_builders": 17
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 715,
+          "n_distinct_builders": 24
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1152,
+          "n_distinct_builders": 28
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25294987,
+        "n_swaps": 5,
+        "P_prev": 1638.1500795741713,
+        "P_peak": 1647.0728572741423,
+        "move_pct": 0.5446862171682355,
+        "P_end": 1639.2583046705076,
+        "revert_pct": 0.06765101135449277,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25301698,
+      "block_hash": "0x92acc426b5b3b5a4fa5515eea804116a41ee7014ab1b9f1a7bb64901a14526eb",
+      "block_timestamp_epoch": 1781271035,
+      "block_timestamp_utc": "2026-06-12T13:30:35Z",
+      "block_gas_used": 40399201,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14537251,
+      "n_proxy": 33,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 175,
+          "n_distinct_builders": 13
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1752,
+          "n_distinct_builders": 27
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25301698,
+        "n_swaps": 5,
+        "P_prev": 1662.614463259754,
+        "P_peak": 1644.8840079318616,
+        "move_pct": 1.0664201304450247,
+        "P_end": 1661.489115400711,
+        "revert_pct": 0.06768543663675057,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25303658,
+      "block_hash": "0x20ee6af6388162a08a8766b7d4534ff1ca90cdfa5bbabeee855842ff8baa7863",
+      "block_timestamp_epoch": 1781294687,
+      "block_timestamp_utc": "2026-06-12T20:04:47Z",
+      "block_gas_used": 53758577,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14539222,
+      "n_proxy": 35,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 379,
+          "n_distinct_builders": 21
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1951,
+          "n_distinct_builders": 27
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25303658,
+        "n_swaps": 8,
+        "P_prev": 1666.6942098185343,
+        "P_peak": 1657.8395552192635,
+        "move_pct": 0.5312704962378726,
+        "P_end": 1665.184084559104,
+        "revert_pct": 0.09060601822063347,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25309873,
+      "block_hash": "0x162bdb0a4bb1f69d59b86a2707a6f399fd85f17fdc56579c9b651fdde25cc639",
+      "block_timestamp_epoch": 1781369567,
+      "block_timestamp_utc": "2026-06-13T16:52:47Z",
+      "block_gas_used": 24375930,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14545462,
+      "n_proxy": 39,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 127,
+          "n_distinct_builders": 15
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 410,
+          "n_distinct_builders": 15
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 588,
+          "n_distinct_builders": 21
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2088,
+          "n_distinct_builders": 28
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25309873,
+        "n_swaps": 6,
+        "P_prev": 1673.460341742996,
+        "P_peak": 1655.4202325762901,
+        "move_pct": 1.0780123506193249,
+        "P_end": 1672.3052829682383,
+        "revert_pct": 0.06902217793548719,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25318371,
+      "block_hash": "0x4bbcbcd3fcbf581bc1c8205540a088adf7c1a810c9fb7f3e9d530f450e59d95b",
+      "block_timestamp_epoch": 1781471963,
+      "block_timestamp_utc": "2026-06-14T21:19:23Z",
+      "block_gas_used": 49672004,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14553995,
+      "n_proxy": 35,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 261,
+          "n_distinct_builders": 15
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2180,
+          "n_distinct_builders": 34
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25318371,
+        "n_swaps": 7,
+        "P_prev": 1690.7859491521867,
+        "P_peak": 1670.22803357608,
+        "move_pct": 1.2158792534569598,
+        "P_end": 1689.1939919472509,
+        "revert_pct": 0.09415486364398223,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25345612,
+      "block_hash": "0xd8ae2faaa53ae2e8c4d3602c29aeb135aa35fe8ef8bfecd700f9917e05f68a27",
+      "block_timestamp_epoch": 1781799743,
+      "block_timestamp_utc": "2026-06-18T16:22:23Z",
+      "block_gas_used": 28561033,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14581310,
+      "n_proxy": 34,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 204,
+          "n_distinct_builders": 10
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2190,
+          "n_distinct_builders": 27
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25345612,
+        "n_swaps": 2,
+        "P_prev": 1686.92924371227,
+        "P_peak": 1677.8969201631976,
+        "move_pct": 0.5354298991933837,
+        "P_end": 1684.907298889266,
+        "revert_pct": 0.11985949206466835,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25360125,
+      "block_hash": "0xf005739bf0e510193d4809ad561f1dbb7f6739d1aa02f8376dde97ce9753fa36",
+      "block_timestamp_epoch": 1781974475,
+      "block_timestamp_utc": "2026-06-20T16:54:35Z",
+      "block_gas_used": 33630948,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14595871,
+      "n_proxy": 35,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 186,
+          "n_distinct_builders": 12
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 506,
+          "n_distinct_builders": 12
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 728,
+          "n_distinct_builders": 20
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2598,
+          "n_distinct_builders": 24
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25360125,
+        "n_swaps": 9,
+        "P_prev": 1732.3293667438602,
+        "P_peak": 1722.932542232374,
+        "move_pct": 0.5424386777641865,
+        "P_end": 1731.2699551778157,
+        "revert_pct": 0.061155319905229606,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25384387,
+      "block_hash": "0x01907c0a1f547eea7cf81c4bf00e81740c81aeff29db42aabf5384223c6a20c9",
+      "block_timestamp_epoch": 1782266807,
+      "block_timestamp_utc": "2026-06-24T02:06:47Z",
+      "block_gas_used": 10029849,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14620232,
+      "n_proxy": 40,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 174,
+          "n_distinct_builders": 14
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 895,
+          "n_distinct_builders": 17
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 1062,
+          "n_distinct_builders": 22
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2434,
+          "n_distinct_builders": 28
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25384387,
+        "n_swaps": 4,
+        "P_prev": 1668.202108070343,
+        "P_peak": 1699.8224512757163,
+        "move_pct": 1.8954743584366662,
+        "P_end": 1670.360206861153,
+        "revert_pct": 0.12936674641338314,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25388643,
+      "block_hash": "0xbb4311361fe95dd584508a654f2315ed0561c637393a70539c7cbf78680b5b7a",
+      "block_timestamp_epoch": 1782318215,
+      "block_timestamp_utc": "2026-06-24T16:23:35Z",
+      "block_gas_used": 3139720,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14624516,
+      "n_proxy": 34,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 205,
+          "n_distinct_builders": 11
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 773,
+          "n_distinct_builders": 12
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 797,
+          "n_distinct_builders": 17
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2563,
+          "n_distinct_builders": 23
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25388643,
+        "n_swaps": 4,
+        "P_prev": 1632.080734556214,
+        "P_peak": 1641.7293729855617,
+        "move_pct": 0.5911863442203524,
+        "P_end": 1634.2592674712762,
+        "revert_pct": 0.13348193315047324,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25401150,
+      "block_hash": "0xc27db24a4f8886fd02e83db6d59544992e6b631e68f07754f83a322522ace47d",
+      "block_timestamp_epoch": 1782468995,
+      "block_timestamp_utc": "2026-06-26T10:16:35Z",
+      "block_gas_used": 47374097,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14637081,
+      "n_proxy": 37,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 145,
+          "n_distinct_builders": 18
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1580,
+          "n_distinct_builders": 31
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25401150,
+        "n_swaps": 13,
+        "P_prev": 1553.1323112281996,
+        "P_peak": 1541.9111718122451,
+        "move_pct": 0.7224844486739761,
+        "P_end": 1552.8966969341375,
+        "revert_pct": 0.015170265428047615,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25424906,
+      "block_hash": "0x7bd60ce450ca81b8bd805488991f359f069576952738e320e77bbe87019d9d84",
+      "block_timestamp_epoch": 1782755219,
+      "block_timestamp_utc": "2026-06-29T17:46:59Z",
+      "block_gas_used": 34233057,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14660933,
+      "n_proxy": 36,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 118,
+          "n_distinct_builders": 13
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 719,
+          "n_distinct_builders": 14
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 723,
+          "n_distinct_builders": 19
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1803,
+          "n_distinct_builders": 31
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25424906,
+        "n_swaps": 4,
+        "P_prev": 1633.9244670881374,
+        "P_peak": 1642.2394698155526,
+        "move_pct": 0.5088976201105352,
+        "P_end": 1633.398286734675,
+        "revert_pct": 0.032203468646269266,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25425967,
+      "block_hash": "0xf7674383169f4746ff44ccce122a2067b0a7d171b18fda590fd017d7958ee11e",
+      "block_timestamp_epoch": 1782767963,
+      "block_timestamp_utc": "2026-06-29T21:19:23Z",
+      "block_gas_used": 22379318,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14661995,
+      "n_proxy": 46,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 79,
+          "n_distinct_builders": 11
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 853,
+          "n_distinct_builders": 17
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 522,
+          "n_distinct_builders": 26
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 3559,
+          "n_distinct_builders": 41
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25425967,
+        "n_swaps": 11,
+        "P_prev": 1615.1812799738864,
+        "P_peak": 1600.6793158522858,
+        "move_pct": 0.8978536528008227,
+        "P_end": 1615.2141347281074,
+        "revert_pct": 0.00203412178115175,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25436462,
+      "block_hash": "0xd310cf9ae6193c96f39f416f88d460c177830afbce34714e6f27b62f2a81cecb",
+      "block_timestamp_epoch": 1782894395,
+      "block_timestamp_utc": "2026-07-01T08:26:35Z",
+      "block_gas_used": 28719154,
+      "block_gas_limit": 59999943,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14672531,
+      "n_proxy": 48,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 164,
+          "n_distinct_builders": 18
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 6163,
+          "n_distinct_builders": 28
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 558,
+          "n_distinct_builders": 18
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 827,
+          "n_distinct_builders": 29
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 2666,
+          "n_distinct_builders": 35
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25436462,
+        "n_swaps": 4,
+        "P_prev": 1571.0372456518992,
+        "P_peak": 1554.4719821696685,
+        "move_pct": 1.054415707080001,
+        "P_end": 1571.3634277760766,
+        "revert_pct": 0.020762214586584976,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25481068,
+      "block_hash": "0xf4cdeaeaa12c90736f5dc545dd78e09e15f37849e663e19c5cd06e96090d724d",
+      "block_timestamp_epoch": 1783432079,
+      "block_timestamp_utc": "2026-07-07T13:47:59Z",
+      "block_gas_used": 14665793,
+      "block_gas_limit": 59999943,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14717338,
+      "n_proxy": 35,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 118,
+          "n_distinct_builders": 13
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 0,
+          "n_distinct_builders": 0
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 1973,
+          "n_distinct_builders": 25
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 600,
+          "n_distinct_builders": 13
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 779,
+          "n_distinct_builders": 20
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1225,
+          "n_distinct_builders": 24
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25481068,
+        "n_swaps": 3,
+        "P_prev": 1774.920641866299,
+        "P_peak": 1759.023562999033,
+        "move_pct": 0.8956501204780984,
+        "P_end": 1775.494911240156,
+        "revert_pct": 0.03235465069880623,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25554858,
+      "block_hash": "0x52d53fa49291cbf24f8dc36c17648440aee5dc6d821ef13fea730c459b92aaee",
+      "block_timestamp_epoch": 1784320763,
+      "block_timestamp_utc": "2026-07-17T20:39:23Z",
+      "block_gas_used": 14157759,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14791395,
+      "n_proxy": 44,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 162,
+          "n_distinct_builders": 10
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 2209,
+          "n_distinct_builders": 27
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 4305,
+          "n_distinct_builders": 25
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 486,
+          "n_distinct_builders": 12
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 976,
+          "n_distinct_builders": 19
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 3389,
+          "n_distinct_builders": 33
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25554858,
+        "n_swaps": 5,
+        "P_prev": 1839.5735866998027,
+        "P_peak": 1818.6411259284512,
+        "move_pct": 1.1378974411621339,
+        "P_end": 1838.9074655243514,
+        "revert_pct": 0.03621062947779669,
+        "is_qualifying": true
+      }
+    },
+    {
+      "block": 25624756,
+      "block_hash": "0x050b718bd5bed28a227027ef2d2d637598ad3063f36cac481f968cadb5643813",
+      "block_timestamp_epoch": 1785162659,
+      "block_timestamp_utc": "2026-07-27T14:30:59Z",
+      "block_gas_used": 35718798,
+      "block_gas_limit": 60000000,
+      "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+      "slot": 14861553,
+      "n_proxy": 57,
+      "per_relay_builder_counts": {
+        "flashbots": {
+          "http_status": 200,
+          "n_bid_records": 90,
+          "n_distinct_builders": 22
+        },
+        "ultrasound": {
+          "http_status": 200,
+          "n_bid_records": 1602,
+          "n_distinct_builders": 40
+        },
+        "bloxroute_maxprofit": {
+          "http_status": 200,
+          "n_bid_records": 2065,
+          "n_distinct_builders": 28
+        },
+        "agnostic": {
+          "http_status": 200,
+          "n_bid_records": 757,
+          "n_distinct_builders": 20
+        },
+        "aestus": {
+          "http_status": 200,
+          "n_bid_records": 693,
+          "n_distinct_builders": 33
+        },
+        "titan": {
+          "http_status": 200,
+          "n_bid_records": 1289,
+          "n_distinct_builders": 37
+        }
+      },
+      "no_relay_data": false,
+      "event_detection_detail": {
+        "block": 25624756,
+        "n_swaps": 9,
+        "P_prev": 1928.9432475498465,
+        "P_peak": 1917.955699965744,
+        "move_pct": 0.5696148706323474,
+        "P_end": 1926.8289546274113,
+        "revert_pct": 0.1096088713403457,
+        "is_qualifying": true
+      }
+    }
+  ]
+}
