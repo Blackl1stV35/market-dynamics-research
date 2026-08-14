@@ -1,0 +1,22 @@
+n=  2000  k0=  100  kn(gamma=0.5)=  89  raw RMSE=0.12489  PA(0.35) RMSE=0.00047  PA(0.5) RMSE=0.02387  PA(0.65) RMSE=0.07990  [2.1s]
+n=  4000  k0=  200  kn(gamma=0.5)= 126  raw RMSE=0.12972  PA(0.35) RMSE=0.00023  PA(0.5) RMSE=0.00423  PA(0.65) RMSE=0.07385  [2.8s]
+n=  8000  k0=  400  kn(gamma=0.5)= 179  raw RMSE=0.13730  PA(0.35) RMSE=0.00011  PA(0.5) RMSE=0.00074  PA(0.65) RMSE=0.05229  [5.2s]
+n= 16000  k0=  800  kn(gamma=0.5)= 253  raw RMSE=0.13556  PA(0.35) RMSE=0.00006  PA(0.5) RMSE=0.00041  PA(0.65) RMSE=0.05054  [9.2s]
+n= 32000  k0= 1600  kn(gamma=0.5)= 358  raw RMSE=0.13140  PA(0.35) RMSE=0.00003  PA(0.5) RMSE=0.00026  PA(0.65) RMSE=0.02883  [16.9s]
+n= 64000  k0= 3200  kn(gamma=0.5)= 506  raw RMSE=0.12834  PA(0.35) RMSE=0.00002  PA(0.5) RMSE=0.00014  PA(0.65) RMSE=0.02224  [37.7s]
+n=128000  k0= 6400  kn(gamma=0.5)= 716  raw RMSE=0.12956  PA(0.35) RMSE=0.00001  PA(0.5) RMSE=0.00009  PA(0.65) RMSE=0.01028  [98.8s]
+
+--- log-log slope fits (log RMSE vs log n) ---
+raw_all_n                                slope=+0.002  intercept=-2.056  R^2=0.0113  (n_points=7)
+preaveraged_gamma_0.35_clean_regime      slope=-0.927  intercept=-0.706  R^2=0.9977  (n_points=7)
+preaveraged_gamma_0.35_excluded_n_kn_ge_k0 excluded n = []
+preaveraged_gamma_0.35_all_n             slope=-0.927  intercept=-0.706  R^2=0.9977  (n_points=7)
+preaveraged_gamma_0.5_clean_regime       slope=-1.272  intercept=+5.073  R^2=0.9119  (n_points=7)
+preaveraged_gamma_0.5_excluded_n_kn_ge_k0 excluded n = []
+preaveraged_gamma_0.5_all_n              slope=-1.272  intercept=+5.073  R^2=0.9119  (n_points=7)
+preaveraged_gamma_0.65_clean_regime      insufficient clean points
+preaveraged_gamma_0.65_excluded_n_kn_ge_k0 excluded n = [2000, 4000, 8000, 16000, 32000]
+preaveraged_gamma_0.65_all_n             slope=-0.471  intercept=+1.277  R^2=0.9201  (n_points=7)
+
+wrote results/p18_rate_results.json
+DONE_MARKER
