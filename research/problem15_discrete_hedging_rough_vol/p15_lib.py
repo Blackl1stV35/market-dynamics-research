@@ -31,6 +31,17 @@
 # Fukasawa-Horvath-Tankov complete-market hedge (which spans the whole forward-variance curve,
 # not just its short end V_t) -- see attempt1.md sec 2.4 for the honest discussion of what this
 # does and does not capture.
+#
+# REPAIR ROUND (attempt2, see notes/problem15_discrete_hedging_rough_vol/
+# attempt2_driftless_hedge_repair.md sec 2): three independent adversarial verifiers found that
+# `hedge_pnl = Delta*dS + Vega*(FULL dV)`, used throughout attempt1's scripts, is not a valid
+# hedge P&L -- V_t is a state variable, not a traded asset, so a genuine Vega leg can only trade
+# the DRIFTLESS (F_{t_i}-conditionally-mean-zero) part of the increment, matching
+# Fukasawa-Horvath-Tankov's own variance-swap-type completing instrument. `compensated_dV_
+# increments` below computes that driftless part EXACTLY for this repo's own Euler/left-point
+# discretization (no PDE needed, no new machinery -- see the function's own docstring for the
+# one-line derivation from Proposition 1's existing m=0/m>=1 split). `simulate_joint` gained an
+# optional `return_dW` flag so callers can recover the exact noise draw needed to compute it.
 
 import math
 import numpy as np
@@ -76,7 +87,7 @@ def simulate_volterra_sqrt(H, kappa, b, nu, v0, T, n_steps, n_paths, rng,
 
 
 def simulate_joint(H, kappa, b, nu, rho, v0, T, n_steps, n_paths, rng,
-                    dW=None, dWperp=None):
+                    dW=None, dWperp=None, return_dW=False):
     """
     NEW (problem 15). Jointly simulate V_t (Volterra sqrt, same discretization as
     simulate_volterra_sqrt above -- the V-update lines are copied from it unchanged) and the
@@ -93,7 +104,12 @@ def simulate_joint(H, kappa, b, nu, rho, v0, T, n_steps, n_paths, rng,
     between n_inner_steps=20 and 40 even at H=0.5). If omitted, fresh noise is drawn (used for
     the OUTER path and for Price/Delta, where no such cancellation is needed).
 
-    Returns: times (n_steps+1,), V (n_steps+1, n_paths), L (n_steps+1, n_paths), with
+    return_dW: if True, also return the dW array actually used (needed by callers that want to
+    compute the driftless/compensated Vega-hedge increment via compensated_dV_increments below
+    -- see attempt2 note sec 2). Default False keeps the original 3-tuple return so existing
+    internal callers (price_call_nested's nested-MC batches, which never hedge) are unaffected.
+
+    Returns: times (n_steps+1,), V (n_steps+1, n_paths), L (n_steps+1, n_paths) [, dW], with
     L[0] = 0 and S_t = S_0 * exp(L_t).
     """
     dt = T / n_steps
@@ -124,7 +140,43 @@ def simulate_joint(H, kappa, b, nu, rho, v0, T, n_steps, n_paths, rng,
         # as the V-update itself, i.e. consistent left-point discretization throughout)
         L[k] = L[j] + sqrtVj * dB[j] - 0.5 * Vj * dt
 
+    if return_dW:
+        return times, V, L, dW
     return times, V, L
+
+
+def compensated_dV_increments(H, nu, dt, V, dW):
+    """
+    REPAIR ROUND (attempt2 sec 2): the driftless ('new-noise-only') part of the discrete
+    Volterra-sqrt increment Delta V_k = V[k+1]-V[k], for every step k=0..n_steps-1 at once.
+
+    Derivation (no PDE needed -- pure algebra on the SAME left-point Euler scheme
+    `simulate_volterra_sqrt`/`simulate_joint` already implement, reusing Proposition 1's own
+    m=0/m>=1 split): writing Delta V_k = D_k + A_k + M_k, where D_k is the deterministic
+    drift-history increment, A_k := sum_{m>=1} c_m * diff_hist[k-m] is the F_{t_k}-measurable
+    "memory" sum of ALREADY-REALIZED noise (Prop 1's own notation), and M_k := c_0 * diff_hist[k]
+    is the single brand-new-noise (m=0) term -- E_k[Delta V_k] = D_k + A_k exactly (both
+    F_{t_k}-measurable), so the UNIQUE part of Delta V_k with E_k[.]=0 (a true martingale
+    difference, i.e. what a driftless variance-swap-type instrument's P&L over [t_k,t_k+dt]
+    would track) is M_k alone. Since w = Kvec[k::-1] always puts weight Kvec[0] = K(dt) on the
+    CURRENT step's diff_hist entry (the last slot of the reversed slice), M_k = K(dt) * nu *
+    sqrt(V[k]) * dW[k] exactly -- no bookkeeping of drift_hist/diff_hist needed at all, just
+    V (left endpoint) and the SAME dW draw used to build the path.
+
+    At H=1/2 the kernel is constant (Corollary 1.1: c_m=0 for m>=1), so A_k=0 identically and
+    D_k=kappa(theta-V_k)*dt exactly, giving M_k = nu*sqrt(V_k)*dW_k = the classical CIR/Heston
+    compensated increment dV_k - kappa(theta-V_k)dt -- i.e. this formula reduces EXACTLY to the
+    textbook driftless Vega hedge at H=1/2 (see attempt2 sec 2.2/4.1).
+
+    V: (n_steps+1, n_paths) as returned by simulate_joint/simulate_volterra_sqrt.
+    dW: (n_steps, n_paths), the SAME array used to produce V (pass return_dW=True to
+    simulate_joint to recover it, or supply your own pre-drawn dW to both).
+
+    Returns: M, shape (n_steps, n_paths); M[k] is the compensated increment for step k
+    (interval [t_k, t_k+dt]).
+    """
+    K_dt = dt ** (H - 0.5) / math.gamma(H + 0.5)
+    return K_dt * nu * np.sqrt(np.maximum(V[:-1], 0.0)) * dW
 
 
 def bs_call_price(S, K, T, vol, r=0.0):
