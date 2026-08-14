@@ -17,16 +17,24 @@ models — multiplicative tenor-FRA/OIS spreads must stay `>1` and be tenor-orde
 space). Restricted to this admissible manifold, does spillover regain provable information about
 cointegrating-vector precision, or does an admissible counterexample family still exist?*
 
-**Status: NUANCED, and the nuance is real, not a hedge. Genericity SURVIVES under the most
-literal, faithful reading of CFG's own admissibility mechanism (Corollary 3.17: positivity and
-ordering are achieved via the deterministic level/calibration of the model, orthogonal to its
-stochastic short-run dynamics — CFG's own Definition 5.8 makes exactly this separation) — proved
-here as an exact orthogonality fact, not just observed numerically, and confirmed on 3,066
-swept short-run-shape combinations (100% admissible, spillover range unchanged from the
-unconstrained case). Under a second, also-defensible reading — the spread's calibrated LEVEL held
-fixed rather than free — admissibility becomes a genuine, numerically substantial constraint
-(only 9.8% of a 3,053-combination sweep survives), but a real admissible counterexample family
-still exists: named, reproducible shapes matching problem 12's own catalogue give spillover
+**Status: NUANCED, and the nuance is real, not a hedge. Genericity SURVIVES under both of two
+operationalizations tested — neither of which, per an adversarial-verification correction to this
+attempt's first draft, is CFG's own literal guarantee (Corollary 3.17's positivity/ordering
+guarantee is a property of the RAW, un-shifted affine model of Definition 5.3, `Y`'s support
+lying in a cone; CFG's own text states explicitly, immediately after Definition 5.8, that their
+separate "shifted" market-curve-fitting construction does *not* a priori preserve that guarantee
+— so treating either the level-free or level-fixed reading below as "the" faithful CFG
+implementation would overstate the citation; both are best read as two equally-invented, equally
+defensible relaxations for translating a maturity-indexed condition onto this problem's
+calendar-time VECM axis, not as literal instances of CFG's own theorem). Under the level-FREE
+relaxation — proved here as an exact orthogonality fact, not just observed numerically, and
+confirmed on 3,066 swept short-run-shape combinations (100% admissible, spillover range unchanged
+from the unconstrained case) — genericity survives trivially. Under the level-FIXED relaxation,
+admissibility becomes a genuine, numerically substantial constraint
+(only 9.8% of a 3,053-combination sweep survives, sensitive to the reference-shape choice —
+independently found to range 0%-39% across different references, §6), but a real admissible
+counterexample family still exists in every non-empty case tested: named, reproducible shapes
+matching problem 12's own catalogue give spillover
 `S(H=10)` ranging over `52.23–55.59` (a 6.2% relative spread — the same order of magnitude as
 problem 12's own headline 6.1% number) at IDENTICAL cointegrating-vector asymptotic precision.
 The admissible range narrows further as the admissibility threshold tightens (checked at three
@@ -54,7 +62,7 @@ hand-transcribed. Total run time under ten minutes.
 | Is this narrowing robust to the specific admissibility threshold chosen (an arbitrary modeling choice CFG's own paper does not numerically pin down)? | **Yes, and monotonically so — checked, not assumed.** At a looser threshold (2-sigma), `55%` of the sweep is admissible and the range barely narrows (`39.4%` vs. `40.1%` unconstrained — genericity essentially fully survives). At a stricter threshold (4-sigma), only `0.4%` (6 of 1,613) survives and the range narrows to `5.5%` — thin, but **still non-degenerate, not collapsed to a point** (§4.3). |
 | Does admissible-subset spillover correlate with precision (`Ω`) across *different* persistence levels, the way problem 12's own §5 "shared regime" counterexample found a real (if fragile) positive link? | **Weakly suggestive, not established.** Spearman `ρ=-0.77` across 6 kappa-pairs, `p=0.072` — not significant at the conventional `0.05` level with `n=6`, and the underlying effect size is tiny: mean admissible `S(H=10)` moves only `53.96→54.53` (`<1.1%`) while `Ω₁` moves `484→13.4` (a `36×` range) (§4.4). Reported honestly as suggestive, not as a finding, per this project's own repeated lesson (problems 11, 12, 14) about not over-reading small-`n` correlations. |
 | Does the population-level flatness of `Ω`/`Δ` (Theorem 1, reused unchanged from problem 12) survive at realistic finite training spans, restricted to the admissible manifold? | **Yes, with the same honest complication problem 12 already flagged and did not resolve — not a new one.** Finite-`T` Engle–Granger Monte Carlo (`T=2000`, 6,000 reps) on the note's own headline admissible pair: `11.4%`/`8.6%` spread across the two tenors, `~6×` the Monte Carlo noise floor — the same order of magnitude as problem 12's own `Θ≈100–400` finding (`7–11×` the noise floor), not derived analytically there either (§5). |
-| Overall | **Nuanced, and the nuance is the finding, not a dodge.** Restricted to CFG's admissible manifold, problem 12's genericity theorem **survives** under both readings tested — trivially and exactly under the (arguably more faithful, per CFG's own Definition 5.8) free-level reading, and substantially-narrowed-but-real under the fixed-level reading. No admissible-manifold reading tested here makes spillover a reliable, near-deterministic function of precision; a genuine counterexample family (matched precision, differing spillover) survives at every setting checked, including the strictest 4-sigma/6-survivor case. The deeper, genuinely maturity-indexed part of CFG's own no-arbitrage machinery (their consistency/drift conditions, eqs. (3.12)–(3.13)) is argued, not merely assumed, to live on an axis (forward-curve shape across maturity `T`) that has no natural translation onto the calendar-time lag-shape axis (`Γ_j`) DY spillover and problem 12's genericity argument both operate on — an explicit, argued scope boundary, not a silent omission (§2.6). |
+| Overall | **Nuanced, and the nuance is the finding, not a dodge.** Restricted to CFG's admissible manifold, problem 12's genericity theorem **survives** under both readings tested — trivially and exactly under the free-level reading, and substantially-narrowed-but-real under the fixed-level reading (neither reading is itself CFG's own literal guarantee, per §1.4's correction — both are this problem's own relaxations, equally defensible, of a maturity-indexed condition translated onto a calendar-time VECM). No admissible-manifold reading tested here makes spillover a reliable, near-deterministic function of precision; a genuine counterexample family (matched precision, differing spillover) survives at every setting checked, including the strictest 4-sigma/6-survivor case. The deeper, genuinely maturity-indexed part of CFG's own no-arbitrage machinery (their consistency/drift conditions, eqs. (3.12)–(3.13)) is argued, not merely assumed, to live on an axis (forward-curve shape across maturity `T`) that has no natural translation onto the calendar-time lag-shape axis (`Γ_j`) DY spillover and problem 12's genericity argument both operate on — an explicit, argued scope boundary, not a silent omission (§2.6). |
 
 ---
 
@@ -104,7 +112,8 @@ on top of whatever stochastic dynamics `Y` has (governed separately by Theorem 3
 consistency/drift conditions, §2.6 below). This is the precise mechanism this problem formalizes as
 a VECM-embeddable constraint in §2.
 
-### 1.4 Definition 5.8 (quoted in part) — the level is calibrated separately
+### 1.4 Definition 5.8 (quoted in part) — the level is calibrated separately, but NOT a source of
+CFG's own admissibility guarantee (correction, see box below)
 
 CFG's own "shifted" affine multiple-curve model construction:
 ```
@@ -116,7 +125,22 @@ fully separate from the stochastic-dynamics engine `(X,Y)`) enters multiplicativ
 divided by its own model-implied value at `t=0`, so the STOCHASTIC part of the model can be
 specified (subject to Theorem 3.15's own consistency/drift conditions) independently of what
 LEVEL the observed market curve sits at. This is the primary-source basis for §2.4's orthogonality
-argument below — not an assumption invented for this problem.
+argument below — the separation itself is real and correctly cited.
+
+> **Correction (added after adversarial verification, not present in this note's original
+> derivation).** CFG's own text, in the sentence immediately following Definition 5.8, states
+> explicitly: *"it is not a priori guaranteed that `S^δ(t,T) > 1`"* under this exact shift
+> construction. The guarantee this problem's §1.3/Corollary 3.17 relies on is instead a property
+> of the RAW, un-shifted model (Definition 5.3: `S_i(t,t)=e^{u_i'Y_t}`, no separate level term),
+> via `Y`'s support lying in the cone `C`. So Definition 5.8's level/dynamics separation is real
+> and is the correct citation for *why* the level can be varied independently of `Ω,Δ,Ψ,Σ` in
+> §2.5(i) below — but it must **not** be cited, as this note's first draft did, as itself
+> delivering or being "the most faithful reading of" CFG's positivity guarantee. Both readings in
+> §2.5 are therefore best understood as this problem's own relaxations for translating Requirement
+> 3.12 onto a calendar-time VECM, not as literal instances of CFG's theorem — see §2.2's own proof
+> that exact a.s. positivity is in any case structurally unreachable in the linear-Gaussian VECM
+> class used here, which is the more fundamental reason neither reading can claim to *be* CFG's
+> guarantee.
 
 ---
 
@@ -221,12 +245,14 @@ how much of that chance is realized.
 
 ### 2.5 Two readings, and why both are defensible
 
-- **Reading (i), level FREE.** `μ_1,μ_2` recalibrated per shape to just clear the margin. Matches
-  CFG's own Definition 5.8 (§1.4): the level is a *separate calibration target*, not part of the
-  stochastic-dynamics engine that Theorem 3.15's consistency/drift conditions (and, in this
-  problem's translation, the `Γ`-shape) govern. Since `μ` appears in *none* of `Ω,Δ,Ψ_h,Σ` (it is
-  a pure location shift of `Z`), admissibility under this reading is achievable **for any shape**
-  — proved exactly in §4.1, not merely observed.
+- **Reading (i), level FREE.** `μ_1,μ_2` recalibrated per shape to just clear the margin. Uses
+  CFG's own Definition 5.8 (§1.4) only for the (correctly cited) fact that the level is a
+  *separate calibration target* from the stochastic-dynamics engine — **not**, per §1.4's own
+  correction box, as a claim that this reading itself instantiates CFG's Corollary 3.17
+  guarantee. Since `μ` appears in *none* of `Ω,Δ,Ψ_h,Σ` (it is a pure location shift of `Z`),
+  admissibility under this reading is achievable **for any shape** — proved exactly in §4.1, not
+  merely observed. This is real content regardless of the citation correction: it is a
+  self-contained algebraic fact about this problem's own relaxed margin.
 - **Reading (ii), level FIXED.** `μ_1,μ_2` calibrated once (against a single reference shape) and
   held fixed while `Γ`-shape is swept — the natural reading if one insists on treating the
   *observed, historically-calibrated* average spread level as a structural feature not free to
@@ -451,7 +477,15 @@ correction is out of this problem's own scope.
     real market data. A different reference shape (e.g. the shape with the *smallest* `γ_Z(0)`
     rather than a middling one) would shift the admissible fraction; the qualitative
     "narrows-but-survives" finding is checked to be threshold-robust (§4.3), but not
-    reference-shape-robust — not checked here.
+    reference-shape-robust — not checked here. **Addendum, adversarial verification**: one
+    re-verifier independently swept the reference-shape choice itself and found the exact
+    admissible fraction is genuinely sensitive (0%-39% across different references, vs. this
+    note's own single-reference 9.8%) — confirming this flagged gap is real, not innocuous — but
+    also found `AR1_pure` (this note's actual choice, ranked 4th of 6 by energy) is a reasonably
+    neutral pick, not an extreme one that would inflate the counterexample story, and that a
+    non-degenerate spillover range survived in every reference choice where the admissible set was
+    non-empty — the qualitative "narrows but does not collapse" finding held up under this
+    additional check even though the exact percentage does not.
   - **The narrowing-with-`κ` pattern in §4.4 is observed, not analytically derived.** No closed-form
     account of why the admissible RANGE narrows as persistence weakens is given.
   - **Only Engle–Granger single-equation OLS**, exactly problem 12's own scope boundary, inherited
