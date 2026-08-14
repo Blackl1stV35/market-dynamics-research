@@ -1,0 +1,1231 @@
+{
+  "script": "gap_test.py",
+  "prereg_sections": "9-10, AS AMENDED (Amendment 1 window/V-BOOT2, Amendment 2 live re-validation)",
+  "generated_utc": "2026-08-14T02:51:56Z",
+  "reconciliation": {
+    "n_events_panel": 84,
+    "n_mev_panel": 84,
+    "blocks_only_in_events_panel": [],
+    "blocks_only_in_mev_panel": [],
+    "exact_match": true,
+    "note": "Both panels are built from the SAME S3-capped, ascending-block-number-ordered 84-event list (detect_events.py's own cap application, reused verbatim by build_n_proxy.py's load_capped_event_list()) -- join key is the real, unique on-chain block number. Reconciled: exact match, no honest-disagreement resolution needed."
+  },
+  "attrition": {
+    "n_qualifying_events_before_cap_real": 168,
+    "n_events_after_S3_cap_real": 84,
+    "n_has_n_proxy": 84,
+    "n_has_paid_proposer": 80,
+    "n_in_full_panel_per_mev_panel_S5_S6": 80,
+    "n_in_clean_panel_per_mev_panel_S5_S6_gas_frac_ge_0.10": 63,
+    "n_V0_hat_zero_no_trade_band_excluded_of_84": 31,
+    "n_full_panel_final_mev_full_and_V0_hat_gt_0": 50,
+    "n_clean_panel_final_mev_clean_and_V0_hat_gt_0": 38,
+    "n_dropped_from_full_by_V0_hat_zero": 30,
+    "n_dropped_from_clean_by_V0_hat_zero": 25,
+    "note": "V0_hat==0 (arb_direction=='no_trade_band') exclusion is this script's own necessary, disclosed construction decision -- see module docstring, decision 1. It is applied on TOP of mev_panel.json's own S5/S6 attrition (has_n_proxy, has_paid_proposer, gas_frac>=0.10), not instead of it."
+  },
+  "day_universe": {
+    "start": "2026-02-14",
+    "end": "2026-08-13",
+    "n_days": 181
+  },
+  "bootstrap_config": {
+    "n_boot": 5000,
+    "block_len_days": 1,
+    "master_seed": 20260814,
+    "note": "block_len_days=1 is V-BOOT2's own chosen block length (Amendment 1 S:A5); ci_95 is S10's own literal text, ci_90 is the level V-BOOT2 actually calibrated -- see module docstring decision 2."
+  },
+  "primary": {
+    "T_clean_panel": {
+      "n_events": 38,
+      "point_estimate": 11750.315698477767,
+      "sign": 1,
+      "bootstrap": {
+        "n_valid_boot_reps": 5000,
+        "n_boot_requested": 5000,
+        "block_len_days": 1,
+        "ci_0.025_0.975": [
+          88.21559002745553,
+          43645.03087708968
+        ],
+        "ci_0.05_0.95": [
+          103.21817952520544,
+          36404.57447193438
+        ],
+        "bootstrap_mean_of_means": 12321.646233325908
+      },
+      "ci_95": [
+        88.21559002745553,
+        43645.03087708968
+      ],
+      "ci_90_vboot2_level": [
+        103.21817952520544,
+        36404.57447193438
+      ],
+      "day_bucketing_note": {
+        "n_outside_window": 0,
+        "examples": []
+      }
+    },
+    "T_all_full_panel": {
+      "n_events": 50,
+      "point_estimate": 8994.609047646452,
+      "sign": 1,
+      "bootstrap": {
+        "n_valid_boot_reps": 5000,
+        "n_boot_requested": 5000,
+        "block_len_days": 1,
+        "ci_0.025_0.975": [
+          112.36723901748503,
+          31977.875083129627
+        ],
+        "ci_0.05_0.95": [
+          139.03966014510965,
+          27659.706705950164
+        ],
+        "bootstrap_mean_of_means": 9430.795024996827
+      },
+      "ci_95": [
+        112.36723901748503,
+        31977.875083129627
+      ],
+      "ci_90_vboot2_level": [
+        139.03966014510965,
+        27659.706705950164
+      ],
+      "day_bucketing_note": {
+        "n_outside_window": 0,
+        "examples": []
+      }
+    }
+  },
+  "extra_diagnostics_not_part_of_frozen_rule": {
+    "note": "T's point estimate is the SAMPLE MEAN of Resid(e) (S9.1's own literal 'mean'), which this real panel's own extreme right skew (a handful of near-zero-V0_hat denominators blowing up observed_share) makes very different from the panel's MEDIAN -- both reported here for honesty, not to substitute one for the frozen statistic.",
+    "clean_panel_resid_median": 16.83163422836701,
+    "clean_panel_observed_share_median": 17.806381703114486,
+    "clean_panel_observed_share_min": 0.11300000312758272,
+    "clean_panel_observed_share_max": 435437.1208509901,
+    "clean_panel_n_events_observed_share_lt_1": 4,
+    "top_5_observed_share_drivers": [
+      {
+        "block": 25384387,
+        "V0_hat_usd": 0.00011634114354101522,
+        "paid_proposer_usd": 50.65925258001143,
+        "observed_share": 435437.1208509901
+      },
+      {
+        "block": 25239342,
+        "V0_hat_usd": 1.0224137706053322,
+        "paid_proposer_usd": 6947.253177432077,
+        "observed_share": 6794.952667078098
+      },
+      {
+        "block": 24710121,
+        "V0_hat_usd": 2.3609668197757356,
+        "paid_proposer_usd": 2562.9661146282815,
+        "observed_share": 1085.5578711062672
+      },
+      {
+        "block": 25252133,
+        "V0_hat_usd": 0.7336130095915923,
+        "paid_proposer_usd": 692.2404211438103,
+        "observed_share": 943.604341925705
+      },
+      {
+        "block": 25078931,
+        "V0_hat_usd": 8.78279084719927,
+        "paid_proposer_usd": 4267.659668226041,
+        "observed_share": 485.9115675727321
+      }
+    ]
+  },
+  "section_9_3_context_only": {
+    "coverage_rate": 0.02631578947368421,
+    "coverage_rate_n_inside": 1,
+    "coverage_rate_n_total": 38,
+    "coverage_rate_per_event": [
+      {
+        "block": 24466057,
+        "n_proxy": 37,
+        "observed_share": 290.77235872510727,
+        "envelope_lo_alpha1.001": 0.9729744338341284,
+        "envelope_hi_alpha1e4": 0.9999996326496832,
+        "inside_envelope": false
+      },
+      {
+        "block": 24516325,
+        "n_proxy": 44,
+        "observed_share": 0.7935630365164487,
+        "envelope_lo_alpha1.001": 0.9772737602953617,
+        "envelope_hi_alpha1e4": 0.9999995637597324,
+        "inside_envelope": false
+      },
+      {
+        "block": 24583248,
+        "n_proxy": 42,
+        "observed_share": 2.8942247121042337,
+        "envelope_lo_alpha1.001": 0.9761916099368332,
+        "envelope_hi_alpha1e4": 0.9999995834229346,
+        "inside_envelope": false
+      },
+      {
+        "block": 24710121,
+        "n_proxy": 39,
+        "observed_share": 1085.5578711062672,
+        "envelope_lo_alpha1.001": 0.9743602892327939,
+        "envelope_hi_alpha1e4": 0.9999996129471904,
+        "inside_envelope": false
+      },
+      {
+        "block": 24752111,
+        "n_proxy": 46,
+        "observed_share": 222.23904920074497,
+        "envelope_lo_alpha1.001": 0.9782618147139813,
+        "envelope_hi_alpha1e4": 0.9999995441122217,
+        "inside_envelope": false
+      },
+      {
+        "block": 24786046,
+        "n_proxy": 27,
+        "observed_share": 28.34787404948159,
+        "envelope_lo_alpha1.001": 0.9629657062947796,
+        "envelope_hi_alpha1e4": 0.9999997313985434,
+        "inside_envelope": false
+      },
+      {
+        "block": 24879154,
+        "n_proxy": 29,
+        "observed_share": 206.3927631852364,
+        "envelope_lo_alpha1.001": 0.9655196193775939,
+        "envelope_hi_alpha1e4": 0.9999997116172046,
+        "inside_envelope": false
+      },
+      {
+        "block": 24925920,
+        "n_proxy": 36,
+        "observed_share": 14.450960268969032,
+        "envelope_lo_alpha1.001": 0.9722237653678008,
+        "envelope_hi_alpha1e4": 0.9999996425068315,
+        "inside_envelope": false
+      },
+      {
+        "block": 25078931,
+        "n_proxy": 40,
+        "observed_share": 485.9115675727321,
+        "envelope_lo_alpha1.001": 0.9750012499531265,
+        "envelope_hi_alpha1e4": 0.9999996031018424,
+        "inside_envelope": false
+      },
+      {
+        "block": 25118352,
+        "n_proxy": 41,
+        "observed_share": 37.40407827845915,
+        "envelope_lo_alpha1.001": 0.9756109458220296,
+        "envelope_hi_alpha1e4": 0.9999995932604244,
+        "inside_envelope": false
+      },
+      {
+        "block": 25201860,
+        "n_proxy": 37,
+        "observed_share": 0.39859281795260193,
+        "envelope_lo_alpha1.001": 0.9729744338341284,
+        "envelope_hi_alpha1e4": 0.9999996326496832,
+        "inside_envelope": false
+      },
+      {
+        "block": 25233552,
+        "n_proxy": 38,
+        "observed_share": 5.829616798768272,
+        "envelope_lo_alpha1.001": 0.9736855955131962,
+        "envelope_hi_alpha1e4": 0.99999962279647,
+        "inside_envelope": false
+      },
+      {
+        "block": 25233791,
+        "n_proxy": 24,
+        "observed_share": 52.38521740790849,
+        "envelope_lo_alpha1.001": 0.9583368053385537,
+        "envelope_hi_alpha1e4": 0.9999997611002028,
+        "inside_envelope": false
+      },
+      {
+        "block": 25239342,
+        "n_proxy": 39,
+        "observed_share": 6794.952667078098,
+        "envelope_lo_alpha1.001": 0.9743602892327939,
+        "envelope_hi_alpha1e4": 0.9999996129471904,
+        "inside_envelope": false
+      },
+      {
+        "block": 25243354,
+        "n_proxy": 40,
+        "observed_share": 143.62160091570698,
+        "envelope_lo_alpha1.001": 0.9750012499531265,
+        "envelope_hi_alpha1e4": 0.9999996031018424,
+        "inside_envelope": false
+      },
+      {
+        "block": 25243366,
+        "n_proxy": 36,
+        "observed_share": 45.636402000202544,
+        "envelope_lo_alpha1.001": 0.9722237653678008,
+        "envelope_hi_alpha1e4": 0.9999996425068315,
+        "inside_envelope": false
+      },
+      {
+        "block": 25243573,
+        "n_proxy": 39,
+        "observed_share": 2.4530460210797327,
+        "envelope_lo_alpha1.001": 0.9743602892327939,
+        "envelope_hi_alpha1e4": 0.9999996129471904,
+        "inside_envelope": false
+      },
+      {
+        "block": 25249170,
+        "n_proxy": 39,
+        "observed_share": 110.13041614439113,
+        "envelope_lo_alpha1.001": 0.9743602892327939,
+        "envelope_hi_alpha1e4": 0.9999996129471904,
+        "inside_envelope": false
+      },
+      {
+        "block": 25249308,
+        "n_proxy": 44,
+        "observed_share": 48.663308848885215,
+        "envelope_lo_alpha1.001": 0.9772737602953617,
+        "envelope_hi_alpha1e4": 0.9999995637597324,
+        "inside_envelope": false
+      },
+      {
+        "block": 25249351,
+        "n_proxy": 45,
+        "observed_share": 4.854506244289804,
+        "envelope_lo_alpha1.001": 0.977778765399178,
+        "envelope_hi_alpha1e4": 0.9999995539340165,
+        "inside_envelope": false
+      },
+      {
+        "block": 25249379,
+        "n_proxy": 45,
+        "observed_share": 6.373114172589984,
+        "envelope_lo_alpha1.001": 0.977778765399178,
+        "envelope_hi_alpha1e4": 0.9999995539340165,
+        "inside_envelope": false
+      },
+      {
+        "block": 25249929,
+        "n_proxy": 41,
+        "observed_share": 7.597732926836269,
+        "envelope_lo_alpha1.001": 0.9756109458220296,
+        "envelope_hi_alpha1e4": 0.9999995932604244,
+        "inside_envelope": false
+      },
+      {
+        "block": 25251059,
+        "n_proxy": 44,
+        "observed_share": 21.161803137259938,
+        "envelope_lo_alpha1.001": 0.9772737602953617,
+        "envelope_hi_alpha1e4": 0.9999995637597324,
+        "inside_envelope": false
+      },
+      {
+        "block": 25251671,
+        "n_proxy": 44,
+        "observed_share": 7.310333993536356,
+        "envelope_lo_alpha1.001": 0.9772737602953617,
+        "envelope_hi_alpha1e4": 0.9999995637597324,
+        "inside_envelope": false
+      },
+      {
+        "block": 25251678,
+        "n_proxy": 28,
+        "observed_share": 1.400400522302539,
+        "envelope_lo_alpha1.001": 0.9642882651694672,
+        "envelope_hi_alpha1e4": 0.9999997215058983,
+        "inside_envelope": false
+      },
+      {
+        "block": 25252133,
+        "n_proxy": 32,
+        "observed_share": 943.604341925705,
+        "envelope_lo_alpha1.001": 0.9687519530334511,
+        "envelope_hi_alpha1e4": 0.9999996819748124,
+        "inside_envelope": false
+      },
+      {
+        "block": 25252324,
+        "n_proxy": 34,
+        "observed_share": 0.9788120614840131,
+        "envelope_lo_alpha1.001": 0.9705899653215988,
+        "envelope_hi_alpha1e4": 0.9999996622329409,
+        "inside_envelope": true
+      },
+      {
+        "block": 25252447,
+        "n_proxy": 40,
+        "observed_share": 3.378043170436877,
+        "envelope_lo_alpha1.001": 0.9750012499531265,
+        "envelope_hi_alpha1e4": 0.9999996031018424,
+        "inside_envelope": false
+      },
+      {
+        "block": 25255982,
+        "n_proxy": 21,
+        "observed_share": 55.47918331820577,
+        "envelope_lo_alpha1.001": 0.9523854872044262,
+        "envelope_hi_alpha1e4": 0.9999997908374867,
+        "inside_envelope": false
+      },
+      {
+        "block": 25256124,
+        "n_proxy": 37,
+        "observed_share": 10.923750444229986,
+        "envelope_lo_alpha1.001": 0.9729744338341284,
+        "envelope_hi_alpha1e4": 0.9999996326496832,
+        "inside_envelope": false
+      },
+      {
+        "block": 25294987,
+        "n_proxy": 39,
+        "observed_share": 1.3398252876585255,
+        "envelope_lo_alpha1.001": 0.9743602892327939,
+        "envelope_hi_alpha1e4": 0.9999996129471904,
+        "inside_envelope": false
+      },
+      {
+        "block": 25318371,
+        "n_proxy": 35,
+        "observed_share": 5.959497646977693,
+        "envelope_lo_alpha1.001": 0.9714302040116645,
+        "envelope_hi_alpha1e4": 0.9999996523679168,
+        "inside_envelope": false
+      },
+      {
+        "block": 25345612,
+        "n_proxy": 34,
+        "observed_share": 7.87927498368854,
+        "envelope_lo_alpha1.001": 0.9705899653215988,
+        "envelope_hi_alpha1e4": 0.9999996622329409,
+        "inside_envelope": false
+      },
+      {
+        "block": 25384387,
+        "n_proxy": 40,
+        "observed_share": 435437.1208509901,
+        "envelope_lo_alpha1.001": 0.9750012499531265,
+        "envelope_hi_alpha1e4": 0.9999996031018424,
+        "inside_envelope": false
+      },
+      {
+        "block": 25388643,
+        "n_proxy": 34,
+        "observed_share": 235.9042590889942,
+        "envelope_lo_alpha1.001": 0.9705899653215988,
+        "envelope_hi_alpha1e4": 0.9999996622329409,
+        "inside_envelope": false
+      },
+      {
+        "block": 25401150,
+        "n_proxy": 37,
+        "observed_share": 209.4499844923368,
+        "envelope_lo_alpha1.001": 0.9729744338341284,
+        "envelope_hi_alpha1e4": 0.9999996326496832,
+        "inside_envelope": false
+      },
+      {
+        "block": 25425967,
+        "n_proxy": 46,
+        "observed_share": 9.300922809660815,
+        "envelope_lo_alpha1.001": 0.9782618147139813,
+        "envelope_hi_alpha1e4": 0.9999995441122217,
+        "inside_envelope": false
+      },
+      {
+        "block": 25624756,
+        "n_proxy": 57,
+        "observed_share": 0.11300000312758272,
+        "envelope_lo_alpha1.001": 0.9824567559087011,
+        "envelope_hi_alpha1e4": 0.999999436330772,
+        "inside_envelope": false
+      }
+    ],
+    "rho_N": {
+      "rho": -0.18814584900888082,
+      "p_value": 0.2579693498607776,
+      "n": 38
+    },
+    "alpha_grid_sweep_context_only": [
+      {
+        "alpha": 1.001,
+        "frac_observed_share_le_Pagg_N_alpha": 0.07894736842105263,
+        "mean_Pagg_N_alpha_over_panel": 0.9728508342856285
+      },
+      {
+        "alpha": 1.469205879292024,
+        "frac_observed_share_le_Pagg_N_alpha": 0.07894736842105263,
+        "mean_Pagg_N_alpha_over_panel": 0.9735564251745447
+      },
+      {
+        "alpha": 2.1564095062400095,
+        "frac_observed_share_le_Pagg_N_alpha": 0.07894736842105263,
+        "mean_Pagg_N_alpha_over_panel": 0.974540940482322
+      },
+      {
+        "alpha": 3.165044480248784,
+        "frac_observed_share_le_Pagg_N_alpha": 0.07894736842105263,
+        "mean_Pagg_N_alpha_over_panel": 0.9758850685811206
+      },
+      {
+        "alpha": 4.645456502100181,
+        "frac_observed_share_le_Pagg_N_alpha": 0.07894736842105263,
+        "mean_Pagg_N_alpha_over_panel": 0.9776658473921978
+      },
+      {
+        "alpha": 6.818313691189758,
+        "frac_observed_share_le_Pagg_N_alpha": 0.07894736842105263,
+        "mean_Pagg_N_alpha_over_panel": 0.9799313991945422
+      },
+      {
+        "alpha": 10.007499062890405,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9826646141264072
+      },
+      {
+        "alpha": 14.688388072135869,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9857480374250942
+      },
+      {
+        "alpha": 21.558707405499355,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9889552616414863
+      },
+      {
+        "alpha": 31.642537132963188,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9919935155163639
+      },
+      {
+        "alpha": 46.44295863283287,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9945931028395285
+      },
+      {
+        "alpha": 68.16610177330101,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9965969138151386
+      },
+      {
+        "alpha": 100.04998750624617,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9979938179528791
+      },
+      {
+        "alpha": 146.84718268458582,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9988829911511846
+      },
+      {
+        "alpha": 215.53321094671668,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9994067019706114
+      },
+      {
+        "alpha": 316.34631439121296,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9996963417941102
+      },
+      {
+        "alpha": 464.3135514444886,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.999848886455622
+      },
+      {
+        "alpha": 681.490708908294,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9999263355452924
+      },
+      {
+        "alpha": 1000.2499063046503,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.999964619230932
+      },
+      {
+        "alpha": 1468.1049381659225,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9999831842507491
+      },
+      {
+        "alpha": 2154.7936129580685,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9999920663054184
+      },
+      {
+        "alpha": 3162.6727720468493,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9999962758964454
+      },
+      {
+        "alpha": 4641.975455512522,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9999982580273277
+      },
+      {
+        "alpha": 6813.204426341927,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9999991871473488
+      },
+      {
+        "alpha": 10000.0,
+        "frac_observed_share_le_Pagg_N_alpha": 0.10526315789473684,
+        "mean_Pagg_N_alpha_over_panel": 0.9999996213278693
+      }
+    ],
+    "disclosed_near_vacuity_note": "P_agg(N,1e4) is near 1 for every real N_proxy in this panel (min real N_proxy=21, at which P_agg(N,1e4) = 0.999999791) -- the envelope's upper edge is near-vacuous exactly as S9.3 pre-registered it would be; CoverageRate's real information comes almost entirely from the lower edge (S1.3's own alpha-free bound), which is why Resid/T, not CoverageRate, is the primary statistic (S9.1)."
+  },
+  "preflight_gate": {
+    "source": "results/preflight_results_v2.json",
+    "all_four_checks_pass": true,
+    "individual_verdicts": {
+      "V-EVENT": "PASS",
+      "V-RELAY": "PASS",
+      "V-DECODE": "PASS",
+      "V-BOOT2": "PASS"
+    }
+  },
+  "decision": {
+    "verdict": "CONFIRMING",
+    "reasons": {
+      "refuting": [],
+      "confirming": [
+        "S10.1(1) satisfied: clean-panel T's 95% CI lower bound (88.2156) >= -0.05",
+        "S10.1(2) satisfied: sign agreement (T sign=1, T_all sign=1)",
+        "S10.1(3) satisfied: panel size clean=38>=8, full=50>=15",
+        "S10.1(4) satisfied: V-EVENT, V-RELAY, V-BOOT2 all PASS (preflight_results_v2.json)"
+      ],
+      "ambiguous": [],
+      "not_run": []
+    },
+    "precedence_note": "preregistration.md S10 lists CONFIRMING (S10.1) before REFUTING (S10.2) before AMBIGUOUS (S10.3) but does not literally state an evaluation ORDER for a real CI that could satisfy S10.1's clean-panel condition while ALSO satisfying S10.2's full-panel condition (a real possibility given the two panels' disclosed bias asymmetry, S9.2). This script's own, disclosed procedural decision: REFUTING is checked FIRST and, if triggered, overrides an otherwise-satisfied CONFIRMING read -- because S9.2's own text ('a REFUTING result via T_all is treated as stronger, not weaker, evidence') only has force as an override, not as a tiebreak reached after CONFIRMING has already been accepted. This precedence choice is stated here explicitly so it can be audited, not left implicit in code."
+  },
+  "effect_size_floor": 0.05,
+  "admissibility_floors": {
+    "clean_panel_floor": 8,
+    "full_panel_floor": 15,
+    "not_run_floor_total_qualifying": 5
+  },
+  "robustness_arms_S12": {
+    "arm2_reference_price": {
+      "description": "S12 arm 2: V0_hat recomputed using P(b_peak) instead of Binance as P_ext (S4/S11 venue-basis sensitivity). Paid_proposer's USD conversion is unchanged (still Binance).",
+      "n_full_panel": 80,
+      "n_clean_panel": 63,
+      "n_no_trade_band_under_alt_ref": 0,
+      "T": {
+        "n_events": 63,
+        "point_estimate": -0.36589029150897306,
+        "sign": -1,
+        "bootstrap": {
+          "n_valid_boot_reps": 5000,
+          "n_boot_requested": 5000,
+          "block_len_days": 1,
+          "ci_0.025_0.975": [
+            -0.7367205174605465,
+            0.2446224929987382
+          ],
+          "ci_0.05_0.95": [
+            -0.7106216729253512,
+            0.11632693955363124
+          ],
+          "bootstrap_mean_of_means": -0.36961453402825284
+        },
+        "ci_95": [
+          -0.7367205174605465,
+          0.2446224929987382
+        ],
+        "ci_90_vboot2_level": [
+          -0.7106216729253512,
+          0.11632693955363124
+        ],
+        "day_bucketing_note": {
+          "n_outside_window": 0,
+          "examples": []
+        }
+      },
+      "T_all": {
+        "n_events": 80,
+        "point_estimate": -0.4494407859228719,
+        "sign": -1,
+        "bootstrap": {
+          "n_valid_boot_reps": 5000,
+          "n_boot_requested": 5000,
+          "block_len_days": 1,
+          "ci_0.025_0.975": [
+            -0.7571651499417598,
+            0.02059052683525111
+          ],
+          "ci_0.05_0.95": [
+            -0.7311274078271505,
+            -0.07476316816541753
+          ],
+          "bootstrap_mean_of_means": -0.45473643223062044
+        },
+        "ci_95": [
+          -0.7571651499417598,
+          0.02059052683525111
+        ],
+        "ci_90_vboot2_level": [
+          -0.7311274078271505,
+          -0.07476316816541753
+        ],
+        "day_bucketing_note": {
+          "n_outside_window": 0,
+          "examples": []
+        }
+      }
+    },
+    "arm4_gas_frac_thresholds": {
+      "description": "S12 arm 4: clean-panel gas_frac threshold swept over {0.05, 0.20, 0.30} instead of the primary 0.10, over the (V0_hat>0-filtered) full panel.",
+      "primary_threshold_0.10_n_clean_panel_for_reference": 38,
+      "by_threshold": {
+        "0.05": {
+          "n_clean_panel": 48,
+          "T": {
+            "n_events": 48,
+            "point_estimate": 9308.784737857704,
+            "sign": 1,
+            "bootstrap": {
+              "n_valid_boot_reps": 5000,
+              "n_boot_requested": 5000,
+              "block_len_days": 1,
+              "ci_0.025_0.975": [
+                73.65597603799031,
+                32388.593151608686
+              ],
+              "ci_0.05_0.95": [
+                87.25019814612476,
+                27580.59310898434
+              ],
+              "bootstrap_mean_of_means": 9829.566616704617
+            },
+            "ci_95": [
+              73.65597603799031,
+              32388.593151608686
+            ],
+            "ci_90_vboot2_level": [
+              87.25019814612476,
+              27580.59310898434
+            ],
+            "day_bucketing_note": {
+              "n_outside_window": 0,
+              "examples": []
+            }
+          }
+        },
+        "0.2": {
+          "n_clean_panel": 23,
+          "T": {
+            "n_events": 23,
+            "point_estimate": 19391.932978593515,
+            "sign": 1,
+            "bootstrap": {
+              "n_valid_boot_reps": 5000,
+              "n_boot_requested": 5000,
+              "block_len_days": 1,
+              "ci_0.025_0.975": [
+                129.64210285039732,
+                69062.42577483083
+              ],
+              "ci_0.05_0.95": [
+                156.63658595150406,
+                59549.69188092116
+              ],
+              "bootstrap_mean_of_means": 20500.146331382206
+            },
+            "ci_95": [
+              129.64210285039732,
+              69062.42577483083
+            ],
+            "ci_90_vboot2_level": [
+              156.63658595150406,
+              59549.69188092116
+            ],
+            "day_bucketing_note": {
+              "n_outside_window": 0,
+              "examples": []
+            }
+          }
+        },
+        "0.3": {
+          "n_clean_panel": 12,
+          "T": {
+            "n_events": 12,
+            "point_estimate": 264.5245513318616,
+            "sign": 1,
+            "bootstrap": {
+              "n_valid_boot_reps": 5000,
+              "n_boot_requested": 5000,
+              "block_len_days": 1,
+              "ci_0.025_0.975": [
+                70.89459173148889,
+                491.58204331149585
+              ],
+              "ci_0.05_0.95": [
+                99.80250856243848,
+                442.0634085619146
+              ],
+              "bootstrap_mean_of_means": 262.0620059306139
+            },
+            "ci_95": [
+              70.89459173148889,
+              491.58204331149585
+            ],
+            "ci_90_vboot2_level": [
+              99.80250856243848,
+              442.0634085619146
+            ],
+            "day_bucketing_note": {
+              "n_outside_window": 0,
+              "examples": []
+            }
+          }
+        }
+      }
+    },
+    "arm3_relay_subset": {
+      "description": "S12 arm 3: N_proxy recomputed using ONLY Flashbots+Ultra Sound (the two most liquid relays), instead of the full 6-relay union. V0_hat/Paid_proposer unchanged.",
+      "n_full_panel": 47,
+      "n_clean_panel": 36,
+      "n_events_with_zero_builders_among_these_2_relays": 3,
+      "T": {
+        "n_events": 36,
+        "point_estimate": 12371.593025139526,
+        "sign": 1,
+        "bootstrap": {
+          "n_valid_boot_reps": 5000,
+          "n_boot_requested": 5000,
+          "block_len_days": 1,
+          "ci_0.025_0.975": [
+            72.64158184527766,
+            48830.23056869396
+          ],
+          "ci_0.05_0.95": [
+            83.63086805754597,
+            39871.11995342585
+          ],
+          "bootstrap_mean_of_means": 13119.20836374951
+        },
+        "ci_95": [
+          72.64158184527766,
+          48830.23056869396
+        ],
+        "ci_90_vboot2_level": [
+          83.63086805754597,
+          39871.11995342585
+        ],
+        "day_bucketing_note": {
+          "n_outside_window": 0,
+          "examples": []
+        }
+      },
+      "T_all": {
+        "n_events": 47,
+        "point_estimate": 9544.533915270895,
+        "sign": 1,
+        "bootstrap": {
+          "n_valid_boot_reps": 5000,
+          "n_boot_requested": 5000,
+          "block_len_days": 1,
+          "ci_0.025_0.975": [
+            96.21648419848994,
+            33666.02369388079
+          ],
+          "ci_0.05_0.95": [
+            119.20730374311339,
+            29201.167416359804
+          ],
+          "bootstrap_mean_of_means": 9841.936830334305
+        },
+        "ci_95": [
+          96.21648419848994,
+          33666.02369388079
+        ],
+        "ci_90_vboot2_level": [
+          119.20730374311339,
+          29201.167416359804
+        ],
+        "day_bucketing_note": {
+          "n_outside_window": 0,
+          "examples": []
+        }
+      }
+    },
+    "arm5_event_cap": {
+      "description": "S12 arm 5: T/T_all recomputed over the FULL real, uncapped 168-qualifying-event population (the 84 kept by S3's frozen cap, plus the 84 the cap dropped), instead of the capped 84.",
+      "n_dropped_by_cap_total": 84,
+      "n_dropped_with_downstream_data": 84,
+      "n_uncapped_full_panel": 102,
+      "n_uncapped_clean_panel": 71,
+      "T_uncapped": {
+        "n_events": 71,
+        "point_estimate": 13557.489501770195,
+        "sign": 1,
+        "bootstrap": {
+          "n_valid_boot_reps": 5000,
+          "n_boot_requested": 5000,
+          "block_len_days": 1,
+          "ci_0.025_0.975": [
+            196.17322581341702,
+            41013.29461829104
+          ],
+          "ci_0.05_0.95": [
+            353.4551107778617,
+            36428.260192574315
+          ],
+          "bootstrap_mean_of_means": 14518.548814266067
+        },
+        "ci_95": [
+          196.17322581341702,
+          41013.29461829104
+        ],
+        "ci_90_vboot2_level": [
+          353.4551107778617,
+          36428.260192574315
+        ],
+        "day_bucketing_note": {
+          "n_outside_window": 0,
+          "examples": []
+        }
+      },
+      "T_all_uncapped": {
+        "n_events": 102,
+        "point_estimate": 10087.741121633459,
+        "sign": 1,
+        "bootstrap": {
+          "n_valid_boot_reps": 5000,
+          "n_boot_requested": 5000,
+          "block_len_days": 1,
+          "ci_0.025_0.975": [
+            517.6685811146092,
+            27012.992822815137
+          ],
+          "ci_0.05_0.95": [
+            816.6957492297987,
+            23453.65660788696
+          ],
+          "bootstrap_mean_of_means": 10426.47097963362
+        },
+        "ci_95": [
+          517.6685811146092,
+          27012.992822815137
+        ],
+        "ci_90_vboot2_level": [
+          816.6957492297987,
+          23453.65660788696
+        ],
+        "day_bucketing_note": {
+          "n_outside_window": 0,
+          "examples": []
+        }
+      }
+    },
+    "arm1_theta_sensitivity_free_combos": {
+      "move_1.0pct_revert_0.15pct_frozen": {
+        "theta_move_pct": 1.0,
+        "theta_revert_pct": 0.15,
+        "n_qualifying_events_real": 47,
+        "cap_step_k": 1,
+        "n_kept_after_cap": 47,
+        "n_missing_downstream_data": 0,
+        "missing_blocks_sample": [],
+        "n_full_panel": 29,
+        "n_clean_panel": 18,
+        "T": {
+          "n_events": 18,
+          "point_estimate": 25410.952251131635,
+          "sign": 1,
+          "bootstrap": {
+            "n_valid_boot_reps": 5000,
+            "n_boot_requested": 5000,
+            "block_len_days": 1,
+            "ci_0.025_0.975": [
+              110.95344946516653,
+              112225.4318094405
+            ],
+            "ci_0.05_0.95": [
+              126.37867351312534,
+              91105.97192294094
+            ],
+            "bootstrap_mean_of_means": 29940.092419284032
+          },
+          "ci_95": [
+            110.95344946516653,
+            112225.4318094405
+          ],
+          "ci_90_vboot2_level": [
+            126.37867351312534,
+            91105.97192294094
+          ],
+          "day_bucketing_note": {
+            "n_outside_window": 0,
+            "examples": []
+          }
+        },
+        "T_all": {
+          "n_events": 29,
+          "point_estimate": 17574.861939740327,
+          "sign": 1,
+          "bootstrap": {
+            "n_valid_boot_reps": 5000,
+            "n_boot_requested": 5000,
+            "block_len_days": 1,
+            "ci_0.025_0.975": [
+              174.26072425529333,
+              63633.21455496199
+            ],
+            "ci_0.05_0.95": [
+              382.14600131834476,
+              51749.1653911935
+            ],
+            "bootstrap_mean_of_means": 19140.570701023757
+          },
+          "ci_95": [
+            174.26072425529333,
+            63633.21455496199
+          ],
+          "ci_90_vboot2_level": [
+            382.14600131834476,
+            51749.1653911935
+          ],
+          "day_bucketing_note": {
+            "n_outside_window": 0,
+            "examples": []
+          }
+        }
+      },
+      "move_0.5pct_frozen_revert_0.10pct": {
+        "theta_move_pct": 0.5,
+        "theta_revert_pct": 0.1,
+        "n_qualifying_events_real": 123,
+        "cap_step_k": 2,
+        "n_kept_after_cap": 62,
+        "n_missing_downstream_data": 0,
+        "missing_blocks_sample": [],
+        "n_full_panel": 40,
+        "n_clean_panel": 28,
+        "T": {
+          "n_events": 28,
+          "point_estimate": 1021.4673908450288,
+          "sign": 1,
+          "bootstrap": {
+            "n_valid_boot_reps": 5000,
+            "n_boot_requested": 5000,
+            "block_len_days": 1,
+            "ci_0.025_0.975": [
+              67.22100032865555,
+              3352.031153460514
+            ],
+            "ci_0.05_0.95": [
+              76.47696980297195,
+              2795.0300275905056
+            ],
+            "bootstrap_mean_of_means": 1115.34116040446
+          },
+          "ci_95": [
+            67.22100032865555,
+            3352.031153460514
+          ],
+          "ci_90_vboot2_level": [
+            76.47696980297195,
+            2795.0300275905056
+          ],
+          "day_bucketing_note": {
+            "n_outside_window": 0,
+            "examples": []
+          }
+        },
+        "T_all": {
+          "n_events": 40,
+          "point_estimate": 2045.384467237896,
+          "sign": 1,
+          "bootstrap": {
+            "n_valid_boot_reps": 5000,
+            "n_boot_requested": 5000,
+            "block_len_days": 1,
+            "ci_0.025_0.975": [
+              163.12317598313234,
+              5586.326446809533
+            ],
+            "ci_0.05_0.95": [
+              266.9390452083179,
+              4980.488271074346
+            ],
+            "bootstrap_mean_of_means": 2155.5472353567843
+          },
+          "ci_95": [
+            163.12317598313234,
+            5586.326446809533
+          ],
+          "ci_90_vboot2_level": [
+            266.9390452083179,
+            4980.488271074346
+          ],
+          "day_bucketing_note": {
+            "n_outside_window": 0,
+            "examples": []
+          }
+        }
+      },
+      "move_0.5pct_frozen_revert_0.25pct": {
+        "theta_move_pct": 0.5,
+        "theta_revert_pct": 0.25,
+        "n_qualifying_events_real": 205,
+        "cap_step_k": 3,
+        "n_kept_after_cap": 69,
+        "n_missing_downstream_data": 0,
+        "missing_blocks_sample": [],
+        "n_full_panel": 43,
+        "n_clean_panel": 34,
+        "T": {
+          "n_events": 34,
+          "point_estimate": 98.89616372429228,
+          "sign": 1,
+          "bootstrap": {
+            "n_valid_boot_reps": 5000,
+            "n_boot_requested": 5000,
+            "block_len_days": 1,
+            "ci_0.025_0.975": [
+              51.27924319808149,
+              157.60319092977684
+            ],
+            "ci_0.05_0.95": [
+              58.82467659708979,
+              147.65344052935674
+            ],
+            "bootstrap_mean_of_means": 99.03989530201284
+          },
+          "ci_95": [
+            51.27924319808149,
+            157.60319092977684
+          ],
+          "ci_90_vboot2_level": [
+            58.82467659708979,
+            147.65344052935674
+          ],
+          "day_bucketing_note": {
+            "n_outside_window": 0,
+            "examples": []
+          }
+        },
+        "T_all": {
+          "n_events": 43,
+          "point_estimate": 381.771873445239,
+          "sign": 1,
+          "bootstrap": {
+            "n_valid_boot_reps": 5000,
+            "n_boot_requested": 5000,
+            "block_len_days": 1,
+            "ci_0.025_0.975": [
+              61.18417096960625,
+              1225.1959414273217
+            ],
+            "ci_0.05_0.95": [
+              69.4028563784832,
+              1046.8797064668215
+            ],
+            "bootstrap_mean_of_means": 399.87405298750946
+          },
+          "ci_95": [
+            61.18417096960625,
+            1225.1959414273217
+          ],
+          "ci_90_vboot2_level": [
+            69.4028563784832,
+            1046.8797064668215
+          ],
+          "day_bucketing_note": {
+            "n_outside_window": 0,
+            "examples": []
+          }
+        }
+      }
+    },
+    "arm1_theta_move_0.3pct_live": {
+      "theta_move_pct": 0.3,
+      "theta_revert_pct": 0.15,
+      "live_rescan_elapsed_seconds": 258.19087409973145,
+      "live_rescan_n_requests": 33,
+      "n_candidate_blocks_real": 1296,
+      "n_qualifying_events_real": 499,
+      "cap_step_k": 5,
+      "n_kept_after_cap": 100,
+      "n_new_blocks_fetched_fresh": 0,
+      "n_missing_downstream_data": 0,
+      "missing_blocks_sample": [],
+      "n_full_panel": 65,
+      "n_clean_panel": 33,
+      "T": {
+        "n_events": 33,
+        "point_estimate": 33299.83763127052,
+        "sign": 1,
+        "bootstrap": {
+          "n_valid_boot_reps": 5000,
+          "n_boot_requested": 5000,
+          "block_len_days": 1,
+          "ci_0.025_0.975": [
+            329.2806934901743,
+            93967.42898660603
+          ],
+          "ci_0.05_0.95": [
+            688.008172228172,
+            82639.53936240275
+          ],
+          "bootstrap_mean_of_means": 34980.51940761068
+        },
+        "ci_95": [
+          329.2806934901743,
+          93967.42898660603
+        ],
+        "ci_90_vboot2_level": [
+          688.008172228172,
+          82639.53936240275
+        ],
+        "day_bucketing_note": {
+          "n_outside_window": 0,
+          "examples": []
+        }
+      },
+      "T_all": {
+        "n_events": 65,
+        "point_estimate": 17121.27362829577,
+        "sign": 1,
+        "bootstrap": {
+          "n_valid_boot_reps": 5000,
+          "n_boot_requested": 5000,
+          "block_len_days": 1,
+          "ci_0.025_0.975": [
+            340.5084782326755,
+            47505.12832716547
+          ],
+          "ci_0.05_0.95": [
+            533.8987620859409,
+            41212.379816630564
+          ],
+          "bootstrap_mean_of_means": 17661.121458872352
+        },
+        "ci_95": [
+          340.5084782326755,
+          47505.12832716547
+        ],
+        "ci_90_vboot2_level": [
+          533.8987620859409,
+          41212.379816630564
+        ],
+        "day_bucketing_note": {
+          "n_outside_window": 0,
+          "examples": []
+        }
+      }
+    },
+    "arm1_bugfix_note": "The first full gap_test.py run (results as of generated_utc timestamp before this patch) had two disclosed defects in this arm ONLY (never in the primary S9-S10 statistic, arms 2/3/4/5, or the decision itself): (1) arm1_theta_sensitivity's 3 free combos used Python's built-in hash(name) for their bootstrap seed offset, which is randomized per-process by default (PYTHONHASHSEED) and therefore not reproducible run-to-run; (2) arm1_theta_move_loosened_live's final panel construction looked up each kept block ONLY in the extra-blocks cache, never in the original kept-84 panel (events_panel.json/mev_panel.json) -- so any block qualifying under the loosened theta_move=0.3% AND already part of the original kept-84 panel was wrongly reported as 'missing downstream data' and dropped from this arm's panel. Both are fixed in gap_test.py (fixed, disclosed seed offsets; a joined_kept84 lookup fallback) and this specific arm was re-run with the fix, reusing the disk-cached real block data (results/gap_test_extra_blocks_cache.json, results/gap_test_arm1_move0.3pct_rescan_cache.json) so no real data needed re-fetching except what the fix itself newly required. The results merged into this file for arm1_theta_sensitivity_free_combos and arm1_theta_move_0.3pct_live are the POST-FIX, correct values."
+  }
+}
