@@ -256,7 +256,17 @@ price impact").
   never a pure transfer (unlike BP's zero-sum construction, a contrast the paper states explicitly).
   Gives an exact repeated-game trigger-strategy cooperation threshold and a sharp critical ratio
   (`4.6729` under Gaussian shocks) below which no discount factor supports cooperation.
-- **Schöneborn & Schied** (*Finance and Stochastics* 13, 2009, 181–204). Two-stage model with
+- **Schöneborn & Schied**, *Liquidation in the Face of Adversity: Stealth vs. Sunshine
+  Trading* (SSRN/MPRA working paper, also circulated as an EFA 2008 conference paper).
+  *Citation note: this entry previously cited the venue as "Finance and Stochastics 13,
+  2009, 181–204" — that is a mismatch. That journal entry is a different Schöneborn
+  paper, "Risk aversion and the dynamics of optimal liquidation strategies in illiquid
+  markets" (a single-investor HJB/PDE problem), not the predatory-trading/stealth-vs-
+  sunshine paper described below. Per dblp's complete listing of Schöneborn's
+  publications, the actual paper below was never formally journal-published. Corrected
+  here; the same error was independently found and fixed in
+  `notes/problem16_predatory_rigidity/attempt2_multiplicity_repair.md` (item 6b) on
+  branch `attempts/problem16-predatory-rigidity`.* Two-stage model with
   asymmetric *time horizons* (not asymmetric information). Proves an exact dichotomy theorem:
   competitors are pure liquidity providers, mixed, or pure predators, according to explicit
   threshold conditions on an "elastic vs. plastic" market-type ratio — the first proof that
@@ -328,7 +338,10 @@ for liquidation feeds — buildable, not on hand today.
 ### 2.6 Sources
 
 Brunnermeier & Pedersen (2005) *J. Finance* 60(4); Carlin, Lobo & Viswanathan (2007) *J. Finance*
-62(5); Schöneborn & Schied (2009) *Finance and Stochastics* 13; Moallemi, Park & Van Roy (2012)
+62(5); Schöneborn & Schied, *Liquidation in the Face of Adversity: Stealth vs. Sunshine
+Trading* (SSRN/MPRA working paper, EFA 2008 — not *Finance and Stochastics* 13 (2009), a
+distinct single-investor paper by Schöneborn; see §2.1 above for the correction); Moallemi,
+Park & Van Roy (2012)
 *J. Financial Markets* 15(4), arXiv:0801.3001; this repo's `ROADMAP.md` problem-5 entry; Campbell &
 Nutz, *Mathematical Finance* (arXiv:2501.09638), underlying problem 5's rigidity result; Coval &
 Stafford (2007) *JFE* 86.
