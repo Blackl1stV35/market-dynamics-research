@@ -1,0 +1,88 @@
+{
+  "cfg_derivation_check": {
+    "closed_form_max_relerr_pct": 1.0970367962291299,
+    "gaussian_positivity_always_gt_0": true,
+    "cir_feller_holds": true,
+    "cir_euler_negative_excursions": 116,
+    "mu_free_achievable_trials": 400,
+    "mu_free_total_trials": 400
+  },
+  "reading_free_mu": {
+    "n_total": 3066,
+    "n_admissible": 3066,
+    "pct_admissible": 100.0,
+    "spillover_H10_full_range": 40.07079078385335,
+    "spillover_H10_admissible_range": 40.07079078385335
+  },
+  "reading_fixed_mu": {
+    "n_total": 3053,
+    "n_admissible": 299,
+    "pct_admissible": 9.793645594497216,
+    "spillover_H10_full_range": 36.542896715685906,
+    "spillover_H10_admissible_range": 21.516109593046025
+  },
+  "cross_kappa_sweep": [
+    {
+      "kappa1": 0.05,
+      "kappa2": 0.06,
+      "Omega1": 484.0000000000015,
+      "Omega2": 224.9999999999988,
+      "n_admissible": 115,
+      "mean_admissible_S_H10": 53.95854795068295,
+      "median_admissible_S_H10": 54.50633335525566
+    },
+    {
+      "kappa1": 0.08,
+      "kappa2": 0.1,
+      "Omega1": 189.06249999999972,
+      "Omega2": 81.00000000000004,
+      "n_admissible": 110,
+      "mean_admissible_S_H10": 54.30503639925487,
+      "median_admissible_S_H10": 54.71237153137666
+    },
+    {
+      "kappa1": 0.1,
+      "kappa2": 0.14,
+      "Omega1": 121.00000000000007,
+      "Omega2": 41.326530612244895,
+      "n_admissible": 107,
+      "mean_admissible_S_H10": 54.47602191173539,
+      "median_admissible_S_H10": 54.84149535552053
+    },
+    {
+      "kappa1": 0.15,
+      "kappa2": 0.18,
+      "Omega1": 53.77777777777778,
+      "Omega2": 25.000000000000014,
+      "n_admissible": 98,
+      "mean_admissible_S_H10": 54.430210973575676,
+      "median_admissible_S_H10": 54.71502163548807
+    },
+    {
+      "kappa1": 0.22,
+      "kappa2": 0.28,
+      "Omega1": 25.00000000000001,
+      "Omega2": 10.331632653061224,
+      "n_admissible": 108,
+      "mean_admissible_S_H10": 54.34534092514938,
+      "median_admissible_S_H10": 54.63546065159058
+    },
+    {
+      "kappa1": 0.3,
+      "kappa2": 0.32,
+      "Omega1": 13.444444444444445,
+      "Omega2": 7.910156249999997,
+      "n_admissible": 90,
+      "mean_admissible_S_H10": 54.52934049818166,
+      "median_admissible_S_H10": 54.75398863916712
+    }
+  ],
+  "cross_kappa_spearman_rho": -0.7714285714285715,
+  "cross_kappa_spearman_p": 0.07239650145772594,
+  "finite_sample_check": {
+    "tenor1_spread_pct": 11.4387977482033,
+    "tenor1_mc_noise_pct": 1.8258940225262026,
+    "tenor2_spread_pct": 8.58830800862029,
+    "tenor2_mc_noise_pct": 1.8258940225262026
+  }
+}

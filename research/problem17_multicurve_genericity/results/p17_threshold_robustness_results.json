@@ -1,0 +1,26 @@
+{
+  "2.0": {
+    "q": 2.0,
+    "n_total": 1628,
+    "n_admissible": 894,
+    "pct_admissible": 54.91400491400491,
+    "full_range_pct": 40.063061967415464,
+    "adm_range_pct": 39.351590759721574
+  },
+  "3.0": {
+    "q": 3.0,
+    "n_total": 1618,
+    "n_admissible": 182,
+    "pct_admissible": 11.248454882571075,
+    "full_range_pct": 38.1174287650867,
+    "adm_range_pct": 16.357170751749287
+  },
+  "4.0": {
+    "q": 4.0,
+    "n_total": 1613,
+    "n_admissible": 6,
+    "pct_admissible": 0.3719776813391196,
+    "full_range_pct": 33.292633365146834,
+    "adm_range_pct": 5.538939627500119
+  }
+}

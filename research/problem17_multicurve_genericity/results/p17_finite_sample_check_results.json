@@ -1,0 +1,48 @@
+{
+  "finite_sample_mc": [
+    {
+      "tenor": 1,
+      "shape": "AR1_pure",
+      "kappa_eff": 0.1,
+      "T": 2000,
+      "n_reps": 6000,
+      "var_T_beta_hat_minus_beta0": 815.5705365599626,
+      "se": 14.891453676533235,
+      "Omega11_population": 121.00000000000007
+    },
+    {
+      "tenor": 1,
+      "shape": "AR5_spread_out",
+      "kappa_eff": 0.1,
+      "T": 2000,
+      "n_reps": 6000,
+      "var_T_beta_hat_minus_beta0": 727.3261224178345,
+      "se": 13.280204193498852,
+      "Omega11_population": 121.00000000000007
+    },
+    {
+      "tenor": 2,
+      "shape": "AR1_pure",
+      "kappa_eff": 0.14,
+      "T": 2000,
+      "n_reps": 6000,
+      "var_T_beta_hat_minus_beta0": 279.9809512180136,
+      "se": 5.112155452501714,
+      "Omega11_population": 41.326530612244895
+    },
+    {
+      "tenor": 2,
+      "shape": "AR5_spread_out",
+      "kappa_eff": 0.14,
+      "T": 2000,
+      "n_reps": 6000,
+      "var_T_beta_hat_minus_beta0": 256.9253670526018,
+      "se": 4.691184919366962,
+      "Omega11_population": 41.326530612244824
+    }
+  ],
+  "tenor1_spread_pct": 11.4387977482033,
+  "tenor1_mc_noise_pct": 1.8258940225262026,
+  "tenor2_spread_pct": 8.58830800862029,
+  "tenor2_mc_noise_pct": 1.8258940225262026
+}
