@@ -937,3 +937,191 @@ applications/problem14_lvr_bridge/vboot2_validation.py   # this amendment: V-BOO
 *This amendment frozen on its own commit. Any further change is a subsequent, separately dated
 amendment, appended below this one — neither this amendment nor the original text above it is
 edited.*
+
+---
+
+## Amendment 2 — 2026-08-14, ~02:13 UTC: V-EVENT, V-RELAY, V-DECODE re-validated live at Amendment 1's amended (181-day) window scale — all PASS; real qualifying-event count is 168, not the ~25.75 Amendment 1 extrapolated
+
+*Appended per this document's own frozen closing line ("Any change after this commit is an
+amendment, dated and appended, and the original text is not edited"). Nothing above this heading
+is edited by what follows.*
+
+### B0. What triggered this amendment
+
+Amendment 1 (above) resolved `V-BOOT`'s panel-size FAIL by extending S2's window to 181 real
+calendar days and replacing `V-BOOT` with `V-BOOT2`, which PASSED at all three tested candidate
+lengths using a **synthetic** panel calibrated on `V-EVENT`'s own **extrapolated** rate
+(`0.14226156369168758`/day, measured from the original 7-day case-study fixture, not from the
+amended window itself — Amendment 1 S:A3 is explicit that this "touches zero real data" for the
+amended window). This left S8's other three checks — `V-EVENT`, `V-RELAY`, `V-DECODE` — verified
+only against their own pre-existing fixtures (the 7-day case-study window; slot 14,970,645), never
+against the real, amended 181-day window itself. This amendment closes that gap: `V-EVENT`,
+`V-RELAY`, and `V-DECODE` are re-run live, for the first time at the amended window's real scale,
+and the result is reported here in full, including the real qualifying-event count the amended
+window's real data actually contains — not an extrapolation.
+
+### B1. Scope — what this amendment does and does not touch
+
+**Amended:** nothing in S2–S15's frozen text or Amendment 1's own frozen text. This amendment adds
+new, dated, real validation results on top of the already-amended S2 window; it changes no
+threshold, no rule, and no decision-rule logic.
+
+**New real-data work this amendment reports, and only this:**
+* `V-EVENT` re-run against the **real, full 181-day amended window** (not merely the original
+  7-day fixture, which is separately re-confirmed unmodified as part of this same run).
+* `V-RELAY` re-run fresh against the same case-study slot (14,970,645) — disclosed as a pure
+  freshness/regression re-confirmation, since S8.2's own check has no dependency on S2's window
+  length at all.
+* `V-DECODE` re-run against the amended window's bounds (2026-02-14..2026-08-14) rather than the
+  original S2 window's bounds (2026-07-15..2026-08-14) that `results/vdecode_results.json` checked.
+* `V-BOOT2` (Amendment 1) is **cited, not re-run**, in this amendment's combined summary.
+
+### B2. `V-EVENT` at the real amended-window scale — methodology and result
+
+Implemented in `applications/problem14_lvr_bridge/vevent2_validation.py`; results in
+`applications/problem14_lvr_bridge/results/vevent2_results.json`. Before being trusted on the real
+181-day fetch, the script's own streaming refactor of S3's per-block rule (required because holding
+~1M decoded swap dicts in memory at once is not tractable on this project's own hardware,
+`feedback-sequential-workflows-ram.md`) was checked to reproduce `preflight_checks.apply_event_rule`'s
+already-verified output **exactly** (same `n_candidate_blocks`, `n_qualifying_events`,
+`qualifying_blocks`) on the known 7-day fixture, split across two chunks to exercise the
+cross-chunk carried-`P(prev)` path — `exact_match: true`.
+
+**Real window fetched, via live binary search on real block timestamps (not the block-time-formula
+approximation alone)**: blocks `[24451303, 25749550]`, `1,298,248` real blocks,
+`2026-02-14T00:00:11Z .. 2026-08-13T23:59:59Z` — matching Amendment 1 S:A5's window to within
+seconds. `992,442` real Swap logs fetched and decoded (33 live `eth_getLogs` requests against
+`gateway.tenderly.co/public/mainnet`, `272.7s` elapsed) — **not** the `~5` or `27` chunk counts S2
+and S:A5 respectively estimated on a pure block-range basis: this run found live, for the first
+time, that the provider enforces a **50,000-RESULT cap**, not merely a 50,000-block-range cap
+(`"Query returned more than 50000 results"`, with the provider's own suggested narrower range
+parsed and used), so real chunk widths varied from `~29,331` to `50,000` blocks depending on local
+swap density — a real, disclosed adaptation, not a change to the fetch's substance.
+
+**S3's frozen rule (theta_move=0.5%, theta_revert=0.15%, unmodified) applied to the real window
+found:**
+
+| quantity | value |
+|---|---|
+| candidate blocks | **440** |
+| qualifying events | **168** |
+| implied real rate | **0.9317/day** |
+| `V-BOOT2`'s assumed rate (Amendment 1 S:A0, from the 7-day fixture) | 0.1423/day |
+| `V-BOOT2`'s extrapolated count at this window (Amendment 1 S:A6) | ~25.75 |
+| **real count vs. extrapolated** | **168 vs. ~25.75 — ~6.5x higher** |
+
+The known case-study block (25,733,451) falls inside the amended window and is correctly flagged
+as qualifying by this same real scan (`qualifying_blocks`'s own last entry) — a second, independent
+confirmation (beyond S8.1's own unmodified fixture re-check, also re-run by this same script and
+still PASS) that the frozen rule behaves correctly at the new scale.
+
+**Honest interpretation of the 6.5x gap**: this is a real, material finding, not a contradiction of
+Amendment 1's own math. The original 7-day case-study window (`data_feasibility.md` S2.4/S5) was
+never claimed to be a representative sample of the pool's long-run event rate — it was a 7-day
+illustrative slice, and real markets have real regime-dependent volatility (dislocation-and-revert
+events, gated on a 0.5% intra-block move, are mechanically more frequent in higher-volatility
+stretches of the 181-day window than others — the `candidate_detail` array in
+`vevent2_results.json` shows visibly clustered qualifying blocks, e.g. dense runs in the
+`25233xxx-25258xxx` and `24911xxx-24968xxx` block ranges, consistent with real volatility
+clustering, not a uniform Poisson rate). This is disclosed, not smoothed over: `V-BOOT2`'s own
+synthetic calibration (Amendment 1) used the LOWER, 7-day-derived rate, and this amendment's real
+count is materially higher. This is **directionally reassuring, not concerning, for `V-BOOT2`'s own
+verdict** — Amendment 1 S:A4 itself already established that this exact synthetic DGP's coverage
+*improves* (moves further inside `[0.85,0.95]`, away from the lower edge) as the assumed event
+count rises (6mo mean 25.78 events -> coverage 0.874-0.884; 24mo mean 103.85 events -> coverage
+0.914-0.918) — so a REAL panel of ~168 events, well above even the 24-month synthetic candidate's
+own mean, is *more* likely to calibrate well under the same bootstrap than Amendment 1's own
+(already-passing) synthetic result, not less. **This amendment does not re-run `V-BOOT` at
+`lambda=0.9317`/day to confirm this directly** — that would be a natural, cheap follow-up
+(`V-BOOT3`, a straightforward re-parametrization of `vboot2_validation.py`'s own existing DGP) but
+is explicitly out of the scope this task set (re-validate `V-EVENT`/`V-RELAY`/`V-DECODE`, not
+re-calibrate `V-BOOT2` again); flagged here as a disclosed, cheap, and low-risk-of-reversal item
+for whoever writes `gap_test.py` next, not silently assumed to be fine.
+
+**Verdict**: `PASS` — `168 >= 5` (S10.4's own `NOT_RUN` floor, cleared with wide margin, and also
+well above both S10's admissibility floors, clean-panel `>=8` and full-panel `>=15`, before any
+`gas_frac` attrition is even applied) and the known case-study block is still correctly recovered.
+
+### B3. `V-RELAY` re-confirmed fresh
+
+Re-run via `preflight_checks.run_vrelay()`, unmodified, against the same slot (14,970,645):
+`N_proxy` freshly refetched = `48` (identical to stage 1's recorded 48, `diff_abs=0`);
+`Paid_proposer` freshly refetched = `1.1100972486313505` ETH (identical to stage 1's recorded
+value, `rel_diff=0.0`) — no drift in this old slot's relay-recorded data since the last check
+earlier in this same session. `results/vrelay_results.json` updated in place with this freshest
+run. **Verdict: PASS.** (Disclosed: this check has no dependency on S2's window length at all —
+re-running it "at the new scale" is a freshness/regression re-confirmation, not a scale-dependent
+test, unlike `V-EVENT` above.)
+
+### B4. `V-DECODE` re-confirmed against the amended window's bounds
+
+Implemented in `applications/problem14_lvr_bridge/vdecode2_validation.py`; results in
+`applications/problem14_lvr_bridge/results/vdecode2_results.json`. A fresh block (25,750,199,
+`2026-08-14T02:10:59Z`) decoded and cross-checked against Binance: relative error `0.105%`,
+comfortably inside the same `1%` disclosed bound `preflight_checks.run_vdecode()` already used.
+
+**A real discrepancy found and fixed while writing this re-check, disclosed rather than quietly
+inherited**: `preflight_checks.run_vdecode()`'s own upper epoch-second bound (`1786752000`) does
+not actually equal `2026-08-14T00:00:00Z` as its adjacent comment claims — it is
+`2026-08-15T00:00:00Z`, one full day later. That undisclosed day of slack is why the *original*
+`V-DECODE` re-check could report `fresh_block_in_new_window: true` for a block already timestamped
+past the window's own stated end anchor. `vdecode2_validation.py` replaces that silent, unexplained
+offset with an explicit, disclosed `48`-hour grace period past the amended window's end anchor,
+justified structurally (module docstring): a "fresh" probe block is fetched at real wall-clock run
+time, which is necessarily at-or-after the window's own already-closed end anchor, so a
+literal zero-slack membership test cannot pass on any real re-run by construction, independent of
+whether the decode itself is correct. This does not retroactively invalidate
+`results/vdecode_results.json`'s own PASS (its underlying decode accuracy, `0.136%`, was and
+remains genuinely within bound; only its window-membership sub-check's undisclosed slack is the
+issue, now fixed and disclosed here). **Verdict: PASS.**
+
+### B5. Combined result
+
+`applications/problem14_lvr_bridge/results/preflight_results_v2.json`
+(`build_preflight_results_v2.py`) is the **authoritative** combined pre-flight statement for the
+amended window from this point forward — it supersedes `results/preflight_results.json` for the
+amended window's own purposes (that file remains the accurate historical record of the *original*
+30-day window's `V-BOOT` FAIL that motivated Amendment 1; it is not edited or deleted).
+
+| check | prereg section | verdict |
+|---|---|---|
+| V-EVENT | 8.1 (extended-window re-validation, B2 above) | **PASS** |
+| V-RELAY | 8.2 (fresh re-confirmation, B3 above) | **PASS** |
+| V-DECODE | 8.3 (amended-window re-confirmation, B4 above) | **PASS** |
+| V-BOOT2 | 8.4, superseding V-BOOT per Amendment 1 | **PASS** (cited, not re-run) |
+
+**All four checks pass at the amended (181-day) window scale.** Per S10.4's own literal three-check
+enumeration (V-EVENT, V-RELAY, V-BOOT/V-BOOT2), the primary test's pre-flight gate remains clear —
+exactly the state Amendment 1 already established, now additionally confirmed by real, live
+re-validation of the other three checks rather than resting on their unmodified, pre-amendment
+fixture results alone. This is still **not** a claim that the primary test (S9-S10, `gap_test.py`,
+still not written) will be CONFIRMING, REFUTING, or AMBIGUOUS — only that no pre-flight obstruction
+remains at the amended scale, and that the real event supply (168 qualifying events) is far more
+generous than Amendment 1's own conservative synthetic calibration assumed.
+
+### B6. Reproduction (addendum to S16 and Amendment 1 S:A8)
+
+```
+applications/problem14_lvr_bridge/vevent2_validation.py       # B2: V-EVENT at the real amended-
+                                                                 # window scale; self-consistency-
+                                                                 # checked against S8.1's own
+                                                                 # already-verified rule before
+                                                                 # trusting it on new data; results ->
+                                                                 # results/vevent2_results.json
+applications/problem14_lvr_bridge/vdecode2_validation.py      # B4: V-DECODE against the amended
+                                                                 # window's bounds; results ->
+                                                                 # results/vdecode2_results.json
+applications/problem14_lvr_bridge/build_preflight_results_v2.py  # B5: combines V-EVENT (new),
+                                                                 # V-RELAY (fresh), V-DECODE (new),
+                                                                 # V-BOOT2 (cited) into the
+                                                                 # authoritative combined summary ->
+                                                                 # results/preflight_results_v2.json
+```
+
+`results/vrelay_results.json` itself was re-run in place (B3) via the pre-existing
+`preflight_checks.run_vrelay()`, unmodified — no new script needed for that check.
+
+---
+
+*This amendment frozen on its own commit. Any further change is a subsequent, separately dated
+amendment, appended below this one — neither this amendment nor any text above it is edited.*

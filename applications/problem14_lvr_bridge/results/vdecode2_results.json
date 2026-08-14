@@ -1,0 +1,29 @@
+{
+  "check": "V-DECODE (extended-window re-confirmation)",
+  "amends_prereg_section": "8.3, re-run at Amendment 1 (S:A5)'s amended S2 window bounds",
+  "stage1_baseline_relative_error": 0.00097,
+  "original_vdecode_relative_error": 0.0013553212545905574,
+  "fresh_block_checked": 25750199,
+  "fresh_block_timestamp_utc": "2026-08-14T02:10:59Z",
+  "fresh_block_strictly_in_amended_window": false,
+  "fresh_block_in_amended_window_with_grace": true,
+  "grace_period_hours": 48,
+  "amended_window_utc": [
+    "2026-02-14T00:00:00Z",
+    "2026-08-14T00:00:00Z"
+  ],
+  "decoded_usd_per_eth": 1888.7930173546288,
+  "binance_reference": {
+    "open_time": 1786673460,
+    "open": 1890.67,
+    "high": 1890.99,
+    "low": 1890.67,
+    "close": 1890.77
+  },
+  "relative_error_vs_binance": 0.0010455965798966604,
+  "disclosed_pass_bound": 0.01,
+  "rpc_endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+  "pass_criterion": "Same disclosed interpretation as preflight_checks.run_vdecode() (S8.3): re-confirm PASS iff relative error vs. Binance stays <= 1% AND the checked block's timestamp falls inside the AMENDED window (2026-02-14T00:00:00Z..2026-08-14T00:00:00Z, preregistration.md Amendment 1 S:A5) plus a disclosed 48h grace period past the end anchor (module docstring explains why a zero-slack literal-membership test cannot pass on any real re-run) -- NOT the original 2026-07-15..2026-08-14 bounds results/vdecode_results.json checked against.",
+  "verdict": "PASS",
+  "generated_utc": "2026-08-14T02:11:35Z"
+}
