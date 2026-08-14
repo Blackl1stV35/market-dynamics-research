@@ -116,10 +116,15 @@ exactly what a driftless variance-swap-type instrument's P&L over `[t_k,t_k+dt]`
 
 This needs no drift_hist/diff_hist bookkeeping at all — `M_k` is computable directly from `V_k`
 (left endpoint) and the SAME `dW_k` draw already used to build the path
-(`p15_lib.compensated_dV_increments`, verified to machine precision — `4e-17` absolute — against
-a brute-force reconstruction of the scheme's own internal `E_k[.]`-removal in the course of this
-repair, see `research/problem15_discrete_hedging_rough_vol/` git history / this note's own
-reproduction checks).
+(`p15_lib.compensated_dV_increments`, verified to machine precision — global max `1.39e-16`
+absolute (mean `~2.7e-18`) across `H in {0.05,0.25,0.45}` and `n_steps in {16,64,256}`, `n_paths=
+20000` per case — against an independent, from-scratch brute-force reconstruction of the scheme's
+own internal `E_k[.]`-removal: `research/problem15_discrete_hedging_rough_vol/
+p15_compensation_precision_check.py`, results in `results/
+p15_compensation_precision_check_results.json`. An earlier draft of this note cited an
+uncommitted `4e-17` figure for this same check before the script existed; the number above is the
+actual, freshly measured, committed result and supersedes it — still solidly machine-precision,
+just a somewhat larger multiple of float64 epsilon than the original estimate).
 
 **Reduction at H=1/2 (Corollary 1.1, restated and now PROVEN, not just numerically consistent).**
 At H=1/2 the kernel is constant (attempt1.md's own Corollary 1.1: `c_m=0` for `m>=1`), so `A_k=0`
@@ -200,8 +205,9 @@ below 0 (only possible at large `dt`, i.e. small `n`; the Feller condition
 `2*kappa*theta=0.16 >= nu^2=0.0625` is satisfied here, making this rare and `dt`-vanishing but not
 `dt=0`-impossible under discrete Euler), the two differ by exactly `max(V[k],0)-V[k]`, a real but
 well-understood full-truncation-scheme artifact orthogonal to the hedge fix itself. **This is not
-a flaw in `compensated_dV_increments`** (which is validated separately, to `4e-17` absolute
-precision, against a brute-force reconstruction of `p15_lib.simulate_joint`'s own internal
+a flaw in `compensated_dV_increments`** (which is validated separately — see sec 2.2 above and
+`p15_compensation_precision_check.py` — to `1.39e-16` absolute precision (global max; mean
+`~2.7e-18`), against a brute-force reconstruction of `p15_lib.simulate_joint`'s own internal
 `E_k[.]`-removal — a check that uses the simulator's own consistent clipping throughout and is
 unaffected by this issue) and it does not affect the headline slope numbers (which use the
 realized, path-consistent `eps_old`/`eps_new` directly, not the `B_n` decomposition) — it is

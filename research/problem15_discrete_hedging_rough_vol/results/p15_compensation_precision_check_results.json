@@ -1,0 +1,121 @@
+{
+  "description": "Brute-force machine-precision check of p15_lib.compensated_dV_increments against an independent, from-scratch reconstruction of the scheme's own E_k[.]-removal (see module docstring for the exact method). Closes the last loose end flagged by all three re-verifiers of the attempt2 repair round: the '4e-17 absolute' claim in attempt2_driftless_hedge_repair.md sec 2.2/2.4 was true but had no committed, runnable script behind it.",
+  "params": {
+    "kappa": 2.0,
+    "theta": 0.04,
+    "nu": 0.25,
+    "v0": 0.04,
+    "T": 0.5,
+    "rho": 0.0,
+    "H_values": [
+      0.05,
+      0.25,
+      0.45
+    ],
+    "n_steps_values": [
+      16,
+      64,
+      256
+    ],
+    "n_paths": 20000,
+    "seed_base": 20260814
+  },
+  "per_case": [
+    {
+      "H": 0.05,
+      "n_steps": 16,
+      "n_paths": 20000,
+      "dt": 0.03125,
+      "max_abs_diff": 6.938893903907228e-17,
+      "mean_abs_diff": 2.9751118752029975e-18,
+      "max_rel_diff": 1.6893755422096304e-11,
+      "max_abs_M_own": 0.20677814463496888
+    },
+    {
+      "H": 0.05,
+      "n_steps": 64,
+      "n_paths": 20000,
+      "dt": 0.0078125,
+      "max_abs_diff": 8.326672684688674e-17,
+      "mean_abs_diff": 3.0253247400140292e-18,
+      "max_rel_diff": 8.003785054898626e-11,
+      "max_abs_M_own": 0.25805344081715786
+    },
+    {
+      "H": 0.05,
+      "n_steps": 256,
+      "n_paths": 20000,
+      "dt": 0.001953125,
+      "max_abs_diff": 1.3877787807814457e-16,
+      "mean_abs_diff": 3.0607656253961083e-18,
+      "max_rel_diff": 2.791682997512659e-10,
+      "max_abs_M_own": 0.3042500058516609
+    },
+    {
+      "H": 0.25,
+      "n_steps": 16,
+      "n_paths": 20000,
+      "dt": 0.03125,
+      "max_abs_diff": 4.2500725161431774e-17,
+      "mean_abs_diff": 2.7156461031943473e-18,
+      "max_rel_diff": 1.74012567677272e-10,
+      "max_abs_M_own": 0.11270296137237809
+    },
+    {
+      "H": 0.25,
+      "n_steps": 64,
+      "n_paths": 20000,
+      "dt": 0.0078125,
+      "max_abs_diff": 4.85722573273506e-17,
+      "mean_abs_diff": 2.6747245364126123e-18,
+      "max_rel_diff": 2.493352364353718e-09,
+      "max_abs_M_own": 0.08988566192572753
+    },
+    {
+      "H": 0.25,
+      "n_steps": 256,
+      "n_paths": 20000,
+      "dt": 0.001953125,
+      "max_abs_diff": 5.551115123125783e-17,
+      "mean_abs_diff": 2.6409220154732655e-18,
+      "max_rel_diff": 1.72744126995578e-09,
+      "max_abs_M_own": 0.081824993308385
+    },
+    {
+      "H": 0.45,
+      "n_steps": 16,
+      "n_paths": 20000,
+      "dt": 0.03125,
+      "max_abs_diff": 4.0766001685454967e-17,
+      "mean_abs_diff": 2.4805944445631486e-18,
+      "max_rel_diff": 2.6789036816885377e-10,
+      "max_abs_M_own": 0.06153606956812733
+    },
+    {
+      "H": 0.45,
+      "n_steps": 64,
+      "n_paths": 20000,
+      "dt": 0.0078125,
+      "max_abs_diff": 4.163336342344337e-17,
+      "mean_abs_diff": 2.4494283662863103e-18,
+      "max_rel_diff": 1.5391263559428945e-09,
+      "max_abs_M_own": 0.03660655822810269
+    },
+    {
+      "H": 0.45,
+      "n_steps": 256,
+      "n_paths": 20000,
+      "dt": 0.001953125,
+      "max_abs_diff": 4.163336342344337e-17,
+      "mean_abs_diff": 2.4240291016731182e-18,
+      "max_rel_diff": 3.673525747593038e-09,
+      "max_abs_M_own": 0.025162297118863284
+    }
+  ],
+  "global_max_abs_diff": 1.3877787807814457e-16,
+  "previously_cited_uncommitted_figure_abs": 4e-17,
+  "reverifiers_own_reconstructions_range_abs": [
+    2.8e-17,
+    5.6e-17
+  ]
+}
