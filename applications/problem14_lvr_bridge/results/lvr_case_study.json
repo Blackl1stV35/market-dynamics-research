@@ -1,0 +1,50 @@
+{
+  "selected_event": {
+    "relative_price_jump": 0.018055194784960038,
+    "prev_swap": {
+      "block_number": 25733449,
+      "tx_hash": "0xe064269b05e911cbebaf1865af0fec3b0738fe8c90f7983411fe4532f395996c",
+      "log_index": 285,
+      "timestamp": 1786471739,
+      "sender": "0xae0562f6349e1b574a75248bd53848a3039751aa",
+      "recipient": "0x28bf6006d87de7f44445905aa4f5cb8c0d8cba02",
+      "amount0_usdc": -2512.486778,
+      "amount1_weth": 1.3493751865990369,
+      "sqrt_price_x96": 1835641862598935183143687473826443,
+      "liquidity": 5049915459602647406,
+      "tick": 201021,
+      "usd_per_eth": 1862.8730534982783
+    },
+    "this_swap": {
+      "block_number": 25733451,
+      "tx_hash": "0x822e41b9835ff4dc5623f47a4adda1dfca0359023f4515f21a0ce9b1fcbf8cc0",
+      "log_index": 244,
+      "timestamp": 1786471763,
+      "sender": "0x5aae4d2f360e156de3416936049837a7bb685588",
+      "recipient": "0x5aae4d2f360e156de3416936049837a7bb685588",
+      "amount0_usdc": 2490490.654716,
+      "amount1_weth": -1322.7515013106772,
+      "sqrt_price_x96": 1819291503441579788525892279375126,
+      "liquidity": 14343650571800675927,
+      "tick": 200842,
+      "usd_per_eth": 1896.507589338843
+    }
+  },
+  "external_reference_binance_ethusdt": {
+    "at_prev_swap_minute": {
+      "open_time": 1786471740,
+      "open": 1863.42,
+      "high": 1864.92,
+      "low": 1863.41,
+      "close": 1864.92
+    },
+    "at_this_swap_minute": {
+      "open_time": 1786471740,
+      "open": 1863.42,
+      "high": 1864.92,
+      "low": 1863.41,
+      "close": 1864.92
+    }
+  },
+  "walkthrough": "Pool price moved from 1862.87 to 1896.51 USD/ETH (+1.806%) between tx 0xe064269b05e911cbebaf1865af0fec3b0738fe8c90f7983411fe4532f395996c (block 25733449) and tx 0x822e41b9835ff4dc5623f47a4adda1dfca0359023f4515f21a0ce9b1fcbf8cc0 (block 25733451). To compute the THEORETICAL LVR extraction for this event under MMRZ's continuous-time formula, stage 2 needs: (a) the pool's own realized volatility sigma over the relevant window (computable from this same swap-level pool-price series, no extra data source), and (b) confirmation the pool price was actually stale relative to a real external reference at the moment just before this swap (Binance ETHUSDT spot, fetched above, free and real) -- i.e. this swap looks like exactly the kind of price-correcting arbitrage trade the LVR model is about. To compute the ACTUAL searcher/proposer split for the SAME event, stage 2 needs per-searcher bid data for the specific block this swap landed in -- see fetch_mev_data.py's findings for exactly what is and is not available for that."
+}

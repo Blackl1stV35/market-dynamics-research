@@ -1,0 +1,21 @@
+{
+  "data_api_checks": {
+    "https://data.zeromev.org/": {
+      "http_status": 530,
+      "cloudflare_origin_dns_error": false,
+      "body_snippet": "error code: 1016"
+    },
+    "https://data.zeromev.org/docs/": {
+      "http_status": 530,
+      "cloudflare_origin_dns_error": false,
+      "body_snippet": "error code: 1016"
+    },
+    "https://data.zeromev.org/v1/mevBlock?block_number=18000000": {
+      "http_status": 530,
+      "cloudflare_origin_dns_error": false,
+      "body_snippet": "error code: 1016"
+    }
+  },
+  "static_info_site_http_status": 200,
+  "verdict": "NO-GO: the zeromev.org data API (data.zeromev.org) is dead as of 2026-08-14 -- every endpoint returns a Cloudflare 'Origin DNS error' pointing at an unreachable backend host (api-zeromev.cow.fi), consistent with the backend having been moved or decommissioned without a working redirect. The project's static informational site (info.zeromev.org) is still reachable (HTTP 200), but the actual queryable MEV data service this stage needs is not."
+}

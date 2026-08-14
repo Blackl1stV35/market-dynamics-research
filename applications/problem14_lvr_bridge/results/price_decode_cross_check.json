@@ -1,0 +1,25 @@
+{
+  "endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+  "decoded_swap": {
+    "block_number": 25749740,
+    "tx_hash": "0x42fd23a521a0d077996559522ba8069cf1ddf6f78f7bcae71b2a30f4928046cf",
+    "log_index": 439,
+    "timestamp": 1786667891,
+    "sender": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+    "recipient": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+    "amount0_usdc": 0.869582,
+    "amount1_weth": -0.000461273223229418,
+    "sqrt_price_x96": 1825206840963313967949197633008996,
+    "liquidity": 8959383181938050306,
+    "tick": 200907,
+    "usd_per_eth": 1884.2346751832426
+  },
+  "binance_reference": {
+    "open_time": 1786667880,
+    "open": 1886.52,
+    "high": 1886.52,
+    "low": 1886.02,
+    "close": 1886.07
+  },
+  "relative_error_vs_binance": 0.0009730947508614701
+}

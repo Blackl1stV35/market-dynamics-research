@@ -1,0 +1,12 @@
+{
+  "block_range": [
+    25699375,
+    25749775
+  ],
+  "n_swaps": 26018,
+  "first_swap_ts": 1786060979,
+  "last_swap_ts": 1786668311,
+  "span_days": 7.029305555555555,
+  "price_min_usd_per_eth": 1854.497373665916,
+  "price_max_usd_per_eth": 1937.4425831727824
+}

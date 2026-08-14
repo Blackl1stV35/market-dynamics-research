@@ -1,0 +1,18 @@
+{
+  "endpoint_used": "https://gateway.tenderly.co/public/mainnet",
+  "block_range": [
+    25749717,
+    25749742
+  ],
+  "total_logs": 16,
+  "event_shapes": [
+    {
+      "topic0": "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+      "n_topics": 3,
+      "data_bytes": 160,
+      "count": 16
+    }
+  ],
+  "confirmed_swap_topic": "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+  "matches_dominant_shape": true
+}

@@ -1,0 +1,123 @@
+{
+  "https://gateway.tenderly.co/public/mainnet": {
+    "50": {
+      "ok": true,
+      "n_logs": 29
+    },
+    "100": {
+      "ok": true,
+      "n_logs": 55
+    },
+    "2000": {
+      "ok": true,
+      "n_logs": 740
+    },
+    "10000": {
+      "ok": true,
+      "n_logs": 4796
+    },
+    "50000": {
+      "ok": true,
+      "n_logs": 25810
+    }
+  },
+  "https://rpc.mevblocker.io": {
+    "50": {
+      "ok": false,
+      "error": {
+        "code": -32603,
+        "message": "service temporarily unavailable"
+      }
+    },
+    "100": {
+      "ok": false,
+      "error": {
+        "code": -32603,
+        "message": "service temporarily unavailable"
+      }
+    },
+    "2000": {
+      "ok": true,
+      "n_logs": 740
+    },
+    "10000": {
+      "ok": true,
+      "n_logs": 4796
+    },
+    "50000": {
+      "ok": false,
+      "error": {
+        "code": -32602,
+        "message": "range 50000 exceeds limit of 10000"
+      }
+    }
+  },
+  "https://1rpc.io/eth": {
+    "50": {
+      "ok": true,
+      "n_logs": 29
+    },
+    "100": {
+      "ok": false,
+      "error": {
+        "code": -32602,
+        "message": "eth_getLogs is limited to 0 - 50 blocks range"
+      }
+    },
+    "2000": {
+      "ok": false,
+      "error": {
+        "code": -32602,
+        "message": "eth_getLogs is limited to 0 - 50 blocks range"
+      }
+    },
+    "10000": {
+      "ok": false,
+      "error": {
+        "code": -32602,
+        "message": "eth_getLogs is limited to 0 - 50 blocks range"
+      }
+    },
+    "50000": {
+      "ok": false,
+      "error": {
+        "code": -32602,
+        "message": "eth_getLogs is limited to 0 - 50 blocks range"
+      }
+    }
+  },
+  "https://ethereum.publicnode.com": {
+    "50": {
+      "ok": true,
+      "n_logs": 29
+    },
+    "100": {
+      "ok": false,
+      "error": {
+        "code": -32602,
+        "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+      }
+    },
+    "2000": {
+      "ok": false,
+      "error": {
+        "code": -32602,
+        "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+      }
+    },
+    "10000": {
+      "ok": false,
+      "error": {
+        "code": -32602,
+        "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+      }
+    },
+    "50000": {
+      "ok": false,
+      "error": {
+        "code": -32602,
+        "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+      }
+    }
+  }
+}

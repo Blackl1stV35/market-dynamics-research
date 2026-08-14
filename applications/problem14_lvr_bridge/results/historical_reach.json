@@ -1,0 +1,36 @@
+{
+  "probes": [
+    {
+      "label": "v3-launch-era (~2021-05-04)",
+      "start_block": 12369621,
+      "n_swaps_in_50000_block_window": 6920,
+      "first_swap_block": 12376891,
+      "first_swap_tx": "0x0804ff007263a885191f23c808a9346e62d502a1fc23be82eb14052408d76ae2",
+      "first_swap_timestamp": 1620252901
+    },
+    {
+      "label": "2022-06-01 era",
+      "start_block": 14892194,
+      "n_swaps_in_50000_block_window": 43755,
+      "first_swap_block": 14892197,
+      "first_swap_tx": "0xd1d2c84e74d75270c44da3f1ab60e7ccd24d447107339016b628655b9e7ff8a8",
+      "first_swap_timestamp": 1654190312
+    },
+    {
+      "label": "2023-06-01 era",
+      "start_block": 17370000,
+      "n_swaps_in_50000_block_window": 26694,
+      "first_swap_block": 17370005,
+      "first_swap_tx": "0x0a583ff6dcebbf11300257acd65336e9b0e5153b3b8e2ba454c3f6cbee2a7c16",
+      "first_swap_timestamp": 1685428511
+    },
+    {
+      "label": "2024-06-01 era",
+      "start_block": 19945000,
+      "n_swaps_in_50000_block_window": 44670,
+      "first_swap_block": 19945000,
+      "first_swap_tx": "0x5d72151e4f2ce9528fc07d900f5ffee0f8f5d83aab1a77aac37214dec8fc863e",
+      "first_swap_timestamp": 1716617303
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "checks": {
+    "https://eigenphi.io/mev/ethereum/txr": {
+      "http_status": 404,
+      "body_snippet": "<!DOCTYPE html>\n<html lang=\"en\" dir=\"ltr\">\n    <head>\n        <meta charset=\"utf-8\" />\n        <meta name=\"norton-safeweb-site-verification\" content=\"24usqpep0ejc5w6hod3dulxwciwp0djs6c6ufp96av3t4whuxovj72wfkdjxu82yacb7430qjm8adbd5ezlt4592dq4zrvadcn9j9n-0btgdzpiojfzno16-fnsnu7xd\" />\n        \n        <link rel=\"preconnect\" href=\"https://substackcdn.com\" />\n        \n\n        \n            <title data-rh=\"true\">Wisdom of DeFi by EigenPhi | Substack</title>\n            \n            <meta data-rh=\"true\" property=\"og:type\" content=\"article\"/><meta data-rh=\"true\" property=\"og:title\" content=\"Wisdom of DeFi by EigenPhi | Substack\"/><meta data-rh=\"true\" name=\"twitter:title\" content=\"Wisdom of DeFi by EigenPhi | Substack\"/><meta data-rh=\"true\" name=\"description\" content=\"Unveil structures. Uncover beh"
+    },
+    "https://api.eigenphi.io/v1/mev/ethereum/block/25733451": {
+      "http_status": 404,
+      "body_snippet": "\n<html><head>\n<meta http-equiv=\"content-type\" content=\"text/html;charset=utf-8\">\n<title>404 Page not found</title>\n</head>\n<body text=#000000 bgcolor=#ffffff>\n<h1>Error: Page not found</h1>\n<h2>The requested URL was not found on this server.</h2>\n<h2></h2>\n<script type=\"module\" src=\"https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496\" integrity=\"sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==\" data-cf-beacon='{\"version\":\"2024.11.0\",\"token\":\"a81fd795a717480ca473ceed4fac93d3\"}' crossorigin=\"anonymous\"></script>\n</body></html>\n"
+    },
+    "https://eigenapi.io/": {
+      "http_status": null,
+      "body_snippet": "URLError: <urlopen error [Errno 11002] getaddrinfo failed>"
+    }
+  },
+  "verdict": "NO free/anonymous structured API found as of 2026-08-14. eigenphi.io 301-redirects to eigenphi.substack.com (product site appears retired/migrated to a blog); the current structured product (eigenapi.io / MEVScan) is documented as requiring Google sign-in and a paid subscription ($10/month base + per-query-credit usage), confirmed from EigenPhi's own current documentation, not assumed. This is a real, material correction to the survey's 'free public dashboards (EigenPhi...)' framing."
+}

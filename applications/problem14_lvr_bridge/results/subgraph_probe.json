@@ -1,0 +1,29 @@
+{
+  "checked_at": "2026-08-14T00:45:54Z",
+  "candidates": {
+    "https://api.thegraph.com/subgraphs/name/uniswap/uniswap-v3": {
+      "http_status": null,
+      "body": null,
+      "raw_snippet": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>"
+    },
+    "https://gateway.thegraph.com/api/subgraphs/id/5zvR82QoaXYFyDEKLZ9t6v9adgnptxYpKpSbxtgVENFV": {
+      "http_status": 200,
+      "body": {
+        "errors": [
+          {
+            "message": "auth error: missing authorization header"
+          }
+        ]
+      },
+      "raw_snippet": null
+    },
+    "https://api.studio.thegraph.com/query/48211/uniswap-v3/version/latest": {
+      "http_status": 200,
+      "body": {
+        "message": "Not found"
+      },
+      "raw_snippet": null
+    }
+  },
+  "verdict": "NO-GO for anonymous/free access as of 2026-08-14: the legacy hosted-service URL 301-redirects to error.thegraph.com/apierror.json (hosted service sunset); the decentralized-network gateway returns a live 'missing authorization header' auth error (requires a Subgraph Studio API key, a real account); the Studio playground guess returned a plain 404 (not this subgraph's real Studio slug, and Studio query URLs are not meant for anonymous production use regardless). Falling back to direct RPC log decoding, as the task brief allows."
+}

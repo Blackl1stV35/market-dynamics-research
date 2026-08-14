@@ -1,0 +1,64 @@
+{
+  "case_study_block_number": 25733451,
+  "slot": "14970645",
+  "proposer_payload_delivered_per_relay": {
+    "flashbots": null,
+    "ultrasound": null,
+    "bloxroute_maxprofit": {
+      "slot": "14970645",
+      "parent_hash": "0x0606167de38abc441c8da297305cbb93837da0430bee5e6fe245c161d5419d7b",
+      "block_hash": "0x5782d0a082c3202af9b6f8443f7cea684875878a4f5a5ff6a71096c1bde1ac9c",
+      "builder_pubkey": "0x88a53ec4422f50238def5696446e06acd076f94d73c76e51449cf82eb5312dcb8a845a6c3199ce35de3f2b0441deb76b",
+      "proposer_pubkey": "0x8745f2e695c26041af510fdac2f6a3074d93a24ea9d4112343877c91cf76b7df969341b1078f5bc9cda2fcd0e8515a69",
+      "proposer_fee_recipient": "0x6bE457e04092B28865E0cBa84E3b2CFa0f871E67",
+      "gas_limit": "59999943",
+      "gas_used": "30524972",
+      "value": "1110097248631350583",
+      "num_tx": "224",
+      "block_number": "25733451"
+    },
+    "agnostic": null,
+    "aestus": null,
+    "titan": null
+  },
+  "builder_level_bid_competition_per_relay": {
+    "flashbots": {
+      "n_bid_records": 684,
+      "n_distinct_builders": 12,
+      "min_value_eth": 1.7434855242884e-05,
+      "max_value_eth": 1.090731028896931
+    },
+    "ultrasound": {
+      "n_bid_records": 3109,
+      "n_distinct_builders": 32,
+      "min_value_eth": 5e-11,
+      "max_value_eth": 1.116793756978454
+    },
+    "bloxroute_maxprofit": {
+      "n_bid_records": 9783,
+      "n_distinct_builders": 25,
+      "min_value_eth": 5e-11,
+      "max_value_eth": 1.111132203217549
+    },
+    "agnostic": {
+      "n_bid_records": 542,
+      "n_distinct_builders": 13,
+      "min_value_eth": 1.7434855242884e-05,
+      "max_value_eth": 0.3152631842853671
+    },
+    "aestus": {
+      "n_bid_records": 1307,
+      "n_distinct_builders": 21,
+      "min_value_eth": 1e-18,
+      "max_value_eth": 1.1100914878063541
+    },
+    "titan": {
+      "n_bid_records": 7853,
+      "n_distinct_builders": 26,
+      "min_value_eth": 5e-11,
+      "max_value_eth": 1.127437111706437
+    }
+  },
+  "n_distinct_builders_union_across_all_relays_checked": 48,
+  "note": "proposer_payload_delivered shows only the SINGLE WINNING bid per relay (the one the proposer actually accepted); builder_blocks_received shows every bid submitted, i.e. real BUILDER-level competition intensity for this exact slot. Neither shows which, or how many, individual SEARCHERS fed order flow into any given builder's winning block -- that layer is not public (see assess_searcher_level_gap())."
+}

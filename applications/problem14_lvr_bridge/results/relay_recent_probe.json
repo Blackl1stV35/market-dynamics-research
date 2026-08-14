@@ -1,0 +1,104 @@
+{
+  "flashbots": {
+    "http_status": 200,
+    "n_rows": 3,
+    "sample": {
+      "slot": "14986983",
+      "parent_hash": "0x42eb16ba8e110c6a64126d7db1c85e585594fcda04888ad8aff6646faa58c5ca",
+      "block_hash": "0xf1e50149898031b0e16586f46c02f03b7457b8201a786a9f071eac0a670a400b",
+      "builder_pubkey": "0x88510a78794b69e07f73b2f3ee309f78fc372dcb2ed85d5f80bbe7ebc579778f2a7d6aafbb8b00c00cb7241e1c800d65",
+      "proposer_pubkey": "0x8b8c0ac2e6b6f2de6b50f8365603d5cdc3ee8c05e16bfd2e922c0b92416c9da9fd74ed93b93c86a3a9c160f4975873e0",
+      "proposer_fee_recipient": "0x5ED5690c07Cc0eE1f8b6692c2c227983bc71ba9C",
+      "gas_limit": "60000000",
+      "gas_used": "21077567",
+      "value": "2510312059097241",
+      "num_tx": "230",
+      "block_number": "25749734"
+    }
+  },
+  "ultrasound": {
+    "http_status": 200,
+    "n_rows": 3,
+    "sample": {
+      "slot": "14987017",
+      "parent_hash": "0x80b01d5c9e610abe150193c6183dfb54c171a30bd9391ac950cc98c2c908bee2",
+      "block_hash": "0xc8105e82b812ae809ae698a515f40d7238dc5b16628250bf29c1fbb4f5f9a255",
+      "builder_pubkey": "0x88857150299287cedfbadea1ee3fb7ac121f1e4e16bef44b4a7bad35432973c4009efb90394facca3fdc0759ba70f93f",
+      "proposer_pubkey": "0x999a5880c34d082ab583ac1b3dc13ee0f1d0953dc9b0917aa572aa7af64d1ace0d8d1ed66d92c7098bcd4d29e9d8b5fa",
+      "proposer_fee_recipient": "0x10f84314583fed3986a3179e7bcba199468ccd89",
+      "gas_limit": "59999943",
+      "gas_used": "31872001",
+      "value": "9539810848820324",
+      "num_tx": "436",
+      "block_number": "25749768"
+    }
+  },
+  "bloxroute_maxprofit": {
+    "http_status": 200,
+    "n_rows": 3,
+    "sample": {
+      "slot": "14987016",
+      "parent_hash": "0xd81e3c8ec0b7632e4c7cdbbd2cddcea00b876dc4ff41d29d401419856829eead",
+      "block_hash": "0x80b01d5c9e610abe150193c6183dfb54c171a30bd9391ac950cc98c2c908bee2",
+      "builder_pubkey": "0x853b0078c722ade5dd089dd9ce2eea3890dcc825213231600b3023ab92aa3e835c5325f31515b82a9a0559c881a14cde",
+      "proposer_pubkey": "0xb3476a8f11fee82182c9c83ccbf083af19ffa646ce0a1771a6599e0b8d594eb3e499d65b85f25412dfe676e993045426",
+      "proposer_fee_recipient": "0x388C818CA8B9251b393131C08a736A67ccB19297",
+      "gas_limit": "59941408",
+      "gas_used": "50018798",
+      "value": "4495020098117757",
+      "num_tx": "851",
+      "block_number": "25749767"
+    }
+  },
+  "agnostic": {
+    "http_status": 200,
+    "n_rows": 3,
+    "sample": {
+      "slot": "14987016",
+      "parent_hash": "0xd81e3c8ec0b7632e4c7cdbbd2cddcea00b876dc4ff41d29d401419856829eead",
+      "block_hash": "0x80b01d5c9e610abe150193c6183dfb54c171a30bd9391ac950cc98c2c908bee2",
+      "builder_pubkey": "0x853b0078c722ade5dd089dd9ce2eea3890dcc825213231600b3023ab92aa3e835c5325f31515b82a9a0559c881a14cde",
+      "proposer_pubkey": "0xb3476a8f11fee82182c9c83ccbf083af19ffa646ce0a1771a6599e0b8d594eb3e499d65b85f25412dfe676e993045426",
+      "proposer_fee_recipient": "0x388C818CA8B9251b393131C08a736A67ccB19297",
+      "gas_limit": "59941408",
+      "gas_used": "50018798",
+      "value": "4495020098117757",
+      "num_tx": "851",
+      "block_number": "25749767"
+    }
+  },
+  "aestus": {
+    "http_status": 200,
+    "n_rows": 3,
+    "sample": {
+      "slot": "14986992",
+      "parent_hash": "0x553a5241f12fdfb8640333462245bc502f00606977c0d3cc9d2761880c441a30",
+      "block_hash": "0x203062deb4f3999c605714eac9463c66445ff69491a4c3e95abf619311ac0d7e",
+      "builder_pubkey": "0xb26f96664274e15fb6fcda862302e47de7e0e2a6687f8349327a9846043e42596ec44af676126e2cacbdd181f548e681",
+      "proposer_pubkey": "0x897c60fb369e8cf5125363dfa543c4c1fbcc6c73ce5df75de0e2aa4e9bdf14bc21e176b103e47e9551d960e0b44593fc",
+      "proposer_fee_recipient": "0x4675c7e5baafbffbca748158becba61ef3b0a263",
+      "gas_limit": "60000000",
+      "gas_used": "58556688",
+      "value": "8735783812400854",
+      "block_number": "25749743",
+      "num_tx": "976"
+    }
+  },
+  "titan": {
+    "http_status": 200,
+    "n_rows": 3,
+    "sample": {
+      "slot": "14987017",
+      "parent_hash": "0x80b01d5c9e610abe150193c6183dfb54c171a30bd9391ac950cc98c2c908bee2",
+      "block_hash": "0xc8105e82b812ae809ae698a515f40d7238dc5b16628250bf29c1fbb4f5f9a255",
+      "builder_pubkey": "0xb67eaa5efcfa1d17319c344e1e5167811afbfe7922a2cf01c9a361f465597a5dc3a5472bd98843bac88d2541a78eab08",
+      "proposer_pubkey": "0x999a5880c34d082ab583ac1b3dc13ee0f1d0953dc9b0917aa572aa7af64d1ace0d8d1ed66d92c7098bcd4d29e9d8b5fa",
+      "proposer_fee_recipient": "0x10f84314583fed3986a3179e7bcba199468ccd89",
+      "gas_limit": "59999943",
+      "gas_used": "31872001",
+      "value": "9539810848820324",
+      "block_number": "25749768",
+      "num_tx": "436"
+    }
+  }
+}
