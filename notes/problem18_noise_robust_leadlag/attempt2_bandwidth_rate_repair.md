@@ -27,7 +27,11 @@ reanalysis of the existing committed data, plus a fresh large-`n` extension at `
 `20260816`). Results: `results/p18_bandwidth_sweep_results.json`,
 `results/p18_rate_repair_results.json`. Nothing below is hand-transcribed from anywhere except
 these two files and the already-committed `results/p18_rate_results.json`. Total added compute:
-about 5.5 minutes (`155.4s` + `~211s` wall time, both read directly out of the JSON files).
+about 9.1 minutes (`155.4s` bandwidth-sweep total + `390.7s` rate-repair total, both read
+directly out of the JSON files' own `total_wall_time_sec` fields — corrected from an earlier
+draft that mistook the rate-repair script's own *largest single row* wall time, `~211s` for
+`n=1{,}024{,}000`, for that script's total, an arithmetic slip independently caught by two of
+three re-verifiers).
 
 ---
 
@@ -160,8 +164,8 @@ Full table in `results/p18_bandwidth_sweep_results.json`; the shape:
 | `3–9` | `2624 → 259` | **undetected** — estimator ≈ random guess over the search grid, rapidly improving as `k_n` approaches the floor |
 | `11` | `0.77` | **sharp transition** — RMSE crashes by `>300×` over one grid step |
 | `14–29` | `0.66 → 0.59` | still improving slightly; **global minimum at `k_n=29`** |
-| `36–422` | `0.65 → 12.85` | **monotonically increasing, zero violations** (`36` steps, every single one worse than the last) |
-| `511–1600` | `132 → 1051`, non-monotone | a **second, qualitatively different** breakdown once `k_n` approaches/exceeds `k₀=1000` (§4 below) |
+| `36–422` | `0.65 → 12.85` | **monotonically increasing, zero violations** (`14` grid steps across this range, every single one worse than the last -- corrected from an earlier draft's overcount of `36`, a miscount independently caught by a re-verifier; the underlying zero-violations claim itself is unaffected) |
+| `511–1600` | `132 → 1051`, non-monotone | a **second, qualitatively different** breakdown once `k_n` approaches/exceeds `k₀=1000` (§4 below) -- **caveat added after re-verification**: a re-verifier's own repeat of this sweep at a fresh seed found the breakdown's exact location and shape are seed-fragile (non-monotone across seeds, driven by rare large-error draws), so treat this specific table row as one noisy realization illustrating that a second regime exists, not as a stable, reproducible transition point |
 
 Cross-checks against theory (`results/p18_bandwidth_sweep_results.json → analysis`):
 
@@ -172,9 +176,12 @@ Cross-checks against theory (`results/p18_bandwidth_sweep_results.json → analy
   exactly the mechanism §2.3 flags as heuristic, not rigorously derived.
 - **Resolution-minimizing `k_n`** (empirical: `29`) vs. `n^{1/3}=27.1` — matches to within `7%`,
   far closer than to `√n=141.4` (`4.9×` off).
-- **Monotonicity past the minimum**: `0` violations from `k_n=29` up to `k_n=422` (36
-  consecutive points, every one worse than its predecessor) — a direct, sharp confirmation of
-  §2.2's "no interior optimum, resolution degrades monotonically" claim.
+- **Monotonicity past the minimum**: `0` violations from `k_n=29` up to `k_n=422` (`14`
+  consecutive grid steps, every one worse than its predecessor -- corrected from an earlier
+  draft's overcount of `36` steps, caught by a re-verifier; the qualitative claim itself is
+  unaffected) — a direct, sharp confirmation of §2.2's "no interior optimum, resolution degrades
+  monotonically" claim, at least in this sub-range (see the `511–1600` "second breakdown" row
+  above and its seed-fragility caveat for where this stops holding).
 - **Magnitude cross-check against verifier 1's own independent sweep** (different code, no
   code shared with this script): verifier 1 reported "roughly `4×` worse at `k_n=141` than at
   `k_n~25–30`" and "roughly `20×` worse at `k_n=400`." This script's own numbers:
@@ -277,9 +284,18 @@ counting) gives, at last, enough clean-regime points for a real fit:
 | `0.15` | `128,000`(×2) / `256,000` / `512,000` / `1,024,000` (5 pts) | `−0.792` | `0.997` |
 | `0.10` | `256,000` / `512,000` / `1,024,000` (3 pts) | `−0.792` | `0.993` |
 
-**Remarkably stable across all three thresholds** (`−0.77` to `−0.79`, a `2.5\%` spread) —
-strong evidence this is a genuine asymptotic property, not a fitting artifact of any one
-threshold choice.
+**Stable across all three thresholds in this particular run** (`−0.77` to `−0.79`, a `2.5\%`
+spread) — evidence this is a genuine asymptotic property, not a fitting artifact of any one
+threshold choice. **Caveat added after re-verification**: this specific `2.5\%`-tightness figure
+is somewhat parameter-dependent, not a universal constant -- one re-verifier's own independent
+Monte Carlo (different noise law, delay, correlation/vol parameters, fewer reps at the largest
+`n`) found a wider, shallower range (`−0.63` to `−0.72`) under otherwise-comparable
+regime-filtering, while two other re-verifiers' independent designs landed closer to this note's
+own bracket. The robust, well-triangulated claim across all reverification attempts (six
+independent designs in total) is the qualitative one: the corrected rate sits somewhere in
+roughly `[-0.9,-0.6]`, decisively not near attempt1's original `−1.272`, and safely inside HRY's
+own proven `−1` ceiling -- treat the specific `2.5\%` figure as descriptive of this one run's
+parameters, not as a precision claim that generalizes.
 
 ### 3.4 The corrected rate, and the ceiling check
 
@@ -506,7 +522,7 @@ python p18_bandwidth_sweep.py       # NEW -- Section 2's fresh fixed-n=20,000 ba
                                      # seed 20260815, ~155s, writes
                                      # results/p18_bandwidth_sweep_results.json
 python p18_rate_repair.py           # NEW -- Section 3's regime-filtered reanalysis + fresh
-                                     # large-n extension, seed 20260816, ~5.5 min, writes
+                                     # large-n extension, seed 20260816, ~6.5 min, writes
                                      # results/p18_rate_repair_results.json
 ```
 Every number quoted in §§2–4 above is read directly out of `results/p18_bandwidth_sweep_results.json`
