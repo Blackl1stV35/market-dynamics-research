@@ -29,7 +29,28 @@
       "P_end": 1969.5688935279763,
       "move_pct": 0.5955102724814098,
       "revert_pct": 0.04634964795030743,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-02-16T01:21:23Z",
+      "P_ext_binance": 1971.68,
+      "binance_reference": {
+        "open_time": 1771204860,
+        "open": 1971.52,
+        "high": 1972.04,
+        "low": 1971.15,
+        "close": 1971.68
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 13444690156675733998,
+      "prev_block_used": 24466053,
+      "L_real": 13444690.156675734,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 1.7270814792568372,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24516325,
@@ -39,7 +60,28 @@
       "P_end": 1872.2558530074107,
       "move_pct": 0.9155400249165341,
       "revert_pct": 0.03989218122588722,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-02-23T01:33:35Z",
+      "P_ext_binance": 1877.9,
+      "binance_reference": {
+        "open_time": 1771810440,
+        "open": 1873.02,
+        "high": 1878.95,
+        "low": 1873.02,
+        "close": 1877.9
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 4883598188041724559,
+      "prev_block_used": 24516324,
+      "L_real": 4883598.188041725,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.2139525202150064e-16,
+      "V0_hat_usd": 235.82281727423944,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24522817,
@@ -49,7 +91,28 @@
       "P_end": 1863.7623566685995,
       "move_pct": 1.7012498232403848,
       "revert_pct": 0.08613303082093074,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-02-23T23:17:23Z",
+      "P_ext_binance": 1865.06,
+      "binance_reference": {
+        "open_time": 1771888620,
+        "open": 1865.36,
+        "high": 1865.6,
+        "low": 1865.05,
+        "close": 1865.06
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 4984037881475071762,
+      "prev_block_used": 24522814,
+      "L_real": 4984037.881475072,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24525020,
@@ -59,7 +122,28 @@
       "P_end": 1827.8480845801791,
       "move_pct": 0.8118219290168643,
       "revert_pct": 0.0697110028303177,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-02-24T06:38:59Z",
+      "P_ext_binance": 1826.89,
+      "binance_reference": {
+        "open_time": 1771915140,
+        "open": 1827.21,
+        "high": 1827.47,
+        "low": 1826.88,
+        "close": 1826.89
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 5033604653915719274,
+      "prev_block_used": 24525019,
+      "L_real": 5033604.653915719,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.244809028890469e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24525372,
@@ -69,7 +153,28 @@
       "P_end": 1824.6812232749153,
       "move_pct": 1.1632658974293704,
       "revert_pct": 0.04823966649638158,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-02-24T07:49:47Z",
+      "P_ext_binance": 1825.57,
+      "binance_reference": {
+        "open_time": 1771919400,
+        "open": 1823.69,
+        "high": 1825.87,
+        "low": 1823.67,
+        "close": 1825.57
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 5040983066681437964,
+      "prev_block_used": 24525371,
+      "L_real": 5040983.066681438,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 2.4909993947612073e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24562844,
@@ -79,7 +184,28 @@
       "P_end": 1979.4802518621805,
       "move_pct": 0.5584570417400206,
       "revert_pct": 0.06475297666473746,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-03-01T13:18:47Z",
+      "P_ext_binance": 1977.91,
+      "binance_reference": {
+        "open_time": 1772371140,
+        "open": 1980.16,
+        "high": 1980.16,
+        "low": 1977.91,
+        "close": 1977.91
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 14451336501005119710,
+      "prev_block_used": 24562841,
+      "L_real": 14451336.501005119,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.147909629340677e-16,
+      "V0_hat_usd": 142.36990197684577,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24583248,
@@ -89,7 +215,28 @@
       "P_end": 2084.144988469634,
       "move_pct": 0.7669218787646083,
       "revert_pct": 0.0035301957308292776,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-03-04T09:38:35Z",
+      "P_ext_binance": 2081.25,
+      "binance_reference": {
+        "open_time": 1772617140,
+        "open": 2085.31,
+        "high": 2086.0,
+        "low": 2081.14,
+        "close": 2081.25
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 11826845422744602959,
+      "prev_block_used": 24583247,
+      "L_real": 11826845.422744602,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 115.4908541227222,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24585900,
@@ -99,7 +246,28 @@
       "P_end": 2157.9384865470215,
       "move_pct": 0.6381251280896776,
       "revert_pct": 0.026838966897402543,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-03-04T18:30:35Z",
+      "P_ext_binance": 2150.36,
+      "binance_reference": {
+        "open_time": 1772649060,
+        "open": 2152.8,
+        "high": 2152.8,
+        "low": 2149.48,
+        "close": 2150.36
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 11654549950215481481,
+      "prev_block_used": 24585899,
+      "L_real": 11654549.950215481,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 2.1078886317342844e-16,
+      "V0_hat_usd": 1021.745857967743,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24643308,
@@ -109,7 +277,28 @@
       "P_end": 2050.4715134416692,
       "move_pct": 0.5158105608542802,
       "revert_pct": 0.06520724950347803,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-03-12T18:54:59Z",
+      "P_ext_binance": 2050.84,
+      "binance_reference": {
+        "open_time": 1773341700,
+        "open": 2051.21,
+        "high": 2052.48,
+        "low": 2050.29,
+        "close": 2050.84
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 12555350714663455916,
+      "prev_block_used": 24643307,
+      "L_real": 12555350.714663457,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 2.2163235122636544e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24671779,
@@ -119,7 +308,28 @@
       "P_end": 2335.469483500937,
       "move_pct": 0.6917193577227599,
       "revert_pct": 0.05196934938107277,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-03-16T18:13:59Z",
+      "P_ext_binance": 2334.84,
+      "binance_reference": {
+        "open_time": 1773684840,
+        "open": 2336.81,
+        "high": 2341.73,
+        "low": 2332.98,
+        "close": 2334.84
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2344350406935544211,
+      "prev_block_used": 24671778,
+      "L_real": 2344350.406935544,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24672672,
@@ -129,7 +339,28 @@
       "P_end": 2351.934578912049,
       "move_pct": 0.6238679546633261,
       "revert_pct": 0.03681984948857737,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-03-16T21:13:47Z",
+      "P_ext_binance": 2351.11,
+      "binance_reference": {
+        "open_time": 1773695640,
+        "open": 2350.2,
+        "high": 2351.69,
+        "low": 2350.12,
+        "close": 2351.11
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2285315666298741120,
+      "prev_block_used": 24672671,
+      "L_real": 2285315.666298741,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.9342153147263431e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24675136,
@@ -139,7 +370,28 @@
       "P_end": 2315.0949583688607,
       "move_pct": 1.1041195773598085,
       "revert_pct": 0.04800901781142884,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-03-17T05:29:35Z",
+      "P_ext_binance": 2315.42,
+      "binance_reference": {
+        "open_time": 1773725400,
+        "open": 2316.04,
+        "high": 2316.78,
+        "low": 2314.79,
+        "close": 2315.42
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2409962125935338649,
+      "prev_block_used": 24675127,
+      "L_real": 2409962.1259353384,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.963327808678855e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24677681,
@@ -149,7 +401,28 @@
       "P_end": 2326.638618234884,
       "move_pct": 1.079955455616004,
       "revert_pct": 0.016825337820663887,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-03-17T14:01:59Z",
+      "P_ext_binance": 2326.44,
+      "binance_reference": {
+        "open_time": 1773756120,
+        "open": 2327.58,
+        "high": 2330.37,
+        "low": 2326.43,
+        "close": 2326.44
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2420983791007281143,
+      "prev_block_used": 24677680,
+      "L_real": 2420983.7910072813,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24683134,
@@ -159,7 +432,28 @@
       "P_end": 2319.312690064091,
       "move_pct": 0.5476932397693653,
       "revert_pct": 0.12577032409050598,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-03-18T08:20:23Z",
+      "P_ext_binance": 2322.35,
+      "binance_reference": {
+        "open_time": 1773822000,
+        "open": 2321.02,
+        "high": 2322.35,
+        "low": 2321.02,
+        "close": 2322.35
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2535327601135313125,
+      "prev_block_used": 24683124,
+      "L_real": 2535327.601135313,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24710121,
@@ -169,7 +463,28 @@
       "P_end": 2102.4365375951184,
       "move_pct": 0.5011111284660607,
       "revert_pct": 0.01878527210279755,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-03-22T02:39:47Z",
+      "P_ext_binance": 2101.5,
+      "binance_reference": {
+        "open_time": 1774147200,
+        "open": 2101.18,
+        "high": 2101.69,
+        "low": 2101.05,
+        "close": 2101.5
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 11591222033032788265,
+      "prev_block_used": 24710120,
+      "L_real": 11591222.033032788,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 2.3609668197757356,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24752111,
@@ -179,7 +494,28 @@
       "P_end": 1983.3828812379027,
       "move_pct": 0.6111898633986178,
       "revert_pct": 0.041192961031048615,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-03-27T23:14:35Z",
+      "P_ext_binance": 1985.42,
+      "binance_reference": {
+        "open_time": 1774653300,
+        "open": 1985.78,
+        "high": 1985.78,
+        "low": 1985.06,
+        "close": 1985.42
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 14535182337905813390,
+      "prev_block_used": 24752110,
+      "L_real": 14535182.337905813,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 2.1205473057208786,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24786046,
@@ -189,7 +525,28 @@
       "P_end": 2148.8514317265326,
       "move_pct": 0.5469387590622902,
       "revert_pct": 0.12823652708071684,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-04-01T16:49:11Z",
+      "P_ext_binance": 2147.9,
+      "binance_reference": {
+        "open_time": 1775062140,
+        "open": 2146.72,
+        "high": 2148.52,
+        "low": 2145.97,
+        "close": 2147.9
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 13427710137462573871,
+      "prev_block_used": 24786044,
+      "L_real": 13427710.137462573,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 2.1189482733591737e-16,
+      "V0_hat_usd": 17.837052130310266,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24849388,
@@ -199,7 +556,28 @@
       "P_end": 2224.6787819729707,
       "move_pct": 0.6023505291230903,
       "revert_pct": 0.0042400317753790995,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-04-10T12:41:11Z",
+      "P_ext_binance": 2225.37,
+      "binance_reference": {
+        "open_time": 1775824860,
+        "open": 2226.9,
+        "high": 2228.51,
+        "low": 2224.07,
+        "close": 2225.37
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 3367854197863071022,
+      "prev_block_used": 24849387,
+      "L_real": 3367854.197863071,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24879154,
@@ -209,7 +587,28 @@
       "P_end": 2358.993834075828,
       "move_pct": 0.766720484750033,
       "revert_pct": 0.11579125949948113,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-04-14T16:13:23Z",
+      "P_ext_binance": 2360.25,
+      "binance_reference": {
+        "open_time": 1776183180,
+        "open": 2361.26,
+        "high": 2361.78,
+        "low": 2358.55,
+        "close": 2360.25
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 3423441505393812638,
+      "prev_block_used": 24879153,
+      "L_real": 3423441.5053938124,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.6613280648021829,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24880176,
@@ -219,7 +618,28 @@
       "P_end": 2309.934622894286,
       "move_pct": 0.5425106501573829,
       "revert_pct": 0.09084887911875995,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-04-14T19:38:11Z",
+      "P_ext_binance": 2310.96,
+      "binance_reference": {
+        "open_time": 1776195480,
+        "open": 2309.84,
+        "high": 2311.07,
+        "low": 2309.56,
+        "close": 2310.96
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 3083573645921286825,
+      "prev_block_used": 24880175,
+      "L_real": 3083573.6459212867,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24906181,
@@ -229,7 +649,28 @@
       "P_end": 2363.1801058519145,
       "move_pct": 0.7071884108383915,
       "revert_pct": 0.0746400971305418,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-04-18T10:33:23Z",
+      "P_ext_binance": 2360.47,
+      "binance_reference": {
+        "open_time": 1776508380,
+        "open": 2360.25,
+        "high": 2360.47,
+        "low": 2359.6,
+        "close": 2360.47
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2907338869648246237,
+      "prev_block_used": 24906180,
+      "L_real": 2907338.869648246,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24911371,
@@ -239,7 +680,28 @@
       "P_end": 2345.499449184748,
       "move_pct": 1.0339984559185218,
       "revert_pct": 0.06590268719159717,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-04-19T03:54:23Z",
+      "P_ext_binance": 2343.09,
+      "binance_reference": {
+        "open_time": 1776570840,
+        "open": 2342.8,
+        "high": 2343.09,
+        "low": 2342.79,
+        "close": 2343.09
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2986687247765553646,
+      "prev_block_used": 24911369,
+      "L_real": 2986687.2477655536,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.9400859026796908e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24911721,
@@ -249,7 +711,28 @@
       "P_end": 2330.0575437380257,
       "move_pct": 0.6583872220244903,
       "revert_pct": 0.012643934635261478,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-04-19T05:04:47Z",
+      "P_ext_binance": 2329.0,
+      "binance_reference": {
+        "open_time": 1776575100,
+        "open": 2330.12,
+        "high": 2330.91,
+        "low": 2329.0,
+        "close": 2329.0
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2983986073000644586,
+      "prev_block_used": 24911720,
+      "L_real": 2983986.0730006443,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24912030,
@@ -259,7 +742,28 @@
       "P_end": 2330.272154792389,
       "move_pct": 0.5801980685599071,
       "revert_pct": 0.08803745886471676,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-04-19T06:06:35Z",
+      "P_ext_binance": 2331.23,
+      "binance_reference": {
+        "open_time": 1776578820,
+        "open": 2331.67,
+        "high": 2331.86,
+        "low": 2331.23,
+        "close": 2331.23
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2985330356678823391,
+      "prev_block_used": 24912027,
+      "L_real": 2985330.3566788235,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24916759,
@@ -269,7 +773,28 @@
       "P_end": 2277.4995208025603,
       "move_pct": 0.6929842040408257,
       "revert_pct": 0.022403328258976684,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-04-19T21:55:59Z",
+      "P_ext_binance": 2279.35,
+      "binance_reference": {
+        "open_time": 1776635760,
+        "open": 2277.96,
+        "high": 2279.38,
+        "low": 2277.79,
+        "close": 2279.35
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2942939177574811622,
+      "prev_block_used": 24916757,
+      "L_real": 2942939.1775748115,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.9962483776263762e-16,
+      "V0_hat_usd": 0.272029604511441,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24921288,
@@ -279,7 +804,28 @@
       "P_end": 2314.5629898579405,
       "move_pct": 0.6447502098663398,
       "revert_pct": 0.052049766421647325,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-04-20T13:03:59Z",
+      "P_ext_binance": 2316.22,
+      "binance_reference": {
+        "open_time": 1776690240,
+        "open": 2315.72,
+        "high": 2316.23,
+        "low": 2314.78,
+        "close": 2316.22
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2933977300740744861,
+      "prev_block_used": 24921287,
+      "L_real": 2933977.3007407445,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24925920,
@@ -289,7 +835,28 @@
       "P_end": 2307.2412333082007,
       "move_pct": 0.6350250539858151,
       "revert_pct": 0.13880760406541928,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-04-21T04:32:23Z",
+      "P_ext_binance": 2307.81,
+      "binance_reference": {
+        "open_time": 1776745920,
+        "open": 2308.62,
+        "high": 2308.62,
+        "low": 2307.53,
+        "close": 2307.81
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 3122547281346228184,
+      "prev_block_used": 24925918,
+      "L_real": 3122547.281346228,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.9682212697500234e-16,
+      "V0_hat_usd": 15.481457798618928,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24938824,
@@ -299,7 +866,28 @@
       "P_end": 2376.1902273060005,
       "move_pct": 1.0463686904140372,
       "revert_pct": 0.08468983075453147,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-04-22T23:42:35Z",
+      "P_ext_binance": 2376.87,
+      "binance_reference": {
+        "open_time": 1776901380,
+        "open": 2375.74,
+        "high": 2376.88,
+        "low": 2375.74,
+        "close": 2376.87
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 3040015581802681133,
+      "prev_block_used": 24938822,
+      "L_real": 3040015.581802681,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.1383428533341027,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24959276,
@@ -309,7 +897,28 @@
       "P_end": 2314.7025501550966,
       "move_pct": 0.5069309288313091,
       "revert_pct": 0.1490180736118335,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-04-25T20:01:47Z",
+      "P_ext_binance": 2310.85,
+      "binance_reference": {
+        "open_time": 1777147320,
+        "open": 2310.76,
+        "high": 2310.85,
+        "low": 2310.76,
+        "close": 2310.85
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 3243712254364037809,
+      "prev_block_used": 24959275,
+      "L_real": 3243712.2543640374,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24964909,
@@ -319,7 +928,28 @@
       "P_end": 2352.6236449835724,
       "move_pct": 0.5337803055598682,
       "revert_pct": 0.14442051766216685,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-04-26T14:51:23Z",
+      "P_ext_binance": 2348.14,
+      "binance_reference": {
+        "open_time": 1777215060,
+        "open": 2349.81,
+        "high": 2350.12,
+        "low": 2348.14,
+        "close": 2348.14
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 3198343398619451387,
+      "prev_block_used": 24964908,
+      "L_real": 3198343.3986194516,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 24995086,
@@ -329,7 +959,28 @@
       "P_end": 2267.1546755303402,
       "move_pct": 1.4850120686015362,
       "revert_pct": 0.11056847679925742,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-04-30T19:43:23Z",
+      "P_ext_binance": 2264.74,
+      "binance_reference": {
+        "open_time": 1777578180,
+        "open": 2265.26,
+        "high": 2266.13,
+        "low": 2264.74,
+        "close": 2264.74
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 3513922493451584898,
+      "prev_block_used": 24995084,
+      "L_real": 3513922.493451585,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25047648,
@@ -339,7 +990,28 @@
       "P_end": 2277.590359425806,
       "move_pct": 1.1392821290657849,
       "revert_pct": 0.0323998772657555,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-05-08T03:29:11Z",
+      "P_ext_binance": 2278.8,
+      "binance_reference": {
+        "open_time": 1778210940,
+        "open": 2278.88,
+        "high": 2279.05,
+        "low": 2278.34,
+        "close": 2278.8
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 3782646431020764347,
+      "prev_block_used": 25047647,
+      "L_real": 3782646.431020764,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.9959691672453116e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25078931,
@@ -349,7 +1021,28 @@
       "P_end": 2284.570818364425,
       "move_pct": 1.5182985084267848,
       "revert_pct": 0.005520848511869627,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-05-12T12:06:59Z",
+      "P_ext_binance": 2282.63,
+      "binance_reference": {
+        "open_time": 1778587620,
+        "open": 2283.27,
+        "high": 2283.49,
+        "low": 2282.63,
+        "close": 2282.63
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 4482301321361435521,
+      "prev_block_used": 25078929,
+      "L_real": 4482301.321361436,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 8.78279084719927,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25089874,
@@ -359,7 +1052,28 @@
       "P_end": 2269.7818917584696,
       "move_pct": 0.5501084955159719,
       "revert_pct": 0.10563558302455558,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-05-14T00:45:59Z",
+      "P_ext_binance": 2268.66,
+      "binance_reference": {
+        "open_time": 1778719560,
+        "open": 2268.64,
+        "high": 2269.37,
+        "low": 2268.64,
+        "close": 2268.66
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 4449252059708251268,
+      "prev_block_used": 25089873,
+      "L_real": 4449252.059708251,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 2.0056011881792877e-16,
+      "V0_hat_usd": 0.19898989962786018,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25118352,
@@ -369,7 +1083,28 @@
       "P_end": 2130.3723157836857,
       "move_pct": 0.6700479640483156,
       "revert_pct": 0.10848189325822048,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-05-17T23:58:47Z",
+      "P_ext_binance": 2131.0,
+      "binance_reference": {
+        "open_time": 1779062340,
+        "open": 2128.8,
+        "high": 2131.78,
+        "low": 2128.77,
+        "close": 2131.0
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 12363255297363423474,
+      "prev_block_used": 25118350,
+      "L_real": 12363255.297363423,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 110.19271338089706,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25186986,
@@ -379,7 +1114,28 @@
       "P_end": 2062.862251161149,
       "move_pct": 0.650240235833048,
       "revert_pct": 0.12979397907087217,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-05-27T13:31:47Z",
+      "P_ext_binance": 2065.96,
+      "binance_reference": {
+        "open_time": 1779888720,
+        "open": 2066.21,
+        "high": 2066.7,
+        "low": 2064.59,
+        "close": 2065.96
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 12643749941714104188,
+      "prev_block_used": 25186985,
+      "L_real": 12643749.941714104,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 2.201587216739228e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25201860,
@@ -389,7 +1145,28 @@
       "P_end": 2018.9581226542116,
       "move_pct": 0.5739405149772712,
       "revert_pct": 0.14199039263560573,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-05-29T15:16:23Z",
+      "P_ext_binance": 2016.48,
+      "binance_reference": {
+        "open_time": 1780067760,
+        "open": 2023.1,
+        "high": 2023.24,
+        "low": 2015.86,
+        "close": 2016.48
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 16068776777511442054,
+      "prev_block_used": 25201859,
+      "L_real": 16068776.777511442,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 833.2751692181585,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25233552,
@@ -399,7 +1176,28 @@
       "P_end": 1863.2808519793998,
       "move_pct": 0.534077829945327,
       "revert_pct": 0.0064761272804454185,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-03T01:23:23Z",
+      "P_ext_binance": 1865.19,
+      "binance_reference": {
+        "open_time": 1780449780,
+        "open": 1864.28,
+        "high": 1866.22,
+        "low": 1864.0,
+        "close": 1865.19
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 5657050271530915572,
+      "prev_block_used": 25233551,
+      "L_real": 5657050.271530916,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.2203656803014792e-16,
+      "V0_hat_usd": 21.175150449731678,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25233791,
@@ -409,7 +1207,28 @@
       "P_end": 1858.2147793063334,
       "move_pct": 0.5336385828451901,
       "revert_pct": 0.09504595969338797,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-03T02:11:11Z",
+      "P_ext_binance": 1861.26,
+      "binance_reference": {
+        "open_time": 1780452660,
+        "open": 1860.79,
+        "high": 1861.65,
+        "low": 1860.58,
+        "close": 1861.26
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 5639169481591478374,
+      "prev_block_used": 25233789,
+      "L_real": 5639169.481591478,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 2.1140118253375877,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25233803,
@@ -419,7 +1238,28 @@
       "P_end": 1858.0167572764524,
       "move_pct": 0.5336227312591442,
       "revert_pct": 0.11791836916073778,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-03T02:13:35Z",
+      "P_ext_binance": 1859.59,
+      "binance_reference": {
+        "open_time": 1780452840,
+        "open": 1860.82,
+        "high": 1861.35,
+        "low": 1859.58,
+        "close": 1859.59
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 5639169481591478374,
+      "prev_block_used": 25233802,
+      "L_real": 5639169.481591478,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.2223009250258219e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25234226,
@@ -429,7 +1269,28 @@
       "P_end": 1830.6160284861232,
       "move_pct": 3.372521066379123,
       "revert_pct": 0.06254837739335121,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-03T03:38:35Z",
+      "P_ext_binance": 1829.43,
+      "binance_reference": {
+        "open_time": 1780457940,
+        "open": 1832.28,
+        "high": 1833.19,
+        "low": 1828.54,
+        "close": 1829.43
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 5487057712656865886,
+      "prev_block_used": 25234225,
+      "L_real": 5487057.712656866,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 35.1264543009074,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25239342,
@@ -439,7 +1300,28 @@
       "P_end": 1788.7850005872654,
       "move_pct": 0.7523538444172312,
       "revert_pct": 0.04531474634112403,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-03T20:46:59Z",
+      "P_ext_binance": 1789.13,
+      "binance_reference": {
+        "open_time": 1780519620,
+        "open": 1791.36,
+        "high": 1791.37,
+        "low": 1788.34,
+        "close": 1789.13
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 4549101122416955093,
+      "prev_block_used": 25239341,
+      "L_real": 4549101.1224169545,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 1.0224137706053322,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25240186,
@@ -449,7 +1331,28 @@
       "P_end": 1814.9391985717316,
       "move_pct": 0.5714003215333152,
       "revert_pct": 0.11174194122028473,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-03T23:36:47Z",
+      "P_ext_binance": 1816.32,
+      "binance_reference": {
+        "open_time": 1780529820,
+        "open": 1817.19,
+        "high": 1818.66,
+        "low": 1816.32,
+        "close": 1816.32
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 5707102242583249635,
+      "prev_block_used": 25240185,
+      "L_real": 5707102.24258325,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25242878,
@@ -459,7 +1362,28 @@
       "P_end": 1773.8288357177978,
       "move_pct": 0.6252703760850193,
       "revert_pct": 0.0064021035930235705,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-04T08:37:23Z",
+      "P_ext_binance": 1774.22,
+      "binance_reference": {
+        "open_time": 1780562220,
+        "open": 1775.19,
+        "high": 1775.19,
+        "low": 1773.81,
+        "close": 1774.22
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 4541177924883881260,
+      "prev_block_used": 25242877,
+      "L_real": 4541177.924883882,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.2819062784570318e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25242906,
@@ -469,7 +1393,28 @@
       "P_end": 1771.0144296120689,
       "move_pct": 1.7041788707256973,
       "revert_pct": 0.05322831744674716,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-04T08:42:59Z",
+      "P_ext_binance": 1767.66,
+      "binance_reference": {
+        "open_time": 1780562580,
+        "open": 1770.67,
+        "high": 1771.78,
+        "low": 1766.94,
+        "close": 1767.66
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 4542648795598098551,
+      "prev_block_used": 25242905,
+      "L_real": 4542648.795598098,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.2845446023543626e-16,
+      "V0_hat_usd": 35.61920952590817,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25243354,
@@ -479,7 +1424,28 @@
       "P_end": 1758.486167772207,
       "move_pct": 0.6942701526060262,
       "revert_pct": 0.06336602158118138,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-04T10:13:35Z",
+      "P_ext_binance": 1755.9,
+      "binance_reference": {
+        "open_time": 1780568040,
+        "open": 1757.3,
+        "high": 1757.31,
+        "low": 1755.0,
+        "close": 1755.9
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 4510640347156177392,
+      "prev_block_used": 25243353,
+      "L_real": 4510640.347156177,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.2938273684786574e-16,
+      "V0_hat_usd": 5.405343891021195,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25243366,
@@ -489,7 +1455,28 @@
       "P_end": 1754.0877043564678,
       "move_pct": 0.6186503971090409,
       "revert_pct": 0.062160037132992195,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-04T10:15:59Z",
+      "P_ext_binance": 1754.61,
+      "binance_reference": {
+        "open_time": 1780568160,
+        "open": 1752.9,
+        "high": 1754.77,
+        "low": 1751.98,
+        "close": 1754.61
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 4509644014926583629,
+      "prev_block_used": 25243365,
+      "L_real": 4509644.0149265835,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.29705607330386e-16,
+      "V0_hat_usd": 8.29283581799255,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25243562,
@@ -499,7 +1486,28 @@
       "P_end": 1732.7221271283004,
       "move_pct": 0.6231086910402411,
       "revert_pct": 0.030115321036310018,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-04T10:55:23Z",
+      "P_ext_binance": 1732.44,
+      "binance_reference": {
+        "open_time": 1780570500,
+        "open": 1733.53,
+        "high": 1734.01,
+        "low": 1730.77,
+        "close": 1732.44
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 4258322626842666253,
+      "prev_block_used": 25243561,
+      "L_real": 4258322.626842666,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3126291065059088e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25243573,
@@ -509,7 +1517,28 @@
       "P_end": 1736.8788181855598,
       "move_pct": 0.6465347909982316,
       "revert_pct": 0.13248090945356522,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-04T10:57:35Z",
+      "P_ext_binance": 1738.15,
+      "binance_reference": {
+        "open_time": 1780570680,
+        "open": 1737.9,
+        "high": 1739.66,
+        "low": 1736.59,
+        "close": 1738.15
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 4273163192444962985,
+      "prev_block_used": 25243572,
+      "L_real": 4273163.192444962,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3108277893224533e-16,
+      "V0_hat_usd": 107.77926869840196,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25249170,
@@ -519,7 +1548,28 @@
       "P_end": 1701.4267838449582,
       "move_pct": 1.4570650382520711,
       "revert_pct": 0.06090571391311987,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-05T05:43:35Z",
+      "P_ext_binance": 1699.45,
+      "binance_reference": {
+        "open_time": 1780638240,
+        "open": 1701.0,
+        "high": 1701.91,
+        "low": 1698.0,
+        "close": 1699.45
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 4482051554472186205,
+      "prev_block_used": 25249169,
+      "L_real": 4482051.554472187,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3355566871319428e-16,
+      "V0_hat_usd": 74.71410130973831,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25249226,
@@ -529,7 +1579,28 @@
       "P_end": 1690.9432559253166,
       "move_pct": 0.9077586089424288,
       "revert_pct": 0.05699400160047086,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-05T05:54:47Z",
+      "P_ext_binance": 1690.1,
+      "binance_reference": {
+        "open_time": 1780638900,
+        "open": 1690.4,
+        "high": 1694.7,
+        "low": 1689.57,
+        "close": 1690.1
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1526727949035759059,
+      "prev_block_used": 25249225,
+      "L_real": 1526727.949035759,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25249308,
@@ -539,7 +1610,28 @@
       "P_end": 1680.3158109373258,
       "move_pct": 2.1531956291510492,
       "revert_pct": 0.022866345999752884,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-05T06:11:35Z",
+      "P_ext_binance": 1678.03,
+      "binance_reference": {
+        "open_time": 1780639920,
+        "open": 1680.61,
+        "high": 1682.97,
+        "low": 1677.92,
+        "close": 1678.03
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1509918929384529209,
+      "prev_block_used": 25249307,
+      "L_real": 1509918.9293845291,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3528509457105367e-16,
+      "V0_hat_usd": 18.370668917097547,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25249351,
@@ -549,7 +1641,28 @@
       "P_end": 1663.3191849600953,
       "move_pct": 0.6957867130476333,
       "revert_pct": 0.13086273850780947,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-05T06:20:11Z",
+      "P_ext_binance": 1656.58,
+      "binance_reference": {
+        "open_time": 1780640400,
+        "open": 1661.97,
+        "high": 1665.69,
+        "low": 1656.0,
+        "close": 1656.58
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1445805811876616382,
+      "prev_block_used": 25249349,
+      "L_real": 1445805.8118766164,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 74.6267666062558,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25249379,
@@ -559,7 +1672,28 @@
       "P_end": 1634.9507045941339,
       "move_pct": 0.7665873686995233,
       "revert_pct": 0.08849355385870107,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-05T06:25:47Z",
+      "P_ext_binance": 1643.21,
+      "binance_reference": {
+        "open_time": 1780640760,
+        "open": 1637.55,
+        "high": 1645.23,
+        "low": 1637.55,
+        "close": 1643.21
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1221433662884787505,
+      "prev_block_used": 25249378,
+      "L_real": 1221433.6628847874,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 2.7789518516851836e-16,
+      "V0_hat_usd": 165.26953686375916,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25249929,
@@ -569,7 +1703,28 @@
       "P_end": 1668.2218090342212,
       "move_pct": 0.5215138181818236,
       "revert_pct": 0.10683961727570553,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-05T08:16:59Z",
+      "P_ext_binance": 1663.1,
+      "binance_reference": {
+        "open_time": 1780647420,
+        "open": 1668.25,
+        "high": 1668.25,
+        "low": 1663.1,
+        "close": 1663.1
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1310306660791938336,
+      "prev_block_used": 25249928,
+      "L_real": 1310306.6607919382,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3644264771939094e-16,
+      "V0_hat_usd": 30.34610618804777,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25251059,
@@ -579,7 +1734,28 @@
       "P_end": 1653.9491331063107,
       "move_pct": 1.3098711666297673,
       "revert_pct": 0.0968170677302719,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-05T12:05:11Z",
+      "P_ext_binance": 1655.73,
+      "binance_reference": {
+        "open_time": 1780661100,
+        "open": 1652.19,
+        "high": 1656.15,
+        "low": 1652.18,
+        "close": 1655.73
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1331723243724724004,
+      "prev_block_used": 25251058,
+      "L_real": 1331723.243724724,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 32.292555541376224,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25251486,
@@ -589,7 +1765,28 @@
       "P_end": 1662.4832697795987,
       "move_pct": 1.8230648096318964,
       "revert_pct": 0.07666673214495465,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-05T13:30:47Z",
+      "P_ext_binance": 1670.4,
+      "binance_reference": {
+        "open_time": 1780666260,
+        "open": 1662.05,
+        "high": 1670.49,
+        "low": 1661.58,
+        "close": 1670.4
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1363584550366976390,
+      "prev_block_used": 25251483,
+      "L_real": 1363584.5503669765,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 169.12122603923285,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25251671,
@@ -599,7 +1796,28 @@
       "P_end": 1605.261990076482,
       "move_pct": 1.8435039339556345,
       "revert_pct": 0.05360466932191001,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-05T14:07:47Z",
+      "P_ext_binance": 1614.66,
+      "binance_reference": {
+        "open_time": 1780668480,
+        "open": 1605.14,
+        "high": 1614.73,
+        "low": 1604.8,
+        "close": 1614.66
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1626573195506777989,
+      "prev_block_used": 25251670,
+      "L_real": 1626573.195506778,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.4156679342140178e-16,
+      "V0_hat_usd": 376.74485612561557,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25251678,
@@ -609,7 +1827,28 @@
       "P_end": 1612.7659642193407,
       "move_pct": 0.6201037452297563,
       "revert_pct": 0.04421093525252376,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-05T14:09:11Z",
+      "P_ext_binance": 1619.51,
+      "binance_reference": {
+        "open_time": 1780668540,
+        "open": 1614.66,
+        "high": 1620.27,
+        "low": 1612.8,
+        "close": 1619.51
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1656539770098778212,
+      "prev_block_used": 25251677,
+      "L_real": 1656539.7700987782,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 2.820920139913449e-16,
+      "V0_hat_usd": 282.25741553478997,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25251964,
@@ -619,7 +1858,28 @@
       "P_end": 1593.5353716668305,
       "move_pct": 0.7060259171197532,
       "revert_pct": 0.08016106832393867,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-05T15:06:47Z",
+      "P_ext_binance": 1594.9,
+      "binance_reference": {
+        "open_time": 1780672020,
+        "open": 1595.04,
+        "high": 1595.55,
+        "low": 1592.4,
+        "close": 1594.9
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1705127672752666610,
+      "prev_block_used": 25251963,
+      "L_real": 1705127.6727526665,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25252133,
@@ -629,7 +1889,28 @@
       "P_end": 1577.4682407334337,
       "move_pct": 0.7344070954669665,
       "revert_pct": 0.01226548865932842,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-05T15:40:35Z",
+      "P_ext_binance": 1576.54,
+      "binance_reference": {
+        "open_time": 1780674060,
+        "open": 1576.29,
+        "high": 1576.54,
+        "low": 1572.22,
+        "close": 1576.54
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1657271349714692203,
+      "prev_block_used": 25252132,
+      "L_real": 1657271.349714692,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.7336130095915923,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25252324,
@@ -639,7 +1920,28 @@
       "P_end": 1598.376292539342,
       "move_pct": 0.5233727468658561,
       "revert_pct": 0.029167900172815737,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-05T16:18:47Z",
+      "P_ext_binance": 1591.9,
+      "binance_reference": {
+        "open_time": 1780676340,
+        "open": 1596.44,
+        "high": 1596.65,
+        "low": 1590.6,
+        "close": 1591.9
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1724352560449406097,
+      "prev_block_used": 25252323,
+      "L_real": 1724352.5604494063,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.4221141565822156e-16,
+      "V0_hat_usd": 255.22311443477088,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25252447,
@@ -649,7 +1951,28 @@
       "P_end": 1582.2341990134069,
       "move_pct": 0.5108791906406731,
       "revert_pct": 0.11600067471619324,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-05T16:43:23Z",
+      "P_ext_binance": 1583.39,
+      "binance_reference": {
+        "open_time": 1780677780,
+        "open": 1583.1,
+        "high": 1584.11,
+        "low": 1578.95,
+        "close": 1583.39
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1686696581131453394,
+      "prev_block_used": 25252446,
+      "L_real": 1686696.5811314534,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.4387088244130687e-16,
+      "V0_hat_usd": 32.40055985526436,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25252599,
@@ -659,7 +1982,28 @@
       "P_end": 1597.7196896103035,
       "move_pct": 0.8817667086142545,
       "revert_pct": 0.10395022197032741,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-05T17:13:47Z",
+      "P_ext_binance": 1599.46,
+      "binance_reference": {
+        "open_time": 1780679640,
+        "open": 1598.93,
+        "high": 1601.07,
+        "low": 1598.12,
+        "close": 1599.46
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2358443514297798776,
+      "prev_block_used": 25252598,
+      "L_real": 2358443.5142977987,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.4216343547616122e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25255982,
@@ -669,7 +2013,28 @@
       "P_end": 1509.4283233226167,
       "move_pct": 0.5741872146535258,
       "revert_pct": 0.1359319575483323,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-06T04:34:11Z",
+      "P_ext_binance": 1516.41,
+      "binance_reference": {
+        "open_time": 1780720440,
+        "open": 1520.09,
+        "high": 1520.67,
+        "low": 1515.26,
+        "close": 1516.41
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1102245305412686089,
+      "prev_block_used": 25255981,
+      "L_real": 1102245.305412686,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 81.42762944773358,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25256124,
@@ -679,7 +2044,28 @@
       "P_end": 1510.3278110937918,
       "move_pct": 0.639631932851533,
       "revert_pct": 0.09810449711807519,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-06T05:02:47Z",
+      "P_ext_binance": 1512.67,
+      "binance_reference": {
+        "open_time": 1780722180,
+        "open": 1512.06,
+        "high": 1513.48,
+        "low": 1509.85,
+        "close": 1512.67
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1094470428328624018,
+      "prev_block_used": 25256123,
+      "L_real": 1094470.428328624,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.5069360278764721e-16,
+      "V0_hat_usd": 43.86571818551509,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25258036,
@@ -689,7 +2075,28 @@
       "P_end": 1560.2974227089514,
       "move_pct": 1.1812755832386637,
       "revert_pct": 0.00027399189214022965,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-06T11:26:11Z",
+      "P_ext_binance": 1560.36,
+      "binance_reference": {
+        "open_time": 1780745160,
+        "open": 1559.83,
+        "high": 1561.68,
+        "low": 1559.14,
+        "close": 1560.36
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 1537221139648486204,
+      "prev_block_used": 25258034,
+      "L_real": 1537221.1396484862,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.4572417357649465e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25288501,
@@ -699,7 +2106,28 @@
       "P_end": 1638.3129473208298,
       "move_pct": 1.0160100707292996,
       "revert_pct": 0.09910569131618319,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-10T17:20:11Z",
+      "P_ext_binance": 1641.25,
+      "binance_reference": {
+        "open_time": 1781112000,
+        "open": 1641.54,
+        "high": 1641.54,
+        "low": 1639.71,
+        "close": 1641.25
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2734328630506891164,
+      "prev_block_used": 25288500,
+      "L_real": 2734328.6305068913,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 2.4839326037730682,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25294987,
@@ -709,7 +2137,28 @@
       "P_end": 1639.2583046705076,
       "move_pct": 0.5446862171682355,
       "revert_pct": 0.06765101135449277,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-11T15:02:59Z",
+      "P_ext_binance": 1641.76,
+      "binance_reference": {
+        "open_time": 1781190180,
+        "open": 1639.88,
+        "high": 1642.89,
+        "low": 1639.67,
+        "close": 1641.76
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2773549576298988766,
+      "prev_block_used": 25294985,
+      "L_real": 2773549.5762989884,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3879905039124173e-16,
+      "V0_hat_usd": 81.3210095737343,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25301698,
@@ -719,7 +2168,28 @@
       "P_end": 1661.489115400711,
       "move_pct": 1.0664201304450247,
       "revert_pct": 0.06768543663675057,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-12T13:30:35Z",
+      "P_ext_binance": 1660.96,
+      "binance_reference": {
+        "open_time": 1781271060,
+        "open": 1662.44,
+        "high": 1663.53,
+        "low": 1660.46,
+        "close": 1660.96
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2860846605480890954,
+      "prev_block_used": 25301697,
+      "L_real": 2860846.6054808907,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3675670485714338e-16,
+      "V0_hat_usd": 7.157371528959857,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25303658,
@@ -729,7 +2199,28 @@
       "P_end": 1665.184084559104,
       "move_pct": 0.5312704962378726,
       "revert_pct": 0.09060601822063347,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-12T20:04:47Z",
+      "P_ext_binance": 1666.9,
+      "binance_reference": {
+        "open_time": 1781294700,
+        "open": 1667.42,
+        "high": 1667.82,
+        "low": 1666.06,
+        "close": 1666.9
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2822025018279455457,
+      "prev_block_used": 25303657,
+      "L_real": 2822025.018279455,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3642195077163433e-16,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25309873,
@@ -739,7 +2230,28 @@
       "P_end": 1672.3052829682383,
       "move_pct": 1.0780123506193249,
       "revert_pct": 0.06902217793548719,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-13T16:52:47Z",
+      "P_ext_binance": 1675.48,
+      "binance_reference": {
+        "open_time": 1781369580,
+        "open": 1673.7,
+        "high": 1675.84,
+        "low": 1673.7,
+        "close": 1675.48
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2871480926636840774,
+      "prev_block_used": 25309871,
+      "L_real": 2871480.9266368407,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 2.717407395581428e-16,
+      "V0_hat_usd": 14.65080766489646,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25318371,
@@ -749,7 +2261,28 @@
       "P_end": 1689.1939919472509,
       "move_pct": 1.2158792534569598,
       "revert_pct": 0.09415486364398223,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-14T21:19:23Z",
+      "P_ext_binance": 1687.39,
+      "binance_reference": {
+        "open_time": 1781471940,
+        "open": 1693.15,
+        "high": 1693.16,
+        "low": 1686.9,
+        "close": 1687.39
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2927327955584243511,
+      "prev_block_used": 25318370,
+      "L_real": 2927327.955584244,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3447809615241028e-16,
+      "V0_hat_usd": 68.59785736684856,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25345612,
@@ -759,7 +2292,28 @@
       "P_end": 1684.907298889266,
       "move_pct": 0.5354298991933837,
       "revert_pct": 0.11985949206466835,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-18T16:22:23Z",
+      "P_ext_binance": 1688.72,
+      "binance_reference": {
+        "open_time": 1781799720,
+        "open": 1688.54,
+        "high": 1688.82,
+        "low": 1686.65,
+        "close": 1688.72
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2916449593083044842,
+      "prev_block_used": 25345611,
+      "L_real": 2916449.593083045,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3478554378657384e-16,
+      "V0_hat_usd": 9.42737196390659,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25360125,
@@ -769,7 +2323,28 @@
       "P_end": 1731.2699551778157,
       "move_pct": 0.5424386777641865,
       "revert_pct": 0.061155319905229606,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-20T16:54:35Z",
+      "P_ext_binance": 1733.25,
+      "binance_reference": {
+        "open_time": 1781974500,
+        "open": 1733.87,
+        "high": 1733.87,
+        "low": 1732.94,
+        "close": 1733.25
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 5824705403799127809,
+      "prev_block_used": 25360119,
+      "L_real": 5824705.403799128,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3125314377750846e-16,
+      "V0_hat_usd": 0.05893849109505987,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25384387,
@@ -779,7 +2354,28 @@
       "P_end": 1670.360206861153,
       "move_pct": 1.8954743584366662,
       "revert_pct": 0.12936674641338314,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-24T02:06:47Z",
+      "P_ext_binance": 1669.04,
+      "binance_reference": {
+        "open_time": 1782266820,
+        "open": 1669.73,
+        "high": 1670.26,
+        "low": 1668.93,
+        "close": 1669.04
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2787356662015414832,
+      "prev_block_used": 25384386,
+      "L_real": 2787356.662015415,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.00011634114354101522,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25388643,
@@ -789,7 +2385,28 @@
       "P_end": 1634.2592674712762,
       "move_pct": 0.5911863442203524,
       "revert_pct": 0.13348193315047324,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-24T16:23:35Z",
+      "P_ext_binance": 1633.09,
+      "binance_reference": {
+        "open_time": 1782318240,
+        "open": 1633.75,
+        "high": 1634.58,
+        "low": 1632.58,
+        "close": 1633.09
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2725941672076222370,
+      "prev_block_used": 25388642,
+      "L_real": 2725941.6720762225,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3931521316870283e-16,
+      "V0_hat_usd": 0.384053073947501,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25401150,
@@ -799,7 +2416,28 @@
       "P_end": 1552.8966969341375,
       "move_pct": 0.7224844486739761,
       "revert_pct": 0.015170265428047615,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-26T10:16:35Z",
+      "P_ext_binance": 1554.32,
+      "binance_reference": {
+        "open_time": 1782469020,
+        "open": 1555.31,
+        "high": 1555.67,
+        "low": 1554.32,
+        "close": 1554.32
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2591026050761119687,
+      "prev_block_used": 25401149,
+      "L_real": 2591026.0507611195,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 2.9279369671142505e-16,
+      "V0_hat_usd": 1.784210603413922,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25424906,
@@ -809,7 +2447,28 @@
       "P_end": 1633.398286734675,
       "move_pct": 0.5088976201105352,
       "revert_pct": 0.032203468646269266,
-      "peak_direction_vs_prev": "up"
+      "peak_direction_vs_prev": "up",
+      "block_timestamp_utc": "2026-06-29T17:46:59Z",
+      "P_ext_binance": 1632.0,
+      "binance_reference": {
+        "open_time": 1782755220,
+        "open": 1634.71,
+        "high": 1634.71,
+        "low": 1631.62,
+        "close": 1632.0
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2627589216342090672,
+      "prev_block_used": 25424905,
+      "L_real": 2627589.2163420906,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.3915800884507292e-16,
+      "V0_hat_usd": 12.215816297585025,
+      "arb_direction": "sell",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25425967,
@@ -819,7 +2478,28 @@
       "P_end": 1615.2141347281074,
       "move_pct": 0.8978536528008227,
       "revert_pct": 0.00203412178115175,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-06-29T21:19:23Z",
+      "P_ext_binance": 1617.36,
+      "binance_reference": {
+        "open_time": 1782767940,
+        "open": 1617.68,
+        "high": 1617.91,
+        "low": 1617.15,
+        "close": 1617.36
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2675379942412625970,
+      "prev_block_used": 25425966,
+      "L_real": 2675379.942412626,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.4077285210172084e-16,
+      "V0_hat_usd": 19.34163340347989,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25436462,
@@ -829,7 +2509,28 @@
       "P_end": 1571.3634277760766,
       "move_pct": 1.054415707080001,
       "revert_pct": 0.020762214586584976,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-07-01T08:26:35Z",
+      "P_ext_binance": 1573.81,
+      "binance_reference": {
+        "open_time": 1782894420,
+        "open": 1573.98,
+        "high": 1574.25,
+        "low": 1573.37,
+        "close": 1573.81
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 2718268420974274912,
+      "prev_block_used": 25436461,
+      "L_real": 2718268.420974275,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.4472837997477505e-16,
+      "V0_hat_usd": 43.03165736603159,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25481068,
@@ -839,7 +2540,28 @@
       "P_end": 1775.494911240156,
       "move_pct": 0.8956501204780984,
       "revert_pct": 0.03235465069880623,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-07-07T13:47:59Z",
+      "P_ext_binance": 1778.42,
+      "binance_reference": {
+        "open_time": 1783432080,
+        "open": 1777.27,
+        "high": 1781.97,
+        "low": 1776.74,
+        "close": 1778.42
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 5623486591738679380,
+      "prev_block_used": 25481067,
+      "L_real": 5623486.591738679,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.281035726781297e-16,
+      "V0_hat_usd": 128.05767730985727,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25554858,
@@ -849,7 +2571,28 @@
       "P_end": 1838.9074655243514,
       "move_pct": 1.1378974411621339,
       "revert_pct": 0.03621062947779669,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-07-17T20:39:23Z",
+      "P_ext_binance": 1839.85,
+      "binance_reference": {
+        "open_time": 1784320740,
+        "open": 1840.49,
+        "high": 1840.73,
+        "low": 1839.84,
+        "close": 1839.85
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 6239977481494384957,
+      "prev_block_used": 25554856,
+      "L_real": 6239977.481494385,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 0.0,
+      "V0_hat_usd": 0.0,
+      "arb_direction": "no_trade_band",
+      "gamma": 0.0005,
+      "errors": []
     },
     {
       "block": 25624756,
@@ -859,9 +2602,54 @@
       "P_end": 1926.8289546274113,
       "move_pct": 0.5696148706323474,
       "revert_pct": 0.1096088713403457,
-      "peak_direction_vs_prev": "down"
+      "peak_direction_vs_prev": "down",
+      "block_timestamp_utc": "2026-07-27T14:30:59Z",
+      "P_ext_binance": 1936.98,
+      "binance_reference": {
+        "open_time": 1785162660,
+        "open": 1928.63,
+        "high": 1937.0,
+        "low": 1928.62,
+        "close": 1936.98
+      },
+      "prev_block_lookback_rpc_calls": 1,
+      "prev_block_lookback_blocks_scanned": 30,
+      "prev_block_rpc_endpoint": "https://gateway.tenderly.co/public/mainnet",
+      "liquidity_raw": 14031639966979090529,
+      "prev_block_used": 25624755,
+      "L_real": 14031639.96697909,
+      "p_prev_live_rel_diff_vs_cached": 0.0,
+      "l_unit_self_check_rel_err": 1.1787473567822343e-16,
+      "V0_hat_usd": 2065.9375806664693,
+      "arb_direction": "buy",
+      "gamma": 0.0005,
+      "errors": []
     }
   ],
-  "v0_hat_computed": false,
-  "note": "V0_hat (preregistration.md S4) is NOT computed by this script -- see build_v0_hat.py, which reads this exact file, adds V0_hat (and the real P_ext/L inputs it required), and writes the augmented panel back to this same path."
+  "v0_hat_computed": true,
+  "note": "V0_hat (preregistration.md S4) is NOT computed by this script -- see build_v0_hat.py, which reads this exact file, adds V0_hat (and the real P_ext/L inputs it required), and writes the augmented panel back to this same path.",
+  "v0_hat_gamma": 0.0005,
+  "v0_hat_summary": {
+    "n_events_total": 84,
+    "n_v0_hat_computed": 84,
+    "n_v0_hat_failed": 0,
+    "n_direction_buy": 32,
+    "n_direction_sell": 21,
+    "n_direction_no_trade_band": 31,
+    "v0_hat_usd": {
+      "min": 0.0,
+      "max": 2065.9375806664693,
+      "mean": 81.15305346830476,
+      "median": 1.9491112143757547,
+      "stdev": 268.10486704587686,
+      "p10": 0.0,
+      "p25": 0.0,
+      "p75": 37.47232148593902,
+      "p90": 158.39964639768522
+    },
+    "mean_l_unit_self_check_rel_err": 9.399329890442091e-17,
+    "mean_p_prev_live_rel_diff_vs_cached": 0.0
+  },
+  "v0_hat_generated_utc": "2026-08-14T02:29:28Z",
+  "v0_hat_methodology_note": "preregistration.md S4, frozen; p14_lib.cpmm_arb_profit loaded at RUN TIME via `git show attempts/problem14-lvr-capture-division:research/problem14_lvr_capture_division/p14_lib.py` (S14's own explicit instruction -- no merge, no committed copy). P_ext = Binance ETHUSDT 1-minute close at block b's real timestamp (live eth_getBlockByNumber + fetch_uniswap_pool.fetch_binance_price_at, reused verbatim). L = real (decimal-adjusted) pool liquidity at the real 'prev' block, recovered via a targeted backward eth_getLogs search and read from that swap's own decoded `liquidity` field (S4's second explicitly-permitted route), unit-converted via L_real = L_raw / 1e12 (derivation + a live, per-event, independent correctness self-check -- l_unit_self_check_rel_err -- in the module docstring and _l_unit_self_check())."
 }
