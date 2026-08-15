@@ -7,7 +7,8 @@ machine checks S1–S3 of the duality pairing, the adjoint Riccati system, and t
 → output reproduced below), `a10_chaos_walsh.py` + `a10_chaos_check.py` +
 `a10_chaos_correction.py` (Walsh-chaos spectrum of the near-kernel vector, its validation,
 and the profile of its non-deterministic correction → `a10_chaos_walsh_out.txt`,
-`a10_chaos_check_out.txt`, `a10_chaos_correction_out.txt`, `a10_chaos_n8_out.txt`).
+`a10_chaos_check_out.txt`, `a10_chaos_correction_out.txt`; the n=8 numbers quoted in §5 are
+in the first and third of these files alongside n=10, not a separate file).
 
 **Task, as set for this round.** Nine rounds have approached OP-A almost entirely through
 the decoupling-field/Riccati architecture, which is now proven horizon-capped as a matter
@@ -37,8 +38,11 @@ checks for (d) and (e).** Two new tools, neither previously used anywhere in thi
 ## 0. Summary of results
 
 1. **(Theorem C — finite-chaos rigidity beyond τ\*; PROVEN.)** For attempt 7's staged
-   blow-up family (the only family on which the field's failure has ever been exhibited),
-   at **every** horizon `T` — including `T > τ\* ≈ 3.07`, where the decoupling field
+   blow-up family (the only family on which the field's failure has been *proven* to hold
+   in every solution class — attempt 8 Corollary 2.6 — as opposed to the additional
+   Markov-throughout families of attempt 7 §3/§4.4 where blow-up is numerical/PDE evidence
+   only; Theorem R.1's reduction, and hence Theorem C, is specific to the staged
+   construction and does not apply to those other families), at **every** horizon `T` — including `T > τ\* ≈ 3.07`, where the decoupling field
    provably does not exist in any solution class (attempt 8 Corollary 2.6) — every kernel
    element `y ∈ 𝒦₀` whose `(d, s)` restricted to stage 1 lies in a **finite Wiener chaos**
    is identically zero. No smallness in the chaos order `N`, no sign hypothesis beyond the
@@ -56,12 +60,16 @@ checks for (d) and (e).** Two new tools, neither previously used anywhere in thi
    numerical lean.)** In the finite-dimensional (ODE) analogue that attempt 8 §5.3
    identified as the reason to *expect* multiplicity at τ\*, the conjugate-point kernel is
    a **deterministic** function of time — chaos order zero. Attempt 2's Theorem B, the only
-   genuine multiplicity construction anywhere in this thread, likewise builds its
-   infinite-dimensional kernel from **deterministic** `d̄` (chaos ≤ 1 for every solution
-   component). Theorem C proves that kernels of this type — indeed of *any* finite-chaos
-   type — **cannot exist for the blow-up family at any horizon.** So: if the τ\* crossing
-   is a conjugate point at all, its kernel must be an infinite-chaos object with no
-   finite-dimensional counterpart and no analogue in the one known multiplicity mechanism.
+   genuine multiplicity construction anywhere in this thread, exhibits this deterministic
+   case (chaos ≤ 1) as its headline instance, though it also allows a non-deterministic
+   adapted `d̄` in a special sub-case (§3.3's R3 gives the corrected picture — the relevant
+   invariant is the sign hypothesis, not chaos order). Theorem C proves that kernels of
+   *any* finite-chaos type — **cannot exist for the blow-up family at any horizon**, under
+   that family's own no-bluffing signs. So: if the τ\* crossing is a conjugate point at
+   all, its kernel must be an infinite-chaos object with no finite-dimensional counterpart,
+   and — since Theorem B's own kernels (finite- or infinite-chaos) all require a sign
+   violation this family does not have — no analogue in the one known multiplicity
+   mechanism either.
    The naive finite-dimensional transfer is not merely "not automatic" (attempt 9 §3): its
    *conclusion in the form it holds finite-dimensionally* is now refuted for this family.
 
@@ -304,19 +312,28 @@ fails not merely "for want of compactness" (attempt 9 §3's structural argument)
 *conclusion*: the type of kernel the analogy predicts is provably absent. If τ\* is a
 conjugate point, its kernel is an object with no finite-dimensional shadow.
 
-**R3 (attempt 2 Theorem B, connected at last).** The brief's direction (a) asked whether
-Theorem B's construction — the thread's only genuine multiplicity — extends to or beyond
-τ\*. Theorem B's kernel elements are built from **deterministic** `d̄` supported on
-`{h = 0}` (all solution components then have chaos ≤ 1), and exist only under a sign
-violation (`ᾱ < 0` sustained) that the blow-up family does not have. Theorem C now gives
-the sharp negative: for the blow-up family — no-bluffing signs, genuinely random
-second stage — *the entire finite-chaos sector, which is where Theorem B's mechanism
-lives, is rigid at every horizon*. The two known phenomena are therefore cleanly
-separated: **Theorem B multiplicity = finite-chaos resonance under perverse signs; the
-τ\* blow-up = a failure with no finite-chaos kernel attached.** A future counterexample
-must either restore perverse signs (excluded at equilibrium by §7.4 of attempt 1) or
-manufacture an intrinsically infinite-chaos kernel — a mechanism of which no example
-exists anywhere in this thread.
+**R3 (attempt 2 Theorem B, connected at last — corrected).** The brief's direction (a)
+asked whether Theorem B's construction — the thread's only genuine multiplicity — extends
+to or beyond τ\*. Theorem B's *headline* kernel elements are built from **deterministic**
+`d̄` supported on `{h = 0}` (all solution components then have chaos ≤ 1), but Theorem B
+as actually stated (attempt 2 §4.1, and numerically exercised in §4.5's "Family A with
+random adapted `d̄` = sgn(B_t)·1_{t≤t1}") *also* admits a genuinely **non-deterministic,
+plausibly infinite-chaos** kernel (`d̄` any adapted `ℍ²` process, not merely a polynomial
+functional) in the special case `ᾱ ≡ 0` on the plateau `{h=0}` — so it is not accurate to
+say Theorem B's mechanism is confined to the finite-chaos sector in general. What *is*
+true, and is the substantive point, is that every version of Theorem B's construction
+(deterministic or adapted) requires a sign violation (`ᾱ < 0` sustained on a set of
+positive measure, so that `Leb{h=0}>0`) that the blow-up family's own no-bluffing
+coefficients (`H2`)–(`H3`) never produce. Theorem C's actual contribution is therefore
+independent of, not a sharpening of, that classification: for *this* family — no-bluffing
+signs, genuinely random second stage — *the entire finite-chaos sector is rigid at every
+horizon*, full stop, regardless of how Theorem B's kernel is classified. The two known
+phenomena are still cleanly separated, but by the **sign hypothesis**, not by chaos order:
+**Theorem B multiplicity requires perverse signs (in any chaos sector); the τ\* blow-up
+occurs under no-bluffing signs, where Theorem C now excludes the finite-chaos sector
+entirely.** A future counterexample at this family must manufacture an intrinsically
+infinite-chaos kernel under no-bluffing signs — a mechanism of which no example (finite-
+or infinite-chaos) exists anywhere in this thread.
 
 **R4 (why the argument does not extend to all of `ℍ²`, honestly).** Step 3 is an exact
 rigidity of the grading: multiplication by non-polynomial `g` strictly increases the top
@@ -328,11 +345,16 @@ Hermite coefficients of `1/V₀`) may be reachable and is the natural next incre
 scoped and not attempted this round.
 
 **R5 (which families).** The proof uses the staging (R.1), constancy of stage-1
-coefficients, and `U_F` bounded-continuous-periodic-non-constant. All of attempt 7's
-exhibited blow-up families are of this type. Any staged family whose profile `V₀` is
-non-constant periodic (or, more generally, whose `U_F` is bounded continuous and not a
-rational function) is covered; the theorem is *not* claimed for arbitrary admissible
-families.
+coefficients, and `U_F` bounded-continuous-periodic-non-constant. This covers attempt 7
+Lemma 5.1's staged construction for any target profile of that bounded-continuous-periodic-
+non-constant form (in particular Theorem 5.2's own `V₀(x) = v₀(1+η cos kx)`). It does
+**not** cover attempt 7 §3/§4.4's other exhibited blow-up families (the round-6 `ᾱ =
+Θ((1+cos kx)/2)⁴` family and the two "severity" families), which are Markov *throughout*
+(no staging at all) and for which no analogue of Theorem R.1 — hence no route to Theorem C
+— currently exists; their blow-up remains numerical/PDE evidence only, exactly as attempt 7
+itself labelled it. Any staged family whose profile `V₀` is non-constant periodic (or, more
+generally, whose `U_F` is bounded continuous and not a rational function) is covered; the
+theorem is *not* claimed for arbitrary admissible families.
 
 ---
 
@@ -556,8 +578,9 @@ Theorem C is silent.
 
 > Rigidity at the symmetric freeze holds at every horizon at which the field exists;
 > the field and its adjoint (a new object) exist and die **together**, at the same
-> self-dual τ\*(family); and beyond τ\* — for the only family on which the failure has
-> ever been exhibited — **the entire finite-chaos sector is now proven rigid at every
+> self-dual τ\*(family); and beyond τ\* — for the only family on which the field's failure
+> has been *proven* (not merely numerically observed) in every solution class — **the
+> entire finite-chaos sector is now proven rigid at every
 > horizon** (Theorem C), while the measured near-singular direction lies inside that
 > proven-rigid sector and shows no movement toward its complement. A genuine
 > counterexample to OP-A at this freeze must now be an intrinsically infinite-chaos
