@@ -1,0 +1,10 @@
+L=1.000  n=8   main dim=510   sigma_min=9.236083e-05 mean_deg=1.0371 mass(deg<=3)=0.999839 deg0=3.335e-08 deg1=0.981600 deg2=1.339e-06
+L=1.000  n=8   ctrl dim=510   sigma_min=1.627293e-04 mean_deg=1.0372 mass(deg<=3)=0.999839 deg0=1.034e-07 deg1=0.981572 deg2=2.878e-06
+L=1.000  n=10  main dim=2046  sigma_min=4.456577e-05 mean_deg=1.0315 mass(deg<=3)=0.999831 deg0=7.925e-09 deg1=0.984407 deg2=6.915e-07
+L=1.000  n=10  ctrl dim=2046  sigma_min=7.775253e-05 mean_deg=1.0316 mass(deg<=3)=0.999831 deg0=2.410e-08 deg1=0.984384 deg2=1.623e-06
+
+L=1.570  n=8   main dim=510   sigma_min=6.880633e-06 mean_deg=1.0649 mass(deg<=3)=0.999473 deg0=1.850e-10 deg1=0.968071 deg2=1.306e-06
+L=1.570  n=8   ctrl dim=510   sigma_min=4.878790e-05 mean_deg=1.0649 mass(deg<=3)=0.999474 deg0=9.298e-09 deg1=0.968059 deg2=1.584e-06
+L=1.570  n=10  main dim=2046  sigma_min=3.331474e-06 mean_deg=1.0567 mass(deg<=3)=0.999435 deg0=4.429e-11 deg1=0.972215 deg2=6.106e-07
+L=1.570  n=10  ctrl dim=2046  sigma_min=2.112296e-05 mean_deg=1.0567 mass(deg<=3)=0.999436 deg0=1.780e-09 deg1=0.972206 deg2=7.283e-07
+
