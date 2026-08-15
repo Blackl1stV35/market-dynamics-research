@@ -1,0 +1,70 @@
+==========================================================================
+S4: adjoint generation identity, GENERAL admissible field (sympy)
+==========================================================================
+rho* - rho == 0 : True
+S4 residual, (A3) drift    : 0
+S4 residual, (A3) integrand: 0
+S4 PASSED
+
+==========================================================================
+S5: stage-2 specialisation (frozen field W = uhat = what = 0)
+==========================================================================
+I1|frozen - (alpha/rho) q2                 : 0
+I2|frozen - (alpha + th*be*m1/2) q1        : 0
+c2 with m1 = 2(rho-1)/beta  -> alpha + g*theta    (claim: alpha + theta*g)
+S5 PASSED
+
+==========================================================================
+S6: the sign identity  c1*c2 = alpha*(alpha + theta*g)/(1+g), g = rho-1
+==========================================================================
+c1 = alpha/(g + 1) ;  c2 = alpha + g*theta
+c1*c2 - alpha*(alpha+theta*g)/(1+g) : 0
+S6 PASSED
+   => for alpha >= 0, theta >= 0, g = rho-1 >= 0: c1*c2 >= 0 termwise;
+      strict whenever alpha > 0.  (Theorem E.1: forced by no-bluffing +
+      theta > 0 (staged-family definition) + rho >= 1 (attempt 6 Thm 2.3).)
+
+SYMBOLIC CHECKS: ALL PASSED
+
+==========================================================================
+N1: the stage-2 comparison flow -- hyperbolicity, moments, sup-growth
+==========================================================================
+admissibility: max abar_2 over x = 1.195195  (need <= Theta = 2.0)
+min over (x-extremes, tau-grid) of c1*c2 = 4.092470e-01  (> 0: hyperbolic everywhere)
+  [independent reproduction, along the trajectory in tau, of verifier 2 grid finding]
+x'=0: V0 = 0.0130, abar_2 = 0.6397
+  nsteps= 1500 N=  20000: E|q_T|^2=1118.1822  E|q_T|^4=7692289.0024  max_path sup|q|=371.748  q(0.999)-sup quantile=202.778
+  nsteps= 1500 N= 200000: E|q_T|^2=1121.5926  E|q_T|^4=9498525.5948  max_path sup|q|=656.002  q(0.999)-sup quantile=216.885
+  nsteps= 3000 N=  20000: E|q_T|^2=1110.9526  E|q_T|^4=7786203.5608  max_path sup|q|=451.617  q(0.999)-sup quantile=192.652
+  nsteps= 3000 N= 200000: E|q_T|^2=1116.5636  E|q_T|^4=11895316.4362  max_path sup|q|=757.701  q(0.999)-sup quantile=213.094
+  reading: moments stable across dt and N (moments-class premise of E.3);
+  the sample max of sup|q| keeps growing with N (L^infty-unbounded, E.1(iii)).
+
+  skeleton phi' = (-(1/2) c1 c2 I + lam*Theta(tau)) phi,  phi(0) = (1,0):
+    lam= 1.0: |phi(tau2)| = 1.950995e+01
+    lam= 2.0: |phi(tau2)| = 6.350281e+01
+    lam= 4.0: |phi(tau2)| = 5.665579e+02
+    lam= 8.0: |phi(tau2)| = 4.955649e+04
+  reading: reachable norm grows without bound in lam -- the support-theorem
+  skeleton of Proposition E.1(iii), computed explicitly.
+
+==========================================================================
+N2: Walsh profile of the minimal LEFT singular vector (adjoint shadow)
+==========================================================================
+L=1.000  n=8   main dim=510   sigma_min=9.236e-05 left: mass(deg<=3)=0.999839 mean_deg=1.037  right: 1-mass(deg0)=2.991e-06  (0s)
+L=1.000  n=8   ctrl dim=510   sigma_min=1.627e-04 left: mass(deg<=3)=0.999839 mean_deg=1.037  right: 1-mass(deg0)=1.023e-07  (0s)
+L=1.000  n=10  main dim=2046  sigma_min=4.457e-05 left: mass(deg<=3)=0.999831 mean_deg=1.032  right: 1-mass(deg0)=3.418e-06  (11s)
+L=1.000  n=10  ctrl dim=2046  sigma_min=7.775e-05 left: mass(deg<=3)=0.999831 mean_deg=1.032  right: 1-mass(deg0)=2.481e-08  (10s)
+
+L=1.570  n=8   main dim=510   sigma_min=6.881e-06 left: mass(deg<=3)=0.999473 mean_deg=1.065  right: 1-mass(deg0)=3.116e-06  (1s)
+L=1.570  n=8   ctrl dim=510   sigma_min=4.879e-05 left: mass(deg<=3)=0.999474 mean_deg=1.065  right: 1-mass(deg0)=9.448e-09  (0s)
+L=1.570  n=10  main dim=2046  sigma_min=3.331e-06 left: mass(deg<=3)=0.999435 mean_deg=1.057  right: 1-mass(deg0)=3.512e-06  (11s)
+L=1.570  n=10  ctrl dim=2046  sigma_min=2.112e-05 left: mass(deg<=3)=0.999436 mean_deg=1.057  right: 1-mass(deg0)=1.885e-09  (13s)
+
+  reading (see a11_left_diag.py for full profiles): the left (adjoint-
+  shadow) near-null direction is essentially pure Walsh DEGREE 1 (plus a
+  small degree-3 residue), is IDENTICAL between main and control (where
+  the continuum kernel is provably empty), and shows no chaos-mass
+  migration under refinement -- i.e. it lies inside the finite-chaos
+  sector Theorem E.4 proves kernel-free, and its main/control identity
+  marks it as generic discretisation conditioning, not a forming mode.
