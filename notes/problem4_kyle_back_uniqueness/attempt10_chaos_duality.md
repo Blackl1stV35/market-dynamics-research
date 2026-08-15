@@ -352,9 +352,24 @@ non-constant form (in particular Theorem 5.2's own `V₀(x) = v₀(1+η cos kx)`
 Θ((1+cos kx)/2)⁴` family and the two "severity" families), which are Markov *throughout*
 (no staging at all) and for which no analogue of Theorem R.1 — hence no route to Theorem C
 — currently exists; their blow-up remains numerical/PDE evidence only, exactly as attempt 7
-itself labelled it. Any staged family whose profile `V₀` is non-constant periodic (or, more
-generally, whose `U_F` is bounded continuous and not a rational function) is covered; the
-theorem is *not* claimed for arbitrary admissible families.
+itself labelled it. Any staged family whose profile `V₀` is non-constant periodic is
+covered. **Correction (found in round-10 verification #2):** the parenthetical genuinely
+in the previous version of this note — "or, more generally, whose `U_F` is bounded
+continuous and not a rational function" — is **not** supported by Lemma C.3's actual proof
+and is false as a sufficient condition: e.g. `g(x) = 1/(1+x²)` is bounded, continuous,
+non-constant, *not* a rational-in-the-naive-sense obstruction, yet `g·(1+x²) ≡ 1`, a
+polynomial, with `F = 1+x² ≠ 0` — a genuine counterexample to Lemma C.3 without
+periodicity. What Lemma C.3's proof actually needs, and all it needs, is that `g` does
+**not converge to a finite limit as `x → +∞`** (periodicity is one convenient sufficient
+device for this — a non-constant periodic function cannot converge — but e.g. bounded
+non-constant quasi-periodic or other non-convergent-at-`+∞` profiles would work by the
+identical argument, since a rational function `Q/F` always has a limit, finite or
+infinite, at `+∞`, and `g` bounded forces that limit finite, which then contradicts `g`
+failing to converge). So Theorem C's true scope is: staged families (R.1) whose `U_F` is
+bounded, continuous, and does *not* converge to a finite limit as `x → +∞` — periodic
+non-constant profiles are the natural instance, not the only one, but "not a rational
+function" is neither necessary nor sufficient and should not be read as the general
+criterion. The theorem is *not* claimed for arbitrary admissible families.
 
 ---
 
