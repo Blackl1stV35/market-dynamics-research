@@ -1,0 +1,21 @@
+Walsh-chaos degree profile of the minimal right singular vector
+(family: a=2, b=4, theta=1, k=1.4, v0=1e-2; main eta=0.30, control eta=0)
+
+L=1.000  n=8   main  dim=510   sigma_min=9.236e-05  mean_deg=0.000  mass(deg<=2)=1.000
+    profile by degree 0..7: [1.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000]
+L=1.000  n=8   ctrl  dim=510   sigma_min=1.627e-04  mean_deg=0.000  mass(deg<=2)=1.000
+    profile by degree 0..7: [1.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000]
+L=1.000  n=10  main  dim=2046  sigma_min=4.457e-05  mean_deg=0.000  mass(deg<=2)=1.000
+    profile by degree 0..9: [1.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000]
+L=1.000  n=10  ctrl  dim=2046  sigma_min=7.775e-05  mean_deg=0.000  mass(deg<=2)=1.000
+    profile by degree 0..9: [1.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000]
+
+L=1.570  n=8   main  dim=510   sigma_min=6.881e-06  mean_deg=0.000  mass(deg<=2)=1.000
+    profile by degree 0..7: [1.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000]
+L=1.570  n=8   ctrl  dim=510   sigma_min=4.879e-05  mean_deg=0.000  mass(deg<=2)=1.000
+    profile by degree 0..7: [1.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000]
+L=1.570  n=10  main  dim=2046  sigma_min=3.331e-06  mean_deg=0.000  mass(deg<=2)=1.000
+    profile by degree 0..9: [1.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000]
+L=1.570  n=10  ctrl  dim=2046  sigma_min=2.112e-05  mean_deg=0.000  mass(deg<=2)=1.000
+    profile by degree 0..9: [1.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000]
+

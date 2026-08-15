@@ -1,0 +1,23 @@
+========================================================================
+S1: duality pairing -- drift of S = p e + q1 deltaY + q2 sigmaY
+========================================================================
+drift(S) expanded and simplified: 0
+S1 PASSED: pairing drift identically 0.
+
+========================================================================
+S2: adjoint Riccati (Q*) -- derivation residuals
+========================================================================
+residual of P closed form: 0
+residual of q1-coefficient under note's mu1: 0
+residual of q2-coefficient under note's mu2: 0
+S2 PASSED: (Q*) is exactly as stated in the note.
+
+========================================================================
+S3: the involution (m1,m2,mhat1,mhat2,mu1,mu2) = -(U,W,uhat,what,u,w)
+========================================================================
+residual of mu1 + u under involution: 0
+residual of mu2 + w under involution: 0
+residual of rho* - rho under involution: 0
+S3 PASSED: (Q*) is the image of (Q) under negation; rho* = rho.
+
+ALL SYMBOLIC CHECKS PASSED (S1, S2, S3).

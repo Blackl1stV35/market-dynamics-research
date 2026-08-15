@@ -1,0 +1,6 @@
+n=8 main: sigma_min=6.881e-06  correction rel energy = 3.116e-06
+n=8 ctrl: sigma_min=4.879e-05  correction rel energy = 9.448e-09
+n=10 main: sigma_min=3.331e-06  correction rel energy = 3.512e-06
+  correction Walsh-degree profile 0..9: 0.000 0.152 0.502 0.145 0.167 0.023 0.011 0.001 0.000 0.000
+  correction energy by level (fraction): 0.000 0.000 0.000 0.001 0.003 0.009 0.025 0.064 0.181 0.718
+n=10 ctrl: sigma_min=2.112e-05  correction rel energy = 1.885e-09

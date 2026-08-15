@@ -1,0 +1,8 @@
+C1: random-vector profile (should be spread, binomial-ish):
+    0.015 0.042 0.111 0.208 0.249 0.192 0.134 0.038 0.010 0.001
+C2 (main): sigma_min=3.331e-06  sigma_2nd=3.178e-02
+   min vec: 1 - mass(deg0) = 3.512e-06   within-level variance fraction = 3.512e-06
+C3 (main): 2nd vec: 1 - mass(deg0) = 1.000e+00   profile: 0.000 1.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+C2 (ctrl): sigma_min=2.112e-05  sigma_2nd=3.176e-02
+   min vec: 1 - mass(deg0) = 1.885e-09   within-level variance fraction = 1.885e-09
+C3 (ctrl): 2nd vec: 1 - mass(deg0) = 1.000e+00   profile: 0.000 1.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
