@@ -1,0 +1,66 @@
+==============================================================================
+(A) Theorem R.1: symbolic re-derivation with a FREE symbol alpha
+    standing in for the random constant abar_2(B_t1(omega)).
+==============================================================================
+  Riccati-ODE residual (want 0): 0
+  U(tau=0)                     : 0
+  rho(tau=0)                   : 1
+  PASS -- U_F solves the reduced ODE exactly, for a free alpha
+
+(A cont.) Admissibility / uniform boundedness of the field on
+    [t1,T]: rho(alpha,tau) >= 1 for EVERY alpha in [0,Theta],
+    tau in [0,T-t1] -- using only alpha>=0 measurable+bounded,
+    NOT continuity in x (the note's own claim, checklist item 1).
+  kappa = -3.0  min rho over the grid = 1.0  (want >= 1)
+  PASS -- rho >= 1 uniformly, confirmed on a dense (alpha,tau) grid,
+  including alpha values that would correspond to a highly
+  discontinuous (merely measurable) abar_2(x) -- continuity is not used.
+
+==============================================================================
+(B) leaf_step: independent symbolic re-derivation of the one-step
+    circular solve (dd_{n-1} depends on dY_n which depends on e_n
+    which depends on dd_{n-1}).
+==============================================================================
+  hand-solved dd (in UFup,UFdn): 2*mu*(UFdn - UFup)/(sqrt(dt)*(UFdn*b + UFup*b - 4))
+  matches the code's dU*mu/(2*sqrt(dt)*(1-b*sU/4))? residual = 0
+  PASS -- leaf_step's closed form is exactly reproduced by an
+  independent symbolic solve of the two simultaneous equations.
+
+==============================================================================
+(C) eta=0 control: confirm abar_2 collapses to a POSITIVE
+    DETERMINISTIC CONSTANT (not merely "frozen at t1"), so
+    attempt 2's Theorem A genuinely applies on the WHOLE interval.
+==============================================================================
+  V0(x) at eta=0, various x: [0.01 0.01 0.01 0.01]  (must be x-independent)
+  U_F(x) at eta=0, various x: [-49.5 -49.5 -49.5 -49.5]  (must be x-independent)
+  implied constant abar_2 = 0.8341091081595521  (must be in [0, Theta=2])
+  PASS -- eta=0 truly gives a deterministic, admissible constant abar_2,
+  so the control sweep is a real (non-circular) sanity check on the harness.
+
+==============================================================================
+(D) Independent reproduction of n=11 (dim=4094), which the note
+    itself admits was "run interactively... reported verbatim"
+    rather than produced by a9_kernel_test.py main(). This is the
+    exact failure mode (uncommitted numbers) this project has been
+    burned by before (problems 13/15/16/18) -- reproduced here from
+    scratch, PLUS one genuinely NEW point (L=2.0) not in the note.
+==============================================================================
+main (eta=0.30):
+  n= 11 L= 1.0000 dim=  4094 sigma_min=3.124543e-05 sigma_max=2.407454e+04 cond=  7.7050e+08  (79.2s)
+  n= 11 L= 1.5700 dim=  4094 sigma_min=2.261284e-06 sigma_max=8.067784e+04 cond=  3.5678e+10  (52.0s)
+  n= 11 L= 2.0000 dim=  4094 sigma_min=2.359031e-06 sigma_max=1.816209e+05 cond=  7.6990e+10  (26.2s)
+control (eta=0.0):
+  n= 11 L= 1.0000 dim=  4094 sigma_min=5.434648e-05 sigma_max=2.563103e+04 cond=  4.7162e+08  (25.1s)
+  n= 11 L= 1.5700 dim=  4094 sigma_min=1.419050e-05 sigma_max=8.155321e+04 cond=  5.7470e+09  (25.7s)
+  n= 11 L= 2.0000 dim=  4094 sigma_min=5.810092e-06 sigma_max=1.799519e+05 cond=  3.0972e+10  (24.1s)
+
+  L      sigma_min(main)  sigma_min(ctrl)   ratio   note claims
+  1.000    3.124543e-05    5.434648e-05  0.5749   main~3.12e-05, ctrl~5.43e-05, ratio~0.575
+  1.570    2.261284e-06    1.419050e-05  0.1594   main~2.26e-06, ctrl~None, ratio~0.159
+  2.000    2.359031e-06    5.810092e-06  0.4060   main~None, ctrl~None, ratio~None
+
+  L=2.0 is a NEW data point (not in the note's own tables at n=11).
+  Reading: does the L=2.0 ratio continue the n=6,8,10 recovery trend
+  (0.313 -> 0.423 -> 0.420, per the note's own table) or break it?
+
+Total elapsed: 235.9s
