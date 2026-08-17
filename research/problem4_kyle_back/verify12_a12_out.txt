@@ -1,0 +1,85 @@
+[V1] Proposition H.1 -- independent sympy re-derivation
+     1+eta*cos(theta) = (1+r^2+2r cos theta)/(1+r^2)  [eta=2r/(1+r^2)]: PASS
+     (1-r^2)/(1+r^2) = sqrt(1-eta^2) under that substitution: PASS
+     eta=0.3, k=1.4: r=0.153535995  e^(-k*delta)=0.153535995  diff=2.78e-17
+       1+eta*cos(k*z) at first pole = (-5.1626675292651614e-17+9.641422847403007e-52j)  |deriv| = 1.869721 (simple zero iff nonzero)
+     eta=0.5, k=1.0: r=0.267949192  e^(-k*delta)=0.267949192  diff=5.55e-17
+       1+eta*cos(k*z) at first pole = (1.1710577070164882e-16+8.75288184202551e-52j)  |deriv| = 0.866025 (simple zero iff nonzero)
+     V1: PASS
+
+[V2] Generating-function identity E[e^{i xi Z} hhat_n(Z)] = e^{-xi^2/2}(i xi)^n/sqrt(n!)  -- re-derived via Rodrigues formula
+     (-d/dz)^n phi(z) = He_n(z) phi(z); n integrations by parts of
+     int e^{i xi z} (-d/dz)^n phi(z) dz gives (i xi)^n int e^{i xi z} phi(z) dz
+     = (i xi)^n e^{-xi^2/2}.  Sign/degree pattern independently confirmed by
+     direct symbolic differentiation for n=0..4:
+       n=0: symbolic integral - (i xi)^n e^(-xi^2/2) simplifies to 0
+       n=1: symbolic integral - (i xi)^n e^(-xi^2/2) simplifies to 0
+       n=2: symbolic integral - (i xi)^n e^(-xi^2/2) simplifies to 0
+       n=3: symbolic integral - (i xi)^n e^(-xi^2/2) simplifies to 0
+       n=4: symbolic integral - (i xi)^n e^(-xi^2/2) simplifies to 0
+     V2: PASS (n=0..4 exact symbolic match)
+
+[V2b] Cross-check: exact mode-sum (independently re-typed from Prop H.1)
+      vs. scipy Gauss-HermiteE quadrature (Golub-Welsch), M large
+      F1: max rel diff (GH-quadrature vs mode-sum), n in {20,40,80,160,240,320,380}: 2.687e-05
+      F2: max rel diff (GH-quadrature vs mode-sum), n in {20,40,80,160,240,320,380}: 1.040e-03
+      V2b: PASS
+
+[V3] Independent re-derivation of the saddle point (elementary calculus,
+     not copied from H.2's own write-up), then an independent rate fit
+     using ONLY the V2 Gauss-Hermite-quadrature spectrum.
+     psi(xi) := -gamma*xi - xi^2/2 + n*log(xi); psi'=0 at xi*^2+gamma*xi*=n,
+     i.e. xi* = sqrt(n+gamma^2/4) - gamma/2 = sqrt(n) - gamma/2 + O(1/sqrt(n)).
+     psi(xi*) = -gamma*xi*/2 - n/2 + n*log(xi*)
+              ~ (n/2)log n - n/2 - gamma*sqrt(n) + O(1)  [re-expand log(xi*)]
+     log|a_n| = psi(xi*) - log(sqrt(n!)) ~ -gamma*sqrt(n) - (1/4)log(2 pi n)
+     -- matches Prop H.2(iii)'s claimed law exactly; re-derived independently.
+
+     F1: gamma=1.026539  root-exp fit slope=-1.01630 (dev 1.00%, R2=0.9536)  geometric-fit R2=0.9365
+     F2: gamma=1.316958  root-exp fit slope=-1.33418 (dev 1.31%, R2=0.9728)  geometric-fit R2=0.9561
+     V3: PASS (independent quadrature confirms the sharp rate to <5%)
+
+[V4] Numeric stress test: H.2(ii)'s explicit upper bound is never violated
+     F1: worst-case |a_n|/upper_bound over n=2..400: 0.3033  (never violated)
+     F2: worst-case |a_n|/upper_bound over n=2..400: 0.1290  (never violated)
+     V4: PASS
+
+[V5] Lemma H.3 -- independent mpmath (50-digit) re-derivation
+     (i) diagonal Mehler identity:
+       s=0.85 z=0.7+0.9i N=300: series/closed = (0.999999999992 + 0.0j)
+       s=0.6 z=-1.3+0.5i N=150: series/closed = (1.0 + 0.0j)
+       s=0.9 z=2.0+1.2i N=500: series/closed = (0.999999764052 + 0.0j)
+     (ii) strip growth bound |hhat_n(x+iy)| <= C(y)(1+n)^{1/4} e^{x^2/4} e^{|y| sqrt(n)}:
+       y=0.5: bound holds with room at n=5,40,300 (ratio/(1+n)^0.25 < 1 in all cases)
+       y=1.0: bound holds with room at n=5,40,300 (ratio/(1+n)^0.25 < 1 in all cases)
+       y=2.0: bound holds with room at n=5,40,300 (ratio/(1+n)^0.25 < 1 in all cases)
+     V5: PASS
+
+[V6] Theorem H.9's witness pair -- independent reproduction
+     U_F*V0 == -(2/b)(1-V0) identity: max abs diff = 5.551e-17
+     n=20: GH-quad log|a_n(V0)|=-16.6072  closed form=-16.6072  GH-quad log|a_n(U_F*V0)|=-17.3004
+     V0(B)'s relative non-deterministic Hermite mass (E7 reproduction): 3.6119e-02  (note's committed value: 3.6119e-02)
+     V6: PASS
+
+[V7] Adversarial attempt: can the SAME pole-forcing mechanism be
+     recursively applied to the divisible branch's own residual weight
+     g'(x) := -(2/b)(1-V0(x))  to force X~tilde = 0 too?
+     Mechanism needs g' to have POLES inside some strip S_lambda.
+     g' = -(2/b) + (2/b)V0(x) is manifestly entire in x (V0 is entire,
+     a bounded trig polynomial) -- checked numerically on a large complex box:
+     sampled |g'(z)| over Re in [-20,20], Im in [-50,50] (far past gamma): finite everywhere = True, max sampled |g'| = 1.88658e+27
+     (finite at every sampled point -- no pole -- though |g'| GROWS like
+      e^{k|Im(z)|} off the real axis, since cos is entire; on the real line
+      itself g' is bounded by (2/b)(1+eta) = 0.6500. Growth, not a
+      pole: entire functions can be locally unbounded in the complex plane
+      while having NO poles at all -- that is exactly the point: g' has no
+      pole anywhere in C for Lemma H.4(iii) to force a zero at.)
+     CONCLUSION: Lemma H.4(iii)'s pole-forcing step has no pole to consume on
+     the divisible branch's own residual weight -- confirms, via an independent
+     route, that the multiplicative mechanism cannot be iterated to close branch
+     (b). This corroborates H.9's own stated reason ("the singular structure
+     that powers the mechanism is consumed in one application") rather than
+     refuting it: no way past this specific obstruction was found.
+     V7: no closure found (as the note itself predicts) -- PASS (obstruction confirmed genuine)
+
+[done] all independent checks PASSED. total 4.3s
