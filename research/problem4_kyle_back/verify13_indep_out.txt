@@ -1,0 +1,13 @@
+reference constants: a=2.0 b=4.0 theta=1.0 kappa=-3.0
+V1: max U over [0,t1] = -54.445100 (must be <=0); min rho = 109.890200 (must be >=1)
+V1b: max |dU/dtau (finite-diff) - (-(kappa U + 2a))| = 1.716e-04 (independent FD check of the ODE)
+V2: G(t) range = [2.000161, 2.018200]; theoretical bracket = [2.000000, 4.000000]
+V3: c_w (claimed bound) = 18.000; max |d(log w)/dtau| observed = 6.0635
+V3b: random stress test, 400 valid trials; worst observed |w'/w| / c_w ratio = 0.9269 (must stay <= 1)
+V4: max( (1+x e^x) - e^(2x) ) over x in [0,30] = 0.000e+00 (must be <=0, confirms note's own crude step)
+V4b: is exp(x) <= 1+x*exp(x) for x>0?  min(1+x e^x - e^x) = 0.000000 (must be >=0 for x>=0)
+V5: G=4.0, c_w=18.0
+    note's Xi = 74.0, frontier fraction 2|kappa|/Xi = 0.0811
+    tightened Xi (exact Groenwall integration) = 40.0, frontier fraction = 0.1500
+
+ALL INDEPENDENT CHECKS PASSED
