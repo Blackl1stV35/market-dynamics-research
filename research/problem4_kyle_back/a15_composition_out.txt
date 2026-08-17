@@ -2,28 +2,28 @@
 N1: operator norms vs t1  (reference constants a=2,b=4,theta=1,|k|=3,
     cbar = -54.4451)
 ==============================================================================
-  n=8 t1=0.50  ||I_char||= 1.67621e+00  ||Phi_fwd||= 3.90617e+00  ||comp||= 5.14353e-03  prod/comp=1.273e+03
-  n=8 t1=1.00  ||I_char||= 4.89595e+00  ||Phi_fwd||= 1.95283e+01  ||comp||= 3.75704e-02  prod/comp=2.545e+03
-  n=8 t1=1.50  ||I_char||= 1.78355e+01  ||Phi_fwd||= 9.48561e+01  ||comp||= 2.25605e-01  prod/comp=7.499e+03
-  n=8 t1=2.00  ||I_char||= 6.48338e+01  ||Phi_fwd||= 4.57711e+02  ||comp||= 1.19213e+00  prod/comp=2.489e+04
-  n=8 t1=2.50  ||I_char||= 2.30576e+02  ||Phi_fwd||= 2.19691e+03  ||comp||= 5.84712e+00  prod/comp=8.663e+04
-  n=8 t1=3.00  ||I_char||= 8.04797e+02  ||Phi_fwd||= 1.04926e+04  ||comp||= 2.72968e+01  prod/comp=3.094e+05
-  n=10 t1=0.50  ||I_char||= 1.73344e+00  ||Phi_fwd||= 3.83765e+00  ||comp||= 4.79741e-03  prod/comp=1.387e+03
-  n=10 t1=1.00  ||I_char||= 5.41465e+00  ||Phi_fwd||= 1.88884e+01  ||comp||= 3.28060e-02  prod/comp=3.118e+03
-  n=10 t1=1.50  ||I_char||= 2.10408e+01  ||Phi_fwd||= 9.05084e+01  ||comp||= 2.04296e-01  prod/comp=9.322e+03
-  n=10 t1=2.00  ||I_char||= 8.15572e+01  ||Phi_fwd||= 4.31651e+02  ||comp||= 1.11979e+00  prod/comp=3.144e+04
-  n=10 t1=2.50  ||I_char||= 3.09761e+02  ||Phi_fwd||= 2.05132e+03  ||comp||= 5.69626e+00  prod/comp=1.116e+05
-  n=10 t1=3.00  ||I_char||= 1.15567e+03  ||Phi_fwd||= 9.71573e+03  ||comp||= 2.75617e+01  prod/comp=4.074e+05
+  n=8 t1=0.50  ||I_char||= 1.67621e+00  ||Phi_fwd||= 3.90617e+00  ||comp||= 3.01418e-02  prod/comp=2.172e+02
+  n=8 t1=1.00  ||I_char||= 4.89595e+00  ||Phi_fwd||= 1.95283e+01  ||comp||= 1.26607e-01  prod/comp=7.552e+02
+  n=8 t1=1.50  ||I_char||= 1.78355e+01  ||Phi_fwd||= 9.48561e+01  ||comp||= 5.75456e-01  prod/comp=2.940e+03
+  n=8 t1=2.00  ||I_char||= 6.48338e+01  ||Phi_fwd||= 4.57711e+02  ||comp||= 2.53689e+00  prod/comp=1.170e+04
+  n=8 t1=2.50  ||I_char||= 2.30576e+02  ||Phi_fwd||= 2.19691e+03  ||comp||= 1.08899e+01  prod/comp=4.652e+04
+  n=8 t1=3.00  ||I_char||= 8.04797e+02  ||Phi_fwd||= 1.04926e+04  ||comp||= 4.57861e+01  prod/comp=1.844e+05
+  n=10 t1=0.50  ||I_char||= 1.73344e+00  ||Phi_fwd||= 3.83765e+00  ||comp||= 3.03597e-02  prod/comp=2.191e+02
+  n=10 t1=1.00  ||I_char||= 5.41465e+00  ||Phi_fwd||= 1.88884e+01  ||comp||= 1.29773e-01  prod/comp=7.881e+02
+  n=10 t1=1.50  ||I_char||= 2.10408e+01  ||Phi_fwd||= 9.05084e+01  ||comp||= 6.04215e-01  prod/comp=3.152e+03
+  n=10 t1=2.00  ||I_char||= 8.15572e+01  ||Phi_fwd||= 4.31651e+02  ||comp||= 2.73966e+00  prod/comp=1.285e+04
+  n=10 t1=2.50  ||I_char||= 3.09761e+02  ||Phi_fwd||= 2.05132e+03  ||comp||= 1.21218e+01  prod/comp=5.242e+04
+  n=10 t1=3.00  ||I_char||= 1.15567e+03  ||Phi_fwd||= 9.71573e+03  ||comp||= 5.25762e+01  prod/comp=2.136e+05
 
 growth-rate fits (log-slope over t1 in [1.5, 3.0]):
   n=8  r_I  (||I_char||):  2.5394
   n=8  r_F  (||Phi_fwd||):  3.1374
-  n=8  r_comp (||comp||):  3.1955
-  n=8  deficit r_I + r_F - r_comp =  2.4813
+  n=8  r_comp (||comp||):  2.9173
+  n=8  deficit r_I + r_F - r_comp =  2.7594
   n=10  r_I  (||I_char||):  2.6705
   n=10  r_F  (||Phi_fwd||):  3.1174
-  n=10  r_comp (||comp||):  3.2681
-  n=10  deficit r_I + r_F - r_comp =  2.5197
+  n=10  r_comp (||comp||):  2.9771
+  n=10  deficit r_I + r_F - r_comp =  2.8108
 
 theory rates: X.3 bound r_comp <= (intG/t1 + 2|k|)/2 ~= (2.00+6)/2 = 4.00
   product-of-certified-norms (W.3a x M.3c): (2.00 + 12)/2 = 7.00
@@ -32,12 +32,12 @@ theory rates: X.3 bound r_comp <= (intG/t1 + 2|k|)/2 ~= (2.00+6)/2 = 4.00
 ==============================================================================
 N2: alignment diagnostics at t1 = 1.57 (n = 10)
 ==============================================================================
-  ||I_char|| = 2.54648e+01  ||Phi_fwd|| = 1.12660e+02  ||comp|| = 2.60787e-01
-  product/comp = 1.1001e+04
+  ||I_char|| = 2.54648e+01  ||Phi_fwd|| = 1.12660e+02  ||comp|| = 7.47859e-01
+  product/comp = 3.8361e+03
   |<top-output(I_char), top-input(Phi_fwd)>| = 2.8858e-16
-  Walsh-degree profile of comp's top INPUT vector (deg 0..4): 9.269e-33 5.850e-32 7.261e-01 1.879e-30 2.528e-01
-  Walsh-degree profile of comp's top OUTPUT vector (deg 0..4): 9.992e-01 1.713e-30 8.003e-04 1.140e-30 2.049e-06
-  composed norm restricted to chaos-1 inputs: 7.10464e-03  (full: 2.60787e-01, ratio 0.027)
+  Walsh-degree profile of comp's top INPUT vector (deg 0..4): 4.049e-32 2.897e-31 7.423e-01 5.382e-30 2.393e-01
+  Walsh-degree profile of comp's top OUTPUT vector (deg 0..4): 9.994e-01 2.467e-31 4.332e-04 2.479e-30 1.397e-04
+  composed norm restricted to chaos-1 inputs: 1.80969e-02  (full: 7.47859e-01, ratio 0.024)
 
 ==============================================================================
 N3: Theorem X.2 weighted energy bound on random terminal data
@@ -59,9 +59,9 @@ N4: certificate arithmetic (Theorem X.3/X.4)
 ==============================================================================
 N1b: n = 11 spot checks (grid-convergence of the measured rates)
 ==============================================================================
-  n=11 t1=1.00  ||I_char||= 5.61976e+00  ||Phi_fwd||= 1.86567e+01  ||comp||= 3.08472e-02
-  n=11 t1=2.00  ||I_char||= 8.87671e+01  ||Phi_fwd||= 4.22183e+02  ||comp||= 1.08344e+00
-  n=11 t1=3.00  ||I_char||= 1.32165e+03  ||Phi_fwd||= 9.43110e+03  ||comp||= 2.74400e+01
+  n=11 t1=1.00  ||I_char||= 5.61976e+00  ||Phi_fwd||= 1.86567e+01  ||comp||= 1.30942e-01
+  n=11 t1=2.00  ||I_char||= 8.87671e+01  ||Phi_fwd||= 4.22183e+02  ||comp||= 2.81904e+00
+  n=11 t1=3.00  ||I_char||= 1.32165e+03  ||Phi_fwd||= 9.43110e+03  ||comp||= 5.53960e+01
 
 ==============================================================================
 N2b: parity of the extremal directions (t1 = 1.57, n = 10)
@@ -88,15 +88,15 @@ N2c: the twisted-parity lemma (Lemma X.5) -- exact vanishing on the odd
 ==============================================================================
 N5: sigma_min(I - T) sweep with the true U_F weight (dip cross-check)
 ==============================================================================
-  n=8 t1=1.00  sigma_min(I-T) = 7.28800e-01
-  n=8 t1=1.30  sigma_min(I-T) = 4.18631e-01
-  n=8 t1=1.57  sigma_min(I-T) = 1.45175e-01
-  n=8 t1=1.80  sigma_min(I-T) = 4.21100e-02
-  n=8 t1=2.00  sigma_min(I-T) = 1.46269e-02
-  n=10 t1=1.00  sigma_min(I-T) = 7.73852e-01
-  n=10 t1=1.30  sigma_min(I-T) = 4.81799e-01
-  n=10 t1=1.57  sigma_min(I-T) = 1.96194e-01
-  n=10 t1=1.80  sigma_min(I-T) = 7.55121e-02
-  n=10 t1=2.00  sigma_min(I-T) = 3.59219e-02
+  n=8 t1=1.00  sigma_min(I-T) = 2.20500e-01
+  n=8 t1=1.30  sigma_min(I-T) = 3.22037e-02
+  n=8 t1=1.57  sigma_min(I-T) = 7.28252e-02
+  n=8 t1=1.80  sigma_min(I-T) = 5.26220e-02
+  n=8 t1=2.00  sigma_min(I-T) = 3.07264e-02
+  n=10 t1=1.00  sigma_min(I-T) = 2.35510e-01
+  n=10 t1=1.30  sigma_min(I-T) = 7.23566e-03
+  n=10 t1=1.57  sigma_min(I-T) = 4.46886e-02
+  n=10 t1=1.80  sigma_min(I-T) = 3.33190e-02
+  n=10 t1=2.00  sigma_min(I-T) = 1.92639e-02
 
 done.

@@ -138,8 +138,21 @@ def build_ops(n, t1, cbar=CBAR):
     AF_w = (AF / colw[None, :]) * (2.0 ** (-n / 2))
 
     # composition on leaves (uniform leaf weights cancel):
-    C = AF @ AI_w_unnorm            # leaf -> leaf, both unweighted; correct since
-    #    AF acts on unweighted nu values and AI_w_unnorm produces them
+    # VERIFIER FIX (attempt15_verification1.md Sec. 3): the previous line here
+    # was `C = AF @ AI_w_unnorm`, with the comment "both unweighted; correct
+    # since AF acts on unweighted nu values and AI_w_unnorm produces them" --
+    # that comment is false: AI_w_unnorm's blocks are `wgt * nu` (WEIGHTED,
+    # wgt = sqrt(dt * 2**-k)), not raw nu, while AF's coefficients are
+    # calibrated for RAW nu input. So `AF @ AI_w_unnorm` silently introduced an
+    # extra factor of wgt(level) at every level's contribution -- confirmed by
+    # an independent from-scratch forward simulation of e(t1) for random xi,
+    # which matched AF @ (RAW nu stack) to 1e-17 but disagreed with the old
+    # `AF @ AI_w_unnorm` by O(1) (tens of percent of the signal). The correct
+    # composition, using the two already-separately-verified-correct properly
+    # normalized operators, is simply AF_w @ AI_w (the internal 2**{+-n/2}
+    # normalization factors cancel exactly, matching the old comment's stated
+    # *intent*, just not its old implementation):
+    C = AF_w @ AI_w                 # leaf -> leaf, both unweighted (verified)
     x_leaf = sdt * np.cumsum(2 * ((leaf_idx[:, None] >> (n - 1 - np.arange(n))) & 1) - 1, axis=1)[:, -1]
     return AI_w, AF_w, C, x_leaf
 
