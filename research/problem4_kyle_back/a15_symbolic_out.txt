@@ -1,0 +1,13 @@
+PASS  S17a: V^2 * w == G/a^2
+PASS  S17b: phi/rho == G/a
+PASS  S17c: (I+^2+I-^2)/2 - nu1^2 >= 0 (equals (Ip-Im)^2/4)
+PASS  S17d: (I+^2+I-^2)/2 - w*nu2^2 >= 0 (equals (Ip+Im)^2/4)
+PASS  S18a: K*V <= max(1,|k|/(ab)) = 1.0000 on grid (worst 1.000000)
+PASS  S18b: K^2/w <= 1.7500 on grid (worst 1.000000)
+  [info] reference t1=1.57, cbar=-54.445: int G = 3.1460 (= 2.0038 per unit t1; a*theta = 2.0); 2|k|t1 = 9.420
+PASS  S19a: dPsi/du == g*Psi (constant-g toy)
+PASS  S19b: int_0^t1 g e^{int_u^t1 g} du == E_g - 1 (constant-g toy)
+PASS  S19c: exact integration on reference trajectory (lhs 292676.4882 vs E_g-1 292676.2477, rel err 8.22e-07)
+PASS  S19d: w nonincreasing on reference trajectory
+
+ALL CHECKS PASSED
