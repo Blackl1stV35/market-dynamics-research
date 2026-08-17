@@ -1,0 +1,96 @@
+==============================================================================
+E1: exact mean-channel norm  (theta b/2) sqrt(P11(t1))  -- reference family
+    a=2.0 b=4.0 th=1.0 |k|=3.0  cbar=-54.4451
+    G_inf = a*theta = 2.0   lam_inf = sqrt(k^2+G_inf^2) = 3.605551
+    predicted norm rate (k+lam_inf)/2 = 3.302776
+    exact-|k| conjecture would be 3.0; X.3 ceiling (Gbar/2+k) = 5.0
+==============================================================================
+    sandwich: A- = 3.214164e-04  A+ = 3.312400e-04  B- = 12296.6165  B+ = 12669.0279
+    lam- = 3.598935  lam+ = 3.632697  rate window [3.2995, 3.3163]
+       t1   lower(A-,B-)      exact ODE   upper(A+,B+)  norm=pref*sqrt  local rate
+     0.50   1.573099e-04   1.610913e-04   1.630215e-04    2.538435e-02    3.746908  OK 
+     1.00   4.928665e-03   5.056697e-03   5.180144e-03    1.422209e-01    3.327382  OK 
+     1.50   1.346008e-01   1.385459e-01   1.438318e-01    7.444352e-01    3.303988  OK 
+     2.00   3.648762e+00   3.768197e+00   3.965286e+00    3.882369e+00    3.302836  OK 
+     2.50   9.887643e+01   1.024518e+02   1.092830e+02    2.024369e+01    3.302780  OK 
+     3.00   2.679376e+03   2.785463e+03   3.011791e+03    1.055550e+02    3.302776  OK 
+     4.00   1.967500e+06   2.058980e+06   2.287539e+06    2.869829e+03    3.302776  OK 
+     5.00   1.444761e+09   1.521972e+09   1.737450e+09    7.802491e+04    3.302776  OK 
+     6.00   1.060906e+12   1.125022e+12   1.319642e+12    2.121341e+06    3.302776  OK 
+    fitted norm rate over t1 in [4,6]: 3.302776   (predicted (k+lam_inf)/2 = 3.302776)
+    values at t1=1,2,3: 0.1422, 3.8824, 105.5550   (compare a15's corrected tree ||comp|| = 0.1309, 2.819, 55.40 at n=11)
+
+==============================================================================
+E2: dual-cascade validation (t1 = 1.5, reference family)
+==============================================================================
+    E[Y1(t1)^2]: MC = 0.13538 +/- 0.00657   ODE P11 = 0.13855   rel.diff = 2.288%
+    chaos-2 pairing: closed form (E[xi Y1] route) = 0.339364
+                     closed form (ell(xi) route)  = 0.339364   (equal by Fubini: rel.diff 2.23e-12)
+                     MC E[xi Y1] = 0.35481 +/- 0.01137   rel.diff vs closed = 4.551%
+
+==============================================================================
+E3: tree vs continuum -- the discretization shortfall that produced the
+    'measured rate ~ 2.9-3.0' reading  (reference family)
+==============================================================================
+      n    t1  ||C|| (full)  mean-chan (disc)  mean-chan (cont)  disc/cont
+      6  1.00   1.21455e-01       1.20104e-01       1.42221e-01     0.8445
+      8  1.00   1.26607e-01       1.25310e-01       1.42221e-01     0.8811
+     10  1.00   1.29773e-01       1.28507e-01       1.42221e-01     0.9036
+     11  1.00   1.30942e-01       1.29686e-01       1.42221e-01     0.9119
+      6  2.00   2.23870e+00       2.23863e+00       3.88237e+00     0.5766
+      8  2.00   2.53689e+00       2.53682e+00       3.88237e+00     0.6534
+     10  2.00   2.73966e+00       2.73960e+00       3.88237e+00     0.7057
+     11  2.00   2.81904e+00       2.81898e+00       3.88237e+00     0.7261
+     12  2.00   2.88783e+00       2.88777e+00       3.88237e+00     0.7438
+      6  3.00   3.67188e+01       3.67188e+01       1.05555e+02     0.3479
+      8  3.00   4.57861e+01       4.57861e+01       1.05555e+02     0.4338
+     10  3.00   5.25762e+01       5.25762e+01       1.05555e+02     0.4981
+     11  3.00   5.53960e+01       5.53960e+01       1.05555e+02     0.5248
+     12  3.00   5.79209e+01       5.79209e+01       1.05555e+02     0.5487
+    reading: the DISCRETE mean channel (exactly solvable in the continuum)
+    falls short of its continuum value by the same growing factor that
+    depressed a15's measured composed rate; at fixed t1 it climbs toward
+    the continuum value as n grows.  Discrete-rate fits over t1 in {2,3}:
+      n= 8: discrete full-norm rate 2.8930   discrete mean-channel rate 2.8931
+      n=10: discrete full-norm rate 2.9544   discrete mean-channel rate 2.9544
+      n=11: discrete full-norm rate 2.9781   discrete mean-channel rate 2.9781
+      n=12: discrete full-norm rate 2.9986   discrete mean-channel rate 2.9986
+      continuum mean-channel rate over the same window: 3.3028   (asymptotic 3.3028)
+
+==============================================================================
+E4: discriminating family (a,b,th) = (3,4,2), cbar = -50
+==============================================================================
+    |k| = 4.0  G_inf = 6.0  predicted rate (k+lam)/2 = 5.605551
+    exact-|k| conjecture would be 4.0; X.3 ceiling 8.5
+    t1= 2.0  norm = 6.872946e+02
+    t1= 3.0  norm = 1.868971e+05
+    t1= 4.0  norm = 5.082326e+07
+    t1= 5.0  norm = 1.382046e+10
+    t1= 6.0  norm = 3.758223e+12
+    fitted rate over t1 in [4,6]: 5.605551   (predicted 5.605551; conjecture 4.0 is excluded)
+
+==============================================================================
+E5: cbar-independence of the rate (reference family)
+==============================================================================
+    cbar =    -5.000:  norm rate over [4,6] = 3.302776   (predicted 3.302776)
+    cbar =   -54.445:  norm rate over [4,6] = 3.302776   (predicted 3.302776)
+    cbar =  -500.000:  norm rate over [4,6] = 3.302776   (predicted 3.302776)
+
+==============================================================================
+E6: certificate frontier calibration
+==============================================================================
+    reference family: Xi* = |k| + sqrt(k^2+(a th)^2) = 6.605551
+    frontier fractions 2|k|/Xi:
+      M.3 (a13)            : 0.0811
+      M.3-tight            : 0.1500
+      W.3 (a14)            : 0.3750  (exact-numeric 0.4283)
+      X.3 (a15)            : 0.6000  (exact-numeric 0.7500)
+      sharp (this round)   : 0.9083
+      exact-|k| conjecture would have given 1.0000 -- REFUTED
+    small-G expansion: Xi* = 2|k| + G^2/(2|k|) - G^4/(8|k|^3) + ... = 6.5926 vs exact 6.6056
+    family 2: sharp frontier 2|k|/Xi* = 0.7136
+    universal: 2|k|/(|k|+sqrt(k^2+(a th)^2)) < 1 for every admissible
+    family (a theta > 0): the norm-certificate program is short of the
+    blow-up horizon by the exact factor above.
+
+done.
