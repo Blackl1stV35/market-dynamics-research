@@ -1,0 +1,28 @@
+S7: pairing drift identity  d(e*delta)  (Theorem M.1)
+  drift(e*delta) - [2a e^2 + b/2 d^2 - a e s - k e d - tb/2 s d] residual = 0  PASS
+
+S8: V0-heat-weighted variables (Proposition M.4);  e = v*ehat, dv = v_x dB
+  v*zhat + ehat*v_x - (b/2) d                                residual = 0  PASS
+  v*muhat + v_x*zhat - drift(e)                              residual = 0  PASS
+  drift(ehat*delta): direct vs 1/v-product route             residual = 0  PASS
+  drift(ehat*delta) - displayed (star-hat) form              residual = 0  PASS
+
+S9: terminal-matched frozen-field verification objects (Lemma M.2a)
+  drift(Lambda_1) - m12 * nu2   (nu2 = s)                    residual = 0  PASS
+  integrand(Lambda_1) - rho*d  (= nu1)                       residual = 0  PASS
+  drift(Lambda_2) - m21 * nu1  (m21 = -a/rho)                residual = 0  PASS
+  integrand(Lambda_2) - nu2                                  residual = 0  PASS
+  M11 general |_(W=uh=wh=0)                                  residual = 0  PASS
+  M12 general |_(W=uh=wh=0) - [(b th/2)U - a]                residual = 0  PASS
+  M21 general |_(W=uh=wh=0) - [-a/rho]                       residual = 0  PASS
+  M22 general |_(W=uh=wh=0)                                  residual = 0  PASS
+  m12*m21 - (a/rho)*(a - (b th/2) U)                         residual = 0  PASS
+  sign: for a,b,theta >= 0, rho >= 1, U <= 0 every factor of
+        (a/rho)*(a - (b theta/2) U) is >= 0  =>  m12*m21 >= 0 (hyperbolic).
+
+S10: frozen-field closed form and sign (Theorem M.2 anchor)
+  dU/dtau + (kappa U + 2a)   [backward ODE from U(0)=c]      residual = 0  PASS
+  U(0) - c                                                   residual = 0  PASS
+  U(tau) <= 0 on grid over kappa in +-{0.5,3}, a in {0,.7,2}, c in {0,-0.5,-54.45,-500}: PASS (violations: 0)
+
+ALL CHECKS PASS
