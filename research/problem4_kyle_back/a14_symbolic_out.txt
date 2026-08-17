@@ -1,0 +1,27 @@
+== S11: concrete coupling = hyperbolic normal form ==
+S11a  m12 + phi: residual = 0  PASS
+S11b  G - a*(a*V + theta*(1-V)): residual = 0  PASS
+S11c  m12 + sqrt(G*w): residual = 0  PASS
+S11d  m21 + sqrt(G/w): residual = 0  PASS
+== S12: Riemann drift identities ==
+S12a  drift(R+) - (-SG*I+ + SW'*L2): residual = 0  PASS
+S12b  drift(R-) - (+SG*I- - SW'*L2): residual = 0  PASS
+S12c  SW'*L2 - gamma*(R+ - R-): residual = 0  PASS
+S12d  completed square: residual = 0  PASS
+S12e  summed gamma-form: residual = 0  PASS
+== S13: balanced-norm identity ==
+S13   R+^2 + R-^2 - 2(L1^2 + w L2^2): residual = 0  PASS
+== S14: adjoint stage-2 flow diagonalization ==
+S14a  integrand(y+) - sqrt(c1 c2)*y+: residual = 0  PASS
+S14b  integrand(y-) + sqrt(c1 c2)*y-: residual = 0  PASS
+S14c  dt-part(y+) bookkeeping: residual = 0  PASS
+S14d  dt-part(y-) bookkeeping: residual = 0  PASS
+== S15: sign / monotonicity facts ==
+S15a  U' = kappa*U + 2a = 2*a + k*u ; nonnegative for u,k,a >= 0: PASS
+S15b  cbar=   0.000: max U = 0.000e+00, min U' = 4.000e+00, max w' = -1.200e+01, int|w'/w| = 10.680249, ln(w0/w1) = 10.680614, bound 2|k|t1+C0 = 11.566581  PASS
+S15b  cbar= -54.445: max U = -5.445e+01, min U' = 1.673e+02, max w' = -3.695e+04, int|w'/w| = 9.440588, ln(w0/w1) = 9.440858, bound 2|k|t1+C0 = 11.566581  PASS
+S15b  cbar=-500.000: max U = -5.000e+02, min U' = 1.504e+03, max w' = -3.013e+06, int|w'/w| = 9.422039, ln(w0/w1) = 9.422308, bound 2|k|t1+C0 = 11.566581  PASS
+== S16: the E.1 twin  c1*c2 = G ==
+S16   c1*c2 - G: residual = 0  PASS
+
+ALL CHECKS PASSED

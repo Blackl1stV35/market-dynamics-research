@@ -1,0 +1,30 @@
+== N1: rate accounting at the reference family (cbar = -54.445) ==
+constants: a=2.0 b=4.0 theta=1.0 kappa=-3.0  Gbar=4.0  c_w=18.0  C0=2.1466
+t1= 0.50: int G =   1.0047 (Gbar*t1 =   2.00) ; ln(w0/w1) =   3.0164 (2|k|t1+C0 =   5.15) ; per-t1 rate (intG+lnr)/t1 + 2|k| = 14.0421
+t1= 1.00: int G =   2.0057 (Gbar*t1 =   4.00) ; ln(w0/w1) =   6.0200 (2|k|t1+C0 =   8.15) ; per-t1 rate (intG+lnr)/t1 + 2|k| = 14.0257
+t1= 1.57: int G =   3.1460 (Gbar*t1 =   6.28) ; ln(w0/w1) =   9.4409 (2|k|t1+C0 =  11.57) ; per-t1 rate (intG+lnr)/t1 + 2|k| = 14.0171
+t1= 3.00: int G =   6.0060 (Gbar*t1 =  12.00) ; ln(w0/w1) =  18.0210 (2|k|t1+C0 =  20.15) ; per-t1 rate (intG+lnr)/t1 + 2|k| = 14.0090
+
+== N2: certificate comparison ==
+largest certified t1 (bisection):
+  omega= 0.02: | M.3 0.0737 (   709x delta0) | M.3-tight 0.1364 (  1312x delta0) | char-closed 0.0949 (   913x delta0) | char-exact 0.2607 (  2507x delta0)
+  omega= 0.20: | M.3 0.0115 (   111x delta0) | M.3-tight 0.0213 (   205x delta0) | char-closed 0.0000 (     0x delta0) | char-exact 0.0000 (     0x delta0)
+values at the reference beyond-tau* point (t1=1.57, omega=16.484):
+  M.3         : log10(value) =    54.11  (must be >= 0, i.e. certificate FAILS: OK)
+  M.3-tight   : log10(value) =    30.93  (must be >= 0, i.e. certificate FAILS: OK)
+  char-closed : log10(value) =    16.28  (must be >= 0, i.e. certificate FAILS: OK)
+  char-exact  : log10(value) =    13.99  (must be >= 0, i.e. certificate FAILS: OK)
+
+== N3: frontier fractions 2|kappa|/Xi ==
+  M.3 (note):        Xi =  74.0  fraction = 0.0811
+  M.3 (tightened):   Xi =  40.0  fraction = 0.1500
+  characteristic (closed bound):  Xi =  16.0  fraction = 0.3750
+  characteristic (exact, t1=3):   Xi = 14.01  fraction = 0.4283
+  universal cap: fraction < 1/2 for every family (Xi_char >= 4|kappa| + Gbar > 4|kappa|)
+
+== N4: Girsanov / characteristic-representation validation ==
+(a) E[E(cB)cos(B)] : exact -0.467639 | quadrature -0.467639 (diff 3.33e-16) | MC -0.4649
+(b) E[E(cB)^2]     : exact 403.4288 | quadrature 403.4288 (rel diff 2.40e-15)
+(c) sharpness: sup_(|xi|=1) |E[E(cB) xi]| = |E(cB)|_2 = e^(c^2 t1/2) = 20.0855, attained at xi = E(cB)/|E(cB)|_2  (exact arithmetic: E[E^2]/|E|_2 = |E|_2)
+
+done
