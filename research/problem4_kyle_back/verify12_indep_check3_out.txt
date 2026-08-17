@@ -1,0 +1,50 @@
+==============================================================================
+PART 1: check H.2(ii)'s explicit upper bound holds (not just the rate)
+==============================================================================
+
+F1: gamma=1.02654, xi1=1.82538, bound-const C=421.3487
+  n=   2: |a_n|=7.137409e+00   bound=5.240277e+01   ratio |a_n|/bound = 0.1362   OK
+  n=   4: |a_n|=6.779494e+00   bound=2.415134e+01   ratio |a_n|/bound = 0.2807   OK
+  n=   8: |a_n|=1.372253e+00   bound=8.676693e+00   ratio |a_n|/bound = 0.1582   OK
+  n=  16: |a_n|=6.595947e-01   bound=2.191724e+00   ratio |a_n|/bound = 0.3009   OK
+  n=  30: |a_n|=8.709538e-02   bound=4.111105e-01   ratio |a_n|/bound = 0.2119   OK
+  n=  50: |a_n|=7.458104e-03   bound=7.045784e-02   ratio |a_n|/bound = 0.1059   OK
+  n=  80: |a_n|=1.136846e-03   bound=9.157715e-03   ratio |a_n|/bound = 0.1241   OK
+  n= 120: |a_n|=2.113792e-04   bound=1.050959e-03   ratio |a_n|/bound = 0.2011   OK
+  n= 180: |a_n|=2.223476e-05   bound=7.585303e-05   ratio |a_n|/bound = 0.2931   OK
+  violations: 0/9
+
+F2: gamma=1.31696, xi1=1.00000, bound-const C=963.7725
+  n=   2: |a_n|=1.025101e+01   bound=7.949065e+01   ratio |a_n|/bound = 0.1290   OK
+  n=   4: |a_n|=5.639071e-01   bound=3.090434e+01   ratio |a_n|/bound = 0.0182   OK
+  n=   8: |a_n|=5.946584e-01   bound=8.728610e+00   ratio |a_n|/bound = 0.0681   OK
+  n=  16: |a_n|=4.810587e-02   bound=1.568951e+00   ratio |a_n|/bound = 0.0307   OK
+  n=  30: |a_n|=1.168983e-02   bound=1.916300e-01   ratio |a_n|/bound = 0.0610   OK
+  n=  50: |a_n|=3.231776e-04   bound=2.067317e-02   ratio |a_n|/bound = 0.0156   OK
+  n=  80: |a_n|=5.997255e-05   bound=1.559562e-03   ratio |a_n|/bound = 0.0385   OK
+  n= 120: |a_n|=3.609876e-06   bound=9.983039e-05   ratio |a_n|/bound = 0.0362   OK
+  n= 180: |a_n|=1.578967e-07   bound=3.524762e-06   ratio |a_n|/bound = 0.0448   OK
+  violations: 0/9
+
+F3 (fresh params): gamma=0.86853, xi1=1.26491, bound-const C=2173.8630
+  n=   2: |a_n|=7.461849e+01   bound=3.380586e+02   ratio |a_n|/bound = 0.2207   OK
+  n=   4: |a_n|=2.078244e+01   bound=1.709139e+02   ratio |a_n|/bound = 0.1216   OK
+  n=   8: |a_n|=1.355268e+01   bound=6.999051e+01   ratio |a_n|/bound = 0.1936   OK
+  n=  16: |a_n|=3.514234e+00   bound=2.127489e+01   ratio |a_n|/bound = 0.1652   OK
+  n=  30: |a_n|=9.132559e-01   bound=5.039776e+00   ratio |a_n|/bound = 0.1812   OK
+  n=  50: |a_n|=1.357328e-01   bound=1.111107e+00   ratio |a_n|/bound = 0.1222   OK
+  n=  80: |a_n|=2.300784e-02   bound=1.941592e-01   ratio |a_n|/bound = 0.1185   OK
+  n= 120: |a_n|=2.787864e-03   bound=3.061263e-02   ratio |a_n|/bound = 0.0911   OK
+  n= 180: |a_n|=3.724041e-04   bound=3.260123e-03   ratio |a_n|/bound = 0.1142   OK
+  violations: 0/9
+
+==============================================================================
+PART 2: independently check the lattice-sum inequality used in the proof
+  sum_{m>=1} exp(-(m*xi1 - xi_star)^2/2) <= 1 + sqrt(2 pi)/xi1
+==============================================================================
+Over 20000 random (xi1 in [0.05,5], xi_star in [0,200]) draws:
+  worst ratio (sum/bound) = 0.980431  at params (0.05003137495366912, 166.7919290508092, np.float64(50.101127081800755), 51.10112708180076)
+  (should be <= 1 everywhere if the lemma's bound is correct)
+  F1: xi1=1.8254, worst sum/bound over xi_star in [0,300]: 0.581725
+  F2: xi1=1.0000, worst sum/bound over xi_star in [0,300]: 0.714826
+  F3 (fresh params): xi1=1.2649, worst sum/bound over xi_star in [0,300]: 0.664623

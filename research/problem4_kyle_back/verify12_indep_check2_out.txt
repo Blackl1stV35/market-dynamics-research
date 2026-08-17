@@ -1,0 +1,27 @@
+gamma_theory = 1.026539
+
+n : a_n (mpmath, dps=50) : log|a_n|+0.25log(n) : compare to note's mode-sum
+  0 : -4.8875425138e+01   mode-sum:  3.0388166978e+00   reldiff: 1.71e+01
+  2 : -7.1374087487e+00   mode-sum:  7.1374087487e+00   reldiff: 2.00e+00
+  8 :  1.3722527195e+00   mode-sum:  1.3722527195e+00   reldiff: 1.62e-16
+ 20 : -3.1322312127e-01   mode-sum: -3.1322312127e-01   reldiff: 5.32e-16
+ 40 :  3.8724185428e-02   mode-sum:  3.8724185428e-02   reldiff: 2.31e-14
+ 60 : -1.0206759545e-02   mode-sum: -1.0206759545e-02   reldiff: 4.57e-14
+ 80 :  1.1368460625e-03   mode-sum:  1.1368460625e-03   reldiff: 3.36e-13
+
+Fitting root-exponential rate from mpmath-computed coefficients (independent quadrature):
+  n=20: log|a_n| = -1.160839
+  n=30: log|a_n| = -2.440751
+  n=40: log|a_n| = -3.251291
+  n=50: log|a_n| = -4.898454
+  n=60: log|a_n| = -4.584705
+  n=70: log|a_n| = -5.892971
+  n=80: log|a_n| = -6.779497
+  n=90: log|a_n| = -6.497690
+  n=100: log|a_n| = -7.269582
+  n=110: log|a_n| = -10.294162
+  n=120: log|a_n| = -8.461857
+  n=130: log|a_n| = -8.534530
+  n=140: log|a_n| = -9.239320
+
+Independent (mpmath, dps=50, adaptive quad) fit: slope = -1.07167 vs -gamma = -1.02654 (dev 4.40%)

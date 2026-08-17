@@ -1,0 +1,49 @@
+D:\xauusd_system\.venv-train\Lib\site-packages\numpy\polynomial\hermite_e.py:1612: RuntimeWarning: divide by zero encountered in divide
+  w = 1 / (fm * fm)
+D:\xauusd_system\.venv-train\Lib\site-packages\numpy\polynomial\hermite_e.py:1612: RuntimeWarning: overflow encountered in divide
+  w = 1 / (fm * fm)
+D:\xauusd_system\.venv-train\Lib\site-packages\numpy\polynomial\hermite_e.py:1615: RuntimeWarning: overflow encountered in add
+  w = (w + w[::-1]) / 2
+D:\xauusd_system\.venv-train\Lib\site-packages\numpy\polynomial\hermite_e.py:1619: RuntimeWarning: invalid value encountered in multiply
+  w *= np.sqrt(2 * np.pi) / w.sum()
+D:\xauusd_system\.venv-train\Lib\site-packages\numpy\polynomial\hermite_e.py:1555: RuntimeWarning: overflow encountered in multiply
+  c1 = tmp + c1 * x * np.sqrt(1. / nd)
+D:\xauusd_system\.venv-train\Lib\site-packages\numpy\polynomial\hermite_e.py:1555: RuntimeWarning: invalid value encountered in add
+  c1 = tmp + c1 * x * np.sqrt(1. / nd)
+D:\xauusd_system\.venv-train\Lib\site-packages\numpy\polynomial\hermite_e.py:1605: RuntimeWarning: overflow encountered in multiply
+  df = _normed_hermite_e_n(x, ideg - 1) * np.sqrt(ideg)
+D:\xauusd_system\.venv-train\Lib\site-packages\numpy\polynomial\hermite_e.py:1557: RuntimeWarning: overflow encountered in multiply
+  return c0 + c1 * x
+D:\xauusd_system\.venv-train\Lib\site-packages\numpy\polynomial\hermite_e.py:1557: RuntimeWarning: invalid value encountered in add
+  return c0 + c1 * x
+==============================================================================
+PART A: symbolic re-derivation of Proposition H.1 (sympy, from scratch)
+==============================================================================
+Check (1-r^2)/(1+r^2) - s  (with eta=2r/(1+r^2)): simplifies to (-r_s**2 - sqrt(r_s**4 - 2*r_s**2 + 1) + 1)/(r_s**2 + 1)
+Numerical check (1-r^2)/(1+r^2) = s over 2000 random r in (0,1): max err 5.769e-13
+Numerical check eta = 2r/(1+r^2) with r=(1-s)/eta, s=sqrt(1-eta^2), over 2000 draws: max err 3.957e-13
+eta=0.37: max|1/(1+eta cos th) - closed_form(200 terms)| = 1.332e-15  (independent eta, independent grid)
+
+Pole location check: cos(k z) = -1/eta at z = (2j+1)pi/k + i*delta, delta = arccosh(1/eta)/k
+  eta=0.3, k=1.4: delta=1.338443, cos(k*z) = -3.3333333333-0.0000000000j (should be -1/eta = -3.3333333333)
+    r = 0.15353600, e^(-k*delta) = 0.15353600, match: True
+  eta=0.5, k=1.0: delta=1.316958, cos(k*z) = -2.0000000000-0.0000000000j (should be -1/eta = -2.0000000000)
+    r = 0.26794919, e^(-k*delta) = 0.26794919, match: True
+  eta=0.71, k=2.3: delta=0.380690, cos(k*z) = -1.4084507042-0.0000000000j (should be -1/eta = -1.4084507042)
+    r = 0.41661736, e^(-k*delta) = 0.41661736, match: True
+
+==============================================================================
+PART B: independent Hermite-coefficient computation via Gauss-Hermite quadrature (numpy.polynomial.hermite_e) -- 3rd, different method
+==============================================================================
+F1: gamma_theory = 1.026539
+  deg=200: a_0=-48.875425, a_20=-3.132231e-01, a_40=3.872419e-02, a_60=-1.020678e-02
+  deg=400: a_0=nan, a_20=nan, a_40=nan, a_60=nan
+  deg=800: a_0=nan, a_20=nan, a_40=nan, a_60=nan
+Traceback (most recent call last):
+  File "D:\Temp\claude\d--xauusd-system\9c564d34-654f-4a6b-bd23-31779955c95a\scratchpad\verify12\indep_check1.py", line 134, in <module>
+    a = hermite_coeffs_gh(F, nmax, t1, deg=deg)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Temp\claude\d--xauusd-system\9c564d34-654f-4a6b-bd23-31779955c95a\scratchpad\verify12\indep_check1.py", line 117, in hermite_coeffs_gh
+    out[n] = np.sum(weights * Fvals * Hen) / sqrt(exp(lgamma(n+1)))
+                                                  ^^^^^^^^^^^^^^^^
+OverflowError: math range error
