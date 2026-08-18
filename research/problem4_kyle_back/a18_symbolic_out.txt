@@ -1,0 +1,9 @@
+S20: phi closed-form residual        : 0
+S20: ktil identity residual          : 0
+S20: PASSED
+S21: cbar=   -0.500  max |ktil|/pointwise-bound = 0.428462 (<=1 required); global bound theta*m+*(r0+a*th/k) = 1.166667
+S21: cbar=  -54.445  max |ktil|/pointwise-bound = 0.428548 (<=1 required); global bound theta*m+*(r0+a*th/k) = 0.021233
+S21: cbar= -500.000  max |ktil|/pointwise-bound = 0.428550 (<=1 required); global bound theta*m+*(r0+a*th/k) = 0.002331
+S22: n=6 t1=1.57  max|C 1| = 5.551e-17
+S22: n=8 t1=2.0  max|C 1| = 4.823e-16
+S22: PASSED (A1 = 0 on the tree, machine precision)
