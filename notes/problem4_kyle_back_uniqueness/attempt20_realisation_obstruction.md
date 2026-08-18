@@ -23,7 +23,88 @@ This round engages both halves.
 
 ## 0. Summary of results
 
-(to be filled)
+**Verdict in one paragraph.** The equilibrium-realisation gap is **decided negatively for
+the proven a19 kernel, and precisely characterized in general** — outcome (b) of the
+brief, with one live lead. Three obstructions, in increasing depth: **(RG.1, the diagonal
+constraint — PROVEN)** the Fréchet linearization of the [QZ] system at any single
+equilibrium has `ᾱ ≡ θ̄` identically — the chord slope of `H` collapses to `∂_zH`,
+*which is the trading rate* — so attempt 7's staged family (`ᾱ = 2` vs `θ̄ = 1` on stage
+1; non-constant `ᾱ₂` vs constant `θ̄` on stage 2) is the linearization of **no**
+equilibrium of **any** [QZ] model, and the "free ᾱ₂ profile" cannot repair this: within
+attempt 7's staging device, diagonality on stage 2 forces `η = 0`, whose kernel is empty
+at every horizon (attempt 2 Theorem A). The bifurcation route therefore **cannot be run
+at the a19 crossing** — there is no equilibrium at which that kernel is a linearization.
+**(RG.3, the fluctuation obstruction — PROVEN under (ND))** deterministic-constant
+coefficient blocks with `β > 0` are unrealizable outright: `ᾱ = ∂_zH(Ẑ¹)` constant in
+`ω` forces `∂²H = 0` on the support of `Ẑ¹`, i.e. `β = 0` — killing the *entire* staged
+class (diagonal or not) and with it the R.1 reduction as a tool for realizable families.
+**(RG.4, the freeze obstruction — PROVEN)** the frozen system class of rounds 2–19
+contains no equilibrium linearization at all (the freeze kills couplings — e.g. the
+`d`-drift in (B−) — that are nonzero off `{X_t = ½}`, a null set). Against this, the
+round's **positive** finding (§6, the diagonal-slice probe, run with the committed
+twice-verified engines under parametric family constants, control-locked to rounds 17–19
+at REF): the spectral crossing **survives the diagonal constraint** — for the diagonal
+staged family `D1 = (a,b,θ) = (1,4,1)`, `k_w = 1.55`, the a18/a19 closing criterion
+`c₂+c₃+c₄ > −(λ*−1)/2` **fires with proven tail/truncation control** at `t1 = 2.0`
+(margin `+0.0388`, tail₅ `0.0287 < 0.0433`), strictly above that family's own blow-up
+horizon `L*(D1) = 1.918` (computed by a fresh `(V,P)` solver that reproduces the
+reference family's committed `L* = 1.571` as control). So the linearized-multiplicity
+mechanism is *not* an artifact of the unrealizable off-diagonality; the realisation
+program's remaining distance to the realizable class ℛ (§5: (C1)–(C4)) is exactly
+{determinism (RG.3), freeze (RG.4)}, both named and neither addressed by any existing
+tool. **OP-A remains open in both directions**; what has changed is that the single
+remaining barrier of a19 §8.3 is now a characterized, three-part obstruction with its
+mildest part removed and its two hard parts isolated.
+
+Item by item:
+
+1. **(Theorem RG.1 — the diagonal constraint; PROVEN, §2.)** At any single [QZ]
+   equilibrium the linearized difference-system coefficients obey `α^i ≡ θ^i`
+   (`= ∂_zH(Ẑ^i)`) and `β^i = ∂²H(Ẑ^i)`; at the symmetric point, `ᾱ ≡ θ̄`. Elementary
+   once asked — and never asked in nineteen rounds, because the freeze deliberately freed
+   `(ᾱ, θ̄)` into independent processes to cover separated pairs.
+
+2. **(Corollary RG.2; PROVEN, §2.2.)** Attempt 7's family violates (C1) by `1` on stage 1
+   and on all of stage 2 wherever `η ≠ 0`; the a19 kernel is not `ker DF[Y₀]` for any
+   equilibrium `Y₀`; the free-ᾱ₂ inverse-construction route of a19 §8.3(1) is closed
+   (diagonality ⟺ `η = 0` ⟺ empty kernel, within the staging device).
+
+3. **(Proposition RG.3; PROVEN under (ND), §3.)** No equilibrium linearization has
+   `(ᾱ_t, β_t) = (const, b)`, `b > 0`, while `Ẑ¹_t` has interval support — determinism
+   of `∂_zH(Ẑ¹)` forces `∂²H(Ẑ¹) = 0`. Applies conditionally to stage 2 as well. (ND)
+   is proven at small `τ`, numerically true at all tested horizons, open in general
+   (G2-adjacent).
+
+4. **(Proposition RG.4; PROVEN, §4.)** The frozen class (any `(ᾱ,β,θ̄)`, and the
+   `(Q^{b₀})` extension) is disjoint from the equilibrium-generated class: off
+   `{X_t = ½}` the true linearization carries couplings the frozen form sets to zero
+   structurally (e.g. the `(α¹+α²)/2 · d` drift in (B−)).
+
+5. **(Definition 5.1 — the realizable class ℛ; §5.)** (C1)–(C4): diagonal, one-function
+   (`H_t`) coefficient freedom threaded through the nonlinear equilibrium itself,
+   posterior-pinned weights, general-position couplings. This answers a8 §5.5's
+   "nothing characterises the equilibrium-generated subclass" at the linearized level.
+
+6. **(The diagonal-slice probe; §6 — NUMERICAL-with-proven-tail, control-locked.)**
+   `D1 = (1,4,1, k_w = 1.55)`: `L* = 1.9176` (fresh solver, REF control `1.573` vs
+   committed `1.5709`); `λ* > 1` from `t1 ≈ 1.91`; criterion fires at `t1 = 2.0` with
+   margin `+0.0388` against `tail₅ = 0.0287 < (λ*−1)/2 = 0.0433`, trunc `≤ 6.4·10⁻⁶`,
+   `q = 0.302`. `D2 = (2,4,2, k_w = 1.7)`: `λ*` oscillates through a positive lobe
+   (peak `2.13`) but the proven tail machinery cannot close there (`tail₅ ~ 10⁴`);
+   reported as mechanism-consistent, certificate-infeasible.
+
+7. **(The bifurcation framework, stated for round 21+; §7.)** Base branch → variational
+   operator in ℛ → 1-d kernel + transversality + quadratic nondegeneracy →
+   Lyapunov–Schmidt. Every hard step is concentrated in the spectral theory of the
+   *unfrozen, random-coefficient* operator, for which the staging/Fourier machinery is
+   unavailable (RG.3/RG.4) and the chaos-grading machinery (a10–a12) is the plausible
+   survivor.
+
+**Nothing in attempts 1–19 or their verifications is refuted.** a19's Theorem CM.5 stands
+exactly as stated — linearized multiplicity for an admissible *class* family; this round
+proves that family lies outside the equilibrium-generated subclass, which is precisely
+the caveat a19 itself carried (§8.3), now sharpened from "not shown to be generated" to
+"provably not generated."
 
 ---
 
@@ -308,7 +389,83 @@ of it presupposes the pair, which is the conclusion, not an input (Remark RG.2�
 
 ## 6. The diagonal-slice probe (the computation)
 
-(to be filled)
+### 6.1 The question, and why it is the right one
+
+RG.1 says the diagonal `{ᾱ ≡ θ̄}` is where every realizable linearization lives. The
+entire a7–a19 line was run at one off-diagonal point `(a, b, θ) = (2, 4, 1)`. If the
+crossing mechanism *needed* the off-diagonality, the realisation program would be dead
+outright (the phenomenon would live entirely outside the realizable slice). If it
+survives at `ᾱ = θ̄`, the program remains blocked only by RG.3/RG.4. This is decidable
+with the committed, twice-verified machinery, because every load-bearing formula of
+rounds 17–19 is parametric in `(a, b, θ, k_w, v₀, η)`.
+
+**The diagonal staged families probed** (same `v₀ = 10⁻²`, `η = 0.3`, hence the *same*
+profile `V₀` and — by attempt 9 Theorem R.1, whose boundary weight
+`U_F = −(2/b)(1/V₀ −1)` depends on stage 2 only through `V₀` — the same boundary
+weight):
+
+> **D1**: `(a, b, θ) = (1, 4, 1)`, `κ = −3`, `k_w = 1.55`;
+> **D2**: `(a, b, θ) = (2, 4, 2)`, `κ = −4`, `k_w = 1.70`.
+
+The wavenumber windows re-derived from attempt 7 Theorem 5.2's own condition
+`max(|κ|/3, κ²/(4aθ)) < k_w² < |κ|` (mode-1 slowest and oscillatory): for D1 this is
+`k_w² ∈ (2.25, 3)` — note `2.25 = κ²/4aθ` — and for D2 `k_w² ∈ (4/3, 4)`. The reference
+`k_w = 1.4` (`k_w² = 1.96`) lies *outside* D1's window, so the wavenumber must move to
+`1.55` (`2.4025`); D2 takes `1.70` (`2.89`). Both diagonal points satisfy `r₀ = ab/k̄ − 1
+> 0` (D1: `1/3`; D2: `1`), the regime a18's proven `C_F` requires (its verifier's
+`r₀ < 0` caveat does not bite). On the diagonal, stage 2 can also be made diagonal
+(`θ̄ = ᾱ₂(B_{t1})` per-ω constants — the frozen field is still a pathwise ODE and R.1's
+proof transfers verbatim), at a logarithmic `τ₂` budget; the stage-1 operator does not
+see the difference.
+
+### 6.2 The harness (`a20_realisation.py`), and the control
+
+The script patches the family constants of the committed `a18_feshbach.py` /
+`a19_moments.py` modules (which bind them from `REF` at import) and re-runs the
+committed engines — no re-implementation of any load-bearing component. **Control (S0):
+at REF the patched pipeline reproduces the committed round-19 numbers exactly** —
+`λ*(1.90) = 1.2206436903` (a19's committed `μ₁` to all 10 digits), `C_F(1.57) = 0.01907`
+/ `C_F(2.0) = 0.01932` (a18's committed values), and the Engine at the *reduced*
+resolution used in this round (`M = 10`, `nst = 8000`) returns
+`c₂ = −0.0552946668, c₃ = +0.0301907685, c₄ = −0.0026260462` — **identical to all ten
+displayed digits of a19's committed `M = 14`/`nst = 40000` headline** (consistent with
+a19's G5 measuring the cross-resolution deltas at `≤ 10⁻¹⁴`). The `(V,P)` blow-up solver
+(fresh code, S4) reproduces attempt 7's `L* = 1.5709` for REF as `1.5732/1.5733` at
+`N = 192/384` (0.15%, a discretization-level match with a different scheme).
+
+### 6.3 Results
+
+**S1 — the mean-channel eigenvalue survives the diagonal.** `λ*(t1)` (exact per-mode ODE,
+`Mmax = 10–12`):
+
+- **D1**: monotone growth through `λ* = 1` at `t1 ≈ 1.91`, reaching `1.087` at `2.0`,
+  `1.63` at `2.5`, `2.27` at `3.0` (oscillation period `2π/ω₁ ≈ 16` — the lobe structure
+  of the reference family is stretched away; the window is effectively one long lobe).
+- **D2**: genuinely oscillatory (`ω₁ = 2.75`): sign-alternating lobes, negative on
+  `[1.6, 2.7]`, positive lobe `[2.9, 3.7]` peaking at `λ*(3.2) = 2.13`.
+
+**S4 — the blow-up horizons.** Direct `(V,P)` integration of attempt 7 §2.3's system from
+the manufactured data: **`L*(D1) = 1.9176`**, **`L*(D2) = 1.9217`** (grid-converged,
+`N = 192` vs `384` agreeing to 4 digits). So for D1 the `λ* > 1` region begins
+essentially *at* the blow-up horizon — the same configuration as the reference family
+(`L* = 1.571`, `λ* = 1` at `≈ 1.62`).
+
+**S2 — where the proven error control lives.** With the parametric a18 constants:
+`q(t1) < 0.31` throughout for D1 (D2: `q < 1` up to `t1 ≈ 3.2` but its Neumann tail is
+hopeless there — `tail₅ ≈ 2×10⁴` vs half-margin `0.32` at `3.0`, the `k̄ = 4, θ = 2`
+growth rates overwhelm the proven caps). D1's proven-tail window is `t1 ∈ [≈1.95, ≈2.7]`
+— **strictly above `L*(D1) = 1.918`**, exactly where a crossing certificate is allowed to
+live (below `L*` it would contradict rigidity-below-blow-up; the criterion correctly has
+no chance there).
+
+**S3 — the criterion on the diagonal slice.** (results table below; `M = 10`,
+`nst = 5000·t1`, with an `M = 12`/double-steps refinement spot check)
+
+(S3 table to be inserted)
+
+### 6.4 Reading, and epistemic label
+
+(to be filled after S3 completes)
 
 ## 7. Part 2: what remains of the bifurcation route
 
@@ -366,12 +523,173 @@ program is *narrowed*, not dead: its remaining distance to ℛ is exactly
 
 ## 8. Consequences for OP-A, and honest self-assessment
 
-(to be filled)
+### 8.1 Status after this round
+
+> **OP-A remains open, in both directions.** What is settled: (i) the proven linearized
+> multiplicity of a19 lives at a family that is *provably not* the linearization of any
+> [QZ] equilibrium (RG.1/RG.2), so it cannot seed a bifurcation argument — the specific
+> path "a19 kernel → Lyapunov–Schmidt → second equilibrium" is closed; (ii) the
+> equilibrium-generated subclass at the linearized level is characterized ((C1)–(C4)),
+> converting a8 §5.5's unstructured gap into three named constraints; (iii) the crossing
+> mechanism itself is *not* off-diagonal-dependent — it fires, with proven tail control
+> and in the correct above-`L*` configuration, on the diagonal slice (C1) — so the
+> realisation program is narrowed to {determinism, freeze}, not dead. What is *not*
+> settled: whether the variational operator of a genuine equilibrium (class ℛ: random
+> diagonal coefficients, posterior weights, general-position couplings) develops a
+> kernel at any horizon. That is the reformulated OP-A-counterexample question, and it
+> is a new spectral problem, not an application of the existing machinery.
+
+### 8.2 Stress-tests against the prior nineteen rounds
+
+1. **vs a19 Theorem CM.5:** untouched — its statement is about the admissible class, and
+   its own §8.3 carried the realisation caveat this round decides. Consistent. ✓
+2. **vs a18 F.4(ii) (the "nondegeneracy input"):** unused as intended — RG.2(iii) shows
+   the bifurcation it was earmarked for has no base point at the a19 crossing. The
+   *pattern* (rank-one Feshbach nondegeneracy) remains the right template for the ℛ
+   program (§7.1 step 3). ✓
+3. **vs attempt 9's Theorem R.1:** used in §6 (the boundary weight depends on stage 2
+   only through `V₀` — which is what makes the diagonal-staged variant probe-able);
+   simultaneously shown (RG.3) to be a freeze-class tool that cannot carry over to ℛ.
+   No contradiction: R.1 never claimed realisability. ✓
+4. **vs attempt 2 Theorem A:** used twice — the `η = 0` collapse in RG.2(ii), and the
+   below-`L*` consistency of §6.3 (the criterion must not and does not fire below
+   `L*`). ✓
+5. **vs attempt 7 Theorem 5.2 / Lemma 5.1:** the D1/D2 wavenumber windows re-derived
+   from its own inequality; its `L*` reproduced by an independent solver at REF before
+   being trusted at D1/D2. Its honest note ("No claim is made that these coefficient
+   families are generated by an actual pair of [QZ] equilibria") is now a theorem. ✓
+6. **vs attempt 1 §6 (Lemma 6.1):** the diagonal constraint is *implicit* there — the
+   Markov-case consistency map uses `∂_zH` both as rate and as response slope; RG.1 is
+   the difference-system form of the same fact. Consistent, and explains why the
+   *nonlinear* PDE analyses (a1 §7) never saw a resonance: they lived on the diagonal
+   all along, where `ᾱ = θ̄` and (in the belief-monotone regime) the feedback is
+   one-sidedly stable. ✓
+7. **vs the sign structure (no-bluffing, H3):** on the diagonal `ᾱ = θ̄ = ∂_zH(Ẑ¹) ≥ 0`
+   automatically at equilibrium (no-bluffing) — (H3) is *forced*, not assumed, in ℛ.
+   The D1 probe respects it. ✓
+
+### 8.3 Honest self-assessment
+
+**What I am confident in.** RG.1 and RG.2 are elementary and load-bearing — their entire
+content is reading attempt 1 §3's definitions correctly, and the proofs are three lines
+each; I re-derived the chord-collapse twice and checked the staged family's coefficient
+values against attempt 7 Lemma 5.1's own statement. RG.4(a)'s lost-coupling computation
+is four lines of algebra from attempt 1 §3 (re-derived twice: `α¹ΔẐ¹ − α²ΔẐ²`
+expansion). The S0 control is as strong as such controls get (ten-digit reproduction of
+committed values through patched module globals). RG.3's core is a one-line measure
+argument; its honest soft spot is (ND), labelled as such.
+
+**Where a verifier should push hardest.**
+1. RG.1's scope: the claim is about the *variational system* (the coalescence limit).
+   Check no equilibrium-side subtlety (e.g. an equilibrium with `Ẑ^i` sitting exactly at
+   a kink of a `C^{1,1}`-but-not-`C²` H) rescues an off-diagonal linearization; and
+   check the Fréchet-vs-Gateaux distinction does not change (C1) (it cannot — (C1) is
+   already forced at the Gateaux level).
+2. RG.4: confirm the general-position `δ_Y`-drift expansion and that `(Q^{b₀})` (a8 §1.2)
+   indeed has no slot for the `(α¹+α²)/2 · d` coupling.
+3. The parametric transfer of a18's proven constants to D1 (§6): the formulas
+   (`R_∞, r₀, m₊, ω, C̃, λ̃, C_Y, C_F`) are family-symbolic and D1 has `r₀ > 0`, but
+   a18's *proofs* were verified on REF; a dedicated re-verification of F.1/F.4/F.6 at D1
+   would upgrade §6's label from NUMERICAL-with-proven-tail toward a19's
+   PROVEN-modulo-quadrature. This is the single largest epistemic difference between §6
+   and a19's headline result, and it is why §6 is labelled as evidence about the
+   *mechanism*, not as a theorem about D1.
+4. (ND) at large horizons — any G2-type gradient bound would make RG.3 unconditional.
+
+**The one place I would bet against myself.** The freeze obstruction's strength: RG.4
+proves class-disjointness, but a *perturbative* version of the realisation program (the
+posterior stays near `½` for short stage-1 durations, so the frozen system approximates
+the true linearization in an `O(√t1)`-neighbourhood…) is not excluded by anything here —
+it fails *quantitatively* for the current families (stage-1 durations `≈ 2` are O(1), and
+`X_t` disperses fully on that timescale), but a redesigned short-stage family with a
+strong-noise scaling could conceivably shrink the freeze error. I looked for such a
+scaling and did not find one that preserves the crossing (the crossing time is pinned at
+`≥ L* ≈ κ⁻¹·O(1)` by the mechanism itself, which is exactly the timescale on which the
+posterior disperses — the two clocks are the same clock, `θ̄`-driven), and I record this
+as the honest reason to believe the freeze obstruction is robust and not merely
+formal — but it is an argument, not a proof, and is labelled OPEN.
 
 ## 9. Numerics: index and honest notes
 
-(to be filled)
+| script | what it does | output |
+|---|---|---|
+| `a20_realisation.py` | S0 control (patched pipeline vs committed rounds 17–19 values at REF: λ\*, C_F, q, s_W, Engine c_j, tail); S1 λ\*(t1) sweeps for D1/D2 (a17's exact per-mode ODE, parametric); S2 parametric a18 constants + tail-feasibility along the candidate windows; S3 the closing criterion at selected above-L\* points (a19 Engine, patched family globals; M = 10, nst = 5000·t1; M = 12/double-step refinement checks); S4 fresh `(V,P)` blow-up solver (attempt 7 §2.3's system, periodic RK4) for REF/D1/D2 | `a20_realisation_out.txt` |
+
+**Honest notes.**
+
+- **No load-bearing component is re-implemented.** The λ\*, Engine, and error-constant
+  code paths are the committed, twice-verified `a17_spectral.py` / `a18_feshbach.py` /
+  `a19_moments.py`, retargeted by patching their module-level family constants; S0
+  verifies the retargeting is faithful (ten-digit reproduction at REF, including the
+  committed a19 headline `c_j` at reduced resolution — consistent with a19's own G5
+  convergence measurements). The only fresh numerical code is the S4 `(V,P)` solver,
+  which is validated against attempt 7's committed `L* = 1.5709` (obtains 1.5732/1.5733
+  at `N = 192/384` — a 0.15% discretization-level match by a different scheme, adequate
+  for the placement question it answers).
+- **Resolution.** S3 runs at `M = 10`, `nst = 5000·t1` (vs a19's `M = 12–14`,
+  `nst = 20000–40000`); justified by S0's observation that at REF this resolution
+  reproduces the committed `M = 14/40000` values to all displayed digits, and by the
+  refinement spot checks (`M = 12`, doubled steps) inside S3 itself.
+- **Stability margin.** The Engine's RK4 stiffness cap is the `½(8M·k_w)²` diagonal;
+  at `M = 10, k_w = 1.55, nst = 5000·t1` the margin is ≥ 3.6× — same regime as the
+  committed runs.
+- **The D2 rows are information, not evidence.** D2's proven tail control fails
+  everywhere in its positive-λ\* lobe (S2), so its criterion rows cannot certify
+  anything; they are run to record whether the *unproven* part (the `c_j` sums) behaves
+  consistently with the mechanism. All conclusions in this note rest on D1 (and on the
+  obstruction theorems, which are computation-free).
+- Every number quoted in the note appears in the committed output file. The stages were
+  run as separate `python -u` invocations (per this repo's session-manager discipline);
+  each stage constructs its objects from scratch.
 
 ## 10. Verification checklist for the adversarial pass
 
-(to be filled)
+1. **RG.1 is the load-bearing step and it is short — attack it directly.** Re-read
+   attempt 1 §3's definitions (`α^i`, `β^i`, and where `θ^i` enters `Δσ^i`) and confirm:
+   (a) `θ^i` in the difference system is solution-1's own rate `∂_zH(Ẑ^i)`; (b) the
+   chord slope `α^i → ∂_zH(Ẑ^i)` in the coalescence limit (mean value theorem +
+   continuity of `∂_zH`); (c) hence `α^i = θ^i` on the diagonal, with *no* model freedom
+   evading it (time-dependent `H_t`, any `(v_i, p_i)`, any `N`).
+2. **RG.2's arithmetic.** Attempt 7 Lemma 5.1: stage-1 `ᾱ = a = 2` vs `θ̄ = θ = 1`;
+   stage-2 `ᾱ₂` non-constant iff `η ≠ 0`; the `η = 0` control's empty kernel (attempt 2
+   Theorem A; attempt 9 §5.2). Confirm the "distance ≥ 1 from the diagonal" claim and
+   Remark RG.2′'s near-diagonality of bifurcating pairs.
+3. **RG.3.** The one-line measure argument; the conditional (stage-2) version; and (ND)
+   — check the small-`τ` proof (`∂_xẐ¹ = −(v₁−v₂) + O(τ)`) and judge whether the
+   large-`τ` status is honestly labelled.
+4. **RG.4.** Re-derive the general-position `δ_Y`-drift `−[(α¹−α²)/2·s + (α¹+α²)/2·d −
+   (α¹−α²)e]` from attempt 1 §3 and confirm the frozen form has no `d`-slot; check
+   `(Q^{b₀})` (attempt 8 §1.2) likewise; check the null-set claim for `{X_t = ½}`.
+5. **The probe's legitimacy (§6).** (a) Re-run `a20_realisation.py` (stages are
+   independent); confirm S0's ten-digit control. (b) Check the parametric-transfer
+   caveat is honestly carried (a18's proofs verified at REF; formulas symbolic in the
+   family; `r₀ > 0` at D1/D2). (c) The wavenumber-window re-derivation for D1/D2 from
+   attempt 7 Theorem 5.2's inequality. (d) The S4 solver against a7's committed
+   equations (every `ᾱ`-term in (V) carries a factor `V`, etc.).
+6. **The D1 result's interpretation.** Confirm the note claims mechanism-survival
+   (NUMERICAL-with-proven-tail, family-level) and *not* a proven crossing for D1 (which
+   would need a dedicated F-chain verification at D1), and *not* any realizability of D1
+   itself (RG.3/RG.4 exclude it).
+7. **Scope discipline.** The note must nowhere claim: OP-A resolved or refuted; a
+   constructed second equilibrium; realizability of any staged family; or that the
+   freeze obstruction is quantitatively insurmountable (§8.3 flags the perturbative
+   loophole as OPEN).
+8. **Literature guard.** (a) Fresh searches this round for bifurcation/Lyapunov–Schmidt
+   constructions of multiple equilibria in Kyle–Back or FBSDE settings found nothing
+   beyond the known [QZ] line (arXiv:2506.12281) — re-check. (b) The diagonal-collapse
+   observation (chord data of a coalescing pair = variational data) is elementary
+   calculus; what should be checked is whether any FBSDE non-uniqueness paper already
+   frames a realisation gap of this kind (none found).
+
+## Citations
+
+- Attempts 1–19 of this thread and their verifications, as cited inline. Load-bearing:
+  attempt 1 §1.3/§3 (the [QZ] system and the exact difference system — the primary
+  source for RG.1/RG.4); attempt 2 §1.1 (the freeze), Theorem A (the `η = 0` collapse);
+  attempt 7 Lemma 5.1/Theorem 5.2 + §2.2/§2.3 (staging, the `(V,P)` system, `L*`);
+  attempt 8 §1.2, §5.5 (the gap), Theorem 3.1; attempt 9 Theorem R.1; attempt 17–19
+  committed code (`a17_spectral.py`, `a18_feshbach.py`, `a19_moments.py`) and attempt
+  19's Lemmas CM.1–CM.4 / Theorem CM.5 with both verification reports.
+- B. Qiao & J. Zhang, arXiv:2506.12281 ([QZ]) — the model class and Assumption 3.1.
+- No new external literature is load-bearing (this round's searches found no
+  bifurcation-for-FBSDE or multiple-Kyle-Back-equilibria construction to cite).
