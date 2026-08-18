@@ -111,7 +111,8 @@ Item by item:
    x-derivative of the equilibrium PDE plus two exact identities: S = ∂ₓσ (the
    implicit-function derivative of the consistency fixed point — measured at relative
    1.5·10⁻³ along the computed branch) and R = ∂ₓX̄ (measured 3.5·10⁻³); the full
-   (Q_ℛ)-residual check passes at finite-difference level (interior relative ~10⁻⁴).
+   (Q_ℛ)-residual check passes at finite-difference level (deep-interior relative
+   ~10⁻³).
    (REG) = u_i ∈ C^{1,2} with bounded ∂ₓu, ∂²ₓu up to the (degenerate) boundary — Gap
    G2's regularity half, honestly a hypothesis.
 
@@ -412,10 +413,12 @@ which is (Q_ℛ). Boundedness and U^i_T = 0 (u_i(0,·) ≡ 0) are part of (REG).
 **Numerical lock (`a21_quadratic_family.py` ID1/ID2; NUMERICAL).** Along the computed
 Q(1,3) branch (§6): `max|S − ∂ₓσ| = 1.5·10⁻³ / 2.2·10⁻³` at τ = 2 / 5 (relative
 1.5·10⁻³ / 3.3·10⁻³ — finite-difference level), `max|R − ∂ₓX̄| = 3.5·10⁻³` (debug
-pass), and the full (Q_ℛ)-residual `max|u^i − (Q_ℛ)^i|` is at the level of the
-third-x-derivative finite-difference noise (deep interior ~10⁻³–10⁻⁴ of scale; the
-max-norm figure, ~3–5% of scale, is concentrated in the near-boundary layer where the
-one-sided stencils degrade). An initial run had a factor-2 time-stencil bug in the
+pass), and the full (Q_ℛ)-residual `max|u^i − (Q_ℛ)^i|` on the deep interior
+x ∈ [0.15, 0.85] is 5.6·10⁻³/5.0·10⁻³ (τ = 2, scale 3.45) and 6.9·10⁻³/6.1·10⁻³
+(τ = 5, scale 7.46) — relative ~10⁻³, third-x-derivative finite-difference level; the
+max-norm figure over the wider core (3–5% of scale) is concentrated in the
+near-boundary layer where the one-sided stencils degrade — both figures in the
+committed output. An initial run had a factor-2 time-stencil bug in the
 ∂_τw finite difference (spanning two steps, dividing by one) producing an O(1) fake
 residual; found, fixed, and the fixed check passes — recorded honestly since the
 committed output supersedes it.
@@ -460,3 +463,287 @@ finishes. ∎
    staging) is resolved or moot there.
 
 ---
+
+## 6. The explicit realizable family Q(c, R) — task step 2
+
+### 6.1 Specification (PROVEN admissibility)
+
+> **Q(c, R):** `H(z) = z²/(2c)` for |z| ≤ R, `= (R/c)|z| − R²/(2c)` beyond; here
+> c = 1, R = 3. Then ∂H = clip(z, −R, R)/c (bounded by Θ = R/c = 3, Lipschitz
+> L₁ = 1/c = 1), H convex, H(0) = 0, ∂H(0) = 0 — [QZ] Assumption 3.1 admissible.
+> Values ±1, priors (½, ½).
+
+On the event `{|Ẑ^i| ≤ R}` the linearization data are
+
+> **β^i ≡ 1/c (deterministic constant), θ^i = α^i = Ẑ^i/c (random, affine in the
+> operating point, riding the posterior), x = the true posterior** —
+
+the minimal-randomness member of ℛ: all coefficient randomness is carried by θ^i, and
+β is the simplest possible. Note the consistency with RG.3: the determinism obstruction
+binds α (θ), never β — a realizable family can and here does have deterministic β
+while its rates are genuinely random. Together with §1.2's flat-cost anchor (β = 0,
+everything deterministic, kernel empty) this brackets the realizable class's
+deterministic boundary exactly.
+
+### 6.2 The computed branch (NUMERICAL; `a21_quadratic_family.py` MAIN)
+
+Solver: attempt 1's own backward-PDE architecture (vectorized Newton on the consistency
+root — perfectly conditioned since ρ_gen ≥ 1 — explicit time stepping), M = 201,
+dτ = 2·10⁻⁵ to τ = 8, refinement M = 301, dτ = 10⁻⁵ near the crossing. **Control
+(CTRL):** the same solver on attempt 1's reference model reproduces the committed §7.1
+gain table — gain(1/2/3) = 0.3024/0.6425/0.9714 vs committed 0.302/0.643/0.971, and
+τ\* = 3.0907 vs committed 3.0902 — at coarse resolution (M = 101), validating the
+harness against a twice-adversarially-verified target before it is trusted on Q(1,3).
+
+Q(1,3) branch findings (all rows in the committed output):
+
+1. **Signs exact at every τ ≤ 8:** min_x Ẑ¹ = 0 = max_x Ẑ² (no-bluffing, equality
+   only at the degenerate boundaries, as in attempt 1 §7.4) and w₁ ≤ 0 ≤ w₂
+   (belief-monotonicity) — (SGN) holds on the whole computed branch.
+2. **The cap is never active:** max_x |Ẑ^i| = 2.0000 < R = 3 at every τ (the sup is
+   the boundary value |A_i| = 2; the w_iσ contribution is inward) — so along the
+   branch the model is *exactly* quadratic and β^i ≡ 1 exactly, PROVEN given the
+   branch (the margin is 1.0, far above numerical error).
+3. **Gain crossing:** g(τ) = max_x |ψ′| is 0.377/0.651/0.881 at τ = 0.5/1/1.5 and
+   crosses 1 at **τ\*_quad = 1.7945 (M = 201) / 1.7885 (M = 301)** — grid-stable to
+   0.4%. Beyond it g grows without saturation (2.02 at τ = 5, 3.50 at τ = 8) —
+   *faster* than the reference model (which reaches only 2.7 by τ = 10), exactly
+   because ∂²H ≡ 1/c has no self-quenching. Q(1,3) enters the
+   beyond-every-Lipschitz-certificate regime at horizon ≈ 1.79.
+4. **The weight certificate:** min_x ρ_gen = 1.00000 (attained at the boundaries,
+   where x(1−x) = 0) and max_x ρ_gen = 1 + g at every τ — 2.08 at the crossing, 4.50
+   at τ = 8. The variational solve is *best*-conditioned exactly where the gain is
+   largest. This is the measured content of Theorem V.1(ii) along a genuine
+   equilibrium branch.
+5. **Housekeeping:** symmetry u₂(τ,x) = u₁(τ,1−x) at 10⁻¹⁵–10⁻¹⁶; boundary identity
+   u₁(τ,0) = τH(2) = 2τ at ≤ 7·10⁻¹¹.
+
+### 6.3 Why this family is the right seed
+
+Any future round attacking the remaining conditional gaps needs a concrete realizable
+family in the interesting regime (beyond its own Lipschitz frontier) with the simplest
+possible coefficient structure. Q(1,3) is that: its variational system has β ≡ 1,
+θ^i = Ẑ^i(t, x_t) explicit affine functions of the state, x_t an explicit diffusion,
+and everything tabulated by the committed solver. A G2-attack (prove (REG)/(SGN) for
+this H), a G2-refutation hunt (find gradient blow-up for some other H), or a
+non-Markov analysis would all start here.
+
+---
+
+## 7. Task step 3, honestly scoped: what transfers, what is needed, what is moot
+
+**What was expected.** The mandate (a20 §7.2) flagged "the a10–a12 chaos grading is the
+plausible survivor" for the realizable-slice spectral problem, with staging/Fourier
+machinery unavailable by RG.3/RG.4.
+
+**What is actually the case (this round's finding).** On the *Markov* realizable slice
+there is no spectral problem left to attack, conditionally: the kernel question
+collapses to field existence (V.2), the field is the equilibrium's own gradient (V.3),
+and its global health is Gap G2 — a **PDE-regularity question** (degenerate quasilinear
+system on [0,1]: Bernstein/Krylov–Safonov-type gradient bounds, sign propagation by
+maximum principle, exactly the program attempt 1 §8.5 sketched), not a spectral one.
+None of a9–a19's machinery is needed there — and none of it transfers either, which no
+longer matters. The honest inventory:
+
+| machinery | transfers to ℛ (Markov)? | needed? |
+|---|---|---|
+| a2/a5/a8 verification pattern (Λ, ν, M) | YES — rebuilt in general position (V.2) | load-bearing |
+| a1 Lemma 6.1 (one-sided consistency) | YES — it *is* ρ_gen ≥ 1 (V.1) | load-bearing |
+| a7 normalised coordinates / wave mechanism | no (freed-family device) | moot (its analogue = G2 failure) |
+| a9 R.1 staging reduction | no (RG.3) | moot |
+| a10–a12 chaos grading / Hermite decay | not needed in the Markov sector | future: non-Markov regime only |
+| a13–a19 energy/Riemann/spectral chain | no (frozen-operator-specific) | moot |
+
+**Where the chaos grading could still matter.** [QZ]'s own caveat — the unique
+small-time equilibrium "may not be Markovian" — means the realizable class may contain
+non-Markov equilibria, for which no PDE gradient field exists and V.3 has no analogue.
+There, a field would have to be constructed as a genuinely random (Q_ℛ)-solution, and
+the chaos/Hermite decay theory (built family-agnostically in a10–a12) is the natural
+candidate toolbox. But: no concrete non-Markov [QZ] equilibrium is known (existence of
+*any* is open beyond [QZ]'s abstract small-time solution), so this is a direction
+without a target — honestly OPEN, not a program.
+
+**Literature (fresh searches this round).** (i) No new [QZ] follow-up with
+beyond-small-time uniqueness/multiplicity content (the arXiv:2506.12281 line unchanged).
+(ii) A 2026 preprint (arXiv:2601.09872, continuous-time Kyle with price-responsive
+traders) reports "potential multiplicity of equilibria" under strong feedback in a
+*different* (Gaussian/Kalman, momentum-trader) model — thematically consonant with this
+thread's feedback-gain picture, not load-bearing for OP-A (different model class, no
+[QZ]-style admissibility). (iii) Nothing found on bifurcation/variational-kernel
+analysis of FBSDE equilibria — the general variational-FBSDE literature concerns
+regularity/stability, not multiplicity. No new external citation is load-bearing.
+
+---
+
+## 8. Consequences for OP-A, and honest self-assessment
+
+### 8.1 Status after this round
+
+> **OP-A remains open, in both directions.** What this round settles: (i) the class-ℛ
+> variational system is written down exactly, with all coefficient bounds automatic and
+> the RG.4 couplings explicit (V.0 — task step 1 closed); (ii) its decoupling weight is
+> ρ_gen = 1 − ψ′ ≥ 1 under the equilibrium sign structure — attempt 1 Lemma 6.1
+> resurfacing as the exact invertibility condition, with the frozen ρ of rounds 2–19 as
+> its x ≡ ½ shadow (V.1); (iii) rigidity given an admissible field, in general
+> position, against arbitrary path-dependent competitors (V.2, PROVEN); (iv) the
+> admissible field for a Markov equilibrium is its own gradient field (V.3,
+> PROVEN-modulo (REG)); hence (v) **conditionally on Gap G2 (+ branch existence), the
+> realizable variational operator has trivial kernel at every horizon — the
+> bifurcation route to an OP-A counterexample has no crossing to find on the
+> belief-monotone Markov branch, and the a17–a19 crossing is a frozen-slice phenomenon
+> that realisation (conditionally) reverses rather than merely blocks.** What it does
+> NOT settle: G2 itself ((REG)+(SGN)); branch existence beyond small time; non-Markov
+> equilibria; finite-separation (non-bifurcation) multiplicity; the positive
+> (uniqueness) direction of OP-A, for which kernel-triviality of one branch's
+> linearization is necessary-for-bifurcation but far from sufficient globally; and all
+> of OP-B.
+
+### 8.2 The updated counterexample map (the honest replacement for a20 §7's roadmap)
+
+An OP-A counterexample must now come from one of:
+
+1. **G2 failure**: an admissible H whose equilibrium loses belief-monotonicity or has
+   gradient blow-up at finite horizon (making V.3's field inadmissible and — by the
+   a8-Theorem-5.1 dichotomy pattern — opening a kernel). This is the realizable
+   analogue of a7's manufactured V₀ → 0, but with the manufacturing dial removed: the
+   initial data of the realizable "field flow" are pinned by the equilibrium itself.
+   No candidate exists; the signs are structural (convexity + ∂H(0) = 0 + the
+   self-stabilizing filter loop); 21 rounds of numerics on three different H's show
+   the opposite (gradients bounded, signs exact, ρ_gen moving away from degeneracy).
+   My honest assessment: this direction is *unpromising but is the only live one* in
+   the Markov sector, and a serious attack on it is identical to a serious attack on
+   proving G2 — the same PDE estimates decide it either way.
+2. **Non-Markov equilibria**: no example known, no existence theory beyond [QZ]'s
+   abstract small-time result, no field theory (§7). Fully open, no tool.
+3. **Finite-separation multiplicity** (two far-apart equilibria, no bifurcation):
+   governed by chord systems, not linearizations (Remark RG.2′ applies verbatim);
+   outside every tool in 21 rounds.
+
+Conversely, the *positive* program (Conjecture A) now has a precise conditional
+skeleton: G2 (+ branch existence) ⇒ no Markov-branch bifurcation at any horizon; a
+nonlinear uniqueness statement would additionally need the chord-system analogue of
+V.2 — attempt 1's Gap G1 in general position — which this round does not touch.
+
+### 8.3 Honest self-assessment
+
+**What I am confident in.** V.0–V.2 are complete: the algebra is machine-checked
+(twelve identically-zero residuals), the V.2 proof is self-contained and follows the
+twice-adversarially-verified a5/a8 pattern with the new (harder) general-position
+bookkeeping done by sympy, and every constant in it is explicit. The frozen dictionary
+(V.1(iii)) and the freeze specialization checks tie the new system to the old one at
+exactly the right seam. The CTRL reproduction of attempt 1's committed table validates
+the numerical harness independently.
+
+**Where a verifier should push hardest.**
+1. **V.0's completeness**: that the coalescence limit of attempt 1 §3's difference
+   system is exactly (VF)+(VB) — i.e. no linearization term is dropped (the Δθ^i-terms
+   inside both Δσ¹ and ΔX̄, and the σΔX̄ drift, are the easy ones to lose). Re-derive
+   by hand from (F)+(B) directly, as S1 does symbolically.
+2. **V.2's integrability bookkeeping**: ΔY ∈ 𝒮² from the equation; the true-martingale
+   justification; whether ess inf ρ_gen > 0 plus (U,û) ∈ L^∞ really bounds everything
+   used (S, D, R, M̃, (I−U⊗p)^{-1}) — I claim yes and the formulas are explicit.
+3. **V.3's (REG)**: the boundary is degenerate (σ vanishes at x ∈ {0,1}); my (REG)
+   asks for classical regularity up to the boundary, which is stronger than what the
+   interior argument needs and is where a sharper statement (weighted spaces) would
+   live. The numerics support it; the label PROVEN-modulo is doing real work.
+4. **The honest process note**: the first ID2 run had a factor-2 stencil bug (fake
+   O(1) residual); the committed script and output are the fixed ones; the debug
+   trail is described in §5.1. Re-run both.
+5. **Scope discipline**: the note must nowhere claim OP-A resolved, G2 proven, the
+   frozen results refuted, or the a17–a19 crossing "wrong" — it is a theorem about a
+   different (unrealizable) operator, and Corollary V.4 is *conditional*.
+
+**The one place I would bet against myself.** (REG) up to the degenerate boundary. If
+the equilibrium's u_i genuinely loses C¹-up-to-boundary at large τ for some admissible
+H (the numerics say gradients grow roughly linearly in τ — bounded on every fixed
+horizon, but the constant grows), then V.4's field argument needs a localized/weighted
+refinement near x ∈ {0,1} (where, note, the *kernel dynamics are themselves degenerate*
+— σ and all p_j vanish — so the boundary should be harmless; making that precise is a
+concrete, bounded task for a verifier or a future round rather than a hole I can wave
+away).
+
+---
+
+## 9. Numerics: index and honest notes
+
+| script | what it does | output |
+|---|---|---|
+| `a21_symbolic.py` | S1 the general-position system, reduction + freeze + RG.4 couplings; S2 the D-solve, ρ_gen = 1 − ψ′, closed forms; S3 the verification identity (integrand + drift, ξ-freeness, M̃); S4 sign decomposition + 2·10⁵-draw grid + frozen dictionary — all residuals identically 0 | `a21_symbolic_out.txt` |
+| `a21_quadratic_family.py` | CTRL: reference-model gain table vs attempt 1 §7.1 (harness validation); MAIN: Q(1,3) branch to τ = 8 (signs, cap margin, gain, ρ_gen range, symmetry/boundary residuals), crossing bisection + M = 301 refinement, ID1 (S = ∂ₓσ) and ID2 ((Q_ℛ)-residual) checks at τ = 2, 5 | `a21_quadratic_family_out.txt` |
+
+**Honest notes.**
+- The ID2 finite-difference check uses third x-derivatives by repeated central
+  differences; its max-norm residual (3–5% of scale) is concentrated in the
+  near-boundary stencil-degradation layer; the deep-interior residual is the honest
+  headline and is reported separately in the committed output.
+- The first MAIN run (superseded, not committed) had the §5.1 factor-2 stencil bug in
+  ID2's ∂_τw term; ID1 and all branch rows were unaffected (bit-identical across the
+  two runs).
+- The gain-crossing value τ\*_quad = 1.789 is a two-grid interpolation (0.4% spread),
+  adequate for its purpose (locating the interesting regime), not a five-digit claim
+  like attempt 7's L\*.
+- No experiment in this round bears on non-Markov equilibria or on (REG)'s truth
+  beyond the tested horizons; nothing here is evidence about OP-B.
+
+---
+
+## 10. Verification checklist for the adversarial pass
+
+1. **V.0 is the foundation — attack it directly.** Linearize attempt 1 §1.3's (F)+(B)
+   by hand (do NOT start from the difference system if you want independence; the
+   coalescence route via attempt 1 §3 + RG.1 is the cross-check). Confirm every term
+   of ΔX̄ and Δσ¹, the conservation reduction ΔX² = −ΔX¹, v·ΔX = 2ξ, and the freeze
+   specialization residuals of S1.
+2. **V.1**: re-derive p₀, p₁, p₂, r₀, r₁, r₂ independently; confirm the rank-one
+   determinant; confirm ρ_gen = 1 − ψ′ against attempt 1 Lemma 6.1's own display
+   (ψ(σ) = x(1−x)[∂H(A₁+w₁σ) − ∂H(A₂+w₂σ)]); confirm the frozen dictionary against
+   attempt 2 §1.1 (U_frozen = (U¹−U²)/2 needs the σ_Y-field = 0 identification —
+   check whether the dictionary requires W_frozen = (U¹+U²)/2 = 0 and whether that is
+   consistent or a scope restriction [it is the symmetric-sector statement; the full
+   frozen field has both components and the dictionary as stated maps onto the
+   δ_Y-component — verify this is honest]).
+3. **V.2 is the load-bearing theorem and its proof is short — re-derive it.** The two
+   identities of Step 1 by hand for one component; the (Q_ℛ)-cancellation is the
+   general-position analogue of a8 Lemma 2.2's ∂_e-check — re-run S3 and re-do the
+   ξ-coefficient extraction independently. Check the energy step's constants and the
+   final inversion. Check that no step uses ξ₀ = 0 before Step 3.
+4. **V.3**: re-derive the implicit-function identities S = ∂ₓσ, R = ∂ₓX̄ by hand;
+   re-derive the x-differentiated PDE; check the Itô-drift sign conventions
+   (∂_t = −∂_τ, state drift −σX̄). Re-run ID1/ID2; push the finite-difference
+   resolution if cheap. Scrutinize (REG)'s boundary content per §8.3.
+5. **CTRL**: confirm the harness reproduces attempt 1 §7.1 (independently re-run;
+   optionally at M = 201 to see the committed five-digit τ\*).
+6. **Q(1,3)**: confirm cap-inactivity is exact (the branch never sees the cap, so the
+   quadratic model's linearization data are exactly as claimed); confirm the sign
+   columns; confirm τ\*_quad at a third grid if desired.
+7. **Consistency sweep**: V.4 vs a19 CM.5 and a20 §6 (the frozen crossings) — the
+   note's claim is that they are about a different operator whose field fails; check
+   the a8 Theorem 5.1 dichotomy reading. Also check Remark V.2′(ii)'s claim that the
+   freed-ᾱ dial "has no slot" in the realizable system.
+8. **Scope discipline**: the note must nowhere claim OP-A resolved/refuted, G2
+   proven, a17–a19 refuted, or V.4 unconditional. Check §0, §5.2, §8.1 say
+   "conditional" wherever they must.
+9. **Literature guard**: re-run the searches (Kyle-Back uniqueness 2026; variational
+   FBSDE bifurcation); check arXiv:2601.09872 is honestly characterized as
+   thematic-only; check no known theorem already gives V.2 (the linear-FBSDE
+   uniqueness literature — Yong's solvability, Ma–Wu–Zhang–Zhang decoupling fields —
+   is the place to look; the general-position system's z-coupled forward diffusion
+   with random coefficients is outside their stated scope, as it was for the frozen
+   case in a5/a8, but re-verify).
+
+## Citations
+
+- Attempts 1–20 of this thread and their verifications, as cited inline. Load-bearing:
+  attempt 1 §1.3/§3 (the [QZ] system, the exact difference system), §6 (Lemma 6.1 —
+  now the structural core), §7 (the reference branch and gain table), §8.5 (Gap G2,
+  the conditional-theorem promissory note); attempt 2 §1.1/Theorem A (the freeze seam);
+  attempt 5 Theorem 5.3 / attempt 8 Lemma 2.2, Theorem 3.1, Theorem 5.1 (the
+  verification pattern and the field/kernel dichotomy); attempt 6 Theorem 2.3 (frozen
+  ρ ≥ 1); attempt 7 (the freed-family blow-up, for contrast); attempt 20 RG.1–RG.4,
+  Definition 5.1, §6–§7 (the mandate).
+- B. Qiao & J. Zhang, arXiv:2506.12281 ([QZ]) — the model class, Assumption 3.1, and
+  the "may not be Markovian" caveat that bounds §7's scope.
+- arXiv:2601.09872 (2026, continuous-time Kyle with price-responsive traders) —
+  thematic context only (multiplicity under strong feedback in a different model
+  class); not load-bearing.
+
