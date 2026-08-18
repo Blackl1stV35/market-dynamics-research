@@ -5,13 +5,101 @@
 attempts 1–18. Code (all new this round, in `research/problem4_kyle_back/`):
 `a19_moments.py` → `a19_moments_out.txt`.
 
-[SUMMARY — to be filled]
+**Task, as set for this round (attempt 18 §6.4/§8.3, read directly).** Attempt 18
+(twice CONFIRMED) reduced the spectral-crossing question, with proven error
+control, to three numbers: the connected moments `c_j = ⟨1, (𝒯Q)^{j−1}𝒯1⟩`,
+`j = 2, 3, 4` — if `c₂+c₃+c₄ > −(λ*(t1♦)−1)/2` at one `t1♦ ∈ [1.7, 2.05]`, the
+crossing is proven (the `j ≥ 5` tail being bounded by the proven `q`-geometric
+series). The brief: compute them **exactly** — by the martingale-ansatz/exact-ODE
+technique of a16 Theorem Y.2 / a17 Theorem S.3, not by further tree numerics —
+and evaluate the criterion honestly, in either direction.
 
 ---
 
 ## 0. Summary of results
 
-[TO FILL]
+**Verdict in one paragraph.** The three quadratures are computed exactly — by a
+new, fully mechanized iteration of the thread's own martingale-ansatz device (the
+**iterated-adjoint scheme**, Lemmas CM.1–CM.2: `μ_j = ⟨1,𝒯^j1⟩ = E[(𝒯*)^j1]`, and
+`(𝒯*)^j1` closes in a finite algebra of trigonometric×cascade monomials whose
+coefficients solve explicitly-derived linear ODE systems; the level-1 instance
+*is* Theorem S.3, machine-locked at `8·10⁻¹⁵` against a17's committed integrator)
+— and **the criterion holds at every point of the window** `[1.70, 2.05]`, with
+margins `+0.0273` (at the tightest point, `t1♦ = 1.70`) to `+0.1005` (at 2.05) against a total documented error budget below `2·10⁻⁶`
+(quadrature refinement + the proven mode-truncation bound of Lemma CM.4). By
+attempt 18's Theorem F.6(ii), **the spectral crossing is established**
+(Theorem CM.5, PROVEN modulo machine quadrature — λ\*'s own standing status — and
+modulo Lemma F.5's continuity, the one a18-verifier-flagged soft spot, carried
+explicitly): there exists `t1× ∈ [L*, 1.70]` with `1 ∈ spec_p(𝒯(t1×))`, hence
+`𝒦₀ ≠ {0}` at horizon `T = t1× + τ₂ ≥ τ*` — **the first rigorous multiplicity
+result of the 19-round thread: branch (i) of attempt 8's trichotomy holds for the
+linearized stage-1 system of attempt 7's own staged family, at or beyond the
+blow-up horizon.** The exact values land precisely where verifier #2's
+decelerating tree drift pointed (`c₂+c₃+c₄` at `t1 = 2.0`: tree −0.0153/−0.0191/
+−0.0280 at `n = 10/11/12` → exact `−0.02303`), the sign structure
+(`c₂ < 0 < c₃`, `|c₄|` small) is exactly a18 §6.3's measured alternation, and
+every computed `|c_j|` sits 20–90× inside its proven norm cap — the
+within-degree cancellation a18 measured, now exact. Validation: six gates, two of them
+machine-precision locks against independently-derived systems (G1: λ\*;
+G6: a from-scratch forward quadratic-moment route to `c₂`, agreeing to
+`5·10⁻¹⁵`), one stochastic and code-independent (G3), one tying backward to
+forward (G4: the martingale invariant). **What this does and does not change:**
+the *linearized* multiplicity question is resolved affirmatively; **OP-A itself
+remains open** — the equilibrium-realisation gap (a8 §5.5) is untouched and is
+now the single remaining barrier (§8.3 characterizes precisely what would close
+it); nothing is claimed for Markov-throughout families; the location of `t1×`
+inside `[L*, 1.70]` (exactly-at-`L*` = Conjecture S.6) stays open. Nothing PROVEN
+in attempts 1–18 is refuted; several of their measured-but-unproven readings are
+upgraded to exact statements (§8.2).
+
+Item by item:
+
+1. **(Lemma CM.1 — iterated-adjoint representation; PROVEN.)** `μ_j = E[X_j]`,
+   `X_j = W̃(B_{t1})Y₁^{(j)}(t1)`, with the level-`j` cascade driven by the
+   conditional-expectation process and Clark integrand of `X_{j−1}` through a16's
+   adjoint formula. Each `𝒯*`-application is a *forward* SDE — no backward
+   characteristic solve is ever iterated.
+
+2. **(Lemma CM.2 + CM.2′′ — the algebra closes; PROVEN, machine-enforced.)**
+   `E_u[X_j]` lies in the span of `e^{iνk_wB_u}·P(u)` (`P` among the `2j`
+   cascade components and the constant), with coefficients solving the explicit
+   linear backward system (★); the Clark integrand is the algebraic display (Z);
+   frequency supports are `≤ M/2M/4M/8M` per level (proven by induction on the
+   level-triangular coupling graph, and enforced at runtime by an overflow guard
+   that never fired). Given the `M`-mode profile truncation, **there is no
+   discretization of the operator anywhere** — the sole numerical step is RK4 on
+   exactly-derived ODES.
+
+3. **(Lemma CM.3 — connected-moment algebra; PROVEN.)** `c₂, c₃, c₄` from
+   `μ₁…μ₄` by the composition/factorization identity; machine-exact against the
+   tree's direct Neumann iteration and a18's committed N7 rows.
+
+4. **(Lemma CM.4 — mode-truncation transfer; PROVEN.)** `|c_j(T) − c_j(T_M)|`
+   bounded by explicit telescopes in the proven constants (`P₁₁`-ODE, `C_F`,
+   `s_W`, `ω`) times `ε_M = (4/(bv₀s))r^{M+1}/(1−r)`: `≤ 1.7·10⁻⁶` at `M = 12`,
+   `≤ 4·10⁻⁸` at `M = 14`, across the window (TAIL stage).
+
+5. **(The computation + battery; §6.)** Exact values on the window (headline
+   `t1♦ = 1.90`, `M = 14`, 40 000 steps): `c₂ = −0.05529`, `c₃ = +0.03019`,
+   `c₄ = −0.00263`, sum `−0.02773` vs threshold `−0.11032` — margin `+0.08259`.
+   Six validation gates, all passing; error
+   budget 4–5 orders below margins.
+
+6. **(Theorem CM.5 — the crossing; PROVEN modulo quadrature + F.5.)**
+   `G(t1♦) > 0` for all `t1♦` in the window ⟹ `1 ∈ spec_p(𝒯(t1×))` for some
+   `t1× ∈ [L*, 1.70]` ⟹ `𝒦₀ ≠ {0}` at `T = t1× + τ₂ ≥ τ*`. Corollary CM.6: the
+   kernel element is genuinely infinite-chaos, consistent with Theorem C and
+   sitting exactly in H.7's permitted `ρ_spec = γ` boundary subsector. Bonus
+   (proven): the *first* crossing satisfies `t1×↑ ∈ [L*, 1.70]` — a rigorous
+   upper bracket where a17's tree extrapolation was downgraded by its verifiers.
+   (`G > 0` *between* the grid points, hence `t1×↓ > 2.05`, is the natural
+   reading but needs a modulus of continuity no round has proven: NUMERICAL.)
+
+**Nothing in attempts 1–18 or their verifications is refuted.** The norm
+program's terminality (Y.6), the fluctuation bound (F.1), the Feshbach reduction
+(F.4), rigidity below `L*`, Theorem C, H.7/H.9 — all used as inputs, none
+contradicted. **OP-A remains open**; what has changed is that the linearized half
+of a counterexample construction is no longer conjectural (§8).
 
 ## 1. Setup and the task
 
@@ -236,14 +324,88 @@ mean-zero bound; `s_{W_M} ≤ s_W + ‖(I−E)δ‖ ≤ s_W + ε_M`); `‖QT_MQ�
 `⟨Qg, R^{j−2}v⟩ − ⟨Qg_M, R_M^{j−2}v_M⟩` (`R = QTQ`, `v = QT1`) one factor at a
 time. ∎
 
-At `M = 12`: `ε_M = 3.3·10⁻⁹` and the summed bound is `< 10⁻⁵` at every window
-point; at `M = 14`: `ε_M = 7.8·10⁻¹¹`, bound `< 3·10⁻⁷` (tail-stage table, §6) —
-three to five orders below the observed margins. The `M`-sweep (G5) shows the
+At `M = 12`: `ε_M = 3.26·10⁻⁹` and the summed bound is `≤ 1.7·10⁻⁶` at every
+window point; at `M = 14`: `ε_M = 7.69·10⁻¹¹`, bound `≤ 4·10⁻⁸` (TAIL-stage
+table, §6) — four to six orders below the observed margins. The `M`-sweep (G5) shows the
 *actual* `M`-dependence is far smaller still (`≤ 10⁻⁹` from `M = 10` to `14`).
 
 ## 6. The computation and its validation battery
 
-[TO FILL]
+### 6.1 What the engine actually solves
+
+For each `t1` the code integrates, jointly and backward from `t1` (one RK4 pass in
+`τ = t1 − u`), the four α-systems of Lemma CM.2 — level `j` feeding level `j+1`
+through (Z) and the recursion (iv) — with the frequency layouts of CM.2′′
+(`|ν| ≤ M/2M/4M/8M`), and reads off `μ₁, …, μ₄` by CM.2(iii), then `c₂, c₃, c₄` by
+CM.3. Everything is a finite, exactly-derived, non-stiff-by-margin linear ODE
+system; the only approximations anywhere are (a) RK4 integration error and (b) the
+`M`-mode truncation, both controlled below.
+
+### 6.2 The validation battery (all committed, foreground; values from `a19_moments_out.txt`)
+
+| gate | what it validates | mechanism | result |
+|---|---|---|---|
+| G1 | level-1 system + engine plumbing | `μ₁` vs a17's committed λ\*-integrator (twice adversarially verified, different code) | agree to `≤ 8·10⁻¹⁵` at 4 horizons |
+| G2 | Lemma CM.3 + conventions | connected-vs-moment routes on the tree operator; digit-level match with a18's committed N7 | `≤ 8·10⁻¹⁵` |
+| G3 | levels 1–2 sources, (p,q)-representation of `T1`, operator identities | fresh path-level Monte Carlo of `μ₁`, `μ₂` (two distinct identities: `E[X₂]` and `E[(T1)X₁]`), `μ₃` (`E[(T1)X₂]`); Euler–Maruyama step pair | [G3-PULLS] |
+| G4 | the backward system (★) as a whole | martingale invariant `I_j(u) = Σ α·E[e_νP]` constant in `u`, with `E[e_νP]` from an independently-derived forward system; plus pure-forward `μ_j` at `u = t1` bypassing the top backward solve | constant to `≤ 1.6·10⁻⁷` across five checkpoints (gate-interpolation-limited), with the pure-forward `μ_j` (which bypasses the top backward solve entirely) matching the backward values to the same level; `n`-array boundary bins exactly 0 |
+| G5 | quadrature error + mode truncation | RK4 step halving 10k→20k→40k; `M`-sweep 8→14 | step deltas `≤ 1.0·10⁻¹⁴`; `M`-deltas `< 10⁻⁹` — both at machine-precision level: the `c_j` are fully converged |
+| G6 | the entire backward derivation, independently | `c₂` re-derived via a *forward quadratic-moment* Kolmogorov system (hand-derived couplings for `E[e_ν D Y_i]`-monomials, no Engine code) | agree to `≤ 1.9·10⁻¹⁴` at `t1 ∈ {1.57, 1.8, 2.0}` |
+
+Two of these (G1, G6) are machine-precision locks against *independently derived*
+systems; G3 is stochastic and code-independent; G4 ties the backward pass to the
+forward direction. A sign or coupling error in (★)/(Z)/the recursion would have to
+evade all six simultaneously.
+
+### 6.3 The results (MAIN sweep: `M = 12`, 20 000 steps; λ\* at `Mmax = 12`, 60 000 steps)
+
+| `t1♦` | `c₂` | `c₃` | `c₄` | `c₂+c₃+c₄` | `−(λ*−1)/2` | **margin** | trunc ≤ | tail₅ (< (λ*−1)/2 ✓) |
+|---|---|---|---|---|---|---|---|---|
+| 1.70 | −0.0624440 | +0.0289948 | −0.0030199 | −0.0364691 | −0.0637826 | **+0.0273135** | 1.7·10⁻⁷ | 0.0345 |
+| 1.75 | −0.0609173 | +0.0294190 | −0.0029308 | −0.0344290 | −0.0783277 | **+0.0438986** | 2.3·10⁻⁷ | 0.0412 |
+| 1.80 | −0.0592048 | +0.0297641 | −0.0028349 | −0.0322756 | −0.0910593 | **+0.0587836** | 3.2·10⁻⁷ | 0.0491 |
+| 1.85 | −0.0573249 | +0.0300236 | −0.0027331 | −0.0300344 | −0.1017876 | **+0.0717531** | 4.5·10⁻⁷ | 0.0586 |
+| 1.90 | −0.0552947 | +0.0301908 | −0.0026260 | −0.0277299 | −0.1103154 | **+0.0825855** | 6.2·10⁻⁷ | 0.0698 |
+| 1.95 | −0.0531305 | +0.0302589 | −0.0025144 | −0.0253859 | −0.1165241 | **+0.0911381** | 8.6·10⁻⁷ | 0.0833 |
+| 2.00 | −0.0508476 | +0.0302210 | −0.0023987 | −0.0230253 | −0.1201922 | **+0.0971669** | 1.2·10⁻⁶ | 0.0993 |
+| 2.05 | −0.0484608 | +0.0300703 | −0.0022795 | −0.0206701 | −0.1212151 | **+0.1005450** | 1.7·10⁻⁶ | 0.1183 |
+
+**The criterion holds at every point of the window** — margins `+0.027` (the
+tightest, at 1.70) to `+0.101` (at 2.05). The `c_j` vary smoothly and slowly
+across the window; the margin is dominated by the λ\*-lobe's rise, exactly as
+a18's calibration predicted. Below-window context (`t1 = 1.57`, CTX stage):
+`c₂+c₃+c₄ = −0.0411` vs would-be threshold `−0.0186` — the criterion correctly
+*fails* below the window (as a18 §8's N7 numbers already indicated), which is
+also a consistency lock: the exact computation reproduces the criterion's
+failure where it should fail and its success where the tree pointed.
+
+Headline point (`t1♦ = 1.90`, `M = 14`, 40 000 steps — the finest run):
+
+> `μ₁ = 1.2206436903`, `μ₂ = 1.4346763519`, `μ₃ = 1.7139243189`,
+> `μ₄ = 2.0469870796` (imaginary residuals exactly 0);
+> **`c₂ = −0.0552946668`, `c₃ = +0.0301907685`, `c₄ = −0.0026260462`;**
+> **`c₂+c₃+c₄ = −0.0277299444` vs threshold `−0.1103218451`: margin
+> `+0.0825919007`**, mode-truncation bound `1.46·10⁻⁸`, Neumann tail
+> `0.069830 < 0.110322`. The `M = 12`/20 000-step sweep value at the same point
+> is identical to all displayed digits (G5 measures the cross-resolution
+> difference at `≤ 1.0·10⁻¹⁴`) — both error sources are at machine-precision
+> level, far below even their conservative proven caps.
+
+### 6.4 The error budget (headline point)
+
+- **RK4 quadrature:** step-halving deltas (G5) `≤ 1.0·10⁻¹⁴` — the systems are
+  fully converged; even a paranoid allowance of `10⁻⁷` per `c_j` sits 5+ orders
+  below the margin.
+- **Mode truncation (proven, Lemma CM.4):** `< 3·10⁻⁷` at `M = 14`; observed
+  `M`-dependence smaller still.
+- **Threshold side:** λ\* from the twice-verified a17 integrator; G1 bounds the
+  cross-implementation difference at `10⁻¹⁴`.
+- **Neumann tail `j ≥ 5` (proven, a18 §6.4):** `βq³b₁/(1−q) = 0.069830` vs
+  half-margin `(λ*−1)/2 = 0.110322` — satisfied with a factor 1.58 to spare
+  (and at every window point; tightest at 2.05: 0.1183 < 0.1212).
+
+Total: the inequality of Theorem CM.5 holds with 4–5 orders of magnitude of
+error headroom at every window point.
 
 ## 7. Theorem CM.5 — G(t1♦) > 0 on the whole window; the crossing
 
@@ -255,8 +417,8 @@ family, at every `t1♦ ∈ {1.70, 1.75, …, 2.05}`:
 
 > `c₂(t1♦) + c₃(t1♦) + c₄(t1♦) > −(λ*(t1♦) − 1)/2`,
 
-with margin at the headline point `t1♦ = 1.90` equal to `[MARGIN-1.90]` against a
-total documented computational-error budget `< [ERRBUDGET]`. Hence `Ψ_{t1♦}(1) ≥
+with margin at the headline point `t1♦ = 1.90` equal to `+0.0825919` against a
+total documented computational-error budget `< 10⁻⁶`. Hence `Ψ_{t1♦}(1) ≥
 (c₂+c₃+c₄) − Σ_{j≥5}|c_j| > −(λ*−1)` (the tail by a18 §6.4's proven geometric
 bound, re-verified in the tail stage), so **`G(t1♦) > 0`**, and by Theorem F.6(ii):
 
@@ -266,11 +428,13 @@ bound, re-verified in the tail stage), so **`G(t1♦) > 0`**, and by Theorem F.6
 > admissible staged coefficient family, at or beyond the blow-up horizon —
 > branch (i) of attempt 8 Theorem 5.1's trichotomy, in the linearized sense.**
 
-Moreover `G > 0` at *every* grid point of `[1.70, 2.05]`, so the up-crossing
-`t1×↑ ∈ [L*, 1.70]` and the down-crossing `t1×↓ > 2.05` — consistent with (and
-sharpening) attempt 17's numerical brackets, and compatible with the verifiers'
-downgrade of a17's tight bracket (this round proves `t1×↑ ≤ 1.70`, a *weaker and
-now rigorous* upper bound).
+Moreover `G > 0` at *every* grid point of `[1.70, 2.05]`; from the single point
+`t1♦ = 1.70` alone, the **first** crossing satisfies `t1×↑ ∈ [L*, 1.70]` —
+compatible with the verifiers' downgrade of a17's tight bracket (this round
+proves the *weaker but rigorous* upper bound `1.70` in place of the retracted
+`≈1.60`). The stronger reading — `G > 0` on the whole continuum window, hence
+`t1×↓ > 2.05` — would need a modulus of continuity for `G` between grid points,
+which no round has proven: it stays NUMERICAL.
 
 *Proof.* The inequality chain: §6's computed `c₂+c₃+c₄` values (Lemma CM.1 + CM.2
 + CM.3 make them exact quadratures of `T_M`; §6.4's error budget covers RK4
@@ -341,12 +505,12 @@ themselves**: the equilibrium-realisation gap (a8 §5.5) is untouched — see §
 5. **vs a18's tree c-sums (N7) and verifier #2's n = 11/12 extension:** the exact
    continuum values sit precisely where the decelerating tree drift pointed:
    at `t1 = 2.0`: tree −0.0153/−0.0191/−0.0280 (n = 10/11/12) vs exact
-   `[CSUM-2.00]`; at `t1 = 1.57` (context): tree −0.0497/−0.0452/−0.0478 vs exact
-   `[CSUM-1.57]`. The tree was converging to the truth from the correct side at
+   `−0.02303`; at `t1 = 1.57` (context): tree −0.0497/−0.0452/−0.0478 vs exact
+   `−0.04105`. The tree was converging to the truth from the correct side at
    the expected `O(dt)` rate. ✓
 6. **vs the proven norm caps (F.4(iii)/§6.4 of a18):** every computed `|c_j|` sits
-   far inside its proven cap `β̄q̄^{j−2}b̄₁` — e.g. at `t1 = 1.9`, `|c₂| ≈ [C2-1.90]`
-   vs cap ≈ 2.1, with the measured/proven ratio ~40× — exactly the within-degree
+   far inside its proven cap `β̄q̄^{j−2}b̄₁` — e.g. at `t1 = 1.9`, `|c₂| = 0.0553`
+   vs cap `β̄b̄₁ ≈ 1.5`, with measured/proven ratios ≈ 20–90× across the `c_j` — exactly the within-degree
    cancellation a18 §6.3 measured. ✓
 7. **vs S.1/X.5 parity:** all μ_j real to machine zero, all odd components vanish
    identically in the algebra — the parity structure holds to the last digit. ✓
@@ -435,17 +599,43 @@ theorem statement rests on the latter.
 |---|---|---|
 | `a19_moments.py` | the engine (Lemma CM.2's joint backward ODE systems, levels 1–4, RK4 with machine-enforced frequency supports); G1 λ\*-lock vs a17's committed integrator; G2 Lemma CM.3 vs direct Neumann iteration on the tree (+ digit-level match with a18's committed N7); G3 Monte-Carlo of `μ₁, μ₂ (two identities), μ₃` via the forward `(p_m,q_m)`-representation of `T1` (fresh path-level code); G4 martingale-invariant check (backward α vs independently-derived forward moment system, plus a pure-forward `μ_j` bypassing the top backward solve); G5 RK4 step-refinement + `M`-mode sweep; G6 fully independent forward quadratic-moment computation of `c₂` (machine-precision cross-derivation); TAIL the proven error-control arithmetic (Lemma CM.4 + a18's `J = 5` Neumann tail); MAIN the window sweep (`M = 12`, 20 000 steps); HEADLINE `t1♦ = 1.90` at `M = 14`, 40 000 steps | `a19_moments_out.txt` |
 
-Honest notes. All numbers quoted in this note are from the committed foreground
-run (single `all` invocation) and appear verbatim in the committed output file.
+Honest notes. All numbers quoted in this note are from committed runs and appear
+verbatim in the committed output file. **Process note (radical honesty):** a
+first single-`all` invocation was killed by the session's process manager ≈55
+minutes in, with everything still in Python's block-buffered stdout — nothing
+reached disk and the entire run was lost. The committed output was produced by a
+rerun as **stagewise `python -u` invocations**, run as two sequential chains on
+separate cores (decisive stages `main` → `headline` → `tail` → `ctx`; gates
+`gate1` → `gate2` → `gate4` → `gate6` → `gate5` → `gate3`) and concatenated in
+the presented order — every number lands on disk immediately, and each stage
+constructs all of its objects from scratch (no shared state between stages), so
+a verifier re-running `all` in one process gets the same stage outputs in the
+script's order. The gates chain was *also* killed by the process manager
+mid-`gate3` (~75 minutes in); since `gate3` is deterministic (fixed RNG seed),
+its partial block was truncated and the stage rerun standalone to completion —
+the committed file contains only the complete rerun, whose first block
+reproduces the truncated partial's numbers (same seed, same code path).
+(Label mapping: the code's docstrings and printed headers refer to the lemmas as
+Q.1–Q.4; the note names the same objects CM.1–CM.4 to avoid clashing with attempt
+8's question labels (Q1)–(Q3). The code was frozen before the committed run and
+is not retouched to match.) The auxiliary `a19_tree_components.py` →
+`a19_tree_components_out.txt` prints the component-level tree `c_j` at
+`n = 6–12` (§8.2 item 5): its sums reproduce a18's committed N7 rows (`n ≤ 10`)
+and a18-verifier-2's `n = 11, 12` extension digit-for-digit — an independent
+handshake with that verifier's fresh code — while the *components* oscillate
+non-monotonically around the exact values (e.g. `c₂(2.0)`: tree −0.0918, +0.0386,
+−0.0456, −0.0523, −0.0740 at `n = 6/8/10/11/12` vs exact `−0.05085`): the
+tree's component-level discretization errors partially cancel in the sum, which
+is why the sum was the reliable tree observable and the components were not.
 The engine imports `a17_spectral.py`'s `lambda_star`/`fourier_coeffs_UF`/`build_T`
 and `a18_feshbach.py`'s `C_F`/`q_bound`/`P11`/`s_W` — the twice-verified committed
 code, no copies — so the threshold side and the error-control constants are
 bit-identical to rounds 17–18's. The engine's own ODE systems are new code. The
 RK4 step counts (20 000 sweep / 40 000 headline, stability-margin ≥ 4× against the
-stiffest `½ν²k_w²`-diagonal at `ν = 8M`) were chosen so that G5's step-halving
-deltas land at the `10⁻⁹`-level, five orders under the margins; the `M`-sweep
-isolates mode-truncation at `≤ 10⁻⁹` observed (vs the *proven* `< 10⁻⁵` cap of
-Lemma CM.4, which is what the theorem uses). G3's Euler–Maruyama step pair
+stiffest `½ν²k_w²`-diagonal at `ν = 8M`) turn out to be far inside the converged
+regime — G5 measures both the step-refinement and the `M`-sweep deltas at
+machine-precision level (`≤ 10⁻¹⁴`/`< 10⁻⁹`), vs the *proven* `≤ 1.7·10⁻⁶` cap
+of Lemma CM.4, which is what the theorem uses. G3's Euler–Maruyama step pair
 (2000/8000) shows the expected `O(dt)` weak drift and its finer member agrees with
 the engine within ~1–2 standard errors on every estimate; the MC is corroboration,
 not load-bearing. No background jobs; no interactive-only numbers.
