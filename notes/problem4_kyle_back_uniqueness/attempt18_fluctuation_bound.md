@@ -263,7 +263,16 @@ frozen-flow formulas of §1.1 and the family relations `k = θ(b−θ)`, `r₀ =
 > **`κ̃(v,w) := φ(v)K(w)V(w) − θK(v) = [θ r₀ K(v) − (aθ²/k) K(w)] / ρ(w)`,**
 
 whence, using `K(v) ≤ K(w)` for `w ≤ v` and `K(w)/ρ(w) ≤ m⁺ = 1/(R_∞−r₀)` (valid
-for `r₀ ≥ 0`, the reference case; for `r₀ < 0` use `K/ρ ≤ 1/R_∞ < m⁺`, only better):
+for `r₀ ≥ 0`, the reference case, since `x ↦ x/(R_∞x−r₀)` is then decreasing in
+`x = K(w) ≥ 1`, maximal at `K(w)=1`; **[verifier's fix]** for `r₀ < 0` that map is
+*increasing* in `x` instead (its derivative has sign `−r₀ > 0`), so `m⁺` — the value
+at `x=1` — is not a valid uniform bound there; the correct uniform bound for
+`r₀ < 0` is the map's supremum as `x → ∞`, namely `K/ρ ≤ 1/R_∞`, which is *larger*
+than `m⁺` in that regime (`R_∞−r₀ = R_∞+|r₀| > R_∞` gives `m⁺ < 1/R_∞`), not
+smaller — the `|r₀|`-dependence already carried by `c̃`'s own `θm⁺|r₀|` term absorbs
+the rest; the original text's "`1/R_∞ < m⁺`, only better" had the inequality
+backwards. Not load-bearing: every numeric claim in this round uses the reference
+family, where `r₀ = ab/k − 1 = 5/3 > 0`, so `m⁺` as defined applies directly):
 
 > **`|κ̃(v,w)| ≤ c̃ := θ m⁺ (|r₀| + aθ/k)`  uniformly in `v, w, t1`** —
 > a per-family constant (`m⁺` depends on `c̄`; larger `|c̄|` only shrinks it).
