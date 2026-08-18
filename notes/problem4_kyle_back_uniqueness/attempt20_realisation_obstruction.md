@@ -45,10 +45,12 @@ round's **positive** finding (§6, the diagonal-slice probe, run with the commit
 twice-verified engines under parametric family constants, control-locked to rounds 17–19
 at REF): the spectral crossing **survives the diagonal constraint** — for the diagonal
 staged family `D1 = (a,b,θ) = (1,4,1)`, `k_w = 1.55`, the a18/a19 closing criterion
-`c₂+c₃+c₄ > −(λ*−1)/2` **fires with proven tail/truncation control** at `t1 = 2.0`
-(margin `+0.0388`, tail₅ `0.0287 < 0.0433`), strictly above that family's own blow-up
-horizon `L*(D1) = 1.918` (computed by a fresh `(V,P)` solver that reproduces the
-reference family's committed `L* = 1.571` as control). So the linearized-multiplicity
+`c₂+c₃+c₄ > −(λ*−1)/2` **fires with proven tail/truncation control at all three probed
+points** `t1 ∈ {2.0, 2.2, 2.5}` (margins `+0.039 / +0.149 / +0.330`), all strictly above
+that family's own blow-up horizon `L*(D1) = 1.918` (computed by a fresh `(V,P)` solver
+that reproduces the reference family's committed `L* = 1.571` as control), correctly
+failing at the below-`L*` consistency point `t1 = 1.8`, and digit-stable under
+`M`/step refinement. So the linearized-multiplicity
 mechanism is *not* an artifact of the unrealizable off-diagonality; the realisation
 program's remaining distance to the realizable class ℛ (§5: (C1)–(C4)) is exactly
 {determinism (RG.3), freeze (RG.4)}, both named and neither addressed by any existing
@@ -87,11 +89,13 @@ Item by item:
 
 6. **(The diagonal-slice probe; §6 — NUMERICAL-with-proven-tail, control-locked.)**
    `D1 = (1,4,1, k_w = 1.55)`: `L* = 1.9176` (fresh solver, REF control `1.573` vs
-   committed `1.5709`); `λ* > 1` from `t1 ≈ 1.91`; criterion fires at `t1 = 2.0` with
-   margin `+0.0388` against `tail₅ = 0.0287 < (λ*−1)/2 = 0.0433`, trunc `≤ 6.4·10⁻⁶`,
-   `q = 0.302`. `D2 = (2,4,2, k_w = 1.7)`: `λ*` oscillates through a positive lobe
-   (peak `2.13`) but the proven tail machinery cannot close there (`tail₅ ~ 10⁴`);
-   reported as mechanism-consistent, certificate-infeasible.
+   committed `1.5709`); `λ* > 1` from `t1 ≈ 1.91`; criterion fires at all of
+   `t1 ∈ {2.0, 2.2, 2.5}` (margins `+0.0388 / +0.1490 / +0.3295`, each with
+   `tail₅ < (λ*−1)/2` and trunc `≤ 1.4·10⁻⁴` or better, `q ≈ 0.302`), fails correctly
+   at the below-`L*` point `t1 = 1.8`, and is digit-stable under `M = 10 → 12` and
+   step-doubling refinement. `D2 = (2,4,2, k_w = 1.7)`: `λ*` oscillates through a
+   positive lobe (peak `2.13`) but the proven tail machinery cannot close there
+   (`tail₅ ~ 10⁴`); reported as mechanism-consistent, certificate-infeasible.
 
 7. **(The bifurcation framework, stated for round 21+; §7.)** Base branch → variational
    operator in ℛ → 1-d kernel + transversality + quadratic nondegeneracy →
@@ -458,14 +462,55 @@ growth rates overwhelm the proven caps). D1's proven-tail window is `t1 ∈ [≈
 live (below `L*` it would contradict rigidity-below-blow-up; the criterion correctly has
 no chance there).
 
-**S3 — the criterion on the diagonal slice.** (results table below; `M = 10`,
-`nst = 5000·t1`, with an `M = 12`/double-steps refinement spot check)
+**S3 — the criterion on the diagonal slice** (`M = 10`, `nst = 5000·t1`; `M = 12`/
+double-steps refinement spot check below; all three D1 points are above
+`L*(D1) = 1.918`):
 
-(S3 table to be inserted)
+| family | `t1♦` | `c₂` | `c₃` | `c₄` | `c₂+c₃+c₄` | `−(λ*−1)/2` | **margin** | trunc ≤ | tail₅ (< (λ*−1)/2 ✓) |
+|---|---|---|---|---|---|---|---|---|---|
+| D1 | 2.00 | −0.0288391 | +0.0257331 | −0.0013467 | −0.0044528 | −0.0432911 | **+0.0388383** | 6.4·10⁻⁶ | 0.0287 ✓ |
+| D1 | 2.20 | −0.0269941 | +0.0302967 | −0.0012538 | +0.0020488 | −0.1469230 | **+0.1489718** | 2.2·10⁻⁵ | 0.0535 ✓ |
+| D1 | 2.50 | −0.0237533 | +0.0378739 | −0.0010987 | +0.0130219 | −0.3164793 | **+0.3295012** | 1.4·10⁻⁴ | 0.1358 ✓ |
+
+**The criterion holds at all three D1 points, with proven tail and truncation control**
+— the same inequality, the same proven `j ≥ 5` tail bound, the same `q < 1` Feshbach
+regime (`q ≈ 0.302`) as a19's reference-family result, now on the diagonal slice
+`ᾱ ≡ θ̄`. The sign structure (`c₂ < 0 < c₃`, `|c₄|` small) matches the reference
+family's exactly; the sums sit closer to zero (even crossing it), the margins being
+carried by the λ\*-lobe as before.
+
+**Refinement lock.** The `t1 = 2.20` point re-run at `M = 12`, `nst = 22000` reproduces
+the `M = 10`, `nst = 11000` values **to every displayed digit** (`μ`'s and `c`'s to
+8 decimals; only the proven truncation cap tightens, `2.2·10⁻⁵ → 5.1·10⁻⁷`) — the same
+full-convergence behaviour a19's G5 measured at REF.
+
+**Below-`L*` consistency (the CTX analogue).** At `t1 = 1.80 < L*(D1) = 1.918`:
+`λ* = 0.8952 < 1` (threshold `+0.0524 > 0`) and `c₂+c₃+c₄ = −0.0100` — the criterion
+correctly has no chance below the blow-up horizon, where `G > 0` would contradict
+rigidity. The exact computation fails where it must fail and fires where it may fire,
+on both sides of `L*` — the same two-sided consistency lock a19 ran for REF.
 
 ### 6.4 Reading, and epistemic label
 
-(to be filled after S3 completes)
+1. **The crossing mechanism survives the diagonal constraint.** With `θ̄` moved onto
+   `ᾱ` (the constraint RG.1 proves non-negotiable for realizable linearizations) and
+   the wavenumber moved into the corresponding window, the full a17–a19 chain — mean
+   channel `λ*` above 1, criterion `c₂+c₃+c₄ > −(λ*−1)/2` with proven tail — fires at
+   every probed point above `L*(D1)`, and (correctly, necessarily) has no chance below
+   it. By the same F.6(ii) logic as a19, this places a crossing `t1× ∈ [L*(D1), 2.0]`
+   for D1 — **modulo the parametric transfer of a18's F.1/F.4/F.5/F.6 proofs to the D1
+   constants** (the formulas are family-symbolic and D1 sits in their `r₀ > 0` regime,
+   but the adversarial verifications of those proofs were run at REF; a dedicated pass
+   would be needed to claim for D1 what a19 claims for REF). Label:
+   **NUMERICAL-with-proven-tail** at the family level; the *mechanism* conclusion —
+   off-diagonality is not what the crossing runs on — is robust to that caveat.
+2. **What this does *not* show.** D1 is still not realizable (RG.3: its stage-1 block is
+   deterministic with `β = 4 > 0`; RG.4: it is a frozen-class object). The probe's value
+   is exactly and only: the realisation program is not *mechanism-dead* — the two
+   obstructions that remain are the ones named, not a hidden third (off-diagonality).
+3. **D2 (informational).** The stronger-κ diagonal point shows the same `λ*`-lobe
+   structure but its proven tail caps are hopeless in the lobe (S2); its criterion rows
+   are recorded in the output file as mechanism-consistency data only.
 
 ## 7. Part 2: what remains of the bifurcation route
 
@@ -640,7 +685,15 @@ formal — but it is an argument, not a proof, and is labelled OPEN.
   obstruction theorems, which are computation-free).
 - Every number quoted in the note appears in the committed output file. The stages were
   run as separate `python -u` invocations (per this repo's session-manager discipline);
-  each stage constructs its objects from scratch.
+  each stage constructs its objects from scratch. The below-`L*` CTX point was run as a
+  separate invocation of `_criterion_at` (its command line is reproduced in the output
+  file header for that block).
+- **One run deliberately not completed (honest process note):** S3's final block — the
+  `M = 12` refinement of the *D2* `t1 = 3.2` row — was stopped before completion. It
+  refines an informational-only row (D2 certifies nothing — its proven tail caps fail
+  regardless of resolution, see S2) at ~80 minutes of compute; the load-bearing D1
+  refinement completed and locked. The committed output file marks the truncation point
+  explicitly. Anyone re-running `a20_realisation.py S3` obtains it.
 
 ## 10. Verification checklist for the adversarial pass
 
