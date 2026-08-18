@@ -1,20 +1,30 @@
 # Problem 4, Attempt 17 — Adversarial Verification #2
 
 **Date:** 2026-08-18. **Verifies:** `notes/problem4_kyle_back_uniqueness/attempt17_spectral_crossing.md`
-(commit `ba5234b`), on branch `attempts/problem4-spectral-crossing`. **Verdict: CONFIRMED.**
-Every load-bearing theorem (S.1–S.4) independently re-derived by hand from the primary
-source (attempt 14's Theorem W.2′, read from `attempt14_riemann_characteristics.md` itself,
-not from attempt 17's restatement); the round's central empirical claim — that the leading
-eigenvalue of the discretized operator genuinely crosses +1, as a bona fide spectral fact
-and not a norm bound in disguise — independently reproduced with fresh code, a different
-linear-algebra backend, and an independent from-scratch sector-splitting implementation, at
-**all four** resolutions the note reports (n = 6, 8, 10, 12), matching every quoted number
-to 4–6 significant figures. **Nothing PROVEN in attempts 1–16 is refuted.** The data-
-provenance claim about the post-fix a15 N5 dip is independently confirmed accurate via git
-history and the actual committed output file. No TODO/PLACEHOLDER/FIXME/NotImplemented
-found. One minor, non-load-bearing citation-precision note on the Levinson application
-(§5 below). **OP-A remains open**, exactly as attempt 17 itself concludes — branch (i) is
-the live branch, on numerical + exact-anchor evidence, not proof.
+(commit `ba5234b`), on branch `attempts/problem4-spectral-crossing`. **Verdict: PARTIAL**
+(revised from an initial CONFIRMED after independently re-confirming a finding from a concurrent verifier #1 pass — see §8 for the substance, §10 for the process story). Every load-bearing theorem (S.1–S.4)
+independently re-derived by hand from the primary source (attempt 14's Theorem W.2′, read
+from `attempt14_riemann_characteristics.md` itself, not from attempt 17's restatement); the
+round's central empirical claim — that the leading eigenvalue of the discretized operator
+genuinely crosses +1, as a bona fide spectral fact and not a norm bound in disguise —
+independently reproduced with fresh code, a different linear-algebra backend, and an
+independent from-scratch sector-splitting implementation, at **all four** resolutions the
+note reports (n = 6, 8, 10, 12), matching every quoted number to 4–6 significant figures.
+**Downgraded** (independently re-derived and confirmed, matching verifier #1's finding on
+commit `65b050d`, which landed on this shared branch mid-session — see §8 and §10): the note's
+headline **quantitative** bracket for the continuum crossing location,
+`t1×↑(continuum) ∈ [1.5709, ≈1.60]` ("numerically indistinguishable from the blow-up
+horizon"), is not robustly established by the four-resolution tree data — standard
+Richardson extrapolations (`1/n`, `1/n²`) of the note's own four crossing values land
+**below** the proven lower bound `L*=1.5709`, which is impossible for the true value and
+shows these natural models are not yet in their asymptotic regime at `n≤12`. **Nothing
+PROVEN in attempts 1–16 is refuted.** The data-provenance claim about the post-fix a15 N5
+dip is independently confirmed accurate via git history and the actual committed output
+file. No TODO/PLACEHOLDER/FIXME/NotImplemented found. One minor, non-load-bearing
+citation-precision note on the Levinson application (§5 below). **OP-A remains open**,
+exactly as attempt 17 itself concludes — branch (i) is the live branch, on numerical +
+exact-anchor evidence, not proof, and weaker evidence for the *specific horizon* than the
+note's own framing suggests.
 
 ---
 
@@ -329,7 +339,131 @@ attributed.**
 
 ---
 
-## 8. Convergence practice, process discipline, and citations
+## 8. The quantitative bracket `[L*, ≈1.60]` — independently re-examined, DOWNGRADED
+
+A second commit (`65b050d`, "Attempt 17 adversarial verification #1", PARTIAL) landed on
+this same shared branch during this session, from an independent parallel verification
+pass. Per this thread's standing practice of treating two independent verifiers' findings
+as complementary rather than siloed, I read it in full after completing §§1–7 above and
+independently checked its one substantive downgrade before deciding whether to adopt it.
+
+**The claim under scrutiny.** Attempt 17's abstract and §6.2 item 4 state the continuum
+crossing sits in `t1×↑(continuum) ∈ [1.5709, ≈1.60]` (conservatively `≤1.63`), framed as
+"numerically indistinguishable from the blow-up horizon," derived from the four measured
+tree crossings `t1×↑(n) = 1.1796, 1.2380, 1.2821, 1.3162` for `n=6,8,10,12` plus the
+`λ*`-anchor/correction-band argument (§6.2 item 4 of the note).
+
+**Independent re-check (done before reading verifier #1's own numbers, then compared).**
+Fit the note's own four `(n, t1×↑)` pairs by ordinary least squares against the two most
+natural finite-size-correction models, `t1×↑(n) = t* − C/n` and `t1×↑(n) = t* − C/n²`:
+
+```
+Richardson 1/n  (all 4 points, OLS): t* = 1.44666, C = 1.62264
+Richardson 1/n² (all 4 points, OLS): t* = 1.34932, C = 6.31977
+```
+
+**Both extrapolate to a value strictly below the PROVEN lower bound `L*=1.5709`** — which
+is logically impossible for the true continuum crossing (rigidity for `t1<L*` is
+unconditional, via attempt 8 Theorem 3.1 + attempt 14's W.2′ bijection, and needs no
+extrapolation). This independently reproduces verifier #1's finding (`t*∈[1.413,1.487]`
+pairwise for `1/n`, `t*∈[1.313,1.394]` for `1/n²`) via a third, differently-parameterized
+computation (an aggregate OLS fit over all four points at once, rather than pairwise
+fits) — landing inside their reported ranges both times, which is itself a useful
+cross-check that the finding is not an artifact of the particular fitting procedure.
+
+**What this means, precisely.** The four data points are consistent with a continuum
+crossing anywhere `≥ L*` — including, but not preferentially pointing to, the `≈1.60`
+figure the note's abstract highlights. The two "textbook" convergence-order assumptions
+one would reach for first (`O(1/n)`, the tree's known leading discretization order; or
+`O(1/n²)`) are demonstrably **not** yet describing the `n`-dependence correctly at these
+four depths (their extrapolations violate a proven bound), so *no* simple extrapolation
+of the crossing-location sequence currently pins down where above `L*` the crossing sits.
+The note's own quoted upper figure `≈1.60` is not obtained from this sequence at all —
+it comes from the separate, and separately reasonable, `λ*`-anchor argument (§6.2 item 4:
+the exact continuum `λ*` crosses 1 at `t1c=1.5229`, and the measured fluctuation-correction
+ratios `ρ_n∈[0.94,1.01]` bound how far a corrected crossing could sit from that anchor) —
+but the note's prose repeatedly presents `[L*,≈1.60]` as if it were a *convergent bracket*
+from the tree sequence itself ("the migration is slow… `t1×(n) → L*`", "conservatively
+`≤1.63`"), which the sequence alone does not support at this resolution.
+
+**What is NOT affected.** (a) The proven half, `t1×↑(continuum) ≥ L*`, is untouched — it
+never used the tree extrapolation. (b) The qualitative claim that a genuine spectral
+crossing exists somewhere at or beyond `L*` is untouched — it rests on the exact `λ*`
+object (independently confirmed to 5–6 figures in §4 above) plus the independently-verified
+direct eigenvalue computations (§6), neither of which is an extrapolation. (c) Conjecture
+S.6 (`t1×↑=L*` exactly) was already correctly labeled CONJECTURE and remains exactly as
+speculative as before — this finding does not newly refute it, it only removes one piece
+of quantitative support (the tight bracket) that the note's narrative leaned on more than
+the underlying evidence justifies. (d) Nothing in Theorems S.1–S.4 is affected — this
+finding is purely about the *numerical extrapolation* in §6.2 item 4, a NUMERICAL claim the
+note itself already labels as such.
+
+**Assessment.** This is a real, independently-reproducible (now three times: verifier #1's
+pairwise fits, my aggregate OLS fits, and the shared observation that both land below `L*`)
+finding that the note's own honest self-assessment partially anticipates (§7.4: "if the
+fluctuation correction has a slowly-divergent component in `n`... the true crossing could
+sit higher on the lobe, up to `≈2.4`") but that the note's abstract and headline framing
+do not adequately reflect — the abstract's "numerically indistinguishable from the blow-up
+horizon" and the tight `[1.5709,≈1.60]` bracket overstate what the four-point tree sequence
+by itself establishes. I adopt this downgrade as my own, independently re-confirmed
+finding, not merely a citation of verifier #1's report.
+
+---
+
+## 9. What survives the downgrade (and why the overall picture still favors branch (i))
+
+It is worth being precise about how much *does* survive, since a downgrade of one
+quantitative claim should not be over-read either. Independently of the extrapolation
+issue in §8:
+
+1. A genuine, well-conditioned eigenvalue of the exact discretized `𝒯(t1)` crosses `+1`
+   at finite `t1` — this is a directly-computed, independently-reproduced fact (§6), not
+   an extrapolation, and it is real at every resolution tested (n=6,8,10,12, all
+   independently reproduced by me).
+2. The crossing sequence `t1×↑(n)` is monotonically increasing in `n` at every resolution
+   tested (independently confirmed), and the midpoint-`K` rule (known to be the
+   less-biased of the two rules, per attempts 15–16's documented left-endpoint bias)
+   moves the estimate further toward `L*`, not away from it — both facts are consistent
+   with, though they do not tightly quantify, a continuum crossing at or somewhat above
+   `L*`.
+3. The exact (non-extrapolated) continuum object `λ*(t1)` crosses 1 at `t1c=1.5229`, only
+   `3.1%` below `L*` — this is exact ODE arithmetic (independently reproduced to 6 figures
+   in §4), not tree data, and gives an independent reason to expect the true crossing is
+   not far above `L*`, even though (per §8) the tree sequence alone cannot pin down how
+   far.
+4. Rounds 9–11's "no kernel forming" *numerical lean*, based on since-superseded (pre-fix)
+   data, is still legitimately reversed by the post-fix data (§7) — that finding does not
+   depend on the disputed bracket at all.
+
+So the downgrade in §8 narrows a specific, headline-grabbing quantitative claim
+(*how close* to `L*` the crossing sits) without touching the qualitative reversal (*that*
+a genuine spectral crossing exists at or beyond `L*`, contradicting rounds 9–11's old
+reading). Both of us — this verification and verifier #1's — converge on exactly this
+same final shape of the finding, reached independently.
+
+---
+
+## 10. Process note: two concurrent verifications on one shared branch
+
+This session's local clone of the repository is evidently shared with the concurrent
+"verifier #1" session (its commit `65b050d` was not visible in this session's `git log` at
+the start of this task but was present by the time of the final push, meaning it landed on
+this same working directory between the start and end of this session). I noticed this
+only when reviewing `git log` immediately before finalizing this report, i.e. *after*
+having already independently reached CONFIRMED and drafted §§1–7 with no knowledge of
+verifier #1's specific findings. On finding the second report, I read it in full, and
+where it identified a genuine issue (§8), I independently re-derived and re-confirmed
+that issue from the note's own raw numbers before adopting it, rather than taking its
+conclusion on trust — the same standard applied to attempt 17 itself throughout this
+report. Where verifier #1's other findings matched my own independent conclusions
+(Theorems S.1–S.4 CONFIRMED, the qualitative crossing CONFIRMED, the data-provenance claim
+CONFIRMED, the Levinson citation legitimate), that agreement, reached by two genuinely
+independent passes using different code, is itself informative corroboration and is noted
+as such rather than treated as redundant.
+
+---
+
+## 11. Convergence practice, process discipline, and citations
 
 **Convergence.** Genuinely checked at four depths (n=6,8,10,12) with a monotone,
 converging trend (1.1796→1.2380→1.2821→1.3162, independently reproduced at every point),
@@ -337,8 +471,12 @@ plus a second discretization rule (midpoint-`K`, not independently re-run in thi
 consistent with the documented left-endpoint bias direction already established in
 attempts 15–16) and a second coefficient family — this is exactly the multi-resolution
 discipline attempts 15 and 16 (round-15's own bug) show this thread needs, and it is
-satisfied here, not "a single under-resolved run" (the mistake round 15 made and round 16
-caught).
+satisfied here for the *existence* of the crossing, not "a single under-resolved run" (the
+mistake round 15 made and round 16 caught). It is, however, **not** enough resolution to
+pin down *where the continuum crossing sits beyond `L*`* with the precision the note's
+abstract claims — §8 shows the four points underdetermine that specific question, even
+though they robustly establish the qualitative trend (monotone increase toward, and not
+away from, `L*`).
 
 **TODO/PLACEHOLDER/FIXME/NotImplemented.** Grepped `attempt17_spectral_crossing.md` and all
 three new scripts (`a17_spectral.py`; re-checked `a15_composition.py`, `a16_dual_cascade.py`
@@ -367,26 +505,34 @@ instance I traced.
 
 ---
 
-## 9. Overall verdict
+## 12. Overall verdict
 
-**CONFIRMED**, in this thread's standing vocabulary: nothing PROVEN in attempts 1–16 is
+**PARTIAL**, in this thread's standing vocabulary: nothing PROVEN in attempts 1–16 is
 refuted; the four new theorems (S.1–S.4) are correctly proved and I independently
 re-derived each of their load-bearing steps by hand from primary definitions rather than
-taking the note's word for it; the round's central and highest-stakes claim — that a
-genuine eigenvalue of the discretized fixed-point operator crosses +1, as a spectral fact
-correctly and consistently distinguished from the (enormous, and separately explained)
-operator norm — is independently reproduced with fresh code, a different eigenvalue
-backend, and an independently-derived sector decomposition, at all four resolutions the
-note reports, matching every quoted number to 4–6 significant figures; the exact
-continuum object `λ*(t1)` (Theorem S.3) is independently re-derived by hand from Itô's
-formula and independently re-solved with a different (stiff, implicit) ODE integrator,
-matching the note's numbers essentially exactly including the precise crossing location
-and its slope; the identification with attempt 7's nine-round-old blow-up-wave law
+taking the note's word for it; the round's central and highest-stakes qualitative claim —
+that a genuine eigenvalue of the discretized fixed-point operator crosses +1, as a
+spectral fact correctly and consistently distinguished from the (enormous, and separately
+explained) operator norm — is independently reproduced with fresh code, a different
+eigenvalue backend, and an independently-derived sector decomposition, at all four
+resolutions the note reports, matching every quoted number to 4–6 significant figures; the
+exact continuum object `λ*(t1)` (Theorem S.3) is independently re-derived by hand from
+Itô's formula and independently re-solved with a different (stiff, implicit) ODE
+integrator, matching the note's numbers essentially exactly including the precise crossing
+location and its slope; the identification with attempt 7's nine-round-old blow-up-wave law
 (Theorem S.4) is verified by direct hand computation of both matrices' eigenvalues, not
 merely asserted; and the historically load-bearing data-provenance claim (the post-fix a15
 N5 dip having sat unexamined) is independently confirmed accurate against git history and
-the actual committed data. One minor, non-load-bearing citation-precision note (§5) is the
-only flag found.
+the actual committed data. **The downgrade** (§8, independently confirmed, matching
+verifier #1's separately-reached finding): the note's specific quantitative bracket
+`t1×↑(continuum) ∈ [1.5709, ≈1.60]` — the "numerically indistinguishable from the blow-up
+horizon" headline — outruns what the four-resolution crossing-location sequence alone
+supports; standard `1/n` and `1/n²` Richardson extrapolations of the note's own numbers
+land below the proven lower bound `L*`, which is impossible for the true value and shows
+neither model is yet asymptotic at `n≤12`. This is a downgrade of one specific numerical
+claim's precision, not of the qualitative finding it dresses up, and not of anything
+labelled PROVEN. One minor, non-load-bearing citation-precision note (§5) is the only
+other flag found.
 
 **What remains exactly as open as attempt 17 itself says.** No proof of the *continuum*
 eigenvalue crossing is given or claimed (Theorem S.4 gives the asymptotic rate/frequency,
@@ -404,7 +550,7 @@ rather than overclaimed as a resolution.
 
 ---
 
-## 10. Numerics index (this verification)
+## 13. Numerics index (this verification)
 
 | script | what it does | key independent results |
 |---|---|---|
