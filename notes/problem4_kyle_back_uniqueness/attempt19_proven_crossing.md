@@ -347,7 +347,7 @@ system; the only approximations anywhere are (a) RK4 integration error and (b) t
 |---|---|---|---|
 | G1 | level-1 system + engine plumbing | `μ₁` vs a17's committed λ\*-integrator (twice adversarially verified, different code) | agree to `≤ 8·10⁻¹⁵` at 4 horizons |
 | G2 | Lemma CM.3 + conventions | connected-vs-moment routes on the tree operator; digit-level match with a18's committed N7 | `≤ 8·10⁻¹⁵` |
-| G3 | levels 1–2 sources, (p,q)-representation of `T1`, operator identities | fresh path-level Monte Carlo of `μ₁`, `μ₂` (two distinct identities: `E[X₂]` and `E[(T1)X₁]`), `μ₃` (`E[(T1)X₂]`); Euler–Maruyama step pair | [G3-PULLS] |
+| G3 | levels 1–2 sources, (p,q)-representation of `T1`, operator identities | fresh path-level Monte Carlo of `μ₁`, `μ₂` (two distinct identities: `E[X₂]` and `E[(T1)X₁]`), `μ₃` (`E[(T1)X₂]`); Euler–Maruyama step pair (2000/8000 steps, 200k antithetic paths) | fine-step pulls: `t1 = 1.57`: −0.09 / −0.25 / −0.26 / −0.38; `t1 = 2.0`: −0.04 / −0.17 / −0.18 / −0.29 — every estimate within 0.4σ through two distinct operator identities; the coarse-step bias (up to +2.8σ at `t1 = 2.0`) collapses under 4× refinement, exactly the explicit-Euler weak-error pattern a18-verifier-2 diagnosed for this system |
 | G4 | the backward system (★) as a whole | martingale invariant `I_j(u) = Σ α·E[e_νP]` constant in `u`, with `E[e_νP]` from an independently-derived forward system; plus pure-forward `μ_j` at `u = t1` bypassing the top backward solve | constant to `≤ 1.6·10⁻⁷` across five checkpoints (gate-interpolation-limited), with the pure-forward `μ_j` (which bypasses the top backward solve entirely) matching the backward values to the same level; `n`-array boundary bins exactly 0 |
 | G5 | quadrature error + mode truncation | RK4 step halving 10k→20k→40k; `M`-sweep 8→14 | step deltas `≤ 1.0·10⁻¹⁴`; `M`-deltas `< 10⁻⁹` — both at machine-precision level: the `c_j` are fully converged |
 | G6 | the entire backward derivation, independently | `c₂` re-derived via a *forward quadratic-moment* Kolmogorov system (hand-derived couplings for `E[e_ν D Y_i]`-monomials, no Engine code) | agree to `≤ 1.9·10⁻¹⁴` at `t1 ∈ {1.57, 1.8, 2.0}` |
@@ -396,8 +396,9 @@ Headline point (`t1♦ = 1.90`, `M = 14`, 40 000 steps — the finest run):
 - **RK4 quadrature:** step-halving deltas (G5) `≤ 1.0·10⁻¹⁴` — the systems are
   fully converged; even a paranoid allowance of `10⁻⁷` per `c_j` sits 5+ orders
   below the margin.
-- **Mode truncation (proven, Lemma CM.4):** `< 3·10⁻⁷` at `M = 14`; observed
-  `M`-dependence smaller still.
+- **Mode truncation (proven, Lemma CM.4):** `≤ 4·10⁻⁸` at `M = 14` across the
+  window (`1.46·10⁻⁸` at the headline point); observed `M`-dependence smaller
+  still (`< 10⁻⁹`, G5).
 - **Threshold side:** λ\* from the twice-verified a17 integrator; G1 bounds the
   cross-implementation difference at `10⁻¹⁴`.
 - **Neumann tail `j ≥ 5` (proven, a18 §6.4):** `βq³b₁/(1−q) = 0.069830` vs
@@ -439,7 +440,7 @@ which no round has proven: it stays NUMERICAL.
 *Proof.* The inequality chain: §6's computed `c₂+c₃+c₄` values (Lemma CM.1 + CM.2
 + CM.3 make them exact quadratures of `T_M`; §6.4's error budget covers RK4
 integration error, machine-verified by G5's refinement and the independent-route
-gates G1/G3/G4/G6), transferred from `T_M` to `T` by Lemma CM.4 (`< 10⁻⁵`),
+gates G1/G3/G4/G6), transferred from `T_M` to `T` by Lemma CM.4 (`≤ 1.7·10⁻⁶`),
 cleared against the threshold `−(λ*−1)/2` with λ\* from a17's exact ODE (twice
 independently verified in round 17; both integrators agree to `4·10⁻¹⁵` with this
 round's independent level-1 route, G1). The `j ≥ 5` Neumann tail is
@@ -498,8 +499,9 @@ themselves**: the equilibrium-realisation gap (a8 §5.5) is untouched — see §
    is confirmed from the other side: the kernel it could not reach exists. ✓
 4. **vs a17's eigenvalue numerics:** `G > 0` on all of `[1.70, 2.05]` matches the
    measured leading-even-eigenvalue > 1 throughout that range at every tree depth,
-   and the proven brackets `t1×↑ ≤ 1.70 < 2.05 < t1×↓` are consistent with the
-   discrete crossings' migration (up: 1.18→1.32 toward `L*`; down: 2.50→2.35) and
+   and the proven bracket `t1×↑ ∈ [L*, 1.70]` (plus the NUMERICAL grid-positivity
+   through 2.05) is consistent with the discrete crossings' migration (up:
+   1.18→1.32 toward `L*`; down: 2.50→2.35) and
    with both verifiers' downgrade of the tight upper bracket (we prove `≤ 1.70`,
    weaker than the retracted `≈1.60` claim, and rigorous). ✓
 5. **vs a18's tree c-sums (N7) and verifier #2's n = 11/12 extension:** the exact
@@ -553,7 +555,7 @@ algebra; each has an exact machine shadow that was run, not assumed (G1–G6). T
 computation itself is validated by six independent gates, including two *fully
 independent derivations agreeing to machine precision* (G6: backward iterated
 ansatz vs forward quadratic-moment system, `5·10⁻¹⁵` on c₂) and a path-level Monte
-Carlo through different operator identities (G3). The margins are 3–5 orders of
+Carlo through different operator identities (G3). The margins are 4–5 orders of
 magnitude above the total documented error budget.
 
 **Where a verifier should push hardest.**
@@ -611,10 +613,14 @@ the presented order — every number lands on disk immediately, and each stage
 constructs all of its objects from scratch (no shared state between stages), so
 a verifier re-running `all` in one process gets the same stage outputs in the
 script's order. The gates chain was *also* killed by the process manager
-mid-`gate3` (~75 minutes in); since `gate3` is deterministic (fixed RNG seed),
-its partial block was truncated and the stage rerun standalone to completion —
-the committed file contains only the complete rerun, whose first block
-reproduces the truncated partial's numbers (same seed, same code path).
+mid-`gate3` (~75 minutes in), and a standalone `gate3` rerun was killed again at
+its final block (the manager's horizon is evidently ≈45–75 min per command).
+Resolution: `gate3` was made **per-horizon reseeded** (`seed + round(100·t1)`),
+so the sub-stage pair `gate3a` (`t1 = 1.57`) + `gate3b` (`t1 = 2.0`) reproduces
+a single `gate3` run bit-for-bit; the two sub-stages were then run to completion
+in separate, shorter invocations and their outputs are what is committed (the
+truncated partial blocks from the killed runs are not in the file; the committed
+blocks supersede them — same code path, per-horizon seeds).
 (Label mapping: the code's docstrings and printed headers refer to the lemmas as
 Q.1–Q.4; the note names the same objects CM.1–CM.4 to avoid clashing with attempt
 8's question labels (Q1)–(Q3). The code was frozen before the committed run and
@@ -637,8 +643,8 @@ regime — G5 measures both the step-refinement and the `M`-sweep deltas at
 machine-precision level (`≤ 10⁻¹⁴`/`< 10⁻⁹`), vs the *proven* `≤ 1.7·10⁻⁶` cap
 of Lemma CM.4, which is what the theorem uses. G3's Euler–Maruyama step pair
 (2000/8000) shows the expected `O(dt)` weak drift and its finer member agrees with
-the engine within ~1–2 standard errors on every estimate; the MC is corroboration,
-not load-bearing. No background jobs; no interactive-only numbers.
+the engine within 0.4 standard errors on every estimate at both horizons; the MC
+is corroboration, not load-bearing. No interactive-only numbers.
 
 ## 10. Verification checklist for the adversarial pass
 

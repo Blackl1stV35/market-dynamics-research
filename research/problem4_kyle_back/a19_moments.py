@@ -324,9 +324,11 @@ def gate3(t1s=(1.57, 2.0), M=8, Np=200000, seed=20260819):
     print("G3: Monte-Carlo validation of mu1, mu2, mu3 (independent identities:")
     print("    mu2 = E[X2] AND mu2 = E[(T1)X1];  mu3 = E[(T1)X2])")
     print("=" * 78)
-    rng = np.random.default_rng(seed)
     Amc = fourier_coeffs_UF(F, M)
     for t1 in t1s:
+        # per-horizon reseeding: the (t1s=(1.57,)) + (t1s=(2.0,)) invocation
+        # pair reproduces a single (t1s=(1.57, 2.0)) run bit-for-bit
+        rng = np.random.default_rng(seed + int(round(100 * t1)))
         eng = Engine(t1, M=M, J=3)
         mus_e = [np.real(m) for m in eng.run(nsteps=12000)]
         for nst in (2000, 8000):
@@ -643,6 +645,23 @@ def stage_main(t1s=(1.70, 1.75, 1.80, 1.85, 1.90, 1.95, 2.00, 2.05),
               f"  {'YES' if ok else 'no'}   (margin {s-thr:+.6f})")
 
 
+def stage_ctx(t1=1.57, M=12, nsteps=20000):
+    """Below-window context point (for the tree-comparison stress test only;
+    1.57 < 1.7 is outside the closing window and the criterion is NOT claimed
+    there)."""
+    print("=" * 78)
+    print(f"CTX: t1={t1} (below-window context for the tree comparison)")
+    print("=" * 78)
+    eng = Engine(t1, M=M, J=4)
+    mus = eng.run(nsteps=nsteps)
+    c2, c3, c4 = connected(mus)
+    lam = lambda_star([t1], F=F, Mmax=12, nsteps=60000)[0]
+    print(f"  mu1..4 = " + " ".join(f"{np.real(m):+.7f}" for m in mus))
+    print(f"  c2={c2:+.7f} c3={c3:+.7f} c4={c4:+.7f}  sum={c2+c3+c4:+.7f}")
+    print(f"  (threshold at 1.57 would be {-(lam-1)/2:+.7f}; tree sums n=10/11/12:"
+          f" -0.0497/-0.0452/-0.0478)")
+
+
 def stage_headline(t1=1.90, M=14, nsteps=40000):
     print("=" * 78)
     print(f"HEADLINE: t1' = {t1}, M={M}, nsteps={nsteps} (finest run)")
@@ -680,6 +699,10 @@ if __name__ == "__main__":
         gate2()
     if stage in ("gate3", "all"):
         gate3()
+    if stage == "gate3a":
+        gate3(t1s=(1.57,))
+    if stage == "gate3b":
+        gate3(t1s=(2.0,))
     if stage in ("gate4", "all"):
         gate4()
     if stage in ("gate5", "all"):
@@ -692,4 +715,6 @@ if __name__ == "__main__":
         stage_main()
     if stage in ("headline", "all"):
         stage_headline()
+    if stage in ("ctx", "all"):
+        stage_ctx()
     print("done.")
