@@ -272,5 +272,38 @@ def N6():
                   f"diff={nC-ny:.5f}  (proven <= C_F={C_F(t1):.5f})")
 
 
+def N7():
+    """Connected moments c_j = <1,(TQ)^{j-1}T1> (the Neumann terms of Psi(1)),
+    their partial sums, and the within-degree-2 pairing looseness of c_2."""
+    from a17_spectral import fwht
+    print("== N7: connected moments and the degree-2 cancellation")
+    for n in (6, 8, 10):
+        for t1 in (1.57, 2.0):
+            m, one, P0, Q = geometry(n)
+            T, _ = build_T(n, t1, F)
+            TQ = T @ Q
+            v = T @ one
+            cs = [(one @ v) / m]
+            for j in range(2, 9):
+                v = TQ @ v
+                cs.append((one @ v) / m)
+            s234 = cs[1] + cs[2] + cs[3]
+            print(f"   n={n:2d} t1={t1}: c2..c8 = "
+                  + " ".join(f"{c:+.5f}" for c in cs[1:])
+                  + f"   c2+c3+c4 = {s234:+.5f}")
+            if n == 6:
+                # degree-resolved c2 = <Qg, QT1> and its degreewise C-S bound
+                QT1 = Q @ (T @ one)
+                Qg = Q @ (T.T @ one)
+                w1, w2 = fwht(QT1.copy()), fwht(Qg.copy())
+                deg = np.array([bin(i).count("1") for i in range(m)])
+                sel = deg == 2
+                pair2 = np.sum(w1[sel] * w2[sel]) / m / m
+                cs2 = np.sqrt(np.sum(w1[sel] ** 2) / m / m
+                              * np.sum(w2[sel] ** 2) / m / m)
+                print(f"        deg-2 pairing = {pair2:+.3e}  vs deg-2 C-S bound "
+                      f"{cs2:.3e}  (looseness {cs2/abs(pair2):.0f}x)")
+
+
 if __name__ == "__main__":
-    N1(); N2(); N3(); N4(); N5(); N6()
+    N1(); N2(); N3(); N4(); N5(); N6(); N7()
