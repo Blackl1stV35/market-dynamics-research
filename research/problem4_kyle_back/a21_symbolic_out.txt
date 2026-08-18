@@ -1,0 +1,43 @@
+==============================================================================
+S1: the general-position variational system, its reduction, the freeze
+==============================================================================
+  (a) DeltaXbar reduction residual: 0
+  (b) delta_Y-drift (RG.4 display, alpha=theta) residual: 0
+      sigma_Y-drift general-position residual: 0
+  (c) freeze: DeltaXbar - [(th-b)e + b s/2] = 0
+      freeze: Deltasigma^1 - (b/4) d = 0
+      freeze: xi-drift - [-(kappa e + th b s/2)/2] = 0
+      freeze: DeltaY^1-drift - [-th(DZ1 - e)] = 0
+  (d) general-position delta_Y-drift d-coefficient  = -theta1/2 - theta2/2    [-(th1+th2)/2; frozen class sets this to 0]
+      general-position xi-drift d-coefficient       = x*(x - 1)*(2*beta1*theta1*x - 2*beta1*theta2*x + beta1*theta2 + 2*beta2*theta1*x - beta2*theta1 - 2*beta2*theta2*x + 2*beta2*theta2)/2    [nonzero off the freeze]
+==============================================================================
+S2: the D-solve, rho_gen = 1 - psi', and the closed forms
+==============================================================================
+  p1 = -beta1*x*(x - 1)    p2 = beta2*x*(x - 1)
+  rho_gen = U1*beta1*x**2 - U1*beta1*x - U2*beta2*x**2 + U2*beta2*x + 1
+  (a) rho_gen - (1 - psi') residual: 0
+  (b) integrand-matching residuals (must be 0): 0 , 0
+  (c) S - Deltasigma^1/xi residual: 0
+  (d) det(I - U(x)p) - rho_gen residual: 0
+==============================================================================
+S3: the verification identity (rigidity engine) for class R
+==============================================================================
+  (a) integrand(Lambda^1) - [(I-U(x)p)nu]^1 residual: 0
+      integrand(Lambda^2) - [(I-U(x)p)nu]^2 residual: 0
+  (b) d/dxi drift(Lambda^1) residual: 0
+      [numerator route] xi-coeff of drift(Lambda^1): 0
+      [numerator route] xi-coeff of drift(Lambda^2): 0
+  (c) drift(Lambda^1) - Mtilde^1.nu residual: 0
+      drift(Lambda^2) - Mtilde^2.nu residual: 0
+  Mtilde (bounded whenever U, uhat in Linf; no rho_gen anywhere):
+    Mtilde[1,1] = -2*U1*beta1*theta1*x**3 + 2*U1*beta1*theta1*x**2 + 2*U1*beta1*theta2*x**3 - 3*U1*beta1*theta2*x**2 + U1*beta1*theta2*x + beta1*uhat1*x**2 - beta1*uhat1*x - theta1
+    Mtilde[1,2] = beta2*x*(x - 1)*(2*U1*theta1*x - U1*theta1 - 2*U1*theta2*x + 2*U1*theta2 - uhat1)
+    Mtilde[2,1] = -beta1*x*(x - 1)*(2*U2*theta1*x - 2*U2*theta2*x + U2*theta2 - uhat2)
+    Mtilde[2,2] = 2*U2*beta2*theta1*x**3 - 3*U2*beta2*theta1*x**2 + U2*beta2*theta1*x - 2*U2*beta2*theta2*x**3 + 4*U2*beta2*theta2*x**2 - 2*U2*beta2*theta2*x - beta2*uhat2*x**2 + beta2*uhat2*x - theta2
+==============================================================================
+S4: signs -- rho_gen >= 1 under belief-monotonicity; frozen dictionary
+==============================================================================
+  rho_gen - 1 = x*(x - 1)*(U1*beta1 - U2*beta2)   [= -x(1-x) b1 U1 + x(1-x) b2 U2 >= 0 under U1<=0<=U2, b_i>=0]
+  decomposition residual (must be 0): 0
+  grid check over 2e5 random sign-respecting draws: min rho_gen = 1.000000951446106  (>= 1 required)
+  freeze: rho_gen - (1 - (b/2) U_frozen) residual: 0
