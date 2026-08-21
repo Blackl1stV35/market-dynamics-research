@@ -11,14 +11,14 @@ Route 1 (floor):  Corollary Q.7's a priori floor
     tau_flr(kappa) = (1/8) ln(1 + (64/5)(1/D_sym - 1/2)).
 
 Route 2 (ratio):  Theorem J.2's coupling estimate.  With
-  P := (u^2 + w v^2)/2, u = delta/D, v = s/D, weight w in (0,1], the
+  P := (u^2 + w v^2)/2, u = delta/D, v = s/D, weight w in (0, 1/4], the
   interior maximum of P obeys (under (SGN2) up to tau, |delta|,|s| <=
   2c(tau) with c = (5/8) e^{8 tau} from Theorem Q.3):
     dG/dtau <= (1/2) A(c) G + B(c),   G := sqrt(2P), G(0) = sqrt(w)/2,
     A = 16 c^2 + 5 + 2/w,  B = 4 c^2/sqrt(w) + 8 c^2 + c + 5/2.
   Then |u| <= G(tau) =: Gamma_w(tau); slice-corner empty while
   Gamma_w(tau) < g_crit(kappa) (R6).  tau_ratio = crossing time,
-  maximized over w.  Variants: unconditional cap Ybar(tau) (Prop Q.6,
+  maximized over a grid of w in (0, 1/4] (the proven range of Theorem J.2).  Variants: unconditional cap Ybar(tau) (Prop Q.6,
   tau < 0.22432) and the measured-cap calibration c = 1/2 (NUMERICAL,
   labeled -- what the same constants would give if the observed cap
   decay were proven).
@@ -78,7 +78,7 @@ for name, capf in (("Q.3 cap (PROVEN, under SGN2)", cap_q3),
     print(f"  -- {name} --")
     for k in D_SYM:
         best = (None, None)
-        for w in (1.0, 0.5, 0.25, 0.1, 0.05, 0.02, 0.01):
+        for w in (0.25, 0.1, 0.05, 0.02, 0.01):
             tc = crossing(capf, G_CRIT[k], w)
             if tc is not None and (best[0] is None or tc > best[0]):
                 best = (tc, w)
@@ -91,7 +91,7 @@ print("Combined slice-corner exclusion window per kappa = max(routes):")
 for k, Ds in D_SYM.items():
     tau_flr = (1.0/8.0)*np.log(1.0 + (64.0/5.0)*(1.0/Ds - 0.5))
     best = None
-    for w in (1.0, 0.5, 0.25, 0.1, 0.05, 0.02, 0.01):
+    for w in (0.25, 0.1, 0.05, 0.02, 0.01):
         tc = crossing(cap_q3, G_CRIT[k], w)
         if tc is not None and (best is None or tc > best):
             best = tc
