@@ -15,5 +15,8 @@
 == M4c: G1 re-transcription guard (a26 T.6 display) ==
   [M4c-k0] residual/result: 0  PASS
   [M4c-slice] residual/result: 0  PASS
+== M5: collar leading-order coefficient of G1 ==
+  [M5-collar] residual/result: 0  PASS
+  [M5-worst] residual/result: 0  PASS
 ============================================================
 ALL CHECKS PASS

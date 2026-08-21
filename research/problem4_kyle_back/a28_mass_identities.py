@@ -31,6 +31,11 @@ Checks:
   M4c  G1's outer window: at SP = s0 symbol, G1 as a polynomial matches
        a26's display term by term (re-transcription guard against the
        committed a26/a27 notes' G1).
+  M5   collar leading order: with x = 1-rho, a = alpha*rho (alpha <= 2
+       by the (SGN)-envelope), b = 2 - mu*rho, delta = 0 (enters at
+       O(rho^2)), the rho-coefficient of G1 is exactly
+       8(1-2k)(1-4k) + 4(2-alpha): envelope saturation alpha = 2 is the
+       worst case; positive for all admissible alpha iff kappa < 1/4.
 """
 import sympy as sp
 
@@ -107,6 +112,25 @@ G1_slice = G1.subs([(aa, DD/2), (bb, DD/2), (x, sp.Rational(1, 2)),
 slice_ref = DD**2*(sp.Rational(1, 2) - g - kap*DD/2 - kap*DD**2/4
                    + 3*kap*g*DD**2 + 3*kap*g**2*DD**2 + kap**2*DD**3/2)
 check("M4c-slice", sp.expand(G1_slice - slice_ref))
+
+print("== M5: collar leading-order coefficient of G1 ==")
+# x = 1 - rho, envelope-saturated a = 2*rho (worst case: SP smallest),
+# b = 2 - mu*rho, delta = O(rho) (enters at O(rho^2) via C = O(rho)).
+rho, mu = sp.symbols('rho mu', positive=True)
+subs_collar = [(aa, 2*rho), (bb, 2 - mu*rho), (x, 1 - rho), (dlt, 0),
+               (DD, 2*rho + 2 - mu*rho)]
+G1c = sp.expand(G1.subs(subs_collar))
+lead = sp.simplify(sp.expand(G1c).coeff(rho, 1))
+target = 8*(1 - 2*kap)*(1 - 4*kap)
+check("M5-collar", sp.expand(lead - target))
+# and the worst-case claim: with a = alpha*rho (alpha <= 2), the rho-
+# coefficient is 8 - 48k + 64k^2 + 2(2 - alpha) * 2 ... i.e. increasing
+# as alpha decreases: coefficient of (2 - alpha) is +4 > 0.
+al = sp.Symbol('alpha', positive=True)
+G1a = sp.expand(G1.subs([(aa, al*rho), (bb, 2 - mu*rho), (x, 1 - rho),
+                         (dlt, 0), (DD, al*rho + 2 - mu*rho)]))
+leada = sp.expand(G1a.coeff(rho, 1))
+check("M5-worst", sp.expand(leada - (target + 4*(2 - al))))
 
 print("=" * 60)
 print("ALL CHECKS PASS")
