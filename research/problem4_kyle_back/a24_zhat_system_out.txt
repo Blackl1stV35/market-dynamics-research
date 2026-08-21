@@ -1,0 +1,18 @@
+A2 residual [S dictionary]: 0
+A2 residual [R dictionary]: 0
+A3 [B_i is first-order]: PASS
+A4 [B1] denominator = rho_gen^k with k = None
+A4 [B1] degree in (zeta1, zeta2): 2
+A4 [B1] all zeta-carrying coefficients vanish at sigma=0: PASS
+A4 [B2] denominator = rho_gen^k with k = None
+A4 [B2] degree in (zeta1, zeta2): 2
+A4 [B2] all zeta-carrying coefficients vanish at sigma=0: PASS
+
+== collected numerator of B1 (abbrev: theta_i, beta_i, H3i) ==
+  z1^2 z2^0 : H31*sigma**2*w1*x*(x - 1)
+  z1^1 z2^0 : 2*sigma*(x - 1)*(beta1*sigma*w1 + beta2*theta1*w2*x**2 - beta2*theta1*w2*x - beta2*theta2*w2*x**2 + beta2*theta2*w2*x - theta1 + theta2)
+  z1^0 z2^2 : -H32*sigma**2*w1*x*(x - 1)
+  z1^0 z2^1 : -2*beta2*sigma*w1*x*(sigma + theta1*x**2 - theta1*x - theta2*x**2 + theta2*x)
+  z1^0 z2^0 : -4*sigma*(theta1*x - theta2*x + theta2)*(beta2*w1*x**2 - beta2*w1*x - beta2*w2*x**2 + beta2*w2*x + 1)
+
+(denominator:)  2*(beta1*w1*x**2 - beta1*w1*x - beta2*w2*x**2 + beta2*w2*x + 1)
