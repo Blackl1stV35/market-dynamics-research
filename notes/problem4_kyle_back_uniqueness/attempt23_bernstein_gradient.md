@@ -285,7 +285,9 @@ For Θ, L₁, β₀ as above, define
 Since (e^{q²s} − 1)/q ≤ qs·e^{q²s} ≤ Θs·e^{Θ²s} and λ − 2Θ² ≥ C₁ − 2Θ² ≥ 6Θ²
 (C₁ ≥ 4ΘC_S ≥ 8Θ²), one has the crude closed bound
 K ≤ max{1, 2Θ²·sup_s s²e^{−6Θ²s}} = max{1, 2/(9e²Θ²)}; in particular K = 1 whenever
-Θ ≥ 0.158.
+Θ ≥ √(2/(9e²)) ≈ 0.174. (Under (UC), q₀ = ∂zH(2) = ∫₀²∂²H ≥ 2β₀ > 0 and likewise
+q̃ ≥ 2β₀, so the "q = 0" caveats in Φ_∂ are vacuous — kept only because Lemma B.1
+states them.)
 
 ### 4.2 The theorem
 
@@ -429,3 +431,347 @@ have named — and, correspondingly, the positive direction's remaining analytic
 is exactly the second-derivative question of §7.
 
 ---
+
+## 6. Numerics: the first boundary-layer-resolving branch solve (NUMERICAL)
+
+### 6.1 Method
+
+Observation 6.4 (attempt 22) established that the true sup-gradient growth is
+exponential and lives in a boundary layer "that no committed grid resolves". S4
+resolves it, by using attempt 22 Prop R.2's logit chart as a *mesh*: the grid is
+uniform in y = log(x/(1−x)) on [−Y, Y] (so spacing in x is ∝ χ — geometric refinement
+toward both boundaries; at Y = 18 the first interior point sits at x ≈ 1.5·10⁻⁸),
+time-stepping is semi-implicit (diffusion by backward-Euler tridiagonal solve,
+transport/source explicit), the consistency root is solved in the χ-free chart form
+q = ∂zH(A₁ + qg₁) − ∂zH(A₂ + qg₂) by Newton (derivative ρ_gen ≥ 1 — perfectly
+conditioned), and the y = ±Y endpoints carry Dirichlet data from the *exact*
+boundary-line identities u₁(τ,0) = τH(2), w₁(τ,0) = (2/q₀)(1 − e^{q₀²τ}) (and
+mirrors) via first-order Taylor — anchored entirely on Lemma B.1's proven ODEs, with
+O(x(±Y)²) truncation. Ladders of three (four for Q(1,3)) resolutions
+(Y, N, dτ) per model.
+
+### 6.2 Reference model (Θ = L₁ = 1, β₀ = 5^{−3/2}, q₀² = 0.8), finest grid Y=14, N=3201
+
+| τ | sup|w₁| | boundary trace | ratio | y at sup | min D | max σw′ |
+|---|---|---|---|---|---|---|
+| 0.5 | 1.1158 | 1.0998 | 1.0146 | −3.37 | 1.622 | 0.49 |
+| 1.0 | 2.8013 | 2.7404 | 1.0222 | −4.08 | 1.382 | 1.23 |
+| 2.0 | 8.9864 | 8.8392 | 1.0167 | −5.81 | 1.091 | 3.95 |
+| 3.0 | 22.620 | 22.413 | 1.0092 | −7.74 | 0.919 | 10.03 |
+| 4.0 | 52.892 | 52.620 | 1.0052 | −9.74 | 0.805 | 23.58 |
+
+Grid convergence: the τ ≤ 2 rows agree across all three ladder resolutions to four
+digits (ratio 1.0146/1.0222/1.0167 identical) — genuinely converged; the τ = 3, 4
+rows' ratios still decrease under refinement (1.0125→1.0092; 1.0195→1.0087→1.0052),
+so the late-τ excess is an upper estimate. Findings: (i) **the sup-gradient tracks
+the boundary ODE trace at ratio 1.005–1.022**, the excess peaking near τ ≈ 1 and
+*decaying* toward 1 as τ grows; (ii) the sup sits at an interior point of the
+transition layer (y drifting like ≈ −2.4τ), i.e. the interior *does* slightly outrun
+the boundary — the strict form "sup ≡ boundary value" is false — but only by ~2% and
+decreasingly so; (iii) the measured growth rate log(52.89/22.62)/1 = 0.849 ≈ q₀² =
+0.8: the boundary exponent governs, exactly as Conjecture R conjectured; (iv) the
+structural invariants hold on every grid: min D > 0 (Lemma G.1's cap, decaying slowly
+— 0.805 at τ = 4), ρ_gen − 1 − 2β₀P ≥ 0 to rounding, sign columns at the
+FD-artifact scale (max w₁ ≈ −10⁻⁴ < 0 < min w₂); (v) the intrinsic second derivative
+sup|σ∂ₓw| grows at the *same* exponential rate as sup|w| (ratio ≈ 0.45 of it,
+roughly constant) — first numerical evidence for the §7 conjecture that the
+û-bound holds at the same rate.
+
+### 6.3 Q(1,3) (Θ = 3, L₁ = 1, β₀ = 1, q₀² = 4), finest grid Y=18, N=4501
+
+| τ | sup|w₁| | boundary trace | ratio | min D | max σw′ |
+|---|---|---|---|---|---|
+| 0.25 | 1.7252 | 1.7183 | 1.0040 | 1.653 | 1.72 |
+| 0.50 | 6.4149 | 6.3891 | 1.0040 | 1.453 | 6.39 |
+| 1.00 | 53.805 | 53.598 | 1.0039 | 1.211 | 53.6 |
+| 1.25 | 147.78 | 147.41 | 1.0025 | 1.130 | 146.8 |
+| 1.50 | 400.08 | 402.43 | 0.9942 | 1.063 | 390.8 |
+
+Here the boundary exponent is e^{4τ} and the layer hugs the boundary so tightly that
+the sup sits at the grid's edge: the coarser ladder entries (Y = 10–14) are **not
+converged beyond τ ≈ 1** (ratios scatter 0.36–1.18 at τ = 1.5–2, with endpoint
+artifacts including apparent sign violations of size up to 3.5·10³ at Y = 10 that
+shrink to 1.7·10¹ at Y = 14 and to 9·10⁻⁶ at Y = 18 — a textbook under-resolution
+signature, reported honestly); the Y = 18 run is clean through τ = 1.5 (sign columns
+≤ 10⁻⁵, ratio 1.004 → 0.994). Same story as the reference model, on the family with
+the largest boundary exponent: **sup ≈ boundary trace to ±0.5%**, and
+q(ρ_gen−1−2β₀P) ≡ 0 exactly (β¹ = β² = β₀ = 1 for this family — the display's
+−0.00000000 is a float-zero, not a violation). Beyond τ ≈ 1.5 even the Y = 18 grid
+is outrun; no claim is made there.
+
+### 6.4 What the numerics do and do not establish
+
+They corroborate (not prove): the sharp-rate form of Conjecture R (the boundary
+exponent governs, with a small decaying interior excess — Conjecture R′ below); the
+structural inequalities of Lemma G.1 along real branches; and the same-rate growth of
+the intrinsic second derivative. They do **not** bear on: horizons beyond the
+resolved ranges, non-Markov solutions, N ≥ 3, or OP-B. The Theorem G.6 bound itself
+needs no numerical support — the numerics' role for it is only the S3 guard against
+an algebra slip in the term collection.
+
+---
+
+## 7. What remains of (REG), stated precisely (OPEN), and why it now looks tractable
+
+### 7.1 The surviving gap
+
+By Corollaries G.8/G.9, the entire Markov-realizable sector of Gap G2 — both the
+conditional rigidity (Corollary S.3) and the only remaining counterexample channel —
+now rests on:
+
+> **Gap (REG″).** For admissible H (C², (UC)) and each T < ∞: show (i) the maximal
+> classical branch of (P) has τ_max > T (classical continuation), and (ii)
+> sup_{[0,T]} ‖σ∂ₓ²u(τ,·)‖_∞ < ∞ (the intrinsic second-derivative bound — the field
+> integrand û ∈ L^∞ that Proposition V.3 consumes).
+
+### 7.2 Why (ii) now looks like one more turn of the same crank (assessment, not a result)
+
+Set v_i := σ∂ₓw_i = p_i. By Lemma G.4, **S and R are algebraic functions of
+(x, w₁, w₂, v₁, v₂)** — no further derivatives — so the once-more-differentiated
+system for (v₁, v₂) closes in the same jet: its coefficients involve only (x, w, v)
+and its second-order terms carry the same shared σ²-diffusion. The same two devices
+are available: at an extremum of Ψ := ½(v₁² + v₂²) the common transport kills the
+worst cross term, and Lemma G.1's cap now has a *proven companion* — Theorem G.6's
+bound on M — so w-carrying coefficients are a priori exponentially bounded. The new
+difficulty (which is why this is an assessment and not a theorem): differentiating
+S₁ produces terms *quadratic* in v with O(1) coefficients, so the Ψ-inequality risks
+a Riccati term C·Ψ² rather than C·Ψ; whether a cap analogous to Mσ < 2 exists at the
+v-level (candidates: the differentiated consistency identity, or ∂ₓρ_gen-structure)
+is exactly the question. The S4 measurement that sup|σ∂ₓw| grows at the *same*
+exponential rate as sup|w| on both benchmarks says the answer is plausibly yes.
+Second target, independent: classical continuation (i) — with gradients bounded and
+the system uniformly parabolic on compacts of [0, τ_max) (Prop R.1 with K = the
+proven bound), this is Amann-type continuation bookkeeping *given* (ii)-type control;
+the loss-of-derivative loop of attempt 22 §6.3 item 3 is now shorter by one
+derivative.
+
+### 7.3 The sharp-rate refinement (CONJECTURE, numerically supported)
+
+> **Conjecture R′.** For admissible H ∈ C² with (UC), the maximal classical branch
+> satisfies sup_x |w_i(τ, x)| ≤ C(H)·(1 + max_b (2/q_b)(e^{q_b²τ} − 1)) with C(H)
+> close to 1 — the boundary ODEs govern the rate exactly (measured: within 2.3%
+> on the reference branch through τ = 4, within 0.5% on Q(1,3) through τ = 1.5,
+> excess decaying in τ).
+
+A proof would presumably run the §4 argument with the weight e^{−λτ} replaced by the
+boundary trace itself as a comparison profile; the C₀ + C₁Φ closure would need the
+Φ-linear coefficient beaten down to o(q_b²), which the current constants (built from
+sups over the whole strip) do not approach. Left open.
+
+---
+
+## 8. Why twenty-two rounds did not see this, and the literature check
+
+### 8.1 The dependency chain, honestly
+
+The proof of Theorem G.6 is elementary — a page — and a fair verifier should ask why
+it was not available in round 3. The answer is that it consumes, at three specific
+points, results that did not exist until this week:
+
+1. **(SGN) as a theorem.** Lemma G.1 needs w₁ ≤ 0 ≤ w₂ *unconditionally along the
+   branch* (to write M = w₂ − w₁, to confine Ẑ to [−2,2], and to sign ρ_gen − 1).
+   Before attempt 22's Theorem S.1 this was a hypothesis entangled with attempt 3's
+   four-part invariant, whose F-touching case (G2-M) never closed — a Bernstein
+   estimate *assuming* signs would have been one more conditional statement on a
+   pile of them.
+2. **Ẑ¹ > Ẑ² as a theorem (Corollary S.2(iii)).** The cap Mσ < 2 — the single
+   inequality that defuses the super-quadratic terms — is this order-preservation
+   statement verbatim. It was proven (as a corollary of S.1) only in attempt 22.
+3. **The correct target norm.** That the *load-bearing* second-derivative object is
+   the intrinsic û = σ∂ₓ²u (not the unweighted u″) is visible only through attempt
+   21's field formulation (Definition 4.1); and that (REG) is the *sole* surviving
+   gap — making a gradient bound worth a round of its own — is attempt 22's
+   Corollary S.3.
+
+What this round adds of its own: noticing that the sum functional's first-order
+condition annihilates the transport channel — the precise repair of attempt 22
+§6.3's cross-term obstruction ("at an extremum of any scalar functional of (g₁,g₂)
+the *other* gradient combination survives unsigned" is true for the *chart*
+gradients g_i and for single components, but the obstruction sits in the transport
+term, which the pair functional's extremum kills wholesale) — and that Lemma G.1
+turns every remaining coefficient into a bounded one. Both are checks, not
+machinery; the machinery was rounds 21–22's.
+
+### 8.2 Literature (fresh searches this round)
+
+Searched (WebSearch, 2026-08-21): Bernstein/gradient-estimate results for coupled or
+diagonal quasilinear parabolic *systems* with a shared, solution-dependent diffusion
+coefficient. What exists: (i) the scalar theory (LSU; Lieberman; Barles'
+weak-Bernstein arXiv:1705.08673) — single equations, structure conditions in the own
+gradient; (ii) reaction–cross-diffusion systems (SKT-type: Hoang–Nguyen–Phan SIAM
+J. Math. Anal. 2015 "Gradient estimates and global existence of smooth solutions to
+a cross-diffusion system", arXiv:1311.6828; Desvillettes et al.'s entropy methods,
+arXiv:1410.7377; triangular systems arXiv:1503.07468, arXiv:2202.10256) — there the
+diffusion depends on the other *solution component*, not on both components'
+*gradients* through an implicit scalar fixed point, and the tools (entropy/duality,
+W^{1,p} bootstraps) neither apply here nor contain a cap of the Mσ < 2 type;
+(iii) Bernstein-type estimates for systems of *heat* equations with potentials
+(arXiv:2601.12992) — linear principal part. Nothing found covering the present
+structure; the two structural inputs (order-preservation cap, ρ_gen ≥ 1 + β₀χM) are
+model-specific consequences of the consistency fixed point and appear to have no
+off-the-shelf analogue. This is consistent with attempt 22 §6.3's tool inventory,
+and no external theorem is load-bearing anywhere in §§2–5.
+
+---
+
+## 9. Consistency sweep against attempts 1–22
+
+1. **Attempt 1 §7 (gain table; §8.5 Gap G2).** The gain g = |ψ′| = ρ_gen − 1 grows
+   without bound (4.41 at τ = 20) — consistent: g ~ χβM and Theorem G.6 bounds M by
+   an exponential, not a constant. §8.5's "a-priori gradient bound γ(t) < ∞ for all
+   T" — the second half of the original G2 — is now supplied *given classicality*;
+   the first half ((SGN)) was attempt 22's. No conflict; the 22-round-old sketch is
+   fully discharged at the first-derivative level.
+2. **Attempt 3.** Its §6 program (four-part invariant) is not used; its boundary
+   structure (Lemma B.1) is used as proven. Its τ_D-type identification arguments
+   needed *small* gradients (2NB·L² < 1) and were stalled by the boundary layer —
+   consistent with Observation 6.4 and with this round's bound being exponential
+   (Theorem G.6 could never rescue τ_D-chaining, and does not claim to). G2-M
+   (no-bluffing propagation) remains open and untouched.
+3. **Attempts 7–8 (the freed-family blow-up).** The frozen/staged Riccati field's
+   V → 0 crossing is a property of manufactured coefficient families with the freed
+   dial ᾱ ≠ θ̄, proven unrealizable (attempt 20 RG.1/RG.3/RG.4). Theorem G.6
+   concerns the equilibrium's own branch, where the analogous weight ρ_gen moves
+   *away* from degeneracy (≥ 1 + β₀χM) — the two dividing lines attempt 21 Remark
+   V.1′ drew (weight sign vs field boundedness) are now both theorems on the
+   realizable side. No conflict.
+4. **Attempts 9–19 (staged/spectral chain; attempt 19's proven crossing).** All live
+   on the unrealizable staged operator. Attempt 19's kernel stands exactly as
+   stated; it is the linearization of no equilibrium (RG.1), and nothing here
+   touches it. Verified directly: no statement of §§2–5 quantifies over staged
+   families.
+5. **Attempt 20 §6 (D1 diagonal-frozen crossing).** Frozen-deterministic, field
+   blows up at L\*(D1) — outside (REG°)'s scope (not an equilibrium branch); already
+   reconciled by attempt 21 §5.2. No contact.
+6. **Attempt 21.** V.0–V.2 used as proven; V.3/V.4 are the *consumers* of this
+   round's bound (Corollary G.8). The §8.3 "one place I would bet against myself"
+   ((REG) at the degenerate boundary) is further defused: the gradient bound is
+   degeneracy-robust (Remark G.3) and the boundary lines are where the estimate is
+   *easiest* (pinned ODEs).
+7. **Attempt 22.** Theorem S.1/Corollary S.2 are the round's inputs; Conjecture R is
+   the round's target — its "never blows up" clause proven, its rate clause left
+   open as Conjecture R′; Observation 6.4's exponential calibration is confirmed on
+   a boundary-resolving grid for the first time (S4: measured rate 0.849 vs q₀² =
+   0.8 on the reference model; the Q(1,3) trace matched to 0.4%). §6.3's assessment
+   ("the natural candidates are P and log ρ_gen") is sharpened, not contradicted —
+   the working functional is the unweighted pair sum; and its stated obstruction is
+   confirmed to be real for single components and dissolved only by the pair
+   structure. Corollary S.4's failure ordering is extended, not modified.
+8. **Numerics across the thread.** Every committed interior gradient table
+   ("roughly linear growth") is consistent: S4 shows the exponential lives in a
+   layer of width O(1) in y — i.e. O(χ) in x near the boundary — exactly where
+   attempt 3 §6.1's FD-artifact analysis and Observation 6.4 located it; interior
+   slices of the S4 solution grow slowly, matching the old tables.
+
+---
+
+## 10. Honest self-assessment
+
+### 10.1 What is delivered, at what strength
+
+- **Theorem G.6: PROVEN.** An a priori, T-independent-constants, exponential bound
+  on ‖∂ₓu‖ for every (REG°)-branch of every admissible H with (UC), N = 2. The
+  proof is short, self-contained, elementary — one maximum principle, no cited
+  regularity theorem, no ellipticity input — with both exact identities
+  machine-checked (S1/S2) and the assembled inequality Monte-Carlo-guarded over
+  eight orders of magnitude (S3). It is an *a priori estimate on classical
+  branches*, not a global-existence theorem.
+- **Corollaries G.7–G.9: PROVEN** given G.6 (and attempt 21/22's twice-CONFIRMED
+  results, used as proven).
+- **Conjecture R: its qualitative half (no finite-time gradient blow-up; at most
+  exponential growth) is resolved positively. Its sharp-rate half is NOT proven**
+  and is restated as Conjecture R′ with converged numerical support.
+- **(REG) is NOT resolved.** The surviving gap (REG″) is classicality +
+  the intrinsic second-derivative bound (§7.1). G2 is not closed; Corollary V.4
+  remains conditional; **OP-A remains open in both directions.**
+
+### 10.2 Where a verifier should push hardest
+
+1. **Lemma G.5 and the term collection in Theorem G.6(c) — the load-bearing
+   algebra.** Re-derive the Φ-identity by hand (it is four lines given (W));
+   re-derive each of T₁–T₄'s bounds; check the Young bookkeeping (coefficient ¼,
+   M² ≤ 4Φ) and that the final constants match §4.1 exactly. The S3 MC is designed
+   to catch precisely a slip here — re-run it, ideally with a fresh reimplementation
+   of EX.
+2. **The three uses of Lemma G.1(iv)** (χΦ/ρ_gen ≤ M/(2β₀) twice, q(ρ_gen−1) ≤ 2L₁
+   once): each needs (SGN) and (UC); check the β-mismatch reasoning (the numerator's
+   β^i needs a *matching* β-mass in ρ_gen, which β ≥ β₀ supplies — this is where
+   (UC) is genuinely consumed, and a flat-spot H would break exactly here).
+3. **The max-principle topology**: attainment on the compact x-chart square, the
+   one-sided time derivative at τ₀ = τ̄, the three-case split, and that case (b)
+   uses only Lemma B.1's pinned values. Also the (REG°)-regularity actually used:
+   w ∈ C² in x, ∂τw continuous — nothing more.
+4. **Scope discipline**: the note must nowhere claim (REG) resolved, G2 closed,
+   Conjecture R fully proven (the rate half is open), a global existence theorem,
+   anything about N ≥ 3, non-Markov equilibria, or OP-B. Check §0, §5, §10.
+5. **S4's endpoint treatment** (Dirichlet via first-order Taylor on the exact
+   boundary identities): confirm the truncation is O(x(±Y)²·|∂ₓw|) and that the
+   quad model's coarse-grid artifacts (§6.3) are honestly reported as
+   under-resolution, not swept up as findings. The Y = 18 run's sup sitting at the
+   grid edge means its "ratio" rows measure the boundary trace itself to within the
+   Taylor error — check this reading.
+6. **The claim of Remark G.3** (no ellipticity used): grep the proof for any lower
+   bound on σ or q — there should be none; every Young pairs q|p| or σ|p| against
+   the good term's matching power.
+
+### 10.3 The one place I would bet against myself
+
+The bound |J| ≤ 4ΘΦ and its companions treat θ^i, X̄ by the crude |θ^i| ≤ Θ; if a
+subtle sign error hides anywhere in this note it is in the *orientation* of one of
+the T₂/T₃ sub-terms (an absolute-value step discarding a sign that a sharper argument
+would need — harmless for the stated bound, since every step is one-sided in the
+right direction and S3 tests the *assembled* inequality, but a verifier should
+re-derive the chain rather than pattern-match it). The theorem's *constants* are
+certainly far from optimal (λ/2 ≈ 9·10³ on the reference model against a measured
+rate 0.85); no claim of sharpness is made anywhere.
+
+---
+
+## 11. Verification checklist for the adversarial pass
+
+1. **Re-derive Lemma G.1 from Corollary S.2(iii)** (one line each part); check the
+   spread-2 normalization and where a general spread a would enter (cap a instead
+   of 2; Ẑ ∈ [−a, a]; (UC) on [−a, a]).
+2. **Re-derive Lemma G.4** by implicit differentiation of (C) by hand; cross-check
+   against attempt 21 Theorem V.1's (p₀, p₁, p₂, r₀, r₁, r₂) display (the two
+   parametrizations must agree: S here = S there with û^i = p_i); re-run S1.
+3. **Re-derive Lemma G.5** (multiply (W) by w_i and sum); re-run S2; confirm S, R
+   enter the identity only as free symbols.
+4. **Attack Theorem G.6's case (c)** per §10.2 items 1–3; re-run S3 with a fresh
+   seed and, if possible, an independent implementation of the EX expression.
+5. **Corollaries**: G.7's rate arithmetic (λ/2 values for both benchmarks); G.8's
+   reading of attempt 21 Definition 4.1 (is û = σ∂ₓw the exact object consumed? —
+   read V.3's proof, not its statement); G.9's subinterval logic.
+6. **S4**: re-run at least one ladder; check the semi-implicit scheme against the
+   committed explicit-scheme smoke test (they agree to 4–5 digits at τ ≤ 1 on the
+   coarse grid); scrutinize the endpoint Dirichlet treatment (§10.2 item 5); confirm
+   the sign columns scale like FD artifacts (∝ dy·|u″|) under refinement.
+7. **Consistency sweep** (§9): especially items 1 and 7 — check attempt 1 §8.5's
+   original G2 wording against what is and is not now supplied, and Observation
+   6.4's tables against S4's layer-resolved profiles.
+8. **Literature guard**: re-run the searches (§8.2); the specific question — a
+   Bernstein/gradient bound for a diagonal 2-system whose shared scalar diffusion
+   is an implicit function of both gradients with an order-preservation cap — should
+   come up empty or produce something genuinely new to cite.
+9. **Scope discipline** per §10.2 item 4.
+
+## Citations
+
+- Attempts 1–22 of this thread and their verifications, as cited inline.
+  Load-bearing: attempt 22 (Theorem S.1, Corollary S.2 — the sign package; Lemma
+  W.0 — the differentiated system; Lemma B.1 — the boundary ODEs; Prop R.2 — the
+  chart; Conjecture R — the target), attempt 21 (Theorem V.1, Proposition V.3,
+  Definition 4.1 — the consumer chain), attempt 3 §6.1 (provenance of the boundary
+  identities), attempt 1 §7/§8.5 (the system; the original G2).
+- B. Qiao & J. Zhang, arXiv:2506.12281 ([QZ]) — the model class (Assumption 3.1).
+- G. Barles, *Local gradient estimates … by the weak Bernstein's method*,
+  arXiv:1705.08673 — representative scalar Bernstein background (§8.2; not used).
+- L.T. Hoang, T.V. Nguyen, T.V. Phan, *Gradient estimates and global existence of
+  smooth solutions to a cross-diffusion system*, SIAM J. Math. Anal. 47(3) 2015
+  (arXiv:1311.6828) — nearest system-level gradient-estimate prior art (§8.2;
+  different structure — diffusion depends on the other component's *value*, not
+  both components' gradients; not used).
+- L. Desvillettes, T. Lepoutre, A. Moussa, A. Trescases, *On the entropic structure
+  of reaction-cross diffusion systems* (arXiv:1410.7377) — entropy-method system
+  theory (§8.2; checked inapplicable, not used).
+

@@ -424,7 +424,6 @@ def solve_logit(kind, Y, N, dtau, tau_out):
                 bnd_w1=abs(w1_0), bnd_w2=abs(w2_1),
                 minD=float(np.min(D)),
                 min_qchiM=float(np.min(2.0 - q*chi*M)),
-                min_rho_gap=float(np.min(rho - 1.0 - 2*0*P)),  # rho-1 >= 0
                 min_rho_conv=float(np.min(rho - 1.0 - 2*model(kind)[5]*P)),
                 max_uh=float(max(np.max(np.abs(uh1)), np.max(np.abs(uh2)))),
                 max_w1_sign=float(np.max(w1)), min_w2_sign=float(np.min(w2)),
