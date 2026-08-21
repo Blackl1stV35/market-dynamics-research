@@ -1,0 +1,24 @@
+deriving the Zhat-system symbolically (approx 1-2 min) ...
+  [ref] c=0.5  worst rel id-error (G1) = 2.412e-06
+          min margin |Theta| bound (G2a)  = 1.293883e-05
+          min margin |C0| bound   (G2b)  = 1.906651e+03
+          min margin EX inequality (G3)  = 1.348881e+03
+  [ref] PASS
+  [quad] c=0.5  worst rel id-error (G1) = 2.136e-05
+          min margin |Theta| bound (G2a)  = 6.283057e-06
+          min margin |C0| bound   (G2b)  = 2.860689e+02
+          min margin EX inequality (G3)  = 2.036467e+02
+  [quad] PASS
+overall: PASS
+deriving the Zhat-system symbolically (approx 1-2 min) ...
+  [ref] c=2.0  worst rel id-error (G1) = 3.890e-06
+          min margin |Theta| bound (G2a)  = 4.506284e-05
+          min margin |C0| bound   (G2b)  = 3.940825e+03
+          min margin EX inequality (G3)  = 2.787133e+03
+  [ref] PASS
+  [quad] c=2.0  worst rel id-error (G1) = 3.413e-05
+          min margin |Theta| bound (G2a)  = 6.283057e-06
+          min margin |C0| bound   (G2b)  = 4.480773e+02
+          min margin EX inequality (G3)  = 3.181971e+02
+  [quad] PASS
+overall: PASS
