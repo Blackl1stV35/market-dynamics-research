@@ -1,109 +1,130 @@
-== D-profile structural checks (exact) ==
-  [D-C1] PASS  value+slope continuity at all interior nodes
-  [D-ends] PASS  D(0)=D(1)=2, D'(0)=-6, D'(1)=6
-  [D-star] PASS  D(3/4)=11/12, D'(3/4)=1/5
-  [P1-mono] PASS  D' <= 0 on P1
-  [P3-mono] PASS  D' >= 0
-  [P4-mono] PASS  D' >= 0
-  [P5-mono] PASS  D' >= 0
-  [D-range] PASS  64/107 <= D <= 2 on [0,1] (Q.7 floor at tau_w, G.1)
-  [m0] PASS  min_{[0,3/4]} D = 9/10
-  A2 = int_0^(3/4) D^2 = 1026559/1344000 = 0.763809
-  ||D||_2^2 = 7971/6400 = 1.245469
 
-== kappa = 49/100  (a* = 12/25) ==
+== kappa = 49/100  (plat = 9/10, D* = 11/12, e2* = 1/5, a* = 12/25, d = 1/50) ==
+  [D-C1] PASS  
+  [D-ends] PASS  
+  [D-mono] PASS  P1 down; P3,P4,P5 up  => min D = plat, min_{[0,x*]}D = plat
+  [D-range] PASS  64/107 <= D <= 2  (Q.7 floor at tau_w, G.1)
+  A2 = 0.763809, ||D||^2 = 1.245469
   [T1-left] PASS  -a'(0)=8, b'(0)=2
-  [e1-P1>0] PASS  e1 > 0 on P1
-  [e2-P1>0] PASS  e2 > 0 on P1
-  c2 = 652543/625 = 1044.069, c3 = -7784572/625 = -12455.315
-  u_m = 3261645713/32659200000 = 0.09987,  w = 34661401/1244160000 = 0.02786
-  [um>0] PASS  mid-node value positive
-  [w>0] PASS  P3-segment start value positive
-  [g>0] PASS  g > 0 on [17/24,1] (e1 double-zero ONLY at x*)
-  [e1-mid>0] PASS  piecewise-linear mid e1 > 0 (positive node values)
-  [e2>0] PASS  e2 > 0 on [0,1] (component 2 never touches)
-  [T1-right] PASS  b'(1)=8, -a'(1)=2
-  [e2-star] PASS  e2(x*) = 1/5 exactly -> delta* = 3/80
-  [T9-mass] PASS  int(-zeta_1) = int(-zeta_2) = 2 (traces a:2->0, b:0->2)
+  [e-P1>0] PASS  
+  eps = 0.020595
+  [eps-range] PASS  envelope-hugging reserve in (0,1)
+  [T1-right] PASS  -a'(1) = kap*4 + e1(1) = 2, b'(1) = kap*4 + e2(1) = 8
+  [e1-tail>=0] PASS  
+  [e1-ramp-root] PASS  tail zero only at x* (order-4: C^3 touch from the right)
+  u_m = 0.094230, w = 1/25
+  [um>0] PASS  
+  [e1-P3-root] PASS  left zero only at x* (order-4: C^3 from the left)
+  [e2>0] PASS  component 2 never touches
+  [e2-star] PASS  e2(x*) = 1/5 -> delta* = chi(3/4)*1/5
+  [e1-mid>0] PASS  
+  [T0/T9] PASS  a(1) = 0 exactly (=> mass int(-zeta_1)=2; b(1)=2 and mass_2 follow from D(1)=2)
   [a*-exact] PASS  a(3/4) = 12/25
-  [b*>0] PASS  b* = 131/300
-  [T4-caps] PASS  chi|zeta_i| <= 10 = (5/8)e^{8 tau_w}
-  [T7-descent] PASS  a* = 0.4800 <= m0 - kap*A2 = 0.5257 (margin 0.0457)
-  [T8-floor] PASS  min D = 0.9 >= kappa*||D||^2 = 0.6103
+  [T3'-envA] PASS  a < 2(1-x) interior (w1 < 0)  [S.1]
+  [T3'-envB] PASS  b < 2x interior (w2 > 0)  [S.1]
+  [T4-caps] PASS  chi|zeta_i| <= 10
+  [T7-descent] PASS  a* = 0.4800 <= m0 - kap*A2 = 0.5257
+  [T8-floor] PASS  min D = 0.900 >= kap||D||^2 = 0.6103
+  [envA-star] PASS  a* < 2(1-x*) = 1/2 (margin 0.0200)
   [T6-G1] PASS  G1 = -541526213/6635520000 = -0.08161 < 0
-  [T10-nu] PASS  nu-bracket = -0.09365 <= 0: nu-item vacuous (SP-degenerate channel)
-  config: x*=3/4, D*=11/12, a*=12/25, b*=131/300, delta*=3/80, SP*=223/4800=0.04646
+  [T10-nu] PASS  nu-bracket = -0.09365 <= 0 (SP-degenerate; J.3(ii) vacuous)
+  config: x*=3/4, D*=11/12, a*=12/25, b*=131/300, delta*=3/80, SP*=0.04646, g*=0.04091
 
-== kappa = 1/4  (a* = 1/2) ==
+== kappa = 1/4  (plat = 9/10, D* = 11/12, e2* = 1/5, a* = 49/100, d = 1/100) ==
+  [D-C1] PASS  
+  [D-ends] PASS  
+  [D-mono] PASS  P1 down; P3,P4,P5 up  => min D = plat, min_{[0,x*]}D = plat
+  [D-range] PASS  64/107 <= D <= 2  (Q.7 floor at tau_w, G.1)
+  A2 = 0.763809, ||D||^2 = 1.245469
   [T1-left] PASS  -a'(0)=8, b'(0)=2
-  [e1-P1>0] PASS  e1 > 0 on P1
-  [e2-P1>0] PASS  e2 > 0 on P1
-  c2 = 696649/175 = 3980.851, c3 = -4063396/175 = -23219.406
-  u_m = 675749537/1306368000 = 0.51727,  w = 1894249/49766400 = 0.03806
-  [um>0] PASS  mid-node value positive
-  [w>0] PASS  P3-segment start value positive
-  [g>0] PASS  g > 0 on [17/24,1] (e1 double-zero ONLY at x*)
-  [e1-mid>0] PASS  piecewise-linear mid e1 > 0 (positive node values)
-  [e2>0] PASS  e2 > 0 on [0,1] (component 2 never touches)
-  [T1-right] PASS  b'(1)=8, -a'(1)=2
-  [e2-star] PASS  e2(x*) = 1/5 exactly -> delta* = 3/80
-  [T9-mass] PASS  int(-zeta_1) = int(-zeta_2) = 2 (traces a:2->0, b:0->2)
-  [a*-exact] PASS  a(3/4) = 1/2
-  [b*>0] PASS  b* = 5/12
-  [T4-caps] PASS  chi|zeta_i| <= 10 = (5/8)e^{8 tau_w}
-  [T7-descent] PASS  a* = 0.5000 <= m0 - kap*A2 = 0.7090 (margin 0.2090)
-  [T8-floor] PASS  min D = 0.9 >= kappa*||D||^2 = 0.3114
-  [T6-G1] PASS  G1 = -8100701/265420800 = -0.03052 < 0
-  [T10-nu] PASS  nu-bracket = -0.03502 <= 0: nu-item vacuous (SP-degenerate channel)
-  config: x*=3/4, D*=11/12, a*=1/2, b*=5/12, delta*=3/80, SP*=7/192=0.03646
+  [e-P1>0] PASS  
+  eps = 0.003950
+  [eps-range] PASS  envelope-hugging reserve in (0,1)
+  [T1-right] PASS  -a'(1) = kap*4 + e1(1) = 2, b'(1) = kap*4 + e2(1) = 8
+  [e1-tail>=0] PASS  
+  [e1-ramp-root] PASS  tail zero only at x* (order-4: C^3 touch from the right)
+  u_m = 0.551307, w = 1/25
+  [um>0] PASS  
+  [e1-P3-root] PASS  left zero only at x* (order-4: C^3 from the left)
+  [e2>0] PASS  component 2 never touches
+  [e2-star] PASS  e2(x*) = 1/5 -> delta* = chi(3/4)*1/5
+  [e1-mid>0] PASS  
+  [T0/T9] PASS  a(1) = 0 exactly (=> mass int(-zeta_1)=2; b(1)=2 and mass_2 follow from D(1)=2)
+  [a*-exact] PASS  a(3/4) = 49/100
+  [T3'-envA] PASS  a < 2(1-x) interior (w1 < 0)  [S.1]
+  [T3'-envB] PASS  b < 2x interior (w2 > 0)  [S.1]
+  [T4-caps] PASS  chi|zeta_i| <= 10
+  [T7-descent] PASS  a* = 0.4900 <= m0 - kap*A2 = 0.7090
+  [T8-floor] PASS  min D = 0.900 >= kap||D||^2 = 0.3114
+  [envA-star] PASS  a* < 2(1-x*) = 1/2 (margin 0.0100)
+  [T6-G1] PASS  G1 = -29333713/1327104000 = -0.02210 < 0
+  [T10-nu] PASS  nu-bracket = -0.03002 <= 0 (SP-degenerate; J.3(ii) vacuous)
+  config: x*=3/4, D*=11/12, a*=49/100, b*=32/75, delta*=3/80, SP*=0.04146, g*=0.04091
 
-== kappa = 1/8  (a* = 14/25) ==
+== kappa = 1/8  (plat = 4/5, D* = 49/60, e2* = 1/5, a* = 97/200, d = 1/100) ==
+  [D-C1] PASS  
+  [D-ends] PASS  
+  [D-mono] PASS  P1 down; P3,P4,P5 up  => min D = plat, min_{[0,x*]}D = plat
+  [D-range] PASS  64/107 <= D <= 2  (Q.7 floor at tau_w, G.1)
+  A2 = 0.643754, ||D||^2 = 1.113542
   [T1-left] PASS  -a'(0)=8, b'(0)=2
-  [e1-P1>0] PASS  e1 > 0 on P1
-  [e2-P1>0] PASS  e2 > 0 on P1
-  c2 = 2461769/350 = 7033.626, c3 = -6110738/175 = -34918.503
-  u_m = 1467950297/2612736000 = 0.56184,  w = 4850569/99532800 = 0.04873
-  [um>0] PASS  mid-node value positive
-  [w>0] PASS  P3-segment start value positive
-  [g>0] PASS  g > 0 on [17/24,1] (e1 double-zero ONLY at x*)
-  [e1-mid>0] PASS  piecewise-linear mid e1 > 0 (positive node values)
-  [e2>0] PASS  e2 > 0 on [0,1] (component 2 never touches)
-  [T1-right] PASS  b'(1)=8, -a'(1)=2
-  [e2-star] PASS  e2(x*) = 1/5 exactly -> delta* = 3/80
-  [T9-mass] PASS  int(-zeta_1) = int(-zeta_2) = 2 (traces a:2->0, b:0->2)
-  [a*-exact] PASS  a(3/4) = 14/25
-  [b*>0] PASS  b* = 107/300
-  [T4-caps] PASS  chi|zeta_i| <= 10 = (5/8)e^{8 tau_w}
-  [T7-descent] PASS  a* = 0.5600 <= m0 - kap*A2 = 0.8045 (margin 0.2445)
-  [T8-floor] PASS  min D = 0.9 >= kappa*||D||^2 = 0.1557
-  [T6-G1] PASS  G1 = -61170331/1769472000 = -0.03457 < 0
-  [T10-nu] PASS  nu-bracket = -0.02928 <= 0: nu-item vacuous (SP-degenerate channel)
-  config: x*=3/4, D*=11/12, a*=14/25, b*=107/300, delta*=3/80, SP*=31/4800=0.00646
+  [e-P1>0] PASS  
+  eps = 0.018086
+  [eps-range] PASS  envelope-hugging reserve in (0,1)
+  [T1-right] PASS  -a'(1) = kap*4 + e1(1) = 2, b'(1) = kap*4 + e2(1) = 8
+  [e1-tail>=0] PASS  
+  [e1-ramp-root] PASS  tail zero only at x* (order-4: C^3 touch from the right)
+  u_m = 0.532963, w = 1/25
+  [um>0] PASS  
+  [e1-P3-root] PASS  left zero only at x* (order-4: C^3 from the left)
+  [e2>0] PASS  component 2 never touches
+  [e2-star] PASS  e2(x*) = 1/5 -> delta* = chi(3/4)*1/5
+  [e1-mid>0] PASS  
+  [T0/T9] PASS  a(1) = 0 exactly (=> mass int(-zeta_1)=2; b(1)=2 and mass_2 follow from D(1)=2)
+  [a*-exact] PASS  a(3/4) = 97/200
+  [T3'-envA] PASS  a < 2(1-x) interior (w1 < 0)  [S.1]
+  [T3'-envB] PASS  b < 2x interior (w2 > 0)  [S.1]
+  [T4-caps] PASS  chi|zeta_i| <= 10
+  [T7-descent] PASS  a* = 0.4850 <= m0 - kap*A2 = 0.7195
+  [T8-floor] PASS  min D = 0.800 >= kap||D||^2 = 0.1392
+  [envA-star] PASS  a* < 2(1-x*) = 1/2 (margin 0.0150)
+  [T6-G1] PASS  G1 = -148785559/14745600000 = -0.01009 < 0
+  [T10-nu] PASS  nu-bracket = -0.01427 <= 0 (SP-degenerate; J.3(ii) vacuous)
+  config: x*=3/4, D*=49/60, a*=97/200, b*=199/600, delta*=3/80, SP*=0.01271, g*=0.04592
 
-== kappa = 0  (a* = 3/5) ==
+== kappa = 0  (plat = 7/10, D* = 43/60, e2* = 1/10, a* = 47/100, d = 1/50) ==
+  [D-C1] PASS  
+  [D-ends] PASS  
+  [D-mono] PASS  P1 down; P3,P4,P5 up  => min D = plat, min_{[0,x*]}D = plat
+  [D-range] PASS  64/107 <= D <= 2  (Q.7 floor at tau_w, G.1)
+  A2 = 0.537148, ||D||^2 = 0.995760
   [T1-left] PASS  -a'(0)=8, b'(0)=2
-  [e1-P1>0] PASS  e1 > 0 on P1
-  [e2-P1>0] PASS  e2 > 0 on P1
-  c2 = 9472 = 9472.000, c3 = -44160 = -44160.000
-  u_m = 1472117/2177280 = 0.67613,  w = 1187/20736 = 0.05724
-  [um>0] PASS  mid-node value positive
-  [w>0] PASS  P3-segment start value positive
-  [g>0] PASS  g > 0 on [17/24,1] (e1 double-zero ONLY at x*)
-  [e1-mid>0] PASS  piecewise-linear mid e1 > 0 (positive node values)
-  [e2>0] PASS  e2 > 0 on [0,1] (component 2 never touches)
-  [T1-right] PASS  b'(1)=8, -a'(1)=2
-  [e2-star] PASS  e2(x*) = 1/5 exactly -> delta* = 3/80
-  [T9-mass] PASS  int(-zeta_1) = int(-zeta_2) = 2 (traces a:2->0, b:0->2)
-  [a*-exact] PASS  a(3/4) = 3/5
-  [b*>0] PASS  b* = 19/60
-  [T4-caps] PASS  chi|zeta_i| <= 10 = (5/8)e^{8 tau_w}
-  [T7-descent] PASS  a* = 0.6000 <= m0 - kap*A2 = 0.9000 (margin 0.3000)
-  [T8-floor] PASS  min D = 0.9 >= kappa*||D||^2 = 0.0000
-  [T6-Omega1] PASS  Omega1 = -409/57600 = -0.00710 < 0  [(SGN2)-touch dossier admits the profile]
-  config: x*=3/4, D*=11/12, a*=3/5, b*=19/60, delta*=3/80, SP*=-13/960=-0.01354
+  [e-P1>0] PASS  
+  eps = 0.030612
+  [eps-range] PASS  envelope-hugging reserve in (0,1)
+  [T1-right] PASS  -a'(1) = kap*4 + e1(1) = 2, b'(1) = kap*4 + e2(1) = 8
+  [e1-tail>=0] PASS  
+  [e1-ramp-root] PASS  tail zero only at x* (order-4: C^3 touch from the right)
+  u_m = 0.446000, w = 1/25
+  [um>0] PASS  
+  [e1-P3-root] PASS  left zero only at x* (order-4: C^3 from the left)
+  [e2>0] PASS  component 2 never touches
+  [e2-star] PASS  e2(x*) = 1/10 -> delta* = chi(3/4)*1/10
+  [e1-mid>0] PASS  
+  [T0/T9] PASS  a(1) = 0 exactly (=> mass int(-zeta_1)=2; b(1)=2 and mass_2 follow from D(1)=2)
+  [a*-exact] PASS  a(3/4) = 47/100
+  [T3'-envA] PASS  a < 2(1-x) interior (w1 < 0)  [S.1]
+  [T3'-envB] PASS  b < 2x interior (w2 > 0)  [S.1]
+  [T4-caps] PASS  chi|zeta_i| <= 10
+  [T7-descent] PASS  a* = 0.4700 <= m0 - kap*A2 = 0.7000
+  [T8-floor] PASS  min D = 0.700 >= kap||D||^2 = 0.0000
+  [envA-star] PASS  a* < 2(1-x*) = 1/2 (margin 0.0300)
+  [T6-Omega1] PASS  Omega1 = -419/72000 = -0.00582 < 0
+  config: x*=3/4, D*=43/60, a*=47/100, b*=37/150, delta*=3/160, SP*=-0.01104, g*=0.02616
 
 == T11 numeric guards (float) ==
-  witness max|dy log D| = 0.6674  vs  Gamma_w(tau_w) = 4.154e+23  (slack factor 6.22e+23)  PASS
-  Z.6 cap at tau_w: 2*sqrt(2)*e^(lambda tau/2), lambda = 3737.5 -> cap ~ e^648 (astronomically slack) PASS
+  max|dy log D| = 0.9918 vs Gamma_w(tau_w) = 4.154e+23 PASS
+  Z.6 cap: lambda_zeta = 3737.5 -> cap ~ 2*sqrt(2)*e^648 (astronomically slack) PASS
+  G.6 cap: lambda = 1318.4 -> |w| <= sqrt(2)*e^228 vs witness max|w_i| ~ 4 (astronomically slack) PASS
 ================================================================
 ALL CHECKS PASS

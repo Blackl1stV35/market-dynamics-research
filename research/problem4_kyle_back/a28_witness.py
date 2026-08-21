@@ -50,7 +50,10 @@ Per-kappa design (kappa-independent right end; plateau per kappa):
   e1 on [1/8,17/24]: piecewise linear (1/8,1/20)-(5/12,u_m)-(17/24,w)
   e1 on [17/24,3/4]: W*(x-3/4)^4, W = 24^4*w  (order-4 zero at x*)
   e1 on [3/4,1]:     (2-kappa*D^2)*G(u), u = x-3/4, with
-      G = (1-eps)*S4(u/d) on [0,d], d = 1/50,
+      G = (1-eps)*S4(u/d) on [0,d], d = 1/50 (kappa = 49/100, 0) or
+      1/100 (kappa = 1/4, 1/8: the smaller envelope gap k* needs a
+      narrower ramp, since the ramp's minimum deficit ~ d(2-kD*^2)/2
+      must stay below k* = 2(1-x*) - a*),
       G = (1-eps) + eps*((u-d)/(1/4-d))^2 on [d,1/4]
       (S4(t) = t^4(35-84t+70t^2-20t^3): C^3 smoothstep, so e1 has an
       order-4 zero at x* from the right as well)
@@ -88,27 +91,85 @@ def hermite(x0, x1, p0, m0, p1, m1):
                      + p1*(-2*t**3 + 3*t**2) + m1*h*(t**3 - t**2))
 
 
+def _cert_pos01(pp, depth=0):
+    """Exact certificate: polynomial pp (sympy Poly in x, rational
+    coeffs) > 0 on the OPEN interval (0,1)?  Uses the Goursat/Bernstein
+    positivity certificate r(t) := (1+t)^n * pp(t/(1+t)): if all of
+    r's coefficients are >= 0 (and r != 0) then pp >= 0 on (0,1); with
+    at least one strict and no interior root certified separately we
+    subdivide on failure.  Returns True only on a genuine certificate;
+    recursion depth-limited with exact real_roots fallback on the
+    (tiny) residual subinterval."""
+    n = pp.degree()
+    t = sp.Symbol('_t')
+    num = sp.Poly(sp.expand(((1 + t)**n
+                             * pp.as_expr().subs(x, t/(1 + t))).together()
+                            .as_numer_denom()[0]), t)
+    coeffs = num.all_coeffs()
+    if all(c >= 0 for c in coeffs) and any(c > 0 for c in coeffs):
+        # pp >= 0 on [0,1); still need: no interior zero.  A zero at
+        # z in (0,1) maps to t = z/(1-z) in (0,inf) with r(t) = 0 --
+        # impossible when all coeffs >= 0 unless ALL coeffs of every
+        # power <= that of z... in fact r(t) = 0 with t > 0 and coeffs
+        # >= 0 forces all coeffs = 0.  So pp > 0 on (0,1).  (r(t) > 0
+        # for t > 0 whenever some coefficient is positive.)
+        return True
+    if depth >= 14:
+        # exact fallback on this (by now tiny) subinterval
+        return pp.eval(R(1, 2)) > 0 and \
+            not [r for r in pp.real_roots() if 0 < r < 1]
+    mid = R(1, 2)
+    if pp.eval(mid) <= 0:
+        return False
+    left = sp.Poly(sp.expand(pp.as_expr().subs(x, x/2)), x)
+    right = sp.Poly(sp.expand(pp.as_expr().subs(x, R(1, 2) + x/2)), x)
+    return _cert_pos01(left, depth + 1) and _cert_pos01(right, depth + 1)
+
+
 def rng_ok(p, lo, hi, want="nonneg", allowed_roots=()):
-    """exact sign check of polynomial p on [lo,hi] via root isolation.
-    want='nonneg': p >= 0; want='pos': p > 0 except possibly at the
-    listed allowed_roots (checked to be the only roots in [lo,hi])."""
-    pp = sp.Poly(sp.expand(p), x)
+    """exact sign check of polynomial p on [lo,hi]: p > 0 on the open
+    interval, with allowed_roots (a subset of {lo, hi, interior points
+    with KNOWN even-order zeros}) permitted to vanish.  Known interior
+    roots must be passed with their multiplicity via allowed_roots as
+    (point, mult) pairs or bare endpoints.  'nonneg' additionally
+    tolerates zeros at lo/hi automatically."""
+    expr = sp.expand(p)
+    pp = sp.Poly(expr, x)
     if pp.is_zero:
         return want == "nonneg"
-    roots = [r for r in pp.real_roots() if lo <= r <= hi]
-    pts = sorted(set([lo, hi] + roots))
-    samples = [(pts[i] + pts[i + 1])/2 for i in range(len(pts) - 1)]
-    if not all(pp.eval(s) > 0 for s in samples):
+    # factor out declared interior roots exactly
+    for ar in allowed_roots:
+        if isinstance(ar, tuple):
+            pt, mult = ar
+            q, rem = sp.div(pp.as_expr(), (x - pt)**mult, x)
+            if sp.expand(rem) != 0:
+                return False
+            pp = sp.Poly(sp.expand(q), x)
+    if pp.eval(lo) < 0 or pp.eval(hi) < 0:
         return False
-    if want == "pos":
-        extra = [r for r in set(roots) if r not in allowed_roots]
-        return not extra
-    return True
+    # rescale [lo,hi] -> [0,1]
+    ppr = sp.Poly(sp.expand(pp.as_expr().subs(x, lo + (hi - lo)*x)), x)
+    # strip endpoint zeros (allowed for 'nonneg' or listed endpoints);
+    # dividing by x preserves sign on (0,1); dividing by (x-1) flips it,
+    # so divide by (1-x) instead.
+    while ppr.eval(0) == 0:
+        q, _ = sp.div(ppr.as_expr(), x, x)
+        ppr = sp.Poly(sp.expand(q), x)
+        if ppr.is_zero:
+            return want == "nonneg"
+    while ppr.eval(1) == 0:
+        q, _ = sp.div(ppr.as_expr(), x - 1, x)
+        ppr = sp.Poly(sp.expand(-q), x)
+        if ppr.is_zero:
+            return want == "nonneg"
+    if ppr.eval(0) < 0 or ppr.eval(1) < 0:
+        return False
+    return _cert_pos01(ppr)
 
 
-def build(kap, plat, sstar, astar):
+def build(kap, plat, sstar, astar, d_ramp=D_CHECK):
     print(f"\n== kappa = {kap}  (plat = {plat}, D* = {plat + R(1,60)}, "
-          f"e2* = {sstar}, a* = {astar}) ==")
+          f"e2* = {sstar}, a* = {astar}, d = {d_ramp}) ==")
     Dstar = plat + R(1, 60)
     nodes = [R(0), R(1, 8), R(17, 24), R(3, 4), R(7, 8), R(1)]
     Dp = [hermite(R(0), R(1, 8), 2, -6, plat, 0),
@@ -141,7 +202,7 @@ def build(kap, plat, sstar, astar):
              if a0 < XSTAR)
     L2 = sum(sp.integrate(p**2, (x, a0, a1))
              for (p, a0, a1) in zip(Dp, nodes[:-1], nodes[1:]))
-    A2, L2 = sp.nsimplify(A2), sp.nsimplify(L2)
+    A2, L2 = sp.Rational(sp.cancel(A2)), sp.Rational(sp.cancel(L2))
     print(f"  A2 = {float(A2):.6f}, ||D||^2 = {float(L2):.6f}")
 
     # -- e2 on P1, e1 on P1 --
@@ -155,7 +216,7 @@ def build(kap, plat, sstar, astar):
 
     # -- tail e1 = (2 - kap D^2) * G(u); solve eps --
     u = x - XSTAR
-    d = D_CHECK
+    d = d_ramp
     t = u/d
     S4 = t**4*(35 - 84*t + 70*t**2 - 20*t**3)
     T = ((u - d)/(R(1, 4) - d))**2
@@ -174,23 +235,23 @@ def build(kap, plat, sstar, astar):
                              (x, R(7, 8), R(1))))
     budget_tail = astar - kap*(L2 - A2)
     epsv = sp.solve(sp.Eq(I_tail, budget_tail), eps)[0]
-    epsv = sp.nsimplify(epsv)
+    epsv = sp.cancel(epsv)
     print(f"  eps = {float(epsv):.6f}")
     chk("eps-range", 0 < epsv < 1, "envelope-hugging reserve in (0,1)")
 
     e1_t4a = sp.expand((beta_ramp*G_ramp).subs(eps, epsv))   # [3/4,3/4+d]
     e1_t4b = sp.expand((beta_ramp*G_hold4).subs(eps, epsv))  # [.,7/8]
     e1_t5 = sp.expand(((2 - kap*Dp[4]**2)*G_hold5).subs(eps, epsv))
-    chk("T1-right", sp.nsimplify(e1_t5.subs(x, 1)) == 2 - 4*kap
-        and sp.nsimplify(
-            sp.expand(kap*Dp[4]**2 + Dd[4] + e1_t5).subs(x, 1)) == 8 - 4*kap,
-        "-a'(1)=2, b'(1)=8 (trace values automatic from G(1/4)=1)")
+    chk("T1-right", sp.cancel(e1_t5.subs(x, 1) - (2 - 4*kap)) == 0
+        and sp.cancel(
+            sp.expand(kap*Dp[4]**2 + Dd[4] + e1_t5).subs(x, 1) - 8) == 0,
+        "-a'(1) = kap*4 + e1(1) = 2, b'(1) = kap*4 + e2(1) = 8")
     chk("e1-tail>=0", rng_ok(e1_t4a, XSTAR, XSTAR + d)
         and rng_ok(e1_t4b, XSTAR + d, R(7, 8))
         and rng_ok(e1_t5, R(7, 8), R(1)))
     # e1 > 0 strictly off x* on the ramp piece (only root x*, order 4)
     chk("e1-ramp-root", rng_ok(e1_t4a, XSTAR, XSTAR + d, "pos",
-                               allowed_roots=(XSTAR,)),
+                               allowed_roots=((XSTAR, 4),)),
         "tail zero only at x* (order-4: C^3 touch from the right)")
 
     # -- mid e1: solve u_m --
@@ -204,13 +265,13 @@ def build(kap, plat, sstar, astar):
              + sp.integrate(l2, (x, R(5, 12), R(17, 24))))
     umv = sp.solve(sp.Eq(I_layer + I_mid + I_P3, 2 - astar - kap*A2),
                    um)[0]
-    umv = sp.nsimplify(umv)
+    umv = sp.cancel(umv)
     l1 = l1.subs(um, umv)
     l2 = l2.subs(um, umv)
     print(f"  u_m = {float(umv):.6f}, w = {W_VAL}")
     chk("um>0", umv > 0)
     chk("e1-P3-root", rng_ok(e1_P3, R(17, 24), XSTAR, "pos",
-                             allowed_roots=(XSTAR,)),
+                             allowed_roots=((XSTAR, 4),)),
         "left zero only at x* (order-4: C^3 from the left)")
 
     # -- assemble full e1, e2 piecewise; nodes for e-fields --
@@ -225,7 +286,7 @@ def build(kap, plat, sstar, astar):
                     for (p, a0, a1) in zip(e2_pcs, e_nodes[:-1],
                                            e_nodes[1:])),
         "component 2 never touches")
-    chk("e2-star", sp.nsimplify(e2_pcs[4].subs(x, XSTAR)) == sstar,
+    chk("e2-star", sp.cancel(e2_pcs[4].subs(x, XSTAR) - sstar) == 0,
         f"e2(x*) = {sstar} -> delta* = chi(3/4)*{sstar}")
     chk("e1-mid>0", umv > 0 and rng_ok(l1, R(1, 8), R(5, 12), "pos")
         and rng_ok(l2, R(5, 12), R(17, 24), "pos"))
@@ -237,10 +298,10 @@ def build(kap, plat, sstar, astar):
         F1 = sp.integrate(f1, x)
         prim = sp.expand(acc - (F1 - F1.subs(x, e_nodes[i])))
         a_pcs.append(prim)
-        acc = sp.nsimplify(prim.subs(x, e_nodes[i + 1]))
+        acc = sp.cancel(prim.subs(x, e_nodes[i + 1]))
     chk("T0/T9", acc == 0, "a(1) = 0 exactly (=> mass int(-zeta_1)=2; "
         "b(1)=2 and mass_2 follow from D(1)=2)")
-    a_star = sp.nsimplify(a_pcs[3].subs(x, XSTAR))
+    a_star = sp.cancel(a_pcs[3].subs(x, XSTAR))
     chk("a*-exact", a_star == astar, f"a(3/4) = {astar}")
     b_star = Dstar - astar
 
@@ -281,7 +342,7 @@ def build(kap, plat, sstar, astar):
     if kap == 0:
         Om1 = Dstar*SP - C*delta
         chk("T6-Omega1", Om1 < 0,
-            f"Omega1 = {sp.nsimplify(Om1)} = {float(Om1):.5f} < 0")
+            f"Omega1 = {sp.cancel(Om1)} = {float(Om1):.5f} < 0")
     else:
         D_ = Dstar
         G1 = (2*D_*SP - 2*C*delta - 2*kap*chi_s*D_**3
@@ -289,7 +350,7 @@ def build(kap, plat, sstar, astar):
               + 6*kap*(1 - XSTAR)*D_**3*delta + 3*kap*D_**2*delta**2
               + 2*kap**2*chi_s*D_**5)
         chk("T6-G1", G1 < 0,
-            f"G1 = {sp.nsimplify(G1)} = {float(G1):.5f} < 0")
+            f"G1 = {sp.cancel(G1)} = {float(G1):.5f} < 0")
         brk = SP - kap*chi_s*D_**2 - kap*D_**3/6
         chk("T10-nu", brk <= 0,
             f"nu-bracket = {float(brk):.5f} <= 0 (SP-degenerate; "
@@ -301,14 +362,14 @@ def build(kap, plat, sstar, astar):
 
 
 CONFIGS = [
-    (R(49, 100), R(9, 10), R(1, 5), R(12, 25)),
-    (R(1, 4), R(9, 10), R(1, 5), R(49, 100)),
-    (R(1, 8), R(4, 5), R(1, 5), R(97, 200)),
-    (R(0), R(7, 10), R(1, 10), R(47, 100)),
+    (R(49, 100), R(9, 10), R(1, 5), R(12, 25), R(1, 50)),
+    (R(1, 4), R(9, 10), R(1, 5), R(49, 100), R(1, 100)),
+    (R(1, 8), R(4, 5), R(1, 5), R(97, 200), R(1, 100)),
+    (R(0), R(7, 10), R(1, 10), R(47, 100), R(1, 50)),
 ]
 D_LAST = None
-for (kap, plat, sstar, astar) in CONFIGS:
-    D_LAST = build(kap, plat, sstar, astar)
+for (kap, plat, sstar, astar, dr) in CONFIGS:
+    D_LAST = build(kap, plat, sstar, astar, dr)
 
 # ---- T11 numeric guards ----
 print("\n== T11 numeric guards (float) ==")

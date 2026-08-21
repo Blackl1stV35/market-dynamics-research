@@ -80,19 +80,19 @@ dynamical. Numerics (three models, two resolutions): the invariant
 mass is reproduced to **−2.0000** at every output (solver-fidelity guard); the mass
 floor κ_eff‖D‖₂² captures 81% of the true min D at τ = 1 on the reference branch
 (1.124 vs 1.382) and degrades to 45% by τ = 8 — strong early, weak late, honestly
-reported; the measured near-touch a\* runs a factor ≈ 2.7–3.8 *below* the descent
-bound (ref: 0.333 vs 0.933 at τ = 1, 0.128 vs 0.480 at τ = 8), so the computed
-dynamics sits far inside the static admissible set exactly where the witness sits
-at its edge; and the measured Theorem M.4 lower bound at the near-touch point is
-model-split: **positive but decaying toward 0 on the exact model** (quad:
-+0.083 → +0.003 at τ = 0.5 → 2.5 — the descent bound genuinely signs SP at
-Q(1,3)'s near-touch configs at every computed horizon), **negative on the
-reference branch** (−0.03 to −0.10, whose near-touch point sits deeper in the
-outer region, x\* ≈ 0.79 vs 0.70), sign-crossing on asym (+0.096 → −0.020) — and
-**below the ν-threshold at every output on all three models**: the descent bound
-is valid (min over the outer window of SP − LB = +0.10 to +0.19, the theorem
-check) but **not tight enough to cover the ν-threshold by itself** — the
-dynamical margin is real and is exactly what a successor round must capture. **(SGN₂), (MON_Σ), (CAP), Gap G2, and OP-A all remain open, in both
+reported; the measured near-touch a\* runs 30–75% below the *binding* static cap — which
+is, at every computed near-touch point on every model, the (SGN)-envelope
+rather than the mass bound — with the gap widening along every flow; and the
+combined (envelope ∧ descent) Theorem M.4 bound at the near-touch point is
+strong enough that on the exact model it **covers the ν-threshold on a
+midrange window** (quad: LB = +0.171/+0.120 vs thr = 0.163/0.119 at
+τ = 1/1.5 — the static machinery genuinely excludes SP-degenerate touches at
+Q(1,3)'s measured near-touch configurations there) and **loses coverage at
+late τ** (LB < thr from τ = 2 on quad; LB < 0 from τ ≈ 5 on ref) — while the
+measured SP\* itself stays above threshold from τ ≈ 2 on: the late-τ
+exclusion at reachable configs remains a *dynamical* fact the static bounds do
+not reproduce, and that dynamical margin is exactly what a successor round
+must capture. **(SGN₂), (MON_Σ), (CAP), Gap G2, and OP-A all remain open, in both
 directions; nothing in attempts 1–27 is refuted; Conjecture (RATIO) remains the
 primary path for the slice/steep corner, and the outer channel now needs a
 dynamical a-profile bound — the two residual sub-problems are stated exactly in
@@ -491,10 +491,12 @@ profile reaching 1 exactly at x = 1 (§6.3) — satisfying **every** item of
 > (9/10, 11/12, 1/5, 49/100) at κ = 1/4; (4/5, 49/60, 1/5, 97/200) at κ = 1/8;
 > (7/10, 43/60, 1/10, 47/100) at κ = 0; δ\* = (3/16)·s\*,
 
-and failure values (exact rationals in `a28_witness_out.txt`):
+and failure values (exact rationals, `a28_witness_out.txt`):
 
-> **G₁ ≈ −0.0816 (κ = 49/100), ≈ −0.0221 (κ = 1/4), ≈ −0.0101 (κ = 1/8);
-> Ω₁ ≈ −0.0058 (κ = 0)** — all < 0 strictly,
+> **G₁ = −541526213/6635520000 ≈ −0.0816 (κ = 49/100),
+> −29333713/1327104000 ≈ −0.0221 (κ = 1/4),
+> −148785559/14745600000 ≈ −0.0101 (κ = 1/8);
+> Ω₁ = −419/72000 ≈ −0.0058 (κ = 0)** — all < 0 strictly,
 
 with the ν-item vacuous in all three κ > 0 cases (SP\* below the threshold: the
 SP-degenerate channel) and SP\* < 0 at κ = 0. Every inequality is verified by
@@ -638,31 +640,40 @@ everywhere). Committed tables:
    vs 1.453/1.211/1.063/0.960/0.882 — 85% → 57%; asym 74% → 50%. (min-D columns
    reproduce a25 §8 item 5's committed values exactly, as they must — same
    solver.)
-3. **The descent bound is valid but the dynamics sits far inside it.** At the
-   near-touch point (argmax ζ₁): measured a\* = 0.333/0.251/0.173/0.142/0.128 vs
-   the bound m₀ − ¼A₂ = 0.933/0.778/0.619/0.535/0.480 (ref, τ = 1…8): ratio
-   θ ≈ 0.36 → 0.27 and *decreasing*; quad θ = 0.44 → 0.37, asym 0.41 → 0.30 —
-   the flow strengthens its own margin on every model, the §7 item-2 target's
-   measured content.
-4. **The static SP bound covers the exact model's reachable configs at the
-   SP ≥ 0 level, but covers the ν-threshold nowhere — the honest split
-   measurement.** LB_¼ at the near-touch point: quad +0.0834/+0.0437/+0.0219/
-   +0.0124/+0.0034 (τ = 0.5…2.5) — positive at every computed horizon on the one
-   model where SP/LB/thr are the exact touch quantities, i.e. **the mass route
-   does sign SP at Q(1,3)'s measured near-touch configurations** — but decaying
-   toward 0, and below the ν-threshold (0.255…0.076) at every output; ref
-   −0.034/−0.067/−0.099/−0.097/−0.084 — negative throughout (its x\* ≈ 0.767–
-   0.797 sits deeper in the outer region where the (2x−1)-weighted m₀-term
-   dominates); asym +0.096 → −0.020 (crossing between τ = 3 and 4 as x\* drifts
-   right, 0.709 → 0.758). Meanwhile the measured SP\* stays positive with a26's
-   scale-invariant margin (ref 0.286…0.117 vs thresholds 0.254…0.030, above
-   threshold from τ ≈ 2 on). So on the real branches the ν-item is active at the
-   near-touch configs (consistent with a27 §7 item 3's growing ν-margins), but
-   the *guarantee* delivering it is dynamical, not the static mass bound:
-   SP − LB ≥ +0.10 to +0.19 over the whole outer window on all models (the cov
-   column — Theorem M.4 verified pointwise), while LB − threshold < 0 somewhere
-   in the window at every τ (the excl column, −0.46 to −1.04) — as Remark M.4′
-   predicts (the right-edge degeneration alone forces excl < 0).
+3. **Which envelope binds, and how far inside the dynamics sits.** At the
+   near-touch point (argmax ζ₁) the (SGN)-envelope 2(1−x\*) is *stricter* than
+   the descent bound at every computed output on every model (ref: 0.41–0.47 vs
+   0.48–0.93; quad: 0.59–0.61 vs 0.72–1.04; asym similar) — the near-touch
+   points sit far enough out (x\* ≈ 0.70–0.80) that S.1's envelope, not the
+   mass bound, is the binding static cap there. Measured a\* vs the combined
+   cap: ref 0.333/0.467 = 0.71 at τ = 1 decreasing to 0.128/0.428 = 0.30 at
+   τ = 8; quad 0.75 → 0.46; the flow pulls away from the static cap along
+   every computed branch — the §7 item-2 target's measured content (and its
+   honest caveat: at early τ the margin is only ≈ 25–30%).
+4. **The combined static bound now covers the ν-threshold at the exact model's
+   near-touch configs on a midrange window — but not uniformly, and not across
+   the whole outer window: the honest split measurement.** Combined LB_¼ at
+   the near-touch point, quad (the model where SP/LB/thr are the exact touch
+   quantities): +0.254/+0.171/+0.120/+0.085/+0.058 at τ = 0.5…2.5 vs
+   thresholds 0.255/0.163/0.119/0.093/0.076 — **LB ≥ thr at τ = 1 and 1.5**
+   (margins +0.008, +0.001), within 0.5% below at τ = 0.5, and falling behind
+   from τ = 2 on: the static machinery genuinely excludes SP-degenerate
+   touches at Q(1,3)'s measured near-touch configurations on a midrange
+   τ-window, and loses coverage as D\* decays. Ref: LB = +0.215/+0.124/+0.028/
+   −0.023/−0.054 (positive through τ = 4, negative later; its x\* sits deeper
+   in the outer region); asym: LB = +0.251/+0.157/+0.097/+0.054 at τ = 1…4 —
+   positive throughout, below its thresholds (0.260/0.161/0.113/0.085) at
+   every output but within 0.4–2.5% at τ = 1–2 (structural-diagnostic scope).
+   Meanwhile the measured SP\* itself stays above the threshold
+   from τ ≈ 2 on (ref 0.117…0.286 vs 0.030…0.254) — so on the real branches
+   the ν-item is active at late near-touch configs (consistent with a27 §7
+   item 3's growing ν-margins), but the late-τ *guarantee* delivering it
+   remains dynamical, not static. Across the whole outer window: SP − LB ≥
+   +0.002 to +0.020 (the cov column — Theorem M.4 verified pointwise, and now
+   *nearly tight*: the envelope bound is asymptotically exact at the collar),
+   while LB − threshold < 0 somewhere in the window at every τ (the excl
+   column, −0.08 to −0.29) — as Remark M.4′(1) predicts (LB → 0 < 4κ/3 at the
+   right edge).
 5. **Consistency with committed prior tables:** min D, x\*, D\* columns reproduce
    a25/a26/a27's committed values to the printed digits; κ_eff reproduces a26 §8
    item 4 (0.4497/0.4402/0.4481/0.4628/0.4748 on ref; 0.5000 pinned on quad).
@@ -749,13 +760,20 @@ caveat applies to the SP/LB/thr columns on ref/asym).
    at x₀ and e₁ ≥ 0 on [x₀,x]: check no circularity and the endpoint cases
    x₀ ∈ {0, x} (x₀ = 0 recovers a ≤ 2 − κA₂; x₀ = x recovers a ≤ D − κ·0 —
    both weaker, the minimum is over the closed interval).
-2. **The witness verification** — re-run `a28_witness.py` (~4 min); re-derive by
+2. **The witness verification** — re-run `a28_witness.py`; re-derive by
    hand: the automatic-trace bookkeeping of §6.3(1) (that a(1) = 0 and b'(1)
    trace follow from the single ∫e₁ equation), the G₁ evaluation at κ = 49/100
-   (exact rational), and the claim that e₂ > 0 everywhere (component 2 never
-   touches). Then attack the *list*: is any pointwise or integral invariant
-   proven in attempts 1–27 missing from §6.1 that excludes the witnesses? (This
-   is M.5's T.3-style soft spot, inherited deliberately and flagged.)
+   (exact rational), the envelope-hugging tail's budget algebra (§6.3(3): the
+   deficit identity ∫(2−f₁) over the tail = 2(1−x\*) − a\*), and the claim
+   that e₂ > 0 everywhere (component 2 never touches). Scrutinize the
+   checking infrastructure itself: `rng_ok`'s positivity certificate
+   ((1+t)ⁿp(t/(1+t)) with all coefficients ≥ 0 and one positive ⟹ p > 0 on
+   the open interval; subdivision on inconclusive; exact division of declared
+   root factors) — this replaced full root isolation for speed and is now
+   load-bearing for every inequality. Then attack the *list*: is any
+   pointwise or integral invariant proven in attempts 1–27 missing from §6.1
+   that excludes the witnesses? (This is M.5's T.3-style soft spot — §10.3's
+   caught envelope episode shows it is a live risk, not a formality.)
 3. **Theorem M.3's identity** — one line, but check the mirror signs and that
    e₁(x\*) = 0 uses the touch of the *conjugate* variable v₁ = −χe₁ (not η₁ = 0,
    which is the κ = 0 case).
@@ -803,6 +821,25 @@ caveat applies to the SP/LB/thr columns on ref/asym).
 - The e₂-on-layer trace bookkeeping initially used e₂(0) = 1/25 hard-coded
   (κ = 49/100's value); generalizing to 2 − 4κ was required for the κ-family and
   is where the "automatic traces" observation of §6.3(1) crystallized.
+- Two checking-infrastructure defects were caught and fixed during the rebuild,
+  recorded per house discipline: (i) the endpoint-zero stripping in the
+  positivity checker divided by (x−1), silently flipping the cofactor's sign on
+  [0,1) — every right-endpoint-vanishing check (monotonicity, range, both
+  envelopes) reported false FAILs until the division was flipped to (1−x);
+  (ii) `sympy.nsimplify`, applied cosmetically to already-exact huge rationals
+  (the κ = 1/8 witness's ε has a 23-digit numerator), *replaced the exact value
+  by an irrational closed-form approximation*, breaking the exact budget
+  identities downstream (a(1) = 0 failed by a residual ≈ 10⁻⁸) — all nsimplify
+  calls were removed in favor of exact `cancel`. Both defects produced FAILs,
+  not false PASSes (fail-safe direction), but the second is exactly the class
+  of silent-corruption bug a verifier should re-hunt for.
+- The first committed witness-check run used full real-root isolation on the
+  degree ≤ 14 verification polynomials and did not terminate in reasonable
+  time; it was replaced by the Goursat/Bernstein certificate with exact
+  subdivision (§10.2 item 2), which verifies the same inequalities exactly in
+  ≈ minutes. The certificate direction is sound (all-nonnegative coefficients
+  of (1+t)ⁿp(t/(1+t)) with one positive ⟹ p > 0 on the open interval); a
+  verifier should confirm both the mathematics and the implementation.
 - ∂ₓD(0) = −6 for every κ (slope-trace difference is κ-free) was found by the
   construction, then recognized as a general fact worth recording: the *chart
   slope of D off the lines is trace-pinned*, δ_y(0⁺) → −6χ — potentially useful
