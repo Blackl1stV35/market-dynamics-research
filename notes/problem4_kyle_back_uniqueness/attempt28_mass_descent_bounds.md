@@ -7,8 +7,8 @@ attempts 1–27. Code (all new this round, in `research/problem4_kyle_back/`):
 of the descent bounds, the touch-gradient identities, the G₁ re-transcription guards —
 all residuals exact symbolic zeros → `a28_mass_identities_out.txt`);
 `a28_witness.py` (Theorem M.5's four static profile witnesses at κ = 0, 1/8, 1/4,
-49/100, constructed and verified in exact rational arithmetic, every inequality by exact
-root isolation → `a28_witness_out.txt`); `a28_mass_numerics.py` (the mass/descent
+49/100, constructed and verified in exact rational arithmetic, every inequality by an
+exact Bernstein-certificate positivity check with subdivision → `a28_witness_out.txt`); `a28_mass_numerics.py` (the mass/descent
 diagnostics measured along the real branches, three models, two resolutions →
 `a28_mass_ref.txt`, `a28_mass_quad.txt`, `a28_mass_asym.txt`).
 
@@ -62,7 +62,7 @@ collar's measured SP-positivity quantitatively (SP ≥ 2(1−x)(D−1) + O((1−
 near the line). On the negative side — the round's decisive result — **Theorem
 M.5**: for each κ ∈ {0, 1/8, 1/4, 49/100} there is an explicit
 piecewise-polynomial C¹ **full-profile** witness (rational data,
-machine-verified by exact root isolation) satisfying **every** static invariant
+machine-verified in exact rational arithmetic) satisfying **every** static invariant
 proven in attempts 1–27 *plus* every new bound of this round — level-0 and
 level-1 traces (B.1, Z.1), the barrier e_i ≥ 0 with an order-4 touch zero (C³),
 the (SGN)-envelopes strictly, Theorem Q.3's cap and Corollary Q.7's floor at an
@@ -135,10 +135,13 @@ Item by item:
    program for the outer region is closed, negatively, at the profile level —
    T.3's pointwise unsignability persists against the complete mass structure.
 8. **(Numerics; NUMERICAL.)** Mass −2.0000 exact on every branch/output; floor
-   tightness 81% → 45% (ref); measured a\* a factor ≈ 3 below the descent bound;
-   SP − LB ≥ 0 everywhere (theorem check) with LB < ν-threshold at the measured
-   near-touch configs — the mass route alone does not exclude them; witness
-   configuration far outside the computed dynamics' visited set.
+   tightness 81% → 45% (ref); the (SGN)-envelope is the binding static cap at
+   every measured near-touch point, with a\* running 30–75% below it and
+   pulling away; SP − LB ≥ 0 everywhere (theorem check, nearly tight at the
+   collar); combined LB covers the ν-threshold at quad's near-touch configs on
+   τ ∈ [1, 1.5] and loses coverage late — the late-τ exclusion at reachable
+   configs remains dynamical; witness configurations far outside the computed
+   dynamics' visited set.
 
 **Nothing in attempts 1–27 or their verifications is refuted.** Both flagged
 formulations of the alternate channel are now answered: the weak form ("extract
@@ -409,7 +412,8 @@ two *nonlocal* profile functionals enter the dossier for the first time; and the
 SP-degenerate channel (SP ≤ κχD² + (κ/6)D³, where the ν-item is vacuous) is
 possible at x\* only if
 
-> **(1−x\*)(3x\*−1)·D\* − (2x\*−1)·[m₀(x\*) − κA₂(x\*)] ≤ κχ\*D\*² + (κ/6)D\*³.** (SPdeg)
+> **(1−x\*)(3x\*−1)·D\* − (2x\*−1)·min{2(1−x\*), m₀(x\*) − κA₂(x\*)} ≤
+> κχ\*D\*² + (κ/6)D\*³.** (SPdeg)
 
 (iii) **(the C-refinement.)** In J.3(ii)'s ν = [SP − κχD² − (κ/6)D³]/C, the
 denominator obeys C = 2(1−x)D − a ≤ 2(1−x)D − κA₁(x) − [D − m₁(x)] (Theorem
@@ -430,10 +434,12 @@ while the ν-threshold tends to 4κ/3 > 0 (D → 2 on the line) — so (SPdeg) i
 *unavoidably satisfiable near the right line*,
 where the collar's own trace structure (SP ≈ 2(1−x) → 0, from B.1/Z.1's slopes)
 takes over qualitatively but no proven quantitative collar width exists in the
-thread. (2) On the measured branches LB_κ at the near-touch point is *negative*
-(§8: −0.03 to −0.10 at κ = ¼) — the measured SP\* > 0 with scale-invariant margin
-(a26 §8) is a *dynamical* fact that the static bound does not reproduce: the
-descent bound a ≤ m₀ − κA₂ is loose by a factor ≈ 3 along the flow (§8). (3) The
+thread. (2) On the measured branches LB_κ at the near-touch point covers the
+ν-threshold only on the exact model's midrange window (quad, τ ∈ [1, 1.5]) and
+goes negative late on ref (§8 item 4) — the measured SP\* > 0 with
+scale-invariant margin (a26 §8) is at late τ a *dynamical* fact the static
+bound does not reproduce: the binding envelope a ≤ 2(1−x) is loose by 30–75%
+along the flow (§8 item 3). (3) The
 bound consumes m₀ and A₂, which no prior dossier item constrains from below in a
 useful direction; its power is therefore as a *criterion* — (SPdeg) — that any
 outer failure configuration must satisfy, and §6 settles that (SPdeg) plus the
@@ -500,7 +506,7 @@ and failure values (exact rationals, `a28_witness_out.txt`):
 
 with the ν-item vacuous in all three κ > 0 cases (SP\* below the threshold: the
 SP-degenerate channel) and SP\* < 0 at κ = 0. Every inequality is verified by
-exact root isolation on each polynomial piece — including the strict interior
+an exact positivity certificate on each polynomial piece — including the strict interior
 envelope inequalities a < 2(1−x), b < 2x — and every equality (traces, mass
 ∫(−ζ_i) = 2, a(3/4) = a\*, e₂(3/4) = s\*) is exact rational arithmetic.
 **Consequently: no touch-reduction argument consuming only the static
@@ -533,8 +539,9 @@ envelope 2(1−x) decays at rate exactly 2 while the touch forces f₁(x\*) =
 κD\*² < 2 (e₁'s zero), so an a\* within k\* := 2(1−x\*) − a\* ≈ 0.01–0.03 of
 the envelope survives only if e₁ ramps to ≈ 2 − κD² within the exactly-budgeted
 deficit k\* and then *tracks* 2 − κD² up to x = 1 — implemented as e₁ =
-(2−κD²)·[(1−ε)S₄(u/d) then (1−ε) + ε((u−d)/(¼−d))²], d = 1/50, with ε solved
-exactly from the tail budget (ε ≈ 0.02–0.17 across the κ's); the reserve ε
+(2−κD²)·[(1−ε)S₄(u/d) then (1−ε) + ε((u−d)/(¼−d))²], d = 1/50 resp. 1/100
+(the smaller k\*'s need the narrower ramp), with ε solved exactly from the
+tail budget (ε ≈ 0.004–0.031 across the κ's); the reserve ε
 keeps a < 2(1−x) *strictly* on the whole open tail (k(x) = ∫ₓ¹(2−κD²)(1−G) > 0
 for x < 1), and G(¼) = 1 reproduces the x = 1 slope trace exactly. The
 first-draft witnesses ignored this and were killed by the envelope (§10.3) —
@@ -552,8 +559,9 @@ slack — all printed in the committed output).
 
 - It does **not** refute (SGN₂⁺_κ) or (SGN₂): the witnesses are profiles, not
   branch values; no dynamics is shown to reach them, and §8's measured branches
-  sit a factor ≈ 3 inside the descent bound where the witnesses sit at its edge.
-  Exactly T.3's caveat, inherited deliberately.
+  sit 30–75% inside the binding (SGN)-envelope where the witnesses sit within
+  2–6% of it (k\* = 0.01–0.03 against 2(1−x\*) = ½). Exactly T.3's caveat,
+  inherited deliberately.
 - It closes the *static* program at the stated κ values (including κ = 0 and the
   thread's benchmark 49/100 near the sharp ½). It does not exhibit a witness for
   *every* κ ∈ (0, ½) — the four constructions and the monotone easing of the
@@ -566,7 +574,7 @@ slack — all printed in the committed output).
   equalities at x\* are local smoothness conditions the construction satisfies
   exactly. Recorded so a verifier need not litigate smoothness classes.
 - The mirror component never touches on the witnesses (e₂ > 0 everywhere on
-  [0,1], checked by exact root isolation), so no G₂-condition applies anywhere;
+  [0,1], checked exactly), so no G₂-condition applies anywhere;
   only the single component-1 touch is claimed, which is all T.6 requires.
 
 ---
@@ -585,9 +593,10 @@ The reachable-failure question for (SGN₂⁺_κ) now splits cleanly:
    **statically irreducible** (M.5): closure requires a *dynamical* input. The
    sharpest formulation this round leaves behind: prove a flow bound
 
-   > **a(τ, x) ≤ θ·[m₀(x) − κA₂(x)] at near-touch configurations, for some
-   > θ < 1 uniform in τ** — measured θ ≈ 0.27–0.44 across the three models,
-   > decreasing along every computed flow (§8) —
+   > **a(τ, x) ≤ θ·min{2(1−x), m₀(x) − κA₂(x)} at near-touch configurations,
+   > for some θ < 1 uniform in τ** — measured against the combined cap:
+   > θ ≈ 0.30–0.75, decreasing along every computed flow; against the descent
+   > part alone: 0.27–0.44 (§8 item 3) —
 
    or equivalently an excess-concentration bound (M.3's dictionary). Either
    would, combined with M.4, sign SP above the ν-threshold at reachable outer
@@ -672,7 +681,7 @@ everywhere). Committed tables:
    +0.002 to +0.020 (the cov column — Theorem M.4 verified pointwise, and now
    *nearly tight*: the envelope bound is asymptotically exact at the collar),
    while LB − threshold < 0 somewhere in the window at every τ (the excl
-   column, −0.08 to −0.29) — as Remark M.4′(1) predicts (LB → 0 < 4κ/3 at the
+   column, −0.08 to −0.30) — as Remark M.4′(1) predicts (LB → 0 < 4κ/3 at the
    right edge).
 5. **Consistency with committed prior tables:** min D, x\*, D\* columns reproduce
    a25/a26/a27's committed values to the printed digits; κ_eff reproduces a26 §8
@@ -810,9 +819,11 @@ caveat applies to the SP/LB/thr columns on ref/asym).
   admissible corridor is thin in a way a successor can try to quantify.
 - The round was planned around the hope that LB_κ would cover the ν-threshold at
   reachable configs (making the outer channel close under the barrier alone,
-  τ-free). The first reference-branch table falsified this within minutes
-  (LB\* < 0 at every output); the note reports the falsification as finding
-  §8 item 4 rather than burying it, and the witness construction was *hardened*
+  τ-free). The first reference-branch table falsified the descent-only version
+  within minutes (LB\* < 0 at every ref output); adding the envelope recovered
+  genuine partial coverage (§8 item 4's quad midrange window) but not the
+  uniform statement; the note reports the split as measured rather than burying
+  either half, and the witness construction was *hardened*
   as a result (the earlier draft's witness at D\* = 1.4 over a 0.55-plateau was
   killed by the descent bound during design — the bound is strong enough to
   destroy naive witnesses, which is precisely why the surviving witness has to
@@ -860,13 +871,14 @@ are stated so either continuation consumes them unchanged.
 
 ## 11. Verification checklist for the adversarial pass
 
-1. Re-run `a28_mass_identities.py` (~10 s): all residuals exact zeros.
+1. Re-run `a28_mass_identities.py` (~1 min): all residuals exact zeros,
+   including the M5 collar coefficients.
 2. Re-derive Lemma M.1 (a half page: FTC + traces + barrier split) and Theorem
    M.2 (the x₀-chain, the complementarity, the κ = ½ saturation).
 3. Re-derive Theorem M.3's identity and M.4's linear identities by hand (two
    lines each); check the sign discipline at x ≷ ½ and the x = ½ consistency
    (SP = D/4).
-4. Re-run `a28_witness.py` (~4 min): every PASS line, exact rationals as
+4. Re-run `a28_witness.py` (~7 min): all 103 PASS lines, exact rationals as
    printed; then §10.2 item 2's list attack.
 5. Re-run `a28_mass_numerics.py` (ref ≈ 5 min, quad ≈ 15 min, asym ≈ 4 min);
    cross-check overlap columns against a25/a26/a27 committed tables.
@@ -905,6 +917,8 @@ calibration only, **NOT load-bearing**.)
   Load-bearing: attempt 27 (J.2/J.3/J.4, the ν-item, §9.4's flag), attempt 26
   (T.2/T.3/T.5/T.6, N.1, 𝔅(κ), §7.2's flag), attempt 25 (Q.1–Q.3, Q.6, Q.7,
   and Q.2(v) — the mass identity, §1.2), attempt 24 (Z.1's traces, Z.6's
-  constants), attempt 23 (G.1, the S4 solver), attempt 22 (B.1).
+  constants), attempt 23 (G.1, Theorem G.6's cap for the witness guard, the
+  S4 solver), attempt 22 (B.1; **Theorem S.1 — newly load-bearing** through
+  Lemma M.4⁰'s envelopes).
 - B. Qiao & J. Zhang, arXiv:2506.12281 ([QZ]) — the model class.
 - §12's anchors — calibration only; NOT load-bearing.
