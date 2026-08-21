@@ -1,0 +1,12 @@
+tau= 0.25  max zeta1=  -1.5819  |NT|=1335
+   min Omega_1 over NT = 3.444572e-06 at x= 0.999999
+   min G_1(k=1/4)  NT  = 6.643941e-11 at x= 0.999999
+   sign check: min Omega_1 > 0: True;  min G_1 > 0: True
+tau= 0.50  max zeta1=  -1.3677  |NT|=1305
+   min Omega_1 over NT = 3.444537e-06 at x= 0.999999
+   min G_1(k=1/4)  NT  = 4.995236e-10 at x= 0.999999
+   sign check: min Omega_1 > 0: True;  min G_1 > 0: True
+tau= 1.00  max zeta1=  -1.1251  |NT|=500
+   min Omega_1 over NT = 2.550875e-02 at x= 0.991507
+   min G_1(k=1/4)  NT  = 3.779365e-02 at x= 0.991507
+   sign check: min Omega_1 > 0: True;  min G_1 > 0: True

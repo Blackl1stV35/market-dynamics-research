@@ -33,5 +33,13 @@ P6: explicit interior configuration with Omega1 < 0
     D*SP = 3/25, C*delta = 23/20
     Omega1 = -103/100  = -1.0300  (< 0)
     invariant check: a,b in (0,2): True; D <= 2: True; delta >= 0: True; chi|zeta2| = |eta2| = 1/2 <= 5/8: True
+  P6b: G1 at the same configuration under the barrier:
+    kappa = 1/8:  G1 = 69/200 = +0.3450
+    kappa = 1/4:  G1 = 317/100 = +3.1700
+    kappa = 1/2:  G1 = 252/25 = +10.0800
+  P6c: B(kappa)-entry thresholds at the symmetric point (x=1/2, a=b=D/2):
+    kappa = 0.125: G_min < 0 first at D = 0.880 (delta* = 1.075)
+    kappa = 0.25: G_min < 0 first at D = 0.630 (delta* = 0.743)
+    kappa = 0.49: G_min < 0 first at D = 0.460 (delta* = 0.509)
 ========================================================================
 ALL CHECKS PASS

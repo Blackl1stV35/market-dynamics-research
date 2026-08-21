@@ -8,16 +8,19 @@ eta_i computed WITHOUT the chi-division, a25-probe style:
 eta_i = -2chi + dy(q g_i)):
 
   per component i (touch dossier quantities, at the spatial argmax of
-  eta_i -- the point closest to an (SGN2)-violation):
+  zeta_i -- the point closest to an (SGN2)-violation; the margin is
+  measured in zeta-scale because zeta stays <= -2 on the lines, so the
+  near-touch set is genuinely interior, while eta = chi*zeta vanishes
+  at the lines and its sup is a tail artifact, not a touch precursor):
     x*        location (in x) of the argmax
-    eta_max   max_x eta_i  (< 0 iff (SGN2) holds with margin)
+    zeta_max  max_x zeta_i  (< 0 iff (SGN2) holds with margin)
     D*, dlt*  D and delta = dy(D) at the argmax (dossier: component-1
               touches need delta >= 0, component-2 need delta <= 0)
     DSP*      D*SP at the argmax (SP = chi'*Zbar + chi*D)
     Cd*       C*delta (comp 1) resp. -Ct*delta (comp 2) at the argmax
     Om*       Omega_i at the argmax  (= DSP* - Cd*)
     Om_NT     min of Omega_i over the near-touch set
-              N_i := {eta_i >= 1.5 * max eta_i}  (within 50% of the max)
+              N_i := {zeta_i >= 1.5 * max zeta_i} (within 50% of the max)
     G18, G14  min over N_i of the barrier touch functional G_i at
               kappa = 1/8, 1/4  (>0 = outside the failure set B(kappa))
     kap_eff   min_x (-eta_i)/(chi D^2)  (largest constant-kappa barrier
@@ -160,16 +163,22 @@ def solve_touch(kind, Y, N, dtau, tau_out):
                     - 6.0*kap*xx*D**3*dlt
                     + 3.0*kap*D**2*dlt**2 + 2.0*kap**2*chi*D**5)
 
+        # zeta on the safe mask (chi-division only where chi >= 1e-8):
+        # the margin to an (SGN2)-violation is measured in zeta-scale
+        # (zeta stays <= -2 on the lines, so the near-touch set is
+        # genuinely interior; eta = chi*zeta vanishes at the lines and
+        # its argmax is a tail artifact, not a touch precursor).
         out = {}
         for comp, eta, Om in ((1, eta1, D*SP - C*dlt),
                               (2, eta2, D*SP + Ct*dlt)):
-            e = eta[idx]
-            j = idx[int(np.argmax(e))]
-            emax = float(eta[j])
-            NT = idx[e >= 1.5*emax] if emax < 0 else idx[e >= 0.5*emax]
+            zeta = eta[idx]/chi[idx]
+            jrel = int(np.argmax(zeta))
+            j = idx[jrel]
+            zmax = float(zeta[jrel])
+            NT = idx[zeta >= 1.5*zmax] if zmax < 0 else idx[zeta >= 0.5*zmax]
             keff = float(np.min((-eta[idx])/(chi[idx]*D[idx]**2)))
             out[comp] = dict(
-                emax=emax, xs=float(xx[j]), Ds=float(D[j]),
+                zmax=zmax, xs=float(xx[j]), Ds=float(D[j]),
                 dls=float(dlt[j]), DSP=float(D[j]*SP[j]),
                 Cd=float((C[j]*dlt[j]) if comp == 1 else (-Ct[j]*dlt[j])),
                 Om=float(Om[j]),
@@ -219,7 +228,7 @@ def run(kind):
                  (14.0, 3201, 2.0e-4, [1.0, 2.0, 3.0, 4.0])],
     }
     print(f"  --- model {kind} ---", flush=True)
-    hdr = (f"   {'tau':>5} c {'eta_max':>10} {'x*':>6} {'D*':>6} "
+    hdr = (f"   {'tau':>5} c {'zeta_max':>10} {'x*':>6} {'D*':>6} "
            f"{'dlt*':>8} {'DSP*':>8} {'Cd*':>8} {'Om*':>8} {'Om_NT':>8} "
            f"{'G18_NT':>8} {'G14_NT':>8} {'kapeff':>7} {'band':>5} "
            f"{'#NT':>4}")
@@ -230,7 +239,7 @@ def run(kind):
         for r in rows:
             for comp in (1, 2):
                 d = r[comp]
-                print(f"   {r['tau']:5.2f} {comp} {d['emax']:10.4f} "
+                print(f"   {r['tau']:5.2f} {comp} {d['zmax']:10.4f} "
                       f"{d['xs']:6.3f} {d['Ds']:6.3f} {d['dls']:8.4f} "
                       f"{d['DSP']:8.4f} {d['Cd']:8.4f} {d['Om']:8.4f} "
                       f"{d['OmNT']:8.4f} {d['G18']:8.4f} {d['G14']:8.4f} "

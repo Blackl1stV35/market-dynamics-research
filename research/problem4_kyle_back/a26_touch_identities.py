@@ -222,5 +222,40 @@ print(f"    invariant check: a,b in (0,2): {0 < aval < 2 and 0 < bval < 2}; "
       f"D <= 2: {Dv <= 2}; delta >= 0: {dv >= 0}; "
       f"chi|zeta2| = |eta2| = {dv} <= 5/8: {dv <= sp.Rational(5, 8)}")
 assert Om1 < 0
+
+# P6b: the same configuration is signable under the barrier (kappa >= 1/8)
+print("  P6b: G1 at the same configuration under the barrier:")
+Dv_, SPv_, Cv_ = Dv, SPv, Cv
+chi_v = chiv
+xv = vals[x]
+for kv in (sp.Rational(1, 8), sp.Rational(1, 4), sp.Rational(1, 2)):
+    G1v = (2*Dv_*SPv_ - 2*Cv_*dv - 2*kv*chi_v*Dv_**3
+           + kv*(1 - xv)*(1 - 3*xv)*Dv_**4 + 6*kv*(1 - xv)*Dv_**3*dv
+           + 3*kv*Dv_**2*dv**2 + 2*kv**2*chi_v*Dv_**5)
+    print(f"    kappa = {kv}:  G1 = {G1v} = {float(G1v):+.4f}")
+    if kv >= sp.Rational(1, 8):
+        assert G1v > 0
+
+# P6c: the symmetric-point failure corner of B(kappa) is nonempty:
+# x=1/2, a=b=D/2, minimized over delta >= 0 -- exact thresholds
+print("  P6c: B(kappa)-entry thresholds at the symmetric point "
+      "(x=1/2, a=b=D/2):")
+import numpy as np
+for kv in (0.125, 0.25, 0.49):
+    Dc = None
+    for Dn in np.arange(1.2, 0.02, -0.005):
+        SPn = Dn/4.0
+        Cn = Dn/2.0
+        chin = 0.25
+        G0 = (2*Dn*SPn - 2*kv*chin*Dn**3 + kv*0.5*(-0.5)*Dn**4
+              + 2*kv**2*chin*Dn**5)
+        L = 6*kv*0.5*Dn**3 - 2*Cn
+        Gm = G0 if L >= 0 else G0 - L**2/(12*kv*Dn**2)
+        if Gm < 0:
+            ds = 0.0 if L >= 0 else -L/(6*kv*Dn**2)
+            Dc = (Dn, ds)
+            break
+    print(f"    kappa = {kv}: G_min < 0 first at D = {Dc[0]:.3f} "
+          f"(delta* = {Dc[1]:.3f})")
 print("="*72)
 print("ALL CHECKS PASS")
