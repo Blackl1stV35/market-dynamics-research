@@ -1,0 +1,55 @@
+======================================================================
+S1: Lemma W.0 (differentiated PDE) and Lemma B.1 (boundary collapse)
+======================================================================
+S1(a) Lemma W.0 residual (d/dx RHS - claimed w-equation): 0
+S1(b) boundary x=1 collapse (expect 0): 0
+S1(c) boundary x=0 collapse minus q*(-2+q*w1) (expect 0): 0
+S1(d) x=0 boundary ODE solution residual (expect 0): 0
+S1: PASS
+======================================================================
+S2: Lemma T.1 Monte-Carlo (threshold m0 = 1.9/Theta) + witness
+======================================================================
+  model=ref   Theta=1.0  m0=1.9000  draws=30000  total roots found=30000
+    min root over all draws = 1.264e-05   (Lemma T.1: must be >= 0 up to bisection tol)
+  model=quad  Theta=3.0  m0=0.6333  draws=30000  total roots found=30000
+    min root over all draws = 1.351e-04   (Lemma T.1: must be >= 0 up to bisection tol)
+  WITNESS (ref model, x=0.5, W1=+10, W2=-10, violation 10 >> 2): roots = ['-0.483850', '-0.126052', '0.493040']
+    negative root exists: True (threshold hypothesis does real work)
+S2: PASS
+======================================================================
+S3: Proposition R.1 Monte-Carlo (interior nondegeneracy)
+======================================================================
+  K=5.0, Z_K=4.5, beta0=0.010208, draws=20000
+  min over draws/roots of (sigma_root - lower bound) = 8.683e-05   (Prop R.1: must be >= 0 up to tol)
+S3: PASS
+======================================================================
+S4: Proposition R.2 logit-chart identities
+======================================================================
+S4(a) dx/dy - chi (expect 0): 0
+S4(b) (1-2x) + tanh(y/2) (expect 0): 0
+S4(c) d2/dx2 - (f_yy + tanh(y/2) f_y)/chi^2 (expect 0): 0
+S4: PASS  [so (1/2)sigma^2 d2/dx2 = (1/2)q^2 (d_y^2 + tanh(y/2) d_y) with q = sigma/chi]
+======================================================================
+S5: Q(1,3) branch corroboration of Lemma B.1 (attempt 21 solver)
+======================================================================
+  tau= 0.10:
+    w1(tau,0) one-sided FD =   -0.4900  (2nd-order   -0.4918)   boundary ODE =   -0.4918   ratio(2nd/ODE) =  1.000
+    w2(tau,0) one-sided FD =   0.00061   artifact scale 0.5*|u2''(0)|*dx =   0.00061   (Lemma B.1: w2(.,0) == 0)
+    w1(tau,1) one-sided FD =  -0.00061   artifact scale 0.5*|u1''(1)|*dx =   0.00061   (Lemma B.1: w1(.,1) == 0)
+    signs: maxw1=-0.0006 minw2=0.0006 minZh1=0.0000 maxZh2=0.0000 rho_min=1.00000
+  tau= 0.25:
+    w1(tau,0) one-sided FD =   -1.6939  (2nd-order   -1.7162)   boundary ODE =   -1.7183   ratio(2nd/ODE) =  0.999
+    w2(tau,0) one-sided FD =   0.00211   artifact scale 0.5*|u2''(0)|*dx =   0.00204   (Lemma B.1: w2(.,0) == 0)
+    w1(tau,1) one-sided FD =  -0.00211   artifact scale 0.5*|u1''(1)|*dx =   0.00204   (Lemma B.1: w1(.,1) == 0)
+    signs: maxw1=-0.0021 minw2=0.0021 minZh1=0.0000 maxZh2=0.0000 rho_min=1.00000
+  tau= 0.50:
+    w1(tau,0) one-sided FD =   -5.8795  (2nd-order   -6.2086)   boundary ODE =   -6.3891   ratio(2nd/ODE) =  0.972
+    w2(tau,0) one-sided FD =   0.00718   artifact scale 0.5*|u2''(0)|*dx =   0.00620   (Lemma B.1: w2(.,0) == 0)
+    w1(tau,1) one-sided FD =  -0.00718   artifact scale 0.5*|u1''(1)|*dx =   0.00620   (Lemma B.1: w1(.,1) == 0)
+    signs: maxw1=-0.0072 minw2=0.0072 minZh1=0.0000 maxZh2=0.0000 rho_min=1.00000
+S5 note: the w1(tau,0) comparison degrades as tau grows (q^2 = 4:
+  the boundary layer outruns any fixed grid -- attempt 3 SS6.1's
+  mechanism); the w2(.,0)/w1(.,1) identities should sit at the
+  one-sided-FD artifact scale 0.5*|u''|*dx.
+
+ALL REQUESTED STAGES DONE

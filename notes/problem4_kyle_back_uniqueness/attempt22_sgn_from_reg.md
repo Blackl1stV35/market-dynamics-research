@@ -740,7 +740,7 @@ Lemma B.1 on [ε, T] and let ε ↓ 0 by continuity; I did not write that varian
 
 | script | what it does | output |
 |---|---|---|
-| `a22_sgn_check.py` | S1: sympy guard for Lemma W.0 (differentiated PDE residual ≡ 0) and Lemma B.1's boundary collapse (symbolic substitution x ∈ {0,1} + the ODE solution); S2: Monte-Carlo of Lemma T.1 (3·10⁴ draws per model at near-critical m₀ = 1.9/Θ, all roots of (C) located by sign-scan + bisection: none negative, minima +1.3·10⁻⁵/+1.4·10⁻⁴) plus the above-threshold witness (violation 10: roots {−0.4839, −0.1261, +0.4930}); S3: Monte-Carlo of Prop R.1's lower bound under exact signs (K = 5, 2·10⁴ draws, worst margin +8.7·10⁻⁵ ≥ 0); S4: sympy guard for Prop R.2's logit-chart identities; S5: branch corroboration — Q(1,3) re-solved at M = 401, dτ = 2·10⁻⁶ to τ ∈ {0.1, 0.25, 0.5} (attempt 21's committed solver imported unmodified): the x = 0 boundary ODE (2/q)(1−e^{q²τ}), q² = 4, matched by the 2nd-order one-sided FD to **0.03% / 0.1% / 2.8%** (layer outrunning the grid at 0.5, as expected); w₂(·,0) and w₁(·,1) sit exactly at the FD-artifact scale ½\|u″\|dx (0.00061 vs 0.00061 at τ = 0.1); sign columns exact, ρ_min = 1.00000 | `a22_sgn_check_out.txt` |
+| `a22_sgn_check.py` | S1: sympy guard for Lemma W.0 (differentiated PDE residual ≡ 0) and Lemma B.1's boundary collapse (symbolic substitution x ∈ {0,1} + the ODE solution); S2: Monte-Carlo of Lemma T.1 (3·10⁴ draws per model at near-critical m₀ = 1.9/Θ, all roots of (C) located by sign-scan + bisection: none negative, minima +1.3·10⁻⁵/+1.4·10⁻⁴) plus the above-threshold witness (violation 10: roots {−0.4839, −0.1261, +0.4930}); S3: Monte-Carlo of Prop R.1's lower bound under exact signs (K = 5, 2·10⁴ draws, worst margin +8.7·10⁻⁵ ≥ 0); S4: sympy guard for Prop R.2's logit-chart identities; S5: branch corroboration — Q(1,3) re-solved at M = 401, dτ = 2·10⁻⁶ to τ ∈ {0.1, 0.25, 0.5} (attempt 21's committed solver imported unmodified): the x = 0 boundary ODE (2/q)(1−e^{q²τ}), q² = 4, matched by the 2nd-order one-sided FD with ratio **1.000 / 0.999 / 0.972** at τ = 0.1/0.25/0.5 (layer outrunning the grid at 0.5, as expected); w₂(·,0) and w₁(·,1) sit exactly at the FD-artifact scale ½\|u″\|dx (0.00061 vs 0.00061 at τ = 0.1); sign columns exact, ρ_min = 1.00000 | `a22_sgn_check_out.txt` |
 
 **Honest notes.**
 - Every mathematical claim of §§2–6 is proved in the text; the script is a guard
@@ -751,9 +751,9 @@ Lemma B.1 on [ε, T] and let ε ↓ 0 by continuity; I did not write that varian
   zeros, and that is what is measured).
 - S5 is also the first numerical confirmation of the boundary ODE on a *second* family
   (attempt 3 checked it on the reference model only): on Q(1,3) the exponential
-  1 − e^{4τ} is matched to 3 decimal places at τ = 0.1 — direct support for
-  Observation 6.4's exponential calibration, on the family where the exponent is
-  largest.
+  1 − e^{4τ} is matched to the displayed 4 digits at τ = 0.1 (−0.4918 vs −0.4918,
+  ratio 1.000) — direct support for Observation 6.4's exponential calibration, on the
+  family where the exponent is largest.
 - The S2/S3 MC draw ranges (magnitudes up to 50, K = 5) are wide but finite; the
   lemmas themselves are proved for all magnitudes, so the MC is a guard against a
   mis-stated inequality, not the evidence for it.
