@@ -1,0 +1,12 @@
+L6a  c1 == 2 - 2 A^2: PASS (residual 0)
+L6b  scalar law through O(x^4): PASS (residual 0)
+L6c  w1(tau,0) == (1 - A^2)/beta: PASS (residual 0)
+L6d  zeta1(tau,0) == -2 A^2: PASS (residual 0)
+L6e  u-series: u2 == -2 A^2, u3 == 4A^6 - 4A^4: PASS (residual 0)
+
+D-series coefficients (A = e^{2 b2 tau}):
+  c1(tau) = -2*(A - 1)*(A + 1)
+  c2(tau) = 2*(A - 1)*(A + 1)*(2*A**4 - 1)
+  c3(tau) = -2*(A - 1)**2*(A + 1)**2*(3*A**8 + 6*A**6 + A**4 - A**2 - 1)
+
+ALL SERIES CHECKS PASS

@@ -1,0 +1,10 @@
+L1a chart identity chi*(chi F)_xx == F_yy + chi'*F_y - 2 chi F: PASS (residual 0)
+L1b u-form equivalence: PASS (residual 0)
+L2 parametric solution solves u_tau = (b2/2) u^2 u_xx: PASS (residual 0)
+L3a x0' = U0: PASS (residual 0)
+L3b u0(x) = 2x(1-x): PASS (residual 0)
+L4a (W) residual, component 1: PASS (residual 0)
+L4b (W) residual, component 2: PASS (residual 0)
+L5 (C): sigma == chi*(theta1 - theta2): PASS (residual 0)
+
+ALL CHECKS PASS
