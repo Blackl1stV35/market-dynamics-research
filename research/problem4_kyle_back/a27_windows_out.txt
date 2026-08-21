@@ -1,0 +1,24 @@
+========================================================================
+Route 1 (floor): tau_flr(kappa) = (1/8) ln(1 + 12.8 (1/D_sym - 1/2))
+  kappa = 0.125:  D_sym = 0.884387  ->  tau_flr = 0.2757
+  kappa = 0.25:  D_sym = 0.634477  ->  tau_flr = 0.3366
+  kappa = 0.49:  D_sym = 0.462965  ->  tau_flr = 0.3878
+========================================================================
+Route 2 (ratio): Gamma_w crossing of g_crit
+  -- Q.3 cap (PROVEN, under SGN2) --
+    kappa = 0.125: tau_ratio = 0.0191 (best w = 0.1)
+    kappa = 0.25: tau_ratio = 0.0189 (best w = 0.1)
+    kappa = 0.49: tau_ratio = 0.0186 (best w = 0.1)
+  -- Q.6 cap (PROVEN, unconditional) --
+    kappa = 0.125: tau_ratio = 0.0233 (best w = 0.1)
+    kappa = 0.25: tau_ratio = 0.0231 (best w = 0.1)
+    kappa = 0.49: tau_ratio = 0.0227 (best w = 0.1)
+  -- measured cap c=1/2 (NUMERICAL calib.) --
+    kappa = 0.125: tau_ratio = 0.0265 (best w = 0.1)
+    kappa = 0.25: tau_ratio = 0.0263 (best w = 0.1)
+    kappa = 0.49: tau_ratio = 0.0257 (best w = 0.1)
+========================================================================
+Combined slice-corner exclusion window per kappa = max(routes):
+  kappa = 0.125: floor 0.2757 vs ratio 0.0191 ->  window tau* <= 0.2757  (floor-dominated)
+  kappa = 0.25: floor 0.3366 vs ratio 0.0189 ->  window tau* <= 0.3366  (floor-dominated)
+  kappa = 0.49: floor 0.3878 vs ratio 0.0186 ->  window tau* <= 0.3878  (floor-dominated)

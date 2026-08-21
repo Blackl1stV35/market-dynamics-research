@@ -1,0 +1,36 @@
+========================================================================
+R1: the D-factorization of F
+  F - (-2 b^2 chi [D*SP + D*s/2 + delta*(Zbar - chi'D/2)]) = 0
+========================================================================
+R2: the closed (u,v) ratio-jet system
+  d_tau u residual = 0
+  d_tau v residual = 0
+========================================================================
+R3: q^2-weighted linearization identities
+  q^2 u^4 = b^2 delta^2 u^2: residual = 0
+  q^2 u^2 v^2 = b^2 delta^2 v^2: residual = 0
+  q^2 u^2 = b^2 delta^2: residual = 0
+  q^2 v^3 = b^2 s^2 v: residual = 0
+========================================================================
+R4: symmetric-slice corner geometry
+  G1/D^2 |slice - claim = 0
+  g_-(D) series at D=0: 2*D**2*kappa - D*kappa/2 + 1/2
+    constant term = 1/2, linear coefficient = -kappa/2  (edge -> 1/2 from below as D -> 0)
+  witness G1/D^2 at g=1/2, kappa=49/100, D=1/5: -22099/2500000 = -0.00884  (< 0: in B(kappa))
+  (L^2 - 12 kap D^2 G0)/D^2 - (1 - psi) = 0
+  slice failure for D < 1/sqrt(3 kap)  <=>  psi(D) <= 1;
+  exact D_sym(kappa) (smallest positive root of psi = 1):
+    kappa = 1/8:  D_sym = 2*CRootOf(3*D**5 - 24*D**4 - 6*D**3 + 48*D**2 - 8, 2) = 0.884387
+Traceback (most recent call last):
+  File "D:\market-dynamics-research\research\problem4_kyle_back\a27_ratio_identities.py", line 232, in <module>
+    nr = poly.count_roots(0, 1/sp.sqrt(3*kv))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\xauusd_system\.venv-train\Lib\site-packages\sympy\polys\polytools.py", line 3568, in count_roots
+    sup = QQ.convert(sup)
+          ^^^^^^^^^^^^^^^
+  File "D:\xauusd_system\.venv-train\Lib\site-packages\sympy\polys\domains\domain.py", line 456, in convert
+    return self.from_sympy(element)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\xauusd_system\.venv-train\Lib\site-packages\sympy\polys\domains\rationalfield.py", line 76, in from_sympy
+    raise CoercionFailed("expected `Rational` object, got %s" % a)
+sympy.polys.polyerrors.CoercionFailed: expected `Rational` object, got 2*sqrt(6)/3
