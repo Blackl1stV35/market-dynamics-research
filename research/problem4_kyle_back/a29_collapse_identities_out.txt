@@ -1,0 +1,28 @@
+R1     residual = 0   PASS
+R1b    residual = 0   PASS
+R2a    residual = 0   PASS
+R2b    residual = 0   PASS
+R2c    residual = 0   PASS
+R3a    residual = 0   PASS
+R3b    residual = 0   PASS
+R3c    residual = 0   PASS
+R3d    residual = 0   PASS
+R3e    residual = 0   PASS
+R3f    residual = 0   PASS
+R3g    residual = 0   PASS
+R3h    residual = 0   PASS
+R4a    residual = 0   PASS
+R4b    residual = 0   PASS
+R4c    residual = 0   PASS
+R4d    residual = 0   PASS
+R4e    residual = 0   PASS
+R5a    residual = 0   PASS
+R5b    residual = 0   PASS
+R5c    residual = 0   PASS
+R6a    residual = 0   PASS
+R6b    residual = 0   PASS
+R7     residual = 0   PASS
+R8a    roots of P(1/2,eps) = [4/3, 2]   PASS
+R8b    residual = 0   PASS
+
+ALL PASS
