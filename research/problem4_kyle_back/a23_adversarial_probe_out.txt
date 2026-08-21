@@ -1,0 +1,4 @@
+draws = 200000 (reference model, adversarial p-alignment)
+worst RELATIVE margin = 0.991861
+worst config (x, w1, w2, w1', w2', sigma, abs margin) = (np.float64(0.6625647269839922), -0.014407121821581846, 0.014596808931924915, np.float64(-0.0902882585044976), np.float64(0.03466202132455889), np.float64(0.30275231492416554), np.float64(4.751675360001505))
+PASS

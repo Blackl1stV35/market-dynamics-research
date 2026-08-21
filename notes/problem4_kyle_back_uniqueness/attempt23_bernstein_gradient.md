@@ -375,8 +375,12 @@ does not need — it is used only to kill the transport term), σ the exact cons
 root by bisection — the assembled inequality EX ≤ C₀ + C₁Φ holds with strictly
 positive worst margin (3.21 and 3.13 on the two models), the cap 2 − Mσ stays
 positive (worst 4.9·10⁻⁶ — approached, never crossed: the bound is tight), ρ_gen −
-1 − β₀χM ≥ 0 to rounding, and max|Ẑ_i| ≤ 1.998 < 2. Sampling corroboration of a
-proven display, not evidence for it.
+1 − β₀χM ≥ 0 to rounding, and max|Ẑ_i| ≤ 1.998 < 2. A second, fully independent
+re-implementation of the EX chain (`a23_adversarial_probe.py` — no import, the
+gradient-derivative direction chosen adversarially aligned with the S₁-numerator,
+dedicated mismatched-β families, magnitudes to 10⁹, 2·10⁵ draws) reports worst
+*relative* margin 0.9919: the inequality is never even approached. Sampling
+corroboration of a proven display, not evidence for it.
 
 ---
 
@@ -508,6 +512,13 @@ the intrinsic second derivative. They do **not** bear on: horizons beyond the
 resolved ranges, non-Markov solutions, N ≥ 3, or OP-B. The Theorem G.6 bound itself
 needs no numerical support — the numerics' role for it is only the S3 guard against
 an algebra slip in the term collection.
+
+### 6.5 Script index
+
+| script | what it does | output |
+|---|---|---|
+| `a23_bernstein_check.py` | S1 sympy: S/R closed forms by implicit differentiation from generic function symbols (residuals ≡ 0); S2 sympy: the Φ-evolution identity given (W), S/R as free symbols (residual ≡ 0); S3 MC: assembled max-point inequality + structural facts, 3·10⁴ draws × 2 models; S4: logit-grid semi-implicit branch solves, 3–4 resolutions × 2 models | `a23_bernstein_check_out.txt` |
+| `a23_adversarial_probe.py` | independent re-implementation of the EX chain with adversarial p-alignment and mismatched-β families, 2·10⁵ draws — worst relative margin 0.9919 | `a23_adversarial_probe_out.txt` |
 
 ---
 
