@@ -1,0 +1,19 @@
+== M1: SP linear identities ==
+  [M1a] residual/result: 0  PASS
+  [M1b] residual/result: 0  PASS
+  [M1c] residual/result: 0  PASS
+== M2: tau=0 / kappa=1/2 saturation of the descent bounds ==
+  [M2a] residual/result: 0  PASS
+  [M2b] residual/result: 0  PASS
+== M3: the touch identities ==
+  [M3a] residual/result: 0  PASS
+  [M3b] residual/result: 0  PASS
+  [M3b'] residual/result: 0  PASS
+== M4: outer bound structure ==
+  [M4a] chip root: [1/2]  (chip < 0 for x > 1/2: -1/2 < 0)  PASS
+  [M4b] residual/result: 0  PASS
+== M4c: G1 re-transcription guard (a26 T.6 display) ==
+  [M4c-k0] residual/result: 0  PASS
+  [M4c-slice] residual/result: 0  PASS
+============================================================
+ALL CHECKS PASS
