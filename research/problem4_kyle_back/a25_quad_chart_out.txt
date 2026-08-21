@@ -1,0 +1,29 @@
+== P1: rho = N = 1 + chi*beta*M, closed forms of B_i ==
+   rho - (1+chi*beta*M): 0
+   residual [B1 = sigma*q*(1-x)*zeta1 - 2*sigma*Xbar]: 0
+   residual [B2 = -sigma*q*x*zeta2   - 2*sigma*Xbar]: 0
+
+== P2: chart collapse, drift exactly +-(1/2)q^2 ==
+   residual [Zhat1: dy^2 + dy]: 0
+   residual [Zhat2: dy^2 - dy]: 0
+
+== P3: eta-evolution (the equation Theorems Q.3/Q.3' run on) ==
+   residual [eta1-equation]: 0
+   residual [eta2-equation]: 0
+
+== P4: (D,Sigma) variables ==
+   residual [dtau D = (1/2)q^2 (dy^2 D + dy Sigma)]: 0
+   residual [sigma*Xbar = (1/2)beta^2*chi*D*(Sigma-chi'*D)]: 0
+
+== P5: phi = (x^2 zeta1, (1-x)^2 zeta2): no zeroth-order term ==
+   residual [phi1-equation]: 0
+   residual [phi2-equation]: 0
+
+== P6: collected C0_1 (quadratic family) ==
+   cubic part of C0_1: 0
+   residual [quad part = 2*beta*q*x*(1-x)^2*z1*(z1-z2)]: 0
+
+== P7: beta enters the Zhat-RHS only as an overall beta^2 ==
+   residual [dtau Zhat1 = b^2*(state-only expr)]: 0
+
+all P1-P7 done.
