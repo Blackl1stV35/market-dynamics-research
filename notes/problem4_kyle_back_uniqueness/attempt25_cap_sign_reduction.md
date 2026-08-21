@@ -51,7 +51,7 @@ level-2 sign conjecture, exact on every branch ever computed), then χ|ζ_i| ≤
 already suffices**, via a third Bernstein pair functional Ψ = ½(η₁²+η₂²) whose cubic
 term is exactly qβδ²s (χ|ζ_i| ≤ √2e^{8.5β²τ}). Unconditionally (no sign input):
 **Proposition Q.6** — χ|ζ| ≤ Ȳ(τ) with Ȳ explicit (tan-form), giving (CAP) on the
-explicit window τ < 0.2244/β², which calibrates precisely what the sign invariant is
+explicit window τ < 0.2243/β², which calibrates precisely what the sign invariant is
 worth; and **Corollary Q.7** — under either sign hypothesis the chart diffusion is
 uniformly parabolic a priori (min D ≥ [½ + (5/64)(e^{8β²τ}−1)]^{−1}), so interior
 degeneracy provably cannot precede sign loss. The failure map narrows again (Corollary
@@ -67,8 +67,10 @@ General H remains open at every step where H₃ ≠ 0 enters (§7.4). Numerics
 (boundary-layer-resolved, three resolutions, honest convergence): horizons *doubled*
 (reference to τ = 8, Q(1,3) to τ = 2.5 ≙ Q(c,R) to 2.5c²) and a new asymmetric
 H₃ ≠ 0 model added; on every branch ζ_i < 0 strictly, s < 0, max χ|ζ| decays
-(0.464 → 0.248 by τ = 8 reference; 0.263 at τ = 2 quad), trace-tracking ratios → 1,
-min D decays but decelerates (0.573 at τ = 8 reference). **(CAP), Gap G2, and OP-A
+(0.442 → 0.248 over τ = 1 → 8 reference; 0.378 → 0.243 over τ = 0.5 → 2.5 quad),
+trace-tracking ratios → 1, min D decays but decelerates (0.573 at τ = 8 reference; one
+deep-tail float artifact in the naive ζ-sign probe diagnosed and neutralized with a
+dedicated probe script). **(CAP), Gap G2, and OP-A
 remain open; nothing in attempts 1–24 is refuted.**
 
 Item by item:
@@ -85,7 +87,7 @@ Item by item:
 4. **(Theorem Q.4 — (MON_Σ) ⟹ (CAP); PROVEN, the round's second headline.)** The
    third Bernstein functional; cubic = qβδ²s ≤ 0; χ|ζ| ≤ √2e^{8.5β²τ}.
 5. **(Corollary Q.5, Proposition Q.6, Corollary Q.7; PROVEN.)** Failure ordering
-   (F2‴); the unconditional tan-barrier window τ < 0.2244/β²; the a priori
+   (F2‴); the unconditional tan-barrier window τ < 0.2243/β²; the a priori
    uniform-parabolicity bound.
 6. **(The obstructions; OPEN, precisely located.)** Ω₁ at an (SGN₂)-touch (linear,
    unsigned, not closed by no-bluffing); 4qβη₁² at a (MON_Σ)-touch (quadratic); the
@@ -469,13 +471,13 @@ blow-up without prior sign loss of s is impossible for Q(c,R).
 
 **Proposition Q.6 (unconditional short-horizon (CAP); PROVEN).** For any Q(c,R) branch
 with (REG⁴) on [0,T] — *no sign hypothesis* — let a := √(3/2), φ₀ := arctan(2/a)
-≈ 1.02123, and
+≈ 1.02133, and
 
 > **Ȳ(τ) := (a/2)·tan(2aβ²τ + φ₀) − ½**, defined while 2aβ²τ + φ₀ < π/2, i.e. for
-> **τ < τ_∞(β) := (π/2 − φ₀)/(2aβ²) ≈ 0.22436/β²**.
+> **τ < τ_∞(β) := (π/2 − φ₀)/(2aβ²) ≈ 0.22432/β²**.
 
 Then χ|ζ_i(τ,x)| ≤ Ȳ(τ) for all τ ∈ [0, min(T, τ_∞(β))). (Ȳ(0) = ½; Ȳ ≤ 1 up to
-τ ≈ 0.06613/β².) In particular (CAP)_c holds unconditionally with c = Ȳ(T) on any
+τ ≈ 0.06608/β².) In particular (CAP)_c holds unconditionally with c = Ȳ(T) on any
 horizon T < τ_∞(β), and — by Corollary Z.8 — the kernel-triviality conclusion for the
 Q(c,R) branch needs only (REG⁴) + branch existence on such horizons.
 
@@ -499,7 +501,7 @@ diffusion ≤ 0)
 spatial min, ∂_y²η ≥ 0 kept with its favorable sign, ∂τη_{i₀} ≤ −Ȳ_ε′ at the
 touching versus ≥ −Ȳ_ε′ + ε from the equation). Let ε ↓ 0. τ_∞: u(τ) =
 (a/2)·tan(2aβ²τ + φ₀) reaches ∞ at 2aβ²τ + φ₀ = π/2; numerically
-(π/2 − 1.021227)/(2·1.224745) = 0.224362. ∎
+(π/2 − 1.021329)/(2·1.224745) = 0.224319. ∎
 
 **Corollary Q.7 (a priori uniform parabolicity under (MON_Σ) or (SGN₂); PROVEN).**
 Under the hypotheses of Theorem Q.3 (resp. Q.4), with c(τ) the corresponding cap
@@ -603,26 +605,258 @@ proofs are not.
 
 ## 8. Numerics (NUMERICAL)
 
-(to be completed)
+`a25_cap_numerics.py` re-runs attempt 23 S4's logit-grid solver (update loop verbatim,
+as in a24) with the diagnostics this round needs: max_x ζ_i (the (SGN₂) probe),
+sup|ζ₁| against the exact trace 2e^{q₀²τ}, max χ|ζ| and σ|ζ| (the cap quantities),
+**max_x s** (the (MON_Σ) probe), and **min_x D** (the Corollary Q.7 quantity). Four
+models, three-resolution convergence for the two mains, horizons roughly *double*
+attempt 24's: reference to τ = 8 (Y ≤ 24, N ≤ 5601), Q(1,3) to τ = 2.5 (Y ≤ 30,
+N ≤ 7001), Q(2,4) (the rescaling guard), and the new asymmetric model
+∂zH(z) = tanh z + ¼tanh²z (smooth, convex, H₃ ≠ 0, *no mirror symmetry*; q₀² ≈ 1.432,
+q̃² ≈ 0.535). Findings (finest grids; committed tables):
+
+1. **(SGN₂) holds strictly everywhere computed, and the margin shrinks with τ but
+   decelerates:** reference max ζ_i: −1.248 (τ=1) → −0.707 (τ=4) → −0.590 (τ=6) →
+   **−0.517 (τ=8)**; Q(1,3): −1.368 (τ=0.5) → −0.884 (τ=2.0) → **−0.811 (τ=2.5)**;
+   asymmetric: max ζ₁ = −0.607, max ζ₂ = −0.796 at τ=4 (the two components now differ
+   — mirror symmetry broken as designed — and both stay strictly negative). The rise
+   toward 0 is real (the §7.1 source push) and decelerating on every branch.
+2. **(MON_Σ) holds everywhere computed:** max_x s < 0 at every output, with |max s|
+   at the 10⁻⁵–10⁻¹² scale (s ≡ 0 on the lines, §1.3, so its interior max hugs 0 from
+   below near the ends; the finer the grid, the closer to the 0⁻ envelope — consistent
+   across all resolutions and models, never positive beyond float noise).
+3. **The cap decays at doubled horizons:** reference max χ|ζ|: 0.442 (τ=1) → 0.334
+   (τ=4) → **0.248 (τ=8)**; Q(1,3): 0.378 (τ=0.5) → **0.243 (τ=2.5)**; asymmetric:
+   0.467 (τ=1) → 0.377 (τ=4). (CAP) with c = ½ (the exact τ = 0 value) holds with
+   growing margin on every branch — Theorems Q.3/Q.4's exponential is enormously
+   conservative, as expected.
+4. **Trace tracking continues one level up at doubled horizons:** sup|ζ₁|/2e^{q₀²τ} =
+   1.0244 (τ=1) → 1.0059 (τ=4) → 1.0024 (τ=6) → **1.0012 (τ=8)** (reference, converged
+   across Y = 16/20/24); Q(1,3): 1.0007 (τ=0.5, Y=22) through 1.0052/1.0055 (τ=2.5,
+   Y=30/26 agreeing). Honest caveat on the quad sup-reading at τ=2: the three grids
+   report 1.0069/1.0004/1.0345 (Y=22/26/30) — the sup sits at each grid's mask edge
+   (|ζ₁| increases monotonically toward the boundary for this model), so deeper grids
+   read closer to the exact trace and are least plateaued; the spread is a
+   depth-of-reading effect of the same kind a23/a24 documented, and the χ-weighted
+   diagnostics are immune to it (5-digit cross-Y agreement). With item 1 this extends
+   attempt 24's finding: the boundary ODEs govern the second-derivative level at every
+   computed horizon.
+5. **min D decays, decelerating; no interior degeneracy:** reference 1.382 (τ=1) →
+   0.805 (τ=4) → 0.661 (τ=6) → **0.573 (τ=8)** (per-unit-τ decay rate falling from
+   ≈0.29 to ≈0.04); Q(1,3): 1.453 (τ=0.5) → **0.882 (τ=2.5)**; asymmetric 1.329 (τ=1)
+   → 0.775 (τ=4). Whether min D is bounded away from 0 as τ → ∞ is not resolved by
+   these ranges (honestly open); for (CAP)/per-T purposes only positivity at each T
+   matters, and Corollary Q.7's conditional bound is consistent with (far below) the
+   measured values.
+6. **The rescaling guard (Theorem Q.1(iv)):** the Q(2,4) branch (β = ½) at
+   τ ∈ {2,4,6} reproduces the committed Q(1,3) values at τ ∈ {0.5,1,1.5} to all five
+   printed digits in every state diagnostic (max ζ, χ|ζ|, min D), and σ|ζ| at exactly
+   half (σ carries one factor of β) — a numerical confirmation of the exact rescaling,
+   and a cross-validation of a24's committed table by a different model instance.
+7. **One float artifact, diagnosed and documented (`a25_sign_probe.py`):** the quad
+   Y=30 config's *naive* max ζ column shows spurious positive values (+69, +7.4) at
+   τ ≤ 1, located at y ≈ −29.7 where χ ≈ 2.5·10⁻¹³: ζ = −2 + (1/χ)∂_y(qg) divides
+   float noise (~10⁻¹²) by χ. The probe recomputes the sign diagnostics at the correct
+   float scale: max η_i = max[−2χ + ∂_y(qg_i)] (no division) sits at its 10⁻¹² noise
+   floor, and max ζ restricted to {χ ≥ 10⁻⁸} is strictly negative and equals the
+   converged clean values (−1.582/−1.368/−1.125 at τ = 0.25/0.5/1) — the artifact is
+   confined to the ultra-tail and does not touch any χ-weighted diagnostic (those
+   agree across Y = 22/26/30 to 5 digits). Recorded because this thread's discipline
+   requires artifacts to be named, not silently masked.
+
+What the numerics do NOT establish: anything beyond the resolved τ-ranges; (SGN₂) or
+(MON_Σ) as τ → ∞; a positive lower limit for min D; anything about non-Markov
+solutions, N ≥ 3, or OP-B.
 
 ---
 
 ## 9. Consistency sweep against attempts 1–24
 
-(to be completed)
+1. **Attempt 24 (the direct predecessor).** Theorems Z.0/Z.6, Lemmas Z.1/Z.2/Z.5 are
+   consumed as proven and *specialized*, never altered: Theorem Q.1(i) is Z.0's B_i at
+   β¹ = β² = β, H₃ = 0, N_i/ρ = 1 — re-derived by an independent route (closed-form
+   root, no abbreviated symbols) and matching Z.0's display exactly; Lemma Q.2's (η)
+   is Lemma Z.5 conjugated by χ (machine-checked against the full total-derivative
+   route, P3, which is the same object a24's E-stage verified in the (ζ, C0, Θ)-split);
+   P6 re-derives the recorded quadratic coefficient 2βq·x(1−x)²ζ₁(ζ₁−ζ₂) and confirms
+   the cubic part vanishes. Theorems Q.3/Q.4 *supply* Z.6's hypothesis (CAP) for this
+   family conditional on the sign invariants; nothing contradicts Z.6 — the two
+   estimates run on the same equation at different functionals, and their conclusions
+   are compatible (Q.3/Q.4's caps are far below Z.6's 2√2e^{λ_ζτ/2}). The presentational
+   ½-vs-0.47 point flagged by a24's verifiers is respected: this round's statements
+   use the exact τ = 0 value ½ as the initial-data case.
+2. **Attempt 23.** Theorem G.6 and Lemma G.1 consumed as proven (G.1(i)/(ii) supply
+   D ∈ (0,2], |Z̄| ≤ 2 — the only state bounds Lemma Q.2(ii) uses). Corollary Q.5
+   refines G.9/Z.9's failure ordering for Q(c,R) without touching their general-H
+   forms. The S4 solver is reused unmodified as the numerics engine.
+3. **Attempt 22.** Theorem S.1/(SGN) and Corollary S.2 supply q ≥ 0, D > 0, w-signs;
+   Lemma B.1 supplies every boundary value used in §1.3; Prop R.2's logit chart is the
+   coordinate frame — Theorem Q.1(ii) sharpens its "uniformly parabolic with bounded
+   coefficients" for Q(c,R) to "state-only coefficients", and Corollary Q.7 supplies,
+   conditionally, the uniform lower diffusion bound that R.2(iii) obtained from a
+   gradient bound. Conjecture R's boundary-governed growth is untouched.
+4. **Attempt 21.** Corollary V.4's consumer chain is what Theorems Q.3/Q.4 feed
+   (via Z.7/Z.8); Q(c,R) is attempt 21's own seed family Q(c,R) with the same cap-
+   inactivity argument (its §6.2), here strengthened from "measured with margin" to
+   "provable from Lemma G.1(ii)".
+5. **Attempts 19–20 (multiplicity vs. rigidity) — re-verified directly, not
+   inherited.** Attempt 19's proven kernel crossing lives in the frozen/staged
+   coefficient class; attempt 20's RG.1 (twice CONFIRMED) states that operator is the
+   linearization of *no* [QZ] equilibrium, and RG.3/RG.4 exclude the whole
+   deterministic-coefficient class. Everything in this round quantifies only over
+   genuine Q(c,R) equilibrium branches (class ℛ) — the conditional rigidity
+   consequences (via Corollary Z.8) apply on the realizable branch only, exactly where
+   attempt 19's object does not live. No contact, hence no conflict.
+6. **Attempts 1–18.** No statement here touches the staged/spectral chain, the
+   κ-roundtrip, or the chaos grading. Attempt 3's G2-M (no-bluffing) is *used nowhere*
+   — §7.1 shows even assuming it would not close the (SGN₂) touching, which sharpens
+   (and is consistent with) the thread's long-standing finding that G2-M is off the
+   critical path. Attempt 1 §8.5's original G2 wording ("belief-monotonicity + a
+   priori gradient bound") acquires a level-2 echo: the surviving gap for Q(c,R) is
+   again "a sign invariant + regularity", one derivative up — the pattern attempt 22
+   found at level 1 (there the sign followed from regularity; here (CAP) follows from
+   the sign, and the sign is open).
+7. **Numerics across the thread.** The new tables extend a23 S4/a24's committed tables
+   and agree with them on the overlapping (τ, model) entries to all printed digits
+   (same solver, same masks); the rescaling guard ties Q(2,4) to a24's Q(1,3) table —
+   a cross-validation of both. The boundary-layer geometry (growth confined to the
+   layer, interior tame) is the same one attempt 3 §6.1 first identified.
 
 ---
 
 ## 10. Honest self-assessment
 
-(to be completed)
+### 10.1 What is delivered, at what strength
+
+- **Theorem Q.1, Lemma Q.2: PROVEN**, every identity machine-checked as an exact
+  rational-function identity fully on-shell (P1–P7, residuals identically 0; the
+  closed-form root eliminates the implicit equation, so — unlike a24's E-checks —
+  *nothing* is abbreviated into independent symbols).
+- **Theorems Q.3, Q.4; Corollaries Q.5, Q.7; Proposition Q.6: PROVEN** — conditional
+  reductions and unconditional partial bounds, all constants explicit in β alone,
+  T- and branch-independent. Q.3/Q.4 are conditional on open sign invariants and say
+  nothing without them; Q.6's window is short and not claimed sharp.
+- **The (SGN₂)/(MON_Σ) invariants themselves: OPEN**, with the touching obstructions
+  isolated exactly (§7) — this round neither proves nor disproves them.
+- **(SGN₂), (MON_Σ), cap decay, trace tracking at doubled horizons and on an
+  asymmetric model: NUMERICAL** (grid-converged in the stated ranges; nothing claimed
+  beyond them).
+- **Scope caveat, stated plainly:** all PROVEN items are for the capped-quadratic
+  family Q(c,R), R > 2 (one system up to rescaling, by Q.1(iv)). This is attempt 24's
+  own designated first target and attempt 21's seed family, but it is one family; §7.4
+  lists exactly which steps break for general H.
+
+### 10.2 Where a verifier should push hardest
+
+1. **Lemma Q.2's F-display and bound (ii)** — re-derive ∂_y(σX̄) by hand through the
+   state chain (the (Z̄ + xD) / ((1−x)D − Z̄) coefficients are the places a sign slip
+   would hide), and re-check |Z̄| ≤ 2 (it uses only convexity of the interval, but
+   confirm Z̄ ∈ conv{Ẑ¹, Ẑ²}), then re-run P3.
+2. **Theorem Q.3's case (c)** — the "smaller component" logic (η_{i₀} ≤ η_j at the
+   *same point* because both e^{−λτ}-weighted values are compared at (τ₀,x₀)), the
+   sign of the dropped quadratic for i₀ = 2 (mirror), and the |η_j| ≤ −η_{i₀} step
+   (uses (SGN₂), i.e. η_j ≤ 0 — check it is not used anywhere in Q.4, which has no
+   componentwise sign).
+3. **Theorem Q.4's algebra** — η₁² − η₂² = δs; the drift-mismatch identity
+   ½q²(η₁∂_yη₁ − η₂∂_yη₂) = q²η₁∂_yη₁ at ∂_yΨ = 0; the exact cancellation of the good
+   term in the Young step (the margin is zero there — any slip surfaces immediately);
+   and the constant chain 5√Ψ ≤ 5/2 + (5/2)Ψ, λ = 17β².
+4. **Proposition Q.6 / Corollary Q.7's barrier arguments** — first-touching logic
+   (infimum attained, boundary/initial exclusion, the ε-shift), and the tan-form
+   solution/blow-up arithmetic (φ₀ = arctan(2/a), a = √(3/2), τ_∞ ≈ 0.22432/β²).
+5. **Scope discipline** — the note must nowhere claim (CAP) proven unconditionally,
+   (SGN₂)/(MON_Σ) proven, (REG‴) resolved, G2 closed, OP-A moved, or anything beyond
+   Q(c,R) for the PROVEN items; check §0, §§4–7, §10.
+6. **Numerics** — re-run `a25_cap_numerics.py` (rides attempt 23's verified solver);
+   check the rescaling guard against a24's committed Q(1,3) table; confirm the s- and
+   D-diagnostics and that no claim exceeds the resolved ranges (the Y = 26 quad rows
+   at τ ≤ 1 show the same under-resolution signature in *ratio* as a23/a24 documented,
+   converging with Y — flag if the reading differs).
+
+### 10.3 Honest process notes
+
+- P3 initially failed with a residual proportional to σ‴ and w‴: the first version of
+  the on-shell substitution included only the first two implicit solves (S, ∂ₓS); the
+  identity needs the third (the η-equation's right-hand side, written through
+  ∂ₓ²η, reaches one jet level deeper than the τ-derivative route). Adding the σ‴-solve
+  produced residual 0. Recorded because the same omission made silently in an
+  *analysis* step would have fabricated a spurious source term.
+- The λ-values in Q.3 (8β²) and Q.4 (17β²) are the first constants the proofs close
+  at, not optimized; Remark Q.3′ records the ½e^{12β²τ} trade. No sharpness anywhere.
+- Proposition Q.6's window was checked against the numerics: at τ = 0.22/β² the
+  measured cap is ≈ 0.44 (still ≤ ½ and decaying) while Ȳ blows up — the barrier is
+  extremely lossy, as expected for a pure Riccati envelope; it is included for its
+  calibration value (Remark Q.6′), not as evidence about the true dynamics.
+
+### 10.4 The one place I would bet against myself
+
+The claim that (MON_Σ) is *strictly* weaker than (SGN₂) as a working hypothesis: as
+statements about a single branch, (SGN₂) ⟹ (MON_Σ) is trivial, and I exhibit no branch
+satisfying (MON_Σ) but not (SGN₂) — on all computed branches both hold. If the two are
+actually equivalent along Q(c,R) branches (e.g. if a first sign loss provably occurs
+in the interior where the mirror symmetry forces η₁ = η₂ at the extremum for symmetric
+data — note the computed max ζ₁ = max ζ₂ exactly on ref/quad, by the mirror symmetry),
+then Theorem Q.4's "weaker hypothesis" framing overstates the gain even though the
+theorem itself stands. A verifier should also probe whether the asymmetric model (where
+max ζ₁ ≠ max ζ₂, §8) separates the two invariants' margins.
 
 ---
 
 ## 11. Verification checklist for the adversarial pass
 
-(to be completed)
+1. Re-derive Theorem Q.1 by hand: the ρ = N collapse; B_i from Theorem Z.0's display
+   at H₃ = 0, N_i/ρ = 1; the (1−x) − ½χ′ = ½ chart collapse; σX̄ = ½β²χD(Σ − χ′D);
+   the β²-factoring. Re-run `a25_quad_chart.py` (≈ 4 min); confirm all seven residual
+   blocks are identically 0.
+2. Re-derive Lemma Q.2's (η) from (Ẑ_y) by ∂_y (one page), the F-display through the
+   state chain, and bound (ii); check (iii)–(v). (§10.2 items 1.)
+3. Re-derive Theorems Q.3 and Q.4 in full (§10.2 items 2–3) — both are two pages;
+   check every constant.
+4. Re-derive Proposition Q.6 and Corollary Q.7's barrier arguments and arithmetic
+   (§10.2 item 4).
+5. Check the scope discipline (§10.2 item 5) and the honest-strength table (§10.1).
+6. Re-run `a25_cap_numerics.py` per model (sequential; ref ≈ 8 min, quad ≈ 25 min,
+   others ≈ 2 min); cross-check the rescaling guard against a24's committed Q(1,3)
+   table and the overlap rows against a24's `a24_zeta_numerics_out.txt`.
+7. Consistency sweep §9 against the primary texts — especially item 5 (attempts
+   19/20: confirm the no-contact argument is re-verified from RG.1/RG.3/RG.4's
+   statements, not inherited).
+8. Literature guard: re-run §12's searches; confirm nothing found is load-bearing and
+   that the characterization of the nearest lines is honest.
+
+## 12. Literature (fresh searches this round)
+
+Searched (WebSearch, 2026-08-21): (i) preservation of spatial monotonicity /
+sign-invariance of gradients under quasilinear parabolic *systems* via maximum
+principles; (ii) a priori gradient estimates for diagonal quasilinear systems with
+solution-dependent diffusion and compact invariant state regions. Nearest lines found:
+quasiconvexity/monotonicity-preservation results for *scalar* (including nonlocal)
+fully nonlinear parabolic equations (e.g. arXiv:2205.00863) — scalar comparison
+techniques, no analogue for two components coupled through a shared state-dependent
+diffusion with *opposite-sign* drifts (the ±½q² of Theorem Q.1(ii) is exactly what
+their frameworks exclude); J. Jackson, arXiv:2206.08334 (quasilinear systems/FBSDEs of
+quadratic growth — nondegeneracy and structure conditions that do not cover the
+χ-degenerate, consistency-pinned system; unchanged assessment from a24 §8.4); Barles'
+weak Bernstein method (arXiv:1705.08673) — scalar; classical invariant-region theory
+(Chueh–Conley–Smoller) — requires gradient-independent diffusion *and*
+quasi-monotone reaction, and our reaction F is not quasi-monotone in (η₁,η₂) (the
+η₂-coefficient in F changes sign). **None is load-bearing; nothing found that closes
+(SGN₂) off the shelf.** The state-only collapse (Theorem Q.1(ii)) does move the
+Q(c,R) case into the *qualitative* reach of classical quasilinear theory (LSU-type)
+for interior estimates, but the degenerate boundary weight and the two-component drift
+mismatch keep every quantitative step bespoke, as in rounds 22–24.
 
 ## Citations
 
-(to be completed)
+- Attempts 1–24 of this thread and their verifications, as cited inline. Load-bearing:
+  attempt 24 (Theorem Z.0, Lemmas Z.1/Z.2/Z.5, Theorem Z.6, Corollaries Z.7–Z.9, Gap
+  (REG‴), §8.2 leads), attempt 23 (Lemma G.1, Theorem G.6, the S4 solver), attempt 22
+  (Theorem S.1, Corollary S.2, Lemma B.1, Prop R.2), attempt 21 (Corollary V.4, the
+  Q(c,R) family, §6.2 cap-inactivity), attempt 20 (RG.1/RG.3/RG.4, for §9 item 5),
+  attempt 1 (the system; §8.5).
+- B. Qiao & J. Zhang, arXiv:2506.12281 ([QZ]) — the model class.
+- J. Jackson, arXiv:2206.08334; G. Barles, arXiv:1705.08673; arXiv:2205.00863
+  (quasiconvexity preservation) — §12 background only; NOT load-bearing anywhere.
+- O.A. Ladyzhenskaya, V.A. Solonnikov, N.N. Uraltseva, *Linear and Quasi-linear
+  Equations of Parabolic Type* (AMS 1968) — classical background (§12; no statement
+  used).
