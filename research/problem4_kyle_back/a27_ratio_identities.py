@@ -229,7 +229,8 @@ for kv in (sp.Rational(1, 8), sp.Rational(1, 4), sp.Rational(49, 100)):
     # uniqueness of the threshold on the vertex branch: psi - 1 has
     # exactly ONE root in (0, 1/sqrt(3 kap)), so on that branch
     # failure <=> D <= D_sym (psi(0)=0 <= 1 fixes the side).
-    nr = poly.count_roots(0, 1/sp.sqrt(3*kv))
+    _bound = 1/sp.sqrt(3*kv)
+    nr = sum(1 for r in poly.real_roots() if r > 0 and r < _bound)
     print(f"      roots of psi-1 in (0, 1/sqrt(3 kappa)): {nr} (= 1)")
     assert nr == 1
     # check G0 > 0 on (0, 2] EXACTLY (real-root count of the quartic/D^2
