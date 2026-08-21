@@ -204,9 +204,8 @@ C + C̃ = D, C̃ − C = 2Z̄ − χ′D). **Every term of F carries a factor D 
 is a regular expression in (x, state, u, s); with |Z̄| ≤ 2 (Lemma G.1: Z̄ is a convex
 combination of the Ẑ_i ∈ [−2,2]), |χ′| ≤ 1, χD ≤ ½, 4χ ≤ 1:
 
-> **|2F/D| ≤ β²·[ 5/2 + |s|/2·(4χ/χ→) … precisely: |2F/D| ≤ 4β²χ(|SP| + |s|/2 +
-> 3|u|) ≤ β²(5/2 + |s|/2 + 3|u|)**, using |SP| = |χ′Z̄ + χD| ≤ 5/2 and
-> |Z̄ − χ′D/2| ≤ 3.
+> **|2F/D| ≤ 4β²χ·(|SP| + |s|/2 + 3|u|) ≤ β²·(5/2 + |s|/2 + 3|u|)**,
+> using |SP| = |χ′Z̄ + χD| ≤ 5/2 and |Z̄ − χ′D/2| ≤ 3.
 
 ### 2.3 The closed ratio-jet system (machine check R2)
 
@@ -269,7 +268,7 @@ For a weight w ∈ (0, ¼] define P := ½(u² + wv²) and, along a cap function 
 (a) **(conditional, all τ.)** If (SGN₂) holds on [0,T], then with c(τ) = ⅝e^{8β²τ}
 (Theorem Q.3's cap):
 
-> **√(u² + wv²) ≤ √2·… precisely: √(2P(τ,x)) ≤ Γ_w(τ) on [0,T]×[0,1]**, hence
+> **√(2P(τ,x)) = √(u² + wv²) ≤ Γ_w(τ) on [0,T]×[0,1]**, hence
 > **|∂_y log D| = |u| ≤ Γ_w(τ)** and **|s| ≤ (Γ_w(τ)/√w)·D** pointwise —
 
 branch-free, T-free constants (β and w only).
@@ -355,7 +354,8 @@ is claimed anywhere.
 
 Consequences (all exact):
 
-(1) **(the failure edge.)** As a quadratic in g, G₁ ≤ 0 on [g₋(D), g₊(D)] with
+(1) **(the failure edge.)** As a quadratic in g (positive leading coefficient
+3κD²), G₁ ≤ 0 exactly on [g₋(D), g₊(D)] — nonempty iff D ≤ D_sym(κ), see (3) — with
 
 > **g₋(D) = ½ − κD/2 + 2κD² + O(D³)** (exact series, R4) —
 
@@ -436,8 +436,8 @@ Then, on top of attempt 26's dossier (T.2/T.6):
 (2) **g\* ≥ ν(x\*, a\*, b\*, D\*)** whenever SP\* > κχ\*D\*² + (κ/6)D\*³ (Theorem
 J.3(ii); mirror for i₀ = 2);
 
-(3) **D\* ≥ D_Q7(τ\*)** (Corollary Q.7, available at the touch by J.2(c)'s
-closedness remark);
+(3) **D\* ≥ D_Q7(τ\*)** (Corollary Q.7 — already part of T.2(3)'s dossier; restated
+as the floor route's input, available at the touch by J.2(c)'s closedness remark);
 
 and consequently:
 
@@ -618,8 +618,8 @@ window); the H₃ ≠ 0 models' exact ν (Q(c,R)-scoped, a26 §10.3's caveat —
   results.
 - **Corollary J.4: PROVEN** given the above; the windows are floor-dominated and
   small (≈ 0.28–0.39/β²), reported without inflation.
-- **Conjecture (RATIO): NUMERICAL** support only, factor-2 margins, one model past
-  its peak.
+- **Conjecture (RATIO): NUMERICAL** support only, factor ≥ 1.9 margins, one model
+  past its peak (asym still growing at its horizon — §7 item 1's caveat).
 - **(SGN₂), (CAP), Gap G2, OP-A: OPEN.** This round moves the corner from "surviving
   every κ" to "empty early, and reducible to one uniform scalar bound" — partial
   progress in the thread's established style, not a closure.
@@ -696,18 +696,29 @@ deliverables are stated so that either continuation can consume them.
 
 ## 11. Literature (fresh searches this round)
 
-Searched (2026-08-21): gradient bounds coupling |∇u| to u for degenerate/uniformly
-parabolic scalar equations — Bernstein–Concus–Finn-type ratio bounds; Hamilton's
-1993 gradient estimate |∇u|²/u² ≤ (1/t)·log(sup u/u) for bounded positive solutions
-of the heat equation and its Li–Yau lineage; Aronson–Bénilan one-sided estimates for
-porous-medium-type equations. Findings, as calibration (none load-bearing): all
-scalar theories require the equation for u (here D) to be *self-contained*; our
-D-equation is driven by s = ∂_yΣ, and §2.1's leak shows every functional of (D, ∂_yD)
-inherits ∂_ys — so no off-the-shelf scalar estimate applies, which is exactly why the
-(u,v)-*pair* construction was needed. Hamilton-type magnitude-weighted bounds, even
-if extended to the pair, weaken as log(2/D) in the deep corner and are structurally
-insufficient there by J.3(i)(2)'s exact ½-pincer (§6 item 3). No external result is
-load-bearing anywhere in this note.
+Searched (WebSearch, 2026-08-21): (i) Hamilton/Li–Yau/Souplet–Zhang log-gradient
+estimates (|∇u|/u bounded via log(M/u)-corrections) for positive/bounded solutions
+of heat-type and degenerate equations — the lineage exists and is active
+(Hamilton-type estimates for ∂τu = ΔF(u)-type degenerate equations; "log gradient
+estimates for heat type equations", arXiv:2407.20719; Souplet–Zhang's elliptic-type
+bound with logarithmic correction); (ii) Bernstein-method gradient bounds of
+magnitude-coupled form |∂ₓu| ≤ C·u^{1−1/γ} for degenerate diffusion with
+absorption (arXiv:0708.1431 and the Alikakos–Rostamian line); (iii) gradient/ratio
+estimates for *coupled* quasilinear or cross-diffusion parabolic systems — what
+exists (well-posedness under ratio-admissibility of diffusion coefficients,
+Hölder–Zygmund regularity for degenerate systems, weighted-heat-system Bernstein
+bounds, arXiv:2601.12992) all requires either scalar self-contained structure or
+cooperative/diagonal-dominant coupling. Findings, as calibration (none
+load-bearing): every off-the-shelf magnitude-coupled gradient estimate is for an
+equation whose right-hand side is a function of the unknown and its own gradient;
+our D-equation is driven by s = ∂_yΣ, and §2.1's leak shows every functional of
+(D, ∂_yD) inherits ∂_ys — so no scalar theory applies directly, which is exactly why
+the (u,v)-*pair* construction was needed (and none of the system results found
+covers a cross-*gradient* drive of the (½∂_yv, ½∂_yu)-mismatch type with
+non-cooperative source). Hamilton-type magnitude-weighted bounds, even if extended
+to the pair, weaken as log(2/D) in the deep corner and are structurally insufficient
+there by J.3(i)(2)'s exact ½-pincer (§6 item 3). No external result is load-bearing
+anywhere in this note.
 
 ## Citations
 
@@ -720,6 +731,9 @@ load-bearing anywhere in this note.
 - B. Qiao & J. Zhang, arXiv:2506.12281 ([QZ]) — the model class.
 - R. Hamilton, *A matrix Harnack estimate for the heat equation* (Comm. Anal. Geom.
   1 (1993)); P. Li & S.-T. Yau, *On the parabolic kernel of the Schrödinger
-  operator* (Acta Math. 156 (1986)); Concus–Finn on capillary graphs (the ratio-
-  bound tradition); Aronson–Bénilan (C. R. Acad. Sci. 288 (1979)) — §11 calibration
-  only; **NOT load-bearing**.
+  operator* (Acta Math. 156 (1986)); P. Souplet & Q. S. Zhang (the log-corrected
+  elliptic-type gradient bound); arXiv:2407.20719 (log gradient estimates, heat-type
+  equations); arXiv:0708.1431 (Bernstein gradient bounds, degenerate diffusion with
+  gradient absorption); arXiv:2601.12992 (Bernstein bounds for weighted heat
+  *systems*); Concus–Finn (the ratio-bound tradition); Aronson–Bénilan (C. R. Acad.
+  Sci. 288 (1979)) — §11 calibration only; **NOT load-bearing**.
