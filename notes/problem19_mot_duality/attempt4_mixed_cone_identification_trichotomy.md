@@ -618,6 +618,146 @@ needs the repair of §7.
 
 ## 6. The product cone: a collapse theorem
 
+Throughout this section `K = R^p_+ × {0}^q`, `d = p + q`, `p ≥ 1`, `q ≥ 0` (up to a permutation
+of coordinates): coordinates `1,…,p` are supermartingales, coordinates `p+1,…,d` martingales,
+with no cross-constraint. This is the honest SPX/VIX structure and the case the brief singled
+out. Note `K* = R^p_+ × R^q` and `K^⊥ = {0}^p × R^q`.
+
+**Theorem 6.1 (collapse). PROVEN.** Let `T ⊆ [0,1]` with `{0,1} ⊆ T` and let `µ ∈ 𝒫^T_K`. Then
+
+    𝒮_K(µ) = 𝒮_{R^d_+}(µ) .                                                          (6.1)
+
+In words: **once the joint marginals at `0` and `1` are quoted and are `≤_K`-ordered, the
+martingale constraint on the last `q` coordinates is not an extra restriction** — every
+componentwise supermartingale with those marginals is automatically a martingale in those
+coordinates.
+
+*Proof.* `⊆` is immediate from `K ⊆ R^d_+`. For `⊇` let `P ∈ 𝒮_{R^d_+}(µ)` and fix `j > p`.
+Both `x ↦ x^j` and `x ↦ −x^j` are convex and `K`-nonincreasing: for `k ∈ K` one has `k^j = 0`,
+so `±x^j` is `K`-invariant. Hence `µ ∈ 𝒫^T_K` gives `µ_0(x^j) ≤ µ_1(x^j)` and
+`µ_0(−x^j) ≤ µ_1(−x^j)`, i.e.
+
+    E^P[X^j_0] = µ_0(x^j) = µ_1(x^j) = E^P[X^j_1] .
+
+Under `P` the real process `X^j` is a supermartingale, so `t ↦ E^P[X^j_t]` is nonincreasing on
+`[0,1]`; being equal at the endpoints it is constant. A supermartingale with constant
+expectation is a martingale: for `s ≤ t`, `Z := X^j_s − E^P[X^j_t|F_s] ≥ 0` a.s. with
+`E^P[Z] = E^P[X^j_s] − E^P[X^j_t] = 0`, so `Z = 0` a.s. Thus `E^P[X^j_t|F_s] = X^j_s` for every
+`j > p`, while `E^P[X^i_t|F_s] ≤ X^i_s` for `i ≤ p`; that is exactly
+`E^P[X_t − X_s|F_s] ∈ −K`. ∎
+
+**Corollary 6.2 (the whole attempt-3 package transfers to the product cone). PROVEN-modulo
+(attempt 3's Theorems 8.2, 8.4, 8.5, Corollaries 6.3, 6.4 — i.e. the same imported black boxes
+as attempts 1–3, no new ones).** Let `K = R^p_+ × {0}^q`, `µ ∈ 𝒫^T_K` with `µ_0 = δ_1` and
+`supp µ_t ⊆ R^d_+`, `{0,1} ⊆ T`. Then:
+(i) *(nonemptiness / a mixed Kellerer theorem)* if `T = [0,1]` and `µ` is `≤_K`-nondecreasing and
+weakly right-continuous, `𝒮_K(µ) ≠ ∅`; i.e. **every right-continuous `≤_K`-peacock on `R^d` is
+the marginal family of a càdlàg process that is a supermartingale in the first `p` coordinates
+and a martingale in the last `q`**;
+(ii) *(existence)* for `T_0 = T` and `ξ` `S*`-usc bounded above, `P_K(µ) = E^{P*}[ξ]` for some
+`P* ∈ 𝒮_K(µ)`;
+(iii) *(both duality layers)* for finite `T`, and for `T = [0,1]`, and `ξ` bounded satisfying
+[GTT]'s Assumptions 3.9, 3.10(1)+(2), 3.12 (for one mesh-vanishing refining grid sequence in the
+continuum case),
+
+    P_K(µ) = D1_K(µ) = D2ˢ_K(µ) = D3ˢ_K(µ),
+
+where `D2ˢ_K, D3ˢ_K` are formed from `𝒮_K⁺`-supermartingales and from the **`K*`-valued**
+strategies of Proposition 5.3 respectively.
+
+*Proof.* Since `≤_K` implies `≤_{R^d_+}` (fewer test functions), `µ ∈ 𝒫^T_K ⊆ 𝒫^T_{cd}`, so
+attempt 3 applies to `µ`. (i) attempt 3's Corollary 6.3 gives `P ∈ 𝒮_{R^d_+}(µ)`; Theorem 6.1
+puts it in `𝒮_K(µ)`. (ii) same substitution in attempt 3's Corollary 6.4, using
+`P_K(µ) = P_{R^d_+}(µ)` from (6.1).
+(iii) By (6.1), `P_K(µ) = P_{R^d_+}(µ)`. Since `R^d_+ ⊆ K*`, every strategy admissible for
+attempt 3's long-only class is `K*`-valued and hence in `𝒜ˢ_K` (Proposition 5.3(i)), so
+`D3ˢ_K(µ) ≤ D3ˢ_{R^d_+}(µ)`. Weak duality for the cone `K` — for `H ∈ 𝒜ˢ_K` and `P ∈ 𝒮_K⁺`,
+`E^P[(H·X)_1] ≤ 0` by definition of `𝒜ˢ_K`, and `E^P[λ(X)] = µ(λ)` — gives
+`P_K(µ) ≤ D1_K(µ) ≤ D2ˢ_K(µ) ≤ D3ˢ_K(µ)` exactly as in attempt 3's Lemma 8.1(iii). Chaining,
+
+    P_K(µ) ≤ D1_K(µ) ≤ D2ˢ_K(µ) ≤ D3ˢ_K(µ) ≤ D3ˢ_{R^d_+}(µ) = P_{R^d_+}(µ) = P_K(µ),
+
+the penultimate equality being attempt 3's Theorem 8.4 (finite `T`) or 8.5 (`T = [0,1]`). All
+terms coincide. ∎
+
+**Remark (what is and is not trivial here).** The collapse is a statement about the **primal**
+feasible sets. The **duals** are genuinely different objects — `D1_K` penalizes over the smaller
+unconstrained class `𝒮_K` and `D3ˢ_K` allows the strictly larger hedge class `K* ⊋ R^d_+` — and
+the point of the display above is that the sandwich closes anyway. The financial content is
+worth stating plainly: **being allowed to short the martingale coordinates is worth exactly
+nothing in the robust superhedge** of a marginal-constrained claim. Experiment M3 confirms this
+to machine precision: with `H ∈ K*` the pathwise LP gives `D3ˢ − P_K = 2.8 × 10^{-17}`, with
+`H ∈ R^2_+` it gives `−4.2 × 10^{-17}`, and the primals agree exactly (`gap = 0.0`), while
+dropping the sign constraint on the supermartingale coordinate makes the LP unbounded.
+
+**Theorem 6.3 (the collapse characterizes coordinate faces). PROVEN.** Let `K ⊆ R^d_+` be a
+closed convex cone and set `J := \{j : ∃k ∈ K, k^j > 0\}` and `K_J := \{x ∈ R^d_+ : x^j = 0
+∀ j ∉ J\}` (the smallest coordinate face of `R^d_+` containing `K`). Then:
+(i) for every `T` with `\{0,1\} ⊆ T` and every `µ ∈ 𝒫^T_{K_J}`, `𝒮_{R^d_+}(µ) = 𝒮_{K_J}(µ)`;
+(ii) if `K ⊊ K_J` there exist `T = \{0,1\}`, a family `µ ∈ 𝒫^T_K` with `µ_0 = δ_1` and
+`supp µ_t ⊆ R^d_+`, and a plan `P ∈ 𝒮_{R^d_+}(µ) \ 𝒮_K(µ)`.
+Hence the collapse `𝒮_{R^d_+}(µ) = 𝒮_K(µ)` holds for **all** `T ∋ 0,1` and all `µ ∈ 𝒫^T_K`
+**iff `K = K_J`, i.e. iff `K` is a coordinate face of `R^d_+`** — equivalently, iff
+`K = R^p_+ × {0}^q` up to a permutation of coordinates.
+
+*Proof.* (i) is Theorem 6.1 applied to the coordinate face `K_J` (relabel `J` as the first `p`
+coordinates).
+(ii) Coordinates outside `J` are frozen in both classes by (i), so we may assume `J =
+\{1,…,d\}`, i.e. `K ⊆ R^d_+` with full support and `K_J = R^d_+ ⊋ K`. Full support gives a
+`k_0 ∈ K` with **all** coordinates `> 0` (sum finitely many elements of `K` covering every
+coordinate; `K` is a convex cone). Pick `x ∈ R^d_+ \ K` — nonempty since `K ⊊ R^d_+` — and note
+`t x ∉ K` for every `t > 0` (`K` is a cone), so with `c > 0` small and `t > 0` small we may fix
+`a := t x` with `0 ≤ a ≤ c k_0` componentwise and `a ∉ K`, and `1 − c k_0 ∈ R^d_+`. Let
+`µ_0 := δ_1`, `µ_1 := δ_{1 − c k_0}`, `T := \{0,1\}`. Then `µ ∈ 𝒫^T_K`: for convex
+`K`-nonincreasing `φ`, `φ(1 − c k_0) ≥ φ(1)` since `c k_0 ∈ K`. Let `P := δ_ω` for the
+deterministic path `ω` equal to `1` on `[0,1/2)`, to `1 − a` on `[1/2,1)` and to `1 − c k_0` at
+`t = 1`. Its increments are `−a` and `−(c k_0 − a)`, both in `−R^d_+`, so `P ∈ 𝒮_{R^d_+}(µ)`;
+but the first increment is not in `−K`, so `P ∉ 𝒮_K(µ)`. (Both classes are nonempty: the
+straight path `1 → 1 − c k_0` lies in `𝒮_K(µ)`.) ∎
+
+**Why `K_J` is the right object** (the mechanism behind (ii)). The information a marginal family
+`µ ∈ 𝒫^T_K` transmits to a componentwise-supermartingale plan is: `drift ∈ −R^d_+` pointwise,
+plus `E^P[⟨z,X_t⟩]` constant in `t` for every `z ∈ K^⊥` (Lemma 3.1). A mean-zero statement
+upgrades to a **pointwise** one only when the integrand already has a sign, i.e. only for
+`z ∈ L := K^⊥ ∩ R^d_+`. For `z ∈ R^d_+` and `k ∈ K ⊆ R^d_+`, `⟨z,k⟩ = Σ_j z^j k^j = 0` forces
+`z^j k^j = 0` for every `j`; hence `L = \{z ∈ R^d_+ : z^j = 0 ∀ j ∈ J\}` and
+`(−R^d_+) ∩ L^⊥ = −K_J`. So the strongest drift restriction the marginals can enforce is exactly
+`−K_J`, and the collapse is available exactly when `K` already equals it.
+
+*Explicit witness for the failure (and a machine check).* Take `d = 2`, `K = R_+·(1,1)` — the
+"equal-drift" cone: both assets carry the same absolute dividend rate. Here `J = \{1,2\}`, so
+`K_J = R^2_+ ⊋ K`, and `K^⊥ = span\{(1,−1)\}` contains no nonzero nonnegative vector, so the
+mean-constancy of `⟨(1,−1),X_t⟩` yields no pointwise information whatsoever. Experiment M3b
+builds an explicit non-degenerate `K`-supermartingale kernel on `\{0,…,4\}^2` (moves
+`(−1,+1), (+1,−1), (−1,−1)` with probabilities `w_a, w_a, w_c`, drift `(−w_c,−w_c)`; verified
+`max_x |drift^1_x − drift^2_x| = 1.1 × 10^{-16}`), takes `µ` to be its marginal flow (so
+`µ ∈ 𝒫^T_K` by construction), and finds
+
+    P_K(µ) = 0.716354940292499   <   P_{R^2_+}(µ) = 0.736753418572559 ,
+
+a genuine gap of `2.04 × 10^{-2}`: **the collapse fails for the ray cone**, as Theorem 6.3(ii)
+predicts — and it fails there with **every** time constrained (`T = \{0,1,2\}` = the whole
+discrete time set), which is strictly more than the `T = \{0,1\}` witness constructed in the
+proof. The same experiment finds `D3ˢ` with the half-space hedge class
+`K* = \{y : y^1 + y^2 ≥ 0\}` equal to `P_K(µ)` to all printed digits, and `D3ˢ` with `R^2_+`
+equal to `P_{R^2_+}(µ)` — see §8 and §10 for what that does and does not license.
+
+**Remark 6.4 (the honest financial statement for SPX/VIX).** Suppose SPX-type coordinates carry
+dividends/carry (supermartingales) and VIX-type futures are martingales, and suppose joint
+vanilla surfaces are quoted for a continuum of maturities with `{0,1} ⊆ T`. Then:
+(a) the robust price and the cheapest pathwise semi-static superhedge coincide (Corollary
+6.2(iii)), the superhedge consisting of finitely many *joint* vanillas plus a dynamic position
+that must be **long-only in the dividend-bearing coordinates** and is **unconstrained in the
+martingale coordinates** (Proposition 5.3);
+(b) the martingale property of the VIX-type coordinates adds nothing to the model class once
+their vanilla curves are quoted (Theorem 6.1) — a modelling assumption that is, at this level of
+generality, *already priced in* by the marginals;
+(c) but if the market imposes a *shared* one-sided restriction that is not coordinatewise — a
+common funding drag, or a short-sale ban on a basket rather than on each name — the cone is no
+longer a coordinate face, the collapse genuinely fails (Theorem 6.3), and the model class is
+strictly smaller than the componentwise one. Only in that case is the mixed problem more than
+attempt 3's problem in disguise.
+
 ## 7. An independent route, and the unconstrained-cost layer
 
 ## 8. Numerics
