@@ -7,7 +7,8 @@ here). Round 1: `applications/problem19_mot_bridge/spx_first_test.md` plus its t
 (`spx_first_test_audit1.md`, `spx_first_test_audit2.md`, both 2× CONFIRMED). Data: the **same**
 committed CBOE snapshot round 1 used (`applications/problem19_mot_bridge/data/spx_cboe_raw.json`,
 pulled 2026-08-22 06:39), now including the 42 `SPXW` weekly expiries round 1 never touched. New
-code: `p19c_*.py`, `run_weekly_*.py`. Machine output: `results/weekly_*`.*
+code: `p19c_*.py`, `run_weekly_*.py`, `run_refine_*.py`, `run_repair_impact.py`. Machine output:
+`results/weekly_*`, `results/refine_*`, `results/repair_impact*`.*
 
 ---
 
@@ -46,7 +47,7 @@ code: `p19c_*.py`, `run_weekly_*.py`. Machine output: `results/weekly_*`.*
 > A positive control (§8.3) where the intermediate marginal *provably* forbids a coupling moves the
 > bound by `1e−1` and collapses three of four test payoffs to a point, so the machinery is not
 > blind. A battery of eight payoffs (§8.4) locates the exception: only the forward-**variance**
-> payoff `(R−1)²` binds, by **4.0%**, and deepening from one to three intermediates adds another
+> payoff `(R−1)²` binds, by **4.0%**, and deepening from one intermediate to two adds another
 > 0.2%. **Round 1's sentence is false as stated.**
 >
 > **The strongest positive finding is again the hypothesis test, and it got much harder.** Convex
@@ -466,8 +467,8 @@ sits strictly inside the band on all four calendars.)*
 ### 6.3 Two structural readings of the table
 
 **(i) The width tracks the number of legs, not the gap size.** Fitting `width ≈ A·(n_legs)^b` over
-the four calendars gives an exponent around `+0.3` (§7 S3), and the residual structure is visible
-directly: W12 → W23 nearly *triples* the leg count and adds only **0.9%** of width, because W23's
+the four calendars gives an exponent of `+0.226` (§7.2), and the residual structure is visible
+directly: W12 → W23 nearly *doubles* the leg count and adds only **0.9%** of width, because W23's
 eleven extra legs are 1–3 day steps whose ±5% cap sits at 4–6.5 leg standard deviations and
 therefore almost never binds. The width saturates once the added legs stop being economically
 material.
@@ -692,8 +693,8 @@ admissible direction. Deepening the refinement barely adds to it:
 | +160d | 0.01906055 | 0.00977623 | 0.00928432 | **95.963%** |
 | +146d, +181d | 0.01903951 | 0.00977770 | 0.00926181 | **95.731%** |
 
-**Even on the one payoff where calendar refinement genuinely bites, four extra quoted maturities buy
-about 4% of the width, not most of it.**
+**Even on the one payoff where calendar refinement genuinely bites, extra quoted maturities buy about
+4% of the width, not most of it, and the second and third of them add 0.2% between them.**
 
 **Interpretation, offered as interpretation.** The discriminator is *not* the martingale
 Spence–Mirrlees property — the labels in `run_refine_structure.py` were a hypothesis, and the data

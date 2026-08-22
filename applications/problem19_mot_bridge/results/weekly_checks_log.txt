@@ -35,4 +35,4 @@ K3/K4  THE SEMI-STATIC SUPERHEDGE FROM THE CHAIN DUALS (W23, n = 128)
     min (hedge - payoff) over the sample = +1.145e-03
     mean hedge 0.082147 vs mean payoff 0.019490 vs primal sup 0.087079
 
-total wall 288.5 s
+total wall 302.6 s

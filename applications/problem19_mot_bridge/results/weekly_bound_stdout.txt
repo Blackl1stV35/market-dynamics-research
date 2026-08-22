@@ -7,20 +7,3 @@ B0  CALENDAR REPAIR DIAGNOSTICS (n = 256, method A)
   M4         4            0      -2.66e-15           0     -4.44e-16      2.66e-15      0.0000  1.53e-11      0.00
   M7         7            2      -1.01e-05           0     -1.33e-15      1.13e-05      0.0862  6.97e-05      0.26
   W12       12           11      -3.19e-05           0     -6.66e-16      3.65e-05      0.2785  3.56e-04      0.83
-  W23       23           50      -3.19e-05           0     -6.66e-16      3.65e-05      0.2785  4.19e-04      0.83
-
-  Feasibility of the martingale LP WITHOUT the repair (one leg per consecutive pair):
-    M4: ok = True
-    W23: ok = False   FAILED at leg 2: The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is Infeasible)
-
-====================================================================================================================
-B1  MODEL-FREE BAND FOR THE +-5% CLIQUET, GRID SWEEP, ALL FOUR CALENDARS
-====================================================================================================================
-  payoff  sum_i min(+5%, max(-5%, S(T_i)/S(T_(i-1)) - 1)),  S(T_0) = spot,
-  identical horizon (today -> 2027-03-19, 209 days) in every case.
-
-  M4: 4 legs, mean gap 52.2d, max gap 91d
-        n          sup          inf       width     d(sup)     d(inf)   wall_s
-       32   0.06351383  -0.01036863  0.07388246                            0.2
-       64   0.06524186  -0.01189159  0.07713345  +1.73e-03  -1.52e-03      1.4
-      128   0.06620806  -0.01225901  0.07846707  +9.66e-04  -3.67e-04      8.8
