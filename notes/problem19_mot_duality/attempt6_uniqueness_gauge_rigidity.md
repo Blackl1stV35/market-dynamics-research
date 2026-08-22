@@ -755,20 +755,321 @@ complementarity with §§5–6: *the larger the optimal face, the larger `U`, he
 hedge is pinned.* Maximal primal non-uniqueness (a blind cost, where `argmax = 𝒮_K(µ)`) pins the
 hedge on the union of the supports of **all feasible models**. But the converse temptation —
 "non-uniqueness of the model is harmless because the hedge is unique" — is **false as stated**,
-and the numerics say so: in experiment U7 (60 LP instances) the ON-support hedge width was `0` in
-`60/60` cases (max `3.0e−9`, i.e. LP zero — Proposition H confirmed), while the OFF-support hedge
-width was strictly positive in `9/60`. The superhedge is pinned exactly where it is used and
-genuinely free elsewhere; it is not globally unique. Experiment U6 also shows a case with a wide
-primal face (`0.42`) and a numerically unique hedge — so no implication holds in either direction
-in general. This is the honest answer to the brief's item 4: **the salvageable statement is
+and the numerics say so: in experiment U7 (60 scored LP instances) the ON-support hedge width was
+`0` in `60/60` cases (maximum over the sweep `8.3e−9`, i.e. LP zero — Proposition H confirmed),
+while the OFF-support hedge width was strictly positive in `5/60`. The superhedge is pinned
+exactly where it is used and genuinely free elsewhere; it is not globally unique. Experiment U6
+also shows a case with a wide primal face (`0.419`) and a numerically unique hedge — so no
+implication holds in either direction in general. This is the honest answer to the brief's item 4: **the salvageable statement is
 Proposition H, not "the hedge is unique".**
 
 ## 9. The `ε`-optimizer reformulation for general `T`
 
+This is the round's secondary target (attempt 5's option (b)). The answer is negative, for two
+*independent* reasons, and the negative is easy — which is why this section is short.
+
+**Proposition 9.1 (the gauge is `ε`-free). PROVEN.** Let `T` be arbitrary, `µ` a càdlàg peacock,
+`ξ` a chain cost (3.1) with effective times in `T`, and `ε > 0`. Then the `ε`-optimal set
+`{P ∈ 𝒮_K(µ) : E^P[ξ] ≥ P(µ) − ε}` is a union of **full gauge orbits**: if `P` is `ε`-optimal and
+`P′` is obtained from `P` by a splitting move of Lemma 6.2(⟹), then `P′` is feasible and
+`E^{P′}[ξ] = E^P[ξ]`, so `P′` is `ε`-optimal too. Hence the `ε`-optimal set is a singleton only
+if the gauge orbit of each of its points is trivial — the same rigidity condition as in §6,
+*uniformly in `ε`*.
+
+*Proof.* The moves preserve every marginal, every consecutive coupling and the
+`K`-supermartingale property (Lemma 6.2(⟹) and Remark 6.4), and chain costs are functions of the
+consecutive couplings only (Theorem N2). Optimality is never used. ∎
+
+**Proposition 9.2 (a second, disjoint source at right-isolated times). PROVEN.** Let `t* ∈ T` be
+right-isolated with successor `σ = σ(t*)`, and let `(µ, ξ)` be attempt 5's Theorem E pair (a
+càdlàg peacock and a bounded `S`-continuous `ξ` with `P(µ) = 0` and `E^P[ξ] < 0` for every
+feasible `P`). Then for every `ε > 0` the `ε`-optimal set contains the infinite family
+`{P^s : s ∈ (t*, s_ε)}` of attempt 5's proof — pairwise distinct measures (they differ in the
+law of `X_u` for `u ∈ (t*, s)`) — for a suitable `s_ε > t*`.
+
+*Proof.* Attempt 5's Theorem E computes `E^{P^s}[ξ] = −∫_{t*}^{s} ρ(t)dt → 0` as `s ↓ t*` and
+`P(µ) = 0`; choose `s_ε` with `∫_{t*}^{s_ε}ρ < ε`. Distinctness is immediate from the jump
+times. ∎
+
+**Reading.** At a realistic (discrete) calendar there are therefore *two* independent obstructions
+to a well-posed uniqueness statement: the exact optimizer does not exist at all (attempt 5,
+Theorem B), and the `ε`-optimal sets are large both for the reason that makes existence fail
+(Proposition 9.2 — an escaping family) and for the reason that makes uniqueness fail at
+`T^ra = T` (Proposition 9.1 — the gauge). Reformulating the question in terms of `ε`-optimizers
+does not rescue anything. What *could* still be asked is recorded as OPEN in §12 (P19.6-b): is
+the set of `S`-limit points of `ε`-optimizers (`ε ↓ 0`) a singleton for a given cost? Attempt 5's
+Theorem C constrains such limits by the order sandwich `µ_{t*} ≤_K law(X_{t*}) ≤_K µ_{σ(t*)}`,
+and its Theorem C′ shows the whole interval is attained by limits of *feasible* sequences; what
+is not known is whether the *optimizing* sequences' limit set can be forced to be a point.
+
 ## 10. Numerics
+
+Code `research/problem19_mot_duality/p19_uniqueness_lp.py`; results
+`research/problem19_mot_duality/results/p19_uniqueness_results.json` and `…_run_log.txt`
+(wall time `74.6 s`; exact LPs via HiGHS; every random draw seeded, `default_rng(20260822)`).
+All experiments were run **before** the proofs of §§4–8 were written. Every number quoted below
+is read from the log.
+
+**Formulation, and why it differs from every earlier round's.** The decision variable here is the
+**full path law** `P(x_0,…,x_N)` on a product state grid — `S^{N+1}` variables — with the
+marginal constraints and the *history-wise* dynamic constraints
+`E[⟨z, X_{k+1} − X_k⟩ 1_{\{(X_0..X_k)=h\}}] ≤ 0` for every history `h` and every generator
+`z ∈ K*` (equalities for `K = {0}`). This is deliberate: attempt 5's numerics state in their own
+header that their costs are Markov "so the problem is EXACTLY a chain LP over one-step
+couplings" — and by Theorem N2 a chain LP is *structurally blind* to the object under study.
+Non-uniqueness is certified by an **optimal-face width**: solve `max c·P`, then maximize and
+minimize a probe functional `ψ·P` subject to feasibility and `c·P ≥ V − 10^{-9}`; a strictly
+positive width is a certificate of multiple optimizers, and `0` (to LP tolerance) certifies
+uniqueness in every probed direction. Probes are all pairwise cross-time products
+`x_k^{(i)} x_m^{(j)}`, the indicators `x_0 · 1_{\{x_N = s\}}`, and random Gaussian directions.
+By Lemma 4.1, each such LP is an exact statement about the continuum problem at `T = [0,1]` for
+the corresponding piecewise-constant peacock, not a discretization of it.
+
+**U1/U2 (the blindness ladder, and the segment of Theorem R).** Instance (5.1), `d = 1`,
+`K = {0}`, three effective times, `5`-point state grid, `125` path variables.
+  - Feasible-set width on the targeted probe `x_0 1_{\{x_2 = 1\}}`: `0.166666667`, matching the
+    analytic prediction `1/6` of Theorem R(b) to nine digits. The four explicit measures
+    `P^a`, `a ∈ {⅙, ¼, ⅓, ½}`, are verified feasible to `10^{-12}`.
+  - Spread of each cost over the segment: `0.000e+00` for `european`, `additive`,
+    `chain_absdiff`, `chain_varswap` (realized variance), `chain_smirrlees`; `8.333e−2 = 1/12`
+    for `lookback_max`; `2.721e−1` for a random path functional. (`cross_0N = −|x_0 − x_2|` also
+    gives `0` — the accidental instance-specific blindness of Remark 3.2.)
+  - Optimal-face widths: `4.211e−01` (= the full feasible width) for **all** blind costs, versus
+    `5.05e−09` and `4.22e−09` (LP zero) for `lookback_max` and a random cost. **The blindness
+    ladder is exactly as Theorems N1/N2 predict**, and the lookback optimum `−0.541667 = −13/24`
+    matches Theorem R(d) exactly.
+
+**U3 (the rigidity criterion, swept).** `200` random instances per configuration on a `7`-point
+grid, three configurations (martingale `K = {0}`; `K = R_+` with mean-saturating steps; `K = R_+`
+with strict drift). For each, the LP-measured width of the **gluing set** `G(π_0,π_1)` is
+compared with the prediction of Lemmas 6.1/6.2 (backward fiber Dirac, or `Q_L`-images of the
+forward-fiber atoms affinely independent):
+
+| configuration | agreement | predicted rigid | predicted free | mismatch |
+|---|---|---|---|---|
+| martingale `K = {0}` | **200/200** | 176 | 24 | 0 |
+| `K = R_+`, mean-saturating | **200/200** | 173 | 27 | 0 |
+| `K = R_+`, strict drift | **200/200** | 182 | 18 | 0 |
+
+**600/600 agreement, zero mismatches.**
+
+**U4 (the supermartingale sharpening).** Five designed instances, all PASS, isolating
+Corollary 6.1b(iii): a `2`-point fiber with `bar ν = x` is rigid under both `K = {0}` and
+`K = R_+` (gluing width `0`); the *same* `2`-point fiber with strict drift is **free** under
+`K = R_+` (width `1.0000`); a `3`-point saturating fiber is free under both (widths `0.6343`,
+`1.4068`). So drift alone, with the fiber size unchanged, destroys rigidity — the
+supermartingale-specific obstruction, exhibited.
+
+**U5 (the `R^d` count, and why the naive count is wrong).** `d = 2`, `K = {0}`, `15`-point grid,
+`3375` path variables. A `2`-point fiber and a genuinely triangular `3`-point fiber are **rigid**
+(width `0`), a `4`-point fiber is free (`0.4107`) — confirming the threshold `1 + d = 3` rather
+than `2`. And the discriminating case: a **collinear** `3`-point fiber, which the naive count
+`|supp ν| ≤ d+1` would call rigid, is **free** (`0.4685`), as the exact affine-independence form
+of Lemma 6.1 predicts. 4/4 PASS. This experiment is the reason §6 states the criterion in its
+exact form.
+
+**U6 (hedge uniqueness on the segment instance).** LP duality gap `≤ 2.2e−16` in all four cases
+(so the discrete duality is exact, as expected). For the two chain costs the primal face is wide
+(`4.194e−01`) yet the hedge face is `2.4e−08`, i.e. LP zero: on this instance the superhedge is
+unique even though the model is a segment.
+
+**U7 (the hedge sweep — where the honest limit shows up).** `60` scored random instances,
+`d = 1`, `K = {0}`, with the hedge-face width split by whether the probed path is in
+`U = ⋃ supp P*` (computed as the support of a relative-interior point of the optimal face,
+obtained by averaging `17` optimal vertices):
+
+    primal non-unique                 2
+    primal unique                    58
+    ON-support hedge non-unique       0        (max ON-support width over the sweep: 8.3e-09)
+    OFF-support hedge non-unique      5
+
+Proposition H is confirmed exactly (`0/60` violations on-support); and the OFF-support column is
+what forbids the stronger claim "the hedge is unique". Methodological note, recorded
+deliberately: an early version of this experiment reported `5` apparent on-support violations,
+all of which were tolerance artifacts — three from including paths of mass `~10^{-9}` in `U`, two
+from the `10^{-9}` slack used to pin the dual objective. Tightening the support threshold to
+`10^{-7}` and the dual slack to `10^{-12}` removed all five. The numerics were what stopped the
+note from over-claiming a hedge-uniqueness theorem, which is exactly what they are for.
 
 ## 11. Honest audit: new vs. transcription, and soft spots
 
+**11.1 Item-by-item audit.**
+
+| item | status | new vs. literature / attempts 1–5? |
+|---|---|---|
+| §1 the three inequivalent readings (U-model / U-obs / U-hedge), and attempt 5's scoping applied | — | framing; the scoping is attempt 5's own §11.2(c), quoted |
+| §1.4 literature sweep (NST 2020, Pass–Hiew 2025, BJ, HLT, NS, GKL, De March–Touzi, BDN) | — | new sweep; NST's "unique iff `µ_0` atomless / not Markov in general" and Pass–Hiew's Rmk 2.2 are the closest prior art and are credited as such |
+| Prop. 2.1 (`𝒮_K(µ)` convex, objective affine, argmax is a face) | PROVEN | elementary; stated because it kills the "strict convexity of the cost" route outright |
+| Thm N1 (marginal-measurable costs are blind; argmax = feasible set) | PROVEN | elementary but, as far as this round could determine, **not stated anywhere** in this form; Cor. N1′ (the collision with attempt 5's own Lemma 7.2 classes) is new |
+| Thm N2 (chain costs see only consecutive couplings) | PROVEN | elementary; the point is Remark 3.1 — it is exactly attempt 5's own numerics' cost class |
+| **Lemma 4.1 (freeze lemma; the continuum/discrete dictionary is a bijection)** | PROVEN | **new**; it is what makes every finite LP here a literal `T = [0,1]` statement, and what makes Theorem R a continuum theorem rather than a discrete one |
+| **Thm R (explicit peacock on `[0,1]` whose feasible set is a segment, for every `d` and every pointed `K`)** | PROVEN | **new**; the refutation |
+| **Lemma 6.1 (`K`-splitting rigidity, exact: `Λ` injective ⟺ `Q_L`-images affinely independent)** | PROVEN | **new**; the round's central technical device. `K = {0}`, `d = 1` reduces to the known "binomial" structure; the cone- and dimension-dependence is new |
+| Cor. 6.1b (the four cases) + Rmk 6.1c (drift destroys rigidity) | PROVEN | **new** for `K ≠ {0}`; (i)–(ii) are folklore-adjacent for martingales |
+| Lemma 6.0 (decoupling; Markov section) | PROVEN | Pass–Hiew's Rmk 2.2 states the Markov-section half for `d = 1` martingales; the decoupling identity (6.1) is standard once stated |
+| Lemma 6.2 (gluing set is a singleton ⟺ fiberwise criterion), Thm 6.3 (general `N`, sufficient) | PROVEN (finite support) / PROVEN-modulo (selection) | **new** |
+| **Thm D6 (the uniqueness dichotomy for chain costs)** | PROVEN (finite support) | **new**; the round's main positive statement |
+| §7 reconciliation with NST / Pass–Hiew / GKL / BDN | — | new reading; no claim to reprove their theorems |
+| Prop. 8.1 (chain-observables unique iff one-step optimizers unique) | PROVEN | immediate from (6.2); the financially meaningful salvage |
+| **Prop. H (every minimizing sequence of superhedges → `ξ` in `L¹(P*)` for every optimizer)** | PROVEN | **new**; assumption-free, and it is the honest answer to the brief's item 4 |
+| Props. 9.1–9.2 (the `ε`-reformulation fails, twice) | PROVEN | **new**; 9.2 is a corollary of attempt 5's Theorem E |
+| U1–U7 | NUMERICAL | supporting; exact LPs, `600/600` on the criterion |
+
+**What is imported wholesale** (each flagged at point of use, none re-proved): attempt 4's
+Lemma 2.3 (conjugate description of `C_K`), Lemma 3.1 (`K*` = the supermartingale portfolios),
+Theorem 4.3 (`K*`-worst-of puts identify — used for antisymmetry of `≤_K`), Theorem 6.1 (constant
+mean ⟹ martingale); attempt 3's Prop. 5.2 / Cor. 6.3 and attempt 4 §6 (supermartingale Strassen,
+for nonemptiness of one-step coupling sets); attempt 5's Theorem A/Cor. 4.4 (existence at
+`T^ra = T`), Theorem E (the escaping family, for Prop. 9.2), and its verifier-1 derivation of
+`S`-continuity of `ω ↦ ∫ρ(t)g(ω_t)dt` from Jakubowski (1997), Thm 2.3 + Cor. 2.9; attempts 1–2's
+duality `P = D1 = D2ˢ = D3ˢ` and the weak-duality computation (for Prop. H); Beiglböck–Juillet /
+Henry-Labordère–Touzi's left-curtain uniqueness (§7.1, as a black box).
+
+**11.2 Soft spots, in decreasing order of how much they should worry a verifier.**
+
+1. **Theorem D6 and Lemma 6.2 are stated for a *chain* cost and for *finitely many effective
+   times*.** Both restrictions are load-bearing. A cost that couples non-consecutive times
+   (`f(ω_{t_0}, ω_{t_2})`, lookbacks, barriers) is **not** covered by the dichotomy: for such
+   costs §6 says nothing, and U1 shows they can have unique optimizers. **The honest claim is
+   therefore: uniqueness is refuted (§5, §3), and completely characterized *within the chain
+   class* (§6) — not characterized in general.** Characterizing the optimal face for genuinely
+   `≥3`-variate costs is the main thing this round does not do (§12, P19.6-a).
+2. **The measurable selection in Lemma 6.2(⟹).** For finitely supported `m_1` (every instance in
+   §5 and §10) the construction is finite and explicit. For general `m_1` one must select
+   `(B_x, ν_1^x, ν_2^x)` measurably in `x`. This is a routine-looking but genuinely unwritten
+   step; a verifier should either supply it (a measurable-selection theorem applied to the closed
+   correspondence `x ↦ {admissible splittings}`, which is nonempty-valued exactly on the
+   non-rigid set) or restrict the statement. The `⟸` direction, Theorem 6.3, and everything in
+   §5 are free of it.
+3. **Lemma 6.1's facts (α) and (β) about `[0,y]_K`.** (α) uses the defining property of a face
+   (`w + w′ ∈ F`, `w,w′ ∈ K` ⟹ `w,w′ ∈ F`) — correct, but worth checking against one's preferred
+   definition of "face" of a convex cone. (β) uses `y ∈ relint F` for `F` the *minimal* face
+   containing `y`, and `relint(A ∩ B) = relint A ∩ relint B` when the relative interiors meet
+   (Rockafellar, Thm 6.5). Neither is deep; both are used in the "not rigid" direction only.
+4. **Theorem R's claim that `𝒮_K(µ) = ℳ(µ)` for every pointed `K`** rests on the constant-mean
+   collapse (attempt 4's Thm 6.1) plus `span K* = R^d`. The `d ≥ 2` lift (Remark 5.3) is stated
+   in a paragraph and not belaboured; the one step to check is that a feasible `P̃` is carried by
+   the first axis, which uses right-continuity of paths plus a countable dense set of times.
+5. **Proposition H assumes only that some class of superhedges achieves the value** — i.e. it
+   assumes no duality gap. For this thread that is a theorem (attempts 1–2, and attempt 5's
+   Cor. 7.3 for general `T`), so the assumption is discharged; but the proposition as stated is
+   conditional and should be read that way.
+6. **The optimal-face-width certificate is one-sided in the "unique" direction.** A measured
+   width of `0` certifies uniqueness only *in the probed directions*; with `≈ 20` probes per
+   instance (including all cross-time products and several random directions) a nonzero width in
+   an unprobed direction is unlikely but not excluded. All the *positive* (non-uniqueness) claims
+   are certificates and are not affected; the "unique" entries in U1/U6/U7 are the ones carrying
+   this caveat.
+7. **No claim is made** about non-chain costs (item 1), about quasi-sure/unbounded costs, about
+   the K-shaving side quest, or about attempt 5's open P19.5-a.
+
 ## 12. What remains, and the state of the grand challenge
 
+**12.1 The residual questions of THIS round, stated precisely.**
+
+> **OPEN (P19.6-a) — the non-chain case.** Let `T = [0,1]`, `K` pointed, `µ` a càdlàg peacock,
+> and let `ξ` be bounded `S`-continuous but **not** chain-measurable (e.g. `ξ = −sup_t ω_t`, or
+> `ξ = G(∫ρ g(ω_t)dt)` with `G` strictly convex, or `ξ = f(ω_{t_0}, ω_{t_N})` with `N ≥ 2`).
+> Characterize the optimal face. Is there a "path-space twist condition" on `ξ` — necessarily
+> one that constrains `ξ` as a function of `≥ 3` time coordinates jointly — under which the
+> optimizer is unique for **every** peacock? §6 shows the answer cannot come from the one-step
+> couplings alone; the natural conjecture is that such a condition must force the optimal
+> *`(N+1)`-dimensional* support to be a "`(d+1)`-ary tree", i.e. fiberwise rigidity at every node,
+> and Lemma 6.1 says exactly what "rigid" must mean.
+
+> **OPEN (P19.6-b) — the `ε`-limit set.** For general `T` (with right-isolated points, so no
+> optimizer exists), is the set of `S`-limit points of `ε`-optimizers as `ε ↓ 0` a singleton for
+> a given cost? Attempt 5's Theorem C constrains such limits by the order sandwich; §9 shows the
+> `ε`-optimal sets themselves are always large.
+
+> **OPEN (P19.6-c) — a supermartingale Spence–Mirrlees condition.** By Remark 6.1c, any
+> condition delivering uniqueness for `K = R_+` must force the optimal one-step coupling to have
+> Dirac fibers wherever it strictly drifts. Nutz–Stebegg's canonical supermartingale couplings do
+> **not** have that property. Is there a natural cost class for which the optimal supermartingale
+> coupling is "binomial-or-frozen" in this sense — or is uniqueness structurally unavailable for
+> genuinely supermartingale models with `≥ 3` marginals? The latter is this round's guess.
+
+**12.2 Against the problem-19 statement (a) existence / (b) duality / (c) uniqueness.**
+
+  - **(a) existence** — SETTLED by attempt 5's Theorem B: exactly `T^ra = T`, necessary and
+    sufficient. Unchanged this round.
+  - **(b) duality** — `P = D1` and `P = D1 = D2ˢ = D3ˢ`, in `R^d`, for every pointed closed
+    convex cone, for an arbitrary marginal time set under (FM) (attempt 5, Cor. 7.3). Unchanged
+    this round, except that Prop. H shows the dual object is better behaved than the primal one:
+    the optimal *hedge* is determined on the optimal support even when the optimal *model* is a
+    whole face.
+  - **(c) uniqueness** — **REFUTED as a general statement, and characterized within the chain
+    class.** Precisely: (i) FALSE for every marginal-measurable cost, where the optimal set is
+    the entire feasible set (Thm N1) — this includes every European payoff and, at `T = [0,1]`,
+    every linear integral cost, i.e. exactly attempt 5's Lemma 7.2(i)–(ii) classes; (ii) FALSE
+    in general for chain costs, with an explicit peacock on `T = [0,1]` whose feasible set is a
+    nondegenerate segment for every `d` and every pointed `K` (Thm R); (iii) TRUE for chain costs
+    exactly under the two conditions of Theorem D6 — unique one-step optimizers plus fiberwise
+    `K`-rigidity — which the classical martingale Spence–Mirrlees structure supplies (§7.1) and
+    which genuinely supermartingale steps provably destroy (Rmk 6.1c); (iv) for non-chain costs,
+    OPEN (P19.6-a); (v) the `ε`-reformulation does not help (§9). **What survives is the value,
+    the consecutive couplings, and the hedge on the optimal support (§8).**
+
+**12.3 Recommended next targets, in order of expected value.**
+
+  1. **(P19.6-a)**, the non-chain case — the only place a *general* uniqueness theorem could
+     still live, and now a sharply posed question rather than an open-ended one.
+  2. **(P19.5-a)** from attempt 5 — whether [GTT, Prop. 3.15(i)] holds without (FM). Still the
+     thread's oldest unclosed item.
+  3. **Unbounded / quasi-sure / measurable costs** (queued item (7)).
+  4. The **"K-shaving" side quest** from attempts 3/4.
+  5. **(P19.6-c)**, a supermartingale twist condition — likely negative, and a clean negative
+     would close the supermartingale half of uniqueness completely.
+
+**12.4 Relation to this research program's applied thread.** None direct (this is the theory
+ledger). The transferable statement, which sharpens attempt 5's §11.4: for a robust-pricing
+problem, *do not report "the" worst-case model*. Even at a fully quoted continuum calendar —
+where attempt 5 guarantees an optimizer exists — the optimizer is generally a whole convex face,
+and any calibration routine that returns a single model is returning an arbitrary point of a
+gauge orbit selected by its own algorithm (typically the Markov point, §7.5). What is meaningful
+and reportable is the value, the optimal consecutive couplings, and the superhedge — which
+Proposition H shows is determined exactly on the paths the optimal models actually charge.
+
+---
+
 ## References (primary, as read or re-read this round)
+
+- M. Beiglböck, N. Juillet, *On a problem of optimal transport under marginal martingale
+  constraints*, Ann. Probab. 44(1), 2016 — left-curtain coupling; uniqueness of the optimizer
+  under the martingale Spence–Mirrlees condition. Used as a black box in §7.1.
+- P. Henry-Labordère, N. Touzi, *An explicit martingale version of the one-dimensional Brenier
+  theorem*, Finance Stoch. 20, 2016 — the explicit construction and its "at most one solution"
+  statement.
+- M. Nutz, F. Stebegg, *Canonical supermartingale couplings*, Ann. Probab. 46(6), 2018
+  (arXiv:1609.02867) — two-marginal `d = 1` supermartingale couplings; §7.5.
+- **M. Nutz, F. Stebegg, X. Tan, *Multiperiod martingale transport*, SPA 130(3), 1568–1615, 2020
+  (arXiv:1703.10588)** — the closest prior art: bivariate projections uniquely determined; full
+  measure unique iff `µ_0` atomless; infinitely many left-monotone couplings when `µ_0` is a
+  Dirac; Example 7.17, left-monotone transports are not Markovian in general. Read this round;
+  §§1.4, 7.2.
+- **B. Pass, J. Hiew, *Remarks on multi-period martingale optimal transport*, arXiv:2506.05505
+  (June 2025)** — three-period gluing lemmas (2.1, 2.4), Remark 2.2 (the product gluing is the
+  only Markovian one), Lemma 4.1, and uniqueness Theorems 4.2/4.5/4.8. Read this round; §§1.4,
+  7.4.
+- N. Ghoussoub, Y.-H. Kim, T. Lim, *Structure of optimal martingale transport plans in general
+  dimensions*, Ann. Probab. 47(1), 2019 (arXiv:1508.01806); H. De March, N. Touzi, *Irreducible
+  convex paving for decomposition of multidimensional martingale transport plans*, 2019 — the
+  `R^d` structure line; §7.3.
+- E. Bayraktar, S. Deng, D. Norgilas, *Supermartingale Brenier's theorem with full-marginals
+  constraint*, Frontiers of Mathematical Finance, 2023 (arXiv:2212.14174) **[BDN]** — abstract
+  re-read verbatim this round; construction by Markovian iteration, **no uniqueness claim**;
+  §7.5.
+- G. Guo, X. Tan, N. Touzi, *Tightness and duality of martingale transport on the Skorokhod
+  space*, SPA 127(3), 2017 (arXiv:1507.01125) **[GTT]** — the thread's base paper; used here only
+  through attempts 1–5.
+- A. Jakubowski, *A non-Skorokhod topology on the Skorokhod space*, EJP 2, 1997 — Thm 2.3 and
+  Cor. 2.9, via attempt 5's verifier-1 derivation, for `S`-continuity of the time-averaged
+  functionals used in Theorem R(c) and Remark 5.4.
+- R. T. Rockafellar, *Convex Analysis*, Thm 6.5 (relative interiors of intersections) — Lemma
+  6.1, fact (β).
+- Attempt 1 `attempt1_smot_full_marginals_first_duality.md` (+ verifications 1–2); attempt 2
+  `attempt2_smot_semistatic_superhedging_duality.md` (+ 1–2); attempt 3
+  `attempt3_rd_worstof_put_reduction.md` (+ 1–2); attempt 4
+  `attempt4_mixed_cone_identification_trichotomy.md` (+ 1–2); attempt 5
+  `attempt5_general_time_set_dichotomy.md` (+ 1–2) — this thread's own proven machinery,
+  imported at point of use and never re-derived.
