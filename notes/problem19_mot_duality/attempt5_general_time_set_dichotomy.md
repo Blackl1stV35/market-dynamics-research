@@ -347,7 +347,108 @@ constraint `E^{P_n}[φ(X_b)] = µ_b(φ)` is exact, yet `p(b)` can strictly excee
 governed by the next constrained time. The asymmetry of (L) and (U) — `(L)` reaches `τ = a`,
 `(U)` does not reach `τ = b` — **is** the right-isolated-point phenomenon in one line.
 
-## PLACEHOLDER — 5. Theorem C: the order sandwich at right-isolated points, and its sharpness
+## 4. Theorem A: identification at right-accumulation points, for arbitrary `T`
+
+**Definition 4.1.** For `T ⊆ [0,1]`, let
+
+    T^ra := { t ∈ T :  t = 1,  or  T ∩ (t, t+ε) ≠ ∅ for every ε > 0 }
+
+be the set of **right-accumulation points** of `T` in `T`, and `R := T \ T^ra` the set of
+**right-isolated** points. For `t* ∈ R` write `σ(t*) := inf(T ∩ (t*, 1]) > t*` for the next
+constrained time (a minimum when `T` is lower-limit closed, as we assume WLOG with [GTT]).
+Clearly `T₀ ⊆ T^ra` (uncountable ⟹ nonempty), and the inclusion is strict: `T = Q ∩ [0,1]` has
+`T^ra = T` and `T₀ = {1}`.
+
+**Lemma 4.2 (`R` is countable). PROVEN.** The intervals `(t*, σ(t*))`, `t* ∈ R`, are nonempty,
+open, pairwise disjoint and contained in `[0,1]`; hence `R` is at most countable.
+*Proof.* Nonempty and open by definition of `σ`. Disjoint: if `t*_1 < t*_2` are both in `R` then
+`t*_2 ∈ T ∩ (t*_1, 1]` gives `σ(t*_1) ≤ t*_2`, so `(t*_1, σ(t*_1)) ∩ (t*_2, σ(t*_2)) = ∅`. A
+family of pairwise disjoint nonempty open intervals in `R` is countable. ∎
+
+**Lemma 4.3 (lower-limit density transfers to strict right-accumulation). PROVEN.** Let `S ⊆ T`
+be dense in `T` for the lower-limit topology, i.e. `S ∩ [t, t+ε) ≠ ∅` for all `t ∈ T, ε > 0`.
+Then: (i) `R ⊆ S`; (ii) for every `t ∈ T^ra \ {1}` and every `ε > 0`, `S ∩ (t, t+ε) ≠ ∅`.
+*Proof.* (i) If `t* ∈ R` then `T ∩ (t*, t*+ε) = ∅` for `ε < σ(t*) − t*`, so
+`∅ ≠ S ∩ [t*, t*+ε) ⊆ {t*}`. (ii) Pick `s ∈ T ∩ (t, t + ε/2)`, then pick
+`s' ∈ S ∩ [s, s + ε/2) ⊆ (t, t+ε)`. ∎
+
+Part (i) is worth flagging: **every right-isolated constrained time is automatically in every
+admissible grid sequence, for all large `n`.** So `P_n` always carries the constraint at `t*`
+eventually; what fails is only that the LIMIT keeps it. This is exactly why the gap is a
+closedness phenomenon, not a feasibility phenomenon, and it is what makes Theorem D possible.
+
+**Theorem A (identification / closedness for arbitrary `T`). PROVEN, modulo the imported
+black boxes named at point of use.** Standing notation of §3. Let `P_n ∈ 𝒮_K(µ^n)` with
+`µ^n = µ|T_n`, and let `P` be any `⇒*_D`-limit point of `(P_n)` (one exists: `S`-tightness,
+attempt 1's Thm 5.1(i) / attempt 3's Prop. 6.1). Then `P ∈ 𝒮_K` and
+
+    P ∘ X_t^{-1}  =  µ_t     for every  t ∈ T^ra .                            (4.1)
+
+Consequently, if `T^ra = T` then `P ∈ 𝒮_K(µ)`. In particular, taking `T_n ≡ T` when `T` is
+finite, or `µ^n → µ` in `W1^T` at fixed `T`: **`𝒮_K(µ)` is `S`-closed whenever `T^ra = T`**,
+and `S`-tight always.
+
+*Proof.* `P ∈ 𝒮_K` is attempt 1's Theorem 4.3 (`d = 1`, `K = R_+`), attempt 3's Prop. 6.1
+(`R^d`, coordinatewise), attempt 4's §5 (general `K`) — imported; this is the ungapped half of
+[GTT, Lem. 3.7(i)], and the one-sided truncation argument there is unaffected by the structure
+of `T`. Fix `t ∈ T^ra` and `φ ∈ D`; write `p(τ) = E^P[φ(X_τ)]`.
+
+*Lower bound (works at every `t ∈ T`, no right-accumulation needed).* By lower-limit density
+choose `a_k ∈ S ∩ [t, t + 1/k)`. Corollary 3.4(L) with `a = a_k`, `τ = a_k` gives
+`p(a_k) ≥ µ_{a_k}(φ)`. As `k → ∞`: `a_k → t` from the right (or `a_k = t`), so `p(a_k) → p(t)`
+by right-continuity of `p` (Lemma 3.2, Step 1). And `µ_{a_k}(φ) → µ_t(φ)`: since `a_k ↓ t`
+inside `T` and `µ` is a càdlàg peacock, `µ_{a_k} → µ_t` weakly, while the possibly unbounded
+`φ` is handled by the uniform tail estimate — for `M > 0`,
+`0 ≤ µ_{a_k}(φ) − µ_{a_k}(φ ∧ M) = µ_{a_k}((φ−M)^+) ≤ µ_1((φ−M)^+)` by (D1),(D4) and
+`µ_{a_k} ≤_K µ_1`, and `µ_1((φ−M)^+) → 0` as `M → ∞` by integrability of `µ_1`; combined with
+`µ_{a_k}(φ ∧ M) → µ_t(φ ∧ M)` (bounded continuous) this gives `µ_{a_k}(φ) → µ_t(φ)`. (Exactly
+attempt 3's Thm 6.2 tail argument, reused verbatim.) Hence `p(t) ≥ µ_t(φ)`.
+
+*Upper bound (here `t ∈ T^ra` is used, and only here).* If `t = 1`: `ω ↦ ω_1` is `S`-continuous
+[GTT, Rmk 3.3], `1 ∈ T_n` for all `n`, and (D2)'s uniform integrability upgrades weak
+convergence of `X_1` to convergence of `E[φ(X_1)]`, so `p(1) = lim_n µ_1(φ) = µ_1(φ)`.
+Otherwise `t < 1` and, by Lemma 4.3(ii), there are `b_k ∈ S ∩ (t, t + 1/k)`. Corollary 3.4(U)
+with `b = b_k`, `τ = t < b_k` gives `p(t) ≤ µ_{b_k}(φ)`, and `µ_{b_k}(φ) → µ_t(φ)` by the same
+right-continuity-plus-tail argument. Hence `p(t) ≤ µ_t(φ)`.
+
+So `E^P[φ(X_t)] = µ_t(φ)` for every `φ ∈ D`, and (D3) gives `P∘X_t^{-1} = µ_t`. ∎
+
+**Corollary 4.4 (existence of an optimal plan for arbitrary `T` with `T^ra = T`).
+PROVEN-modulo.** Let `T^ra = T`, `µ ∈ 𝒫^T_{≤_K}`, and `ξ` `S*`-usc and bounded from above. Then
+`P(µ) = E^{P*}[ξ]` for some `P* ∈ 𝒮_K(µ)`.
+*Proof.* `𝒮_K(µ) ≠ ∅` (attempt 3's Cor. 6.3 after right-constant extension of `µ` to `[0,1]`,
+attempt 4 §6 for general `K`). Take a maximizing sequence in `𝒮_K(µ)`; Theorem A with
+`T_n ≡ T` gives a limit point in `𝒮_K(µ)`, and the `S*`-usc Fatou bound along `⇒*_D` finishes,
+exactly as attempt 1's Cor. 5.2. ∎
+
+**Corollary 4.5 (the value reduction for arbitrary `T` with `T^ra = T`). PROVEN-modulo.**
+Let `T^ra = T`, `ξ` `S*`-usc and bounded above, `(T_n)` as in §3. Then
+`P(µ|T_n) ↓ P(µ)`; hence [GTT, Prop. 3.15(i)] holds for such `T`, and — combined with the
+finite-grid dualities of attempts 1–4 and [GTT, Thm 3.11/3.13] — so do all the dualities
+`P = D1` and `P = D1 = D2ˢ = D3ˢ`, in `R^d`, for every pointed `K`.
+*Proof.* Monotonicity and `lim_n P(µ|T_n) ≥ P(µ)` are immediate from
+`𝒮_K(µ) ⊆ 𝒮_K(µ|T_{n+1}) ⊆ 𝒮_K(µ|T_n)`. Conversely take `P_n ∈ 𝒮_K(µ|T_n)` with
+`E^{P_n}[ξ] ≥ P(µ|T_n) − 1/n` (nonempty by attempt 3's Cor. 5.3 / attempt 4 §6); all the grid
+families share `µ_0, µ_1`, so the sequence is `S`-tight, and Theorem A gives a limit point
+`P ∈ 𝒮_K(µ)`. `S*`-usc plus boundedness above give
+`lim_n P(µ|T_n) = lim_k E^{P_{n_k}}[ξ] ≤ E^P[ξ] ≤ P(µ)`. Grid-independence by interlacing. ∎
+
+**Remark 4.6 (exactly what improved, and why).** Compared with [GTT, Lem. 3.7(ii)]: their proof
+needs a sequence `t_i ∈ T \ 𝒯` decreasing to `t`, hence `T ∩ (t,t+ε)` uncountable; Theorem A
+needs only `T ∩ (t,t+ε) ≠ ∅`, because Corollary 3.4 is `𝒯`-free. Compared with attempt 3's
+Rmk 6.5(i): that argument additionally needed left-accumulation of `S` at a good `τ` (clause (i)
+of §2.2), available only because `T = [0,1]`; Theorem A never squeezes at an unconstrained time
+at all — (L) and (U) are each anchored at a single constrained time. Theorem A **contains**
+attempt 1's Thm 5.3 and attempt 3's Thm 6.2 as the special case `T = [0,1]`. The improvement is
+therefore not bookkeeping: the hypothesis moves from a cardinality condition on `T` to a purely
+topological one, and the latter is exactly sharp (§6).
+
+**Remark 4.7 (what Theorem A does NOT need).** No mesh condition on `(T_n)`; no left-structure
+of `T` whatsoever (`T` may be left-isolated at every point, with no effect); no regularity of
+the peacock beyond càdlàg-ness, which [GTT] assume anyway; no density or dispersion assumption;
+and, for `d ≥ 2`, no change to the identifying family beyond what attempts 3/4 established.
+
+## 5. Theorem C: the order sandwich at right-isolated points, and its sharpness
 
 ## PLACEHOLDER — 6. Theorem B/E: the dichotomy — closedness and existence
 
