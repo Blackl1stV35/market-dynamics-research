@@ -557,8 +557,9 @@ cone, so `H¹ + H² ∈ 𝒜ˢ_K`, and `Λ^T_µ` is a vector space), hence
 
 - *First piece.* By Lemma 4.5, `ξ̃_R` is BOUNDED and inherits the whole regularity package, so
   the bounded-cost theorem of attempts 2–5 applies verbatim under (H) and gives
-  `D3ˢ(µ, ξ̃_R) = P(µ, ξ̃_R)`; and `D3ˢ_µ ≤ D3ˢ` since `Λ^T ⊆ Λ^T_µ`. Also `ξ̃_R ≤ ξ̃` (as
-  `ξ̃ ≥ 0`, `χ_R ≤ 1`), so `P(µ, ξ̃_R) ≤ P(µ, ξ̃)`.
+  `D3ˢ(µ, ξ̃_R) = P(µ, ξ̃_R)`; and `D3ˢ_µ ≤ D3ˢ` since `Λ^T ⊆ Λ^T_µ`, so
+  `D3ˢ_µ(µ, ξ̃_R) ≤ P(µ, ξ̃_R)` (in fact `=`, by Step 1's weak duality applied to `ξ̃_R`). Also
+  `ξ̃_R ≤ ξ̃` (as `ξ̃ ≥ 0`, `χ_R ≤ 1`), so `P(µ, ξ̃_R) ≤ P(µ, ξ̃)`.
 - *Second piece.* (4.1): `D3ˢ(µ, M·1_{‖X‖≥R}) ≤ dM/R`, using only the long-only barrier, which
   is admissible for every `K ⊆ R^d_+` (§4.1).
 - *Third piece.* `Ψ'_M ∈ Λ^T_µ` (Lemma 2.4(ii)), so buying it outright is feasible for `D3ˢ_µ`
