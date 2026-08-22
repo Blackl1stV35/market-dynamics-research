@@ -935,7 +935,7 @@ coordinates in both classes), the remaining block has `K^⊥ ∩ R^J_+ = \{0\}` 
 ## 8. Numerics (run BEFORE the proofs were written)
 
 Code `research/problem19_mot_duality/p19_mixedcone_lp.py`; every number below is read from
-`results/p19_mixedcone_results.json` (wall time `64.2 s`; deterministic — the only randomness is
+`results/p19_mixedcone_results.json` (wall time `54.1 s`; deterministic — the only randomness is
 M5's explicit seed `20260822`). The script imports attempt 3's `Tree2D` and `worst_of_put` from
 `p19_rd_lp.py` and adds mixed-cone LP machinery (per-coordinate inequality/equality drift rows;
 per-coordinate or polyhedral hedge constraints).

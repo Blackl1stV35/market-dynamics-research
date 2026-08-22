@@ -162,4 +162,4 @@ M7: [
     "long_only_hedge": 0.5
   }
 ]
-elapsed 54.66s -- wrote D:\market-dynamics-research\research\problem19_mot_duality\results\p19_mixedcone_results.json
+elapsed 54.12s -- wrote D:\market-dynamics-research\research\problem19_mot_duality\results\p19_mixedcone_results.json
