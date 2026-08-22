@@ -207,8 +207,12 @@ where `c₀ ≥ 0`, the **gauge maturities** `s_0 < … < s_n` all lie in `T`, a
     Λ^T_µ := { λ = (λ_{t_i})_{i≤k} : k ∈ N, t_i ∈ T, λ_{t_i} ∈ C(R^d_+;R), µ_{t_i}(|λ_{t_i}|) < ∞ },
 
 with `λ(ω) := Σ_i λ_{t_i}(ω_{t_i})` and `µ(λ) := Σ_i µ_{t_i}(λ_{t_i})`. `D1_µ, D2ˢ_µ, D3ˢ_µ` are
-attempts 1–4's `D1, D2ˢ, D3ˢ` with `Λ^T` replaced by `Λ^T_µ`. Since `Λ^T ⊆ Λ^T_µ` (linear growth
-+ finite first moments), `D_i^µ ≤ D_i`. This is exactly [BDN]'s own dual class `Λ(µ)`
+attempts 1–4's `D1, D2ˢ, D3ˢ` with `Λ^T` replaced by `Λ^T_µ`; as in attempt 2's (2.3) we take
+`D1_µ(µ) := inf_{λ ∈ Λ^T_µ} { µ(λ) + sup_{P ∈ 𝒮_K⁺} E^P[ξ(X) − λ(X)] }`, the inner supremum over
+`𝒮_K⁺` (legitimate by attempt 4's Lemma 8.1(i), `𝒮_K(µ) = 𝒮_K⁺(µ)`; and with this form the
+weak-duality chain `P ≤ D1_µ ≤ D2ˢ_µ ≤ D3ˢ_µ` is immediate from the definitions, by attempt 2's
+Lemma 2.3(iii) argument, with no appeal to the first duality). Since `Λ^T ⊆ Λ^T_µ` (linear
+growth + finite first moments), `D_i^µ ≤ D_i`. `Λ^T_µ` is exactly [BDN]'s own dual class `Λ(µ)`
 (§1.3), restricted to finitely many maturities.
 
 **Remark 2.3 (why the static class must be enlarged, and why that is financially right).**
@@ -432,6 +436,14 @@ the Skorokhod `J1` topology and hence `ρ_T`-continuous, so
 hypothesis there.
 Consequently `ζ_R` satisfies every hypothesis of the bounded-cost theorems of attempts 2–5. ∎
 
+**Remark 4.5′ (the argument truncates twice, harmlessly).** [GTT]'s own condition (5.2) — needed
+by attempt 2's Proposition 6.5 — is *not* something Lemma 4.5 has to supply: the bounded-cost
+theorem performs its own internal reduction to boundedly supported costs (attempt 2's Corollary
+5.2 / attempt 3's Corollary 7.4, then [GTT, Lem. 5.2]), and its hypotheses are only "`ξ` bounded
++ Assumptions 3.9, 3.10(1)+(2), 3.12". So `ξ̃_R` enters as a legitimate *input* and is truncated
+again inside. The two truncations are at independent levels and neither interferes with the
+other; the outer one is the only one that has to deal with unboundedness.
+
 **Lemma 4.6 (the gauge is compatible with the regularity package). PROVEN.** If `ξ` satisfies
 [GTT]'s Assumptions 3.9, 3.10(1)+(2), 3.12 (resp. is `S*`-usc; resp. satisfies attempt 5's (FM))
 on a finite grid `G ⊇ {s_0,…,s_n}`, then so does `ξ + Φ`. *Proof.* `Φ` is `S`-continuous jointly
@@ -454,9 +466,11 @@ with `ξ ≤ Φ` (condition (G⁺)). Then `P(µ) = E^{P*}[ξ]` for some `P* ∈ 
 `P(µ) ≤ ‖Φ‖_µ < ∞`.
 
 *Proof.* Feasibility and the closedness/tightness input are unchanged (they involve `ξ` nowhere):
-`𝒮_K(µ) ≠ ∅` and, by attempt 5's Theorem A (which strictly improves [GTT, Lem. 3.7(ii)] from
-`T_0 = T` to `T^ra = T`), `𝒮_K(µ)` is `S`-tight and sequentially `⇒*_D`-closed. Take a maximizing
-sequence `P^m ∈ 𝒮_K(µ)` and extract `P^{m_k} ⇒*_D P* ∈ 𝒮_K(µ)`.
+`𝒮_K(µ) ≠ ∅` by the supermartingale Strassen/Kellerer inputs (attempt 3's Prop. 5.2 and Cor. 6.3,
+attempt 4's Prop. 5.1 and Cor. 5.2), and, by attempt 5's Theorem A (which strictly improves
+[GTT, Lem. 3.7(ii)] from `T_0 = T` to `T^ra = T`), `𝒮_K(µ)` is `S`-tight and sequentially
+`⇒*_D`-closed. Take a maximizing sequence `P^m ∈ 𝒮_K(µ)` and extract
+`P^{m_k} ⇒*_D P* ∈ 𝒮_K(µ)`.
 
 Fix `M ≥ c₀`. Since `ξ ≤ Φ`, pointwise
 
@@ -659,28 +673,48 @@ classes differ only in which costs they admit.
 
 **(3) The costs genuinely differ, and provably.**
 
-**Proposition 8.2 (the continuously-monitored quadratic variation is not statically dominated).
-PROVEN.** There is no static portfolio — not in `Λ^T_µ`, and not even in [BDN]'s own larger
-continuum-maturity class `Λ` (measurable `λ(x,dt) = λ₀(t,x)γ(dt)` with `γ` a finite nonnegative
-measure and `λ₀` bounded on `[0,1]×K` for every compact `K ⊆ R`) — that dominates
-`ω ↦ [ω]^c_1` on `Ω⁺`, nor on the set of continuous paths with values in any fixed
-`[1−ε, 1+ε]`.
+**Proposition 8.2 (the quadratic-variation cost family is not statically dominated). PROVEN.**
+Fix any `ε ∈ (0,1)`. There is no static portfolio — not in `Λ^T_µ`, and not even in [BDN]'s own
+larger continuum-maturity class `Λ` (measurable `λ(x,dt) = λ₀(t,x)γ(dt)` with `γ` a finite
+nonnegative measure on `[0,1]` and `λ₀` bounded on `[0,1]×K` for every compact `K ⊆ R`) — that
+dominates the pathwise quadratic variation `ω ↦ [ω]_1` even on the single family of paths
+`{ω^n}_{n≥2} ⊆ Ω⁺` with values in `[1−ε, 1+ε]` constructed below. The same family shows
+`|C(ω^n)| → ∞` for [BDN]'s cost `C` whenever `c_yy(1,1) ≠ 0` and `ε` is small.
 
-*Proof.* Fix `ε ∈ (0,1)` and for `δ > 0` let `ω^δ_t := 1 + ε sin(t/δ)`, a continuous path with
-`ω^δ_0 = 1` and values in `[1−ε,1+ε] ⊆ R_+`. (`ω^δ_0 = 1` exactly; if `Ω⁺`'s normalization is
-wanted at every coordinate, take `d = 1`.) Then
+*Proof.* For `n ≥ 2` define the càdlàg path
 
-    [ω^δ]^c_1 = ∫₀¹ (ε/δ)² cos²(t/δ) dt  =  (ε²/δ²)·(½ + O(δ))  →  +∞     (δ ↓ 0),
+    ω^n_t := 1                     for t ∈ [0, 1/(2n)),
+    ω^n_t := 1 + ε·(−1)^{⌊nt⌋}     for t ∈ [1/(2n), 1].
 
-whereas for any `λ ∈ Λ`, `|δ^{ω^δ}(λ)| = |∫₀¹ λ₀(t, ω^δ_t) γ(dt)| ≤ γ([0,1])·sup_{[0,1]×[1−ε,1+ε]}|λ₀| < ∞`,
-a bound uniform in `δ` because all the paths take values in the SAME compact. So no such `λ`
-can dominate `[·]^c_1`. ∎
+Then `ω^n_0 = 1`, `ω^n` takes values in `{1−ε, 1, 1+ε} ⊆ R_+` (so `ω^n ∈ Ω⁺` for `d = 1`), and
+`ω^n` has one jump of size `ε` at `t = 1/(2n)` and `n − 1` jumps of size `2ε` at
+`t = 1/n, 2/n, …, (n−1)/n`. Its Karandikar pathwise quadratic variation is purely a jump sum,
 
-The mechanism is worth naming: **a static portfolio sees only the occupation measure of a path,
-and quadratic variation is invisible to the occupation measure** (it is a second-order,
-oscillation quantity, unchanged under all the reparametrizations that fix the occupation
-measure). Hence the QV cost family and the statically-dominated class are disjoint *by their
-nature*, not by an accident of formulation. Conversely, [BDN]'s family is one cost family
+    [ω^n]_1  =  ε² + (n−1)(2ε)²  ≥  4ε²(n−1)  →  +∞     (n → ∞).
+
+Meanwhile every `λ ∈ Λ` satisfies, uniformly in `n`,
+
+    | δ^{ω^n}(λ) |  =  | ∫₀¹ λ₀(t, ω^n_t) γ(dt) |  ≤  γ([0,1]) · sup_{[0,1]×[1−ε,1+ε]} |λ₀|  <  ∞,
+
+because **all the paths of the family take values in the SAME compact**, on which `λ₀` is bounded
+by the definition of `Λ`. A finite bound cannot dominate an unbounded sequence, so no `λ ∈ Λ`
+dominates `[·]_1` on `{ω^n}`. For [BDN]'s cost, `[ω^n]^c ≡ 0` (the path is piecewise constant), so
+`C(ω^n) = Σ_{0<t≤1} c(ω^n_{t−}, ω^n_t)` and, since `c(x,x) = c_y(x,x) = 0` gives the Taylor
+expansion `c(x, x+h) = ½c_yy(x,x)h² + O(h³)`,
+
+    C(ω^n) = (n−1)·[ c(1−ε, 1+ε) + c(1+ε, 1−ε) ] + O(1)
+           = (n−1)·[ 2ε²( c_yy(1−ε,1−ε) + c_yy(1+ε,1+ε) ) + O(ε³) ] + O(1),
+
+whose bracket is nonzero for small `ε` when `c_yy(1,1) ≠ 0`; note `c_yy(x,x) ≡ 0` together with
+`c(x,x) = c_y(x,x) = 0` would make `C` vanish identically on continuous paths, i.e. degenerate
+the whole family. ∎
+
+The mechanism is worth naming: **a static portfolio is uniformly bounded on any family of paths
+confined to a common compact value-range, whereas quadratic variation is not** — QV is a
+second-order *oscillation* quantity and is unbounded already on paths trapped in an arbitrarily
+narrow band. Hence the QV cost family and the statically-dominated class are disjoint *by their
+nature*, not by an accident of formulation, and no reformulation of Definition 2.1 can absorb
+[BDN]'s costs. Conversely, [BDN]'s family is one cost family
 (`c ∈ C³` with `c(x,x) = c_y(x,x) = 0`, `c_{xyy} < 0`, `c_{xy} > 0`) under a heavy marginal
 package (their Assumption 3.1: `F ∈ C⁴_b`, positive densities, the Dispersion Assumption) plus
 the a-posteriori condition `µ(λ̄*) < ∞` on their constructed hedge — none of which this round
