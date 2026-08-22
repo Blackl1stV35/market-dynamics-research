@@ -295,8 +295,8 @@ from `(·)^+` of `K*`-**decreasing** affine functions, so neither ever sees it.)
 
 **Theorem 4.3 (`K*`-worst-of puts identify, for every pointed `K`). PROVEN.** Let `K` be
 pointed and let `z_1,…,z_d ∈ K*` be linearly independent (such a `d`-tuple exists precisely
-because `K` pointed ⟺ `span K* = R^d`; it may be chosen with rational entries, `K*` being
-full-dimensional). If `λ, ν ∈ 𝒫_1(R^d)` satisfy `λ(h_{z,u}) = ν(h_{z,u})` for every `u ∈ Q^d`,
+because `K` pointed ⟺ `span K* = R^d`; the legs are *fixed*, so the family below is countable
+whatever they are). If `λ, ν ∈ 𝒫_1(R^d)` satisfy `λ(h_{z,u}) = ν(h_{z,u})` for every `u ∈ Q^d`,
 then `λ = ν`.
 
 *Proof.* Let `A` be the `d × d` matrix with rows `z_1^T,…,z_d^T`; `A` is invertible. Then
@@ -541,8 +541,9 @@ On [GTT]'s discretized countable path space, replace their ball `‖ĥ‖ ≤ n`
 
 with `δ_C(y) := sup_{r ∈ C} ⟨r,y⟩` the support function. Specializations, all elementary:
 `K = R^d_+` gives the cube `[0,n]^d` and `δ(y) = n Σ_j (y^j)^+` (attempt 3's Thm 7.8);
-`K = {0}` gives `[−n,n]^d` and `δ(y) = n Σ_j |y^j|` — a two-sided penalty driving near-optimal
-`Q` to **martingale** measures, i.e. [GTT]'s own case; the product cone gives
+`K = {0}` gives the cube `[−n,n]^d` and `δ(y) = n Σ_j |y^j|` — a two-sided penalty driving
+near-optimal `Q` to **martingale** measures; this is the cube variant of [GTT]'s own case (they
+use the ball `‖ĥ‖ ≤ n`, penalty `n|b_k|`, equally two-sided); the product cone gives
 `δ(y) = n Σ_{j≤p} (y^j)^+ + n Σ_{j>p} |y^j|`, **one-sided on the supermartingale block and
 two-sided on the martingale block**, exactly as it must be.
 
@@ -669,7 +670,10 @@ strategies of Proposition 5.3 respectively.
 attempt 3 applies to `µ`. (i) attempt 3's Corollary 6.3 gives `P ∈ 𝒮_{R^d_+}(µ)`; Theorem 6.1
 puts it in `𝒮_K(µ)`. (ii) same substitution in attempt 3's Corollary 6.4, using
 `P_K(µ) = P_{R^d_+}(µ)` from (6.1).
-(iii) By (6.1), `P_K(µ) = P_{R^d_+}(µ)`. Since `R^d_+ ⊆ K*`, every strategy admissible for
+(iii) First, `𝒮_K(µ) = 𝒮_K⁺(µ)` (attempt 3's Lemma 8.1(i): `X_s − E^P[X_1|F_s] ∈ K ⊆ R^d_+`
+and `X_1 ≥ 0` give `X_s ≥ 0`, and `X_0 = 1`), and `D1_K` may be computed with the inner
+supremum over `𝒮_K⁺` only (attempt 2's Lemma 2.3(ii) verbatim, using §5.1's first duality
+`P_K = D1_K`). By (6.1), `P_K(µ) = P_{R^d_+}(µ)`. Since `R^d_+ ⊆ K*`, every strategy admissible for
 attempt 3's long-only class is `K*`-valued and hence in `𝒜ˢ_K` (Proposition 5.3(i)), so
 `D3ˢ_K(µ) ≤ D3ˢ_{R^d_+}(µ)`. Weak duality for the cone `K` — for `H ∈ 𝒜ˢ_K` and `P ∈ 𝒮_K⁺`,
 `E^P[(H·X)_1] ≤ 0` by definition of `𝒜ˢ_K`, and `E^P[λ(X)] = µ(λ)` — gives
@@ -928,10 +932,265 @@ Neither route survives for a cone `K ⊆ R^d_+` that is not a coordinate face: �
 coordinates in both classes), the remaining block has `K^⊥ ∩ R^J_+ = \{0\}` — the computation in
 §6 — so Lemma 7.1 normalizes nothing there and there is no sub-block to kill partially. See §10.
 
-## 8. Numerics
+## 8. Numerics (run BEFORE the proofs were written)
+
+Code `research/problem19_mot_duality/p19_mixedcone_lp.py`; every number below is read from
+`results/p19_mixedcone_results.json` (wall time `64.2 s`; deterministic — the only randomness is
+M5's explicit seed `20260822`). The script imports attempt 3's `Tree2D` and `worst_of_put` from
+`p19_rd_lp.py` and adds mixed-cone LP machinery (per-coordinate inequality/equality drift rows;
+per-coordinate or polyhedral hedge constraints).
+
+**M1 (the trichotomy is invisible on a grid — the methodological warning, reproduced in the
+mixed setting).** `d = 3`, `K = R^2_+ × {0}`, `K* = R^2_+ × R`, grid `{−2,…,2}^3`
+(`125` points). The price map has **full column rank `125`** both for the `216` `K*`-worst-of
+puts and for the `2673` `K`-directional puts (`81` directions in `K*` × `33` strikes; all
+directions machine-verified to lie in `K*`). Exactly as Remark 4.5 predicts: on a bounded state
+space *both* families identify, so no discretized search can see the obstruction.
+
+**M2 (the mixed-cone continuum counterexample, by tensorisation).** `K = R^2_+ × {0}` in
+`d = 3`, so `K* ∪ (−K*)` misses the mixed-sign region of the first two coordinates. Take
+`θ(x_1,x_2,x_3) := θ_2(x_1,x_2)·g(x_3)` with `θ_2` attempt 3's Fourier object (bump of radius `7`
+at `(8,−8)` plus its reflection) and `g` a discretized Gaussian on the martingale coordinate;
+`λ := θ^+/m`, `ν := θ^-/m`. For `a ∈ K*` the pushforward of `θ` under `⟨a,·⟩` is the convolution
+of the (identically zero) `(a_1,a_2)`-pushforward of `θ_2` with a probability measure, hence
+zero. The `K*`-worst-of price gap reduces exactly to a `g`-average of *shifted* two-dimensional
+gaps, via `max(h_{u_1,u_2}(x), c) = c + h_{u_1−c, u_2−c}(x)` and `∫θ_2 = 0`:
+
+    N (2-d grid)   max K-directional gap   max K*-worst-of gap   limiting spread-put gap   ratio
+      256           2.5142e-03              0.037797              0.037786                  15.0
+      512           4.4504e-04              0.034789              0.034780                  78.2
+     1024           6.5592e-06              0.034808              0.034798                5306.7
+
+The exact statement is Theorem 4.4: the directional gap is *zero* in the continuum; the residual
+is aliasing (the discretized measure's Fourier transform is the periodization of `θ̂`, which
+places spurious copies inside `K*`), and it collapses by three orders of magnitude over two
+refinements. The worst-of gap converges to `0.0348` and — this is Remark 4.8, confirmed to five
+significant digits at every resolution — **agrees with the limiting spread-put gap**
+`∫(x_1−x_2)^+ dθ`, whose direction `e_1 − e_2` lies outside `K* ∪ (−K*)`.
+
+**M3 (the hedge class is exactly `K*`, and the collapse).** `d = 2`, `K = R_+ × {0}`; a
+genuinely dependent kernel on `{0,1,2}^2` (four joint shock events `w = (.20,.10,.05,.15)`
+with `w_1+w_3 = w_2+w_4` and `w_1+w_2 > w_3+w_4`) whose coordinate 0 is a strict supermartingale
+(means `1, .90, .79, .687`) and coordinate 1 an exact martingale (means `1,1,1,1`;
+machine-checked `max_x |drift^1_x| = 0.0`). Times `0..3`, `729` paths, `91` history nodes, all
+four times constrained, bounded path-dependent payoff. Results:
+
+    primal, mixed cone K            P_K       = 0.06351805776810159
+    primal, componentwise R^2_+     P_{R^2_+} = 0.06351805776810159   (collapse gap 0.0)
+    D3^s with H in K* = R_+ x R                 0.06351805776810161   (gap  2.8e-17)
+    D3^s with H in R^2_+ (long-only both)       0.06351805776810154   (gap -4.2e-17)
+    D3^s with H in R^2 (unconstrained)          LP UNBOUNDED (HiGHS status 3)
+    D3^s with H^0 free, H^1 >= 0 (wrong half)   LP UNBOUNDED (HiGHS status 3)
+
+Three readings. (a) Theorem 6.1's collapse holds to the last bit. (b) The extra freedom to
+**short the martingale coordinate** is worth exactly zero — the `K*` and `R^2_+` hedges have the
+same value (Corollary 6.2's remark). (c) The sign constraint on the **supermartingale**
+coordinate is the load-bearing one: dropping it destroys weak duality (unbounded LP), exactly as
+Proposition 5.3(ii) says.
+
+**M3b (the ray cone: the collapse genuinely fails).** `d = 2`, `K = R_+·(1,1)`; a non-degenerate
+`K`-supermartingale kernel on `{0,…,4}^2` (moves `(−1,+1),(+1,−1),(−1,−1)` with probabilities
+`.15,.15,.20`; machine-checked `max_x |drift^1_x − drift^2_x| = 1.1×10^{-16}`), `2` steps,
+`625` paths, **every** time constrained:
+
+    primal, ray cone K              P_K       = 0.716354940292499
+    primal, componentwise R^2_+     P_{R^2_+} = 0.736753418572559     (gap 2.04e-02)
+    D3^s with H in K* = {y^1+y^2 >= 0}          0.716354940292499     (= P_K, all digits)
+    D3^s with H in R^2_+                        0.736753418572559     (= P_{R^2_+})
+
+The first two lines are Theorem 6.3(ii) in action: coordinate faces are exactly the collapse
+cones. The third line is *not* covered by any theorem in this note (the killing device is broken
+for this cone and §7's repair does not apply) — the discrete LP nevertheless finds
+`D3ˢ_{K*} = P_K` exactly, which is evidence that the general-`K` second duality is **true** and
+that what is missing is a proof device, not the statement. Recorded as such in §10; an LP
+identity on a finite tree is a formulation check, never evidence for a continuous-time theorem.
+
+**M4 (mixed-cone continuum-to-finite reduction in microcosm).** Same instrument as M3, values
+along the nested grids `{0,3} ⊂ {0,2,3} ⊂ {0,1,2,3}`:
+
+    0.166097  ↓  0.103557  ↓  0.063518          (monotone: PASS)
+
+**M5 (mixed-cone Strassen, Proposition 5.1).** `100` random pairs `(µ,ν)` on `{0,1,2}^2`
+(half unrelated Dirichlet pairs, half `ν = µK_r` for a random kernel built to have `drift^0 ≤ 0`
+and `drift^1 = 0` with genuinely dependent coordinate moves — a marginal-preserving random tilt
+of the product coupling). For each pair, an LP tests feasibility of a one-period
+`K`-supermartingale coupling (`drift^0 ≤ 0`, `drift^1 = 0`) and a second LP maximizes
+`Σ_x v_x(µ_x − ν_x)` over the exact cone of convex `K`-nonincreasing functions on the grid
+(subgradients `p_x` with `p_x^1 ≤ 0` and `p_x^2` **free** — the `−K*` condition of Lemma 2.3).
+Result: **`100/100` agreement**, `50` feasible (violation `≤ 2.8×10^{-17}`), `50` infeasible
+(violations up to `0.957`).
+
+**M6 (the killing device breaks; partial killing repairs it).** Same `d = 2` mixed instrument,
+`R = 2`, barrier hit with probability `0.525`. Conditional drifts in the original filtration:
+
+    process                        max coord-0 drift    max |coord-1 drift|
+    X (original)                        0.0                  2.8e-17
+    full killing   (attempt 3 L7.7)     0.0                  0.500      -> leaves S_K
+    partial killing (Lemma 7.4)         0.0                  2.8e-17    -> stays in S_K
+
+After partial killing the supermartingale coordinate has sup-norm `1.0 < R` while the martingale
+coordinate still reaches `2.0` — which is exactly why §7.1's free normalization (no affine tail
+in the martingale block) is needed alongside it.
+
+**M7 (the `d`-barrier Doob bound is cone-independent).** `{0,…,4}^2`, `2` steps, payoff
+`1_{max_t max_j X^j_t ≥ R}`, no options:
+
+    R    analytic d/R    primal (mixed cone)   primal (componentwise)   long-only hedge
+    3    0.6666666667    0.6666666667          0.6666666667             0.6666666667
+    4    0.5             0.5                   0.4999999999             0.5
+
+Both primals and the pathwise hedge attain `d/R`: §5.5's claim that the barrier device and its
+sharpness survive for every `K` in the range (5.1).
 
 ## 9. Honest scope audit
 
+| item | status | new vs. attempts 1–3 / [GTT]/[NS]/[HR]/[FK] |
+|---|---|---|
+| Lemma 2.3 (`dom φ* ⊆ −K*` characterization; linear growth; `W1`-closedness) | PROVEN | routine cone restatement of attempt 3's Lemma 2.3 |
+| Lemma 3.1 (`K*` = the supermartingale portfolios) | PROVEN (three lines) | **new as a stated lemma**; the organizing fact of the round |
+| §3 structural diagnosis (what attempt 3's Thm 4.2 and GTT's Cramér–Wold each used) | — | **new**; reframing, not a theorem |
+| Lemma 4.2 ((T1)–(T2) for both cone-adapted classes) | PROVEN | **new** |
+| **Theorem 4.3 (`K*`-worst-of puts identify for every pointed `K`)** | PROVEN | **new**; reduces to attempt 3's Thm 4.2 by a linear change of variables, whose availability *is* pointedness |
+| **Theorem 4.4 (directional puts identify ⟺ `dim K ≤ 1`)** | PROVEN | **new**, both directions; the counterexample generalizes attempt 3's Prop. 3.1 from `R^d_+` to an arbitrary cone |
+| Remark 4.5 (the failure is a pure tail phenomenon) | PROVEN | cone version of attempt 3's Prop. 3.2 |
+| Proposition 4.6 (non-pointed: no class identifies; `S`-tightness and attainment fail) | PROVEN | **new**; (ii) transplants attempt 1's Example 3.1 into a lineality direction |
+| **Theorem 4.7 (the trichotomy)** | PROVEN | **new; the round's core**; answers attempt 3's §11 item 1 completely |
+| Remark 4.8 (the extra power = spread options on `z_i − z_j`) | PROVEN + NUMERICAL (5 digits) | **new**; locates *why* case (c) needs rainbow quotes |
+| §5.1 (tightness/closedness/first duality cone-generic on `{0} ⊆ K ⊆ R^d_+`) | PROVEN-modulo ([GTT, Thm A.1], Fenchel–Moreau) | audit of attempt 3's claim: **confirmed**, with the bipolar step made explicit |
+| Proposition 5.1 (`K`-Strassen) | PROVEN-modulo (Sion; Kantorovich duality) | audit: **confirmed cone-generic**, as attempt 3's Rmk 5.4 predicted |
+| **Proposition 5.3 (`𝒜ˢ_K` = `K*`-valued strategies)** | PROVEN | **new**; unifies "long-only per asset" (`K=R^d_+`) with "unconstrained" (`K={0}`); the `K`-valued-compensator step is made rigorous via `⟨z,A⟩` |
+| Proposition 5.4 / Lemma 5.5 (FK penalty `δ_{K*∩[−n,n]^d}`; mixed Doob–Meyer split) | PROVEN-modulo ([FK], with verification-2's caveat) | audit: **confirmed**; the product-cone penalty is one-sided ⊕ two-sided |
+| §5.5 (`d`-barrier Doob bound and its sharpness are cone-independent) | PROVEN | audit: **confirmed** on the range (5.1) |
+| **Proposition 5.6 (the killing device is NOT cone-generic; works iff `K = R^d_+`)** | PROVEN | **new, and it corrects attempt 3's closing claim** |
+| **Theorem 6.1 (collapse) + Corollary 6.2 (full package for the product cone)** | PROVEN / PROVEN-modulo (attempt 3's theorems) | **new**; the SPX/VIX case, settled |
+| **Theorem 6.3 (collapse ⟺ `K` is a coordinate face)** | PROVEN | **new**; makes the scope of Theorem 6.1 sharp |
+| Corollary 6.2(i) (**mixed Kellerer theorem**) | PROVEN-modulo | **new**; [HR] is the martingale case, attempt 3's Cor. 6.3 the supermartingale case |
+| **Lemma 7.1 + Def. 7.2 + Prop. 7.3 (free martingale-block normalization; `Λ^T_mix`)** | PROVEN | **new device** |
+| **Lemma 7.4 (partial killing)** | PROVEN | **new device** |
+| Lemma 7.5, Theorem 7.6 (unconstrained mixed duality, bounded and mixed-affine-tail costs) | PROVEN-modulo ([FK]; [GTT §5]) | **new**; the layer the collapse route cannot reach |
+| Theorem 7.7 (independent proof of the mixed semi-static duality) | PROVEN-modulo | **new**; cross-check of Corollary 6.2(iii) |
+| M1–M7 | NUMERICAL | supporting; M2 and M3b carry independent content |
+
+**Imported wholesale, each flagged at point of use:** attempt 3's Theorem 4.2 (inside Theorem
+4.3) and its Theorems 8.2/8.4/8.5 and Corollaries 6.3/6.4 (inside Corollary 6.2); Jakubowski's
+`S`-tightness criterion in [GTT, Thm A.1]'s supermartingale form; [GTT, Thm A.2] (dual of `M`);
+Fenchel–Moreau; [FK]'s constrained optional decomposition (Ex. 2.3 + Prop. 4.1, with attempt 3
+verification 2's precision caveat); [GTT §§5.4.2, 5.5] and [DS, Lem. 3.5–3.6]; Sion's minimax
+theorem (with verification 1's topology fix); Kantorovich duality (Villani, Thm 5.10); Doob's
+maximal and optional-sampling theorems; Cramér–Wold; the bipolar theorem.
+
+**Residual soft spots, stated plainly.**
+1. Everything inherits attempts 1–3's standing "measure-theoretic hygiene" from [GTT §5]
+   (measurable `ε`-optimal selections, replacing [FK]'s `P_S` by all of `P̂`, the aggregation
+   issue [GTT, Rmk 2.4] flags for `D2`). Not re-derived; same rigour as the source. That is why
+   the labels are PROVEN-modulo.
+2. §5.1 is written for `{0} ⊆ K ⊆ R^d_+`. For a general **pointed** `K ⊄ R^d_+` the
+   identification theorem (§4) still applies verbatim, but two path-space inputs must be
+   re-established: `S`-tightness (the coordinates are then quasimartingales, so one needs
+   Jakubowski's criterion in its native form rather than [GTT, Thm A.1]'s supermartingale
+   specialization) and the positive-price structure (attempt 3's Lemma 8.1(i),
+   `X_t ≥ E[X_1|F_t] ≥ 0`, genuinely uses `K ⊆ R^d_+`). Not attempted.
+3. Proposition 5.3(i)'s Doob–Meyer step assumes the decomposition exists in the relevant class
+   (as attempt 3's Prop. 7.1(i) did); the new content — that the compensator has `K`-valued
+   increments — is proved, the existence is inherited.
+4. Theorem 7.6 needs `ζ` BOUNDED (part (a)) or bounded plus mixed-affine tails (part (b)), as in
+   attempts 2–3; and `ξ` bounded for the whole second layer.
+5. "`µ_{t_i}(x^j) = 1` for `j > p`", used in Lemma 7.1 and Theorem 6.1, needs `µ_0 = δ_1` and
+   `{0,1} ⊆ T`; attempt 1's Example 3.1 already showed that dropping the time-`0` constraint is
+   not cosmetic.
+
 ## 10. What remains
 
-## References
+**Against problem 19's three items, after four rounds.**
+- **(a) existence.** SETTLED for SMOT in `R^d`, any `d`, for `T_0 = T`, `S*`-usc bounded-above
+  costs, no marginal regularity, and now for **every drift cone that is a coordinate face of
+  `R^d_+`** — including the fully mixed SPX/VIX structure (Corollary 6.2(i)–(ii)), with the
+  accompanying mixed Kellerer theorem. Still open: costs neither `S*`-usc nor bounded above.
+- **(b) duality.** Both layers hold in `R^d` with a full continuum of marginals for every
+  coordinate-face cone (Corollary 6.2(iii), Theorem 7.7), and the unconstrained pathwise layer
+  too (Theorem 7.6). Remaining inside (b): the quasi-sure formulation; the aggregation problem;
+  and the **non-face cones** below.
+- **(c) uniqueness.** Untouched, here and in the literature at comparable generality.
+
+**Newly opened, precisely stated.**
+- **OPEN (this round's own residue): the second duality layer for a cone `K ⊆ R^d_+` that is
+  not a coordinate face** (e.g. `K = R_+(1,1)`, an equal-carry constraint, or a basket-level
+  short-sale ban). Everything up to and including the first duality `P_K = D1_K` is in place
+  (§5.1 + Theorem 4.7 + Proposition 5.1), and so is the hedge class (`𝒜ˢ_K` = `K*`-valued,
+  Proposition 5.3). What is missing is a substitute for the killing device: one needs, given
+  `P ∈ 𝒮_K⁺` and `R`, a `K`-supermartingale modification with bounded paths that loses `O(1/R)`
+  in the objective. Killing (`Y = X1_{t<τ}`) requires `X_τ ∈ K` (Proposition 5.6); stopping
+  (`Y = X^τ`) preserves `𝒮_K⁺` but leaves the jump overshoot unbounded; partial killing (Lemma
+  7.4) needs a coordinate block, which non-face cones lack. **The LP evidence (M3b) says the
+  theorem is true**: `D3ˢ_{K*} = P_K` to all printed digits on the discrete instrument. The
+  device that would settle it is a "`K`-shaving" operation — subtract an adapted `K`-valued
+  nondecreasing process driving the path into a bounded set — which is available iff the state
+  cone is `K`-absorbing, and that is exactly what fails for `K = R_+(1,1)` with state space
+  `R^2_+`. This looks like the sharpest remaining sub-question in the cone direction.
+- **OPEN: general pointed `K ⊄ R^d_+`** (§9 soft spot 2) — a tightness and state-space question,
+  not an order question, since §4 already covers the identification.
+
+**Recommended next-round targets, in order of expected value.**
+1. **General `T` with right-isolated points** (attempt 1's Rmk 5.4; attempt 3's Rmk 6.5(i) closed
+   only the `T = [0,1]` half, for martingales and supermartingales alike). Unchanged in priority
+   by this round, and now the oldest unclosed item in the queue.
+2. **The non-face cone gap above** — narrow, concrete, with numerical evidence pointing at a
+   positive answer.
+3. **Attempt 2's Remark 5.5** (are bounded static portfolios enough?) — Lemma 7.1 settles the
+   *martingale-block* half of it for free, which is new information about that question: the
+   obstruction lives entirely in the supermartingale block.
+4. Unbounded / non-`S*`-usc costs ([BDN]'s family); then uniqueness.
+
+**Meta-lessons worth carrying forward.** (i) Attempt 3's closing self-assessment ("every piece is
+written cone-generically except Theorem 4.2") was mostly right and slightly wrong, and the wrong
+part was not where anyone was looking: the identification theorem it flagged turned out to be the
+*easiest* piece to generalize (Theorem 4.3 is a change of basis), while a device it did not flag
+— the killing lemma — is the one that genuinely fails, for a reason (the killing jump must point
+into the cone) that is invisible unless the cone condition is written out. The round's useful
+habit was to *verify* the source's own genericity claim item by item rather than inherit it; two
+of seven items came back different from advertised, one in a good direction (Prop. 5.3) and one
+in a bad one (Prop. 5.6). (ii) The right answer to "prove the mixed case" turned out to be
+"notice that the constrained mixed case is not a new case at all" (Theorem 6.1) — after which the
+value of the round is concentrated in the *sharp converse* (Theorem 6.3), which says precisely
+when that shortcut is unavailable. A result that dissolves its own problem is only worth as much
+as the boundary it draws around the dissolution.
+
+**Relation to this research program's applied thread:** none direct (this is the theory ledger).
+The transferable statements are Remark 6.4(a)–(c) and Remark 4.9: multi-asset robust pricing
+under one-sided frictions is `K*`-constrained semi-static superhedging; the marginal data that
+makes such a problem well posed is rainbow-on-`K*`-portfolios rather than basket; and — the one
+genuinely surprising item — imposing the martingale property on a coordinate whose vanilla curve
+is already quoted adds nothing to the model class.
+
+---
+
+## References (primary, as read or re-read this round)
+
+- G. Guo, X. Tan, N. Touzi, *Tightness and duality of martingale transport on the Skorokhod
+  space*, SPA 127(3), 2017 (arXiv:1507.01125). **[GTT]** — re-consulted through attempts 2–3's
+  line-referenced reading of the arXiv source `MT21.tex`.
+- H. Föllmer, D. Kramkov, *Optional decompositions under constraints*, PTRF 109, 1–25, 1997.
+  **[FK]** — Example 2.3 + Proposition 4.1; the support-function form used here is
+  `δ_{K*∩[−n,n]^d}`, with attempt 3 verification 2's precision caveat (Ex. 2.3 is literally
+  scalar; the convex-body/`R^d` instantiation is the same step [GTT §5.4.1] already relies on).
+- M. Nutz, F. Stebegg, *Canonical supermartingale couplings*, Ann. Probab. 46(6), 2018
+  (arXiv:1609.02867). **[NS]** — one-period, on `R`, `K = R_+`.
+- E. Bayraktar, S. Deng, D. Norgilas, *Supermartingale Brenier's theorem with full-marginals
+  constraint*, Frontiers of Mathematical Finance, 2023 (arXiv:2212.14174). **[BDN]** — `d = 1`.
+- F. Hirsch, B. Roynette, *On `R^d`-valued peacocks*, ESAIM P&S 17, 2013, 444–454. **[HR]** —
+  the martingale (`K = {0}`) Kellerer theorem in `R^d`; Corollary 6.2(i) is its mixed-cone
+  counterpart.
+- I. Pinelis, *Convex cones of generalized multiply monotone functions and the dual cones*,
+  Banach J. Math. Anal. 10(4), 2016 (arXiv:1501.06599) — the closest classical relative of §4:
+  one-dimensional, and about dual cones rather than determining subclasses.
+- Y. Dolinsky, H. M. Soner, *Martingale optimal transport and robust hedging in continuous
+  time*, PTRF 160, 2014. **[DS]**.
+- A. Jakubowski, *A non-Skorokhod topology on the Skorokhod space*, EJP 2, 1997.
+- C. Villani, *Optimal Transport: Old and New*, Thm 5.10 (Kantorovich duality), Thm 6.9 (`W1`).
+- M. Sion, *On general minimax theorems*, Pacific J. Math. 8, 1958.
+- R. T. Rockafellar, *Convex Analysis*, §§13–14 (support functions, bipolar theorem, dual cones).
+- J. Guyon, *The joint S&P 500/VIX smile calibration puzzle solved* (SSRN 3397382; F&S 2024);
+  J. Guyon, F. Bourgey (SSRN 4315084) — the SPX/VIX motivation; both impose the martingale
+  property on every coordinate.
+- Attempts 1–3 of this thread and their six verification reports:
+  `notes/problem19_mot_duality/attempt{1,2,3}_*.md`, `attempt{1,2,3}_verification{1,2}.md`.
