@@ -1,0 +1,43 @@
+{
+ "pairs": [
+  {
+   "pair": "2026-09-18 -> 2026-10-16",
+   "kappa_lo": 0.4940787264737586,
+   "kappa_hi": 1.2742030314323247,
+   "n_tested": 520,
+   "mid_violations": 0,
+   "mid_worst": 6.362157908599277e-06,
+   "mid_worst_kappa": 1.2742030314323247,
+   "mid_worst_in_index_points": 0.04877924648139197,
+   "executable_violations": 0,
+   "executable_worst": 2.5763631792966854e-05,
+   "executable_worst_kappa": 1.2742030314323247
+  },
+  {
+   "pair": "2026-10-16 -> 2026-12-18",
+   "kappa_lo": 0.23337726409583115,
+   "kappa_hi": 1.4780560059402639,
+   "n_tested": 453,
+   "mid_violations": 0,
+   "mid_worst": 9.108135109913334e-06,
+   "mid_worst_kappa": 1.4780560059402639,
+   "mid_worst_in_index_points": 0.06979609152084736,
+   "executable_violations": 0,
+   "executable_worst": 2.4729801649380883e-05,
+   "executable_worst_kappa": 1.4780560059402639
+  },
+  {
+   "pair": "2026-12-18 -> 2027-03-19",
+   "kappa_lo": 0.10313115462825222,
+   "kappa_hi": 1.5063046155210584,
+   "n_tested": 369,
+   "mid_violations": 0,
+   "mid_worst": 2.044453415428471e-05,
+   "mid_worst_kappa": 0.10313115462825222,
+   "mid_worst_in_index_points": 0.156396959462945,
+   "executable_violations": 0,
+   "executable_worst": 3.353669119798841e-05,
+   "executable_worst_kappa": 0.10313115462825222
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+====================================================================================================
+C1/C2  RAW-QUOTE CALENDAR / CONVEX-ORDER CHECK (no SVI anywhere)
+====================================================================================================
+  2026-09-18 -> 2026-10-16
+    common quoted kappa range [0.4941, 1.2742], 520 test strikes
+    C1 MID       : 0 violations; worst c_j - c_i = +6.362e-06 at kappa = 1.2742  (= +0.0488 index points)
+    C2 EXECUTABLE: 0 violations (bid_i > ask_j); worst ask_j - bid_i = +2.576e-05 at kappa = 1.2742
+    -> CLEAN
+  2026-10-16 -> 2026-12-18
+    common quoted kappa range [0.2334, 1.4781], 453 test strikes
+    C1 MID       : 0 violations; worst c_j - c_i = +9.108e-06 at kappa = 1.4781  (= +0.0698 index points)
+    C2 EXECUTABLE: 0 violations (bid_i > ask_j); worst ask_j - bid_i = +2.473e-05 at kappa = 1.4781
+    -> CLEAN
+  2026-12-18 -> 2027-03-19
+    common quoted kappa range [0.1031, 1.5063], 369 test strikes
+    C1 MID       : 0 violations; worst c_j - c_i = +2.044e-05 at kappa = 0.1031  (= +0.1564 index points)
+    C2 EXECUTABLE: 0 violations (bid_i > ask_j); worst ask_j - bid_i = +3.354e-05 at kappa = 0.1031
+    -> CLEAN
