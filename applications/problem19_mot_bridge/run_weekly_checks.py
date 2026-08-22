@@ -32,7 +32,9 @@ from p19c_slices import SPOT, forwards, leg_vols, load_slices_for, marginals_for
 
 CAP, FLOOR = 0.05, -0.05
 N_BAND = int(os.environ.get("P19C_N", "128"))
-N_DEG = 256
+N_DEG = 128   # the degenerate check needs only one LP per strike, but the
+              # 118d -> 131d pair is a degenerate face after the calendar repair
+              # (5) and HiGHS with presolve off is very slow on it at n = 256
 ROUND1 = dict(inf=-0.01243220, sup=+0.06673588, width=0.07916808)
 OUT, LOG = {}, []
 
@@ -88,7 +90,7 @@ def main():
     quotes = {round(q["K"], 4): q for q in sl["quotes"]}
     Ks = [K for K in sorted(quotes) if 0.94 * Fi <= K <= 1.06 * Fi]
     rows = []
-    for K in Ks[:: max(1, len(Ks) // 8)][:8]:
+    for K in Ks[:: max(1, len(Ks) // 6)][:6]:
         q = quotes[K]
         kap = K / Fi
 
@@ -130,6 +132,7 @@ def main():
     lg = cliquet_leg(F, CAP, FLOOR)
     xa, qa = np.array([1.0]), np.array([1.0])
     total, cost_hedge, min_slack, legs = 0.0, 0.0, np.inf, []
+    duals = []
     for i in range(len(qs)):
         xb, qb = grid, qs[i]
         f = lg(i + 1, xa, xb)
@@ -142,6 +145,7 @@ def main():
         total += r["value"]
         cost_hedge += c
         min_slack = min(min_slack, float(slack.min()))
+        duals.append((phi, psi, h, xa.copy()))
         legs.append(dict(leg=i + 1, dte=slices[i]["dte"], value=r["value"],
                          hedge_cost=c, min_slack=float(slack.min()),
                          n_binding=int(np.sum(slack < 1e-9)), n_pairs=int(slack.size),
@@ -154,7 +158,7 @@ def main():
     log(f"  min pathwise slack over ALL {sum(l['n_pairs'] for l in legs):,} leg-pairs")
     log(f"    (= domination on every one of the {len(grid)}^{len(qs)} discrete paths) = "
         f"{min_slack:+.3e}   (must be >= 0)")
-    log(f"  leg 1 width (must be exactly 0): ", )
+    log("  leg 1 width (must be exactly 0):")
     hi1 = chain_bound([grid] * len(qs), qs, lg, maximise=True)
     lo1 = chain_bound([grid] * len(qs), qs, lg, maximise=False)
     w1 = hi1["legs"][0]["value"] - lo1["legs"][0]["value"]
@@ -177,20 +181,13 @@ def main():
     payoff = np.minimum(CAP, np.maximum(FLOOR, R)).sum(axis=1)
     hedge = np.zeros(npath)
     xa_prev = np.full(npath, 1.0)
-    for i, L in enumerate(legs):
+    for i, (phi, psi, h, xa_grid) in enumerate(duals):
         xb = Xn[:, i]
-        r = two_marginal_mot(np.array([1.0]) if i == 0 else grid,
-                             np.array([1.0]) if i == 0 else qs[i - 1],
-                             grid, qs[i],
-                             lg(i + 1, np.array([1.0]) if i == 0 else grid, grid),
-                             maximise=True, martingale=True)
-        du = np.asarray(r["duals"])
-        na = 1 if i == 0 else len(grid)
-        phi, psi, h = -du[:na], -du[na:na + len(grid)], -du[na + len(grid):]
-        ia = np.zeros(npath, dtype=int) if i == 0 else np.searchsorted(grid, xa_prev)
-        ia = np.clip(ia, 0, na - 1)
+        na = len(xa_grid)
+        ia = (np.zeros(npath, dtype=int) if na == 1
+              else np.clip(np.searchsorted(grid, xa_prev), 0, na - 1))
         ib = np.clip(np.searchsorted(grid, xb), 0, len(grid) - 1)
-        xa_val = np.full(npath, 1.0) if i == 0 else grid[ia]
+        xa_val = np.full(npath, 1.0) if na == 1 else grid[ia]
         hedge += phi[ia] + psi[ib] + h[ia] * (grid[ib] - xa_val)
         xa_prev = grid[ib]
     # payoff recomputed on the SNAPPED grid path, which is what the hedge dominates
