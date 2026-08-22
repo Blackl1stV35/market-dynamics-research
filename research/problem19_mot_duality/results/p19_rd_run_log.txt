@@ -1,0 +1,113 @@
+R1/R2: {
+  "n_grid_points": 49,
+  "rank_worst_of_puts": 49,
+  "rank_basket_puts": 49,
+  "worst_of_identifies_on_grid": true,
+  "basket_identifies_on_grid": true,
+  "n_worst_of_functions": 225,
+  "n_basket_functions": 1225
+}
+R3  N=  256  basket_gap=2.514e-03  worst_of_gap=0.038610  boundary_decay=3.12e-07
+R3  N=  512  basket_gap=4.799e-04  worst_of_gap=0.035501  boundary_decay=3.12e-07
+R3  N= 1024  basket_gap=1.093e-04  worst_of_gap=0.035544  boundary_decay=3.13e-07
+R4/R5: {
+  "n_paths": 729,
+  "n_histories": 91,
+  "n_joint_states": 9,
+  "max_kernel_drift": 0.0,
+  "means": [
+    [
+      1.0,
+      1.0
+    ],
+    [
+      0.8999999999999999,
+      0.8999999999999999
+    ],
+    [
+      0.8024999999999999,
+      0.8024999999999999
+    ],
+    [
+      0.7121249999999999,
+      0.7121249999999999
+    ]
+  ],
+  "R4_grids": [
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      2,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      3
+    ]
+  ],
+  "R4_values": [
+    0.29605183542767993,
+    0.21595581967799943,
+    0.17278990549380316
+  ],
+  "R4_monotone_nonincreasing": true,
+  "R5_primal_P": 0.17278990549380316,
+  "R5_dual_D3s_long_only": 0.17278990549380313,
+  "R5_gap": 2.7755575615628914e-17,
+  "R5_H_min": 0.0,
+  "R5_H_max": 0.08316050264222569,
+  "R5_H_active": 18,
+  "R5_H_slots": 182,
+  "R5_free_sign_status": 3,
+  "R5_free_sign_message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)"
+}
+R6: {
+  "n_paths": 625,
+  "n_histories": 26,
+  "rows": [
+    {
+      "R": 3.0,
+      "primal_sup_P_max_over_BOTH_coords": 0.6666666666666666,
+      "long_only_hedge_BOTH": 0.6666666666666666,
+      "analytic_d_over_R": 0.6666666666666666,
+      "primal_sup_P_max_over_ONE_coord": 0.3333333333333333,
+      "long_only_hedge_ONE": 0.3333333333333333,
+      "analytic_1_over_R": 0.3333333333333333
+    },
+    {
+      "R": 4.0,
+      "primal_sup_P_max_over_BOTH_coords": 0.49999999999999994,
+      "long_only_hedge_BOTH": 0.5,
+      "analytic_d_over_R": 0.5,
+      "primal_sup_P_max_over_ONE_coord": 0.25,
+      "long_only_hedge_ONE": 0.25,
+      "analytic_1_over_R": 0.25
+    }
+  ]
+}
+R7: {
+  "n_trials": 100,
+  "n_supermartingale_coupling_feasible": 56,
+  "agreements": 100,
+  "disagreements": 0,
+  "sample": [
+    {
+      "feasible": false,
+      "cd_violation": 0.9351564704668659
+    },
+    {
+      "feasible": true,
+      "cd_violation": 1.1102230246251565e-16
+    },
+    {
+      "feasible": false,
+      "cd_violation": 0.301892507306915
+    }
+  ]
+}
+elapsed 83.83s -- wrote results/p19_rd_results.json

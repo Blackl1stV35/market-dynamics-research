@@ -1,0 +1,208 @@
+{
+  "R1_R2_grid_identification": {
+    "n_grid_points": 49,
+    "rank_worst_of_puts": 49,
+    "rank_basket_puts": 49,
+    "worst_of_identifies_on_grid": true,
+    "basket_identifies_on_grid": true,
+    "n_worst_of_functions": 225,
+    "n_basket_functions": 1225
+  },
+  "R3_refinement_study": [
+    {
+      "N": 256,
+      "basket_gap": 0.0025142021193066875,
+      "worst_of_gap": 0.03860986458271335,
+      "boundary_decay": 3.123152955755113e-07,
+      "full": {
+        "L": 20.0,
+        "N": 256,
+        "xi0": [
+          8.0,
+          -8.0
+        ],
+        "radius": 7.0,
+        "imag_part_leak": 1.3626642538953557e-18,
+        "theta_total_mass": 9.298523613587059e-19,
+        "theta_L1": 0.01941269154753328,
+        "boundary_decay_over_max": 3.123152955755113e-07,
+        "lam_mass": 0.9999999999999999,
+        "nu_mass": 0.9999999999999999,
+        "lam_first_moment": 1.1038296678117208,
+        "nu_first_moment": 1.1038296678117203,
+        "max_abs_basket_put_price_difference": 0.0025142021193066875,
+        "max_abs_worst_of_put_price_difference": 0.03860986458271335,
+        "argmax_u": [
+          0.5,
+          0.5
+        ],
+        "separation_ratio": 15.35670672068336
+      }
+    },
+    {
+      "N": 512,
+      "basket_gap": 0.000479911978881051,
+      "worst_of_gap": 0.03550113296613979,
+      "boundary_decay": 3.123152955755113e-07,
+      "full": {
+        "L": 20.0,
+        "N": 512,
+        "xi0": [
+          8.0,
+          -8.0
+        ],
+        "radius": 7.0,
+        "imag_part_leak": 5.175862654183047e-19,
+        "theta_total_mass": -5.041057132659017e-20,
+        "theta_L1": 0.004855699287292775,
+        "boundary_decay_over_max": 3.123152955755113e-07,
+        "lam_mass": 1.0,
+        "nu_mass": 1.0,
+        "lam_first_moment": 1.110191047752907,
+        "nu_first_moment": 1.1101910477529071,
+        "max_abs_basket_put_price_difference": 0.000479911978881051,
+        "max_abs_worst_of_put_price_difference": 0.03550113296613979,
+        "argmax_u": [
+          0.5,
+          0.5
+        ],
+        "separation_ratio": 73.97425888162495
+      },
+      "basket_gap_ratio_vs_prev": 5.238881774046835,
+      "worst_of_gap_ratio_vs_prev": 1.0875671100282518
+    },
+    {
+      "N": 1024,
+      "basket_gap": 0.00010929472465773666,
+      "worst_of_gap": 0.03554408144189226,
+      "boundary_decay": 3.1303764497273447e-07,
+      "full": {
+        "L": 20.0,
+        "N": 1024,
+        "xi0": [
+          8.0,
+          -8.0
+        ],
+        "radius": 7.0,
+        "imag_part_leak": 1.811361010495342e-19,
+        "theta_total_mass": -4.0556605850810776e-21,
+        "theta_L1": 0.0011892787665968906,
+        "boundary_decay_over_max": 3.1303764497273447e-07,
+        "lam_mass": 0.9999999999999999,
+        "nu_mass": 1.0,
+        "lam_first_moment": 1.1188607960354937,
+        "nu_first_moment": 1.1188607960354937,
+        "max_abs_basket_put_price_difference": 0.00010929472465773666,
+        "max_abs_worst_of_put_price_difference": 0.03554408144189226,
+        "argmax_u": [
+          0.5,
+          0.5
+        ],
+        "separation_ratio": 325.2131477818421
+      },
+      "basket_gap_ratio_vs_prev": 4.390989413111435,
+      "worst_of_gap_ratio_vs_prev": 0.9987916841845336
+    }
+  ],
+  "R4_R5_duality_2d": {
+    "n_paths": 729,
+    "n_histories": 91,
+    "n_joint_states": 9,
+    "max_kernel_drift": 0.0,
+    "means": [
+      [
+        1.0,
+        1.0
+      ],
+      [
+        0.8999999999999999,
+        0.8999999999999999
+      ],
+      [
+        0.8024999999999999,
+        0.8024999999999999
+      ],
+      [
+        0.7121249999999999,
+        0.7121249999999999
+      ]
+    ],
+    "R4_grids": [
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        2,
+        3
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ]
+    ],
+    "R4_values": [
+      0.29605183542767993,
+      0.21595581967799943,
+      0.17278990549380316
+    ],
+    "R4_monotone_nonincreasing": true,
+    "R5_primal_P": 0.17278990549380316,
+    "R5_dual_D3s_long_only": 0.17278990549380313,
+    "R5_gap": 2.7755575615628914e-17,
+    "R5_H_min": 0.0,
+    "R5_H_max": 0.08316050264222569,
+    "R5_H_active": 18,
+    "R5_H_slots": 182,
+    "R5_free_sign_status": 3,
+    "R5_free_sign_message": "The problem is unbounded. (HiGHS Status 10: model_status is Unbounded; primal_status is Feasible)"
+  },
+  "R6_longonly_doob_rd": {
+    "n_paths": 625,
+    "n_histories": 26,
+    "rows": [
+      {
+        "R": 3.0,
+        "primal_sup_P_max_over_BOTH_coords": 0.6666666666666666,
+        "long_only_hedge_BOTH": 0.6666666666666666,
+        "analytic_d_over_R": 0.6666666666666666,
+        "primal_sup_P_max_over_ONE_coord": 0.3333333333333333,
+        "long_only_hedge_ONE": 0.3333333333333333,
+        "analytic_1_over_R": 0.3333333333333333
+      },
+      {
+        "R": 4.0,
+        "primal_sup_P_max_over_BOTH_coords": 0.49999999999999994,
+        "long_only_hedge_BOTH": 0.5,
+        "analytic_d_over_R": 0.5,
+        "primal_sup_P_max_over_ONE_coord": 0.25,
+        "long_only_hedge_ONE": 0.25,
+        "analytic_1_over_R": 0.25
+      }
+    ]
+  },
+  "R7_rd_strassen": {
+    "n_trials": 100,
+    "n_supermartingale_coupling_feasible": 56,
+    "agreements": 100,
+    "disagreements": 0,
+    "sample": [
+      {
+        "feasible": false,
+        "cd_violation": 0.9351564704668659
+      },
+      {
+        "feasible": true,
+        "cd_violation": 1.1102230246251565e-16
+      },
+      {
+        "feasible": false,
+        "cd_violation": 0.301892507306915
+      }
+    ]
+  },
+  "wall_time_seconds": 83.83386826515198
+}
