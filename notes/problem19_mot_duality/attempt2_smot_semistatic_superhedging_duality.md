@@ -447,6 +447,153 @@ property. It converts an arbitrary model into a uniformly bounded one at a cost 
 `(2‖ζ_0‖ + c_2)/R` in the objective (Proposition 7.2 below), which is exactly what is needed to
 remove the affine tails' unboundedness from the analytic machinery.
 
+## 6. The analytic core: a ONE-SIDED Föllmer–Kramkov penalty
+
+This is the step the brief anticipated ("wherever [GTT]'s proof uses a two-sided estimate that
+relies on martingale conditional-expectation identities, try replacing it with a one-sided
+one"). It works, and — pleasingly — needs no new functional analysis at all, because
+[FK, Example 2.3] is already stated for asymmetric constraint sets.
+
+**Setting (identical to [GTT §5.4.1] except for the constraint set).** Fix `n ∈ N` and let
+`Ω̂ = Ω̂^{(n)} ⊆ Ω⁺` be [GTT]'s countable set of piecewise-constant paths with the prescribed
+time/space grids (their Definition 5.7), `P̂` a probability on `Ω⁺` carried by `Ω̂` charging
+every atom, `F̂` the `P̂`-completion of `F`, and `0 < τ̂_1(ω) < … < τ̂_{K_m+m−1}(ω) < 1` the jump
+times, `τ̂_0 := 0`, `τ̂_{K_m+m} := 1`. Put
+
+    Ĥ^{(n),s} := { ĥ : [0,1]×Ω⁺ → R  F̂-predictable with 0 ≤ ĥ ≤ n },     (the CONE, not the ball)
+    Â^{(n),s} := { ĥ ∈ Ĥ^{(n),s} : (ĥ·X)_t ≥ K  ∀t, P̂-a.s., some K ∈ R },
+    D̂^{(n),s}(ζ) := inf{ z : ∃ ĥ ∈ Â^{(n),s},  z + (ĥ·X)_1 ≥ ζ(X)  P̂-a.s. }.
+
+For `Q ∈ P̂` (probabilities carried by `Ω̂`) write `b_k(Q) := E^Q[X_{τ̂_k}|F_{τ̂_k−}] − X_{τ̂_{k−1}}`
+for the drift increments (so `X` is a `Q`-supermartingale iff `b_k(Q) ≤ 0` for all `k`).
+
+**Theorem 6.1 (one-sided penalization). PROVEN-modulo [FK, Ex. 2.3 + Prop. 4.1].** For `ζ ≥ 0`
+bounded,
+
+    D̂^{(n),s}(ζ) = sup_{Q ∈ P̂}  E^Q[ ζ(X) − n·Σ_{k=1}^{K_m+m} ( b_k(Q) )^+ ].            (6.1)
+
+*Proof.* [FK, Example 2.3] considers `S = {r·Z : r ∈ H}` with
+`H = {r predictable : −q' ≤ r ≤ q}` and computes the upper variation process of `S` under `Q`
+to be `Ã_S(t) = ∫_0^t q_s dB_s^+ + ∫_0^t q'_s dB_s^-`, where `Z = M + B` is the canonical
+decomposition of `Z` under `Q`. [GTT] use the symmetric case `q = q' = n`, obtaining
+`Ã_S(1) = n Σ_k |b_k|`. Taking instead **`q = n`, `q' = 0`** — the no-short-selling cone — gives
+`Ã_S(1) = n Σ_k b_k^+`. [FK, Prop. 4.1] then identifies the minimal `H`-constrained hedging
+value at time `0` with `sup_{Q ∈ P_S} E^Q[ζ − Ã_S(1)]`, valid because `ζ ≥ 0` and
+`sup_Q E^Q[(ζ − Ã_S)^+] ≤ ‖ζ‖_∞ < ∞`. As in [GTT], `P_S` may be replaced by all of `P̂`: `P̂`
+charges every atom of the countable `Ω̂`, so every `Q ∈ P̂` is a limit of equivalent measures
+along which both sides converge. ∎
+
+**The whole point in one line.** The two-sided penalty `nΣ|b_k|` drives near-optimal `Q` toward
+`b ≡ 0` (martingale measures). The one-sided penalty `nΣ b_k^+` drives them toward `b ≤ 0` —
+**supermartingale measures** — and leaves downward drift completely unpenalized, which is
+exactly the asymmetry the primal class has. Experiment E5 (§8) exhibits both limits on the
+same instance: the one-sided value descends to the supermartingale value `0.8824`, the
+two-sided one to the martingale value `0.6583`, from the common unconstrained value `1`.
+
+**Lemma 6.2 (one-sided Doob–Meyer split). PROVEN.** Let `Q ∈ P̂` with
+`κ := E^Q[Σ_k b_k(Q)^+] < ∞`. Under `Q`, `X` is piecewise constant with finitely many jumps,
+hence a special semimartingale; write `X = M^Q − A^Q` with `M^Q` a `Q`-martingale and `A^Q`
+predictable of bounded variation, `dA^Q_k = −b_k(Q)`, `A^Q_0 = 0`. Split `A^Q = A^+ − A^-` with
+`dA^+_k := b_k^-`, `dA^-_k := b_k^+` (both nondecreasing, null at `0`), and set
+
+    Y := M^Q − A^+ = X − A^- .
+
+Then (i) `Y` is a `Q`-supermartingale with `Y_0 = X_0 = 1`; (ii) `0 ≤ X − Y = A^-` is
+nondecreasing with `E^Q[A^-_1] = κ`, so `Y ≤ X` and `E^Q[‖X − Y‖] = E^Q[A^-_1] = κ`;
+(iii) `E^Q[Y_t^-] ≤ κ` for every `t`, and `sup_t E^Q|Y_t| ≤ 1 + 2κ`;
+(iv) `Q[‖X − Y‖ ≥ √κ] ≤ √κ`.
+
+*Proof.* (i) A martingale minus a nondecreasing predictable process null at `0` is a
+supermartingale; `A^+_0 = 0`. (ii) `X − Y = A^-` by construction, `A^-` is nondecreasing and
+`E^Q[A^-_1] = E^Q[Σ_k b_k^+] = κ`; `‖A^-‖ = A^-_1` by monotonicity. (iii) `X ≥ 0` gives
+`Y_t = X_t − A^-_t ≥ −A^-_1`, so `Y_t^- ≤ A^-_1`; and `E^Q[Y_t] ≤ Y_0 = 1`, so
+`E^Q|Y_t| = E^Q[Y_t] + 2E^Q[Y_t^-] ≤ 1 + 2κ`. (iv) Markov. ∎
+
+Both (ii) and (iii) are one-sided facts with no martingale analogue: in [GTT]'s symmetric
+setting `X − M^Q = A^Q` has no sign, and one can say only `E‖A^Q‖ ≤ 1/n`. Here `Y ≤ X` is
+a genuine pathwise inequality, which is what makes the affine tails of §5.2 harmless in §7.
+
+**Proposition 6.3 (primal side). PROVEN-modulo (attempt 1, Thm 4.3; Jakubowski; [GTT] Ass. 3.9,
+3.10(1)).** Let `ζ` be bounded, `L^∞`-uniformly continuous, and satisfy [GTT]'s Assumptions 3.9
+and 3.10(1). Then `limsup_{n→∞} D̂^{(n),s}(ζ) ≤ Pˢ(ζ) := sup_{P ∈ 𝒮⁺} E^P[ζ(X)]`.
+
+*Proof.* Normalize `0 ≤ ζ ≤ 1` (affine change; both sides transform equally). The deterministic
+path `ω ≡ 1` lies in `Ω̂` and `δ_{ω≡1}` has zero penalty, so `D̂^{(n),s}(ζ) ≥ 0` by (6.1). Hence
+for `Q` with `E^Q[Σ_k b_k^+] > 1/n` the bracket in (6.1) is `< 1 − n·(1/n) = 0`, and
+
+    D̂^{(n),s}(ζ) ≤ sup{ E^Q[ζ(X)] : Q ∈ P̂,  E^Q[Σ_k b_k(Q)^+] ≤ 1/n } =: sup_{Q ∈ M̂ˢ_n} E^Q[ζ].
+
+Pick `Q_n ∈ M̂ˢ_n` with `limsup_n sup_{M̂ˢ_n} E^Q[ζ] = limsup_n E^{Q_n}[ζ]`, and let `Y_n` be as
+in Lemma 6.2 (`κ = κ_n ≤ 1/n`). By `L^∞`-uniform continuity with modulus `ϖ̃` and
+Lemma 6.2(iv), on `{‖X − Y_n‖ < √κ_n}` we have `ζ(X) − ζ(Y_n) ≤ ϖ̃(√κ_n)`, while on the
+complement (probability `≤ √κ_n`) it is `≤ 1`; so
+
+    E^{Q_n}[ζ(X)] ≤ E^{Q_n}[ζ(Y_n)] + ϖ̃(√κ_n) + √κ_n  =  E^{P_n}[ζ(X)] + o(1),
+    P_n := Q_n ∘ Y_n^{-1}.
+
+By Lemma 6.2, each `P_n` is a supermartingale measure with `P_n(X_0 = 1) = 1`,
+`sup_t E^{P_n}|X_t| ≤ 1 + 2/n ≤ 3`, and `E^{P_n}[X_t^-] ≤ 1/n → 0`. Fix `ε ∈ R^{m}_+`,
+`0 < |ε| < Δ_T`, and replace `P_n` by `P_n^ε := P_n∘(X∘f_ε)^{-1}`; by Lemma 3.1
+`P_n^ε` is again a supermartingale measure with the same `t_i`-marginals, the same bound on
+`E|X_t|` and on `E[X_t^-]` (the values of `X∘f_ε` are values of `X`), and by [GTT, Ass. 3.10(1)]
+
+    E^{P_n}[ζ(X)] ≤ E^{P_n^ε}[ζ(X)] + α(|ε|)·(1 + (m+2)·sup_t E^{P_n}|X_t|).
+
+Now `(P_n^ε)_n` has uniformly bounded first moments, so it is S-tight by Jakubowski's criterion
+**in its native supermartingale form** (attempt 1, (J1)); extract `P_{n_k}^ε ⇒*_D P` with
+finite-dimensional convergence off a countable `𝒯 ⊆ [0,1)`. Attempt 1's Theorem 4.3 applies:
+hypothesis (a) is the moment bound, and hypothesis (b) holds trivially because
+`E^{P_n^ε}[(X_1^- − R)^+] ≤ E^{P_n^ε}[X_1^-] ≤ 1/n → 0`. Hence `P ∈ 𝒮`. Moreover at each good
+`t`, Fatou along the weak convergence and lower semicontinuity of `x ↦ x^-` give
+`E^P[X_t^-] ≤ liminf_k E^{P^ε_{n_k}}[X_t^-] = 0`, so `X_t ≥ 0` `P`-a.s.; right-continuity
+extends this to all `t`, so `P` is carried by nonnegative paths. Frozenness on `[0,ε_1)`
+passes to the limit exactly as in attempt 1's Prop. 6.2(ii), which gives `X_0 = X_u = 1`
+`P`-a.s. for a good `u ∈ (0,ε_1)`. Therefore `P ∈ 𝒮⁺`. Finally [GTT, Ass. 3.9] and `ζ`
+bounded give, along the a.s.-Skorokhod representation of `⇒*_D`,
+`limsup_k E^{P^ε_{n_k}}[ζ] ≤ E^P[ζ] ≤ Pˢ(ζ)`. Letting `|ε| ↓ 0` removes the `α(|ε|)` term. ∎
+
+**Remark 6.4 (a wrinkle in [GTT]'s own proof, repaired here).** [GTT]'s Prop. 5.8(ii) sets
+`P_n := Q_n∘(M^{Q_n})^{-1}` and concludes `limsup_n E^{P_n}[ζ(X_{f_ε})] ≤ P(ζ)` where `P(ζ)` is
+the supremum over `M⁺`, i.e. over martingale measures carried by `Ω⁺ = {ω ≥ 0, ω_0 = 1}`. But
+`M^{Q_n} = X + A^{Q_n}` need not be nonnegative, so `P_n ∉ M⁺` in general and the step is not
+justified as written. The fix is the one used above: do not ask the prelimits to be carried by
+`Ω⁺`, ask only that `E^{P_n}[X_t^-] → 0`, and recover nonnegativity of the LIMIT. In [GTT]'s
+setting `E^{Q_n}[‖A^{Q_n}‖] ≤ 1/n` gives `E^{P_n}[X_t^-] ≤ 1/n` in exactly the same way, so the
+repair applies verbatim to the martingale case. Recorded as a proof-level observation, not a
+claim that their theorem is false.
+
+**Proposition 6.5 (dual side; pathwise, unchanged). PROVEN-modulo ([GTT §5.4.2] /
+[DS, Lemmas 3.5–3.6]).** Let `ζ` be bounded, boundedly supported, and satisfy [GTT]'s condition
+(5.2). Then `liminf_{n→∞} D̂^{(n),s}(ζ) ≥ D^{c,s}(ζ)`, where `D^{c,s}` is the auxiliary dual of
+[GTT §5.3] with `𝒜` replaced by `𝒜ˢ`.
+
+*Proof.* [GTT §5.4.2] is a purely pathwise construction: from `ĥ ∈ Â^{(n)}` it builds
+`H_t(ω) := Σ_k ĥ_{τ̂_{k+1}(ω)}(π̂(ω))·1_{(τ_k(ω), τ_{k+1}(ω)]}(t)`, shows `H` is `F`-predictable,
+left-continuous of bounded variation, and satisfies
+`ρ_T(ω, π̂ω) ≤ C2^{-n}(1+‖ω‖)`, `|(H·ω)_1 − (ĥ(π̂ω)·π̂ω)_1| ≤ Cn2^{-n}`, `‖π̂ω‖ ≤ ‖ω‖`. Two
+observations make it work here. First, `H` is a `1_{(τ_k,τ_{k+1}]}`-weighted combination of
+values of `ĥ`, so `ĥ ≥ 0 ⟹ H ≥ 0`; together with `(ĥ·X)` bounded below (definition of
+`Â^{(n),s}`) and the transfer estimate, `(H·X)` is bounded below, so `H ∈ 𝒜ˢ` by
+Proposition 2.4(i). Second, nothing in [GTT §5.4.2] or in [DS, Lemmas 3.5–3.6] refers to the
+martingale property; the conclusion `D^{c,s}(ζ) ≤ D̂^{(n),s}(ζ) + ϖ(C(1+R)2^{-n}) + Cn2^{-n}`
+follows verbatim. ∎
+
+**Proposition 6.6 (the `δ`-extension layer; unchanged). PROVEN-modulo ([GTT], Lemmas 5.5–5.6,
+Prop. 5.4, §5.5).** With `𝒜` replaced by `𝒜ˢ` and `M⁺` by `𝒮⁺` throughout:
+`Dˢ_δ^c ≤ Pˢ_δ` for all `δ ≥ 0` (Propositions 6.3+6.5), and
+`liminf_{δ↓0} Dˢ_δ^c ≥ Dˢ(ζ)`, `limsup_{δ↓0} Pˢ_δ ≤ Pˢ(ζ)`.
+
+*Proof sketch, with the two places where the supermartingale case must be checked.* The
+liminf half is [GTT, Lemma 5.6(i)]: the strategy `H_t(ω) := H^δ_{t−t_i+t_i^δ}(ω^{δ,0})` is
+built from `H^δ`; it inherits `H ≥ 0`, hence `H ∈ 𝒜ˢ` by Proposition 2.4(i), and the pathwise
+inequality is converted by [GTT, Ass. 3.10(2)] — the `b_ε` modulus, a hypothesis on `ζ` alone
+(§3(v)). The limsup half is [GTT, Lemma 5.6(ii)]: it pushes `P_n` forward through the
+extension time change `ω^{δ_0,δ_n}`, which is nondecreasing, so Lemma 3.1 keeps the image in
+`𝒮⁺`; the rest is Proposition 6.3's tightness argument again. Prop. 5.4(i) (that `ζ^δ` inherits
+Assumptions 3.9, 3.10 and condition (5.2)) is [GTT §5.5], Lemmas 5.10–5.12, verified this round
+to be entirely path-space/S-topology arguments (zero occurrences of "martingale" in that
+subsection of the source), hence unchanged. ∎
+
 ---
 
 ## References (primary, as read this round)
