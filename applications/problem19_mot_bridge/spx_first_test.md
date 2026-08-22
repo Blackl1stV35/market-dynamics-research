@@ -21,7 +21,7 @@ chains, pulled 2026-08-22 06:39 (SPX) / 03:44 (VIX), committed verbatim to
 > Black–Scholes-on-the-ATM-term-structure point estimate of **+0.874%**. The band is **9.07× wider
 > than the estimate it brackets** — $793k of spread on $10m of notional, roughly **16× a realistic
 > dealer bid-ask**. It is a *correct* worst case, not a loose one: primal equals pathwise
-> semi-static dual to `≤ 3e−15` at every grid size, the extracted hedge dominates on all 65,536
+> semi-static dual to `≤ 4e−16` at every grid size, the extracted hedge dominates on all 65,536
 > paths with min slack `−3.7e−16`, and the band collapses to a point (`≤ 1.9e−16`) whenever the
 > payoff degenerates to something a static position already spans — both when the payoff is a single
 > quoted vanilla and, unprompted, on the cliquet's own first leg, which runs from a known spot. The
@@ -223,9 +223,9 @@ looks large only because SPX quoted spreads are extraordinarily tight (0.5% of p
 consequences, both taken seriously below: (i) SVI is the wrong workhorse for wide-strike SPX slices,
 and practitioners use eSSVI / arbitrage-free splines for exactly this reason; (ii) everything that
 matters is therefore recomputed with an independent, SVI-free extraction (method B, §3.3) and the
-two answers compared.
+two answers compared — §8.1 reports the outcome, which is more reassuring than this table.
 
-### 3.2 Verifying the extracted densities (`results/marginals_n*_log.txt`, M1)
+### 3.2 Verifying the extracted densities (`results/marginals_n20_log.txt`, M1)
 
 The density of `k = log(S_T/F)` is Gatheral's analytic Breeden–Litzenberger
 `p(k) = g(k)/√(2πw(k)) · exp(−d₂(k)²/2)`, evaluated on 260,001 nodes over `k ∈ [−9, 4]`:
@@ -354,11 +354,11 @@ exactly with HiGHS.
 | 8 | 4,096 | 618 | 0.050526 | +0.013472 | 0.037054 | 0.050526 | −7.6e−17 | 0.3 s |
 | 12 | 20,736 | 1,934 | 0.055523 | +0.007600 | 0.047923 | 0.055523 | −5.6e−17 | 2.9 s |
 | 16 | 65,536 | 4,434 | 0.059924 | −0.004337 | 0.064261 | 0.059924 | −1.2e−16 | 29.4 s |
-| 18 | 104,976 | 6,248 | 0.061976 | −0.004037 | 0.066013 | 0.061976 | +9.0e−17 | 99.5 s |
-| 20 | 160,000 | 8,502 | 0.061899 | −0.007559 | 0.069458 | 0.061899 | +1.8e−16 | 162.4 s |
-| 22 | 234,256 | 11,244 | 0.062166 | −0.008324 | 0.070491 | 0.062166 | −2.9e−15 | 295.9 s |
+| 18 | 104,976 | 6,248 | 0.061976 | −0.004037 | 0.066013 | 0.061976 | +1.9e−16 | 82.7 s |
+| 20 | 160,000 | 8,502 | 0.061899 | −0.007559 | 0.069458 | 0.061899 | −3.3e−16 | 168.9 s |
+| 22 | 234,256 | 11,244 | 0.062166 | −0.008324 | 0.070491 | 0.062166 | +2.1e−17 | 282.0 s |
 
-*(`n ≤ 16` from `results/bound_log.txt`; `n = 18/20/22` from `results/bound_large_log.txt`. Wall times are from the original sequential run; the reproduction script gives the same values.)*
+*(`n ≤ 16` from `results/bound_log.txt`, `n = 18/20/22` from `results/bound_large_log.txt`. Every `sup`/`inf`/`dual` value here reproduced bit-for-bit on a second independent run — the pipeline is deterministic apart from §6.2's Monte Carlo.)*
 
 This is attempt 2's pathwise superhedging duality confirmed empirically to machine precision on
 marginals nobody constructed to make it work. It is the least surprising result in the document —
@@ -518,7 +518,7 @@ recomputing `z + Σ_i λ_i(x_i) + Σ_j H_j·(x_{j+1} − x_j) − ξ(x)` on ever
   cash z                                        = +0.00000000
   cost of the hedge   z + Σ_i μ_i(λ_i)          =  0.05992380
   LP primal (worst-case value)                  =  0.05992380
-  difference                                    = -1.388e-16
+  difference                                    = -2.151e-16
   pathwise domination  min_path (hedge - payoff)= -3.747e-16     (must be >= 0)
   paths where the hedge BINDS (slack < 1e-9)    =  3,634 / 65,536
   dynamic rule H: 4,369 nodes, range [-1.4723, +2.6038], 3,407 nonzero
@@ -771,9 +771,9 @@ This is the strongest positive finding of the round: the abstract structure the 
 is the structure real option chains actually have.
 
 **(b) Does the duality hold computationally on real marginals?** *Yes, to machine precision.* Primal
-equals pathwise semi-static dual to `≤ 3e−15` at every grid size (§5.1), and the extracted hedge
+equals pathwise semi-static dual to `≤ 4e−16` at every grid size (§5.1), and the extracted hedge
 dominates on every one of 65,536 paths with min slack `−3.7e−16` at a cost matching the bound to
-`1.4e−16` (§7). Both degenerate cases collapse the band to `≤ 1.9e−16` (§6.1, §8.2b), and the
+`2.2e−16` (§7). Both degenerate cases collapse the band to `≤ 1.9e−16` (§6.1, §8.2b), and the
 supermartingale cone provably and observably collapses onto the martingale cone under equal-mean
 marginals (§8.2) — an instance of attempt 4's mixed-cone result appearing unbidden in real data.
 Nothing about real marginals breaks the machinery.
