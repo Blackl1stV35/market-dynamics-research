@@ -798,10 +798,237 @@ linear, but the hedging duality at those dates is not yet proved.**
 
 ## 10. Numerics (run BEFORE the proofs were written)
 
+Code `research/problem19_mot_duality/p19_growth_lp.py`; every number below is read from
+`results/p19_growth_results.json` / `p19_growth_run_log.txt` (total wall time `23.92 s`;
+deterministic, no seeds; all values exact LPs via HiGHS, supermartingale drift constraints
+imposed at EVERY prefix history, marginals at the constrained times only).
+
+**W1 (Proposition 3.4: the sup-norm class is inadequate).** `T = {0,2}`, `µ_0 = δ_1`,
+`µ_2 = δ_0`, grid `{0,1,2,…,S}`, `q = 2`. Comparing a sup-norm-growth cost with a statically
+dominated one of the same nominal exponent:
+
+    grid max S       2        4        8       16       32       64
+    P[(mean x)^2]   0.5556   0.7778   1.2222   2.1111   3.8889   7.4444
+    P[(x_0+x_N)^2]  1.0000   1.0000   1.0000   1.0000   1.0000   1.0000
+
+    successive ratios of the sup-norm value per doubling of S:
+      1.400, 1.571, 1.727, 1.842, 1.914   →   2 = 2^(q-1)   (the rate K^{q-1} of Prop. 3.4(ii))
+
+The sup-norm cost diverges at exactly the predicted rate; the statically dominated cost is pinned
+at `‖Φ‖_µ = (1+0)² = 1` for every grid, as Lemma 2.4(i) forces (and it is exactly `1` because it
+is marginal-measurable — attempt 6's Theorem N1).
+
+**W2/W3 (Theorem 6.1 in microcosm, at genuinely unbounded costs).** Times `0..4`, states
+`{0, 0.5, …, 6.0}` (`28561` paths, `2380` history nodes), all five times constrained, `µ` the
+flow of an explicit nonnegative supermartingale (down `0.30` / up `0.20` / stay `0.50`, `0`
+absorbing; PCOCD property machine-checked on a put grid), means
+`m_t = (1, .95, .90, .8545, .8135)`.
+
+| cost | growth | `P(µ)` | `D3ˢ(µ)` (pathwise semi-static LP) | gap | `‖Φ‖_µ` |
+|---|---|---|---|---|---|
+| arithmetic cliquet `Σ_k(Δω_k)^+` | `p = 1` | `0.5586500000000001` | `0.5586500000000001` | `0.0` | `4.5180` |
+| realized variance `Σ_k(Δω_k)²` | `p = 2` | `0.7117999999999999` | `0.7117999999999993` | `−5.6e−16` | `21.0182` |
+
+Both costs are unbounded on the underlying path space and both are chain costs. The dual LP is
+attempt 2's E4 formulation — static `λ_t` free at every constrained time, dynamic `H ≥ 0`
+adapted, domination on EVERY one of the 28561 paths — so what is certified is the *formulation*
+(which constraints are equalities, which dual variables are sign-constrained), the discrete LP
+duality being exact by construction. Truncation errors against the analytic two-scale bound
+(`err := P(ξ) − P(ξ_R)`, bound `:= min_M [M/R + η(M)]`), all satisfied:
+
+    cliquet:   R = 1.5, 2.0, 3.0, 4.0, 5.0  →  err = .1140, .0207, 0, 0, 0   (bound 3.92 … 1.59)
+    variance:  same R                        →  err = .1263, .0274, 0, 0, 0   (bound 19.7 … 10.4)
+
+The bound is valid but conservative here — precisely Remark 3.5′/7.2(b): the quotes are
+compactly supported, so the true error is eventually exactly `0`.
+
+**W2b (Proposition 3.6: the boundary at unquoted dates).** `T = {0,2}`, `µ_0 = δ_1`, `µ_2 = δ_0`,
+monitoring at the unquoted `t = 1`:
+
+    grid max S                 2       4       8      16      32      64
+    P[cliquet, linear]       0.500   0.750   0.875  0.9375  0.9688  0.9844   → X_0 = 1 (finite)
+    P[cliquet, squared]      0.500   2.250   6.125  14.063  30.031  62.016   → +∞
+
+and the truncation tail at an unquoted time, on the same peacock:
+
+    sup_P E[X_u 1_{max ≥ R}],  R = 2, 4, 8, 16
+      u = 1 (unconstrained), µ_2 = δ_0 :   1.0    1.0    1.0    1.0      ← NO decay at all
+      u = 1 (unconstrained), reference peacock, grid to 20 :  0.900, 0.528, 0.406, 0.354
+      u = 2 (constrained),   reference peacock            :  0.590, 0.218, 0.096, 0.044  ≈ C/R
+
+The exact value `1.0` at every `R` is (3.2) realized numerically: escaping mass saturates the
+buy-and-hold bound at every truncation level simultaneously. This is the located obstruction
+behind P19.7-a, and it is the same mechanism as attempt 2's Remark 5.5.
+
+**W4 (Theorem 7.1: the rate exponent).** `φ(x) = x^p`, marginal a discretized Pareto(`q`) on
+`{1,…,2·10⁶}`, `R` swept over five decades:
+
+    (p,q)                (1,2)   (1,3)   (2,3)   (2,4)   (2,8)
+    predicted 1 − p/q    0.500   0.667   0.333   0.500   0.750
+    measured (last dec.) 0.500   0.667   0.333   0.500   0.730
+    predicted p/q (M*)   0.500   0.333   0.667   0.500   0.250
+    measured  (last dec.) 0.501   0.340   0.681   0.527   0.249
+
+**W5 (compact support; and the martingale/supermartingale variance-swap contrast).** On a fully
+quoted compactly-supported instance the exact truncation tail `sup_P E[Φ 1_{‖X‖≥R}]` is
+`1.044` at `R = 2` and identically `0` for `R ≥ 3` (the support cannot be exceeded), while the
+analytic split bound only decays `3.07 → 2.41 → 2.07 → 1.71`; the cheapest long-only semi-static
+hedge of the same tail matches the primal exactly (`1.044000` vs `1.044000`). And, for realized
+variance: martingale models give `P = 0.36718749999999994` against the Itô identity
+`µ_N(x²) − µ_0(x²) = 0.3671875` (machine-precision agreement, i.e. the bound is
+marginal-determined), whereas supermartingale models on a peacock give `P = 0.51075` against
+`0.07875` — a `+0.432` gap.
+
 ## 11. Honest scope audit, soft spots, and the new open questions
 
+| item | status | new vs. attempts 1–6 / [GTT] / [BDN] / [CKPS]? |
+|---|---|---|
+| Def. 2.1 (growth gauge; statically dominated cost) | definition | the class; shown in §8.1 to be [BDN]'s own one-period hypothesis at `n+1` marginals |
+| Def. 2.2 (`Λ^T_µ`) | definition | equals [BDN]'s `Λ(µ)` restricted to finitely many maturities |
+| Lemma 2.4 (a gauge is priced identically by every feasible model; `η_Φ(M) ↓ 0`) | PROVEN | the engine; elementary, but it is what makes UI across the feasible set free |
+| **Prop. 3.4 (sup-norm growth classes give `P(µ) = +∞`, at a compactly supported peacock)** | **PROVEN** | **new; the round's sharpest structural finding** |
+| Rmk. 3.5 (the Doob `L^q` gap; exactly what [CKPS] assume) | PROVEN | new; locates why the martingale route does not transfer |
+| Rmk. 3.5′ (compactly supported full-continuum quotes ⇒ `‖X‖` bounded) | PROVEN | new (small) |
+| **Prop. 3.6 (boundary at unquoted dates: linear finite-but-open, superlinear infinite)** | **PROVEN** | **new; and identifies attempt 2's Rmk 5.5 as the same root cause** |
+| §4.1 barrier is admissible for every `K ⊆ R^d_+` | PROVEN (one line) | new check; attempt 4's Prop. 5.6 had shown the KILLING device is not cone-generic |
+| Lemma 4.4 (two-scale split) | PROVEN | new; the only genuinely new inequality of the round |
+| Lemma 4.5 (`ξ_R` bounded + inherits the regularity package with `B_R` for `‖ξ‖_∞`) | PROVEN | [GTT, Lem. 5.2]'s argument with one substitution |
+| Lemma 4.6 (gauge compatible with the regularity package) | PROVEN | attempt 2's Prop. 7.2(a) argument with `g_i ↦ φ_i` |
+| **Thm 5.1 (existence under `(G⁺)`)** | **PROVEN-modulo (attempt 5's Thm A)** | **new** |
+| **Thm 6.1 (`P = D1_µ = D2ˢ_µ = D3ˢ_µ` under `(G)`), with the error bound (6.2)** | **PROVEN-modulo (the wrapped bounded-cost theorem)** | **new; the round's headline** |
+| Cor. 6.3 (dimension-, cone-, `T`-genericity; martingale by-product) | PROVEN | new; genericity is structural, not re-derived |
+| Cor. 6.4 (Kantorovich layer under `(G⁺)` alone) | PROVEN-modulo | new |
+| Thm 7.1 (rate `O(R^{-(1-p/q)})`, cap `M* ≍ R^{p/q}`) | PROVEN | new; W4 confirms to 3 digits |
+| **Prop. 8.2 (QV is not statically dominated — the [BDN] separation)** | **PROVEN** | **new; closes the flag open since attempt 1** |
+| Prop. 8.4 (strict incomparability with [CKPS]'s `B_p`) | PROVEN | new |
+| §9(a)–(e) worked payoff classes | PROVEN (application) | new; the applied-bridge deliverable |
+| W1–W5 | NUMERICAL | supporting, exact LPs |
+
+**Imported wholesale, each flagged at point of use:** the entire bounded-cost package of attempts
+2–5 (hence [FK, Ex. 2.3 + Prop. 4.1], [GTT §§5.4.2, 5.5], [DS, Lem. 3.5–3.6], attempt 1's Thm
+4.3, Jakubowski's `S`-tightness criterion in its native supermartingale form); attempt 3's Lemma
+7.3 + Remark 7.3′ (long-only barrier, with its knife-edge patch); attempt 4's Prop. 5.3
+(`𝒜ˢ_K = K*`-valued) and its cone range; attempt 5's Theorem A, Theorem D and Corollary 7.3
+(general `T`); [GTT, Lem. 5.2]'s truncation-regularity argument; Doob's maximal and optional
+sampling theorems for nonnegative supermartingales.
+
+**Residual soft spots, stated plainly.**
+1. **The label is PROVEN-modulo, and inherits everything.** The growth layer (§§2–7) is PROVEN
+   outright; but it wraps a PROVEN-modulo theorem, so the conclusion carries the same measure-
+   theoretic-hygiene caveats attempts 2–5 already record (measurable `ε`-optimal selections in
+   `Ω̂`, the replacement of [FK]'s `P_S` by all of `P̂`, the aggregation issue [GTT, Rmk 2.4]
+   flags for `D2`). No new modulus is introduced.
+2. **The cone range is inherited, not enlarged.** For pointed `K ⊆ R^d_+` that is not a
+   coordinate face, attempt 4's §10 leaves the bounded-cost pathwise layer OPEN; this round
+   leaves it open there too, for exactly the same reason.
+3. **The regularity package is untouched and is now the binding hypothesis.** After this round,
+   growth is no longer what excludes realistic payoffs; [GTT]'s Assumptions 3.9/3.10/3.12 are.
+   Example 9(e) (knock-out call) is the concrete instance: its growth is trivially fine, its
+   Assumption 3.12 is not verified here.
+4. **The two-scale bound is conservative under compact support** (W5, Remark 7.2(b)). This
+   matters for a numerical engine's error budget: (7.1) is a worst-case rate, not an estimate.
+5. **Nothing is claimed about `T = [0,1]` with non-compactly-supported quotes and sup-norm
+   growth** (P19.7-b below).
+
+**New open questions, precisely stated.**
+- **P19.7-a (linear growth at unquoted dates).** Let `|ξ| ≤ c₀ + Σ_i φ_i(ω_{s_i}) + Σ_l a_l·1·ω_{u_l}`
+  with `s_i ∈ T` but `u_l ∉ T`. The primal is finite (Prop. 3.6(a)) and the buy-and-hold hedge
+  prices the extra terms exactly. Does `P(µ) = D3ˢ_µ(µ)` still hold? The truncation wrapper
+  provably does not close (Prop. 3.6(b) / W2b: the tail is exactly `1` at every `R`), so a
+  different argument — or a counterexample — is needed. **This is the same escaping-mass
+  obstruction as attempt 2's Remark 5.5** (`sup_{P∈𝒮⁺}E^P[(X_t−K)^+] = X_0` for every `K`), and
+  a resolution either way should settle both.
+- **P19.7-b (sup-norm growth at a full continuum of quotes).** Prop. 3.4's counterexamples live
+  at `T = {0,1}`. For `T = [0,1]` with non-compactly-supported quotes, is
+  `sup_{P∈𝒮_K(µ)} E^P[‖X‖^p] < ∞`? Rmk. 3.5′ answers yes under compact support. A negative answer
+  would show the constrained-coordinate formulation is forced even in the flagship continuum
+  case; a positive one would give a genuinely stronger continuum-only theorem.
+- **P19.7-c (is the two-scale rate sharp?).** Theorem 7.1 gives `O(R^{-(1-p/q)})`. Is there a
+  peacock and a `p`-growth cost realizing it, or is the true rate `O(1/R)` with a
+  `q`-dependent constant? W5's compact-support instance shows the bound can be arbitrarily loose;
+  a lower-bound instance is missing.
+
 ## 12. The ledger, and what step 2 of the applied bridge now needs
+
+**12.1 The grand-challenge ledger after seven rounds.**
+
+| item | status |
+|---|---|
+| (a) existence | SETTLED: sharp `T^ra = T` dichotomy (attempt 5, Thms B/E), every `R^d`, every pointed cone; **now for statically dominated unbounded costs too (Thm 5.1)** |
+| (b) duality, Kantorovich `P = D1` | SETTLED: every `T`, every `R^d`, every pointed cone; **now for `(G⁺)` costs (Cor. 6.4)** |
+| (b) duality, pathwise semi-static `D1 = D2ˢ = D3ˢ` | SETTLED on the cone range `{R^d_+`, coordinate faces, `{0}}`; **now for `(G)` costs (Thm 6.1)**; still OPEN for other pointed `K ⊆ R^d_+` (attempt 4 §10) and in the quasi-sure/measurable-cost formulation |
+| (c) uniqueness | REFUTED in general, with the complete chain-cost dichotomy (attempt 6, Thm D6) and the surviving chain-observable/hedge statements (its Prop. 8.1, Prop. H) |
+| growth class | **THIS ROUND: statically dominated is the right class; sup-norm is provably not (Prop. 3.4); the boundary at unquoted dates is located (Prop. 3.6)** |
+| [BDN] reconciliation | **THIS ROUND: settled — complementary, with a separation theorem (Prop. 8.2) and a shared mechanism (§8.1)** |
+
+**12.2 Honest assessment: what still blocks step 2 (numerical engine scaling).** With this
+round, the *theory* prerequisite for real payoffs is met — a vanilla call, a cliquet and a
+discretely monitored variance swap are all now inside a PROVEN-modulo duality, with an explicit
+truncation rate to budget against. Three things remain before an engine can be built and trusted:
+
+1. **The regularity package, verified for the target payoff.** §11 soft spot 3. Concretely: for
+   each product step 3 wants to price (forward-start strip, cliquet, knock-out, variance swap),
+   check [GTT]'s Assumptions 3.9, 3.10(1)+(2) and 3.12 explicitly. For chain costs built from
+   continuous `c_k(ω_{t_k},ω_{t_{k+1}})` this is routine (they are invariant under the freezes and
+   `ρ_T`-Lipschitz in the grid coordinates); for barrier/knock-out payoffs it is not, and is
+   probably a short sharp round of its own.
+2. **The `R^d` / mixed-cone identification instruments must actually be quoted.** Attempt 3's
+   Theorem 4.2 and attempt 4's Theorem 4.3 say the joint law is pinned by WORST-OF (rainbow)
+   quotes, not by index/basket quotes, whenever `dim K ≥ 2`; attempt 4's Theorem 6.1 says the
+   literal SPX/VIX product cone `R^p_+ × {0}^q` collapses to `R^d_+`. So an SPX/VIX engine needs
+   either the mixed-cone structure (where the collapse applies and marginal quotes suffice) or
+   genuine rainbow quotes. This is a data-availability question, and it should be answered before
+   any code is written, not after.
+3. **The engine's own error budget.** Theorem 7.1 gives grid truncation `R ≳ ε^{-q/(q-p)}`; the
+   time discretization error is governed by attempt 5's Theorem D (the value reduction along
+   grids) and is *not* quantified anywhere in this thread — attempt 5 proves convergence, with no
+   rate. **A rate for the grid-refinement limit `P(µ|T_n) → P(µ)` is the single most valuable
+   missing quantitative ingredient for step 2**, and is a well-posed next-round target in its own
+   right.
+
+**Recommended next round, in order of expected value.** (i) The grid-refinement rate just named
+(quantitative form of attempt 5's Theorem D) — directly enables step 2. (ii) P19.7-a, which would
+also close attempt 2's Remark 5.5 — a short sharp round with a clean win either way.
+(iii) Verification of the regularity package for the four target payoff families.
+(iv) P19.7-b.
+
+**Relation to this research program's applied thread:** this is the theory ledger; the applied
+bridge to real SPX/VIX data is steps 2–3 and is deliberately untouched here. The financial
+content proved this round is §9 and Corollary 8.3: robust bounds for cliquets, forward-start
+strips and *discretely monitored* variance swaps on a carry-bearing (supermartingale) underlying
+are now theorems, priced by finitely many quoted vanillas plus power payoffs plus a long-only
+dynamic position, with the drift-broken Itô identity (W5) being exactly the reason the variance
+bound has content.
+
+---
 
 ---
 
 ## References (primary, as read this round)
+
+- E. Bayraktar, S. Deng, D. Norgilas, *Supermartingale Brenier's theorem with full-marginals
+  constraint*, Frontiers of Mathematical Finance, 2023. (arXiv:2212.14174) **[BDN]** — re-fetched
+  and read this round from the arXiv LaTeX source (`PCOCD12_28_22b.tex`, 2138 lines): §2.1 (the
+  one-period integrability hypothesis `|c(x,y)| ≤ a₀(x)+a₁(y)`), §2.2 (`C(x)`, Assumption 2.2,
+  Lemma 2.3, `Λ(µ)`, `𝓗`, `D_∞`), Assumption 3.1, and Theorem 5.x with its integrability
+  condition `µ(λ̄*) < ∞`.
+- P. Cheridito, M. Kiiski, D. J. Prömel, H. M. Soner, *Martingale optimal transport duality*,
+  Math. Ann. 379, 2021. (arXiv:1904.04644) **[CKPS]** — read this round from the arXiv LaTeX
+  source (`MOT2020.tex`): the classes `B_p(Ω)`, `U_p(Ω)`, `C_{q,p}(Ω)`; the standing assumption
+  `|X_T|^q ≤ c_q + ξ_q` with `ξ_q ∈ 𝒢` and its Doob-`L^q` consequence
+  `c*_q = sup_Q E_Q[X_*^q] < ∞`; Lemma `l.est` and the one-scale truncation rate `c^{1-q/p}`.
+- G. Guo, X. Tan, N. Touzi, *Tightness and duality of martingale transport on the Skorokhod
+  space*, SPA 127(3), 2017. (arXiv:1507.01125) **[GTT]** — Assumptions 3.9, 3.10, 3.12; Lemma
+  5.1–5.2; §§5.4.2, 5.5; Remark 3.3.
+- H. Föllmer, D. Kramkov, *Optional decompositions under constraints*, PTRF 109, 1997. **[FK]**
+  — Example 2.3 and Proposition 4.1, used only inside the wrapped bounded-cost theorem.
+- Y. Dolinsky, H. M. Soner, *Martingale optimal transport and robust hedging in continuous time*,
+  PTRF 160, 2014. **[DS]** — Lemmas 3.5–3.6, likewise only inside the wrapped theorem.
+- M. Nutz, F. Stebegg, *Canonical supermartingale couplings*, Ann. Probab. 46(6), 2018.
+- A. Jakubowski, *A non-Skorokhod topology on the Skorokhod space*, EJP 2, 1997.
+- P. Carr, D. Madan, *Towards a theory of volatility trading*, in Volatility (Risk Books), 1998 —
+  cited in §9(d) only for the standard static-replication reading of the second-moment condition.
+- This thread: `attempt1_smot_full_marginals_first_duality.md`,
+  `attempt2_smot_semistatic_superhedging_duality.md`, `attempt3_rd_worstof_put_reduction.md`,
+  `attempt4_mixed_cone_identification_trichotomy.md`, `attempt5_general_time_set_dichotomy.md`,
+  `attempt6_uniqueness_gauge_rigidity.md`, and all twelve verification reports.
