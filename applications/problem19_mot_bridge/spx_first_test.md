@@ -13,8 +13,8 @@ chains, pulled 2026-08-22 06:39 (SPX) / 03:44 (VIX), committed verbatim to
 > **VERDICT: the theory survives contact with real market data on every count that can be checked,
 > and the number it produces is too wide to trade on. Both halves of that sentence are results.**
 >
-> Running attempts 1–7's machinery end-to-end on a live CBOE SPX chain (30,320 contracts, 96–100%
-> of them carrying genuine two-sided quotes; put-call parity holding to **0.1–0.7 bp of the index**
+> Running attempts 1–7's machinery end-to-end on a live CBOE SPX chain (30,320 contracts across 56 expiries, 97.6%
+> of the not-yet-expired ones carrying genuine two-sided quotes; put-call parity holding to **0.1–0.7 bp of the index**
 > across hundreds of strikes per maturity, with **zero** strikes where the residual escapes the
 > quoted spread) gives a **model-free band of −1.246% to +6.682% of notional** for a 4-period,
 > locally ±5%-capped-and-floored SPX cliquet spanning 2026-09-18 → 2027-03-19, against a naive
@@ -87,10 +87,10 @@ proved the theory handles best: a chain cost whose every monitoring date is a *q
 
 ### 1.1 The snapshot
 
-`data/spx_cboe_raw.json` — 30,320 SPX contracts (roots `SPX` + `SPXW`), 56 expiries with a future
-expiry date, pulled **2026-08-22 06:39:10**; underlying `^SPX` at **7674.3701**, bid/ask
+`data/spx_cboe_raw.json` — 30,320 SPX contracts (roots `SPX` + `SPXW`) across 56 expiry dates, 55 of them
+still in the future, pulled **2026-08-22 06:39:10**; underlying `^SPX` at **7674.3701**, bid/ask
 7637.77/7702.6602, `iv30 = 11.998`, last trade **2026-08-21T16:14:59**.
-`data/vix_cboe_raw.json` — 1,400 VIX contracts, 12 future expiries, VIX at **15.13**.
+`data/vix_cboe_raw.json` — 1,400 VIX contracts across 12 future expiries, VIX at **15.13**.
 
 The pull is a **Saturday**, i.e. the market was closed. The first thing to establish is therefore
 whether the `bid`/`ask` fields carry Friday's closing two-sided market or are zeroed placeholders.
@@ -416,7 +416,35 @@ about: the payoff is its own static hedge, so `sup` and `inf` must coincide and 
 own price. Run through the *chain decomposition* (only leg 3 nonzero, payoff `(x₃ − κ)⁺`), against
 the real 2026-12-18 quotes:
 
-PLACEHOLDER_C4
+At `n = 320` (`results/chain2_log.txt`, C4):
+
+| `K` | `κ` | LP `sup` | LP `inf` | \|sup−inf\| | LP price | mkt bid | mkt ask | inside | err / half-spread |
+|---|---|---|---|---|---|---|---|---|---|
+| 6990 | 0.9011 | 0.01097033 | 0.01097033 | 6.9e−18 | 83.921 | 84.80 | 85.60 | no | −3.20 |
+| 7150 | 0.9217 | 0.01345710 | 0.01345710 | 1.4e−17 | 102.944 | 103.80 | 104.50 | no | −3.44 |
+| 7310 | 0.9424 | 0.01674840 | 0.01674840 | 6.9e−18 | 128.122 | 128.30 | 129.20 | no | −1.40 |
+| 7470 | 0.9630 | 0.02115527 | 0.02115527 | 1.0e−17 | 161.834 | 161.10 | 162.00 | **YES** | +0.63 |
+| 7625 | 0.9830 | 0.02685762 | 0.02685762 | 2.8e−17 | 205.456 | 203.60 | 204.70 | no | +2.37 |
+| 7780 | 1.0030 | 0.03143118 | 0.03143118 | 4.9e−17 | 240.443 | 238.20 | 239.30 | no | +3.08 |
+| 7940 | 1.0236 | 0.02088383 | 0.02088383 | 4.2e−17 | 159.757 | 158.40 | 159.30 | no | +2.02 |
+| 8100 | 1.0442 | 0.01292246 | 0.01292246 | 1.9e−16 | 98.854 | 98.90 | 99.70 | no | −1.11 |
+
+**The collapse is exact**: `|sup − inf| ≤ 1.9e−16` at all eight strikes. The LP correctly recognises
+that this payoff carries no model risk at all, which is the structural half of the check.
+
+**The price is right to 1.07 index points RMS — 1.4 bp of the index — but that is 2.37 quoted
+half-spreads, and only 1 of 8 lands inside the quoted market.** The residual is *not* an LP error and
+not a discretisation error: read down the `err/half-spread` column and it is the same systematic wave
+in strike that §3.1 measured in the SVI fit (`−3.2, −3.4, −1.4, +0.6, +2.4, +3.1, +2.0, −1.1`). The
+attribution is confirmed by resolution: the identical test at `n = 16` (`run_bound.py` E3) gives
+errors up to **+10.6** half-spreads and 0 of 6 inside, so refining `20×` removed the discretisation
+component and left the fit component standing.
+
+So the honest verdict on the degenerate check is **split**: the *machinery* passes exactly (the band
+collapses to a point, and does so at machine precision), and the *pipeline* reproduces real quoted
+prices only to the accuracy of the smoother feeding it — about 1 index point, or 2.4 half-spreads, on
+SPX's extraordinarily tight markets. Anyone wanting the second half tighter needs a better surface
+fit than raw SVI (§9 A1), not a better LP.
 
 ### 6.2 Against the naive benchmark
 
@@ -496,27 +524,38 @@ absorbed into it, and the LP has no reason to prefer one split.
 
 ### 8.1 Does the answer depend on how the marginals were extracted?
 
-*At the 15% level, yes.* Same payoff, same grid, same LP; only the extraction differs
-(`run_bound.py` E6(a), `n = 16`, so read the **ratio**, not the levels):
+*At `n = 16`, alarmingly. At converged resolution, barely — and the difference between those two
+sentences is itself the finding.* Same payoff, same grid, same LP; only the extraction differs.
 
-| extraction | `inf` | `sup` | width |
-|---|---|---|---|
-| A — SVI + analytic Breeden–Litzenberger | −0.004337 | +0.059924 | 0.064261 |
-| B — direct arbitrage-free fit, no SVI anywhere | −0.002198 | +0.052108 | 0.054306 |
+| `n` | extraction | `inf` | `sup` | width |
+|---|---|---|---|---|
+| 16 | A — SVI + analytic Breeden–Litzenberger | −0.004337 | +0.059924 | 0.064261 |
+| 16 | B — direct arbitrage-free fit, no SVI anywhere | −0.002198 | +0.052108 | 0.054306 |
+| **256** | **A** | **−0.012432** | **+0.066736** | **0.079168** |
+| **256** | **B** | **−0.011331** | **+0.066641** | **0.077972** |
 
-Method B's band is **15.5% narrower**. That is a large sensitivity to a modelling choice the round's
-brief treats as a technicality, and it traces directly to §3.1's finding: method A inherits SVI's
-misfit and its fatter extrapolated wings (its discretised marginals are 5–15% wider in sd than
-method B's), and wider marginals mean a wider band. Method A is the more conservative of the two and
-is what §5.3's headline reports. **The right reading is that the third significant figure of the
-model-free band is an artefact of the smoother, not of the market.**
+At `n = 16` method B's band is **15.5% narrower** — which, taken alone, would have read as a serious
+sensitivity to a modelling choice the brief treats as a technicality. It is not: at `n = 256` the two
+independent extractions agree to **0.14% on the upper bound and 1.5% on the band width**. The
+apparent method-sensitivity at coarse resolution was a *discretisation* effect (method A's
+barycentric projection and method B's constrained fit distribute a coarse grid's mass differently),
+and it evaporates under refinement.
+
+Two things follow. First, the headline band is genuinely robust to the extraction: an SVI-based
+analytic Breeden–Litzenberger and a direct arbitrage-free fit that never touches SVI land on the same
+number. Second — and this is the reusable warning — **a coarse-grid robustness check on this pipeline
+can manufacture a 15% disagreement out of nothing.** Both of §5.2's traps (a too-narrow bound and a
+too-large method spread) have the same root: `n` was too small, and neither showed any sign of it
+from inside a single run.
 
 ### 8.2 The supermartingale cone collapses onto the martingale cone — exactly
 
+At `n = 256`, both extractions, both directions:
+
 | cone | `inf` | `sup` |
 |---|---|---|
-| `K = {0}` (martingale — correct for a forward-normalised index) | −0.004337 | +0.059924 |
-| `K = R_-` (supermartingale — attempts 1–7's default) | −0.004337 | +0.059924 |
+| `K = {0}` (martingale — correct for a forward-normalised index) | −0.012432 | +0.066736 |
+| `K = R_-` (supermartingale — attempts 1–7's default) | −0.012432 | +0.066736 |
 
 Bit-identical, and it is not a coincidence or a solver artefact. If `E[X_{i+1} | F_i] ≤ X_i` a.s.
 and `E[X_{i+1}] = E[X_i]` (which the extracted marginals enforce, all means being exactly 1 after
@@ -526,6 +565,30 @@ mixed-cone collapse, observed on real data**: with equal-mean marginals the supe
 carries no extra freedom whatsoever. It also means the SPX-only calculation is *not* a proper test of
 the supermartingale machinery — that would need marginals with genuinely decreasing means, which is
 exactly what the VIX side of a joint problem would supply.
+
+### 8.2b Leg attribution — and a second internal consistency check that passes
+
+Because the bound decomposes exactly (§5.2), the width can be attributed leg by leg
+(`results/chain2_log.txt`, C5; `n = 256`, method A, martingale cone):
+
+| leg | period | `sup` | `inf` | width | share |
+|---|---|---|---|---|---|
+| 1 | spot → 2026-09-18 | 0.004681 | 0.004681 | **0.000000** | 0.0% |
+| 2 | 2026-09-18 → 2026-10-16 | 0.010428 | −0.002576 | 0.013004 | 16.4% |
+| 3 | 2026-10-16 → 2026-12-18 | 0.021718 | −0.005511 | 0.027229 | 34.4% |
+| 4 | 2026-12-18 → 2027-03-19 | 0.029908 | −0.009026 | 0.038935 | 49.2% |
+
+**Leg 1's width is exactly zero, and it has to be**: `S(T_0)` is today's spot, a known constant, so
+`min(cap, max(floor, X₁F₁/S₀ − 1))` is a function of `X₁` alone — a single-maturity European payoff,
+fully determined by `μ₁`, with no model freedom whatsoever. The LP finds `sup = inf = 0.004681`
+without being told. That is a second, independent degenerate check embedded inside the live
+calculation, and it passes exactly.
+
+The remaining width is monotone in leg length: **49% of all the model-free uncertainty in this
+product comes from the single 91-day gap between the last two maturities.** The practical reading is
+that the band is bought down by *adding quoted maturities inside the long gaps*, not by refining
+anything about the existing ones — which is also why the §7 hedge's cost is 72% concentrated in the
+209d static leg.
 
 ### 8.3 Payoff sensitivity (`n = 16`; see §5.3 for the converged ±5% case)
 
