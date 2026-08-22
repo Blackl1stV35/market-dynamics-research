@@ -608,8 +608,27 @@ martingale LP, which is the built-in consistency check (verified to `2.6e−18`)
 | **+146d, +181d** | 0.02023344 | 0.00498576 | 0.01524768 | **100.0000%** | 28,224 |
 | **+131d, +146d, +160d, +181d** | 0.02023344 | 0.00498576 | 0.01524768 | **100.0000%** | 55,872 |
 
-*(`n = 24`; the same ladder at `n = 32` and the 63-day gap 55d → 118d are in
-`results/weekly_refine_log.txt` R1/R2, with the identical outcome.)*
+The same ladder at `n = 32`, and on round 1's second-largest gap:
+
+| test | intermediates | `sup` | `inf` | width | vs. none |
+|---|---|---|---|---|---|
+| **91d gap**, `n = 32` | none | 0.02152492 | 0.00413941 | 0.01738551 | 100.0000% |
+| | +160d | 0.02152492 | 0.00413941 | 0.01738551 | **100.0000%** |
+| | +146d, +181d | 0.02152492 | 0.00413941 | 0.01738551 | **100.0000%** |
+| **63d gap** (55d→118d), `n = 32` | none | 0.01654691 | 0.00401090 | 0.01253602 | 100.0000% |
+| | +90d | 0.01654692 | 0.00401088 | 0.01253603 | **100.0001%** |
+| | +69d, +100d | 0.01654691 | 0.00401089 | 0.01253602 | **100.0000%** |
+| **forward-start call** `(S₂₀₉/S₁₁₈ − 0.98)⁺` | none | 0.05550025 | 0.04322363 | 0.01227662 | 100.0000% |
+| | +160d | 0.05550025 | 0.04322460 | 0.01227565 | **99.9921%** |
+| **forward-start call** `(… − 1.00)⁺` | none | 0.04205469 | 0.02403692 | 0.01801777 | 100.0000% |
+| | +160d | 0.04205469 | 0.02403692 | 0.01801777 | **100.0000%** |
+| **forward-start call** `(… − 1.02)⁺` | none | 0.03099835 | 0.01024131 | 0.02075705 | 100.0000% |
+| | +160d | 0.03099835 | 0.01024131 | 0.02075705 | **100.0000%** |
+
+The residual movements are `1e−8`-scale and several are in the mathematically impossible direction
+(a `sup` *rising* when constraints are added), which identifies them as HiGHS tolerance rather than
+signal — see §10 A7. **Two grid sizes, two gap widths, four payoffs, up to four extra quoted
+maturities: nothing moves.**
 
 > **Imposing the market's own quoted marginals inside the gap changes neither endpoint of the band,
 > to eight decimal places.** Four extra real, liquid, independently quoted SPX maturities — 131,
@@ -909,3 +928,32 @@ in its §8.4, a bound on conditional variance, or a partial specification of the
 contribution to that programme is a sharp negative: it proves that the cheapest and most obvious
 extra information, more quoted expiries on the same underlying, is worth **nothing at all** for a
 fixed payoff, so the next round has no reason to look there.
+
+## 12. Reproducing this
+
+Everything runs on `numpy` + `scipy` (HiGHS) with no other dependency, no network access, and one
+fixed Monte-Carlo seed (`20260822`). The data is round 1's committed snapshot — see
+`data/PROVENANCE.md`; nothing new was pulled. Round 1's scripts are unchanged apart from the
+presolve retry noted in §10 A5, and round 1's SVI cache is reused, so its four monthly slices are
+not refitted. In order:
+
+```
+python p19c_weekly.py            # 1     the weekly calendar and its quote quality
+python run_weekly_fits.py        # 3     SVI at all 23 maturities (~4 min; extends
+                                 #       results/svi_cache.json, which the rest reuse)
+python run_weekly_peacock.py     # 4     convex order on 22 consecutive pairs (~9 min)
+python run_weekly_bound.py       # 5, 6  repair diagnostics + the four-calendar sweep (~30 min)
+python run_weekly_scaling.py     # 7     per-leg attribution, vol-matched sweep, scaling law (~11 min)
+python run_repair_impact.py      # 7.3   first-order attribution of the calendar repair (~3 min)
+python run_refine_control.py     # 8.3   the positive control (seconds)
+python run_weekly_refine.py      # 8.2   the refinement ladders (~10 min)
+python run_refine_structure.py   # 8.4   the payoff battery and depth ladder (~10 min)
+python run_weekly_checks.py      # 9     cross-round identity, degenerate case, duality, hedge (~5 min)
+```
+
+New modules: `p19c_weekly.py` (weekly calendar extraction and quote quality), `p19c_calendars.py`
+(the four calendars), `p19c_slices.py` (round 1's extraction, parameterised by maturity list),
+`p19c_peacock.py` (convex order on an arbitrary calendar), `p19c_repair.py` (the running-maximum
+calendar repair), `p19c_bench.py` (per-leg cap/floor payoffs and the Black–Scholes benchmark),
+`p19c_refine.py` (the exact pair-Markov refinement LP). `P19C_N` overrides the grid size in the
+drivers that take one.
