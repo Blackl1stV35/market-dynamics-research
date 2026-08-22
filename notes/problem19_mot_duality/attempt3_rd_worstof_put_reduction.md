@@ -379,7 +379,15 @@ The converse is immediate.
 moments), so weak convergence inside `Π(µ,ν)` implies convergence of `∫f dπ` for every
 continuous `f` with `|f(x,y)| ≤ C(1 + |x| + |y|)`. Since `(x,y) ↦ h(x)·(y−x)` is such an `f`,
 `Ψ(·,h)` is weakly continuous on `Π(µ,ν)`, and it is affine; `Ψ(π,·)` is linear on the convex
-set `H`. Sion's minimax theorem applies:
+set `H`. *(Verification note, round-1 adversarial review: this is where a topology on `H` must
+be fixed for Sion's usc-in-`h` hypothesis to make sense, and the write-up as first drafted did
+not name one — flagged independently below and by this note's own §10 soft-spot 2. Take on `H`
+the topology of pointwise convergence on `R^d`. For fixed `π`, if `h_n → h` pointwise with
+`‖h_n‖_∞ ≤ 1`, then `h_n(X(ω))·(Y(ω)−X(ω)) → h(X(ω))·(Y(ω)−X(ω))` `π`-a.s. and is dominated by
+`|Y−X| ∈ L¹(π)`, so `Ψ(π,h_n) → Ψ(π,h)` by dominated convergence: `Ψ(π,·)` is continuous —
+hence both usc and quasi-concave — in this topology, for every `π` simultaneously. `H` is
+convex under pointwise operations, and no compactness of `H` is needed since only `Π(µ,ν)` is
+required compact in Sion's theorem.)* Sion's minimax theorem applies:
 
     min_{π ∈ Π(µ,ν)} sup_{h ∈ H} Ψ(π,h)  =  sup_{h ∈ H} min_{π ∈ Π(µ,ν)} Ψ(π,h).      (5.1)
 
@@ -626,6 +634,26 @@ probability `1/R` each and let `X` jump at `0+` to `R e_j` on `A_j` and to `0` o
 event, then stay. Each coordinate has `E[X^j_t] = R·(1/R) = 1 = X^j_0` (a martingale, hence a
 supermartingale), paths are nonnegative and start at `1`, so `P ∈ 𝒮⁺`, and
 `P(‖X‖ ≥ R) = Σ_j P(A_j) = d/R`. For `R < d` use probabilities `p_j ≤ 1/R` summing to `1`. ∎
+
+**Remark 7.3′ (verification note, round-1 adversarial review: a knife-edge in "for every
+`ω ∈ Ω⁺`", inherited unchanged from attempt 2's `d = 1` Lemma 5.1).** Under the standard
+Skorokhod-space convention (e.g. Billingsley, *Convergence of Probability Measures*, Ch. 3) a
+path `ω ∈ D([0,1],R^d)` need only be right-continuous with left limits on `[0,1)`; the terminal
+value `ω_1` carries no continuity constraint relative to `ω_{1-}`, so `ω_1` may differ from it
+arbitrarily. Consequently a path can have `sup_t ω^j_t = R` *without ever attaining it*: e.g.
+`d=1`, `ω_t := 1 + (R-1)t` for `t < 1`, `ω_1 := 0`. Then `‖ω‖ = R` (the supremum, unattained)
+so `1_{‖ω‖≥R}(ω) = 1`, yet `τ_R(ω) = +\infty` (no actual time has `ω_t ≥ R`), so
+`H^R \cdot ω)_1 = (0-1)/R = -1/R` and the left side of (7.1) is `1/R - 1/R = 0 < 1`: the
+inequality fails at this single knife-edge path. This does not touch any downstream use —
+Corollary 7.4 and Theorem 8.3(a) only ever send `R \to \infty` — and is repaired at zero cost by
+running the same construction at level `R - \varepsilon` for the hitting time
+(`\tau^j_{R-\varepsilon}`) while keeping the indicator at `R`: for every `ω` with `‖ω‖ \ge R`,
+some coordinate actually exceeds `R - \varepsilon` at an attained time (the sup exceeds
+`R-\varepsilon` strictly, which — unlike equality — forces attainment), so
+`d/(R-\varepsilon) + (H^{R-\varepsilon}\cdot ω)_1 \ge 1_{\{‖ω‖\ge R\}}(ω)` holds for *every*
+`ω \in Ω^+` with no exceptional path, giving `D3^s(µ,1_{‖X‖\ge R}) \le d/(R-\varepsilon)` for
+every `\varepsilon>0`, hence `\le d/R` in the limit — the stated bound and its sharpness survive
+unchanged. The same patch repairs attempt 2's original `d=1` Lemma 5.1.
 
 **Corollary 7.4 (reduction to boundedly supported costs in `R^d`). PROVEN.** For measurable
 `0 ≤ ζ ≤ 1` and `ζ_R := ζ · χ_R(‖·‖)`, `Dˢ(ζ_R) ≤ Dˢ(ζ) ≤ Dˢ(ζ_R) + d/R`, so
