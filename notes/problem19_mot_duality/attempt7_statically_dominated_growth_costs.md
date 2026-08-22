@@ -152,7 +152,12 @@ findings, all of which matter for §8:
   and `µ₁`-integrable, respectively, and such that `|c(x,y)| ≤ a₀(x) + a₁(y)`"* — which is
   **literally the two-marginal instance of this round's growth gauge**;
   (ii) at the CONTINUOUS-time level, by an *a posteriori* condition on their explicitly
-  constructed dual optimizer, their (5.x): `µ(λ̄*) = ∫₀¹∫_R λ̄*₀(t,x) µ_t(dx) γ*(dt) < ∞`. This
+  constructed dual optimizer, their **Theorem 3.15, eq. (3.12)** [Verification-1 fix: the round's
+  original citation "(5.x)" does not exist in the paper — BDN has no Section 5 at all (its
+  sections are 1 Introduction, 2 SOT problem, 3 Main results, 4 Examples, plus Appendices A, B;
+  confirmed by fetching and grepping the arXiv LaTeX/PDF source directly); the correct label,
+  attached to their optimality/verification result for the explicit local Lévy construction, is
+  Theorem 3.15's hypothesis (3.12)]: `µ(λ̄) = ∫₀¹∫_R λ̄₀(t,x) µ_t(dx) γ(dt) < ∞`. This
   is a verification-theorem hypothesis ("the hedge I built has a finite price"), not a class.
 - Their static class is `Λ(µ) := {λ ∈ Λ : µ(|λ|) < ∞}` with `λ(x,dt) = λ₀(t,x)γ(dt)` and `λ₀`
   bounded on `[0,1]×K` for every compact `K` — i.e. **`µ`-integrable continuous static
@@ -210,7 +215,7 @@ where `c₀ ≥ 0`, the **gauge maturities** `s_0 < … < s_n` all lie in `T`, a
 with `λ(ω) := Σ_i λ_{t_i}(ω_{t_i})` and `µ(λ) := Σ_i µ_{t_i}(λ_{t_i})`. `D1_µ, D2ˢ_µ, D3ˢ_µ` are
 attempts 1–4's `D1, D2ˢ, D3ˢ` with `Λ^T` replaced by `Λ^T_µ`; as in attempt 2's (2.3) we take
 `D1_µ(µ) := inf_{λ ∈ Λ^T_µ} { µ(λ) + sup_{P ∈ 𝒮_K⁺} E^P[ξ(X) − λ(X)] }`, the inner supremum over
-`𝒮_K⁺` (legitimate by attempt 4's Lemma 8.1(i), `𝒮_K(µ) = 𝒮_K⁺(µ)`; and with this form the
+`𝒮_K⁺` (legitimate by `𝒮_K(µ) = 𝒮_K⁺(µ)` — attempt 3's Lemma 8.1(i) argument, `X_s − E^P[X_1|F_s] ∈ K ⊆ R^d_+`, as reused for general `K` in attempt 4's proof of Corollary 6.2(iii); attempt 4 has no numbered Lemma 8.1 of its own, so the round's original citation was misattributed — fixed here in verification. And with this form the
 weak-duality chain `P ≤ D1_µ ≤ D2ˢ_µ ≤ D3ˢ_µ` is immediate from the definitions, by attempt 2's
 Lemma 2.3(iii) argument, with no appeal to the first duality). Since `Λ^T ⊆ Λ^T_µ` (linear
 growth + finite first moments), `D_i^µ ≤ D_i`. `Λ^T_µ` is exactly [BDN]'s own dual class `Λ(µ)`
@@ -418,9 +423,15 @@ On `{‖ω‖ > R}` we have `1_{{‖ω‖≥R}} = 1` and `ζ_R ≥ 0`, so it suf
 **Lemma 4.5 (the truncated cost is bounded and inherits the regularity package).
 PROVEN (the only change from [GTT, Lem. 5.2] is `‖ζ‖_∞ ↦ B_R`).** Let `ζ : Ω⁺ → [0,Φ]` and
 `R > 1`. Then:
-(i) `ζ_R` is bounded: `0 ≤ ζ_R ≤ B_R := c₀ + Σ_i φ_i((R+1)·1) < ∞`, because `ζ_R` vanishes off
-`{‖ω‖ ≤ R+1}` and, on that set, `0 ≤ ω_{s_i} ≤ (R+1)·1` with `φ_i` continuous on the compact box
-`[0,R+1]^d`.
+(i) `ζ_R` is bounded: `0 ≤ ζ_R ≤ B_R := c₀ + Σ_i sup_{[0,R+1]^d} φ_i < ∞`, because `ζ_R` vanishes
+off `{‖ω‖ ≤ R+1}` and, on that set, `0 ≤ ω_{s_i} ≤ (R+1)·1` with `φ_i` continuous on the compact
+box `[0,R+1]^d`. [Verification-2 fix: the round's original formula `B_R := c₀ + Σ_i φ_i((R+1)·1)`
+(the gauge evaluated only at the box's far corner) silently assumed each `φ_i` is componentwise
+nondecreasing; true for every gauge actually used in this round (§9's `φ_i(x)=x`, `4x²`, `a|x|^p`)
+but not for a general continuous `φ_i` per Definition 2.1, where the corner value need not be the
+box maximum. The `sup` form above is what compactness + continuity actually deliver, and is what
+the rest of the proof (which only ever uses "`ζ_R` bounded", never the numeric value of `B_R`)
+needs.]
 (ii) If `ζ` is `S*`-usc then so is `ζ_R`: `ω ↦ ‖ω‖` is `S`-lsc [GTT, Rmk. 3.3], `χ_R` is
 continuous nonincreasing, so `χ_R(‖·‖)` is usc and nonnegative, and a product of two nonnegative
 usc functions is usc.
@@ -1056,8 +1067,10 @@ bound has content.
   constraint*, Frontiers of Mathematical Finance, 2023. (arXiv:2212.14174) **[BDN]** — re-fetched
   and read this round from the arXiv LaTeX source (`PCOCD12_28_22b.tex`, 2138 lines): §2.1 (the
   one-period integrability hypothesis `|c(x,y)| ≤ a₀(x)+a₁(y)`), §2.2 (`C(x)`, Assumption 2.2,
-  Lemma 2.3, `Λ(µ)`, `𝓗`, `D_∞`), Assumption 3.1, and Theorem 5.x with its integrability
-  condition `µ(λ̄*) < ∞`.
+  Lemma 2.3, `Λ(µ)`, `𝓗`, `D_∞`), Assumption 3.1, and **Theorem 3.15** with its integrability
+  condition `µ(λ̄) < ∞`, eq. (3.12) [Verification-1: corrected from the round's original
+  mis-citation "Theorem 5.x" — BDN's paper has no Section 5; independently re-confirmed via
+  `pdftotext` on the arXiv PDF, cross-checked against the arXiv HTML mirror].
 - P. Cheridito, M. Kiiski, D. J. Prömel, H. M. Soner, *Martingale optimal transport duality*,
   Math. Ann. 379, 2021. (arXiv:1904.04644) **[CKPS]** — read this round from the arXiv LaTeX
   source (`MOT2020.tex`): the classes `B_p(Ω)`, `U_p(Ω)`, `C_{q,p}(Ω)`; the standing assumption
