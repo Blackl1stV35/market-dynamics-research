@@ -615,7 +615,161 @@ continuous time, and only the value/duality statement (§7) survives.**
 
 ## 7. Theorem D: the value reduction for arbitrary `T` under a freeze modulus
 
-## PLACEHOLDER — 8. What this buys downstream
+§6 killed attainment at right-isolated points. It did **not** kill the VALUE statement, and this
+section proves it survives. The key structural fact is Lemma 4.3(i): a right-isolated `t*` lies
+in `T_n` for all large `n`, so the prelimit measures `P_n` DO carry the constraint at `t*`; what
+fails is only its passage to the limit. That is repairable by a device attempts 1–2 already
+built — a deterministic forward-freeze, which is FREE of constraints precisely because the
+window `(t*, σ(t*))` contains no constrained time — at a cost measured by the following
+assumption on the cost functional.
+
+**Definition 7.1 (the local forward freeze).** For `t* ∈ R` with `σ = σ(t*)` and
+`η ∈ (0, σ − t*)`, define `f_{t*,η} : [0,1] → [0,1]` by `f_{t*,η}(t) := t` for `t ∉ (t*, σ]`
+and, for `t ∈ (t*, σ]`,
+
+    f_{t*,η}(t)  :=  t*  +  ((σ − t*)/(σ − t* − η)) · ( t − t* − η )^+ .        (7.1)
+
+This is [GTT]'s forward function `f_ε` (their (3.4)) for the two-point grid `{t*, σ}` with
+`ε = η`. It is nondecreasing, right-continuous, `f_{t*,η}(t) ≤ t`, `f_{t*,η}(t*) = t*`,
+`f_{t*,η}(σ) = σ`; `ω ∘ f_{t*,η}` is càdlàg, equals `ω_{t*}` on `[t*, t* + η)`, and reproduces
+`ω|_{[t*,σ]}` compressed onto `[t*+η, σ]` — in particular its **range is unchanged**. For a
+finite `F ⊆ R` and windows `η = (η_{t*})_{t*∈F}`, `f_{F,η}` is the map equal to `f_{t*,η_{t*}}`
+on `(t*, σ(t*)]` for each `t* ∈ F` and to the identity elsewhere; the gaps are pairwise disjoint
+(Lemma 4.2) so this is well defined, nondecreasing and right-continuous.
+
+**Assumption (FM) (one-sided localized forward-freeze modulus).** There is a continuous
+`α : R_+ → R_+` with `α(0) = 0` such that for every finite `F ⊆ R`, every admissible window
+vector `η`, and every `ω ∈ Ω`,
+
+    ξ(ω) − ξ(ω ∘ f_{F,η})  ≤  Σ_{t* ∈ F} α(η_{t*}) · ( 1 + |ω_{t*}| + |ω_{σ(t*)}| + ∫_0^1 |ω_u| du ).   (7.2)
+
+Three comments. (a) It is **one-sided**: only the loss direction is constrained, unlike [GTT]'s
+Assumption 3.10(1) which is stated with an absolute value. (b) It is **localized and
+grid-free**: the sum runs over the frozen right-isolated times only, not over all points of a
+grid — this is exactly what keeps the estimate uniform as `T_n ↑`, and is the one substantive
+difference from [GTT]'s assumption, whose right-hand side `Σ_{i=0}^{m}|ω_{t_i}|` grows with the
+grid. (c) It is vacuous when `R = ∅`, i.e. when `T^ra = T` — consistent with §4, where no such
+assumption was needed.
+
+**Lemma 7.2 ((FM) holds for the standard cost classes). PROVEN.** Each of the following
+satisfies (FM):
+  (i) `ξ(ω) = u(ω_1)` for any `u` (bounded above, usc) — with `α ≡ 0`, since `f_{F,η}(1) = 1`;
+  (ii) `ξ(ω) = G(∫_0^1 ρ(t) g(ω_t) dt)` with `G` Lipschitz, `ρ : [0,1] → R` continuous, `g`
+       bounded continuous — with `α(η) = C(‖G‖_{Lip}, ‖ρ‖_∞, ‖g‖_∞)·(η + ω_ρ(η))`, `ω_ρ` the
+       modulus of continuity of `ρ`;
+  (iii) any functional of the RANGE of the path, e.g. `ξ(ω) = −(sup_t ω_t ∧ C)`,
+       `ξ(ω) = inf_t ω_t`, or any `usc` function of `(inf_t ω_t, sup_t ω_t, ω_1)` — with
+       `α ≡ 0`, because `f_{F,η}` maps `[t*+η, σ]` **onto** `[t*, σ]`, so the range of
+       `ω ∘ f_{F,η}` equals the range of `ω`;
+  (iv) any finite sum / Lipschitz combination of the above.
+
+*Proof.* (i), (iii): as stated, both give `ξ(ω ∘ f_{F,η}) = ξ(ω)`. (ii): it suffices to treat a
+single window, then sum along the chain of composed freezes (the windows are disjoint and each
+composition step leaves the two endpoint values and increases `∫|ω_u|du` by at most `η|ω_{t*}|`,
+so the constants are uniform). With `I := ∫_0^1 ρ(t)g(ω_t)dt` and `I' :=
+∫_0^1 ρ(t)g(ω_{f_{t*,η}(t)})dt`, the integrands agree off `(t*, σ]`; on `[t*, t*+η)` they differ
+by at most `2‖ρ‖_∞‖g‖_∞`, contributing `≤ 2‖ρ‖_∞‖g‖_∞ η`; and on `[t*+η, σ]` the substitution
+`u = f_{t*,η}(t)` (with Jacobian `1/c`, `c := (σ−t*)/(σ−t*−η) ≥ 1`) turns that piece of `I'`
+into `(1/c)∫_{t*}^{σ} ρ(t* + η + (u−t*)/c) g(ω_u) du`, whose distance to
+`∫_{t*}^{σ}ρ(u)g(ω_u)du` is at most `‖g‖_∞[(σ−t*)ω_ρ(η) + (1 − 1/c)(σ−t*)‖ρ‖_∞]` since
+`|t* + η + (u−t*)/c − u| ≤ η` on that range and `1 − 1/c = η/(σ−t*)`. Multiply by `‖G‖_{Lip}`. ∎
+
+So (FM) covers every payoff class [GTT] themselves exhibit, and every cost used anywhere in
+attempts 1–4. Experiment G4 (§9) exhibits both sides of the line quantitatively.
+
+**Theorem D (the value reduction, ARBITRARY `T`). PROVEN-modulo (attempt 1's Thm 4.3 /
+attempt 3's Prop. 6.1 for the model-class limit; attempt 1's Lem. 4.2 for the moment bounds;
+attempt 1's Prop. 6.2(i) / attempt 2's Lem. 3.1 for the time-change lemma; attempts 1/3/4's
+nonemptiness inputs).** Let `T ⊆ [0,1]` be arbitrary (lower-limit closed, `{0,1} ⊆ T`),
+`µ ∈ 𝒫^T_{≤_K}` a càdlàg peacock, `(T_n)` an increasing sequence of finite subsets of `T` with
+`{0,1} ⊆ T_n` and `S := ∪_n T_n` lower-limit dense in `T`, and let `ξ` be `S*`-upper
+semicontinuous, bounded from above, and satisfy (FM). Then
+
+    P(µ|T_n)  ↓  P(µ)     (n → ∞),                                             (7.3)
+
+with the same limit for every such grid sequence. Consequently `[GTT, Prop. 3.15(i)]` is TRUE
+for arbitrary `T` under (FM), and its gap (§1.4) is repairable exactly where it is used.
+
+*Proof.* `P(µ|T_n)` is nonincreasing and `≥ P(µ)` because `𝒮_K(µ) ⊆ 𝒮_K(µ|T_{n+1}) ⊆
+𝒮_K(µ|T_n)`. For the converse, enumerate `R = {r_1, r_2, …}` (countable, Lemma 4.2; the finite
+case is the same argument with a finite sum). Fix `θ > 0` and, using `α(0) = 0` and continuity
+of `α`, choose **once and for all** windows `η_j ∈ (0, σ(r_j) − r_j)` with
+`α(η_j) ≤ 2^{-j} θ`. Write `B := µ_0(|x|) + 2µ_1(|x|)`, so that `E^Q|X_t| ≤ B` for every
+`t ∈ [0,1]` and every `Q ∈ 𝒮_K(µ|T_n)` and every `n` (attempt 1's Lem. 4.2(ii) / attempt 3's
+Lem. 2.4(ii) — the bound depends on `µ` only through the endpoints, which every grid family
+shares), and hence also `E^Q∫_0^1|X_u|du ≤ B` by Tonelli. Put `F_n := R ∩ T_n`, finite, and
+
+    𝒮^η_K(µ|T_n) := { P ∈ 𝒮_K(µ|T_n) : X is P-a.s. constant on [r_j, r_j + η_j) for every r_j ∈ F_n },
+
+with value `P^η(µ|T_n)`; and `𝒮^η_K(µ)`, `P^η(µ)` the same with the freeze imposed at **every**
+`r_j ∈ R`.
+
+*Step 1 (freezing costs at most `θ(1+3B)`, uniformly in `n`).* Let `P ∈ 𝒮_K(µ|T_n)` and set
+`P_F := P ∘ (f_{F_n, η})^{-1}`. Then (i) `P_F ∈ 𝒮_K`, because `f_{F_n,η}` is a deterministic
+nondecreasing time change and any such preserves the (`K`-)supermartingale property (attempt 1's
+Prop. 6.2(i): with `𝒢_s := σ(X_{f(u)}, u ≤ s) ⊆ 𝓕_{f(s)}`, `E[X_{f(t)}|𝒢_s] ≤ X_{f(s)}`);
+(ii) `P_F` has the same `T_n`-marginals as `P`, because `f_{F_n,η}(t) = t` for every `t ∈ T`
+— the only times moved lie in `∪_{t*∈F_n}(t*, σ(t*))`, which is disjoint from `T` by definition
+of `σ`; (iii) `P_F` is frozen on each `[r_j, r_j+η_j)`, `r_j ∈ F_n`. So
+`P_F ∈ 𝒮^η_K(µ|T_n)` — in particular that set is nonempty. By (FM),
+
+    E^P[ξ] − E^{P_F}[ξ]  =  E^P[ ξ(X) − ξ(X ∘ f_{F_n,η}) ]  ≤  Σ_{j} α(η_j)(1 + 3B)  ≤  θ(1+3B),
+
+so `P(µ|T_n) ≤ P^η(µ|T_n) + θ(1+3B)` for every `n`.
+
+*Step 2 (`lim_n P^η(µ|T_n) ≤ P^η(µ)`).* Take `P_n ∈ 𝒮^η_K(µ|T_n)` with
+`E^{P_n}[ξ] ≥ P^η(µ|T_n) − 1/n`. All grid families share `µ_0, µ_1`, so `(P_n)` is `S`-tight and
+along a subsequence `P_{n_k} ⇒*_D P ∈ 𝒮_K`, with fdd convergence off a countable `𝒯 ⊆ [0,1)`.
+Fix `j`. For `n ≥ n_j` (`r_j ∈ T_n`, Lemma 4.3(i)) `P_n` is frozen on `[r_j, r_j+η_j)`; for good
+`u < v` in that window the pair `(X_u, X_v)` is `P_n`-supported on the closed diagonal, hence so
+is its weak limit, so `X_u = X_v` `P`-a.s.; right-continuity of paths upgrades this to: `X` is
+`P`-a.s. constant on `[r_j, r_j + η_j)` (attempt 1's Prop. 6.2(ii), verbatim). Therefore
+`P ∈ 𝒮^η_K`-frozen at every `j`. Moreover, picking a good `u ∈ (r_j, r_j+η_j) \ 𝒯`,
+
+    P ∘ X_{r_j}^{-1}  =  P ∘ X_u^{-1}  =  w-lim_k P_{n_k} ∘ X_u^{-1}
+                      =  w-lim_k P_{n_k} ∘ X_{r_j}^{-1}  =  µ_{r_j} ,
+
+using frozenness under `P` and under each `P_{n_k}`. **This is the whole repair: the freeze
+manufactures a good time inside the free window, and the constraint at the right-isolated time
+is read off there instead of at `r_j` itself.** At every `t ∈ T^ra` the marginal is identified
+by Theorem A. Hence `P ∈ 𝒮^η_K(µ)`, and `S*`-usc plus boundedness above give
+`lim_n P^η(µ|T_n) = lim_k E^{P_{n_k}}[ξ] ≤ E^P[ξ] ≤ P^η(µ)`.
+
+*Step 3.* `𝒮^η_K(µ) ⊆ 𝒮_K(µ)`, so `P^η(µ) ≤ P(µ)`. Combining,
+
+    lim_n P(µ|T_n)  ≤  P^η(µ)  +  θ(1+3B)  ≤  P(µ) + θ(1+3B) ,
+
+and `θ ↓ 0` finishes. Grid-independence: interlace two admissible grid sequences (their union is
+again admissible) and compare. ∎
+
+**Corollary 7.3 (all of attempts 1–4, for an arbitrary time set). PROVEN-modulo.** Let
+`T ⊆ [0,1]` be arbitrary with `{0,1} ⊆ T`, `K ⊆ R^d` a pointed closed convex cone, `µ` a càdlàg
+`≤_K`-peacock, and `ξ` `S*`-usc, bounded above, satisfying (FM) and satisfying [GTT]'s
+Assumptions 3.9 / 3.10(1) (resp. 3.9 / 3.10 / 3.12) on every finite grid `T_n`. Then
+
+    P(µ)  =  D1(µ)        and, in the positive-price setting,  P(µ) = D1(µ) = D2ˢ(µ) = D3ˢ(µ),
+
+with `D1` ranging over static portfolios at finitely many maturities in `T` and `D3ˢ` over
+`K`-valued ("long-only in the `K` directions") pathwise dynamic strategies.
+*Proof.* Theorem D gives `P(µ) = lim_n P(µ|T_n)`. Each `P(µ|T_n)` equals the corresponding
+finite-grid dual by attempt 1's Thm 6.4 (`d = 1`, `𝒮`), attempt 2's main theorem (pathwise
+layer), attempt 3's §8 (`R^d`), attempt 4's §6–7 (general `K`), or [GTT, Thm 3.11/3.13]
+(martingales). And `D_i(µ|T_n) ≥ D_i(µ)` since the `T`-problem's infimum ranges over a superset
+of static portfolios while the inner supremum is constraint-free. So
+`P(µ) = lim_n D_i(µ|T_n) ≥ D_i(µ) ≥ P(µ)` by weak duality. ∎
+
+**Remark 7.4 (is (FM) really needed?).** Two honest observations, in opposite directions.
+(a) The *only* place (FM) enters is Step 1, and it enters as an upper bound on the price of
+buying a good time inside each free window. If the cost happens to be insensitive to the
+freeze — e.g. Lemma 7.2(i)/(iii), where `α ≡ 0` — then Theorem D holds with **no assumption
+beyond `S*`-usc + bounded above**, for arbitrary `T`. (b) Conversely, (FM) is not a formality:
+experiment G4 exhibits a cost whose freeze cost is `1.0` for **every** window size `η > 0`,
+i.e. `α` cannot be continuous at `0`. Whether such a cost can be combined with a peacock to
+produce an actual reduction gap `lim_n P(µ|T_n) > P(µ)` is the residual open question (§11);
+what §6 already shows is that the *attainment* statement is false there, so the residual
+question is genuinely only about values.
+
+## 8. What this buys downstream
 
 ## PLACEHOLDER — 9. Numerics
 
