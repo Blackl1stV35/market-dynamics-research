@@ -1,0 +1,165 @@
+M1: {
+  "d": 3,
+  "p": 2,
+  "q": 1,
+  "n_grid_points": 125,
+  "n_worst_of_functions": 216,
+  "n_directional_functions": 2673,
+  "rank_kstar_worst_of": 125,
+  "rank_kstar_directional": 125,
+  "worst_of_identifies_on_grid": true,
+  "directional_identifies_on_grid": true,
+  "all_directions_in_Kstar": true
+}
+M2  N=  256  K-directional gap=2.5142e-03  K*-worst-of gap=0.037797  ratio=15.0
+M2  N=  512  K-directional gap=4.4504e-04  K*-worst-of gap=0.034789  ratio=78.2
+M2  N= 1024  K-directional gap=6.5592e-06  K*-worst-of gap=0.034808  ratio=5306.7
+M3: {
+  "n_paths": 729,
+  "n_histories": 91,
+  "max_coord0_drift": 0.0,
+  "max_abs_coord1_drift": 0.0,
+  "means": [
+    [
+      1.0,
+      1.0
+    ],
+    [
+      0.8999999999999999,
+      1.0
+    ],
+    [
+      0.79,
+      1.0
+    ],
+    [
+      0.6869999999999999,
+      1.0
+    ]
+  ],
+  "rows": [
+    {
+      "hedge_class": "K* = R_+ x R",
+      "status": 0,
+      "D3s": 0.06351805776810161,
+      "gap_vs_P_K": 2.7755575615628914e-17
+    },
+    {
+      "hedge_class": "R^2_+ (long-only both)",
+      "status": 0,
+      "D3s": 0.06351805776810154,
+      "gap_vs_P_K": -4.163336342344337e-17
+    },
+    {
+      "hedge_class": "R^2 (H unconstrained)",
+      "status": 3,
+      "D3s": null,
+      "gap_vs_P_K": null
+    },
+    {
+      "hedge_class": "R x R_+ (wrong half)",
+      "status": 3,
+      "D3s": null,
+      "gap_vs_P_K": null
+    }
+  ],
+  "primal_mixed_cone_P_K": 0.06351805776810159,
+  "primal_componentwise_P_Rd+": 0.06351805776810159,
+  "collapse_gap_P_K_minus_P_Rd+": 0.0
+}
+M3b: {
+  "n_paths": 625,
+  "n_histories": 26,
+  "ray_drift_defect_max_abs": 1.1102230246251565e-16,
+  "max_coord_drift": 0.0,
+  "primal_ray_cone_P_K": 0.7163549402924991,
+  "primal_componentwise_P_Rd+": 0.7367534185725586,
+  "collapse_gap_P_Rd+_minus_P_K": 0.020398478280059473,
+  "collapse_fails": true,
+  "D3s_Kstar_halfspace_status": 0,
+  "D3s_Kstar_halfspace": 0.7163549402924991,
+  "D3s_Rd+_status": 0,
+  "D3s_Rd+": 0.7367534185725586
+}
+M4: {
+  "grids": [
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      2,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      3
+    ]
+  ],
+  "values": [
+    0.16609730731257408,
+    0.10355688563046128,
+    0.06351805776810159
+  ],
+  "monotone_nonincreasing": true
+}
+M5: {
+  "n_trials": 100,
+  "n_coupling_feasible": 50,
+  "agreements": 100,
+  "disagreements": 0,
+  "sample": [
+    {
+      "feasible": false,
+      "K_violation": 0.9570894225686171
+    },
+    {
+      "feasible": true,
+      "K_violation": 2.7755575615628914e-17
+    },
+    {
+      "feasible": false,
+      "K_violation": 0.6557655114943153
+    }
+  ]
+}
+M6: {
+  "R": 2.0,
+  "P_hits_barrier": 0.525,
+  "original": {
+    "max_coord0_drift": 0.0,
+    "max_abs_coord1_drift": 2.7755575615628914e-17
+  },
+  "full_killing": {
+    "max_coord0_drift": 0.0,
+    "max_abs_coord1_drift": 0.5000000000000003
+  },
+  "partial_killing": {
+    "max_coord0_drift": 0.0,
+    "max_abs_coord1_drift": 2.7755575615628914e-17
+  },
+  "full_killing_leaves_S_K": true,
+  "partial_killing_stays_in_S_K": true,
+  "sup_norm_after_partial_killing_coord0": 1.0,
+  "sup_norm_after_partial_killing_coord1": 2.0
+}
+M7: [
+  {
+    "R": 3.0,
+    "analytic_d_over_R": 0.6666666666666666,
+    "primal_mixed_cone": 0.6666666666666666,
+    "primal_componentwise": 0.6666666666666666,
+    "long_only_hedge": 0.6666666666666666
+  },
+  {
+    "R": 4.0,
+    "analytic_d_over_R": 0.5,
+    "primal_mixed_cone": 0.5,
+    "primal_componentwise": 0.49999999999999994,
+    "long_only_hedge": 0.5
+  }
+]
+elapsed 54.66s -- wrote D:\market-dynamics-research\research\problem19_mot_duality\results\p19_mixedcone_results.json
