@@ -169,7 +169,7 @@ def e4_benchmark(slices, thetas, F, npaths=4_000_000, seed=20260822):
     log(f"  forward variance per leg  : {np.round(fwd_var, 6).tolist()}")
     if np.any(fwd_var <= 0):
         log("  WARNING: non-monotone ATM total variance -> negative forward variance")
-    log(f"  implied ATM vols          : {[f'{100*v:.2f}%' for v in atm]}")
+    log(f"  implied ATM vols          : {[f'{100*v/np.sqrt(t):.2f}%' for v, t in zip(atm, Ts)]}")
     fwd_vol = np.sqrt(np.maximum(fwd_var, 0.0))
     rng = np.random.default_rng(seed)
     half = npaths // 2

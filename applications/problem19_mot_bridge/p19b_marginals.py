@@ -194,19 +194,25 @@ def exact_mean_fix(q, grid, tol=0.0):
     m = float(q @ grid)
     if abs(m - 1.0) <= tol:
         return q, 0.0
-    delta = (1.0 - m) / (grid[-1] - grid[0])
-    if delta > 0:                       # mean too low: move mass g_0 -> g_-1
-        if q[0] < delta:
-            raise RuntimeError("not enough mass at the left endpoint to fix the mean")
-        q[0] -= delta
-        q[-1] += delta
-    else:
-        if q[-1] < -delta:
-            raise RuntimeError("not enough mass at the right endpoint to fix the mean")
-        q[-1] += delta
-        q[0] -= delta
-    q[0] += 1.0 - q.sum()               # kill any float residue in the mass
-    return q, float(abs(delta))
+    # Move mass between the widest pair of atoms that actually HAS the mass to give:
+    # widest lever arm first (smallest move), stepping inwards if the donor is empty.
+    # (Method B's marginals already carry an exact unit mean, so they take the
+    #  `need == 0` early exit above; method A's need a move of at most ~1.7e-5.)
+    need = 1.0 - m
+    lo, hi = 0, len(grid) - 1
+    while lo < hi:
+        delta = need / (grid[hi] - grid[lo])
+        donor = lo if delta > 0 else hi
+        if q[donor] >= abs(delta):
+            q[lo] -= delta
+            q[hi] += delta
+            q[int(np.argmax(q))] += 1.0 - q.sum()   # kill float residue in the mass
+            return q, float(abs(delta))
+        if donor == lo:
+            lo += 1
+        else:
+            hi -= 1
+    raise RuntimeError(f"no atom pair can absorb the mean correction {need:.3e}")
 
 
 # ------------------------------------------------------------------ method B

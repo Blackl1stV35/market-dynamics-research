@@ -76,7 +76,8 @@ def two_marginal_mot(xa, qa, xb, qb, fmat, maximise=True, martingale=True):
                 duals=res.eqlin.marginals if martingale else None)
 
 
-def chain_bound(grids, margs, leg_payoff, maximise=True, martingale=True, x0=1.0):
+def chain_bound(grids, margs, leg_payoff, maximise=True, martingale=True, x0=1.0,
+                skip_zero_legs=False):
     """
     grids  : [g_1, ..., g_N] state grids at the constrained maturities
     margs  : [q_1, ..., q_N]
@@ -89,6 +90,13 @@ def chain_bound(grids, margs, leg_payoff, maximise=True, martingale=True, x0=1.0
     for i in range(len(grids)):
         xb, qb = grids[i], margs[i]
         f = leg_payoff(i + 1, xa, xb)
+        if skip_zero_legs and not np.any(f):
+            # An identically-zero leg contributes 0 under EVERY feasible coupling, and
+            # feasibility of each leg is established independently by the convex-order
+            # check (Strassen).  Solving its LP would only re-verify feasibility.
+            legs.append(dict(leg=i + 1, value=0.0, na=len(xa), nb=len(xb), skipped=True))
+            xa, qa = xb, qb
+            continue
         r = two_marginal_mot(xa, qa, xb, qb, f, maximise=maximise, martingale=martingale)
         if not r["ok"]:
             return dict(ok=False, status=r["status"], leg=i + 1)

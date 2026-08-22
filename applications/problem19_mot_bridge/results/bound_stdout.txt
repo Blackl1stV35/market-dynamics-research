@@ -5,10 +5,63 @@ E1/E2  MODEL-FREE BAND FOR THE 4-PERIOD LOCALLY CAPPED/FLOORED CLIQUET
   maturities ['2026-09-18', '2026-10-16', '2026-12-18', '2027-03-19'], S_(T_0) = spot = 7674.3701
      n    paths    rows         sup         inf     width   dual(sup)        gap   wall_s
      8     4096     618    0.050526    0.013472  0.037054    0.050526  -7.63e-17      0.3
-    10    10000    1152    0.052825    0.010277  0.042548    0.052825   1.25e-16      1.2
-    12    20736    1934    0.055523    0.007600  0.047923    0.055523  -5.55e-17      2.9
-    14    38416    3012    0.059527   -0.002322  0.061849    0.059527   3.47e-17     10.4
-    16    65536    4434    0.059924   -0.004337  0.064261    0.059924  -1.25e-16     29.4
-    18   104976    6248    0.061976   -0.004037  0.066013    0.061976   9.02e-17     99.5
-    20   160000    8502    0.061899   -0.007559  0.069458    0.061899   1.80e-16    162.4
-    22   234256   11244    0.062166   -0.008324  0.070491    0.062166  -2.91e-15    295.9
+    12    20736    1934    0.055523    0.007600  0.047923    0.055523  -5.55e-17      4.2
+    16    65536    4434    0.059924   -0.004337  0.064261    0.059924  -1.25e-16     42.3
+
+================================================================================================
+E3  DEGENERATE SANITY CHECK -- does the LP reproduce a QUOTED option price?
+================================================================================================
+  maturity 2026-12-18 (dte 118), F = 7757.11, D = 0.98617
+         K   kappa      LP sup      LP inf    ->price   mkt bid   mkt ask  inside?   err/hs
+      7220  0.9308   0.0154693   0.0154693    118.337    113.70    114.50       no    10.59
+      7380  0.9514   0.0187593   0.0187593    143.505    141.50    142.40       no     3.46
+      7550  0.9733   0.0239221   0.0239221    182.999    181.60    182.50       no     2.11
+      7720  0.9952   0.0313605   0.0313605    239.902    236.70    237.70       no     5.40
+      7880  1.0158   0.0245703   0.0245703    187.958    185.90    186.90       no     3.12
+      8050  1.0378   0.0151774   0.0151774    116.104    115.30    116.10       no     1.01
+  max |sup - inf| over the six strikes = 2.776e-17  (must be 0: a single-maturity vanilla is a STATIC hedge, so the
+   model-free band has to collapse to a point)
+  0/6 LP prices inside the real quoted bid/ask
+
+================================================================================================
+E4  NAIVE BENCHMARK -- Black-Scholes, piecewise-constant vol on the ATM term structure
+================================================================================================
+  ATM total variance w_i    : [0.001112, 0.002595, 0.006911, 0.014104]
+  forward variance per leg  : [0.001112, 0.001484, 0.004315, 0.007193]
+  implied ATM vols          : ['3.33%', '5.09%', '8.31%', '11.88%']
+  BS cliquet value = 0.008741  (MC s.e. 3.59e-05, 4,000,000 antithetic paths)
+
+================================================================================================
+E5  THE SEMI-STATIC SUPERHEDGE THAT ATTAINS THE UPPER BOUND
+================================================================================================
+  grid n = 16, 65,536 paths
+  cash z                       = +0.00000000
+  cost of the hedge  z + sum mu_i(lambda_i) = 0.05992380
+  LP primal (worst-case value)              = 0.05992380
+  difference                                = -1.388e-16
+  pathwise domination  min_path (hedge - payoff) = -3.747e-16  (must be >= 0)
+  paths where the hedge BINDS (slack < 1e-9)     = 3,634 / 65,536
+  dynamic rule H: 4,369 nodes, range [-1.4723, +2.6038], 3,407 nonzero
+  static leg (units of the normalised vanilla payoff basis, per maturity):
+    2026-09-18: mu_i(lambda_i) = -0.001623  lambda range [-0.89813, +0.03096]
+    2026-10-16: mu_i(lambda_i) = +0.008839  lambda range [-0.02528, +0.04657]
+    2026-12-18: mu_i(lambda_i) = +0.009655  lambda range [-0.00537, +0.24822]
+    2027-03-19: mu_i(lambda_i) = +0.043053  lambda range [-0.03381, +0.57120]
+
+================================================================================================
+E6  ROBUSTNESS
+================================================================================================
+Traceback (most recent call last):
+  File "D:\market-dynamics-research\applications\problem19_mot_bridge\run_bound.py", line 336, in <module>
+    main()
+  File "D:\market-dynamics-research\applications\problem19_mot_bridge\run_bound.py", line 326, in main
+    e6_robustness(slices, thetas, F, nfix)
+  File "D:\market-dynamics-research\applications\problem19_mot_bridge\run_bound.py", line 264, in e6_robustness
+    gB, qB, _ = make_marginals(thetas, n, slices=slices, method="B")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\market-dynamics-research\applications\problem19_mot_bridge\run_bound.py", line 54, in make_marginals
+    q, d = exact_mean_fix(q, grid)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\market-dynamics-research\applications\problem19_mot_bridge\p19b_marginals.py", line 200, in exact_mean_fix
+    raise RuntimeError("not enough mass at the left endpoint to fix the mean")
+RuntimeError: not enough mass at the left endpoint to fix the mean

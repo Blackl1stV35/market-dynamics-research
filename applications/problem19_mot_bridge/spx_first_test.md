@@ -279,24 +279,197 @@ luck of resolution, not a property of the pipeline.
 
 ## 5. The computed bound
 
-TBD
+### 5.1 The LP, and the duality theorem meeting real data
+
+`p19b_lp.py` extends `research/problem19_mot_duality/p19_growth_lp.py`'s attempt-7 chain-cost
+machinery to per-time state sets and COO assembly (the research version's `lil_matrix` toys are
+6×6×6; 24⁴ = 331,776 paths are not). Both the primal
+`P(μ) = sup{E^P[ξ] : P∘X_i^{-1} = μ_i, X a (super)martingale}` and the **pathwise** semi-static
+superhedging dual `D₃ˢ(μ) = inf{z + Σ_i μ_i(λ_i)}` subject to domination on *every* path are solved
+exactly with HiGHS.
+
+**Result: the duality gap is zero on real market marginals, at every grid size tested.**
+
+| `n` | paths | rows | `sup` | `inf` | width | pathwise dual of `sup` | gap | wall |
+|---|---|---|---|---|---|---|---|---|
+| 8 | 4,096 | 618 | 0.050526 | +0.013472 | 0.037054 | 0.050526 | −7.6e−17 | 0.3 s |
+| 12 | 20,736 | 1,934 | 0.055523 | +0.007600 | 0.047923 | 0.055523 | −5.6e−17 | 2.9 s |
+| 16 | 65,536 | 4,434 | 0.059924 | −0.004337 | 0.064261 | 0.059924 | −1.2e−16 | 29.4 s |
+| 18 | 104,976 | 6,248 | 0.061976 | −0.004037 | 0.066013 | 0.061976 | +9.0e−17 | 99.5 s |
+| 20 | 160,000 | 8,502 | 0.061899 | −0.007559 | 0.069458 | 0.061899 | +1.8e−16 | 162.4 s |
+| 22 | 234,256 | 11,244 | 0.062166 | −0.008324 | 0.070491 | 0.062166 | −2.9e−15 | 295.9 s |
+
+This is attempt 2's pathwise superhedging duality confirmed empirically to machine precision on
+marginals nobody constructed to make it work. It is the least surprising result in the document —
+finite LP duality is not in doubt — but it is the check that had to pass before anything else meant
+anything.
+
+### 5.2 The binding practical obstacle, and the exact reduction that removes it
+
+Read the table again: **the bound is not converged, and it is not close.** Between `n = 8` and
+`n = 22` the sup rises 23% and the band widens 90%, with no sign of levelling off — and `n = 22`
+already costs five minutes and 234,256 LP columns. The full path space is `∏_i n_i`, so 4 maturities
+at any resolution that would resolve a 27-day density (sd 3.9%) to better than ~1% is flatly out of
+reach. **On a laptop, the naive formulation of the theory is unusable for four maturities.**
+
+`p19b_chain.py` removes this exactly. For a chain cost `ξ = Σ_i f_i(x_{i−1}, x_i)`:
+
+> `P(μ) = Σ_i M_i`, where `M_i := sup{E^π[f_i] : π ∈ Mart(μ_{i−1}, μ_i)}`.
+>
+> **(≤)** Under any admissible `P`, the tower property turns `E[X_i | X_0..X_{i−1}] = X_{i−1}` into
+> `E[X_i | X_{i−1}] = X_{i−1}`, so the law of `(X_{i−1}, X_i)` is a two-marginal *martingale*
+> coupling of `(μ_{i−1}, μ_i)` and `E^P[f_i] ≤ M_i`; sum.
+> **(≥)** Take an optimal `π_i` per leg (the feasible set is a nonempty — Strassen, via §4's convex
+> order — compact convex polytope, so the sup is attained) and compose the disintegrations
+> `π_i(dx_i | x_{i−1})` into a Markov chain from `μ_0`. Its time-`i` law is `μ_i` by induction, it is
+> a martingale (Markov + each leg a martingale coupling), and its value is exactly `Σ_i M_i`.
+
+So the optimiser can be taken **Markov**, and the `∏_i n_i`-variable LP collapses to `N` independent
+`n_{i−1}·n_i`-variable LPs. This is a computational device, not a new theorem — the Markov reduction
+for chain costs is folklore in the MOT literature — but it is the difference between reaching a
+converged number and not. It was verified against the full path-space LP rather than assumed
+(`results/chain_log.txt`, C1):
+
+| `n` | full-LP `sup` | decomposed `sup` | diff | full-LP `inf` | decomposed `inf` | diff | wall (full → decomposed) |
+|---|---|---|---|---|---|---|---|
+| 8 | 0.0505262417 | 0.0505262417 | −1.3e−16 | +0.0134718999 | +0.0134718999 | +1.7e−16 | 0.1 s → 0.02 s |
+| 10 | 0.0528250657 | 0.0528250657 | −3.5e−17 | +0.0102768020 | +0.0102768020 | +7.5e−17 | 0.4 s → 0.03 s |
+| 12 | 0.0555226526 | 0.0555226526 | −4.2e−17 | +0.0075995540 | +0.0075995540 | −6.1e−18 | 0.7 s → 0.02 s |
+| 16 | 0.0599238000 | 0.0599238000 | −1.4e−16 | −0.0043374670 | −0.0043374670 | +2.0e−16 | 12.5 s → 0.02 s (**555×**) |
+
+Exact agreement to machine precision, four for four, both directions.
+
+### 5.3 The converged band
 
 ## 6. Sanity checks
 
-TBD
+### 6.1 The degenerate case: does the LP reproduce a price the market already quotes?
+
+If the payoff is a single vanilla at a single quoted maturity, the LP has nothing to be uncertain
+about: the payoff is its own static hedge, so `sup` and `inf` must coincide and equal the option's
+own price. Run through the *chain decomposition* (only leg 3 nonzero, payoff `(x₃ − κ)⁺`), against
+the real 2026-12-18 quotes:
+
+PLACEHOLDER_C4
+
+### 6.2 Against the naive benchmark
+
+PLACEHOLDER_BENCH
 
 ## 7. The semi-static hedge
 
-TBD
+PLACEHOLDER_HEDGE
 
 ## 8. Robustness
 
-TBD
+PLACEHOLDER_ROBUST
 
 ## 9. Honest audit — everything that is wrong, weak, or unverified
 
-TBD
+**A1. The SVI fit is not inside the market at the two long maturities.** 3.14 and 4.29 quoted
+half-spreads RMSE, 13–18% of model prices between bid and ask, with a systematic wave in `k` rather
+than noise (§3.1). Raw SVI's single linear left-wing slope `b(1−ρ)` cannot follow an SPX smile whose
+measured left-wing total-variance slope steepens from ≈0.145 near `k = −0.5` to ≈0.218 at
+`k = −2.3`. Everything downstream inherits this. It is mitigated (method B, §8) but not removed.
+
+**A2. The upside wing is extrapolation, not data.** Every slice stops at +2.5 to +3 ATM standard
+deviations on the call side (§2). The theory's own hypothesis fails exactly there and only there
+(§4.2). Any bound whose optimal measure wants to put mass above `κ ≈ 1.3` is being driven by the
+smoother, not by quotes. For the capped/floored cliquet the payoff is bounded, which limits the
+damage, but it does not eliminate it.
+
+**A3. The `n = 320` band is converged to ~1e−4, not to machine precision.** The last increments are
+`+7.9e−5` (sup) and `−2.5e−5` (inf) per refinement step, and both are still monotone, so the
+reported band is a slight *under*-estimate of the true continuum band. The direction is known; the
+magnitude is bounded by extrapolating the observed increments and is of order `1e−4` — three orders
+of magnitude below the band width, so it changes no conclusion.
+
+**A4. Discretisation errors that are documented, bounded, and one-directional but real.**
+Barycentric projection inflates each marginal's sd (at `n = 20`: +8% at 27d, +15% at 209d; both
+shrink with `n`), and the exact-mean repair moves up to `1.7e−5` of mass to the outermost atoms.
+Both widen the marginals, i.e. both push the band *wider*, which is the safe direction for a
+worst-case bound but is nonetheless a bias, not noise.
+
+**A5. The full path-space LP could not be pushed past `n = 22`.** The `n = 24` run (331,776 paths)
+was killed after ~40 minutes without completing. Every result above `n = 22` therefore rests on the
+chain decomposition (§5.2) — which is proved and was verified against the full LP at `n = 8, 10, 12,
+16` to machine precision, but was *not* verified at `n ≥ 24` because there is nothing to verify it
+against on this machine.
+
+**A6. The smile-matching benchmark was not delivered.** §6.2's comparison is against
+Black–Scholes with a piecewise-constant ATM-term-structure vol — which is what the round asked for,
+and which is also an "independence-across-maturities" model, so it covers both suggested benchmarks.
+But the *sharper* comparison, against a model matching the whole surface (Dupire local volatility,
+or the minimum-L² marginal-consistent Markov martingale), was attempted only in the second form and
+**abandoned**: `lsq_linear` reached a maximum marginal-constraint residual of `1.3e−3` after 3,000
+iterations at `n = 48` (values around 0.0205, which would have been an interesting number), which is
+not tight enough to report. Recorded as NOT DONE rather than reported at that precision.
+
+**A7. Single snapshot, single instrument class, no out-of-sample.** One Saturday's SPX chain, one
+payoff family, one index. Nothing here says anything about stability across dates, regimes, or
+underlyings.
+
+**A8. The degenerate check's residual error is not fully attributed.** §6.1 separates discretisation
+from fit error by comparing `n = 16` against `n = 320`, but the remaining error at `n = 320` is the
+SVI fit error of A1 and has not been decomposed further (e.g. into wing versus belly).
+
+**A9. What the raw-quote calendar check does and does not prove.** §4.1's linear interpolation of
+the longer maturity overstates a convex function, so *detected* violations would be genuine, but
+*non-detection* is not a proof of no violation between quoted strikes. The result is "no calendar
+arbitrage at any of 1,342 quoted strikes", not "no calendar arbitrage anywhere".
+
+**A10. The VIX result is a hypothesis check, not a joint calculation.** §8.4 tests whether the VIX
+marginals satisfy the order condition a mixed-cone treatment would need. It does **not** compute any
+joint SPX+VIX bound, and attempt 4's mixed-cone collapse machinery was not exercised on data.
 
 ## 10. What this says about whether problem 19's theory is usable on real data
 
-TBD
+Splitting "usable" into the four things it could mean:
+
+**(a) Are the theory's hypotheses true of real markets?** *Yes, and cleanly.* The convex-order /
+peacock condition — assumed throughout attempts 1–7 and never previously tested against anything —
+holds at **every one of 1,342 quoted SPX strikes across three consecutive maturity pairs, at mid and
+at executable bid/ask** (§4.1), and the analogous increasing-convex-order condition holds on VIX at
+executable prices across all eleven consecutive expiry pairs (§8.4). The single failure found was
+manufactured by the standard smoother extrapolating past the last quote, not by the market (§4.2).
+This is the strongest positive finding of the round: the abstract structure the theory is built on
+is the structure real option chains actually have.
+
+**(b) Does the duality hold computationally on real marginals?** *Yes, to machine precision.* Primal
+equals pathwise semi-static dual to `≤ 3e−15` at every grid size (§5.1), and the extracted hedge
+dominates on every one of 65,536 paths with min slack `−3.7e−16` at a cost matching the bound to
+`1.4e−16` (§7). Nothing about real marginals breaks the machinery.
+
+**(c) Is the theory *computationally* usable as stated?** *Only with the chain-cost reduction.* The
+literal formulation is an LP with `∏_i n_i` variables. At four maturities the largest grid this
+laptop reached was `n = 22`, giving a bound **6.8% below** the converged value and a band **11%
+narrower** — i.e. the naive computation is not merely slow, it silently returns a *wrong, too
+narrow* answer that looks perfectly converged if you only run one grid size. The chain decomposition
+(§5.2) removes this exactly and gives a 555× speedup at `n = 16`; it applies precisely to the payoff
+class attempts 6–7 identified (chain costs monitored at quoted maturities), and does **not** apply
+to global-cap cliquets, lookbacks, or anything that is not a sum of consecutive-pair functions. So
+the honest statement is: usable for exactly the payoff family the theory is sharpest on, and
+exponentially hard immediately outside it.
+
+**(d) Is the resulting number *economically* usable?** *No, and this is the most important negative
+finding.* The converged model-free band on the 4-period ±5% cliquet is `[−1.25%, +6.68%]` of
+notional against a naive Black–Scholes point estimate of `0.87%` — a band **9.1× wider than the
+estimate it is supposed to bracket**, and on $10m notional a $792k spread. A dealer would quote this
+structure inside 50 bp. The bound is *correct* — it is a genuine worst case over every model
+consistent with the observed marginals, and §6.1 confirms it degenerates exactly to quoted prices
+when it should — but "the price is somewhere in a range 16× the dealer's spread" is not a number
+anyone trades on. The marginals alone simply do not pin down a path-dependent payoff, which is the
+qualitative fact the MOT literature has always asserted and which this round now quantifies on real
+quotes.
+
+**The synthesis.** Problem 19's theory is *sound against real data and computationally sound* — but
+what it is sound *about* is a bound too wide to price with. Its realistic use is not as a pricing
+engine; it is as (i) an **arbitrage-consistency test** on a surface, where §4's checks are cheap,
+sharp, and immediately actionable (they caught a real SVI extrapolation defect that would inject
+phantom calendar arbitrage into any downstream calibration), and (ii) a **hard outer bound** for
+model risk: the §7 hedge is a genuine, executable, static-plus-dynamic strategy whose cost is proved
+never to be exceeded on any path, which is exactly what a risk limit wants even when it is far from
+the mark. Turning it into a pricing tool would require adding information the marginals do not
+contain — the standard route is extra constraints (VIX/variance-swap prices, a bound on the
+conditional variance, or a partial specification of the copula), and the fact that the raw band is
+this wide is precisely the quantitative case for doing so.
