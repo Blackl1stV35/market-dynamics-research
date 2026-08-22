@@ -67,8 +67,9 @@ code: `p19c_*.py`, `run_weekly_*.py`, `run_refine_*.py`, `run_repair_impact.py`.
 >
 > **And round 1's coarse-grid trap fired again, this time inverting the answer.** At `n = 32` the
 > W23 band is `0.0423` — **47% narrower** than M4, a spectacular apparent confirmation of the
-> hypothesis. At `n = 256` it is `0.1322`, **67% wider**. A single un-swept run would have produced
-> a confident and completely wrong positive result.
+> hypothesis. At `n = 256` it is `0.1322`, **67% wider**; the ordering across the four calendars is
+> still wrong at `n = 64`. A single un-swept run would have produced a confident and completely
+> wrong positive result.
 
 ---
 
@@ -434,14 +435,18 @@ brute-force `∏_i n_i` formulation), grid swept to `n = 256` per maturity.
 | `n` | M4 width | M7 width | W12 width | W23 width |
 |---|---|---|---|---|
 | 32 | 0.073882 | 0.089490 | 0.080310 | **0.042261** |
-| 64 | 0.077133 | 0.102824 | 0.107935 | *(infeasible before the §5 presolve fix)* |
+| 64 | 0.077133 | 0.102824 | 0.107935 | 0.090731 |
 | 128 | 0.078467 | 0.109503 | 0.123184 | 0.117955 |
 | **256** | **0.079168** | **0.112665** | **0.131020** | **0.132150** |
 
 **At `n = 32` the W23 band is 0.0423 and looks like a spectacular confirmation of the
 calendar-density hypothesis — 47% narrower than M4. At `n = 256` it is 0.1322, 67% *wider* than
-M4. The sign of the entire result flips between a coarse grid and a converged one.** This is round
-1's §5.2 trap firing again, in the most damaging possible direction: a single coarse run would have
+M4. The sign of the entire result flips between a coarse grid and a converged one**, and even at
+`n = 64` the ordering is still wrong (W23 at 0.0907 below both M7 and W12; it only settles from
+`n = 128`). The W23 column moves by **3.1×** between the coarsest and finest grid while M4's moves
+by 7%, because a denser calendar needs a finer grid to resolve its shorter, narrower legs.
+
+This is round 1's §5.2 trap firing again, in the most damaging possible direction: a single coarse run would have
 produced a confident, publishable, and completely wrong positive result. The lesson round 1 drew —
 "anyone running this pipeline needs a grid-refinement sweep as a first-class step, not a robustness
 afterthought" — is now supported by a case where skipping it would have inverted the conclusion
