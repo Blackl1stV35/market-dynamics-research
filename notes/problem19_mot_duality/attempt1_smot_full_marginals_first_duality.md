@@ -28,8 +28,9 @@ PROVEN-modulo (proof here relies on a precisely-cited external theorem used as a
 NUMERICAL (machine-checked on discretized instances, no proof), OPEN (precisely stated, not
 resolved).
 
-Code: `research/problem19_mot_duality/` (LP experiments on discretized instances). Results
-quoted in §8 are read from `research/problem19_mot_duality/results_p19_lp.json`.
+Code: `research/problem19_mot_duality/p19_smot_lp.py` (LP experiments on discretized
+instances). Results quoted in §8 are read from
+`research/problem19_mot_duality/results/p19_lp_results.json`.
 
 ---
 
@@ -501,11 +502,13 @@ and the marginal constraints give
 Let `k → ∞`: at the good time `τ`, `X_τ` converges in law and fact (3) upgrades weak
 convergence of the continuous functional `φ_K` to convergence of expectations:
 `E^{P^{m_k}}[φ_K(X_τ)] → E^P[φ_K(X_τ)]`. Then let `M ↑ ∞` and `ε ↓ 0`: `a ↑ τ` (mesh
-`→ 0`) so `µ_a(φ_K) → µ_{τ−}(φ_K)` (monotone limit), and `b ↓ τ` so
-`µ_b(φ_K) → µ_τ(φ_K)` (right-continuity of the PCOCD; `φ_K` is continuous of linear
-growth, and the `W1`-type convergence needed is supplied by weak right-continuity plus the
-monotone bound `µ_b(φ_K) ↓`). Since `τ ∈ D`, `µ_{τ−}(φ_K) = µ_τ(φ_K)`, and the sandwich
-closes:
+`→ 0`) so `µ_a(φ_K) → µ_{τ−}(φ_K)` (monotone limit; if `τ` itself is a grid point the limit
+is `µ_τ(φ_K)` directly). For `b ↓ τ`: the put is unbounded so weak right-continuity alone is
+not enough, but the tails are cd-dominated UNIFORMLY IN `b`: for `M > 0`,
+`µ_b(φ_K) − µ_b(φ_K ∧ M) = µ_b((K − M − x)⁺) ≤ µ_1((K − M − x)⁺)` (the excess is itself a
+put, and `b ≤ 1` in `≤_cd`), which vanishes as `M → ∞` by integrability of `µ_1`; with
+`µ_b(φ_K ∧ M) → µ_τ(φ_K ∧ M)` (bounded continuous, weak right-continuity) this gives
+`µ_b(φ_K) → µ_τ(φ_K)`. Since `τ ∈ D`, `µ_{τ−}(φ_K) = µ_τ(φ_K)`, and the sandwich closes:
 
     E^P[(K − X_τ)⁺] = µ_τ((K − x)⁺)     for all K ∈ Q, hence all K ∈ R      (5.3)
 
@@ -574,13 +577,13 @@ Since `µ ↦ B(µ)` is `W1^T`-continuous, it suffices to prove usc of `µ ↦ P
 *(ii) usc of `P_ε`.* Let `µ^n → µ` in `W1^T`, `P^n ∈ 𝒮_ε(µ^n)` with
 `limsup_n P_ε(µ^n) = limsup_n E^{P^n}[ξ]`. Theorem 5.1(i) yields `P^{n_k} ⇒*_D P ∈ 𝒮` with
 countable exceptional `𝒯`. Frozenness passes to the limit: for good `u < v` in the same window
-`(t_k, t_k + ε_k)`, the pair `(X_u, X_v)` under `P^{n_k}` is supported on the closed diagonal
+`(t_i, t_i + ε_i)`, the pair `(X_u, X_v)` under `P^{n_k}` is supported on the closed diagonal
 `{x = y}`; the weak limit is too, so `X_u = X_v` `P`-a.s.; right-continuity extends this to the
-closed-left window including `t_k`. Marginal identification at grid times NOW works despite `T`
-finite — the entire point of freezing: pick good `u ∈ (t_k, t_k + ε_k)`; then
-`P∘X_{t_k}^{-1} = P∘X_u^{-1} = w-lim_k P^{n_k}∘X_u^{-1} = w-lim_k P^{n_k}∘X_{t_k}^{-1}
-= w-lim µ^n_{t_k} = µ_{t_k}`. (Compare Example 3.2 / [GTT, Ex. 3.8]: freezing excludes the
-escape jump on `[t_k, t_k+ε_k)`.) Hence `P ∈ 𝒮_ε(µ)`. Finally, in the Skorokhod-representation
+closed-left window including `t_i`. Marginal identification at grid times NOW works despite `T`
+finite — the entire point of freezing: pick good `u ∈ (t_i, t_i + ε_i)`; then
+`P∘X_{t_i}^{-1} = P∘X_u^{-1} = w-lim_k P^{n_k}∘X_u^{-1} = w-lim_k P^{n_k}∘X_{t_i}^{-1}
+= w-lim_k µ^{n_k}_{t_i} = µ_{t_i}`. (Compare Example 3.2 / [GTT, Ex. 3.8]: freezing excludes
+the escape jump on `[t_i, t_i+ε_i)`.) Hence `P ∈ 𝒮_ε(µ)`. Finally, in the Skorokhod-representation
 picture of `⇒*_D`, a.s. `S*`-convergent versions ALSO converge at the grid times `t_i`, `i < m`
 (choose a good `u` in the `i`-th window: `ω^n_{t_i} = ω^n_u → ω_u = ω_{t_i}`), so Assumption
 6.1(A) applies, `ξ` is bounded above, and Fatou gives
@@ -614,8 +617,11 @@ If `P̃ ≡ −∞` then both sides of (6.2) are `−∞` (with the conventions 
 `E^P[ξ] = −∞` for every `P ∈ 𝒮` forces the inner sup in (6.2) to `−∞` for every `λ`), and
 we are done; so assume `P̃` proper. `(M^T, Λ-weak)` is a Hausdorff locally convex space with
 dual `Λ^T` ([GTT, Lemma 4.2 / Theorem A.2] — pure measure-functional analysis, no martingale
-content; used as a black box). Fenchel–Moreau for proper concave usc functions gives
-`P̃ = P̃**`, i.e. for `µ ∈ 𝒫^T_cd`:
+content; used as a black box). Upper semicontinuity of the EXTENSION in the topology of `M^T`
+follows from `W1^T`-usc on the closed convex set `𝒫^T_cd` (on which the `M`-topology is
+exactly the `W1`-topology, [GTT, §4.1]) together with `P̃ ≡ −∞ off it` — this passage is
+used by [GTT, proof of Thm 3.11(i)] in identical form and we import it as is. Fenchel–Moreau
+for proper concave usc functions gives `P̃ = P̃**`, i.e. for `µ ∈ 𝒫^T_cd`:
 
     P(µ) = inf_{λ∈Λ^T} { µ(λ) + sup_{ν∈M^T} ( P̃(ν) − ν(λ) ) }
          = inf_{λ∈Λ^T} { µ(λ) + sup_{ν∈𝒫^T_cd} ( P(ν) − ν(λ) ) }.
@@ -629,8 +635,9 @@ Definition 2.1; `≤_cd`-monotonicity as derived in Definition 2.2; right-contin
 
 **Theorem 6.5 (first duality with a CONTINUUM of marginals — the headline). PROVEN (modulo
 the same cited inputs).** Let `T = [0,1]`, `µ ∈ 𝒫^{[0,1]}_cd`, and let `ξ` be bounded from
-above, `S*`-usc, and such that Assumption 6.1 holds for every finite grid of some (equivalently,
-by Theorem 5.3, every) mesh-vanishing refining sequence `(G_m)` with `{0,1} ⊆ G_m`. Then
+above, `S*`-usc, and such that Assumption 6.1 holds for every finite grid of some
+mesh-vanishing refining sequence `(G_m)` with `{0,1} ⊆ G_m` (one such sequence suffices:
+Theorem 5.3 makes the primal limit grid-independent). Then
 
     P(µ) = D1(µ),   with λ ranging over finitely many maturities in [0,1].  (6.3)
 
@@ -649,8 +656,8 @@ candidates. By Theorem 6.4 (grid marginals `(µ_t)_{t∈G_m}` form a finite PCOC
 5.3: `P(µ) = lim_m P(µ|G_m) = lim_m D1(µ|G_m) ≥ D1(µ) ≥ P(µ)`, the last step weak duality.
 All terms coincide. ∎
 
-**Remark 6.6 (dimension).** Everything up to Theorem 5.1, and Theorems 6.2–6.4, is
-dimension-free once stated with the componentwise partial order (Lemma 4.1's Jensen arguments
+**Remark 6.6 (dimension).** Everything up to Theorem 5.1, and Proposition 6.2 through Theorem
+6.4, is dimension-free once stated with the componentwise partial order (Lemma 4.1's Jensen arguments
 hold verbatim; Jakubowski's criterion applies coordinatewise). The two places `d = 1` is used:
 the nonemptiness inputs (Nutz–Stebegg / Ewald–Yor are one-dimensional), and — decisively — the
 put-sandwich identification in Theorem 5.3: in `R^d` the natural sandwich functionals
@@ -673,12 +680,145 @@ is the sharpest next-round target (§9), not attempted here.
 
 ## 7. Honest scope audit: what is genuinely new vs. transcription
 
-(to be filled: §7)
+This round deliberately follows the GTT architecture, so the audit must separate real
+mathematical content from bookkeeping. Item by item:
+
+| item | status | new vs. [GTT]/[BDN]? |
+|---|---|---|
+| Ex. 3.1 (no time-0 constraint ⇒ tightness+attainment fail) | PROVEN | new; no martingale analogue (there `E∣X_t∣ ≤ E∣X_1∣`) |
+| Ex. 3.2 (intermediate marginals not UI; escaping mass) | PROVEN | new; the martingale UI estimate [GTT (3.3)] provably has no SMOT counterpart |
+| Lemma 4.1 (monotone-convex transforms) | PROVEN | classical-style, but 4.1(ii) as a LIMIT-PASSAGE device is the note's key move |
+| Lemma 4.2 (uniform moments/tails from endpoints) | PROVEN | new in this form (endpoint-only control, `{0,1} ⊆ T` essential by Ex. 3.1) |
+| Thm 4.3 (closedness of `𝒮` under `⇒*_D`, one-sided Fatou + truncation + backward-supermartingale bookkeeping) | PROVEN | the technical core; replaces [GTT]'s two-sided-UI passage, which Ex. 3.2 kills |
+| Thm 5.1 (S-tightness + stability of `𝒮(µ)`) | PROVEN | assembly: Jakubowski's criterion is natively supermartingale — the tightness input is FREE; the closedness input is Thm 4.3 |
+| Cor. 5.2 (existence of optimal SMOT plan, `T₀ = T`) | PROVEN | new at this generality (BDN get existence only under their Assumption 3.1 via explicit construction) |
+| Thm 5.3 (continuum→finite reduction, `T = [0,1]`) | PROVEN | new; the put-sandwich identification replaces [GTT]'s two-sided-UI identification and only needs the DOWNWARD-UI side that survives |
+| Rmk 5.4 (right-isolated-`T` obstruction; proof-level gap flagged in [GTT, Prop 3.15(i)]) | OPEN (located) | new observation |
+| Prop. 6.2, Lemma 6.3, Thm 6.4 (finite-`T` first duality) | PROVEN-modulo ([GTT, Thm A.2] dual-space identification; Fenchel–Moreau) | proof structure mirrors [GTT §4]; supermartingale-specific repairs: freezing preserves supermartingality (time-change lemma), mixture-stability via the linear reformulation, constants via Lemma 4.2 |
+| Thm 6.5 (continuum first duality) | PROVEN-modulo (same inputs) | new; the SMOT headline |
+| E1–E3 numerics | NUMERICAL | supporting, exact LPs |
+
+**What this does NOT overlap with [BDN]:** their cost `C` is unbounded and not S-usc (quadratic
+variation is not an S-continuous functional), so Theorem 6.5 does not contain their duality;
+conversely their result covers exactly one cost family and needs densities + dispersion, so it
+does not contain Theorem 6.5. The two results meet only at the problem formulation. A shared
+corollary is worth recording: for costs in the INTERSECTION (bounded-above S-usc costs, e.g.
+`ξ(ω) = g(∫₀¹ φ(t,ω_t)dt, ω_1)` with `g` usc bounded above), our theorem gives BDN-style
+robust-pricing content with NONE of their marginal regularity.
+
+**What is imported wholesale:** the S-topology toolkit (Jakubowski; GTT's recollection), the
+dual-space identification `M* = Λ` [GTT, Thm A.2], Fenchel–Moreau, Doob's backward
+(super)martingale convergence, Lévy's downward theorem, the Ewald–Yor nonemptiness
+characterization, Nutz–Stebegg's one-period Strassen. Each use is flagged at point of use.
 
 ## 8. Numerical exploration (discrete LP instances)
 
-(to be filled: §8)
+Code: `research/problem19_mot_duality/p19_smot_lp.py`; results:
+`research/problem19_mot_duality/results/p19_lp_results.json` (wall time `6.0 s`;
+deterministic, no seeds). Setup: times `0..6`, states `{−2,−1,0,1}` (`16384` paths), marginal
+family = the marginal flow of an explicit reference supermartingale (interior drift `−0.10`,
+absorbing floor; PCOCD property machine-checked on a put grid), path-dependent bounded cost
+`ξ = tanh(mean(x)) + 0.4·exp(−(x_6+1)²)`. All values are exact LPs (HiGHS), supermartingale
+constraints imposed at EVERY prefix history (5460 inequality rows), marginals at the
+constrained times only. Every number below is read from the JSON.
+
+**E1 (Theorem 5.3 in microcosm).** Values along the nested grids
+`{0,6} ⊂ {0,3,6} ⊂ {0,2,3,5,6} ⊂ {0,…,6}`:
+
+    0.235444  ↓  0.062943  ↓  −0.016408  ↓  −0.063571        (monotone: PASS)
+
+The coarse-to-full gap `0.299` is large — with only endpoint quotes the robust price of this
+path-dependent claim is badly loose; the continuum (here: all seven times) is what the
+reduction theorem is FOR.
+
+**E2 (Theorem 6.4's dual structure).** On the full grid: primal `−0.06357069180456684`, dual
+value reconstructed from the LP multipliers `−0.06357069180456698`, gap `1.4e−16` (LP strong
+duality is of course exact — this is a sanity check of the construction, not evidence for the
+theorem). The structural content: ALL `5460` multipliers on the supermartingale drift rows have
+one sign (max `−0.0`, min `−0.0561`; `94` active), i.e. the discrete dynamic hedge `H = −y ≥ 0`
+— the exact discrete shadow of the `H ≥ 0` ("no short-selling") constraint in BDN's
+continuous-time dual, emerging from the LP rather than being imposed.
+
+**E3 (Example 3.2 quantitatively).** Maximize `E[(X_3 − 0.5)⁺]` (upper tail at an
+UNCONSTRAINED midpoint). Martingale plans with terminal law `µ_6` obey the ceiling
+`µ_6((x−0.5)⁺) = 0.1018675`; the martingale LP attains EXACTLY the ceiling (`0.1018675`,
+equality to machine precision — `(X−K)⁺` submartingale, tight). The supermartingale LP
+(constrained at BOTH `0` and `6`, i.e. a strictly harder constraint set) reaches
+`0.333333 = 1/3`: excess `0.2315` above any martingale bound. The value `1/3` matches the
+hand-computation of the escape mechanism exactly: jump `0 → 1` w.p. `p` compensated by
+`0 → −2` requires `p ≤ 2/3`, and tail `= (1 − 0.5)·p ≤ 1/3`, achieved and then drifted away —
+upward mass invisible to every constrained marginal. This is the phenomenon that Theorem 4.3's
+one-sided argument is built to survive.
 
 ## 9. What remains of the grand challenge; sharpest next-round target
 
-(to be filled: §9)
+Against the problem-19 statement (a) existence / (b) strong duality / (c) uniqueness for
+continuum-marginal (S)MOT with general path-dependent costs:
+
+- **(a) existence** — SETTLED at this round's generality for SMOT: Corollary 5.2 (any `T` with
+  `T₀ = T`, in particular the full continuum; S-usc bounded-above costs; no marginal
+  regularity). Martingale case was already [GTT, Prop 3.15(ii)]. Remaining: costs that are not
+  S-usc or not bounded above (BDN's quadratic-variation family; lookback SELLER'S prices, since
+  `sup` is only S-lsc); attainment there is genuinely open, and Example 3.1 warns that
+  boundedness/semicontinuity are not decorative.
+- **(b) duality** — the FIRST (Kantorovich/marginal-penalization) layer is now PROVEN for SMOT
+  with the continuum of marginals (Theorem 6.5). The remaining layer is the PATHWISE semi-static
+  superhedging duality `D1 = D2^s = D3^s` (sign-constrained dynamic hedge). For martingales GTT
+  close this via dynamic programming; for supermartingales it is open and is the sharpest
+  next-round target (below). Beyond that: quasi-sure formulations for MEASURABLE (non-usc)
+  costs, i.e. the BNT program in continuous time — open even for martingales beyond one period.
+- **(c) uniqueness** — untouched, here and in the literature at any comparable generality
+  (BDN's Brenier-type uniqueness needs Spence–Mirrlees + Dispersion; problem-19-general
+  uniqueness may well be FALSE without such structure; a counterexample hunt is a reasonable
+  future round).
+
+**Sharpest next-round target (recommendation): `D1(µ) = D3^s(µ)` for finitely many marginals.**
+Concrete plan with the obstacles named: (1) adapt [GTT §5]'s discretization of path space to
+supermartingale models — their concatenation/DPP arguments need the class `𝒮` to be stable
+under conditioning and finite pasting (both hold; the linear reformulation in Lemma 6.3(i)
+makes the verifications one-liners); (2) the dynamic part of the discretized dual inherits
+`H ≥ 0` from one-period SMOT duality (Nutz–Stebegg's dual has `h ≥ 0` on the relevant
+region); (3) the delicate step is [GTT]'s passage from discretized to pathwise strategies
+(their Lemmas 5.10–5.12, the `f_ε`/`b_ε` machinery) — the time-change lemmas carry over
+(Proposition 6.2(i)), but the supermartingale version of their Assumption 3.10(2)
+(backward-freeze) must be re-checked, since backward freezing shifts mass AGAINST the drift.
+A full round's work, well-posed. Secondary targets, in order of expected value:
+(i) close Remark 5.4's general-`T` reduction (both martingale and supermartingale) — likely a
+short sharp round: either an S-usc-value argument at right-isolated times or a genuine
+value-gap counterexample, EITHER outcome publishable-grade for this note's ledger;
+(ii) `R^d` (Remark 6.6) — needed before any honest SPX/VIX (joint two-curve) application;
+(iii) uniqueness counterexample hunt under full marginals.
+
+**Relation to this research program's applied thread:** none direct this round (this is the
+theory ledger); the financial reading of Theorem 6.5 (Remark in §6) is the structural
+statement that a continuum of vanilla quotes prices path-dependent claims on
+dividend/carry-bearing assets through finitely many maturities at a time, with a long-only
+dynamic residual hedge — the `H ≥ 0` sign structure the LP dual reproduced unprompted.
+
+---
+
+## References (primary, as read this round)
+
+- M. Beiglböck, P. Henry-Labordère, F. Penkner, *Model-independent bounds for option prices:
+  a mass transport approach*, Finance Stoch. 17(3), 2013. (arXiv:1106.5929)
+- M. Beiglböck, M. Nutz, N. Touzi, *Complete duality for martingale optimal transport on the
+  line*, Ann. Probab. 45(5), 2017. (arXiv:1507.00671)
+- G. Guo, X. Tan, N. Touzi, *Tightness and duality of martingale transport on the Skorokhod
+  space*, SPA 127(3), 2017. (arXiv:1507.01125) **[GTT]**
+- E. Bayraktar, S. Deng, D. Norgilas, *Supermartingale Brenier's theorem with full-marginals
+  constraint*, Frontiers of Mathematical Finance, 2023. (arXiv:2212.14174) **[BDN]**
+- M. Nutz, F. Stebegg, *Canonical supermartingale couplings*, Ann. Probab. 46(6), 2018.
+  (arXiv:1609.02867)
+- C.-O. Ewald, M. Yor, *On peacocks and lyrebirds…*, Math. Finance 28, 2018 (PCOCD
+  characterization; cited via [BDN, §2.2]).
+- J. Guyon, *The joint S&P 500/VIX smile calibration puzzle solved*, SSRN 3397382 / Risk 2020;
+  J. Guyon, F. Bourgey, *Fast exact joint S&P 500/VIX smile calibration in discrete and
+  continuous time*, SSRN 4315084.
+- C. Che, H. Lin, Y. Yang, G. Hu, L. Fang, *SPX–VIX risk computations via perturbed optimal
+  transport*, arXiv:2603.10857 (2026).
+- S. Deng, G. Guo, D. Norgilas, *Stability of supermartingale optimal transport problems*,
+  arXiv:2603.27940 (2026).
+- A. Jakubowski, *A non-Skorokhod topology on the Skorokhod space*, EJP 2, 1997.
+- Doob backward supermartingale convergence: C. Dellacherie, P.-A. Meyer, *Probabilities and
+  Potential B*, V.30; D. Revuz, M. Yor, *Continuous Martingales and Brownian Motion*, II.(2.3).
+- C. Villani, *Optimal Transport: Old and New*, Thm 6.9 (`W1` ⟺ weak + first moments).

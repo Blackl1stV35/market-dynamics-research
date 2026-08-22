@@ -1,0 +1,76 @@
+{
+  "config": {
+    "N": 6,
+    "states": [
+      -2,
+      -1,
+      0,
+      1
+    ],
+    "n_paths": 16384
+  },
+  "E1_reduction": {
+    "rows": [
+      {
+        "grid": [
+          0,
+          6
+        ],
+        "value": 0.2354440932831185
+      },
+      {
+        "grid": [
+          0,
+          3,
+          6
+        ],
+        "value": 0.06294284483607483
+      },
+      {
+        "grid": [
+          0,
+          2,
+          3,
+          5,
+          6
+        ],
+        "value": -0.01640821657000161
+      },
+      {
+        "grid": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "value": -0.06357069180456684
+      }
+    ],
+    "monotone_nonincreasing": true,
+    "gap_full_vs_coarsest": 0.2990147850876853
+  },
+  "E2_duality": {
+    "primal": -0.06357069180456684,
+    "dual_from_multipliers": -0.06357069180456698,
+    "abs_gap": 1.3877787807814457e-16,
+    "ineq_dual_max": -0.0,
+    "ineq_dual_min": -0.05612027928200081,
+    "n_active_smg_constraints": 94,
+    "n_smg_constraints": 5460,
+    "sign_constraint_H_nonneg_ok": true
+  },
+  "E3_escaping_mass": {
+    "R": 0.5,
+    "mid_time": 3,
+    "supermartingale_max_tail_constrained_0_and_N": 0.33333333333333337,
+    "martingale_max_tail_constrained_N_only": 0.1018675,
+    "martingale_ceiling_muN": 0.1018675,
+    "martingale_respects_ceiling": true,
+    "supermartingale_exceeds_ceiling": true,
+    "excess": 0.23146583333333337
+  },
+  "wall_time_sec": 6.063126802444458
+}
