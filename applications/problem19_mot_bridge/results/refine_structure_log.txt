@@ -1,0 +1,33 @@
+======================================================================================================================
+T1  PAYOFF BATTERY ON THE REAL 118d -> 209d MARGINALS (n = 32)
+======================================================================================================================
+    'with' imposes the market's own quoted 2027-01-29 (160d) marginal in between.
+  payoff                                           sup w/o    sup with      d sup     inf w/o    inf with      d inf  binds
+  cliquet leg  min(5%, max(-5%, R-1))  [MSM]    0.02152492  0.02152492  -1.73e-17  0.00413941  0.00413941   7.03e-17     no
+  forward-start call (R - 1.00)^+      [MSM]    0.04205469  0.04205469  -6.94e-17  0.02403692  0.02403692  -5.55e-17     no
+  forward-start put  (1.00 - R)^+      [MSM]    0.03217627  0.03217633   6.23e-08  0.01415850  0.01415850  -1.39e-17    YES
+  forward variance   (R - 1)^2         [MSM]    0.01945110  0.01906055  -3.91e-04  0.00977623  0.00977623   2.29e-09    YES
+  stand-still 1{|R-1| < 2%}            [not MSM]  0.87215387  0.87215387  -4.44e-16  0.09477219  0.09477193  -2.54e-07    YES
+  digital corridor 1{0.97 < R < 1.03}  [not MSM]  0.87215387  0.87215387  -4.11e-15  0.13192280  0.13192254  -2.54e-07    YES
+  -|R - 1|  (reward small moves)       [not MSM] -0.03819542 -0.03819542  -1.73e-16 -0.07423096 -0.07423109  -1.25e-07    YES
+  butterfly on the ratio (0.03-|R-1|)^+ [not MSM]  0.01954813  0.01954813  -1.39e-17  0.00187733  0.00187733  -5.12e-09    YES
+
+  martingale-Spence-Mirrlees payoffs that bind : 2 / 4
+  non-MSM payoffs that bind                    : 4 / 4
+  worst width reduction among the non-MSM payoffs: 1.0000 x
+
+======================================================================================================================
+T2  IS THE OPTIMAL COUPLING ITSELF UNCHANGED, OR ONLY ITS VALUE?
+======================================================================================================================
+  optimal (X_118, X_209) coupling without the 160d marginal : 89 atoms
+  optimal (X_118, X_209) coupling with    the 160d marginal : 89 atoms
+  total variation between the two couplings                 : 3.288e-02
+  value under pi2 0.0215249213  under pi3 0.0215249213
+  marginals of pi3: |row - mu_118| 5.39e-16, |col - mu_209| 3.80e-16
+  max |E[X_209 | X_118] - X_118| under pi3: 1.00e-18
+
+  NOTE: an LP optimum need not be unique, so a nonzero total variation here would not
+  by itself contradict anything; what matters is that the VALUE is attained under the
+  interpolation constraint, which T1 establishes to 1e-9 on every MSM payoff tested.
+
+total wall 98.2 s

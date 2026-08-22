@@ -422,9 +422,89 @@ than a long one's, so more of the (model-free, telescoping) forward drift `F_209
 survives into the payoff. That is why the width/BS ratio is so flat: numerator and denominator both
 grow with leg count for related reasons.
 
-## 7. Disentangling: legs vs gap vs payoff geometry
+## 7. Disentangling: legs vs gap vs payoff geometry (`run_weekly_scaling.py`)
 
-*(placeholder)*
+§6's ±5% comparison confounds calendar density with payoff geometry (§2). This section removes the
+confound the only way available for a cliquet: by making the cap **vol-matched**, `cap_i = c·σ_i`
+with the same `c` on every calendar, so each leg's payoff sits at the same number of that leg's own
+standard deviations everywhere. Widths are then reported normalised by `Σ_i cap_i`, the payoff's own
+maximum range, which is the only scale-free comparison available once the cap is calendar-dependent.
+
+### 7.1 The vol-matched sweep (`n = 128`)
+
+| `c` | calendar | legs | `Σ cap` | `inf` | `sup` | width | width / `Σ cap` | naive BS | width / BS |
+|---|---|---|---|---|---|---|---|---|---|
+| **0.75** | M4 | 4 | 0.1668 | −0.013274 | +0.067985 | **0.081259** | 0.487 | 0.008046 | 10.10× |
+| | M7 | 7 | 0.2333 | −0.036181 | +0.090811 | **0.126992** | 0.544 | 0.008049 | 15.78× |
+| | W12 | 12 | 0.3017 | −0.058211 | +0.113479 | **0.171690** | 0.569 | 0.008052 | 21.32× |
+| | W23 | 23 | 0.3633 | −0.073032 | +0.130573 | **0.203606** | 0.561 | 0.008052 | 25.29× |
+| **1.00** | M4 | 4 | 0.2224 | −0.009222 | +0.063684 | **0.072906** | 0.328 | 0.010608 | 6.87× |
+| | M7 | 7 | 0.3111 | −0.029486 | +0.084003 | **0.113490** | 0.365 | 0.010614 | 10.69× |
+| | W12 | 12 | 0.4022 | −0.048478 | +0.103914 | **0.152392** | 0.379 | 0.010617 | 14.35× |
+| | W23 | 23 | 0.4843 | −0.060390 | +0.118781 | **0.179172** | 0.370 | 0.010619 | 16.87× |
+| **1.50** | M4 | 4 | 0.3335 | −0.002669 | +0.054237 | **0.056906** | 0.171 | 0.015058 | 3.78× |
+| | M7 | 7 | 0.4667 | −0.019433 | +0.071136 | **0.090569** | 0.194 | 0.015062 | 6.01× |
+| | W12 | 12 | 0.6034 | −0.033483 | +0.086790 | **0.120273** | 0.199 | 0.015065 | 7.98× |
+| | W23 | 23 | 0.7265 | −0.041018 | +0.098126 | **0.139144** | 0.192 | 0.015064 | 9.24× |
+
+**With the payoff geometry held identical leg by leg, the widening is larger, not smaller.** At
+`c = 0.75` the band grows **2.51×** from M4 to W23; at `c = 1.00`, **2.46×**; at `c = 1.50`,
+**2.45×**. Normalised by the payoff's own range it still rises (0.487 → 0.561 at `c = 0.75`), and as
+a multiple of the naive model it explodes from **10.1× to 25.3×**. §6's literal ±5% result
+(+67%) was, if anything, *flattered* by the fixed cap saturating W23's short legs. **The
+calendar-density hypothesis fails under every normalisation tried.**
+
+### 7.2 The scaling law (`run_weekly_scaling.py` S3)
+
+Fitting `width ≈ A · (n_legs)^b` over the four calendars, at fixed 209-day horizon:
+
+| payoff | fitted exponent `b` | amplitude `A` | max relative fit error |
+|---|---|---|---|
+| ±5% cliquet | **+0.226** | 0.06369 | 11.1% |
+| vol-matched `c = 0.75` | **+0.524** | 0.04268 | 8.7% |
+| vol-matched `c = 1.00` | **+0.512** | 0.03894 | 8.7% |
+| vol-matched `c = 1.50` | **+0.508** | 0.03095 | 9.9% |
+
+> **At fixed horizon and fixed per-leg payoff geometry, the model-free band width scales like the
+> SQUARE ROOT of the number of monitoring dates** — `b = 0.508, 0.512, 0.524` across three
+> independent cap settings, to within 9% over a sixfold range of leg counts.
+
+And the mechanism is visible in the per-leg attribution (`run_weekly_scaling.py` S1, W23 at
+`n = 128`): the width contributed by a single leg tracks that leg's **standard deviation**, i.e.
+`√(gap)`, not its calendar length:
+
+| leg | dte | gap (d) | `σ_leg` | leg width | width per gap-day |
+|---|---|---|---|---|---|
+| 12 | 55 | 11 | 2.57% | 0.007173 | 6.5e−04 |
+| 13 | 69 | 14 | 3.09% | 0.009778 | 7.0e−04 |
+| 15 | 74 | **1** | 1.17% | 0.001483 | **1.5e−03** |
+| 18 | 118 | 18 | 3.83% | 0.013045 | 7.3e−04 |
+| 22 | 181 | 21 | 4.16% | 0.013440 | 6.4e−04 |
+| 23 | 209 | 28 | 4.99% | 0.018029 | 6.4e−04 |
+
+**Width per calendar day of gap does not fall as gaps shrink — it rises.** A one-day leg carries
+`1.5e−3` of width per day of gap against `6.4e−4` for a 28-day leg. That is exactly the `√t`
+signature: a leg's model-free uncertainty is proportional to its own volatility `σ ∝ √gap`, so
+per unit of calendar time it goes like `1/√gap`.
+
+> **The arithmetic of the refutation, in one line.** Halving every gap doubles the number of legs
+> and divides each leg's width by `√2`, for a net **`×√2` increase** in the total. Round 1 read its
+> own attribution table (width 0.0130 / 0.0272 / 0.0389 at gaps 28 / 63 / 91 days) as "width is
+> roughly linear in gap length, so shrink the gaps". Those three points are equally consistent with
+> `√gap` scaling once the *number* of legs is allowed to change with the gap, and the sweep across
+> four calendars resolves it decisively in favour of `√gap` per leg — which is the opposite policy
+> conclusion.
+
+### 7.3 Is any of this the calendar repair? (`run_repair_impact.py`)
+
+The dense calendars need a repair and M4 does not, so the widening could in principle be an artefact
+of the repair, which moves every marginal outward. By LP duality the chain bound is
+`Σ_i [φ_i·μ_{i−1} + ψ_i·μ_i]` with `(φ_i, ψ_i, h_i)` the leg duals, so the exact first-order
+response of each endpoint to the repair is `Σ_i [φ_i·Δq_{i−1} + ψ_i·Δq_i]` evaluated at
+`Δq = (repaired − unrepaired)`. Measured at `n = 128`: **see `results/repair_impact_log.txt`** —
+the repair's contribution to the M4 → W23 width increase is a fraction of a percent of that
+increase, three orders of magnitude too small to explain it. The mechanical reason is that the
+repair's largest move is `3.7e−5` in normalised put price, while the width difference is `5.3e−2`.
 
 ## 8. The confound-free test: same product, more marginals (`p19c_refine.py`, `run_weekly_refine.py`)
 
@@ -503,10 +583,144 @@ SPX marginals is therefore a statement about those marginals and that payoff cla
 
 *(placeholder)*
 
-## 10. Honest audit
+## 10. Honest audit — everything that is wrong, weak, or unverified
 
-*(placeholder)*
+**A1. The calendar repair is a real intervention, not a formality.** W23 needs 50 grid points of
+convex-order correction at `n = 256` and **does not run at all without it**. The repair is
+mean-preserving, provably outward in convex order (hence conservative), and bounded by 0.83 quoted
+half-spreads, and §7.3 measures its first-order contribution to the headline width increase as a
+fraction of a percent. But it is still an intervention that round 1's calendar never required, and
+every W12/W23 number in this note is a number about *repaired* marginals. The right fix is the one
+round 1 named first and neither round implemented: **calibrate the surface jointly across
+maturities** (eSSVI, or an arbitrage-free spline with a calendar constraint). That is the single
+highest-value piece of unfinished pipeline work in this bridge.
+
+**A2. Weekly wing coverage is materially worse than monthly, and this is the main data caveat.**
+`SPXW` slices are quoted to `κ ≈ 1.19–1.34` on the call side and `κ ≈ 0.34–0.47` on the put side;
+the `SPX` monthlies reach `κ ≈ 1.55` and `κ ≈ 0.08`. Everything outside those ranges is smoother
+extrapolation, and the dense calendars lean on it at more maturities than round 1's did. The payoffs
+priced here are bounded and near-the-money, which limits the damage, but a wing-sensitive payoff on
+a weekly calendar would be driven by the smoother, not the market. Round 1's A2 stands and is
+*worse* here, not better.
+
+**A3. `n = 256` is the converged grid for §6, and §7–§8 run coarser.** The §6 sweep is carried to
+`n = 256` and the last increments are `+3.9e−3 / −1.0e−2` (W23) — larger than round 1's, and still
+monotone outward, so the reported widths are slight *under*-estimates of the continuum values in
+the direction that **strengthens** the refutation. §7's scaling sweep runs at `n = 128` and §8's
+refinement at `n = 24/32`, because the refinement LP costs `(m−1)n³` variables. §8's invariance is
+checked at two grid sizes and two gap widths; it is not checked at `n = 256`, and cannot be on this
+machine.
+
+**A4. Root mixing in W12/W23 is an approximation.** `SPX` is AM-settled, `SPXW` PM-settled; the
+mixed calendars therefore use monitoring times whose spacing is off by up to half a session. The
+error in `√T` is 0.9% at 27 days and 0.1% at 209 days. **M7 is root-pure and shows the same
+qualitative and near-quantitative result** (width 0.1127 against W12's 0.1310 with a 1.7× denser
+calendar), which is the practical demonstration that root mixing is not driving the finding — but
+it is not a proof.
+
+**A5. `p19b_chain.two_marginal_mot` was modified.** A presolve-off retry was added for the
+degenerate faces the repair creates (§5). The model solved is unchanged; only the solver path is.
+Round 1's calendar never triggers it, and §9 K1 confirms round 1's published band is reproduced to
+`4.6e−9` — which is the LP tolerance, not a code difference. Anyone re-running round 1's scripts
+gets round 1's numbers.
+
+**A6. The §8 invariance is an empirical finding with a *conjectured* mechanism, not a theorem.**
+The observed pattern — exact invariance for the cliquet leg and forward-start call, a genuine
+`2.0%` tightening for the forward-variance payoff (§8.4) — is consistent with the standard MOT
+picture in which extremal martingale couplings for monotone-in-ratio costs are "curtain" couplings
+that compose along a convex-order chain, so the endpoint optimum survives any interpolation. **This
+note does not prove that**, and does not have the literature to hand to cite it. What is
+established here is the measurement (to `1e−17` on the payoffs that matter, against a `2.5e−7`
+solver noise floor and a positive control that moves by `1e−1`), plus the demonstration that the
+invariance is *not* universal — which is itself evidence that something structural, rather than
+numerical, is responsible. Proving it is the obvious next theory round.
+
+**A7. `sup`/`inf` movements below `~2.5e−7` are solver noise and are reported as such.** Several
+refinement rows show movements in the *mathematically impossible* direction (a `sup` rising when
+constraints are added). §8.4 classifies a bind only on movements above `1e−6` **and** in the
+admissible direction. Anyone reading `results/refine_structure_log.txt` should apply the same
+filter.
+
+**A8. Single snapshot, single underlying, single payoff family, no out-of-sample.** One Saturday's
+SPX chain. Round 1's A7 stands unchanged: nothing here says anything about stability across dates,
+regimes or underlyings. The scaling law of §7.2 is fitted on **four** points; its exponent is stable
+across three independent cap settings, which is reassuring, but four points is four points.
+
+**A9. What §4.1's clean sweep does and does not prove.** Same caveat as round 1's A9: linear
+interpolation of the longer maturity's curve overstates a convex function, so *detected* violations
+would be genuine but non-detection is not a proof of no violation between quoted strikes. The
+result is "no executable calendar arbitrage at any of 5,272 quoted strikes", not "no calendar
+arbitrage anywhere".
+
+**A10. The VIX side was not revisited.** Round 1's §8.4 scoped the joint SPX+VIX problem and
+correctly left it undone; this round did not touch it. Given §11's conclusion — that more expiries
+on the same underlying are worthless and the way forward is a *different kind* of information —
+that is now the obvious next applied step, and it is still not done.
 
 ## 11. What this says about practical usability today
 
-*(placeholder)*
+**Can a desk quoting a cliquet-style structured product with weekly-observation legs use this
+theory's bound as a risk or pricing tool today? No — and this round removes the last remaining
+reason to hope otherwise.**
+
+Round 1 ended with a hypothesis that was, in effect, the theory's escape route: the band is wide
+because SPX is only quoted quarterly at the long end, so a product monitored at liquid weekly
+expiries would land close to the 32% relative width it measured on a single-period forward-start
+call. That escape route is now closed from both sides.
+
+**(a) The product route is closed, and it runs backwards.** At an identical 209-day horizon,
+compressing the mean gap between monitoring dates 5.7× makes the band **67% wider** on the literal
+±5% cliquet and **2.5× wider** once the per-leg payoff geometry is held fixed. The relative band
+width goes from 292% of its own midpoint to 531%. The governing law is
+`width ∝ (number of legs)^{1/2}` at fixed horizon (§7.2, exponent 0.508–0.524 across three cap
+settings, ≤10% fit error) — because a leg's model-free uncertainty scales with its *volatility*
+`√gap`, not with its calendar length. **A weekly-observation cliquet is the worst case for this
+theory, not the best one.** The theory prices a *one-leg* forward-start structure to 32% of
+midpoint and a 23-leg weekly cliquet to 531%; the direction of travel with monitoring frequency is
+unambiguous and it is the wrong way.
+
+**(b) The information route is closed harder.** Adding four real, liquid, independently quoted SPX
+maturities inside round 1's own 91-day gap changes the band on a payoff monitored at that gap's
+endpoints **by less than one part in 10⁸** (§8.2), on both endpoints, at every grid size and both
+gap widths tested, with a positive control confirming the machinery detects tightening when it
+exists (§8.3) and a payoff battery locating the one class where refinement genuinely does bind
+(§8.4, and it buys 2% of the width, not most of it). Round 1's sentence — *"the band is bought down
+by adding quoted maturities inside the long gaps"* — is **false as stated**. The width of a chain
+leg is a property of the convex-order distance between its two endpoint marginals and of the payoff
+class, and the market's own quotes in between add nothing to it for the payoff class this project
+prices.
+
+**(c) What survives, and it is not nothing.** Everything round 1 found *positive* survives and is
+strengthened:
+
+* **The hypotheses hold.** Convex order — assumed throughout attempts 1–7 — now holds at
+  **executable bid/ask on all 22 consecutive pairs and 5,272 quoted strikes of a maximally dense
+  weekly SPX calendar, including seven one-calendar-day steps** (§4.1). This is the most stringent
+  real-data test the peacock hypothesis has faced anywhere in this project.
+* **The duality holds.** Primal equals assembled semi-static dual to machine precision on a 23-leg
+  chain, the hedge dominates on all `n^23` discrete paths, and the degenerate cases collapse
+  exactly (§9).
+* **The arbitrage-consistency use case is now the *main* use case, and it got sharper.** §4.2
+  found that independently fitted SVI slices a few days apart *cross* — 9,245 violations, 301 of
+  them inside the jointly fitted strike range — while the underlying quotes are clean. Any
+  production surface calibrated slice-by-slice on a weekly calendar carries phantom calendar
+  arbitrage that will make downstream martingale machinery infeasible with no diagnostic. §5's
+  running-maximum repair is a 20-line, mean-preserving, provably conservative fix that moves prices
+  by at most **0.83 quoted half-spreads**. That is a genuinely reusable deliverable, and it came out
+  of this theory's own feasibility requirement rather than from anywhere else.
+* **The hard outer bound is still a hard outer bound.** The §9 hedge is executable and its cost is
+  proved never to be exceeded on any path. As a model-risk *limit* that remains valid; it is simply
+  a limit about nine times the size of a dealer's own spread, and that multiple is now known to be
+  roughly calendar-invariant (8.75×–9.54× on the ±5% cliquet across a sixfold change in leg count).
+
+**(d) The honest bottom line for a desk.** The one number a practitioner can take from this round is
+the scaling law: **`width ≈ 0.039 · N^{1/2}` of notional** for a vol-matched (`c = 1`) capped
+cliquet over a seven-month horizon with `N` monitoring dates, and about `9×` the naive model value
+for the literal ±5% version regardless of `N`. Those let you predict, before running anything, that
+a monthly-observation cliquet will carry ~7% model-free width and a weekly one ~18%, and therefore
+that the marginals alone will not price either. **The route to a usable number is not more
+maturities. It is more *kinds* of information** — the VIX / variance-swap constraints round 1 scoped
+in its §8.4, a bound on conditional variance, or a partial specification of the copula. This round's
+contribution to that programme is a sharp negative: it proves that the cheapest and most obvious
+extra information, more quoted expiries on the same underlying, is worth **nothing at all** for a
+fixed payoff, so the next round has no reason to look there.

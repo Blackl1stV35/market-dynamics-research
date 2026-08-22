@@ -1,0 +1,16 @@
+================================================================================================================
+K1  CROSS-ROUND IDENTITY: the M4 calendar against round 1's published band
+================================================================================================================
+  round 2, M4, n=256 : [-0.01243220, +0.06673588]  width 0.07916808
+  round 1, published : [-0.01243220, +0.06673588]  width 0.07916808
+  difference         :  +4.64e-09 / -2.85e-10
+  (the M4 marginals need no calendar repair -- 0 violations -- so this is an
+   exact re-run of round 1's own pipeline through round 2's code path.)
+
+================================================================================================================
+K2  DEGENERATE CHECK on a WEEKLY slice (n = 256): a single quoted SPXW vanilla
+================================================================================================================
+  maturity 2026-12-31 SPXW (dte 131), F = 7770.08, D = 0.98463, leg index 19 of 23
+         K    kappa       LP sup       LP inf   |sup-inf|   LP price      bid      ask  inside   err/hs
+      7305   0.9401   0.01792986   0.01792986    2.60e-16    137.175   137.50   138.20      no    -1.93
+      7415   0.9543   0.02083273   0.02083273    6.94e-18    159.384   159.20   159.90     YES    -0.47

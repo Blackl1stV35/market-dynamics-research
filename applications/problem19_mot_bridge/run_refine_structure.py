@@ -37,6 +37,7 @@ from p19c_repair import repair_calendar
 from p19c_slices import load_slices_for, marginals_for
 
 N = int(os.environ.get("P19C_N", "32"))
+TOL = 1e-6      # above HiGHS's observed ~2.5e-7 noise floor on these LPs
 OUT, LOG = {}, []
 
 
@@ -88,7 +89,11 @@ def main():
         l3 = refined_block(grid, [qs[ia], qs[im], qs[ib]], f, maximise=False)
         ds, di = h3["value"] - h2["value"], l3["value"] - l2["value"]
         w2, w3 = h2["value"] - l2["value"], h3["value"] - l3["value"]
-        binds = abs(ds) > 1e-9 or abs(di) > 1e-9
+        # Adding constraints can only LOWER a sup and RAISE an inf, so a positive ds
+        # or a negative di is solver noise by construction.  HiGHS's own feasibility
+        # tolerance on these LPs shows up at ~2.5e-7, so only movements above TOL and
+        # in the mathematically admissible direction are counted as genuine.
+        binds = (ds < -TOL) or (di > TOL)
         rows.append(dict(payoff=name, sup2=h2["value"], sup3=h3["value"],
                          inf2=l2["value"], inf3=l3["value"], d_sup=ds, d_inf=di,
                          width2=w2, width3=w3,
@@ -104,9 +109,36 @@ def main():
         f"{sum(r['binds'] for r in msm)} / {len(msm)}")
     log(f"  non-MSM payoffs that bind                    : "
         f"{sum(r['binds'] for r in non)} / {len(non)}")
-    if non:
-        log(f"  worst width reduction among the non-MSM payoffs: "
-            f"{min(r['width_ratio'] for r in non if r['width_ratio']):.4f} x")
+    log(f"  largest inadmissible-direction movement (pure solver noise): "
+        f"{max(max(r['d_sup'], -r['d_inf']) for r in rows):.2e}")
+    b = [r for r in rows if r["binds"]]
+    if b:
+        for r in b:
+            log(f"    GENUINE BIND: {r['payoff']}  width {r['width2']:.8f} -> "
+                f"{r['width3']:.8f}  ({100*(r['width3']/r['width2']-1):+.3f}%)")
+    else:
+        log("    no payoff in the battery binds above the noise floor")
+
+    # depth ladder on whichever payoff binds hardest
+    log()
+    log("T1b  DEPTH LADDER ON THE ONE PAYOFF THAT GENUINELY BINDS")
+    if b:
+        worst = min(b, key=lambda r: r["width3"] / r["width2"])
+        f = payoffs[worst["payoff"]]
+        lad = []
+        for tag, inter in [("none", []), ("+160d", [160]), ("+146d,+181d", [146, 181]),
+                           ("+131,146,160,181", [131, 146, 160, 181])]:
+            idx = [ia] + [d[x] for x in inter] + [ib]
+            hi = refined_block(grid, [qs[i] for i in idx], f, maximise=True)
+            lo = refined_block(grid, [qs[i] for i in idx], f, maximise=False)
+            if not (hi["ok"] and lo["ok"]):
+                log(f"    {tag:<20} FAILED")
+                continue
+            w = hi["value"] - lo["value"]
+            lad.append(dict(tag=tag, sup=hi["value"], inf=lo["value"], width=w))
+            log(f"    {tag:<20} sup {hi['value']:.8f}  inf {lo['value']:.8f}  "
+                f"width {w:.8f}  ({100*w/lad[0]['width']:.3f}% of base)")
+        OUT["T1b_depth_ladder"] = dict(payoff=worst["payoff"], rungs=lad)
 
     # ------------------------------------------------------------------ T2
     log()

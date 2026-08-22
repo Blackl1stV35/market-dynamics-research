@@ -20,3 +20,29 @@ R1  THE 91-DAY GAP  2026-12-18 (118d) -> 2027-03-19 (209d) at n = 32
     convex-order violations after repair 0 (worst -4.44e-16)
     intermediate maturities              sup           inf        width    vs base       nvar     wall
     none (round-1 setting)         0.02152492   0.00413941  0.01738551  100.0000%     1,024     0.0s
+    +160d                          0.02152492   0.00413941  0.01738551  100.0000%    33,792    11.7s
+    +146d, +181d                   0.02152492   0.00413941  0.01738551  100.0000%    66,560   118.1s
+
+R2  THE 63-DAY GAP  2026-10-16 (55d) -> 2026-12-18 (118d) at n = 32
+    intermediate maturities              sup           inf        width    vs base       nvar     wall
+    none (round-1 setting)         0.01654691   0.00401090  0.01253602  100.0000%     1,024     0.0s
+    +90d                           0.01654692   0.00401088  0.01253603  100.0001%    33,792    19.5s
+    +69d, +100d                    0.01654691   0.00401089  0.01253602  100.0000%    66,560   223.6s
+
+R3  FORWARD-START CALL (S_209/S_118 - k)^+ ON THE SAME 91-DAY GAP
+    round 1's 8.3 found this payoff family the closest to model-free priceable,
+    so any tightening would show up here in relative terms first.
+  strike k = 0.98
+    intermediate maturities              sup           inf        width    vs base       nvar     wall
+    none (round-1 setting)         0.05550025   0.04322363  0.01227662  100.0000%     1,024     0.0s
+    +160d                          0.05550025   0.04322460  0.01227565   99.9921%    33,792    15.0s
+  strike k = 1.00
+    intermediate maturities              sup           inf        width    vs base       nvar     wall
+    none (round-1 setting)         0.04205469   0.02403692  0.01801777  100.0000%     1,024     0.0s
+    +160d                          0.04205469   0.02403692  0.01801777  100.0000%    33,792    13.7s
+  strike k = 1.02
+    intermediate maturities              sup           inf        width    vs base       nvar     wall
+    none (round-1 setting)         0.03099835   0.01024131  0.02075705  100.0000%     1,024     0.0s
+    +160d                          0.03099835   0.01024131  0.02075705  100.0000%    33,792    14.6s
+
+total wall 574.8 s
