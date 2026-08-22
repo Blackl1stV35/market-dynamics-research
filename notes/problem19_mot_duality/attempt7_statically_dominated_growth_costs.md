@@ -630,7 +630,171 @@ moment gap at all, because the iterated limits of Step 4 use only `η_Φ(M) ↓ 
 
 ## 8. Reconciliation with [BDN]'s unbounded QV family, and with [CKPS]
 
+Attempt 1 §7 flagged [BDN]'s unbounded quadratic-variation cost family as *"complementary, not
+subsumed"* and left the comparison open; attempts 2–6 carried the flag unchanged in their
+out-of-scope lists. It is now settled, in both directions, with a theorem for the negative half.
+
+### 8.1 The verdict
+
+> **Genuinely complementary, and the separation is a theorem, not a scoping choice: neither
+> class contains the other. But the mechanism controlling unboundedness is literally the same
+> one, and [BDN] state it themselves — at the one-period level. This round's condition is the
+> multi-marginal, path-dependent extension of [BDN]'s own hypothesis.**
+
+Three precise statements support this.
+
+**(1) [BDN]'s one-period hypothesis IS the gauge condition.** Verbatim from their §2.1: *"Suppose
+that there exists `a₀,a₁ : R → R` that are `µ₀`- and `µ₁`-integrable, respectively, and such
+that `|c(x,y)| ≤ a₀(x) + a₁(y)`."* With `n = 1`, `s_0 = 0`, `s_1 = 1`, `φ_0 = a₀`, `φ_1 = a₁`,
+`c₀ = 0`, this is exactly `|ξ| ≤ Φ` for the gauge (2.1). So Definition 2.1 is not an ad-hoc
+device invented to make a truncation work: it is the standard integrability hypothesis of
+one-period supermartingale transport (also Nutz–Stebegg's), read at `n+1` marginals and at
+path-dependent costs. That is the resolution of the "why this class" question.
+
+**(2) [BDN]'s dual class is this round's `Λ^T_µ`.** Their `Λ(µ) := {λ ∈ Λ : µ(|λ|) < ∞}` with
+`λ(x,dt) = λ₀(t,x)γ(dt)` is `µ`-integrable continuous static portfolios over a continuum of
+maturities; Definition 2.2 is its finite-maturity restriction. Their dynamic class
+`{H ≥ 0 : H·X is a P-supermartingale ∀P}` is attempt 2's `𝒜ˢ`. So the *duals* coincide; the
+classes differ only in which costs they admit.
+
+**(3) The costs genuinely differ, and provably.**
+
+**Proposition 8.2 (the continuously-monitored quadratic variation is not statically dominated).
+PROVEN.** There is no static portfolio — not in `Λ^T_µ`, and not even in [BDN]'s own larger
+continuum-maturity class `Λ` (measurable `λ(x,dt) = λ₀(t,x)γ(dt)` with `γ` a finite nonnegative
+measure and `λ₀` bounded on `[0,1]×K` for every compact `K ⊆ R`) — that dominates
+`ω ↦ [ω]^c_1` on `Ω⁺`, nor on the set of continuous paths with values in any fixed
+`[1−ε, 1+ε]`.
+
+*Proof.* Fix `ε ∈ (0,1)` and for `δ > 0` let `ω^δ_t := 1 + ε sin(t/δ)`, a continuous path with
+`ω^δ_0 = 1` and values in `[1−ε,1+ε] ⊆ R_+`. (`ω^δ_0 = 1` exactly; if `Ω⁺`'s normalization is
+wanted at every coordinate, take `d = 1`.) Then
+
+    [ω^δ]^c_1 = ∫₀¹ (ε/δ)² cos²(t/δ) dt  =  (ε²/δ²)·(½ + O(δ))  →  +∞     (δ ↓ 0),
+
+whereas for any `λ ∈ Λ`, `|δ^{ω^δ}(λ)| = |∫₀¹ λ₀(t, ω^δ_t) γ(dt)| ≤ γ([0,1])·sup_{[0,1]×[1−ε,1+ε]}|λ₀| < ∞`,
+a bound uniform in `δ` because all the paths take values in the SAME compact. So no such `λ`
+can dominate `[·]^c_1`. ∎
+
+The mechanism is worth naming: **a static portfolio sees only the occupation measure of a path,
+and quadratic variation is invisible to the occupation measure** (it is a second-order,
+oscillation quantity, unchanged under all the reparametrizations that fix the occupation
+measure). Hence the QV cost family and the statically-dominated class are disjoint *by their
+nature*, not by an accident of formulation. Conversely, [BDN]'s family is one cost family
+(`c ∈ C³` with `c(x,x) = c_y(x,x) = 0`, `c_{xyy} < 0`, `c_{xy} > 0`) under a heavy marginal
+package (their Assumption 3.1: `F ∈ C⁴_b`, positive densities, the Dispersion Assumption) plus
+the a-posteriori condition `µ(λ̄*) < ∞` on their constructed hedge — none of which this round
+needs, and which excludes every cost in §9 below.
+
+**Corollary 8.3 (the practical dividing line, and it is the right one).** *Discretely*
+monitored realized variance `Σ_k (ω_{t_{k+1}} − ω_{t_k})²` at quoted monitoring dates IS in this
+round's class (§9(d)) — it is a chain cost with quadratic growth. *Continuously* monitored
+quadratic variation is NOT (Proposition 8.2), and is [BDN]'s object. Since traded variance swaps
+are contractually monitored on daily closes, the class proved here is the one that matches the
+instrument; [BDN]'s is the continuum idealization of it. The two results meet exactly at
+[BDN]'s own Lemma 2.3 (the Föllmer limit of the chain costs), which is the limit this round does
+NOT take.
+
+### 8.2 Reconciliation with [CKPS] (martingale, sup-norm class)
+
+**Proposition 8.4 (strict incomparability). PROVEN.** With `φ_i` of polynomial growth `p`,
+`{ξ : |ξ| ≤ Φ}` ⊆ `B_p(Ω)` (since `φ_i(ω_{s_i}) ≤ φ_i(‖ω‖·1) ≲ ‖ω‖^p`), and the inclusion is
+STRICT: `ω ↦ ‖ω‖ ∈ B_1(Ω)` is not statically dominated for the peacock of Proposition 3.4,
+because a gauge would force `sup_P E[‖X‖] ≤ ‖Φ‖_µ < ∞`, contradicting Proposition 3.4(i). And
+`B_p(Ω)` contains costs for which the SMOT primal is `+∞` (Proposition 3.4(ii)), so it is not a
+usable hypothesis class here.
+
+**What [CKPS] buy their class with.** Their standing assumption (`|X_T|^q ≤ c_q + ξ_q` with
+`ξ_q` in the zero-price cone) is *terminal static domination at exponent `q > p`*, upgraded to
+`sup_Q E_Q[X_*^q] < ∞` by **Doob's `L^q` maximal inequality** — available only because their `X`
+is a martingale. Remark 3.5 shows this upgrade has no supermartingale analogue and that the
+failure is total. So the honest statement is: *[CKPS] and this round make the same kind of
+hypothesis (static domination), but [CKPS] can afford to state it only at the terminal date and
+still control the whole path, whereas for supermartingales the domination must be stated at every
+maturity that the cost actually looks at.* Their truncation is one-scale (cap at `c`, rate
+`c^{1-q/p}`); this round's is two-scale (cap at `M`, cut paths at `R`), because the missing Doob
+`L^q` bound has to be replaced by the weak-type barrier of §4.1 — and the second scale is
+exactly the price of that replacement.
+
 ## 9. Worked examples: what is now honestly covered
+
+Throughout, `T` is the quoted calendar (finite in practice — attempt 5's Corollary 7.3 covers
+arbitrary `T` under (FM)), the gauge maturities must lie in `T`, and `Ω⁺` means the
+positive-price normalization `ω_0 = 1`, `ω ≥ 0`.
+
+**(a) Vanilla call/put; and why the call spread was the old workaround.** `ξ(ω) = (ω^1_t − K)^+`,
+`t ∈ T`. Gauge: `Φ = ω^1_t`, i.e. `φ(x) = x^1`, `c₀ = 0`, `p = 1`. `µ_t(x^1) ≤ 1` always in the
+positive-price setting (supermartingale means decrease from `X_0 = 1`), so **no moment hypothesis
+whatsoever is required**. Under attempts 1–6 one had to replace the call by a call SPREAD
+`(x−K_1)^+ − (x−K_2)^+` to get a bounded cost; that is no longer necessary. Honest caveat, from
+attempt 6's Theorem N1: a single-maturity payoff is marginal-measurable, so
+`P(µ) = µ_t((x−K)^+)` exactly and every feasible model is optimal — the robust bound is exact and
+uninformative. The value of covering it is that unbounded vanilla legs may now appear *inside*
+genuinely path-dependent costs, as in (c)–(e).
+
+**(b) Worst-of / best-of rainbow options at one maturity.**
+`ξ(ω) = (max_j (ω^j_t − K_j))^+` or `max_j(u_j − ω^j_t)^+`. Gauge `Φ = c₀ + Σ_j ω^j_t`, `p = 1`.
+These are exactly the identification instruments of attempt 3's Theorem 4.2 and attempt 4's
+Theorem 4.3 — so the quotes that make the multi-asset problem well posed are themselves now
+admissible as unbounded costs. Still marginal-measurable, hence blind in attempt 6's sense.
+
+**(c) Forward-start options and cliquets — the informative case.**
+`ξ(ω) = Σ_{k=0}^{N-1} (ω_{t_{k+1}} − κ ω_{t_k})^+` with `t_k ∈ T` (arithmetic cliquet; `κ = 1` is
+the ATM forward-start strip). Gauge: `(a − κb)^+ ≤ a` on `R_+`, so `Φ = Σ_{i} ω_{t_i}`,
+`φ_i(x) = x`, `p = 1`; again **no moment hypothesis**. This is a **chain cost** in attempt 6's
+sense (3.1), hence exactly the class where this thread's theory is strongest: attempt 5's
+value-reduction cost class, and attempt 6's Proposition 8.1 (every chain-observable — every
+forward-start price, every cliquet — takes the same value under every optimizer as soon as each
+one-step optimizer is unique). Numerically: W3 gives `P(µ) = D3ˢ(µ) = 0.55865` with a duality gap
+of exactly `0.0` for such a cliquet on a 28561-path instance.
+
+**(d) Discretely monitored variance and volatility swaps — the quadratic case.**
+`ξ(ω) = Σ_{k=0}^{N-1} (ω_{t_{k+1}} − ω_{t_k})² − κ`, monitoring dates `t_k ∈ T`. Gauge:
+`(a−b)² ≤ 2a² + 2b²`, so `Φ = κ + 4 Σ_i (ω_{t_i})²`, i.e. `φ_i(x) = 4|x|²`, `p = 2`. The
+condition is exactly
+
+    **µ_{t_k}(|x|²) < ∞ at every monitoring date** — a finite second moment in each quoted smile,
+
+equivalently a finite price for the power/quadratic contract at that maturity, equivalently
+(Carr–Madan) `∫₀^∞ C_{t_k}(K) dK < ∞`. That is a checkable market condition, not a modelling
+assumption, and it is precisely what the enlarged static class `Λ^T_µ` charges for: the hedge is
+allowed to hold power payoffs. Two numerical facts worth recording:
+- W3: `P(µ) = 0.7118` and `D3ˢ(µ) = 0.7118` with gap `−5.6e−16` on the same 28561-path instance
+  — exact duality at a quadratic-growth cost.
+- W5: for MARTINGALE models the LP returns `P = 0.36718749999999994` against
+  `µ_N(x²) − µ_0(x²) = 0.3671875` — i.e. the classical Itô/variance-swap identity, to machine
+  precision, so the robust bound is *blind* (marginal-determined). For SUPERMARTINGALE models on
+  a peacock, `P = 0.51075` against `µ_N(x²) − µ_0(x²) = 0.07875`: a gap of `+0.432`. **The drift
+  breaks the Itô identity, so the robust variance-swap bound has genuine content precisely in the
+  supermartingale/carry-bearing case** — which is the case this whole thread is about.
+
+**(e) Knock-out (up-and-out) call.** `ξ(ω) = (ω_1 − K)^+ · 1_{{sup_t ω_t ≤ B}}`. Gauge
+`Φ = ω_1`, `p = 1`. Genuinely path-dependent, NOT marginal-measurable and NOT a chain cost, so
+attempt 6's blindness theorems do not apply and the robust bound has content. `S*`-usc holds:
+`ω ↦ ω_1` is `S`-continuous, `ω ↦ sup_t ω_t` is `S`-lsc so `1_{{sup ≤ B}}` is usc, and a product
+of nonnegative usc functions is usc. **Honest flag: growth is not the binding constraint here —
+[GTT]'s Assumption 3.12 (local uniform `ρ_T`-continuity) is delicate for a knock-out indicator,
+and this round does not verify it.** Recording this is part of the result: the growth hypothesis
+and the regularity package are orthogonal, and after this round the regularity package is the
+only remaining hypothesis on realistic payoffs.
+
+**(f) Provably NOT covered.**
+- *Continuously monitored quadratic variation / variance swaps in the continuum limit* —
+  Proposition 8.2; this is [BDN]'s object, reachable only by their verification route.
+- *Lookback/running-maximum payoffs with growth* — Proposition 3.4(i): even `E[‖X‖]` can be
+  infinite over the feasible set, at a compactly supported peacock.
+- *Any superlinear growth at an unquoted date* — Proposition 3.4(ii)/3.6(c): the primal is `+∞`,
+  so there is nothing to dualize. Experiment W2b: a SQUARED cliquet monitored at an unquoted date
+  diverges (`0.50, 2.25, 6.13, 14.06, 30.03, 62.02` as the grid widens).
+
+**(g) Finite but OPEN: linear growth at an unquoted date.** The same experiment shows the plain
+(linear) cliquet monitored at an unquoted date converging to the buy-and-hold price
+`X_0 = 1` (`0.50, 0.75, 0.875, 0.9375, 0.96875, 0.98438`) — finite, by Proposition 3.6(a), but
+the truncation wrapper does not close (Proposition 3.6(b)) and the duality is **OPEN**
+(P19.7-a). **Financially, the honest design constraint for step 3 of the applied bridge: a
+path-dependent product is covered by a PROVEN duality here only if every date it depends on
+superlinearly is a quoted maturity; dependence on unquoted dates is safe for the price bound if
+linear, but the hedging duality at those dates is not yet proved.**
 
 ## 10. Numerics (run BEFORE the proofs were written)
 
