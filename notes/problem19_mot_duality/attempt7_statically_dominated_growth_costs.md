@@ -725,8 +725,16 @@ dominates `[·]_1` on `{ω^n}`. For [BDN]'s cost, `[ω^n]^c ≡ 0` (the path is 
 `C(ω^n) = Σ_{0<t≤1} c(ω^n_{t−}, ω^n_t)` and, since `c(x,x) = c_y(x,x) = 0` gives the Taylor
 expansion `c(x, x+h) = ½c_yy(x,x)h² + O(h³)`,
 
-    C(ω^n) = (n−1)·[ c(1−ε, 1+ε) + c(1+ε, 1−ε) ] + O(1)
-           = (n−1)·[ 2ε²( c_yy(1−ε,1−ε) + c_yy(1+ε,1+ε) ) + O(ε³) ] + O(1),
+    C(ω^n) = ⌊(n−1)/2⌋·[ c(1−ε, 1+ε) + c(1+ε, 1−ε) ] + O(1)
+           = ⌊(n−1)/2⌋·[ 2ε²( c_yy(1−ε,1−ε) + c_yy(1+ε,1+ε) ) + O(ε³) ] + O(1),
+
+[Verification-1 fix: the round's original leading coefficient was `(n−1)`, double-counting —
+the `n−1` jumps at `t=k/n` alternate in DIRECTION (odd `k`: `(1+ε)→(1−ε)`, cost `c(1+ε,1−ε)`;
+even `k`: `(1−ε)→(1+ε)`, cost `c(1−ε,1+ε)`), so each bracketed PAIR `c(1−ε,1+ε)+c(1+ε,1−ε)`
+is contributed by two consecutive jumps, giving `⌊(n−1)/2⌋`, not `n−1`, such pairs; corrected
+here. This changes no conclusion — `C(ω^n) → ∞` still holds at half the originally stated rate,
+and Proposition 8.2's actual claim (`[ω^n]_1 → ∞` while every `λ ∈ Λ` stays uniformly bounded on
+`{ω^n}`) never used this line, which is a remark, not part of the theorem's proof.]
 
 whose bracket is nonzero for small `ε` when `c_yy(1,1) ≠ 0`; note `c_yy(x,x) ≡ 0` together with
 `c(x,x) = c_y(x,x) = 0` would make `C` vanish identically on continuous paths, i.e. degenerate
