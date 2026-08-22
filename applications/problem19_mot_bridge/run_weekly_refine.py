@@ -50,7 +50,7 @@ def setup(n):
     return slices, grid, qs, by_dte
 
 
-def ladder(slices, grid, qs, by_dte, a, b, inter_sets, payoff, label):
+def ladder(slices, grid, qs, by_dte, a, b, inter_sets, payoff):
     """Run sup/inf on a block a->b for a ladder of intermediate maturity sets."""
     ia, ib = by_dte[a], by_dte[b]
     f = payoff(grid, slices[ia]["F"], slices[ib]["F"])
@@ -80,42 +80,44 @@ def ladder(slices, grid, qs, by_dte, a, b, inter_sets, payoff, label):
 
 def main():
     t0 = time.time()
-    N = int(os.environ.get("P19C_N", "64"))
+    N = int(os.environ.get("P19C_N", "32"))
     slices, grid, qs, by_dte = setup(N)
     nv, worst = convex_order_violations(grid, qs)
-    log("=" * 112)
+    log("=" * 118)
     log(f"CALENDAR-REFINEMENT TEST  (common grid n = {len(grid)}, W23 marginals, repaired)")
-    log("=" * 112)
+    log("=" * 118)
     log(f"  convex-order violations after repair: {nv} (worst {worst:.2e})")
     log(f"  available quoted maturities (dte): {sorted(by_dte)}")
     OUT["n"] = len(grid)
-    hdr = (f"    {'intermediate maturities':<28}{'sup':>13}{'inf':>13}{'width':>12}"
-           f"{'vs base':>11}{'nvar':>10}{'wall':>9}")
+    hdr = (f"    {'intermediate maturities':<26}{'sup':>14}{'inf':>14}{'width':>13}"
+           f"{'vs base':>11}{'nvar':>11}{'wall':>9}")
+
+    sets91 = [("none (round-1 setting)", []),
+              ("+160d", [160]),
+              ("+146d, +181d", [146, 181]),
+              ("+131,146,160,181", [131, 146, 160, 181])]
+    sets63 = [("none (round-1 setting)", []),
+              ("+90d", [90]),
+              ("+69d, +100d", [69, 100]),
+              ("+69,73,74,90,100", [69, 73, 74, 90, 100])]
 
     # ------------------------------------------------------------------ R1
     log()
     log("R1  THE 91-DAY GAP  2026-12-18 (118d) -> 2027-03-19 (209d), one cliquet leg")
-    log("    round 1: this single leg carried 49% of the entire 4-period band")
+    log("    round 1 (8.2b): this single leg carried 49% of the entire 4-period band,")
+    log("    and round 1 (10d) read that as 'the lever is quoting density along the calendar'.")
     log(hdr)
-    sets1 = [("none (round-1 setting)", []),
-             ("+160d", [160]),
-             ("+146d, +181d", [146, 181]),
-             ("+131,146,160,181", [131, 146, 160, 181])]
     OUT["R1_gap91_cliquet"] = ladder(
-        slices, grid, qs, by_dte, 118, 209, sets1,
-        lambda g, Fa, Fb: cliquet_block_payoff(g, Fa, Fb, CAP, FLOOR), "gap91")
+        slices, grid, qs, by_dte, 118, 209, sets91,
+        lambda g, Fa, Fb: cliquet_block_payoff(g, Fa, Fb, CAP, FLOOR))
 
     # ------------------------------------------------------------------ R2
     log()
     log("R2  THE 63-DAY GAP  2026-10-16 (55d) -> 2026-12-18 (118d), one cliquet leg")
     log(hdr)
-    sets2 = [("none (round-1 setting)", []),
-             ("+90d", [90]),
-             ("+69d, +100d", [69, 100]),
-             ("+69,73,74,90,100", [69, 73, 74, 90, 100])]
     OUT["R2_gap63_cliquet"] = ladder(
-        slices, grid, qs, by_dte, 55, 118, sets2,
-        lambda g, Fa, Fb: cliquet_block_payoff(g, Fa, Fb, CAP, FLOOR), "gap63")
+        slices, grid, qs, by_dte, 55, 118, sets63,
+        lambda g, Fa, Fb: cliquet_block_payoff(g, Fa, Fb, CAP, FLOOR))
 
     # ------------------------------------------------------------------ R3
     log()
@@ -126,17 +128,18 @@ def main():
         log(f"  strike k = {k:.2f}")
         log(hdr)
         r3[f"k={k:.2f}"] = ladder(
-            slices, grid, qs, by_dte, 118, 209, sets1,
-            lambda g, Fa, Fb, kk=k: forward_start_block_payoff(g, Fa, Fb, kk), f"fs{k}")
+            slices, grid, qs, by_dte, 118, 209, sets91,
+            lambda g, Fa, Fb, kk=k: forward_start_block_payoff(g, Fa, Fb, kk))
     OUT["R3_forward_start"] = r3
 
     OUT["wall_seconds"] = round(time.time() - t0, 1)
-    log(f"\ntotal wall {OUT['wall_seconds']} s")
+    log("")
+    log(f"total wall {OUT['wall_seconds']} s")
     tag = f"_n{len(grid)}"
     with open(os.path.join(RES, f"weekly_refine{tag}.json"), "w") as f:
         json.dump(OUT, f, indent=1, default=float)
     with open(os.path.join(RES, f"weekly_refine{tag}_log.txt"), "w") as f:
-        f.write("\n".join(LOG) + "\n")
+        f.write(chr(10).join(LOG) + chr(10))
 
 
 if __name__ == "__main__":

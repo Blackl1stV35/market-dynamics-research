@@ -1,0 +1,13 @@
+======================================================================================================================
+CALENDAR-REFINEMENT TEST  (common grid n = 32, W23 marginals, repaired)
+======================================================================================================================
+  convex-order violations after repair: 0 (worst -4.44e-16)
+  available quoted maturities (dte): [27, 30, 31, 32, 33, 34, 37, 38, 39, 41, 44, 55, 69, 73, 74, 90, 100, 118, 131, 146, 160, 181, 209]
+
+R1  THE 91-DAY GAP  2026-12-18 (118d) -> 2027-03-19 (209d), one cliquet leg
+    round 1 (8.2b): this single leg carried 49% of the entire 4-period band,
+    and round 1 (10d) read that as 'the lever is quoting density along the calendar'.
+    intermediate maturities              sup           inf        width    vs base       nvar     wall
+    none (round-1 setting)         0.02152492   0.00413941  0.01738551  100.0000%     1,024     0.1s
+    +160d                          0.02152492   0.00413941  0.01738551  100.0000%    33,792    11.1s
+    +146d, +181d                   0.02152492   0.00413941  0.01738551  100.0000%    66,560   114.5s

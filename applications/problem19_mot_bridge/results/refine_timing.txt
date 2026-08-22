@@ -1,0 +1,7 @@
+n=24 none                 sup=0.0202334367 nvar=576 0.0s ok=True
+n=24 +160                 sup=0.0202334367 nvar=14400 0.8s ok=True
+n=24 +146,181             sup=0.0202334367 nvar=28224 9.1s ok=True
+n=24 +131,146,160,181     sup=0.0202334367 nvar=55872 39.5s ok=True
+n=32 none                 sup=0.0215249213 nvar=1024 0.0s ok=True
+n=32 +160                 sup=0.0215249213 nvar=33792 3.4s ok=True
+n=32 +146,181             sup=0.0215249213 nvar=66560 33.7s ok=True
