@@ -331,6 +331,122 @@ supermartingales. (It is also wasteful: its bound involves the tail `µ_1((x−R
 terminal marginal.) §5.1 replaces it by something strictly better and specific to
 supermartingales.
 
+## 5. Three supermartingale-specific repairs
+
+All three exploit one-sidedness, in the same spirit as attempt 1's Theorem 4.3 (one-sided
+truncation `X ∧ R`), and none has a martingale counterpart.
+
+### 5.1 A long-only pathwise Doob maximal inequality
+
+For `R > 1` let `τ_R(ω) := inf{t ∈ [0,1] : ω_t ≥ R}` (`:= +∞` if there is no such `t`), a
+stopping time for the right-continuous filtration.
+
+**Lemma 5.1 (long-only barrier hedge). PROVEN.** Let `R > 1` and
+`H^R := (1/R)·1_{(0, τ_R∧1]}`. Then `H^R ∈ 𝒜ˢ`, `H^R ≥ 0`, and for every `ω ∈ Ω⁺`
+
+    (1/R) + (H^R·ω)_1  ≥  1_{{‖ω‖ ≥ R}} .                                                (5.1)
+
+Consequently `D3ˢ(µ, 1_{‖X‖≥R}) ≤ 1/R = X_0/R` for every `µ`, and the bound is sharp:
+`sup_{P∈𝒮⁺} P(‖X‖ ≥ R) = 1/R` (Doob's maximal inequality for nonnegative supermartingales,
+with equality in the limit).
+
+*Proof.* `H^R` is nonnegative, of bounded variation, left-continuous in `t`, and adapted
+(`{t ≤ τ_R} ∈ F_{t−}`); `(H^R·ω)_t = (ω_{t∧τ_R} − 1)/R ≥ −1/R` is bounded below, so
+`H^R ∈ 𝒜ˢ` by Proposition 2.4(i). For (5.1): if `‖ω‖ < R` then `τ_R > 1` and
+`(H^R·ω)_1 = (ω_1 − 1)/R ≥ −1/R` because `ω_1 ≥ 0`, so the left side is `≥ 0`. If `‖ω‖ ≥ R`
+then `τ_R ≤ 1` and `ω_{τ_R} ≥ R`, so `(H^R·ω)_1 = (ω_{τ_R} − 1)/R ≥ (R−1)/R` and the left side
+is `≥ 1`. Sharpness is the standard Doob bound `P(sup_{t≤1}X_t ≥ R) ≤ X_0/R` for a nonnegative
+càdlàg supermartingale, with the extremal model "jump to `R` with probability `1/R` at time
+`0+`, otherwise to `0`". ∎
+
+The financial reading: to superhedge a digital on the running maximum you buy `1/R` units of the
+underlying at time `0` and liquidate the instant the barrier is touched — **a long-only, purely
+dynamic hedge, using no options at all.** Compare [GTT]'s route, which needs a short position
+*and* a call on `X_1` *and* the terminal marginal's tail. Experiment E7 (§8) reproduces
+`1/R` as the exact LP value for `R ∈ {1.5, 2}`.
+
+**Corollary 5.2 (reduction of `ζ` to boundedly supported, for SMOT). PROVEN.** Let
+`0 ≤ ζ ≤ 1` be measurable and `ζ_R := ζ·χ_R(‖·‖)` with `χ_R` as in [GTT §5.1]. Then, writing
+`Dˢ(·)` for the unconstrained pathwise dual of §7 (or `D3ˢ(µ,·)`),
+`Dˢ(ζ_R) ≤ Dˢ(ζ) ≤ Dˢ(ζ_R) + 1/R`, hence `Dˢ(ζ) = lim_{R→∞} Dˢ(ζ_R)`.
+
+*Proof.* `ζ_R ≤ ζ ≤ ζ_R + 1_{‖ω‖≥R}` pointwise; `Dˢ` is monotone and subadditive; apply
+Lemma 5.1. ∎
+
+### 5.2 The affine-tail static class
+
+**Definition.** `Λ^T_aff` is the set of `λ = (λ_{t_i})_{i≤m} ∈ Λ^T` such that each `λ_{t_i}`
+is Lipschitz on `R_+` and coincides with an affine function `a_i + b_i x` with slope `b_i ≥ 0`
+outside a compact set. (Off `R_+` extend by the value at `0`; only `R_+` matters.)
+
+**Proposition 5.3 (the reduction that replaces [GTT, Prop. 4.4]). PROVEN.** For every
+`µ` as in Definition 2.1 and every `ξ` bounded,
+
+    D1(µ) = inf_{λ ∈ Λ^T_aff} J(λ).
+
+*Proof.* "`≤`" is trivial (`Λ^T_aff ⊆ Λ^T`). For "`≥`", fix `λ ∈ Λ^T` and `ε > 0`.
+*Step 1 (Lipschitz).* Let `C` be a linear-growth constant of `λ`, so `|λ_{t_i}(x)| ≤ C(1+x)`
+on `R_+`. For `k > C` the sup-convolution `λ^k_{t_i}(x) := sup_{y≥0}{λ_{t_i}(y) − k|x−y|}` is
+finite, `k`-Lipschitz, `≥ λ_{t_i}`, of the same linear growth, and decreases pointwise to
+`λ_{t_i}` as `k ↑ ∞` (continuity of `λ_{t_i}`). Since `λ^{C+1}_{t_i}` has linear growth and
+`µ_{t_i}` has a finite first moment, dominated convergence gives `µ(λ^k) → µ(λ)`; and
+`λ^k ≥ λ` gives `I(λ^k) ≤ I(λ)`. Choose `k` with `µ(λ^k) ≤ µ(λ) + ε/2`; then
+`J(λ^k) ≤ J(λ) + ε/2`. Rename `λ := λ^k` (now Lipschitz, linear-growth constant still `C'`
+say).
+*Step 2 (affine tail).* Let `χ_{R} ∈ C(R_+;[0,1])` be `1` on `[0,R]`, `0` on `[R+1,∞)`, and set
+
+    λ^{(R)}_{t_i}(x) := C'(1 + x) + ( λ_{t_i}(x) − C'(1+x) )·χ_R(x),    x ≥ 0.
+
+Since `λ_{t_i}(x) − C'(1+x) ≤ 0` and `χ_R ≤ 1`, we get `λ^{(R)}_{t_i} ≥ λ_{t_i}` pointwise on
+`R_+`, hence `I(λ^{(R)}) ≤ I(λ)`. It is Lipschitz, and equals `C'(1+x)` for `x ≥ R+1`: slope
+`b_i = C' ≥ 0`. So `λ^{(R)} ∈ Λ^T_aff`. Finally
+
+    µ(λ^{(R)}) − µ(λ) = Σ_i ∫ ( C'(1+x) − λ_{t_i}(x) )(1 − χ_R(x)) dµ_{t_i}
+                      ≤ Σ_i ∫_{(R,∞)} 2C'(1+x) dµ_{t_i}  →  0   (R → ∞),
+
+by integrability of `µ_{t_i}`. Pick `R` making it `≤ ε/2`; then `J(λ^{(R)}) ≤ J(λ) + ε/2`. ∎
+
+**Remark 5.4 (why the affine tail survives, and must).** The proof replaces [GTT]'s
+model-invariance identity (`E^P[X_{t_i}] ≡ X_0`) by pure DOMINATION plus `µ`-integrability:
+`λ^{(R)} ≥ λ` makes the inner supremum decrease *for every* `P ∈ 𝒮⁺`, with no need to price the
+linear payoff consistently. The price is that the linear part `C'(1+x)` cannot be cut off — it
+is what dominates `λ` at infinity. Financially this is the correct picture: for a
+dividend-paying (supermartingale) underlying, a static long position in the asset at maturity
+`t_i` costs `m_i < 1 = X_0` and is *strictly cheaper* than the long-only dynamic replication
+(buy-and-hold, cost `X_0`); the static book genuinely needs its linear component.
+
+**Remark 5.5 (OPEN).** Is `D1(µ) = inf{J(λ) : λ ∈ Λ^T, each λ_{t_i} BOUNDED}`? For martingales
+this follows from [GTT, Prop. 4.4]. For supermartingales, Theorem 4.1 removes the standard
+argument, and Proposition 5.3 only gets as far as affine tails. Heuristically the adversary
+`P ∈ 𝒮⁺` never gains from putting mass far out (Markov: `P(X_t ≥ v) ≤ 1/v`, and `ξ` is
+bounded), which suggests the answer is yes; but the escaping-mass phenomenon of attempt 1's
+Example 3.2 means `sup_{P∈𝒮⁺}E^P[(X_t − K)^+] = X_0 = 1` for EVERY `K`, so no uniform-
+integrability route is available and the question is genuinely delicate. Nothing below depends
+on it.
+
+### 5.3 The killing device
+
+**Lemma 5.6 (killing a nonnegative supermartingale at a level). PROVEN.** Let `P ∈ 𝒮⁺`,
+`R > 1`, `τ := τ_R`, and define `Y_t := X_t·1_{{t < τ}}` (so `Y = X` before the barrier and
+`Y ≡ 0` from `τ` on). Then:
+(i) `Y` is a càdlàg `P`-supermartingale with `Y_0 = 1`, `0 ≤ Y ≤ X`, and `‖Y‖ ≤ R`;
+(ii) `P(Y ≠ X` on `[0,1]) = P(τ ≤ 1) ≤ 1/R`;
+(iii) hence `P∘Y^{-1} ∈ 𝒮⁺` and it is carried by `{ω ∈ Ω⁺ : ‖ω‖ ≤ R}`.
+
+*Proof.* `Y = X^{τ} − K` with `K_t := X_{τ}·1_{{t ≥ τ}}`. `X^τ` is a supermartingale (optional
+stopping); `K` is adapted, nonnegative, nondecreasing in `t`, `K_0 = 0` (as `τ > 0` because
+`R > 1 = X_0` and `X` is right-continuous), and integrable since
+`E[X_τ 1_{τ≤1}] ≤ E[X_0] = 1` by optional sampling for nonnegative supermartingales. A
+supermartingale minus an adapted integrable nondecreasing process null at `0` is a
+supermartingale. `Y_t < R` for `t < τ` by definition of `τ`, and `Y_t = 0` afterwards. (ii) is
+Doob's maximal inequality. ∎
+
+**This is where supermartingales are strictly better behaved than martingales**: killing (or
+stopping-and-sending-to-zero) is an operation that preserves `𝒮⁺` but destroys the martingale
+property. It converts an arbitrary model into a uniformly bounded one at a cost of at most
+`(2‖ζ_0‖ + c_2)/R` in the objective (Proposition 7.2 below), which is exactly what is needed to
+remove the affine tails' unboundedness from the analytic machinery.
+
 ---
 
 ## References (primary, as read this round)
