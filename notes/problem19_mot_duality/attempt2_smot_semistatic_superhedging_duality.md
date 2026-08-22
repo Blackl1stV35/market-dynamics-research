@@ -406,7 +406,7 @@ is Lipschitz on `R_+` and coincides with an affine function `a_i + b_i x` with s
 outside a compact set. (Off `R_+` extend by the value at `0`; only `R_+` matters.)
 
 **Proposition 5.3 (the reduction that replaces [GTT, Prop. 4.4]). PROVEN.** For every
-`µ` as in Definition 2.1 and every `ξ` bounded,
+`µ` as in Definition 2.1 and every `ξ` as in Lemma 2.3 (so that `J` and (2.3) are available),
 
     D1(µ) = inf_{λ ∈ Λ^T_aff} J(λ).
 
@@ -543,8 +543,10 @@ a genuine pathwise inequality, which is what makes the affine tails of §5.2 har
 3.10(1)).** Let `ζ` be bounded, `L^∞`-uniformly continuous, and satisfy [GTT]'s Assumptions 3.9
 and 3.10(1). Then `limsup_{n→∞} D̂^{(n),s}(ζ) ≤ Pˢ(ζ) := sup_{P ∈ 𝒮⁺} E^P[ζ(X)]`.
 
-*Proof.* Normalize `0 ≤ ζ ≤ 1` (affine change; both sides transform equally). The deterministic
-path `ω ≡ 1` lies in `Ω̂` and `δ_{ω≡1}` has zero penalty, so `D̂^{(n),s}(ζ) ≥ 0` by (6.1). Hence
+*Proof.* Normalize `0 ≤ ζ ≤ 1` (affine change; both sides transform equally). Pick any
+NONINCREASING `ω̄ ∈ Ω̂` (e.g. the constant path `≡ 1`, whose values lie on every grid `A^{(n)}`);
+under `Q = δ_{ω̄}` every `b_k(Q)` is a jump of `ω̄`, hence `≤ 0`, so the penalty vanishes and
+(6.1) gives `D̂^{(n),s}(ζ) ≥ E^Q[ζ] ≥ 0`. Hence
 for `Q` with `E^Q[Σ_k b_k^+] > 1/n` the bracket in (6.1) is `< 1 − n·(1/n) = 0`, and
 
     D̂^{(n),s}(ζ) ≤ sup{ E^Q[ζ(X)] : Q ∈ P̂,  E^Q[Σ_k b_k(Q)^+] ≤ 1/n } =: sup_{Q ∈ M̂ˢ_n} E^Q[ζ].
@@ -709,10 +711,8 @@ and an optimal transport plan `P* ∈ 𝒮⁺(µ)` exists.
 
     P(µ) = lim_m D3ˢ(µ|G_m) ≥ D3ˢ(µ) ≥ D2ˢ(µ) ≥ D1(µ) ≥ P(µ),
 
-the last three by Lemma 2.3. Attainment: attempt 1's Corollary 5.2 (`T_0 = T` for `T = [0,1]`)
-yields `P* ∈ 𝒮(µ)`; each `µ_t` is carried by `R_+`, so `X_t ≥ 0` `P*`-a.s. for each fixed `t`,
-and right-continuity of paths upgrades this to `P*(Ω⁺) = 1` (using `µ_0 = δ_1` for `X_0 = 1`).
-Hence `P* ∈ 𝒮⁺(µ)`. ∎
+the last three by Lemma 2.3(iii). Attainment: attempt 1's Corollary 5.2 (`T_0 = T` for
+`T = [0,1]`) yields `P* ∈ 𝒮(µ)`, and `𝒮(µ) = 𝒮⁺(µ)` by Lemma 2.3(i). ∎
 
 **Financial reading.** Given a continuum of quoted vanilla curves on an underlying that is only
 a SUPERmartingale (a dividend/carry/storage-cost-bearing asset, a repo-constrained or
