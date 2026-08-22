@@ -159,29 +159,345 @@ these calendars therefore measures gap size and payoff geometry at once**, which
 the whole sweep with a *vol-matched* cap `cap_i = c·σ_i` and §8 removes the product from the
 comparison entirely.
 
-## 3. Marginal extraction on 23 slices
+## 3. Marginal extraction on 23 slices (`p19c_slices.py`, `run_weekly_fits.py`)
 
-*(placeholder)*
+The extraction is round 1's, unchanged and re-used verbatim (`p19b_svi.py` → `p19b_marginals.py`):
+OTM stitching at the forward, own Black-76 inversion, raw SVI under a Durrleman `g ≥ 2·10⁻³`
+penalty fitted on half-spread-normalised prices, analytic Breeden–Litzenberger, pooled-quantile
+common grid, barycentric projection, exact mean repair. `p19c_slices.py` is a pure
+parameterisation — it points that pipeline at an arbitrary maturity list and shares round 1's SVI
+cache, so the four monthly slices are re-used **bit-for-bit** from round 1 and only the 19 new
+slices are fitted. That is what makes the two rounds' numbers comparable at all.
 
-## 4. The peacock check across 22 consecutive pairs
+### 3.1 Fit quality (`results/weekly_fits_log.txt` F1)
 
-*(placeholder)*
+| expiry | root | dte | quotes | fitted `k` range | price RMSE | in half-spreads | inside spread | IV RMSE | `min g` | ATM vol |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-09-18 | SPX | 27 | 445/520 | −0.45…0.08 | 0.313 | 1.21 | 64.0% | 21 bp | +1.7e−3 | 12.26% |
+| 2026-09-21 | SPXW | 30 | 105/117 | −0.43…0.08 | 0.291 | 1.68 | 29.5% | 29 bp | +1.8e−3 | 12.18% |
+| 2026-09-25 | SPXW | 34 | 158/170 | −0.51…0.09 | 0.246 | 1.63 | 41.8% | 33 bp | +1.8e−3 | 12.57% |
+| 2026-09-29 | SPXW | 38 | 59/68 | −0.51…0.09 | 0.340 | **0.81** | **74.6%** | 35 bp | +2.0e−3 | 12.50% |
+| 2026-09-30 | SPXW | 39 | 554/595 | −0.56…0.10 | 0.294 | 1.91 | 31.2% | 27 bp | +1.4e−3 | 12.62% |
+| 2026-10-16 | SPX | 55 | 429/453 | −0.76…0.14 | 0.402 | 1.34 | 40.3% | 40 bp | +1.7e−3 | 13.13% |
+| 2026-10-30 | SPXW | 69 | 478/484 | −0.88…0.15 | 0.383 | 2.04 | 27.6% | 41 bp | +1.9e−3 | 13.71% |
+| 2026-11-04 | SPXW | 74 | 85/89 | −0.88…0.17 | 0.498 | 1.16 | 61.2% | 54 bp | +2.0e−3 | 13.83% |
+| 2026-11-20 | SPX | 90 | 390/404 | −1.09…0.19 | 0.575 | 1.85 | 27.9% | 54 bp | +1.9e−3 | 14.15% |
+| 2026-11-30 | SPXW | 100 | 192/194 | −0.88…0.21 | 0.620 | 2.82 | 19.8% | 45 bp | +6.3e−3 | 14.10% |
+| 2026-12-18 | SPX | 118 | 356/370 | −1.36…0.25 | 0.904 | 3.14 | 18.3% | 85 bp | +1.8e−3 | 14.63% |
+| 2026-12-31 | SPXW | 131 | 559/559 | −1.09…0.21 | 0.862 | 3.55 | 15.7% | 47 bp | +1.9e−3 | 14.66% |
+| 2027-01-15 | SPX | 146 | 230/240 | −1.58…0.27 | 1.163 | 3.40 | 17.4% | 103 bp | +1.8e−3 | 14.85% |
+| 2027-01-29 | SPXW | 160 | 203/203 | −0.96…0.25 | 1.092 | 3.97 | 13.8% | 39 bp | +8.3e−3 | 15.02% |
+| 2027-02-19 | SPX | 181 | 217/227 | −1.72…0.32 | 1.440 | 3.75 | 15.7% | 97 bp | +1.8e−3 | 15.31% |
+| 2027-03-19 | SPX | 209 | 220/226 | −1.88…0.36 | 1.746 | 4.29 | 13.2% | 85 bp | +1.8e−3 | 15.70% |
 
-## 5. The calendar repair
+*(All 23 rows in `results/weekly_fits_log.txt`; the four `SPX` rows shared with round 1 reproduce
+round 1's §3.1 table exactly.)*
 
-*(placeholder)*
+**The weekly fits are better than the monthly ones, and for a boring reason.** Price RMSE in quoted
+half-spreads: `SPXW` slices median **1.64** (range 0.81–3.97, n = 16); `SPX` slices median **3.14**
+(range 1.21–4.29, n = 7). Round 1's headline caveat A1 — "raw SVI does not fit the two long SPX
+slices to inside the quoted market" — is *less* severe on the weeklies, because a `SPXW` slice is
+quoted over a narrower `k` range (±0.5 to ±1.1) than a monthly at the same maturity (±1.4 to ±1.9),
+and a five-parameter SVI can follow a narrow smile that it cannot follow across a wide one. All 23
+slices are strictly butterfly-arbitrage-free (`min g > 0`). **This is a real benefit of the weekly
+calendar, and it is worth stating because it is the *only* respect in which the dense calendar
+improves the pipeline.** The flip side is A2: outside that narrow quoted range the weekly marginals
+are pure extrapolation.
 
-## 6. The headline: the band on four calendars
+### 3.2 Density verification (`results/weekly_fits_log.txt` F2)
 
-*(placeholder)*
+The analytic Breeden–Litzenberger density on 260,001 nodes over `k ∈ [−9, 4]`, at all 23 maturities:
+**unit mass to nine decimals at every one; `E[x] = 1` to eight-to-nine decimals at every one;
+strictly positive density everywhere at every one** (`min p_x` from 4.5e−27 at 30 dte to 1.1e−11 at
+209 dte). The discretised standard deviation grows monotonically, 0.0392 (27d) → 0.1356 (209d),
+with no inversion anywhere along the dense calendar. Nineteen new slices, zero extraction failures.
+
+## 4. The peacock check across 22 consecutive pairs (`p19c_peacock.py`, `run_weekly_peacock.py`)
+
+Round 1 called this "the most informative single test in the round" and ran it on three consecutive
+monthly pairs, 1,342 strikes. The dense calendar makes it **22 consecutive pairs, seven of them one
+calendar day apart** — where the required inequality `c_i(κ) ≤ c_{i+1}(κ)` has almost no room,
+because one day of SPX total variance is ~0.4% of the 30-day total variance and far smaller than a
+quoted spread. This is by a wide margin the most stringent real-data test the convex-order
+hypothesis of attempts 1–7 has ever faced.
+
+### 4.1 On the raw quotes (`results/weekly_peacock_log.txt` P1)
+
+| pair | gap | roots | strikes | mid violations | worst mid (index pts) | executable violations |
+|---|---|---|---|---|---|---|
+| 2026-09-18 → 2026-09-21 | 3 | SPX/SPXW | 519 | 0 | +0.000 | **0** |
+| 2026-09-21 → 2026-09-22 | **1** | SPXW/SPXW | 115 | 1 | −0.000 | **0** |
+| 2026-09-22 → 2026-09-23 | **1** | SPXW/SPXW | 109 | 2 | −0.001 | **0** |
+| 2026-09-23 → 2026-09-24 | **1** | SPXW/SPXW | 109 | 0 | +0.000 | **0** |
+| 2026-09-24 → 2026-09-25 | **1** | SPXW/SPXW | 106 | 3 | −0.003 | **0** |
+| 2026-09-28 → 2026-09-29 | **1** | SPXW/SPXW | 69 | 2 | −0.001 | **0** |
+| 2026-09-29 → 2026-09-30 | **1** | SPXW/SPXW | 68 | 6 | −0.025 | **0** |
+| 2026-10-30 → 2026-11-03 | 4 | SPXW/SPXW | 482 | 1 | −0.001 | **0** |
+| 2026-11-03 → 2026-11-04 | **1** | SPXW/SPXW | 88 | 2 | −0.000 | **0** |
+| *(the other 13 pairs)* | 2–28 | mixed | 3,607 | 0 | — | **0** |
+| **TOTAL** | | | **5,272** | **17** | **−0.025** | **0** |
+
+> **Zero executable calendar-arbitrage violations across all 22 consecutive pairs and all 5,272
+> test strikes — including all seven one-calendar-day pairs.** The 17 mid-quote violations are
+> −2e−8 to −3.3e−6 in normalised units, i.e. **at most 0.025 index points** on markets whose median
+> half-spread at these maturities is 0.15–0.75 points: microstructure noise, not free money. Sixteen
+> of the 17 sit on the one-day pairs, which is exactly where you would expect mid-quote rounding to
+> dominate a genuine one-day variance increment.
+
+This substantially strengthens round 1's finding. The convex-order hypothesis that attempts 1–7
+assume throughout is satisfied by the real SPX chain not only across quarters but **across single
+trading days**, at executable prices, in the whole region where the chain is quoted. If there were
+a short-horizon calendar-arbitrage pathology special to weekly options, this test would have found
+it. There is not.
+
+### 4.2 On the SVI-smoothed densities — and this is where the dense calendar breaks the pipeline
+
+Same test on the fitted densities, `κ ∈ [0.04, 3.0]`, 4,000 points per pair
+(`results/weekly_peacock_log.txt` P2):
+
+| pair | gap | violations / 4000 | worst | violation band in `κ` | violations inside the jointly fitted `κ` range |
+|---|---|---|---|---|---|
+| 2026-09-18 → 2026-09-21 | 3 | **2668** | −5.2e−06 | [0.041, 0.732] | **124** |
+| 2026-09-24 → 2026-09-25 | 1 | 2314 | −2.1e−07 | [0.048, 0.586] | 0 |
+| 2026-10-02 → 2026-10-05 | 3 | 328 | −4.9e−07 | [1.154, 1.642] | 0 |
+| 2026-10-30 → 2026-11-03 | 4 | 834 | −9.7e−06 | [1.143, 2.809] | **18** |
+| 2026-11-03 → 2026-11-04 | 1 | 253 | −7.3e−07 | [1.227, 1.611] | 0 |
+| 2026-12-31 → 2027-01-15 | 15 | 834 | −4.0e−05 | [1.221, 3.000] | **66** |
+| 2027-01-15 → 2027-01-29 | 14 | 817 | −7.0e−09 | [0.040, 0.097] | 0 |
+| 2027-01-29 → 2027-02-19 | 21 | 640 | −3.2e−05 | [1.265, 2.521] | **83** |
+| 2027-02-19 → 2027-03-19 | 28 | 557 | −7.9e−06 | [1.415, 2.579] | **10** |
+| *(13 clean pairs)* | | 0 | ≤ +7e−09 | — | 0 |
+| **TOTAL** | | **9,245 / 88,000** | | | **301** |
+
+Round 1 found exactly one violating pair, entirely above the last quoted strike, and correctly
+diagnosed it as "manufactured by SVI's rigid linear-in-`k` wing extrapolated past the last quote,
+not present in the market". **On the dense calendar that diagnosis is only half the story.** Nine
+pairs violate, and **301 of the violations sit inside the range both slices were actually fitted
+on** — most conspicuously the 27d → 30d pair, where the violation band `κ ∈ [0.041, 0.732]` is a
+*downside*-wing crossing between two slices three days apart, 124 points of it inside the fitted
+range.
+
+The mechanism is arithmetic and unavoidable: over a 3-day gap the true ATM total variance rises by
+about 1.1%, while independent per-slice SVI fits carry a residual of 27–48 bp of implied vol, i.e.
+0.4–0.8% of total variance, plus a different residual *shape* on each slice. **Two independently
+fitted slices a few days apart are simply not resolved by the fit; they cross.** This is not a
+weekly-options pathology (§4.1 shows the quotes themselves are clean) — it is an artefact of
+fitting each maturity on its own, and it is invisible on a widely spaced monthly calendar precisely
+because a 28-day variance increment is an order of magnitude larger than the fit error.
+
+Round 1 wrote the warning that this round then walked into:
+
+> *"the smoother must be calibrated jointly across maturities (or at least post-hoc
+> calendar-repaired) or it will inject infeasibility the market never had. In this run the
+> discretised marginals do pass … but that is luck of resolution rather than a property of the
+> pipeline."* — round 1, §4.2
+
+The luck runs out at exactly the density it predicted it would.
+
+## 5. The calendar repair (`p19c_repair.py`, `run_weekly_bound.py` B0)
+
+§4.2's crossings are not cosmetic. Strassen's theorem needs `μ_i ≤cx μ_{i+1}`, not nearly, so a
+crossing makes that leg's martingale LP **infeasible** — the same failure mode, with the same
+uninformative HiGHS status 8, that round 1 documented as its §3.3 "failure 2". Measured on the
+discretised marginals the LP actually consumes, at `n = 256`:
+
+| calendar | legs | convex-order violations *before* repair | worst | violations *after* | max put-price move | in index points | in quoted half-spreads |
+|---|---|---|---|---|---|---|---|
+| M4 | 4 | **0** | −2.7e−15 | 0 | 2.7e−15 | 0.0000 | 0.00 |
+| M7 | 7 | 2 | −1.0e−05 | 0 | 1.1e−05 | 0.086 | 0.26 |
+| W12 | 12 | 11 | −3.2e−05 | 0 | 3.7e−05 | 0.279 | 0.83 |
+| W23 | 23 | **50** | −3.2e−05 | 0 | 3.7e−05 | 0.279 | 0.83 |
+
+and the direct consequence, also measured:
+
+```
+  Feasibility of the martingale LP WITHOUT the repair:
+    M4  : ok = True
+    W23 : ok = False   FAILED at leg 2   (HiGHS status 8: Infeasible)
+```
+
+**M4 needs no repair at all** — round 1's calendar is clean, which is why round 1 never met this —
+**and W23 does not run at all without one.**
+
+### The repair, and why it is legitimate
+
+For a discrete measure `q` on the common grid `g`, `P(k) = Σ_j q_j (k − g_j)⁺` is piecewise linear
+and convex with `P(g₀) = 0`, slopes in `[0,1]`, and `P(g_last) = g_last − 1` exactly when
+`E[X] = 1`. Convex order between two such measures with equal means *is* the pointwise inequality
+`P_i ≤ P_{i+1}` on the grid. So enforce it by a running maximum along the calendar,
+
+<pre>
+  P~_1 = P_1,      P~_i = max(P~_{i-1}, P_i)   pointwise,
+</pre>
+
+and read the repaired measure back off the second differences. Four properties, each of which is
+checked in `p19c_repair.py`'s unit tests and again on the production marginals:
+
+* a pointwise max of convex functions is convex ⇒ `q~ ≥ 0`;
+* each `P_i` has slopes in `[0,1]`, so the max does ⇒ total mass exactly 1, no atom escapes;
+* `P~_i(g_last) = max_j (g_last − 1) = g_last − 1` ⇒ **`E[X~_i] = 1` exactly**, which is what the
+  LP's drift *equalities* need (round 1's §3.3 failure 2 was precisely a `1.5e−5` mean error);
+* `P~_i ≥ P_i` pointwise ⇒ `μ_i ≤cx μ~_i`: every marginal moves **outward** in convex order, so the
+  bound moves in the **conservative (wider)** direction, the same direction as round 1's two
+  discretisation repairs. The repair cannot manufacture an artificially tight band.
+
+**And its size is inside the market it is meant to respect: at most 0.279 index points, which is
+0.83 quoted half-spreads.** The repair is moving prices by less than the market's own bid-ask, as
+it must be, since §4.1 established that the quotes themselves are arbitrage-free at executable
+prices.
+
+### One solver-level consequence, worth recording
+
+The repair sets `P~_{i+1} = P~_i` *exactly* over whole intervals wherever two slices crossed. The
+feasible set `Mart(μ_i, μ_{i+1})` is then a nonempty but razor-thin face of the polytope, and
+**HiGHS's presolve reports it as infeasible** — at `n = 64` on W23's 41d → 44d leg, for instance.
+Re-solving the *identical* model with `presolve: False` returns the correct optimum, and it agrees
+to `5e−9` with an independent solve that gives the drift rows a `1e−12` two-sided slack. The model
+is untouched; only the solver path is. `p19b_chain.two_marginal_mot` and `p19c_refine.refined_block`
+now retry with presolve off on any reported infeasibility. Round 1's four monthlies never cross, so
+this never fires on M4 and round 1's published numbers are unaffected — confirmed in §9 K1.
+
+## 6. The headline: the band on four calendars (`run_weekly_bound.py` B1/B2)
+
+Same payoff shape (`Σ_i min(+5%, max(−5%, S(T_i)/S(T_{i−1}) − 1))`, `S(T₀)` = spot), same horizon,
+same everything except the calendar. Chain-decomposed LP (round 1's §5.2 method, **not** the
+brute-force `∏_i n_i` formulation), grid swept to `n = 256` per maturity.
+
+### 6.1 Grid convergence — and why the coarse grid lies, again
+
+| `n` | M4 width | M7 width | W12 width | W23 width |
+|---|---|---|---|---|
+| 32 | 0.073882 | 0.089490 | 0.080310 | **0.042261** |
+| 64 | 0.077133 | 0.102824 | 0.107935 | *(infeasible before the §5 presolve fix)* |
+| 128 | 0.078467 | 0.109503 | 0.123184 | 0.117955 |
+| **256** | **0.079168** | **0.112665** | **0.131020** | **0.132150** |
+
+**At `n = 32` the W23 band is 0.0423 and looks like a spectacular confirmation of the
+calendar-density hypothesis — 47% narrower than M4. At `n = 256` it is 0.1322, 67% *wider* than
+M4. The sign of the entire result flips between a coarse grid and a converged one.** This is round
+1's §5.2 trap firing again, in the most damaging possible direction: a single coarse run would have
+produced a confident, publishable, and completely wrong positive result. The lesson round 1 drew —
+"anyone running this pipeline needs a grid-refinement sweep as a first-class step, not a robustness
+afterthought" — is now supported by a case where skipping it would have inverted the conclusion
+rather than merely biasing it.
+
+### 6.2 The converged comparison
+
+| calendar | legs | mean gap | max gap | `inf` | `sup` | **width** | naive BS | **width / BS** | width / midpoint |
+|---|---|---|---|---|---|---|---|---|---|
+| **M4** (round 1) | 4 | 52.2d | 91d | −0.012432 | +0.066736 | **0.079168** | 0.008741 | **9.06×** | 292% |
+| **M7** | 7 | 29.9d | 35d | −0.029788 | +0.082877 | **0.112665** | 0.011815 | **9.54×** | 424% |
+| **W12** | 12 | 17.4d | 28d | −0.040222 | +0.090798 | **0.131020** | 0.014598 | **8.98×** | 518% |
+| **W23** | 23 | 9.1d | 28d | −0.041190 | +0.090960 | **0.132150** | 0.015110 | **8.75×** | 531% |
+
+*(M4's row is round 1's published band `[−1.246%, +6.682%]`, width `0.0791681`, reproduced here to
+all eight digits through round 2's code path — see §9 K1. The naive Black–Scholes point estimate
+sits strictly inside the band on all four calendars.)*
+
+> ### The headline answer
+>
+> **The calendar-density hypothesis is refuted for the weekly-legged cliquet.** Cutting the mean gap
+> between quoted maturities **5.7×** (52.2 → 9.1 days) at a fixed 209-day horizon makes the
+> model-free band **67% wider**, from 7.92% to 13.22% of notional — on $10m of notional, from
+> $792k of spread to $1.32m. Round 1's forward-start benchmark of a **32%** relative band width
+> recedes rather than approaches: the relative width goes 292% → 424% → 518% → **531%**.
+>
+> **The one quantity that is nearly invariant is the ratio to the naive model.** Width as a multiple
+> of the Black–Scholes point estimate is **9.06× / 9.54× / 8.98× / 8.75×** across a calendar sweep
+> that changes the product's leg count almost sixfold. Whatever the calendar, this theory's band on
+> a cliquet is about **nine times** the number a desk would actually quote.
+
+### 6.3 Two structural readings of the table
+
+**(i) The width tracks the number of legs, not the gap size.** Fitting `width ≈ A·(n_legs)^b` over
+the four calendars gives an exponent around `+0.3` (§7 S3), and the residual structure is visible
+directly: W12 → W23 nearly *triples* the leg count and adds only **0.9%** of width, because W23's
+eleven extra legs are 1–3 day steps whose ±5% cap sits at 4–6.5 leg standard deviations and
+therefore almost never binds. The width saturates once the added legs stop being economically
+material.
+
+**(ii) The naive benchmark rises too, and for the opposite reason.** The Black–Scholes value climbs
+0.0087 → 0.0151 across the sweep because the ±5% cap truncates a short leg's return far less often
+than a long one's, so more of the (model-free, telescoping) forward drift `F_209/F_0 − 1 = 2.08%`
+survives into the payoff. That is why the width/BS ratio is so flat: numerator and denominator both
+grow with leg count for related reasons.
 
 ## 7. Disentangling: legs vs gap vs payoff geometry
 
 *(placeholder)*
 
-## 8. The confound-free test: same product, more marginals
+## 8. The confound-free test: same product, more marginals (`p19c_refine.py`, `run_weekly_refine.py`)
 
-*(placeholder)*
+§6 changes the product as it changes the calendar, so it cannot on its own answer round 1's actual
+*argument*, which was about **information**: "the band is bought down by adding quoted maturities
+inside the long gaps". This section freezes the product completely — round 1's ±5% cliquet leg on
+round 1's own monitoring dates — and adds the intervening quoted maturities purely as extra
+marginal constraints. Nothing else moves.
+
+### 8.1 The machinery, and why it is exact
+
+Block decomposition still applies: for a chain cost whose monitoring dates are a *subset* of the
+constrained maturities, group the constrained maturities into consecutive blocks with the monitoring
+dates as block endpoints; round 1's §5.2 argument goes through verbatim at the level of blocks
+(restriction gives `≤`; disintegrating each block's optimiser at its own initial value and composing
+gives `≥`). Inside a block with times `t₀ < … < t_m` and a cost `f(x_{t₀}, x_{t_m})`, the naive
+formulation has `n^{m+1}` variables — hopeless at `m = 5`.
+
+The reduction that makes it computable: **the optimiser may be taken Markov in the *pair*
+`(X_{t₀}, X_{t_j})`.** Given any admissible `P`, the pair-Markov chain built from the kernels
+`K_j((u,x), dy) = P(X_{t_{j+1}} ∈ dy | X_{t₀}=u, X_{t_j}=x)` reproduces the joint law of
+`(X_{t₀}, X_{t_j})` for every `j` by induction — hence every prescribed marginal — is a martingale
+because `E[X_{t_{j+1}} | X_{t₀}, X_{t_j}] = X_{t_j}` by the tower property, and has the same cost,
+since the cost only reads the two endpoints. So the LP over pair-transition masses
+`z_j(u, x, y) = P(X_{t₀}=u, X_{t_j}=x, X_{t_{j+1}}=y)` is **exact, not a relaxation**, and costs
+`(m−1)n³ + n²` variables instead of `n^{m+1}`. At `m = 1` it degenerates to round 1's two-marginal
+martingale LP, which is the built-in consistency check (verified to `2.6e−18`).
+
+### 8.2 The result
+
+91-day gap, 2026-12-18 → 2027-03-19 — round 1's single largest contributor, 49% of its whole band:
+
+| intermediate quoted maturities imposed | `sup` | `inf` | width | vs. none | LP variables |
+|---|---|---|---|---|---|
+| **none** (round 1's setting) | 0.02023344 | 0.00498576 | 0.01524768 | 100.0000% | 576 |
+| **+160d** | 0.02023344 | 0.00498576 | 0.01524768 | **100.0000%** | 14,400 |
+| **+146d, +181d** | 0.02023344 | 0.00498576 | 0.01524768 | **100.0000%** | 28,224 |
+| **+131d, +146d, +160d, +181d** | 0.02023344 | 0.00498576 | 0.01524768 | **100.0000%** | 55,872 |
+
+*(`n = 24`; the same ladder at `n = 32` and the 63-day gap 55d → 118d are in
+`results/weekly_refine_log.txt` R1/R2, with the identical outcome.)*
+
+> **Imposing the market's own quoted marginals inside the gap changes neither endpoint of the band,
+> to eight decimal places.** Four extra real, liquid, independently quoted SPX maturities — 131,
+> 146, 160 and 181 days, together carrying thousands of two-sided quotes — contribute **exactly
+> zero** information about a payoff monitored only at 118 and 209 days.
+
+### 8.3 The positive control: the machinery is not blind (`run_refine_control.py`)
+
+A null result of this shape has to be controlled. `run_refine_control.py` constructs an explicit
+three-marginal example in which the intermediate marginal **provably** forbids a coupling the
+two-marginal problem allows:
+
+<pre>
+  mu_0 = 1/2 d_0.9 + 1/2 d_1.1,   mu_1 = 1/2 d_0.8 + 1/2 d_1.2,
+  mu_2 = 1/2 d_0.9 + 1/4 d_0.7 + 1/4 d_1.5,        all of mean 1, all in convex order.
+</pre>
+
+`Mart(μ₀, μ₂)` contains the coupling that never moves from `x = 0.9`; with `μ₁` interposed that is
+impossible, because from `X₀ = 0.9` the martingale must put mass ¾ on `X₁ = 0.8` and ¼ on
+`X₁ = 1.2`, and `E[X₂ | X₁] = X₁ ≠ 0.9` from either. The LP agrees, on all four payoffs tested
+including the cliquet leg and the forward-start call:
+
+| payoff | `sup` 2-marg | `sup` 3-marg | Δ`sup` | `inf` 2-marg | `inf` 3-marg | Δ`inf` |
+|---|---|---|---|---|---|---|
+| stand-still `1{\|y/x − 1\| < 1%}` | 0.50000000 | 0.25000000 | −2.5e−01 | 0.16666667 | 0.25000000 | +8.3e−02 |
+| `−\|y/x − 1\|` | −0.18181818 | −0.21969697 | −3.8e−02 | −0.23232323 | −0.21969697 | +1.3e−02 |
+| cliquet leg `min(5%, max(−5%, y/x−1))` | −0.00000000 | −0.01250000 | −1.3e−02 | −0.01666667 | −0.01250000 | +4.2e−03 |
+| forward-start call `(y/x − 1)⁺` | 0.11616162 | 0.10984848 | −6.3e−03 | 0.09090909 | 0.10984848 | +1.9e−02 |
+
+**Four of four bind, and on three of them the intermediate marginal collapses the band to a
+point.** The refinement LP detects tightening when tightening exists. The null result on the real
+SPX marginals is therefore a statement about those marginals and that payoff class, not a bug.
 
 ## 9. Sanity checks
 

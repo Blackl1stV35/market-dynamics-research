@@ -80,65 +80,80 @@ def ladder(slices, grid, qs, by_dte, a, b, inter_sets, payoff):
 
 def main():
     t0 = time.time()
-    N = int(os.environ.get("P19C_N", "32"))
-    slices, grid, qs, by_dte = setup(N)
-    nv, worst = convex_order_violations(grid, qs)
-    log("=" * 118)
-    log(f"CALENDAR-REFINEMENT TEST  (common grid n = {len(grid)}, W23 marginals, repaired)")
-    log("=" * 118)
-    log(f"  convex-order violations after repair: {nv} (worst {worst:.2e})")
-    log(f"  available quoted maturities (dte): {sorted(by_dte)}")
-    OUT["n"] = len(grid)
+
+    sets91_deep = [("none (round-1 setting)", []),
+                   ("+160d", [160]),
+                   ("+146d, +181d", [146, 181]),
+                   ("+131,146,160,181", [131, 146, 160, 181])]
+    sets91 = sets91_deep[:3]
+    sets63 = [("none (round-1 setting)", []),
+              ("+90d", [90]),
+              ("+69d, +100d", [69, 100])]
+    sets91_fs = sets91_deep[:2]
+
     hdr = (f"    {'intermediate maturities':<26}{'sup':>14}{'inf':>14}{'width':>13}"
            f"{'vs base':>11}{'nvar':>11}{'wall':>9}")
 
-    sets91 = [("none (round-1 setting)", []),
-              ("+160d", [160]),
-              ("+146d, +181d", [146, 181]),
-              ("+131,146,160,181", [131, 146, 160, 181])]
-    sets63 = [("none (round-1 setting)", []),
-              ("+90d", [90]),
-              ("+69d, +100d", [69, 100]),
-              ("+69,73,74,90,100", [69, 73, 74, 90, 100])]
+    # ---------------------------------------------------------------- setup
+    log("=" * 118)
+    log("CALENDAR-REFINEMENT TEST  (W23 marginals, calendar-repaired)")
+    log("=" * 118)
+    log("  The product is FROZEN at round 1's own payoff on round 1's own monitoring dates.")
+    log("  The intervening quoted maturities enter ONLY as extra marginal constraints, via the")
+    log("  pair-Markov LP of p19c_refine.py (exact, not a relaxation -- see that module's header).")
+
+    # ------------------------------------------------------------------ R0
+    log()
+    log("R0  DEPTH SWEEP AT n = 24 (cheap enough for four intermediate maturities)")
+    log("    91-day gap 2026-12-18 -> 2027-03-19, one +-5% cliquet leg")
+    slices, grid, qs, by_dte = setup(24)
+    nv, worst = convex_order_violations(grid, qs)
+    log(f"    grid n = {len(grid)}, convex-order violations after repair {nv} "
+        f"(worst {worst:.2e})")
+    log(hdr)
+    OUT["R0_depth_n24"] = ladder(slices, grid, qs, by_dte, 118, 209, sets91_deep,
+                                 lambda g, Fa, Fb: cliquet_block_payoff(g, Fa, Fb, CAP, FLOOR))
 
     # ------------------------------------------------------------------ R1
+    N = int(os.environ.get("P19C_N", "32"))
+    slices, grid, qs, by_dte = setup(N)
+    nv, worst = convex_order_violations(grid, qs)
+    OUT["n"] = len(grid)
     log()
-    log("R1  THE 91-DAY GAP  2026-12-18 (118d) -> 2027-03-19 (209d), one cliquet leg")
+    log(f"R1  THE 91-DAY GAP  2026-12-18 (118d) -> 2027-03-19 (209d) at n = {len(grid)}")
     log("    round 1 (8.2b): this single leg carried 49% of the entire 4-period band,")
     log("    and round 1 (10d) read that as 'the lever is quoting density along the calendar'.")
+    log(f"    convex-order violations after repair {nv} (worst {worst:.2e})")
     log(hdr)
-    OUT["R1_gap91_cliquet"] = ladder(
-        slices, grid, qs, by_dte, 118, 209, sets91,
-        lambda g, Fa, Fb: cliquet_block_payoff(g, Fa, Fb, CAP, FLOOR))
+    OUT["R1_gap91_cliquet"] = ladder(slices, grid, qs, by_dte, 118, 209, sets91,
+                                     lambda g, Fa, Fb: cliquet_block_payoff(g, Fa, Fb, CAP, FLOOR))
 
     # ------------------------------------------------------------------ R2
     log()
-    log("R2  THE 63-DAY GAP  2026-10-16 (55d) -> 2026-12-18 (118d), one cliquet leg")
+    log(f"R2  THE 63-DAY GAP  2026-10-16 (55d) -> 2026-12-18 (118d) at n = {len(grid)}")
     log(hdr)
-    OUT["R2_gap63_cliquet"] = ladder(
-        slices, grid, qs, by_dte, 55, 118, sets63,
-        lambda g, Fa, Fb: cliquet_block_payoff(g, Fa, Fb, CAP, FLOOR))
+    OUT["R2_gap63_cliquet"] = ladder(slices, grid, qs, by_dte, 55, 118, sets63,
+                                     lambda g, Fa, Fb: cliquet_block_payoff(g, Fa, Fb, CAP, FLOOR))
 
     # ------------------------------------------------------------------ R3
     log()
     log("R3  FORWARD-START CALL (S_209/S_118 - k)^+ ON THE SAME 91-DAY GAP")
-    log("    round 1's 8.3 found this payoff family the closest to model-free priceable")
+    log("    round 1's 8.3 found this payoff family the closest to model-free priceable,")
+    log("    so any tightening would show up here in relative terms first.")
     r3 = {}
     for k in (0.98, 1.00, 1.02):
         log(f"  strike k = {k:.2f}")
         log(hdr)
-        r3[f"k={k:.2f}"] = ladder(
-            slices, grid, qs, by_dte, 118, 209, sets91,
-            lambda g, Fa, Fb, kk=k: forward_start_block_payoff(g, Fa, Fb, kk))
+        r3[f"k={k:.2f}"] = ladder(slices, grid, qs, by_dte, 118, 209, sets91_fs,
+                                  lambda g, Fa, Fb, kk=k: forward_start_block_payoff(g, Fa, Fb, kk))
     OUT["R3_forward_start"] = r3
 
     OUT["wall_seconds"] = round(time.time() - t0, 1)
     log("")
     log(f"total wall {OUT['wall_seconds']} s")
-    tag = f"_n{len(grid)}"
-    with open(os.path.join(RES, f"weekly_refine{tag}.json"), "w") as f:
+    with open(os.path.join(RES, "weekly_refine.json"), "w") as f:
         json.dump(OUT, f, indent=1, default=float)
-    with open(os.path.join(RES, f"weekly_refine{tag}_log.txt"), "w") as f:
+    with open(os.path.join(RES, "weekly_refine_log.txt"), "w") as f:
         f.write(chr(10).join(LOG) + chr(10))
 
 
