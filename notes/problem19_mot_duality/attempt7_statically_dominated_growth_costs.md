@@ -250,7 +250,199 @@ unavailable for arbitrary functionals — is therefore *free* for statically dom
 
 ## 3. The growth class, and why it cannot be a sup-norm class
 
+The brief asked for "`ξ(ω) ≤ C(1 + sup_t|ω_t|^p)` for `p = 1` or `p = 2`". That is the class the
+martingale literature uses ([CKPS]'s `B_p`, §1.4). This section proves it is the wrong class for
+SMOT — not marginally, but catastrophically — and that the constrained-coordinate formulation of
+Definition 2.1 is forced.
+
+### 3.1 The sup-norm class has no supermartingale analogue
+
+**Proposition 3.4 (sup-norm growth classes are inadequate for SMOT). PROVEN.** Let `d = 1`,
+`K = R_+`, `T = {0,1}`, `µ_0 = δ_1`, `µ_1 = δ_0`. This is a càdlàg `≤_cd`-peacock in the
+positive-price setting, with **compactly supported marginals and hence all moments finite**
+(`δ_1 ≤_cd δ_0` because every convex nonincreasing `φ` has `φ(0) ≥ φ(1)`). Then:
+
+**(i)** `sup_{P ∈ 𝒮⁺(µ)} E^P[ ‖X‖ ] = +∞`, and the supremum is `+∞` already at a SINGLE model.
+
+**(ii)** For every `q > 1`, `sup_{P ∈ 𝒮⁺(µ)} E^P[ (∫₀¹ X_t dt)^q ] = +∞`, and the cost
+`ω ↦ (∫₀¹ ω_t dt)^q` is `S`-CONTINUOUS (hence `S*`-usc, hence admissible for every
+semicontinuity hypothesis in attempts 1–6) and lies in `C_q(Ω) ⊆ B_q(Ω)`, [CKPS]'s class.
+
+**(iii)** By contrast, for EVERY growth gauge `Φ` for `µ` and every `ξ` with `|ξ| ≤ Φ`,
+`|P(µ)| ≤ ‖Φ‖_µ < ∞` automatically (Lemma 2.4(iii)).
+
+Hence no hypothesis of the form `|ξ(ω)| ≤ C(1 + ‖ω‖^p)` can serve as the growth condition for a
+supermartingale duality theorem: **the primal problem itself is `+∞` inside that class**, for
+`p = 1` already, at a peacock whose marginals could not be nicer.
+
+*Proof.* (i) *The double-or-nothing ladder.* Put `t_n := 1 − 2^{-n}`, `n ≥ 0` (so `t_0 = 0`).
+Let `(A_n)_{n≥0}` be a decreasing sequence of events with `A_0 = Ω`, `P(A_{n+1}|A_n) = 1/2`,
+hence `P(A_n) = 2^{-n}`, and set `X_t := 2^n 1_{A_n}` for `t ∈ [t_n, t_{n+1})`, `X_1 := 0`,
+with `A_n` measurable at time `t_n`. On `[0,1)`, `X` is a nonnegative martingale
+(`E[2^{n+1}1_{A_{n+1}} | F_{t_n}] = 2^{n+1}·½·1_{A_n} = 2^n 1_{A_n}`); and
+`E[X_1|F_t] = 0 ≤ X_t`, so `X` is a supermartingale on `[0,1]`. `P(∩_n A_n) = 0`, so
+`N := max{n : A_n occurs}` is a.s. finite and `X` is a.s. càdlàg (eventually `0`, so `X_{1−}`
+exists). `X_0 = 1` and `X_1 = 0`, i.e. `P ∈ 𝒮⁺(µ)`. Finally `‖X‖ = 2^N` and
+
+    E[‖X‖] = Σ_{n≥0} 2^n P(N = n) = Σ_{n≥0} 2^n (2^{-n} − 2^{-n-1}) = Σ_{n≥0} ½ = +∞.
+
+(ii) *The single-jump family.* For `K > 1` let `P^K` be the law of: `X ≡ 1` on `[0,½)`; at `t=½`
+jump to `K` with probability `1/K` and to `0` with probability `1 − 1/K`; hold on `[½,1)`;
+`X_1 := 0`. The jump has conditional mean `K·(1/K) = 1 = X_{½−}`, so `X` is a supermartingale;
+`X_0 = 1`, `X_1 = 0`, `X ≥ 0`: `P^K ∈ 𝒮⁺(µ)`. On the up-event, `∫₀¹X_t dt = ½ + K/2`, so
+
+    E^{P^K}[ (∫₀¹X_t dt)^q ]  ≥  (1/K)·((K+1)/2)^q  ≥  K^{q-1}/2^q  →  ∞    (K → ∞).
+
+`S`-continuity of `ω ↦ ∫₀¹ω_t dt` is [GTT, Rmk. 3.3(ii)] (as already used in attempt 1's
+Example 3.1); composing with the continuous `x ↦ x^q` preserves it. The growth bound
+`|∫ω dt|^q ≤ ‖ω‖^q` is immediate. (iii) is Lemma 2.4(iii). ∎
+
+**Remark 3.5 (the exact reason: the Doob `L^q` gap, and what [CKPS] are really assuming).**
+PROVEN. For a nonnegative MARTINGALE and `q > 1`, `x ↦ x^q` is convex, so `X^q` is a
+submartingale and **Doob's `L^q` maximal inequality** gives
+`E[‖X‖^q] ≤ (q/(q−1))^q E[|X_1|^q]`. Terminal static domination therefore upgrades, for free, to
+a sup-norm bound — and that upgrade is precisely [CKPS]'s route (§1.4: their assumption
+`|X_T|^q ≤ c_q + ξ_q` with `ξ_q` in the zero-price cone, followed verbatim by *"We combine this
+with Doob's martingale inequality to conclude"* `sup_Q E_Q[X_*^q] < ∞`). For a nonnegative
+SUPERMARTINGALE the upgrade fails at the first step: conditional Jensen gives
+`E[X_t^q|F_s] ≥ (E[X_t|F_s])^q`, and `E[X_t|F_s] ≤ X_s` then points the WRONG way, so `X^q` is
+not a submartingale; the only maximal inequality available is the weak type
+`P(‖X‖ ≥ R) ≤ 1·X_0/R` (attempt 2, Lemma 5.1), whose tail `1/R` is exactly non-integrable.
+Proposition 3.4 shows the failure is total rather than borderline: `µ_1 = δ_0` is the strongest
+terminal control conceivable — it forces the asset to be worthless at maturity — and it buys
+**no** control on the running maximum whatsoever. *This is the round's sharpest structural
+finding, and it is what forces Definition 2.1.*
+
+**Remark 3.5′ (one case where sup-norm growth is harmless).** If `T = [0,1]` and the quotes are
+uniformly compactly supported, `supp µ_t ⊆ [0,M]^d` for all `t`, then `‖X‖ ≤ M` a.s. for every
+`P ∈ 𝒮_K(µ)` (take a countable dense set of times and use right-continuity), and every growth
+question evaporates. Experiment W5 exhibits exactly this: on a fully-quoted compactly-supported
+instance the truncation tail `sup_P E[Φ 1_{‖X‖≥R}]` is identically `0` beyond the support, while
+the analytic bound of §4.4 still only decays like `1/R`. Whether sup-norm growth is controlled
+for a general (non-compactly-supported) full-continuum peacock is left **OPEN** (P19.7-b, §11).
+
+### 3.2 The boundary of the class: what happens at unconstrained times
+
+**Proposition 3.6 (the exact boundary at an unconstrained time). PROVEN.** Let `K ⊆ R^d_+`,
+`u ∈ [0,1]` arbitrary (constrained or not).
+**(a) Linear growth at an arbitrary time is harmless for FINITENESS.** The buy-and-hold strategy
+`H^u := Σ_{j≤d} e_j 1_{(0,u]}` lies in `𝒜ˢ_K` (it is nonnegative, of bounded variation,
+left-continuous, adapted, and `e_j ∈ R^d_+ ⊆ K*` because `K ⊆ R^d_+`), and
+
+    (H^u·ω)_1  =  Σ_j (ω^j_u − ω^j_0)  =  1·ω_u − d      for every ω ∈ Ω⁺,               (3.1)
+
+an EXACT replication, not a bound. Hence `D3ˢ(µ, 1·X_u) = d = 1·X_0` and
+`sup_{P∈𝒮_K⁺} E^P[1·X_u] = d`.
+**(b) But it breaks the truncation wrapper.** With `d = 1`, `T = {0,1}`, `µ_0 = δ_1`,
+`µ_1 = δ_0` and `u ∈ (0,1)`,
+
+    sup_{P ∈ 𝒮⁺(µ)}  E^P[ X_u · 1_{{‖X‖ ≥ R}} ]  =  1     for EVERY R > 1,               (3.2)
+
+so the truncation tail does not vanish and §4.4's argument does not close. (Take the single-jump
+model of Proposition 3.4(ii) with the jump at `u` to level `R`: `X_u = R`, `‖X‖ = R`, probability
+`1/R`, contribution `1`; the converse bound is `E[X_u 1_A] ≤ E[X_u] ≤ 1`.) Experiment W2b(c)
+reproduces the value `1.0` exactly by LP at `R = 2,4,8,16`.
+**(c) Superlinear growth at an unconstrained time destroys finiteness** — Proposition 3.4(ii),
+whose cost is a smooth function of the occupation measure and nothing else.
+
+*Reading.* (a)+(b) together say something precise and slightly surprising: at an unquoted date,
+linear growth leaves the robust price finite and even exactly computable (`= X_0`, the
+buy-and-hold price), yet leaves the *duality* unproven, because the escaping-mass model saturates
+the buy-and-hold bound at every truncation level simultaneously. This is the **same** phenomenon
+as attempt 1's Example 3.2 (upward mass invisible to every constrained marginal) and as attempt
+2's still-open Remark 5.5 (`sup_{P∈𝒮⁺} E^P[(X_t − K)^+] = X_0` for every `K`, which is why no
+uniform-integrability route removes the affine tails from the static class). Identifying them as
+one root cause is a small but real bookkeeping gain: a single future counterexample or repair
+would settle attempt 2's Remark 5.5 and this round's P19.7-a together.
+
+**Corollary 3.7 (the class in one line).** For SMOT, growth may be arbitrary at QUOTED
+maturities (paid for by a static portfolio, priced identically by every model, Lemma 2.4) and
+must be *at most linear* at unquoted dates (paid for by buy-and-hold, (3.1)); superlinear growth
+at an unquoted date is outside any duality theory because the primal is `+∞`. This round proves
+the theorem for the first regime; the intermediate "linear at unquoted dates" regime is
+**OPEN** (P19.7-a).
+
 ## 4. The three devices, and the two-scale split
+
+Nothing in this section is new mathematics beyond bookkeeping; that is the point. Two of the
+three devices already exist in the thread, the third is Lemma 2.4, and the only new object is the
+way they are combined (Lemma 4.4).
+
+### 4.1 Device A (imported): the long-only Doob barrier, cost `d/R`
+
+Attempt 2's Lemma 5.1 (`d = 1`) and attempt 3's Lemma 7.3 with Remark 7.3′ (`R^d`, the
+knife-edge patch): for `R > 1` and `ε ∈ (0, R−1)`,
+`H^{R−ε} := (1/(R−ε)) Σ_j e_j 1_{(0, τ^j_{R−ε} ∧ 1]}` lies in `𝒜ˢ` and satisfies
+`d/(R−ε) + (H^{R−ε}·ω)_1 ≥ 1_{{‖ω‖ ≥ R}}` for EVERY `ω ∈ Ω⁺`, whence
+
+    D3ˢ( µ, c·1_{‖X‖ ≥ R} )  ≤  c·d/R      for every c ≥ 0, every R > 1,                 (4.1)
+
+and `sup_{P∈𝒮⁺}P(‖X‖ ≥ R) = min(d/R,1)` is attained, so the constant is sharp.
+
+**Cone-genericity check (needed, and it passes).** Admissibility of `H^{R−ε}` requires
+`e_j ∈ K*` (attempt 4, Prop. 5.3: `𝒜ˢ_K` is exactly the `K*`-valued class). Since `K ⊆ R^d_+`
+we have `K* ⊇ (R^d_+)* = R^d_+ ∋ e_j`. So (4.1) holds for **every** pointed closed convex cone
+`K ⊆ R^d_+`, including the SPX/VIX product cone `R^p_+ × {0}^q` and the martingale cone `{0}`.
+Attempt 4's Proposition 5.6 showed the *killing device* is NOT cone-generic; the barrier is, and
+the barrier is all this round uses.
+
+### 4.2 Device B (new here, trivial): buy-and-hold, exact
+
+Equation (3.1). Used only in Proposition 3.6(a) and in the audit; it is recorded because it
+delimits the class.
+
+### 4.3 Device C: the static tail portfolio
+
+Lemma 2.4(ii): `Ψ_M := Σ_i (φ_i(ω_{s_i}) − θ_M)^+ ∈ Λ^T_µ` dominates `(Φ − M)^+` and costs
+`η_Φ(M) = µ(Ψ_M) ↓ 0`. Financially: a book of **`(φ_i − θ)^+` call-spread-style overlays on the
+gauge payoffs at quoted maturities**, whose price is read straight off the quoted smiles and
+tends to zero as the cap rises.
+
+### 4.4 The two-scale split
+
+**Lemma 4.4 (two-scale split). PROVEN.** Let `Φ` be a growth gauge and let `ζ : Ω⁺ → [0, Φ]`.
+Then for every `R > 1` and every `M ≥ c₀`, writing `ζ_R := ζ·χ_R(‖·‖)`,
+
+    ζ  ≤  ζ_R  +  M·1_{{‖ω‖ ≥ R}}  +  Ψ_M          pointwise on Ω⁺.                      (4.2)
+
+*Proof.* On `{‖ω‖ ≤ R}` we have `χ_R(‖ω‖) = 1`, so `ζ = ζ_R` and the two extra terms are `≥ 0`.
+On `{‖ω‖ > R}` we have `1_{{‖ω‖≥R}} = 1` and `ζ_R ≥ 0`, so it suffices that
+`ζ ≤ M + Ψ_M`; and indeed `ζ ≤ min(ζ,M) + (ζ − M)^+ ≤ M + (Φ − M)^+ ≤ M + Ψ_M` by Lemma
+2.4(ii). ∎
+
+**Lemma 4.5 (the truncated cost is bounded and inherits the regularity package).
+PROVEN (the only change from [GTT, Lem. 5.2] is `‖ζ‖_∞ ↦ B_R`).** Let `ζ : Ω⁺ → [0,Φ]` and
+`R > 1`. Then:
+(i) `ζ_R` is bounded: `0 ≤ ζ_R ≤ B_R := c₀ + Σ_i φ_i((R+1)·1) < ∞`, because `ζ_R` vanishes off
+`{‖ω‖ ≤ R+1}` and, on that set, `0 ≤ ω_{s_i} ≤ (R+1)·1` with `φ_i` continuous on the compact box
+`[0,R+1]^d`.
+(ii) If `ζ` is `S*`-usc then so is `ζ_R`: `ω ↦ ‖ω‖` is `S`-lsc [GTT, Rmk. 3.3], `χ_R` is
+continuous nonincreasing, so `χ_R(‖·‖)` is usc and nonnegative, and a product of two nonnegative
+usc functions is usc.
+(iii) `ζ_R` inherits [GTT]'s Assumption 3.10(1)+(2) with the SAME modulus `α`: because
+`‖ω∘f_ε‖ ≤ ‖ω‖` and `‖ω∘b_ε‖ ≤ ‖ω‖` (both time changes take values of `ω`), we get
+`χ_R(‖ω∘f_ε‖) ≥ χ_R(‖ω‖)`, hence, using `ζ ≥ 0`,
+`ζ_R(ω) − ζ_R(ω∘f_ε) ≤ χ_R(‖ω‖)[ζ(ω) − ζ(ω∘f_ε)] ≤ [ζ(ω) − ζ(ω∘f_ε)]^+`, and likewise for
+`b_ε`.
+(iv) `ζ_R` inherits Assumption 3.12 with a modulus depending on `R`: `ω ↦ ‖ω‖` is continuous for
+the Skorokhod `J1` topology and hence `ρ_T`-continuous, so
+`|ζ_R(ω) − ζ_R(ω')| ≤ B_R|χ_R(‖ω‖) − χ_R(‖ω'‖)| + |ζ(ω) − ζ(ω')|`, and both terms have a
+`ρ_T`-modulus on `ρ_T`-bounded sets.
+(v) `ζ_R` inherits Assumption 3.9 by (ii) plus the fact that the grid coordinates converge by
+hypothesis there.
+Consequently `ζ_R` satisfies every hypothesis of the bounded-cost theorems of attempts 2–5. ∎
+
+**Lemma 4.6 (the gauge is compatible with the regularity package). PROVEN.** If `ξ` satisfies
+[GTT]'s Assumptions 3.9, 3.10(1)+(2), 3.12 (resp. is `S*`-usc; resp. satisfies attempt 5's (FM))
+on a finite grid `G ⊇ {s_0,…,s_n}`, then so does `ξ + Φ`. *Proof.* `Φ` is `S`-continuous jointly
+with convergence of the coordinates `ω_{s_i}` (each `φ_i` is continuous), giving 3.9;
+`f_ε(s_i) = b_ε(s_i) = s_i` leaves `Σ_i φ_i(ω_{s_i})` EXACTLY invariant, so 3.10(1)+(2) and (FM)
+are inherited with the same modulus (this is attempt 2's Proposition 7.2(a) argument verbatim,
+with `g_i ↦ φ_i`); and 3.12 follows from `|ω_{s_i} − ω'_{s_i}| ≤ ρ_T(ω,ω')` [GTT, after (3.6)]
+plus local uniform continuity of `φ_i`. ∎
+
+*(Lemma 4.6 is why Definition 2.1 insists the gauge maturities lie in `T` and, in the
+finite-grid statements below, in the grid: the freeze maps fix exactly the grid times.)*
 
 ## 5. Existence under growth
 
