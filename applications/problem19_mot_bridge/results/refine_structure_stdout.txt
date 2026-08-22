@@ -20,3 +20,20 @@ T1  PAYOFF BATTERY ON THE REAL 118d -> 209d MARGINALS (n = 32)
 T1b  DEPTH LADDER ON THE ONE PAYOFF THAT GENUINELY BINDS
     none                 sup 0.01945110  inf 0.00977623  width 0.00967488  (100.000% of base)
     +160d                sup 0.01906055  inf 0.00977623  width 0.00928432  (95.963% of base)
+    +146d,+181d          sup 0.01903951  inf 0.00977770  width 0.00926181  (95.731% of base)
+
+======================================================================================================================
+T2  IS THE OPTIMAL COUPLING ITSELF UNCHANGED, OR ONLY ITS VALUE?
+======================================================================================================================
+  optimal (X_118, X_209) coupling without the 160d marginal : 89 atoms
+  optimal (X_118, X_209) coupling with    the 160d marginal : 89 atoms
+  total variation between the two couplings                 : 3.288e-02
+  value under pi2 0.0215249213  under pi3 0.0215249213
+  marginals of pi3: |row - mu_118| 5.39e-16, |col - mu_209| 3.80e-16
+  max |E[X_209 | X_118] - X_118| under pi3: 1.00e-18
+
+  NOTE: an LP optimum need not be unique, so a nonzero total variation here would not
+  by itself contradict anything; what matters is that the VALUE is attained under the
+  interpolation constraint, which T1 establishes to 1e-9 on every MSM payoff tested.
+
+total wall 344.5 s

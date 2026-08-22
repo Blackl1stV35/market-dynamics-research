@@ -374,8 +374,13 @@ and the direct consequence, also measured:
 ```
   Feasibility of the martingale LP WITHOUT the repair:
     M4  : ok = True
-    W23 : ok = False   FAILED at leg 2   (HiGHS status 8: Infeasible)
+    W23 : ok = False   FAILED at leg 2   (HiGHS status 8: Infeasible,
+                                          primal_status Infeasible)
 ```
+
+(The `primal_status` matters: with the presolve retry of the last paragraph below in place, HiGHS
+*proves* infeasibility here rather than presolve merely asserting it — so the unrepaired W23
+marginals are genuinely outside convex order, not a solver artefact.)
 
 **M4 needs no repair at all** — round 1's calendar is clean, which is why round 1 never met this —
 **and W23 does not run at all without one.**
