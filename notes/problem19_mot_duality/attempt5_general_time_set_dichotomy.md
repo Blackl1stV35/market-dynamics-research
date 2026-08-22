@@ -769,11 +769,138 @@ produce an actual reduction gap `lim_n P(µ|T_n) > P(µ)` is the residual open q
 what §6 already shows is that the *attainment* statement is false there, so the residual
 question is genuinely only about values.
 
-## 8. What this buys downstream
+## 8. What this buys downstream, and the state of the ledger
 
-## PLACEHOLDER — 9. Numerics
+**8.1 The `T`-column of attempts 1–4, rewritten.** Compare with §2.4's table (state before this
+round). Entries in **bold** are new here.
 
-## PLACEHOLDER — 10. Honest audit and soft spots
+| statement | `T = [0,1]` | `T₀ = T` | `T^ra = T` | general `T` |
+|---|---|---|---|---|
+| limit of models is a model | ✓ | ✓ | ✓ | ✓ |
+| `𝒮_K(µ)` closed | ✓ | ✓ | **✓ (Thm A)** | **✗ (Thm E) — and `T^ra=T` is exactly the frontier (Thm B)** |
+| primal attainment | ✓ | ✓ | **✓ (Cor 4.4)** | **✗, provably (Thm E)** |
+| reduction `lim_n P(µ|T_n) = P(µ)` | ✓ (att. 3) | **✓ (Cor 4.5)** | **✓ (Cor 4.5)** | **✓ under (FM) (Thm D)** |
+| `P = D1` | ✓ | **✓** | **✓** | **✓ under (FM) (Cor 7.3)** |
+| `P = D1 = D2ˢ = D3ˢ` | ✓ | **✓** | **✓** | **✓ under (FM) (Cor 7.3)** |
+
+**8.2 What was actually resolved about the located gap.** Attempt 1's Remark 5.4 flagged
+[GTT, Prop. 3.15(i)] as gapped and asked which of three things it was. All three questions now
+have answers:
+
+  - *Is the identification failure a genuine obstruction, or a proof artifact?* **Genuine** —
+    Theorem C′ shows the constraint really is lost in the limit at every right-isolated time,
+    and Theorem E turns that into a failure of a *conclusion* (attainment), not just of a proof.
+  - *Does it break EXISTENCE, or only the proof technique, or only duality?* **Existence.**
+    Theorem B: attainment holds for all peacocks and all bounded `S`-continuous costs iff
+    `T^ra = T`. This answers the brief's question 2 exactly, and in the negative direction the
+    brief flagged as valuable.
+  - *Does it break the VALUE statement that [GTT] actually assert?* **No, under (FM)** —
+    Theorem D. And since Prop. 3.15(i) exists only to feed [GTT, Thm 3.16], whose hypotheses
+    already impose a freeze modulus at every grid, the published duality conclusions stand.
+
+**8.3 The financial reading.** A quoted option calendar is a finite or discrete set of
+maturities; every one of them below the terminal date is right-isolated. Theorem B says the
+robust-pricing problem for such a calendar has **no optimal model** in continuous time, in
+general — the extremal model is a limit that "jumps immediately after" a quoted maturity and
+therefore violates that maturity's quote. Theorem C says what survives: the extremal limit still
+respects the ORDER information, `µ_{t*} ≤_K law(X_{t*}) ≤_K µ_{σ(t*)}` — it is squeezed between
+the quote at that maturity and the next one. Theorem D says the *price* (the value of the robust
+bound, and its semi-static hedging dual) is nevertheless correct and computable by refining
+grids, provided the payoff does not reward infinitesimally-timed post-maturity moves. That
+proviso is exactly (FM), and the payoffs that violate it are the ones that pay for activity in
+a vanishing window right after a quoted date — economically, a payoff that no static-plus-
+long-only-dynamic hedge could ever pin down. So the mathematics and the finance agree about
+where the frontier is.
+
+**8.4 Relation to the SPX/VIX motivation of the thread.** Attempt 4 established that the honest
+SPX/VIX structure is a mixed cone `K = R^p_+ × {0}^q` and that the whole package collapses onto
+`R^d_+` there. The joint SPX/VIX calibration data is a *discrete* calendar in both curves, so
+`T^ra ≠ T` always: by Theorem B one should not expect an optimal joint model to exist at the
+continuous-time level, only a value and a hedging dual (Cor. 7.3). This is a concrete
+structural warning for that programme, and it is new: Guyon's discrete-time constructions
+sidestep it by never passing to continuous time, and [BDN]-type results buy attainment by
+assuming a full continuum of marginals.
+
+## 9. Numerics
+
+Code `research/problem19_mot_duality/p19_generalT_lp.py`; results
+`research/problem19_mot_duality/results/p19_generalT_results.json` and `…_run_log.txt`
+(wall time `13.6 s`; deterministic, no seeds; exact LPs via HiGHS). All experiments were run
+**before** the proofs of §§3–7 were written. Every number quoted below is read from the JSON.
+
+*Formulation.* All costs used are Markov (per-time state costs plus per-step transition costs),
+so the multi-marginal (super)martingale transport problem on a fine time grid is **exactly** a
+chain LP over one-step couplings `π_k(x,y)` with time-marginals `m_k`: no path enumeration, no
+relaxation, because the Markov composition of the `π_k` realizes the value. Freezing a window is
+imposed by killing off-diagonal transport on the corresponding steps.
+
+**G1 (Theorem E: attainment failure).** `T = {0} ∪ [1/2,1]`, `µ_0 = δ_0`,
+`µ_t = (δ_{-1}+δ_1)/2` on `[1/2,1]`, `ξ = −∫ρ(t)(1−|ω_t|)dt` with `ρ` continuous supported in
+`[0,1/2)`, `ρ(0) = 2`. Values on grids `N = 20, 40, 80, 160, 320`:
+
+    -0.1000, -0.0500, -0.0250, -0.0125, -0.00625      (N·V ≡ -2.000000 exactly)
+
+and in every case the optimal plan moves off `0` at the **first available step**. `V(N) = −ρ(0)/N`
+to `1e−9` for every `N`: PASS. Reading: the time-`0` term is forced by `µ_0 = δ_0`, so no fixed
+mesh attains `0`; the value converges to `0` while the maximizer runs off to the boundary. This
+is the discrete shadow of Theorem E's continuum statement (`sup = 0`, `E^P[ξ] < 0` for every
+feasible `P`), and it exhibits the mechanism — right-continuity at `t*` versus a free window —
+without the LP being able to see the non-attainment itself (a fixed grid always attains).
+
+**G2 (Theorem C′: the order sandwich is sharp).** `t* = 0`, `σ = 1/2`, `µ_{t*} = δ_0`,
+`µ_σ = ν = (δ_{-1}+δ_1)/2` on a 7-point state grid. Pinning `law(X_{t*+mesh})` to each of
+`δ_0`, `(δ_{-0.5}+δ_{0.5})/2`, `½δ_0 + ½ν`, `ν` is feasible; pinning it to `(δ_{-2}+δ_2)/2`
+(strictly above `ν` in convex order) is infeasible. 5/5 PASS. The whole order interval, and
+nothing above it, is reachable immediately after a right-isolated time.
+
+**G3 (the reduction at a `T` all of whose points are right-isolated).**
+`T = {0} ∪ {1 − 2^{-k}}_{k=1..7} ∪ {1}` on a grid of `N = 128` (exact alignment), peacock
+`µ_{1−2^{-k}} = ν_{p_k}` with `p_k = k/8`, additive cost `Σ_k (1/N)(1 − |x_k|)`. With all 9
+times constrained, `P(µ|T) = 0.8759765625`; along `T_n`:
+
+    n:      1        2        3        4        5        6        7
+    P:  0.937500 0.906250 0.890625 0.882812 0.878906 0.876953 0.875977
+    gap: 6.15e-2  3.03e-2  1.46e-2  6.84e-3  2.93e-3  9.77e-4  0
+
+monotone nonincreasing (PASS), gap halving each step. So the reduction holds numerically even
+when **every** constrained time below `1` is right-isolated — consistent with Theorem D.
+**Methodological caveat, recorded deliberately** (same lesson as attempt 3's Rmk 3.3(b), where a
+finite-grid LP could not see a genuine tail obstruction): a finite-state finite-horizon LP has a
+*continuous* cost, so it can never exhibit a counterexample to the reduction. Any counterexample
+must use an `S*`-usc cost violating (FM), which no LP of this type can encode. G3 is therefore
+consistency evidence, not evidence of impossibility, and §11 records the residual question as
+OPEN rather than closed.
+
+**G4 (the (FM) dividing line).** Right-isolated `t* = 1/2` with free gap `(1/2, 3/4)`,
+`N = 80`. Cost (a) `Σ_k (1/N)|x_k|` (a bounded-integrand additive cost, in Lemma 7.2(ii)'s
+class): unfrozen value `0.5`, and the freeze cost equals the window length `η` **exactly**
+(`0.0125, 0.025, 0.05, 0.1, 0.2` for the five windows tested) — so `α(η) = η` works and (FM)
+holds: PASS. Cost (b) "reward a move on the single step `(t*, t* + mesh]`": unfrozen value `1.0`,
+frozen value `0.0` for **every** `η > 0` tested, freeze cost constant `1.000000`: PASS. So (FM)
+is neither vacuous nor automatic — it is exactly the dividing line Theorem D needs, and costs on
+the wrong side of it are precisely the ones that pay for infinitesimally-timed post-maturity
+activity (§8.3).
+
+**G5 (Theorem C, exact order-interval characterization, martingale vs. supermartingale).**
+A deterministic sweep of all 495 laws on a 5-point state grid with denominator 8; for each, LP
+feasibility of pinning `law(X_{t*+mesh}) = ν'` is compared with the analytic prediction
+`µ_{t*} ≤ ν' ≤ µ_σ` in the order dual to the model cone (`≤_cx` for martingales, `≤_cd` for
+supermartingales, both tested against the exact extreme rays of the corresponding cone on a
+finite grid). Two instances × two cones, `4 × 495 = 1980` LP/order comparisons,
+**agreement 495/495 in all four cases**:
+
+| instance | cone | LP-feasible | agreement |
+|---|---|---|---|
+| A: `µ_{t*}, µ_σ` equal mean | martingale | 5/495 | 495/495 PASS |
+| A | supermartingale | 5/495 | 495/495 PASS |
+| B: `µ_σ` strictly lower mean | martingale | 0/495 | 495/495 PASS |
+| B | supermartingale | 194/495 | 495/495 PASS |
+
+Instance A's coincidence of the two intervals is the local collapse noted in Remark 5.2 (equal
+means force `≤_cd` and `≤_cx` to agree on the interval — attempt 4's Thm 6.1 in miniature);
+instance B separates them completely.
+
+## 10. Honest audit and soft spots
 
 ## PLACEHOLDER — 11. What remains
 
