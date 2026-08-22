@@ -7,3 +7,6 @@ B0  CALENDAR REPAIR DIAGNOSTICS (n = 256, method A)
   M4         4            0      -2.66e-15           0     -4.44e-16      2.66e-15      0.0000  1.53e-11      0.00
   M7         7            2      -1.01e-05           0     -1.33e-15      1.13e-05      0.0862  6.97e-05      0.26
   W12       12           11      -3.19e-05           0     -6.66e-16      3.65e-05      0.2785  3.56e-04      0.83
+  W23       23           50      -3.19e-05           0     -6.66e-16      3.65e-05      0.2785  4.19e-04      0.83
+
+  Feasibility of the martingale LP WITHOUT the repair (one leg per consecutive pair):

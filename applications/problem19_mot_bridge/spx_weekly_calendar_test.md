@@ -889,7 +889,7 @@ maturities inside round 1's own 91-day gap changes the band on a payoff monitore
 endpoints **by less than one part in 10⁸** (§8.2), on both endpoints, at every grid size and both
 gap widths tested, with a positive control confirming the machinery detects tightening when it
 exists (§8.3) and a payoff battery locating the one class where refinement genuinely does bind
-(§8.4, and it buys 2% of the width, not most of it). Round 1's sentence — *"the band is bought down
+(§8.4 — the forward-variance payoff, where four extra maturities buy 4% of the width, not most of it). Round 1's sentence — *"the band is bought down
 by adding quoted maturities inside the long gaps"* — is **false as stated**. The width of a chain
 leg is a property of the convex-order distance between its two endpoint marginals and of the payoff
 class, and the market's own quotes in between add nothing to it for the payoff class this project
@@ -919,11 +919,11 @@ strengthened:
   roughly calendar-invariant (8.75×–9.54× on the ±5% cliquet across a sixfold change in leg count).
 
 **(d) The honest bottom line for a desk.** The one number a practitioner can take from this round is
-the scaling law: **`width ≈ 0.039 · N^{1/2}` of notional** for a vol-matched (`c = 1`) capped
+the scaling law: **`width ≈ 0.0389 · N^{0.512}` of notional** for a vol-matched (`c = 1`) capped
 cliquet over a seven-month horizon with `N` monitoring dates, and about `9×` the naive model value
 for the literal ±5% version regardless of `N`. Those let you predict, before running anything, that
-a monthly-observation cliquet will carry ~7% model-free width and a weekly one ~18%, and therefore
-that the marginals alone will not price either. **The route to a usable number is not more
+a monthly-observation version of that structure carries **~10.5%** model-free width and a weekly one
+**~22%**, and therefore that the marginals alone will not price either. **The route to a usable number is not more
 maturities. It is more *kinds* of information** — the VIX / variance-swap constraints round 1 scoped
 in its §8.4, a bound on conditional variance, or a partial specification of the copula. This round's
 contribution to that programme is a sharp negative: it proves that the cheapest and most obvious
