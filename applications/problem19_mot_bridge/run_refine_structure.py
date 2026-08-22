@@ -5,17 +5,18 @@ this project actually prices, and where it stops being null.
 run_weekly_refine.py finds that imposing the market's own quoted marginals inside
 a gap moves neither endpoint of the band, to eight decimals, for a cliquet leg and
 for a forward-start call.  run_refine_control.py shows the machinery is not blind.
-The natural structural explanation is the one the MOT literature would predict:
-for a cost with the martingale Spence-Mirrlees property (a single sign of
-d^3 f / dx dy^2 -- which the cliquet leg and the forward-start call both have,
-being increasing convex functions of the RATIO y/x), the extremal two-marginal
-martingale couplings are the monotone "curtain" couplings, and those compose
-along a convex-order chain: the curtain coupling of the endpoints is exactly what
-you get by composing the curtain couplings of the sub-legs.  If that is what is
-happening, then:
+This script maps the boundary of that null result on the REAL marginals.
 
-  * payoffs INSIDE that class should show exact invariance (they do), and
-  * payoffs OUTSIDE it should show strict tightening on the SAME real marginals.
+The [MSM] / [not MSM] tags below record the hypothesis this script was written to
+test -- that the discriminator is the martingale Spence-Mirrlees property, whose
+costs have monotone "curtain" extremal couplings that compose along a convex-order
+chain.  THE DATA DID NOT BEAR THAT OUT: one MSM payoff binds and three do not, and
+no non-MSM payoff binds.  The tags are kept because they are what was pre-declared;
+the measured discriminator is different, and is discussed in the note's 8.4 (for a
+martingale E[X_t^2] is pinned by mu_t, so an intermediate marginal fixes how much
+quadratic variation has accumulated by that date, and only a payoff that reads the
+SPLIT of variance along the path -- (R-1)^2 does, a capped ramp does not -- can
+feel it).
 
 T1  a payoff battery on the real 118d -> 209d marginals, with and without the
     quoted 160d marginal imposed: which payoffs bind and which do not
@@ -126,8 +127,10 @@ def main():
         worst = min(b, key=lambda r: r["width3"] / r["width2"])
         f = payoffs[worst["payoff"]]
         lad = []
-        for tag, inter in [("none", []), ("+160d", [160]), ("+146d,+181d", [146, 181]),
-                           ("+131,146,160,181", [131, 146, 160, 181])]:
+        # depth is capped at two intermediates: the ladder has already flattened by
+        # then (100% -> 95.96% -> 95.73%), and a four-intermediate rung costs 4 n^3
+        # variables, which HiGHS does not finish on this machine in a usable time.
+        for tag, inter in [("none", []), ("+160d", [160]), ("+146d,+181d", [146, 181])]:
             idx = [ia] + [d[x] for x in inter] + [ib]
             hi = refined_block(grid, [qs[i] for i in idx], f, maximise=True)
             lo = refined_block(grid, [qs[i] for i in idx], f, maximise=False)

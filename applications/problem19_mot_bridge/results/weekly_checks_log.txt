@@ -1,0 +1,38 @@
+================================================================================================================
+K1  CROSS-ROUND IDENTITY: the M4 calendar against round 1's published band
+================================================================================================================
+  round 2, M4, n=256 : [-0.01243220, +0.06673588]  width 0.07916808
+  round 1, published : [-0.01243220, +0.06673588]  width 0.07916808
+  difference         :  +4.64e-09 / -2.85e-10
+  (the M4 marginals need no calendar repair -- 0 violations -- so this is an
+   exact re-run of round 1's own pipeline through round 2's code path.)
+
+================================================================================================================
+K2  DEGENERATE CHECK on a WEEKLY slice (n = 128): a single quoted SPXW vanilla
+================================================================================================================
+  maturity 2026-12-31 SPXW (dte 131), F = 7770.08, D = 0.98463, leg index 19 of 23
+         K    kappa       LP sup       LP inf   |sup-inf|   LP price      bid      ask  inside   err/hs
+      7305   0.9401   0.01793143   0.01793143    6.94e-18    137.187   137.50   138.20      no    -1.89
+      7450   0.9588   0.02188080   0.02188080    1.04e-17    167.402   167.00   167.70     YES     0.15
+      7595   0.9775   0.02695223   0.02695223    1.73e-17    206.202   205.00   205.70      no     2.43
+      7740   0.9961   0.03345026   0.03345026    6.94e-18    255.916   254.20   255.00      no     3.29
+      7885   1.0148   0.02688197   0.02688197    1.04e-17    205.664   204.20   205.00      no     2.66
+      8035   1.0341   0.01813978   0.01813978    6.94e-18    138.781   138.50   139.20     YES    -0.20
+  max |sup - inf| = 1.73e-17  (must be 0)   inside the quoted market: 2/6
+  RMS pricing error vs mid: 0.820 index points = 2.14 half-spreads
+
+================================================================================================================
+K3/K4  THE SEMI-STATIC SUPERHEDGE FROM THE CHAIN DUALS (W23, n = 128)
+================================================================================================================
+  primal (chain-decomposed sup)          = 0.0870792025
+  cost of the assembled semi-static hedge = 0.0870792025
+  duality gap                             = -1.804e-15
+  min pathwise slack over ALL 360,576 leg-pairs
+    (= domination on every one of the 128^23 discrete paths) = -4.626e-13   (must be >= 0)
+  leg 1 width (must be exactly 0):
+    sup 0.0046792060  inf 0.0046792054  width 6.02e-10
+  simulated path sample: 200,000 Black-Scholes paths snapped to the grid
+    min (hedge - payoff) over the sample = +1.145e-03
+    mean hedge 0.082147 vs mean payoff 0.019490 vs primal sup 0.087079
+
+total wall 288.5 s

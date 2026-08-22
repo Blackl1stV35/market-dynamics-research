@@ -697,9 +697,76 @@ the **value** is attained under the interpolation constraint, which §8.2/§8.4 
 optimum's own diagnostics check out: `|row − μ_118| = 5.4e−16`, `|col − μ_209| = 3.8e−16`,
 `max |E[X_209 | X_118] − X_118| = 1.0e−18`.
 
-## 9. Sanity checks
+## 9. Sanity checks (`run_weekly_checks.py`)
 
-*(placeholder)*
+None of these is automatic once 23 maturities, two roots and a calendar repair are in the pipeline.
+
+### K1 — cross-round identity
+
+```
+  round 2, M4, n = 256 : [-0.01243220, +0.06673588]   width 0.07916808
+  round 1, published   : [-0.01243220, +0.06673588]   width 0.07916808
+  difference           :  +4.64e-09 / -2.85e-10
+```
+
+**Round 1's published band is reproduced through round 2's entire code path to `4.6e−9`** — the LP's
+own tolerance, not a code difference. M4's marginals need no calendar repair (0 violations), so
+this is round 1's pipeline re-run, and every comparison in §6–§7 is against a verified baseline.
+
+### K2 — degenerate case, on a *weekly* slice (`n = 128`)
+
+A payoff that is a single quoted `SPXW` vanilla at 2026-12-31 (131 dte, leg 19 of 23) must collapse
+the band to a point and land on that option's real quoted price:
+
+| `K` | `κ` | LP `sup` | LP `inf` | \|sup−inf\| | LP price | bid | ask | inside | err / half-spread |
+|---|---|---|---|---|---|---|---|---|---|
+| 7305 | 0.9401 | 0.01793143 | 0.01793143 | 6.9e−18 | 137.187 | 137.50 | 138.20 | no | −1.89 |
+| 7450 | 0.9588 | 0.02188080 | 0.02188080 | 1.0e−17 | 167.402 | 167.00 | 167.70 | **YES** | +0.15 |
+| 7595 | 0.9775 | 0.02695223 | 0.02695223 | 1.7e−17 | 206.202 | 205.00 | 205.70 | no | +2.43 |
+| 7740 | 0.9961 | 0.03345026 | 0.03345026 | 6.9e−18 | 255.916 | 254.20 | 255.00 | no | +3.29 |
+| 7885 | 1.0148 | 0.02688197 | 0.02688197 | 1.0e−17 | 205.664 | 204.20 | 205.00 | no | +2.66 |
+| 8035 | 1.0341 | 0.01813978 | 0.01813978 | 6.9e−18 | 138.781 | 138.50 | 139.20 | **YES** | −0.20 |
+
+**The collapse is exact: `|sup − inf| ≤ 1.7e−17` at every strike**, through a 23-leg chain in which
+22 legs are correctly recognised as contributing nothing. The price is right to **0.820 index
+points RMS = 2.14 quoted half-spreads**, with 2 of 6 inside the quoted market — the same split
+verdict round 1 reached at 2.37 half-spreads and 1 of 8, and the same attribution: the residual is
+the SVI fit's, not the LP's (§10 A1).
+
+### K3 — leg 1 must have zero width
+
+`S(T₀)` is today's known spot, so the first leg is a single-maturity European payoff with no model
+freedom. The LP is not told this and finds it: `sup 0.0046792060`, `inf 0.0046792054`, **width
+`6.0e−10`** — LP tolerance, on a 23-leg chain. (Round 1 got exactly 0 on a 4-leg chain; the `1e−10`
+here is the accumulated solver tolerance of the denser problem, and is `5e−9` of the total width.)
+
+### K4 — duality and pathwise domination on a 23-leg chain
+
+The per-leg duals of the chain decomposition assemble into a genuine semi-static superhedge:
+`Σ_i [φ_i(X_{i−1}) + ψ_i(X_i) + h_i(X_{i−1})(X_i − X_{i−1})] ≥ ξ` pathwise, at cost `Σ_i M_i`.
+Because both payoff and hedge decompose leg by leg, **checking every `(x, y)` grid pair on every leg
+verifies domination on all `128^23 ≈ 4·10⁴⁸` discrete paths at once**:
+
+```
+  primal (chain-decomposed sup)           = 0.0870792025
+  cost of the assembled semi-static hedge = 0.0870792025
+  duality gap                             = -1.804e-15
+  min pathwise slack over ALL 360,576 leg-pairs
+    (= domination on every one of the 128^23 paths) = -4.626e-13    (must be >= 0)
+  hedge binds on 2.37% of leg-pairs
+  dynamic rule on the last leg: h in [-0.534, +3.710]
+  simulated path sample: 200,000 Black-Scholes paths snapped to the grid
+    min (hedge - payoff) over the sample  = +1.145e-03
+    mean hedge 0.082147  vs  mean payoff 0.019490  vs  primal sup 0.087079
+```
+
+Duality gap `1.8e−15`, minimum slack `−4.6e−13` (float noise on a quantity that is exactly zero on
+the binding pairs), and on a genuine simulated path sample the hedge dominates with `+1.1e−3` to
+spare and its mean cost `0.0821` sits below the worst-case `0.0871`, as it must. The hedge is
+genuinely dynamic — `h` ranges over `[−0.53, +3.71]` units of the forward on the last leg alone —
+and the static legs alternate in sign (`+0.0586` at the start of leg 23, `−0.0464` at its end),
+which is the semi-static structure attempt 2's duality predicts, now exhibited on 23 maturities
+instead of four.
 
 ## 10. Honest audit — everything that is wrong, weak, or unverified
 

@@ -37,7 +37,7 @@
    "width2": 0.01801777134728612,
    "width3": 0.018017833671968374,
    "width_ratio": 1.0000034590672207,
-   "binds": true
+   "binds": false
   },
   {
    "payoff": "forward variance   (R - 1)^2         [MSM]",
@@ -63,7 +63,7 @@
    "width2": 0.7773816808385282,
    "width3": 0.7773819352658632,
    "width_ratio": 1.0000003272875362,
-   "binds": true
+   "binds": false
   },
   {
    "payoff": "digital corridor 1{0.97 < R < 1.03}  [not MSM]",
@@ -76,7 +76,7 @@
    "width2": 0.740231071841624,
    "width3": 0.7402313262689554,
    "width_ratio": 1.0000003437133904,
-   "binds": true
+   "binds": false
   },
   {
    "payoff": "-|R - 1|  (reward small moves)       [not MSM]",
@@ -89,7 +89,7 @@
    "width2": 0.03603554269457227,
    "width3": 0.03603566734393643,
    "width_ratio": 1.0000034590672107,
-   "binds": true
+   "binds": false
   },
   {
    "payoff": "butterfly on the ratio (0.03-|R-1|)^+ [not MSM]",
@@ -102,9 +102,32 @@
    "width2": 0.017670792113950534,
    "width3": 0.01767079723342956,
    "width_ratio": 1.0000002897141786,
-   "binds": true
+   "binds": false
   }
  ],
+ "T1b_depth_ladder": {
+  "payoff": "forward variance   (R - 1)^2         [MSM]",
+  "rungs": [
+   {
+    "tag": "none",
+    "sup": 0.019451104855795834,
+    "inf": 0.009776226331531083,
+    "width": 0.009674878524264751
+   },
+   {
+    "tag": "+160d",
+    "sup": 0.019060546521008092,
+    "inf": 0.00977622862238997,
+    "width": 0.009284317898618121
+   },
+   {
+    "tag": "+146d,+181d",
+    "sup": 0.019039514431958244,
+    "inf": 0.009777704236122857,
+    "width": 0.009261810195835387
+   }
+  ]
+ },
  "T2_coupling": {
   "n": 32,
   "tv": 0.03287543094331684,
@@ -113,5 +136,5 @@
   "value2": 0.021524921266615968,
   "value3": 0.021524921266615954
  },
- "wall_seconds": 98.2
+ "wall_seconds": 273.1
 }
