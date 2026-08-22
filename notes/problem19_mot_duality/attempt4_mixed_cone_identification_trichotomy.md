@@ -421,6 +421,201 @@ marginal information content, by Remark 4.8, is exactly the spread structure.
 
 ## 5. The cone-generic machinery, audited
 
+Attempt 3's closing note claims "every piece is written cone-generically except Theorem 4.2".
+The brief asked for this claim to be *verified*, not assumed. It is checked here item by item.
+The verdict: **true for six of the seven load-bearing devices, false for the seventh** (the
+killing device, §5.6). One further structural fact emerges: the compatibility condition between
+the drift cone and [GTT]'s positive-price state space is exactly
+
+    {0} ⊆ K ⊆ R^d_+ ,                                                              (5.1)
+
+and this range — not "all pointed `K`" — is where §§5.1–5.5 hold verbatim.
+
+### 5.1 Tightness, closedness, moments, and the first-duality layer
+
+For `K ⊆ R^d_+`, every `K`-supermartingale is a **componentwise** supermartingale
+(drift `∈ −K ⊆ −R^d_+`), so:
+- **attempt 3's Lemma 2.4 (one-sided transforms, endpoint moment bounds) holds verbatim**, since
+  its test functions `(x^j)^-`, `((x^j)^- − R)^+` are convex componentwise-nonincreasing, hence
+  convex `K`-nonincreasing (§2: `K ⊆ R^d_+` ⟹ more test functions, not fewer), and `E X^j_t ≤
+  E X^j_0` is the coordinate supermartingale property;
+- **attempt 3's Proposition 6.1 (`S`-tightness + closedness under `⇒*_D`) holds verbatim**, since
+  its only inputs are [GTT, Thm A.1] (stated for `R^d`-valued **componentwise** supermartingales)
+  and coordinatewise truncation. One extra check is needed and is immediate: the *limit* is again
+  a `K`-supermartingale, not merely a componentwise one, because for each `z` in a countable
+  dense subset of `K* ∩ S^{d−1}` the real process `⟨z,X⟩` is a supermartingale under each `P^n`
+  (Lemma 3.1) and the same Steps 1–4 of attempt 1's Theorem 4.3, applied to `⟨z,X⟩` (whose
+  downward tails are controlled by Lemma 4.2(v)), give `E^P[⟨z,X_t⟩|F_s] ≤ ⟨z,X_s⟩`; a.s.
+  simultaneously in `z` by continuity, hence `E^P[X_t|F_s] − X_s ∈ −K**= −K` by bipolarity;
+- **attempt 3's Theorem 8.2 (first duality `P_K = D1_K`, finite `T` and continuum) holds
+  verbatim**: Proposition 6.2 there (`W1^T`-usc of the value map) uses only the forward-freeze
+  time change, which preserves the `K`-supermartingale property by the same tower argument
+  (`𝒢_s ⊆ F_{f_ε(s)}`, and `−K` is convex and closed so conditional expectations of `−K`-valued
+  variables stay in `−K`); Lemma 6.3 there (concavity, closedness of `𝒫^T_K`) uses the linear
+  reformulation `E^P[1_A ⟨z, X_t − X_s⟩] ≤ 0` for `z ∈ K*`, `A ∈ F_s`, which is again linear in
+  `P`, plus Lemma 2.3 above; the Fenchel–Moreau step is unchanged.
+
+*(For `K ⊄ R^d_+` the same statements are expected but need a different tightness input: the
+coordinates `X^j` are then differences of supermartingales, i.e. quasimartingales with
+conditional variation bounded through a `K*`-basis, so one must invoke Jakubowski's criterion in
+its native quasimartingale form rather than [GTT, Thm A.1]'s supermartingale specialization, and
+one must re-choose the state-space cone, since Lemma 8.1(i) — `X_t ≥ E[X_1|F_t] ≥ 0` — genuinely
+needs `K ⊆ R^d_+`. Flagged, not done; see §10.)*
+
+### 5.2 Strassen: cone-generic exactly as attempt 3 predicted
+
+**Proposition 5.1 (`K`-supermartingale Strassen in `R^d`). PROVEN-modulo (Sion's minimax
+theorem with the topology fix of attempt 3's verification 1; Kantorovich duality for continuous
+costs of linear growth, Villani Thm 5.10).** For `µ,ν ∈ 𝒫_1(R^d)` and any closed convex cone
+`K`, a coupling `π ∈ Π(µ,ν)` with `E^π[Y|X] − X ∈ −K` `π`-a.s. exists **iff** `µ ≤_K ν`.
+
+*Proof.* Attempt 3's proof of its Proposition 5.2, with three substitutions, each of which is
+exactly the "only the polar of the cone enters" remark it made in its Remark 5.4:
+(1) the strategy class becomes `H := {h ∈ C_b(R^d; K*) : ‖h‖_∞ ≤ 1}` (convex under pointwise
+operations, with the pointwise-convergence topology of the verification-1 patch, under which
+`Ψ(π,·)` is continuous by dominated convergence);
+(2) Step 1's conclusion `⟨z, E[Y|X] − X⟩ ≤ 0` for all `z` in a countable dense subset of
+`K* ∩ B̄_1` upgrades, by continuity and bipolarity `(K*)^* = K`, to `E[Y|X] − X ∈ −K`;
+(3) Step 3's concave envelope becomes `g(x) := inf\{ψ^◦(p) + ⟨p,x⟩ : p ∈ K*, |p| ≤ 1\}`, an
+infimum of affine functions with slopes in `K*`, hence concave, usc and **`K`-nondecreasing**;
+so `−g` is convex `K`-nonincreasing, `µ ≤_K ν` gives `ν(g) ≤ µ(g)`, and the final chain
+`µ(ϕ) + ν(ψ) ≤ µ(⟨h(x),x⟩) − µ(g) + ν(g) ≤ µ(⟨h(x),x⟩)` is unchanged.
+"⟹" is conditional Jensen against convex `K`-nonincreasing `φ` of linear growth, plus Lemma 2.3.
+Compactness/continuity (Step 2) and the finiteness bookkeeping are verbatim. ∎
+
+**Corollary 5.2 (finite-grid nonemptiness).** For finite `T` and `µ ∈ 𝒫^T_K`, `𝒮_K(µ|T) ≠ ∅`:
+compose the one-period kernels into a Markov chain and extend piecewise-constantly and càdlàg,
+exactly as attempt 3's Corollary 5.3 (freezing between grid times gives zero drift, which is in
+`−K` for every cone). ∎
+
+Machine check: experiment M5 tests Proposition 5.1 for the genuinely mixed cone
+`K = R_+ × {0}` on the `3 × 3` grid `{0,1,2}^2` — LP feasibility of a one-period coupling with
+`drift^0 ≤ 0` and `drift^1 = 0`, against an exact LP over the cone of convex `K`-nonincreasing
+functions (subgradients `p` with `p_1 ≤ 0`, `p_2` **free**) — with `100/100` agreement,
+`50` feasible.
+
+### 5.3 The admissible hedge class is exactly `K*`
+
+**Proposition 5.3 (`𝒜ˢ_K` = the `K*`-valued strategies; attempt 3's Prop. 7.1, cone-generic).
+PROVEN.** Work in [GTT]'s positive-price setting `Ω⁺ = {ω : ω_0 = 1, ω_t ∈ R^d_+}` with
+`K ⊆ R^d_+`, and let `𝒜ˢ_K` be the adapted, left-continuous, bounded-variation
+`H : [0,1] × Ω⁺ → R^d` such that `(H·X)` is a `P`-supermartingale for every `P ∈ 𝒮_K⁺`.
+(i) If `H` is bounded, adapted, left-continuous of bounded variation, `(H·X)` bounded below, and
+`H_t(ω) ∈ K*` for all `(t,ω)`, then `H ∈ 𝒜ˢ_K`.
+(ii) Conversely, if `H ∈ 𝒜ˢ_K` then `H_s(ω) ∈ K*` for every `s ∈ (0,1]` and every
+`K`-nonincreasing `ω ∈ Ω⁺` (i.e. `ω_t − ω_{t'} ∈ K` for `t ≤ t'`).
+
+*Proof.* (i) Under `P ∈ 𝒮_K⁺`, Doob–Meyer coordinatewise gives `X = M − A` with `A` predictable
+of finite variation, `A_0 = 0`. **The vector compensator has `K`-valued increments:** for
+`z ∈ K*`, `⟨z,X⟩ = ⟨z,M⟩ − ⟨z,A⟩` is the Doob–Meyer decomposition of the real supermartingale
+`⟨z,X⟩` (Lemma 3.1), so by uniqueness `⟨z,A⟩` is nondecreasing; hence
+`⟨z, A_t − A_s⟩ ≥ 0` for every `z ∈ K*` and `s ≤ t`, i.e. `A_t − A_s ∈ K** = K` (bipolar),
+a.s. simultaneously for all rational `s ≤ t` and then for all `s ≤ t` by right-continuity. Then
+`(H·X) = (H·M) − ∫⟨H_t, dA_t⟩`, a local martingale minus a nondecreasing process
+(`⟨H_t, dA_t⟩ ≥ 0` since `H_t ∈ K*`, `dA_t ∈ K`), bounded below, hence a supermartingale.
+(ii) Fix `s`, `k ∈ K \ {0}`, and let `ω ∈ Ω⁺` equal `1` on `[0,s)` and `1 − ck` on `[s,1]`, with
+`c > 0` small enough that `1 − ck ∈ R^d_+` (possible since `k ∈ K ⊆ R^d_+`). `ω` is
+`K`-nonincreasing so `δ_ω ∈ 𝒮_K⁺`, under which the supermartingale property of `(H·X)` says
+`t ↦ (H·ω)_t` is nonincreasing; its jump at `s` is `⟨H_s(ω), −ck⟩ ≤ 0`, so `⟨H_s(ω), k⟩ ≥ 0`.
+Ranging over `k ∈ K` gives `H_s(ω) ∈ K*`; iterating over jump times and directions gives the
+claim for a general `K`-nonincreasing path. ∎
+
+**Reading.** `K = R^d_+` ⟹ `K* = R^d_+`: attempt 3's "long only in **every** asset".
+`K = {0}` ⟹ `K* = R^d`: no constraint, [GTT]'s martingale class. Product cone
+`K = R^p_+ × {0}^q` ⟹ `K* = R^p_+ × R^q`: **long-only in the supermartingale coordinates,
+unconstrained in the martingale coordinates** — one may short the VIX-type future but not the
+carry-bearing index. This is exactly attempt 3's prediction, and it is confirmed as *sharp* by
+experiment M3: with `H ∈ K* = R_+ × R` the pathwise LP returns `D3ˢ = P_K` to
+`2.8 × 10^{-17}`; dropping the sign constraint on the **supermartingale** coordinate makes the
+LP unbounded below (HiGHS status `3`), i.e. weak duality itself fails, and so does the variant
+that constrains the wrong half (`H^0` free, `H^1 ≥ 0`).
+
+### 5.4 The Föllmer–Kramkov penalty: `δ_{K* ∩ [−n,n]^d}`
+
+**Proposition 5.4 (one-sided penalization, cone version). PROVEN-modulo ([FK, Ex. 2.3 +
+Prop. 4.1], with attempt 3 verification 2's citation-precision caveat inherited verbatim).**
+On [GTT]'s discretized countable path space, replace their ball `‖ĥ‖ ≤ n` by the convex body
+`Ĥ^{(n),K} := K* ∩ [−n,n]^d`. Then for bounded `ζ ≥ 0`,
+
+    D̂^{(n),K}(ζ) = sup_{Q} E^Q[ ζ(X) − Σ_k δ_{K*∩[−n,n]^d}( b_k(Q) ) ],   b_k(Q) := drift increments,
+
+with `δ_C(y) := sup_{r ∈ C} ⟨r,y⟩` the support function. Specializations, all elementary:
+`K = R^d_+` gives the cube `[0,n]^d` and `δ(y) = n Σ_j (y^j)^+` (attempt 3's Thm 7.8);
+`K = {0}` gives `[−n,n]^d` and `δ(y) = n Σ_j |y^j|` — a two-sided penalty driving near-optimal
+`Q` to **martingale** measures, i.e. [GTT]'s own case; the product cone gives
+`δ(y) = n Σ_{j≤p} (y^j)^+ + n Σ_{j>p} |y^j|`, **one-sided on the supermartingale block and
+two-sided on the martingale block**, exactly as it must be.
+
+**Lemma 5.5 (mixed Doob–Meyer split; attempt 3's Lemma 7.9, cone version — stated for the
+product cone `K = R^p_+ × {0}^q` of §6). PROVEN.** For `Q`
+with `κ := E^Q[Σ_k δ_{K*∩[−n,n]^d}(b_k)]/n < ∞`, write `X = M^Q − A^Q` and define
+`Y := M^Q − A^+` where, coordinatewise, `dA^{+,j} := (b^j)^-` for `j ≤ p` and `A^{+,j} := 0`
+(i.e. `Y^j := M^{Q,j}`) for `j > p`. Then `Y` is a `K`-supermartingale with `Y_0 = X_0`,
+`X − Y` is a process of total variation with `E^Q‖X − Y‖ ≤ κ`, and
+`Q[‖X − Y‖ ≥ √κ] ≤ √κ`. *Proof:* attempt 2's Lemma 6.2 applied to each coordinate, one-sidedly
+for `j ≤ p` and two-sidedly for `j > p`; the `κ`-budgets add. ∎
+
+*(For a general `K ⊆ R^d_+` the split is by `K`-projection rather than coordinatewise; that
+version is not needed below and is not written out.)*
+
+### 5.5 The `d`-barrier long-only Doob bound is cone-independent on the range (5.1)
+
+Attempt 3's Lemma 7.3 (with `Remark 7.3′`'s knife-edge patch) buys `1/R` units of each asset at
+time `0` and liquidates coordinate `j` at the first touch of level `R − ε`, giving
+`Dˢ(1_{‖X‖≥R}) ≤ d/R`, and shows `d/R` is attained. Both halves survive for every `K` in the
+range (5.1):
+- **admissibility**: the hedge is `H^R = (1/R) Σ_j e_j 1_{(0, τ^j ∧ 1]}` and `e_j ∈ K*` for every
+  `j` precisely because `K ⊆ R^d_+`; Proposition 5.3(i) applies;
+- **Doob's maximal inequality** applies to each `X^j` because `K ⊆ R^d_+` makes it a nonnegative
+  supermartingale with `X^j_0 = 1`;
+- **sharpness**: attempt 3's extremal model (disjoint events `A_j` of probability `1/R`,
+  `X` jumping to `R e_j` on `A_j` and to `0` otherwise) has **zero** drift in every coordinate,
+  so it lies in `𝒮_K⁺` for **every** cone `K`. Hence `sup_{P∈𝒮_K⁺} P(‖X‖ ≥ R) = min(d/R,1)`
+  for every `K` in the range (5.1).
+Consequently attempt 3's Corollary 7.4 (reduction to boundedly supported costs, at cost `d/R`)
+is cone-independent. Machine check: experiment M7 reproduces `d/R ∈ {2/3, 1/2}` as the exact LP
+value of the mixed-cone primal, of the componentwise primal, and of the long-only pathwise hedge.
+
+### 5.6 What genuinely breaks: the killing device
+
+**Proposition 5.6 (attempt 3's Lemma 7.7 is NOT cone-generic). PROVEN.** Let `K ⊆ R^d_+`,
+`P ∈ 𝒮_K⁺`, `τ` a stopping time, and `Y_t := X_t 1_{\{t < τ\}}` the killed process. Then `Y` is
+a `K`-supermartingale for **every** such `P` and `τ` **iff** `K = R^d_+`.
+
+*Proof.* **(⟸)** `K = R^d_+`: `Y = X^τ − Λ` with `Λ_t := X_τ 1_{\{t ≥ τ\}}`; `X^τ ∈ 𝒮⁺` by
+optional stopping, and `Λ` is adapted, integrable, componentwise nondecreasing and null at `0`
+because `X_τ ≥ 0` on `Ω⁺`, so `Y` is a componentwise supermartingale — attempt 3's Lemma 7.7.
+**(⟹)** Suppose `K ⊊ R^d_+` and pick `x ∈ R^d_+ \ K`; since `R^d_+ \ K` is relatively open and
+nonempty we may also assume `x ≠ 1`. For small `p ∈ (0,1)` set `y := (1 − p x)/(1 − p) ∈ R^d_+`
+(true for `p` small) and let `P` be the law of: `X ≡ 1` on `[0,1/2)`; at `t = 1/2`, `X` jumps to
+`x` with probability `p` and to `y` with probability `1 − p`, then stays. The jump has
+conditional mean `p x + (1−p) y = 1`, so `X` is a **martingale**, hence `P ∈ 𝒮_K⁺` for **every**
+cone `K`. Let `τ := inf\{t : X_t = x\}` (a stopping time; `= 1/2` on `\{X_{1/2} = x\}` and
+`= +∞` otherwise — shrink `p` so that `y ≠ x`). Then `Y_t = X_t 1_{\{t<τ\}}` satisfies
+`Y_{1/2} = 0` on `\{X_{1/2}=x\}` and `Y_{1/2} = y` otherwise, so
+
+    E[Y_{1/2}] − Y_0 = (1−p) y − 1 = (1 − p x) − 1 = − p x ,
+
+which lies in `−K` iff `x ∈ K` — false by choice of `x`. So `Y ∉ 𝒮_K`. ∎
+
+For the product cone `K = R^p_+ × {0}^q` with `q ≥ 1` the failure is the transparent one:
+killing sets the martingale coordinates to `0`, strictly decreasing their conditional
+expectation, so `Y^j` (`j > p`) becomes a strict supermartingale.
+
+Machine check (experiment M6, `d = 2`, `K = R_+ × {0}`, `R = 2`, barrier hit with probability
+`0.525`): the original model has `max_h |drift^1_h| = 2.8 × 10^{-17}`; after **full** killing
+`max_h |drift^1_h| = 0.500`, so the killed law is decisively outside `𝒮_K`; after **partial**
+killing (§7.2) it is back to `2.8 × 10^{-17}`, with the supermartingale coordinate bounded by
+`1.0 < R` and the martingale coordinate unbounded — which is precisely why §7.1's free
+normalization is needed alongside.
+
+**Why this matters and where.** Killing is used exactly once in the programme: in attempt 2's
+Proposition 7.2(b) / attempt 3's Theorem 8.3(b), to show that the pathwise value of a cost with
+**affine tails** is the limit of the values of its truncations. It is not needed for the first
+duality, nor for bounded costs. Two consequences: (a) the marginal-constrained mixed-cone
+duality can avoid it entirely, via §6; (b) the *unconstrained* affine-tail layer cannot, and
+needs the repair of §7.
+
 ## 6. The product cone: a collapse theorem
 
 ## 7. An independent route, and the unconstrained-cost layer
