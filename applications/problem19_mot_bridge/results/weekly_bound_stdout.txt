@@ -45,3 +45,20 @@ B1  MODEL-FREE BAND FOR THE +-5% CLIQUET, GRID SWEEP, ALL FOUR CALENDARS
        32   0.06278915   0.02052811  0.04226104                            1.0
        64   0.07942458  -0.01130607  0.09073066  +1.66e-02  -3.18e-02      6.6
       128   0.08707920  -0.03087595  0.11795515  +7.65e-03  -1.96e-02     83.8
+      256   0.09096013  -0.04118960  0.13214973  +3.88e-03  -1.03e-02   1093.8
+
+====================================================================================================================
+B2  NAIVE BLACK-SCHOLES BENCHMARK AND THE SIDE-BY-SIDE COMPARISON
+====================================================================================================================
+  cal     legs  mean gap  max gap        inf        sup      width         BS  width/BS  width/mid
+  M4         4      52.2       91  -0.012432   0.066736   0.079168   0.008741      9.06x       292%
+  M7         7      29.9       35  -0.029788   0.082877   0.112665   0.011815      9.54x       424%
+  W12       12      17.4       28  -0.040222   0.090798   0.131020   0.014598      8.98x       518%
+  W23       23       9.1       28  -0.041190   0.090960   0.132150   0.015110      8.75x       531%
+
+  (width/BS = band width as a multiple of the naive Black-Scholes point estimate;
+   width/mid = band width as a percentage of its own midpoint -- round 1's single-
+   period forward-start benchmark was 32% on this measure.)
+  Black-Scholes estimate inside the band on every calendar: True
+
+total wall 2312.5 s
