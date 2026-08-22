@@ -26,16 +26,16 @@ This round's scoped target and result, in one paragraph:
 > supermartingality, so `b_ε` is harmless (§3). (ii) The **real** obstruction is elsewhere and
 > is sharp: [GTT]'s Proposition 4.4, which normalizes the static hedge by
 > `λ ↦ λ − L(1 + 1·x) ≤ 0`, is free for martingales *because* `E^P[X_t] = X_0` for every model,
-> and costs exactly `L·Σ_i(1 − m_i)`, `m_i := µ_{t_i}(x)`, for supermartingales — it is
-> available **if and only if the peacock has constant means, i.e. iff it is a martingale
-> peacock** (Theorem 4.1). Their Lemma 5.1 (reduction to boundedly-supported costs) also fails,
+> and for supermartingales costs up to `L·Σ_i(1 − m_i)`, `m_i := µ_{t_i}(x)` — a bound that is
+> attained — so that it is available **if and only if the peacock has constant means, i.e. iff
+> it is a martingale peacock** (Theorem 4.1). Their Lemma 5.1 (reduction to boundedly-supported costs) also fails,
 > for a second reason: the Brown–Hobson–Rogers hedge it uses is SHORT (§4.2). (iii) Both are
 > repaired by supermartingale-specific one-sided devices with no martingale counterpart: a
 > **long-only pathwise Doob maximal inequality** (Lemma 5.1: `D3ˢ(1_{‖X‖≥R}) ≤ X_0/R`, hedge =
 > buy `1/R` units at time 0 and liquidate on first touching `R`), an **affine-tail static
 > class** replacing the normalization (Proposition 5.3), a **killing device** (killing a
 > nonnegative supermartingale at a level keeps it a supermartingale — false for martingales;
-> Lemma 5.4), and — the analytic core, and the direct analogue of attempt 1's own one-sided
+> Lemma 5.6), and — the analytic core, and the direct analogue of attempt 1's own one-sided
 > truncation fix — the observation that Föllmer–Kramkov's constrained optional decomposition
 > with the **cone** `H ∈ [0,n]` (rather than [GTT]'s ball `|H| ≤ n`) has upper variation
 > process `n∫dB⁺`, a **one-sided penalty on the upward drift only**, whose near-optimal
@@ -161,12 +161,36 @@ with `S_0 = 0`. For `µ` as in Definition 2.1,
     D2ˢ(µ) := inf{ µ(λ) : (λ,S) ∈ Λ^T × 𝒮𝓂ˢ_0,  λ(ω) + S_1(ω) ≥ ξ(ω) ∀ω ∈ Ω⁺ },   (2.1)
     D3ˢ(µ) := inf{ µ(λ) : (λ,H) ∈ Λ^T × 𝒜ˢ,     λ(ω) + (H·X)_1(ω) ≥ ξ(ω) ∀ω ∈ Ω⁺ }. (2.2)
 
-**Lemma 2.3 (the weak-duality chain). PROVEN.** `P(µ) ≤ D1(µ) ≤ D2ˢ(µ) ≤ D3ˢ(µ)`.
+**Lemma 2.3 (nonnegativity, the `𝒮⁺`-reduction of `D1`, and the weak-duality chain). PROVEN.**
+Let `µ` be as in Definition 2.1 and let `ξ` be bounded above and satisfy attempt 1's
+Assumption 6.1 (= [GTT] Assumptions 3.9 and 3.10(1)), so that attempt 1's first duality
+`P(µ) = D1(µ)` is available. Then:
+(i) `𝒮(µ) = 𝒮⁺(µ)`;
+(ii) writing `I(λ) := sup_{P∈𝒮⁺} E^P[ξ(X) − λ(X)]` and `J(λ) := µ(λ) + I(λ)`,
 
-*Proof.* `P ≤ D1` is attempt 1, Def. 2.5. For `D1 ≤ D2ˢ`: if `λ(ω)+S_1(ω) ≥ ξ(ω)` on `Ω⁺`
-then for every `P ∈ 𝒮⁺`, `E^P[ξ − λ(X)] ≤ E^P[S_1] ≤ S_0 = 0`, so the inner supremum in `D1`
-is `≤ 0` and `D1(µ) ≤ µ(λ)`; take the infimum. For `D2ˢ ≤ D3ˢ`: if `H ∈ 𝒜ˢ` then `S := (H·X)`
-lies in `𝒮𝓂ˢ_0` by definition of `𝒜ˢ`. ∎
+    D1(µ) = inf_{λ ∈ Λ^T} J(λ);                                                          (2.3)
+
+(iii) `P(µ) ≤ D1(µ) ≤ D2ˢ(µ) ≤ D3ˢ(µ)`.
+
+*Proof.* (i) If `P ∈ 𝒮(µ)` then `X_1` has law `µ_1` carried by `R_+`, so `X_1 ≥ 0` `P`-a.s.;
+the supermartingale property gives `X_t ≥ E^P[X_1|F_t] ≥ 0` for every `t`, and right-continuity
+makes the exceptional set `t`-independent; `X_0 = 1` since `µ_0 = δ_1`. Hence `P(Ω⁺) = 1`.
+(*This is a supermartingale-specific gift: for martingales the same conclusion holds with
+`X_t = E[X_1|F_t]`, but the supermartingale inequality points the right way too.*)
+(ii) Attempt 1's `D1` has the inner supremum over all of `𝒮`, so (2.3)'s right side, call it
+`D1⁺(µ)`, satisfies `D1⁺(µ) ≤ D1(µ)`. Conversely, by the minimax inequality and then by
+restricting to `P ∈ 𝒮⁺(µ)` (nonempty by Definition 2.1), for which `E^P[λ(X)] = µ(λ)`,
+
+    D1⁺(µ) = inf_λ sup_{P∈𝒮⁺}{µ(λ) + E^P[ξ−λ]} ≥ sup_{P∈𝒮⁺} inf_λ {µ(λ) + E^P[ξ−λ]}
+           ≥ sup_{P∈𝒮⁺(µ)} E^P[ξ] = P(µ) = D1(µ),
+
+the last equality being attempt 1's Theorem 6.4 (finite `T`) or 6.5 (`T = [0,1]`) and the one
+before it (i). Hence `D1⁺ = D1`. (This mirrors [GTT, Prop. 4.4]'s first display, which likewise
+uses their own first duality to replace `M` by `M⁺`.)
+(iii) `P ≤ D1` is attempt 1, Def. 2.5. For `D1 ≤ D2ˢ`: if `λ(ω)+S_1(ω) ≥ ξ(ω)` on `Ω⁺` then
+for every `P ∈ 𝒮⁺`, `E^P[ξ − λ(X)] ≤ E^P[S_1] ≤ S_0 = 0`, so `I(λ) ≤ 0` and, by (2.3),
+`D1(µ) ≤ µ(λ)`; take the infimum. For `D2ˢ ≤ D3ˢ`: if `H ∈ 𝒜ˢ` then `S := (H·X)` lies in
+`𝒮𝓂ˢ_0` by definition of `𝒜ˢ`. ∎
 
 *Consequence used throughout:* to prove `P = D1 = D2ˢ = D3ˢ` it suffices to prove
 **`D3ˢ(µ) ≤ D1(µ)`**, since attempt 1 already gives `P = D1`. In particular the second dual
@@ -264,7 +288,9 @@ prerequisite for finding the true ones, which are in a completely different plac
 Throughout §4–§7, `T = {0=t_0<…<t_m=1}` is finite, `µ ∈ 𝒫^T_cd` satisfies Definition 2.1,
 `m_i := µ_{t_i}(x) ∈ [0,1]` (nonincreasing in `i`, `m_0 = 1`), and for `λ ∈ Λ^T`
 
-    I(λ) := sup_{P ∈ 𝒮⁺} E^P[ ξ(X) − λ(X) ],     J(λ) := µ(λ) + I(λ),    D1(µ) = inf_{λ∈Λ^T} J(λ).
+    I(λ) := sup_{P ∈ 𝒮⁺} E^P[ ξ(X) − λ(X) ],     J(λ) := µ(λ) + I(λ),    D1(µ) = inf_{λ∈Λ^T} J(λ),
+
+the last identity being Lemma 2.3(ii).
 
 [GTT]'s Proposition 4.4 reduces `Λ^T` to `Λ^T_lip` (Lipschitz and boundedly supported) in three
 moves: (a) subtract `L(1 + 1·x)` from each `λ_{t_i}` to make it `≤ 0` on `R^d_+`; (b) multiply by
@@ -770,7 +796,7 @@ tail.
 
 | item | status | new vs. [GTT]/[BDN]? |
 |---|---|---|
-| Lemma 2.3 (chain `P ≤ D1 ≤ D2ˢ ≤ D3ˢ`) | PROVEN | routine; but the observation that it makes `D2ˢ` free (no Neufeld–Nutz DPP needed) is a genuine simplification over [GTT §4.3] |
+| Lemma 2.3 (`𝒮(µ) = 𝒮⁺(µ)`; `𝒮⁺`-reduction of `D1`; chain `P ≤ D1 ≤ D2ˢ ≤ D3ˢ`) | PROVEN | (i) and (ii) are needed because attempt 1's `D1` sups over all of `𝒮`; the observation that (iii) makes `D2ˢ` free (no Neufeld–Nutz DPP needed) is a genuine simplification over [GTT §4.3] |
 | Prop. 2.4 (`𝒜ˢ` is exactly the long-only class) | PROVEN | new as a proof; matches [BDN]'s postulated `H ≥ 0` and attempt 1's E2 numerics |
 | Lemma 3.1 + Prop. 3.2 (nondecreasing time changes preserve `𝒮`; all four freeze/extension maps harmless) | PROVEN | **refutes attempt 1's own §9 conjecture** and the brief's stated obstruction |
 | Thm 4.1 (sharp failure of [GTT, Prop. 4.4]; free iff martingale peacock) | PROVEN | new; the round's precisely-located obstruction |
@@ -809,6 +835,56 @@ supermartingales; Kellerer/Strassen.
    costs this.
 4. Remark 5.5 (whether affine tails can be removed from the static class) is genuinely open and
    is the one place where the repair is weaker than [GTT]'s martingale statement.
+
+## 10. State of the grand challenge after two rounds, and the next target
+
+Against problem 19's three items — (a) existence, (b) strong duality, (c) uniqueness — for
+continuum-marginal (S)MOT with general path-dependent costs:
+
+- **(a) existence.** SETTLED for SMOT at attempt 1's generality (its Cor. 5.2: any `T` with
+  `T_0 = T`, S-usc bounded-above costs, no marginal regularity), and Theorem 7.4 adds that the
+  optimizer lives in `Ω⁺` under the positive-price normalization. Still open: costs that are
+  neither S-usc nor bounded above ([BDN]'s quadratic-variation family; lookback seller's
+  prices).
+- **(b) duality.** BOTH layers are now proven for SMOT with a full continuum of marginals: the
+  Kantorovich layer `P = D1` (attempt 1, Thms 6.4/6.5, S-usc bounded-above costs) and the
+  pathwise semi-static layer `D1 = D2ˢ = D3ˢ` (Theorems 7.3/7.4, bounded costs with [GTT]'s
+  regularity package). This is the SMOT analogue of [GTT]'s complete `P = D1 = D2 = D3`. What
+  remains inside (b): the quasi-sure formulation for merely MEASURABLE costs — the
+  Beiglböck–Nutz–Touzi program — which is open in continuous time even for martingales, and
+  where their Examples 8.1–8.2 already show pointwise duality has a genuine gap; and the
+  aggregation problem [GTT, Rmk 2.4] separating `D2ˢ` from a true quasi-sure dual.
+- **(c) uniqueness.** Untouched, here and in the literature at comparable generality.
+
+**Recommended next-round targets, in order of expected value.**
+1. **`R^d` (two coupled curves).** §6 is already dimension-free (the cone `[0,n]^d` has support
+   function `n Σ_j (b^j)^+`); the blockers are attempt 1's put-sandwich reduction (Rmk 6.6 there)
+   and the multi-dimensional nonemptiness input. This is the prerequisite for any honest
+   SPX/VIX application, which is the applied motivation of the whole problem-19 territory.
+2. **Remark 5.5**: is `D1(µ)` attained over BOUNDED static portfolios in the supermartingale
+   case? A positive answer would restore [GTT, Prop. 4.4] in conclusion-if-not-in-proof; a
+   negative one would be a second precisely-located structural difference between MOT and SMOT.
+   Likely a short sharp round, either way.
+3. **Attempt 1's Remark 5.4** (general `T` with right-isolated points), still OPEN for
+   martingales too — a located gap in [GTT, Prop. 3.15(i)] itself.
+4. Unbounded / non-S-usc costs, to make contact with [BDN]'s cost family; and only then
+   uniqueness.
+
+**Two meta-lessons this round, worth carrying forward.** (i) The "one-sided repair" heuristic —
+attempt 1's own successful pattern, which the brief asked to try first — was right about the
+*kind* of fix and wrong about the *location*. Locating an obstruction by intuition
+("supermartingales drift, so time-freezing must break") produced a false lead that a two-line
+lemma dissolves (§3); the true obstructions surfaced only from reading the source proof line by
+line for the places where a *model-invariance identity* (`E^P[X_t] = X_0`) or an *admissible
+strategy sign* is silently used. (ii) Where the martingale case has an identity, the
+supermartingale case usually has an inequality — and an inequality can often be used directly,
+by domination (Prop. 5.3) or by a one-sided cone (Thm 6.1), instead of being repaired into an
+identity. Both repairs in §5–§6 have this shape.
+
+**Relation to this research program's applied thread:** none direct (this is the theory ledger).
+The financial content is the one recorded after Theorem 7.4: for underlyings quoted under
+one-sided frictions, robust pricing of path-dependent claims is exactly long-only semi-static
+superhedging.
 
 ---
 
