@@ -38,10 +38,10 @@ Experiments (all run BEFORE the proofs in the note were written):
   U2  the explicit segment example of the note's section 5, verified exactly:
       M(mu) is a 1-parameter segment, chain costs are constant on it, and a
       lookback cost picks out an endpoint.
-  U3  the gauge-rigidity criterion (note's Lemma 6.2): LP-measured width of the
-      GLUING set versus the predicted criterion
-          rigid  <=>  |supp pi_k(.|x)| <= 1 + d - dim L_K(x - bar)
-      swept over many random instances, martingale and supermartingale.
+  U3  the gauge-rigidity criterion (note's Lemma 6.1/6.2): LP-measured width of
+      the GLUING set versus the predicted criterion (the Q-images of the atoms
+      of the forward fiber are affinely independent), swept over many random
+      instances, martingale and supermartingale.
   U4  the supermartingale sharpening: a strictly mean-decreasing step with a
       2-point fiber is rigid for K = {0} but NOT for K = R_+.
   U5  the R^d count: for d = 2 martingales the threshold is 3 = d+1, not 2.
@@ -305,23 +305,37 @@ def glue_probes(st, S, d, rng, n_random=4):
     return probes
 
 
-def face_dim_of_K(y, cone_gens, d):
-    """dim of span of the minimal face of K containing y, for K = R^d_+ or {0}.
-
-    cone_gens is the generator list of K*; we only ever use K = {0} (gens None)
-    and K = R^d_+ (gens = the standard basis, so K* = K = R^d_+).
-    """
+def rigid_fiber_gen(atoms, weights, x, cone_gens, tol=1e-10):
+    """Note's Lemma 6.1 (EXACT form).  (nu, x) is K-rigid iff the linear map
+        Lambda'(g) = ( int g dnu ,  Q int (x'-x) g dnu )
+    is injective on L^inf(nu), where Q is the orthogonal projection onto
+    L^perp and L = span of the minimal face of K containing y = x - bar(nu).
+    For a finitely supported nu this says exactly: the Q-images of the atoms
+    are AFFINELY INDEPENDENT.  That forces |supp nu| <= 1 + d - dim L but is
+    strictly stronger -- three COLLINEAR atoms in R^2 are NOT rigid even
+    though 3 <= 1 + d.  Supports K = {0} (cone_gens None) and K = R^d_+."""
+    atoms = np.atleast_2d(np.asarray(atoms, dtype=float))
+    w = np.asarray(weights, dtype=float)
+    w = w / w.sum()
+    n, d = atoms.shape
+    x = np.asarray(x, dtype=float).ravel()
+    y = x - w @ atoms
     if cone_gens is None:
-        return 0
-    return int(np.sum(np.abs(np.asarray(y, dtype=float)) > 1e-10))
+        keep = np.arange(d)
+        dimL = 0
+    else:
+        pos = np.abs(y) > 1e-10
+        keep = np.nonzero(~pos)[0]                # L^perp = zero coords of y
+        dimL = int(pos.sum())
+    M = np.hstack([np.ones((n, 1))] + ([atoms[:, keep]] if len(keep) else []))
+    rank = np.linalg.matrix_rank(M, tol=1e-9)
+    return bool(rank == n), dimL, n
 
 
 def predict_glue_rigid(st, pi01, pi12, cone_gens, d, tol=1e-10):
     """Note's Lemma 6.2: the gluing set is a singleton iff at every x1 carrying
-    mass, either the backward fiber is a Dirac or
-        |supp pi12(x1, .)| <= 1 + d - dim L_K(x1 - bar).
-    Returns (rigid_bool, per_x1_detail).
-    """
+    mass, either the backward fiber is a Dirac or (pi12(x1,.), x1) is K-rigid
+    in the exact sense of Lemma 6.1."""
     S = st.shape[0]
     detail = []
     rigid = True
@@ -331,16 +345,16 @@ def predict_glue_rigid(st, pi01, pi12, cone_gens, d, tol=1e-10):
             continue
         back = int(np.sum(pi01[:, b] > tol))
         fwd_w = pi12[b, :]
-        nsupp = int(np.sum(fwd_w > tol))
-        m = (fwd_w @ st) / mu1[b]
-        y = st[b] - m
-        dimL = face_dim_of_K(y, cone_gens, d)
-        thresh = 1 + d - dimL
-        loc_rigid = (back <= 1) or (nsupp <= thresh)
-        detail.append(dict(x1=float(st[b][0]) if d == 1 else st[b].tolist(),
+        supp = np.nonzero(fwd_w > tol)[0]
+        nsupp = len(supp)
+        loc_rigid_fiber, dimL, _ = rigid_fiber_gen(
+            st[supp], fwd_w[supp], st[b], cone_gens)
+        loc_rigid = (back <= 1) or loc_rigid_fiber
+        detail.append(dict(x1=(float(st[b][0]) if d == 1 else st[b].tolist()),
                            backward_fiber=back, forward_supp=nsupp,
-                           drift=float(np.linalg.norm(y)), dimL=dimL,
-                           threshold=thresh, rigid=bool(loc_rigid)))
+                           dimL=dimL, threshold=1 + d - dimL,
+                           fiber_rigid=bool(loc_rigid_fiber),
+                           rigid=bool(loc_rigid)))
         rigid = rigid and loc_rigid
     return rigid, detail
 
@@ -513,8 +527,9 @@ def exp_U1_U2(rng):
 def exp_U3(rng, n_inst=200, S=7, tol=1e-7):
     log("=" * 74)
     log("U3  gauge-rigidity criterion vs LP-measured gluing width")
-    log("    predicted rigid  <=>  at every x1: backward fiber Dirac, or")
-    log("                          |supp pi12(x1,.)| <= 1 + d - dim L_K(x1-bar)")
+    log("    predicted rigid  <=>  at every x1: backward fiber is a Dirac, or")
+    log("                          the Q-images of the atoms of pi12(x1,.) are")
+    log("                          AFFINELY INDEPENDENT (Lemma 6.1, exact form)")
     log("=" * 74)
     st1 = np.linspace(-3.0, 3.0, S)
     st = st1.reshape(-1, 1)
@@ -640,6 +655,8 @@ def exp_U5(rng):
         "4-point fiber  (|supp| = 4 >  3 = d+1)":
             [((1.0, 0.0), 0.125), ((-1.0, 0.0), 0.125),
              ((0.0, 1.0), 0.125), ((0.0, -1.0), 0.125)],
+        "3-point COLLINEAR fiber (|supp| = 3 <= 3 but not affinely indep.)":
+            [((1.0, 0.0), 1/6), ((0.0, 0.0), 1/6), ((-1.0, 0.0), 1/6)],
     }
     for lab, fib in fibers.items():
         pi12 = np.zeros((S, S))
