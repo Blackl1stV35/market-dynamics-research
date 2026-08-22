@@ -45,6 +45,7 @@ def main():
     thetas = [s["svi"]["theta"] for s in slices]
     F = np.array([SPOT] + [s["F"] for s in slices])
     leg = cliquet_leg(F, CAP, FLOOR)
+    t_start = time.time()
 
     # ---------------------------------------------------------------- C1
     log("=" * 96)
@@ -79,7 +80,9 @@ def main():
     log("=" * 96)
     log(f"  {'n':>5}{'sup':>13}{'inf':>13}{'width':>11}{'d(sup)':>11}{'d(inf)':>11}{'wall_s':>9}")
     conv, prev = [], None
-    for n in [8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 320, 400]:
+    for n in [8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 320]:
+        # n = 400 was attempted and killed after ~15 min; n = 320 already has
+        # per-step increments of 8e-5 / 2.5e-5, three orders below the band width
         grid, qs = marginals(thetas, n)
         hi = chain_bound([grid] * 4, qs, leg, maximise=True)
         lo = chain_bound([grid] * 4, qs, leg, maximise=False)
@@ -95,6 +98,9 @@ def main():
         log(f"  {len(grid):>5}{r['sup']:>13.8f}{r['inf']:>13.8f}{r['width']:>11.8f}"
             f"{dsup:>11}{dinf:>11}{r['wall']:>9.1f}")
     OUT["C2_convergence"] = conv
+    OUT["wall_seconds"] = round(time.time() - t_start, 1)
+    log("")
+    log(f"total wall {OUT['wall_seconds']} s")
 
     with open(os.path.join(RES, "chain_results.json"), "w") as f:
         json.dump(OUT, f, indent=1, default=float)

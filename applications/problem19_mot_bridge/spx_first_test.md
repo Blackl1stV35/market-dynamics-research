@@ -570,6 +570,28 @@ What is *not* done is the joint problem itself: it needs the joint SPX/VIX consi
 (`VIX_T²` is a linear functional of the SPX smile at `T + 30d`), which is a research problem of its
 own and was correctly out of scope for a first bridge.
 
+### 8.5 Reproducing this
+
+Everything runs on `numpy` + `scipy` (HiGHS) with no other dependency, no network access, and no
+random seeds except the one Monte-Carlo benchmark (`seed = 20260822`, fixed in `run_bound.py`). The
+data is committed under `data/` — see `data/PROVENANCE.md`. In order:
+
+```
+python p19b_inspect.py        # 1.2   live-quote coverage
+python p19b_parity.py         # 1.3   forwards, discounts, parity residuals
+python p19b_svi.py            # 3.1   the four SVI fits (slow: 81-start multistart; caches to
+                              #       results/svi_cache.json, which later scripts reuse)
+python run_marginals.py 20    # 3.2, 3.3, 4.2  densities, discretisation, convex order
+python p19b_calendar.py       # 4.1   the raw-quote calendar check
+python p19b_vix.py            # 8.4   the VIX order check
+python run_bound.py 8 12 16   # 5.1, 6.2, 7, 8.1-8.3  full path-space LP
+python run_chain.py           # 5.2, 5.3  decomposition cross-check and convergence sweep
+python run_chain2.py          # 6.1, 8    converged bounds, attribution, sensitivity
+```
+
+`probe_lp.py` is a small timing/feasibility probe kept because it is what found the infeasibility of
+§3.3's failure 2.
+
 ## 9. Honest audit — everything that is wrong, weak, or unverified
 
 **A1. The SVI fit is not inside the market at the two long maturities.** 3.14 and 4.29 quoted
@@ -588,7 +610,9 @@ damage, but it does not eliminate it.
 `+7.9e−5` (sup) and `−2.5e−5` (inf) per refinement step, and both are still monotone, so the
 reported band is a slight *under*-estimate of the true continuum band. The direction is known; the
 magnitude is bounded by extrapolating the observed increments and is of order `1e−4` — three orders
-of magnitude below the band width, so it changes no conclusion.
+of magnitude below the band width, so it changes no conclusion. An `n = 400` point *was* attempted
+and abandoned after ~15 minutes without completing; the sweep is capped at `n = 320` and the code
+records why.
 
 **A4. Discretisation errors that are documented, bounded, and one-directional but real.**
 Barycentric projection inflates each marginal's sd (at `n = 20`: +8% at 27d, +15% at 209d; both
