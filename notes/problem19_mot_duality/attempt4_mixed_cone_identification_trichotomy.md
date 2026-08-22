@@ -760,6 +760,174 @@ attempt 3's problem in disguise.
 
 ## 7. An independent route, and the unconstrained-cost layer
 
+Corollary 6.2 proves the mixed-cone duality by *reducing* it to attempt 3. That route is short
+and complete, but it says nothing about the **unconstrained** pathwise problem `Pˢ_K(ζ) =
+Dˢ_K(ζ)` over `𝒮_K⁺` with no marginal constraint at all, where the collapse is unavailable
+(`𝒮_K⁺ ⊊ 𝒮_{R^d_+}⁺` strictly, and both the primal and the dual move the *same* way when the
+cone shrinks, so no sandwich closes). That layer needs the killing device, which §5.6 shows is
+broken. This section supplies the repair — two devices with no counterpart in attempts 1–3 — and
+with it an **independent** proof of Corollary 6.2(iii) that does not invoke Theorem 6.1.
+Throughout, `K = R^p_+ × {0}^q`, `x = (u,v) ∈ R^p_+ × R^q_+`, `1_p := (1,…,1,0,…,0)`, and
+`x ∧_p R := (u ∧ R·1, v)` truncates the **supermartingale block only**.
+
+### 7.1 Device 1: the free martingale-block normalization
+
+Attempt 2's Theorem 4.1 killed [GTT, Prop. 4.4]'s normalization `λ ↦ λ − L(1 + 1·x)`, which is
+free for martingales and costs `L Σ_i (d − 1·m_i)` for supermartingales, `m_i := µ_{t_i}(x)`.
+For a mixed cone that cost is `L Σ_i Σ_{j≤p} (1 − m^j_i)`: **the martingale block contributes
+nothing**, because its coordinate means are pinned to `1` under *every* admissible model. That
+observation is exactly enough.
+
+**Lemma 7.1 (the martingale-block linear normalization is free). PROVEN.** Let `µ ∈ 𝒫^T_K` with
+`µ_0 = δ_1`, `supp µ_t ⊆ R^d_+`, `T` finite, and put `J(λ) := µ(λ) + I_K(λ)`,
+`I_K(λ) := sup_{P ∈ 𝒮_K⁺} E^P[ξ − λ(X)]`. For `L ∈ R` define `λ'` by
+`λ'_{t_i}(x) := λ_{t_i}(x) − L(1 + Σ_{j>p} x^j)` for every `i`. Then `J(λ') = J(λ)`.
+
+*Proof.* For `j > p` and any `P ∈ 𝒮_K⁺`, `X^j` is a martingale with `X^j_0 = 1`, so
+`E^P[X^j_{t_i}] = 1` for every `i` and every `P` — a **model-independent** constant. Hence
+`I_K(λ') = sup_P \{E^P[ξ − λ(X)] + L Σ_{i=1}^m (1 + Σ_{j>p} E^P[X^j_{t_i}])\} = I_K(λ) + Lm(1+q)`,
+where `m` is the number of maturities carried by `λ`.
+Also `µ_{t_i}(x^j) = 1` for `j > p` (test `±x^j`, which are `K`-invariant, against `µ_0 = δ_1`,
+as in Theorem 6.1), so `µ(λ') = µ(λ) − Lm(1+q)`. Adding gives `J(λ') = J(λ)`. ∎
+
+**Definition 7.2 (the mixed affine-tail static class).** `Λ^T_mix` is the set of `λ ∈ Λ^T` such
+that each `λ_{t_i}` is Lipschitz on `R^d_+` and coincides, outside some box `[0,R_0]^d`, with a
+single affine function `a_i + ⟨b_i, x⟩` whose gradient satisfies **`b_i ∈ R^p_+ × \{0\}^q`** —
+affine tails in the supermartingale block only, and *no growth at all* in the martingale block.
+
+**Proposition 7.3 (`Λ^T_mix` suffices; attempt 3's Prop. 7.6 sharpened by Lemma 7.1). PROVEN.**
+`D1_K(µ) = inf_{λ ∈ Λ^T_mix} J(λ)`.
+
+*Proof.* "≤" is trivial. For "≥" fix `λ ∈ Λ^T` and `ε > 0`.
+*Step 1 (Lipschitz).* `λ^k_{t_i}(x) := sup_{y ∈ R^d_+}\{λ_{t_i}(y) − k|x−y|\}` is `k`-Lipschitz,
+`≥ λ_{t_i}`, of the same linear growth, and decreases pointwise to `λ_{t_i}`; choose `k` with
+`J(λ^k) ≤ J(λ) + ε/2` and rename.
+*Step 2 (free normalization).* On `R^d_+`, `|x| ≤ 1·x`, so linear growth gives
+`λ_{t_i}(x) ≤ C'(1 + 1·x)` there. Apply Lemma 7.1 with `L := C'`: the new
+`λ'_{t_i}(x) = λ_{t_i}(x) − C'(1 + Σ_{j>p} x^j)` satisfies `λ'_{t_i}(x) ≤ C'(1_p · x)` on
+`R^d_+`, is still Lipschitz of linear growth, and `J(λ') = J(λ)`.
+*Step 3 (box cutoff).* With `χ_R(x) := χ(max_j x^j)`, `χ ∈ C(R_+;[0,1])`, `= 1` on `[0,R]`,
+`= 0` on `[R+1,∞)`, set
+
+    λ^{(R)}_{t_i}(x) := C'(1_p·x) + ( λ'_{t_i}(x) − C'(1_p·x) )·χ_R(x),   x ∈ R^d_+ .
+
+The bracket is `≤ 0` and `χ_R ≤ 1`, so `λ^{(R)} ≥ λ'` pointwise and `I_K(λ^{(R)}) ≤ I_K(λ')`.
+Outside the box `[0,R+1]^d`, `λ^{(R)}_{t_i} = C'(1_p·x)`, affine with gradient
+`C'·(1,…,1,0,…,0) ∈ R^p_+ × \{0\}^q`; the bracket times `χ_R` is Lipschitz and boundedly
+supported, so `λ^{(R)} ∈ Λ^T_mix`. Finally
+`0 ≤ µ(λ^{(R)}) − µ(λ') ≤ Σ_i ∫_{\{max_j x^j > R\}} (C'(1_p·x) + |λ'_{t_i}|) dµ_{t_i} → 0` as
+`R → ∞`, by integrability of the `µ_{t_i}`. ∎
+
+### 7.2 Device 2: partial killing
+
+**Lemma 7.4 (partial killing preserves `𝒮_K⁺`). PROVEN.** Let `P ∈ 𝒮_K⁺`, `R > 1`,
+`τ := inf\{t : max_{j ≤ p} X^j_t ≥ R\}` (the first exit of the **supermartingale block** from
+`[0,R)^p`), and `Y := ( U 1_{\{t<τ\}} , V )` — kill the supermartingale block at `τ`, leave the
+martingale block untouched. Then (i) `Y` is a càdlàg `K`-supermartingale with `Y_0 = 1`,
+`0 ≤ Y ≤ X`, and `sup_t max_{j≤p} Y^j_t ≤ R`; (ii) `P(τ ≤ 1) ≤ p/R`; (iii)
+`P ∘ Y^{-1} ∈ 𝒮_K⁺`.
+
+*Proof.* (i) For `j ≤ p`, `Y^j = (X^j)^τ − X^j_τ 1_{\{t≥τ\}}` is a supermartingale minus an
+adapted, integrable, nonnegative, nondecreasing process null at `0` (`τ > 0` since `X_0 = 1 <
+R·1` and `X` is right-continuous; `E[X^j_τ 1_{τ≤1}] ≤ E[X^j_0] = 1` by optional sampling for the
+nonnegative supermartingale `X^j`), hence a supermartingale. For `j > p`, `Y^j = X^j` is
+unchanged, hence a martingale. So the drift lies in `−R^p_+ × \{0\}^q = −K`. Boundedness of the
+`u`-block is by construction. (ii) Doob's maximal inequality for each of the `p` nonnegative
+supermartingales `X^j` (`j ≤ p`) with `X^j_0 = 1`, plus a union bound. (iii) is (i) plus
+`Y ≥ 0`, `Y_0 = 1`. ∎
+
+**Why both devices are needed together.** Partial killing bounds only the supermartingale block
+— experiment M6 measures exactly this: after partial killing the supermartingale coordinate has
+sup-norm `1.0 < R = 2` while the martingale coordinate still reaches `2.0`. The static hedge
+must therefore have *no* tail growth in the martingale block, which is precisely what Lemma 7.1
+and `Λ^T_mix` deliver. Neither device is useful without the other.
+
+### 7.3 The unconstrained mixed-cone duality
+
+**Lemma 7.5 (properties of the mixed affine-tail payoff class `𝒢_mix`). PROVEN.** Let
+`g : R^d_+ → R` be Lipschitz and equal, outside a box `[0,R_0]^d`, to `a + ⟨b,x⟩` with
+`b ∈ R^p_+ × \{0\}^q`. Then, for every `R ≥ R_0`:
+(i) `inf_{R^d_+} g > −∞`;
+(ii) `g(x ∧_p R) ≤ g(x)` for every `x ∈ R^d_+`;
+(iii) `x ↦ g(x ∧_p R)` is bounded and Lipschitz on `R^d_+`;
+(iv) `c_2(g) := sup\{ (g(0,v) − g(u,v))^+ : u ∈ R^p_+, v ∈ R^q_+ \} < ∞`, independently of `R`.
+
+*Proof.* (ii) If every `u^j ≤ R` then `x ∧_p R = x`. Otherwise some `u^j > R ≥ R_0`, so both `x`
+and `x ∧_p R` lie outside `[0,R_0]^d`; there `g` is affine with gradient `b`, and
+`x ∧_p R − x = (u∧R − u, 0) ≤ 0` with `b ∈ R^p_+ × \{0\}^q`, so `⟨b, x∧_pR − x⟩ ≤ 0`.
+(i) Outside the box `g = a + ⟨b,u⟩ ≥ a` (as `b ≥ 0`, `u ≥ 0`); inside, `g` is continuous on a
+compact set.
+(iii) If some `v^j > R_0`, then `x ∧_p R` is outside the box and `g(x ∧_p R) = a + ⟨b, u∧R⟩`,
+bounded by `|a| + |b| R √p`. If `v ∈ [0,R_0]^q`, then either `x ∧_p R` is outside the box (same
+bound) or it lies in the compact `[0,R_0]^d`, where `|g|` is bounded. Lipschitz because
+`x ↦ x ∧_p R` is `1`-Lipschitz.
+(iv) If some `v^j > R_0`, both `(0,v)` and `(u,v)` are outside the box and
+`g(0,v) − g(u,v) = −⟨b,u⟩ ≤ 0`. If `v ∈ [0,R_0]^q`, then `g(0,v) ≤ M := sup_{[0,R_0]^q}|g(0,·)|
+< ∞` and `g(u,v) ≥ inf_{R^d_+} g > −∞` by (i). ∎
+
+**Theorem 7.6 (unconstrained pathwise duality for the mixed cone). PROVEN-modulo ([FK, Ex. 2.3 +
+Prop. 4.1] with verification-2's caveat; [GTT §§5.4.2, 5.5] / [DS, Lem. 3.5–3.6]; §5.1's
+tightness inputs).** Write `Pˢ_K(ζ) := sup_{P ∈ 𝒮_K⁺} E^P[ζ]` and
+`Dˢ_K(ζ) := inf\{z : ∃ H ∈ 𝒜ˢ_K,  z + (H·ω)_1 ≥ ζ(ω) ∀ω ∈ Ω⁺\}`.
+(a) If `ζ` is bounded and satisfies [GTT]'s Assumptions 3.9, 3.10(1)+(2), 3.12, then
+`Pˢ_K(ζ) = Dˢ_K(ζ)`.
+(b) If `ζ(ω) = ζ_0(ω) − Σ_{i=0}^m g_i(ω_{t_i})` with `|ζ_0| ≤ c_1` bounded and as in (a), and
+each `g_i ∈ 𝒢_mix`, then `Pˢ_K(ζ) = Dˢ_K(ζ)`.
+
+*Proof.* (a) Attempt 3's Theorem 8.3(a) with three cone substitutions, all supplied in §5:
+Corollary 7.4 there (reduction to boundedly supported `ζ` at cost `d/R`) is cone-independent on
+the range (5.1) by §5.5; the Föllmer–Kramkov step uses the convex body `K* ∩ [−n,n]^d` with
+support function `n Σ_{j≤p}(y^j)^+ + n Σ_{j>p}|y^j|` (Proposition 5.4); the transfer to a
+`K`-supermartingale measure uses the mixed Doob–Meyer split (Lemma 5.5); and the pathwise
+lifting/`δ`-extension layer of [GTT §§5.4.2, 5.5] is a pointwise construction of `H` from `ĥ`,
+so `ĥ ∈ K*` gives `H ∈ K*`, hence `H ∈ 𝒜ˢ_K` by Proposition 5.3(i).
+(b) Put `ζ^{(R)}(ω) := ζ_0(ω) − Σ_i g_i(ω_{t_i} ∧_p R)` for `R > max(R_0,1)`.
+*Step (a′): `ζ ≤ ζ^{(R)}` and `ζ^{(R)}` is admissible for part (a).* `ζ ≤ ζ^{(R)}` is Lemma
+7.5(ii); boundedness is Lemma 7.5(iii); Assumption 3.9 holds because the `t_i`-coordinates
+converge by hypothesis there; Assumptions 3.10(1)+(2) are inherited from `ζ_0` because
+`f_ε(t_i) = b_ε(t_i) = t_i` leaves `Σ_i g_i(ω_{t_i} ∧_p R)` **exactly invariant**; 3.12 holds
+because `|ω_{t_i} − ω'_{t_i}| ≤ ρ_T(ω,ω')` and `x ↦ g_i(x ∧_p R)` is Lipschitz. So
+`Dˢ_K(ζ^{(R)}) = Pˢ_K(ζ^{(R)})`.
+*Step (b′): partial-killing bound `Pˢ_K(ζ^{(R)}) ≤ Pˢ_K(ζ) + (2c_1 + c_2)·p/R`*, with
+`c_2 := Σ_i c_2(g_i) < ∞` (Lemma 7.5(iv)). Take `P ∈ 𝒮_K⁺` with
+`E^P[ζ^{(R)}] ≥ Pˢ_K(ζ^{(R)}) − ε`, let `Y` be its partial killing at level `R` (Lemma 7.4) and
+`Q := P∘Y^{-1} ∈ 𝒮_K⁺`. On `\{τ > 1\}`, `Y = X` and the `u`-block stays `< R`, so
+`ζ(Y) = ζ^{(R)}(X)`. On `\{τ ≤ 1\}` (probability `≤ p/R`),
+
+    ζ(Y) − ζ^{(R)}(X) = [ζ_0(Y) − ζ_0(X)] + Σ_i [ g_i(X_{t_i} ∧_p R) − g_i(Y_{t_i}) ] ≥ −2c_1 − c_2,
+
+because for `t_i < τ` the `i`-th bracket vanishes (`Y_{t_i} = X_{t_i}` with `u`-block `< R`),
+while for `t_i ≥ τ` it equals `g_i(U_{t_i} ∧ R, V_{t_i}) − g_i(0, V_{t_i}) ≥ −c_2(g_i)` by
+Lemma 7.5(iv). Hence `Pˢ_K(ζ) ≥ E^Q[ζ] = E^P[ζ(Y)] ≥ E^P[ζ^{(R)}] − (2c_1+c_2)p/R`.
+*Step (c′).* `Dˢ_K(ζ) ≤ Dˢ_K(ζ^{(R)}) = Pˢ_K(ζ^{(R)}) ≤ Pˢ_K(ζ) + (2c_1+c_2)p/R`; let
+`R → ∞` and combine with weak duality `Pˢ_K ≤ Dˢ_K`. ∎
+
+**Theorem 7.7 (independent proof of the mixed semi-static duality). PROVEN-modulo (as Theorem
+7.6, plus §5.1's first duality `P_K = D1_K`).** Let `T` be finite with `\{0,1\} ⊆ T`,
+`µ ∈ 𝒫^T_K` with `µ_0 = δ_1`, `supp µ_{t_i} ⊆ R^d_+`, and `ξ` bounded satisfying [GTT]'s
+Assumptions 3.9, 3.10(1)+(2), 3.12. Then `P_K(µ) = D1_K(µ) = D2ˢ_K(µ) = D3ˢ_K(µ)`; and for
+`T = [0,1]` with `S*`-usc `ξ`, the same, via attempt 3's Theorem 6.2 run with the identifying
+class of Theorem 4.7 (here, since `K ⊆ R^d_+`, attempt 3's own worst-of puts already lie in the
+`K`-cone).
+
+*Proof.* `P_K = D1_K` is §5.1. It remains to prove `D3ˢ_K ≤ D1_K`. Fix `ε > 0`; by Proposition
+7.3 choose `λ ∈ Λ^T_mix` with `µ(λ) + I_K(λ) ≤ D1_K(µ) + ε`, and set `ζ := ξ − λ(X)`, of exactly
+the form required by Theorem 7.6(b) (with `g_i := λ_{t_i} ∈ 𝒢_mix`). Hence
+`Dˢ_K(ζ) = Pˢ_K(ζ) = I_K(λ)`; pick `H ∈ 𝒜ˢ_K` and `z ≤ I_K(λ) + ε` with
+`z + (H·ω)_1 ≥ ξ(ω) − λ(ω)` for **every** `ω ∈ Ω⁺`, and absorb the cash into `λ_{t_0}`
+(`µ_0 = δ_1`). Then `D3ˢ_K(µ) ≤ µ(λ) + z ≤ D1_K(µ) + 2ε`. ∎
+
+**Remark 7.8 (what the two routes give, and why both are recorded).** Corollary 6.2(iii) and
+Theorem 7.7 prove the *same* marginal-constrained statement by disjoint means — a reduction to
+attempt 3 versus a from-scratch run of the attempt-2/3 machinery with two new devices — which is
+a useful cross-check on both. But they are not interchangeable: only §7 yields the
+*unconstrained* statement (Theorem 7.6), which the collapse cannot reach; and only §6 yields the
+*sharp* characterization (Theorem 6.3) of when the mixed problem is a genuinely new problem.
+Neither route survives for a cone `K ⊆ R^d_+` that is not a coordinate face: §6 fails by Theorem
+6.3, and §7 fails because, after splitting off the coordinates outside `J` (which are martingale
+coordinates in both classes), the remaining block has `K^⊥ ∩ R^J_+ = \{0\}` — the computation in
+§6 — so Lemma 7.1 normalizes nothing there and there is no sub-block to kill partially. See §10.
+
 ## 8. Numerics
 
 ## 9. Honest scope audit
