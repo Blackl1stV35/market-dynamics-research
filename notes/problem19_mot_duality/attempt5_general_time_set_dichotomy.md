@@ -271,11 +271,16 @@ Definition 2.6. **Used as a black box.** The whole point of §3 is contained in 
 weight is `S`-continuous at every scale — the `S`-topology is built to see integrals of paths,
 not their values.
 
-**Lemma 3.2 (time-averaged sandwich). PROVEN.** Let `P_n ∈ 𝒮_K` with `P_n ⇒*_D P`,
-`C := sup_n sup_t E^{P_n}|X_t| < ∞`, and let `φ ∈ D` satisfy the uniform tail bound
+**Lemma 3.2 (time-averaged sandwich). PROVEN.** Let `P_n ∈ 𝒮_K` with `P_n ⇒*_D P` (with fdd
+convergence off a countable `𝒯 ⊆ [0,1)`, as (J2) supplies), and assume the hypotheses under
+which `P ∈ 𝒮_K` — namely `C := sup_n sup_t E^{P_n}|X_t| < ∞` and the uniform downward-tail
+condition of attempt 1's Theorem 4.3(b) / attempt 3's Prop. 6.1, both automatic here by
+attempt 1's Lem. 4.2 / attempt 3's Lem. 2.4 since all the marginal families share `µ_0, µ_1`.
+Let `φ ∈ D` satisfy the uniform tail bound
 `ε(M) := sup_n sup_{t∈[0,1]} E^{P_n}[(φ(X_t) − M)^+] → 0` as `M → ∞`. Put
 `p(τ) := E^P[φ(X_τ)] ∈ [0, ∞)`. Suppose `A ≤ E^{P_n}[φ(X_t)] ≤ B` for all `t` in an interval
-`I ⊆ [0,1]` and all `n ≥ n_0`. Then
+`I ⊆ [0,1]` and all `n ≥ n_0`, where `A ∈ [−∞, ∞)` and `B ∈ (−∞, +∞]` (either may be
+infinite — only the finite side is used). Then
 
     A  ≤  p(τ)  ≤  B     for every τ in the interior of I, and for τ = min I.      (3.1)
 
@@ -300,9 +305,13 @@ paths are càdlàg) gives `E^Q[Φ] = ∫ρ(t)E^Q[φ(X_t)]dt` for `Q ∈ {P_n, P}
 
     0 ≤ E^Q[Φ] − E^Q[Φ_M] = ∫ρ(t) E^Q[(φ(X_t) − M)^+] dt ≤ sup_t E^Q[(φ(X_t) − M)^+].
 
-The right side is `≤ ε(M)` for `Q = P_n`, and for `Q = P` it is `≤ liminf_n ε(M) = ε(M)` by
-Fatou along the fdd-convergent subsequence — or, more cleanly, by monotone convergence in `M`
-together with `E^P[Φ] ≤ liminf_n E^{P_n}[Φ] < ∞`. Hence
+For `Q = P_n` the right side is `≤ ε(M)` by hypothesis. For `Q = P`: `(· − M)^+` is convex
+nondecreasing and `φ(X)` is a `P`-submartingale, so `(φ(X_t) − M)^+` is one too (integrable,
+being `≤ φ(X_t) ∈ L¹`), whence
+`E^P[(φ(X_t) − M)^+] ≤ E^P[(φ(X_1) − M)^+]`; and since `1 ∉ 𝒯`, `X_1` converges in law under
+`P_n` to its law under `P`, so the portmanteau inequality for the nonnegative continuous (hence
+lsc) function `(φ − M)^+` gives
+`E^P[(φ(X_1) − M)^+] ≤ liminf_n E^{P_n}[(φ(X_1) − M)^+] ≤ ε(M)`. Hence
 
     | E^{P_n}[Φ] − E^P[Φ] |  ≤  | E^{P_n}[Φ_M] − E^P[Φ_M] | + 2ε(M)   ⟹   E^{P_n}[Φ] → E^P[Φ].
 
@@ -384,9 +393,13 @@ attempt 1's Thm 5.1(i) / attempt 3's Prop. 6.1). Then `P ∈ 𝒮_K` and
 
     P ∘ X_t^{-1}  =  µ_t     for every  t ∈ T^ra .                            (4.1)
 
-Consequently, if `T^ra = T` then `P ∈ 𝒮_K(µ)`. In particular, taking `T_n ≡ T` when `T` is
-finite, or `µ^n → µ` in `W1^T` at fixed `T`: **`𝒮_K(µ)` is `S`-closed whenever `T^ra = T`**,
-and `S`-tight always.
+Consequently, if `T^ra = T` then `P ∈ 𝒮_K(µ)`. The same proof, run with `S := T` and with the
+constraints holding at **every** `t ∈ T` for every `n` (i.e. `P_n ∈ 𝒮_K(µ^n)` for families
+`µ^n → µ` in `W1^T` on the full `T`, the setting of [GTT, Lem. 3.7]; the only change is that
+`µ_a(φ), µ_b(φ)` in Corollary 3.4 become `lim_n µ^n_a(φ), lim_n µ^n_b(φ)`, equal to
+`µ_a(φ), µ_b(φ)` by `W1`-convergence plus the (D4) tail bound), gives: **`𝒮_K(µ)` is `S`-closed
+whenever `T^ra = T`**, and `S`-tight for every `T`. This is the sharpened form of
+[GTT, Lem. 3.7(ii)].
 
 *Proof.* `P ∈ 𝒮_K` is attempt 1's Theorem 4.3 (`d = 1`, `K = R_+`), attempt 3's Prop. 6.1
 (`R^d`, coordinatewise), attempt 4's §5 (general `K`) — imported; this is the ungapped half of
@@ -417,9 +430,9 @@ So `E^P[φ(X_t)] = µ_t(φ)` for every `φ ∈ D`, and (D3) gives `P∘X_t^{-1} 
 PROVEN-modulo.** Let `T^ra = T`, `µ ∈ 𝒫^T_{≤_K}`, and `ξ` `S*`-usc and bounded from above. Then
 `P(µ) = E^{P*}[ξ]` for some `P* ∈ 𝒮_K(µ)`.
 *Proof.* `𝒮_K(µ) ≠ ∅` (attempt 3's Cor. 6.3 after right-constant extension of `µ` to `[0,1]`,
-attempt 4 §6 for general `K`). Take a maximizing sequence in `𝒮_K(µ)`; Theorem A with
-`T_n ≡ T` gives a limit point in `𝒮_K(µ)`, and the `S*`-usc Fatou bound along `⇒*_D` finishes,
-exactly as attempt 1's Cor. 5.2. ∎
+attempt 4 §6 for general `K`). Take a maximizing sequence in `𝒮_K(µ)` (constant marginal
+family); Theorem A in its closedness form gives a limit point in `𝒮_K(µ)`, and the `S*`-usc
+Fatou bound along `⇒*_D` finishes, exactly as attempt 1's Cor. 5.2. ∎
 
 **Corollary 4.5 (the value reduction for arbitrary `T` with `T^ra = T`). PROVEN-modulo.**
 Let `T^ra = T`, `ξ` `S*`-usc and bounded above, `(T_n)` as in §3. Then
@@ -585,7 +598,7 @@ following are equivalent:
   **(c′)** for every càdlàg peacock `µ` and every `S*`-usc, bounded-above `ξ`, an optimal
           transport plan exists.
 
-*Proof.* (a) ⟹ (b) is Theorem A (with `T_n ≡ T`); (b) ⟹ (c′): a maximizing sequence is
+*Proof.* (a) ⟹ (b) is Theorem A in its closedness form; (b) ⟹ (c′): a maximizing sequence is
 `S`-tight (attempt 1's Thm 5.1(i)), its limit lies in `𝒮_K(µ)` by (b), and the `S*`-usc Fatou
 bound finishes; (c′) ⟹ (c) trivially (bounded `S`-continuous ⟹ `S*`-usc and bounded above);
 (c) ⟹ (a) is Theorem E in contrapositive. Finally (a) ⟹ (c′) also follows directly from
