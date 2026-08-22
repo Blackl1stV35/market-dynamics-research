@@ -63,12 +63,22 @@ def two_marginal_mot(xa, qa, xb, qb, fmat, maximise=True, martingale=True):
     if martingale:
         A_eq = vstack([row_A, col_A, drift]).tocsr()
         b_eq = np.concatenate([qa, qb, np.zeros(na)])
-        res = linprog(c, A_eq=A_eq, b_eq=b_eq, bounds=(0, None), method="highs")
+        kw = dict(A_eq=A_eq, b_eq=b_eq)
     else:
         A_eq = vstack([row_A, col_A]).tocsr()
         b_eq = np.concatenate([qa, qb])
-        res = linprog(c, A_ub=drift.tocsr(), b_ub=np.zeros(na), A_eq=A_eq, b_eq=b_eq,
-                      bounds=(0, None), method="highs")
+        kw = dict(A_ub=drift.tocsr(), b_ub=np.zeros(na), A_eq=A_eq, b_eq=b_eq)
+    res = linprog(c, bounds=(0, None), method="highs", **kw)
+    if not res.success:
+        # Round-2 addition.  When two consecutive marginals coincide over a whole
+        # interval -- which the round-2 calendar repair produces whenever two
+        # closely spaced quoted slices cross inside the bid-ask -- Mart(mu_a, mu_b)
+        # is a nonempty but razor-thin face, and HiGHS's PRESOLVE reports it as
+        # infeasible.  Re-solving the IDENTICAL model with presolve off returns
+        # the correct optimum.  The model is untouched; only the solver path is.
+        # (Round 1 never hit this: its four widely spaced monthlies never cross.)
+        res = linprog(c, bounds=(0, None), method="highs",
+                      options={"presolve": False}, **kw)
     if not res.success:
         return dict(ok=False, status=res.message)
     v = -res.fun if maximise else res.fun

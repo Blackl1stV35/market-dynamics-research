@@ -41,11 +41,17 @@ def spx_options():
     return _SPX_RAW
 
 
+_SLICE_CACHE = {}
+
+
 def load_slices_for(selection, verbose=True):
     """
     selection : [(datetime.date, root), ...] in increasing maturity order.
     Returns the fitted slices, reusing / extending results/svi_cache.json.
     """
+    key = tuple((str(e), r) for e, r in selection)
+    if key in _SLICE_CACHE:
+        return _SLICE_CACHE[key]
     spx = spx_options()
     cache = {}
     if os.path.exists(CACHE):
@@ -69,6 +75,7 @@ def load_slices_for(selection, verbose=True):
     if dirty:
         with open(CACHE, "w") as f:
             json.dump(cache, f, indent=1)
+    _SLICE_CACHE[key] = slices
     return slices
 
 
