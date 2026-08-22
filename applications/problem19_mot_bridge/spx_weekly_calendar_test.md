@@ -57,9 +57,9 @@ code: `p19c_*.py`, `run_weekly_*.py`, `run_refine_*.py`, `run_repair_impact.py`.
 > short-horizon calendar-arbitrage pathology in real weekly SPX options.
 >
 > **The strongest negative finding is a pipeline failure round 1 predicted and this round walked
-> into.** Independently fitted SVI slices a few days apart cross, because a 3-day variance increment
-> (1.1%) is smaller than the fit's own residual: **9,245 violations across 22 pairs, 301 of them
-> inside the jointly fitted strike range**, and the 23-leg LP is **infeasible without a repair**. §5
+> into.** Independently fitted SVI slices a few days apart cross, because a 1–3 day variance
+> increment (3–11% of total variance) is the same size as the fits' own residual mismatch:
+> **9,245 violations across 22 pairs, 301 of them inside the jointly fitted strike range**, and the 23-leg LP is **infeasible without a repair**. §5
 > supplies one — a running maximum on the put-price surface, mean-preserving, provably outward in
 > convex order, moving prices by at most **0.83 quoted half-spreads** and accounting for **0.34%**
 > of the width increase above. That repair, and §4.1's executable-price peacock test, are the two
@@ -334,13 +334,17 @@ on** — most conspicuously the 27d → 30d pair, where the violation band `κ �
 *downside*-wing crossing between two slices three days apart, 124 points of it inside the fitted
 range.
 
-The mechanism is arithmetic and unavoidable: over a 3-day gap the true ATM total variance rises by
-about 1.1%, while independent per-slice SVI fits carry a residual of 27–48 bp of implied vol, i.e.
-0.4–0.8% of total variance, plus a different residual *shape* on each slice. **Two independently
-fitted slices a few days apart are simply not resolved by the fit; they cross.** This is not a
-weekly-options pathology (§4.1 shows the quotes themselves are clean) — it is an artefact of
-fitting each maturity on its own, and it is invisible on a widely spaced monthly calendar precisely
-because a 28-day variance increment is an order of magnitude larger than the fit error.
+The mechanism is arithmetic and unavoidable. Over a `g`-day gap at maturity `T` the true total
+variance rises by roughly `g/T` of itself — **3% to 11%** for the 1–3 day gaps at 27–44 days. An
+independently fitted SVI slice carries a residual of 27–48 bp of implied vol, which is **4–8% of
+total variance in RMS** (`δw/w = 2 δσ/σ`) and considerably more locally, because that residual is a
+systematic *wave* in `k` rather than noise (round 1 §3.1 measured local excursions of twice the RMS
+on the long monthlies), and the wave has a **different shape on each slice**. **Two independently
+fitted slices a few days apart are simply not resolved against each other by the fit, so at some
+strikes they cross.** This is not a weekly-options pathology — §4.1 shows the quotes themselves are
+clean — it is an artefact of fitting each maturity on its own, and it is invisible on a widely
+spaced monthly calendar precisely because a 28-day increment (100% of total variance at 28 days,
+24% at 118 days) dwarfs the fit residual.
 
 Round 1 wrote the warning that this round then walked into:
 

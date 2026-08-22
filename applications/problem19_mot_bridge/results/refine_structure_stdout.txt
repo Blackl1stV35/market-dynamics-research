@@ -19,3 +19,4 @@ T1  PAYOFF BATTERY ON THE REAL 118d -> 209d MARGINALS (n = 32)
 
 T1b  DEPTH LADDER ON THE ONE PAYOFF THAT GENUINELY BINDS
     none                 sup 0.01945110  inf 0.00977623  width 0.00967488  (100.000% of base)
+    +160d                sup 0.01906055  inf 0.00977623  width 0.00928432  (95.963% of base)
