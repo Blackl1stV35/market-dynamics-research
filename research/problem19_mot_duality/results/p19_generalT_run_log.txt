@@ -1,0 +1,87 @@
+problem 19 / attempt 5 -- general-T numerics   (numpy 2.5.2)
+
+==========================================================================
+G1  attainment failure at a right-isolated point   T = {0} u [1/2,1]
+==========================================================================
+  N=  20   V = -0.1000000000   N*V = -2.000000   mass leaves 0 at step 1
+  N=  40   V = -0.0500000000   N*V = -2.000000   mass leaves 0 at step 1
+  N=  80   V = -0.0250000000   N*V = -2.000000   mass leaves 0 at step 1
+  N= 160   V = -0.0125000000   N*V = -2.000000   mass leaves 0 at step 1
+  N= 320   V = -0.0062500000   N*V = -2.000000   mass leaves 0 at step 1
+  analytic continuum statement (proved in the note):
+    sup over M(mu) = 0, and E^P[xi] < 0 STRICTLY for every P in M(mu),
+    because h(t) := E[1-|X_t|] -> h(0) = 1 as t -> 0 by right-continuity.
+    The LP value equals -rho(0)/N exactly: the time-0 term is FORCED by
+    mu_0 = delta_0, and the optimiser jumps at the first available step,
+    i.e. the maximiser runs off to the boundary as the mesh vanishes.
+  V(N) = -rho(0)/N to 1e-9 for every N: PASS
+
+==========================================================================
+G2  sharpness of the order sandwich  mu_t* <= law(X_t*+) <= mu_sigma
+==========================================================================
+  law(X_{t*+mesh}) = delta_0            (lower end of the order interval)  feasible=True   PASS
+  law(X_{t*+mesh}) = (+-0.5)/2          (strictly interior)                feasible=True   PASS
+  law(X_{t*+mesh}) = 0.5*delta_0 + 0.5*nu                                  feasible=True   PASS
+  law(X_{t*+mesh}) = nu                 (upper end = full escape)          feasible=True   PASS
+  law(X_{t*+mesh}) = (+-2)/2            (STRICTLY above nu in cx order)    feasible=False  PASS
+  => every law in the order interval [mu_t*, mu_sigma] is attainable
+     immediately after a right-isolated t*, and nothing above it is:
+     the two-sided sandwich of the note's Theorem C is exactly sharp.
+
+==========================================================================
+G3  reduction P(mu|T_n) for T = {0} u {1-2^-k, k=1..7} u {1}
+    (EVERY point of T below 1 is right-isolated)
+==========================================================================
+  P(mu|T)  (all 9 constrained times) = 0.8759765625
+  n=1: |T_n|= 3   P(mu|T_n) = 0.9375000000   gap = 6.152e-02
+  n=2: |T_n|= 4   P(mu|T_n) = 0.9062500000   gap = 3.027e-02
+  n=3: |T_n|= 5   P(mu|T_n) = 0.8906250000   gap = 1.465e-02
+  n=4: |T_n|= 6   P(mu|T_n) = 0.8828125000   gap = 6.836e-03
+  n=5: |T_n|= 7   P(mu|T_n) = 0.8789062500   gap = 2.930e-03
+  n=6: |T_n|= 8   P(mu|T_n) = 0.8769531250   gap = 9.766e-04
+  n=7: |T_n|= 9   P(mu|T_n) = 0.8759765625   gap = 0.000e+00
+  monotone nonincreasing in n: PASS
+  final gap 0.000e+00 -> the reduction holds numerically even though every
+  constrained time below 1 is right-isolated.
+  CAVEAT (methodological, cf. attempt 3 Rmk 3.3(b)): a finite LP has a
+  CONTINUOUS cost, so it can never exhibit a counterexample to the
+  reduction -- any such counterexample must use an S-usc cost violating
+  the freeze modulus (FM), which no finite-state LP can encode.
+
+==========================================================================
+G4  freeze cost at a right-isolated t* = 1/2 (free gap (1/2, 3/4))
+==========================================================================
+  cost (a): unfrozen value = 0.5000000000
+     eta = 0.0125   frozen value = 0.4875000000   freeze cost = 0.0125000000
+     eta = 0.0250   frozen value = 0.4750000000   freeze cost = 0.0250000000
+     eta = 0.0500   frozen value = 0.4500000000   freeze cost = 0.0500000000
+     eta = 0.1000   frozen value = 0.4000000000   freeze cost = 0.1000000000
+     eta = 0.2000   frozen value = 0.3000000000   freeze cost = 0.2000000000
+  cost (b): unfrozen value = 1.0000000000
+     eta = 0.0125   frozen value = -0.0000000000   freeze cost = 1.0000000000
+     eta = 0.0250   frozen value = -0.0000000000   freeze cost = 1.0000000000
+     eta = 0.0500   frozen value = -0.0000000000   freeze cost = 1.0000000000
+     eta = 0.1000   frozen value = -0.0000000000   freeze cost = 1.0000000000
+     eta = 0.2000   frozen value = -0.0000000000   freeze cost = 1.0000000000
+  cost (a) satisfies (FM): freeze cost == eta exactly: PASS
+  cost (b) violates (FM): freeze cost constant = 1.000000 for every eta: PASS
+
+==========================================================================
+G5  the order interval at a right-isolated t*, MARTINGALE vs
+    SUPERMARTINGALE: LP feasibility of pinning law(X_{t*+mesh}) = nu'
+    agrees exactly with the analytic two-sided sandwich
+      mu_{t*} <= nu' <= mu_sigma   (<=_cx resp. <=_cd)
+==========================================================================
+  candidate laws swept: 495
+  [A_equal_mean] martingale        LP-feasible   5 / 495   agreement with the order sandwich: 495/495  PASS
+  [A_equal_mean] supermartingale   LP-feasible   5 / 495   agreement with the order sandwich: 495/495  PASS
+  [B_mean_drop] martingale        LP-feasible   0 / 495   agreement with the order sandwich: 495/495  PASS
+  [B_mean_drop] supermartingale   LP-feasible 194 / 495   agreement with the order sandwich: 495/495  PASS
+  => at a right-isolated t* the achievable law immediately after t* is
+     EXACTLY the order interval dual to the model cone.  In instance A
+     (mu_{t*} and mu_sigma of equal mean) the cd- and cx-intervals
+     coincide -- a local instance of attempt 4's collapse theorem; in
+     instance B (strictly decreasing mean) the martingale problem is
+     infeasible outright while the supermartingale interval is not.
+
+wall time 13.6s
