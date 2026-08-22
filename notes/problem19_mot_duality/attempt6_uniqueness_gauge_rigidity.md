@@ -744,11 +744,16 @@ Here there is a clean, **assumption-free** statement, and an honest numerical li
 > optimizer `P*`, i.e. **the optimal hedge is uniquely determined on
 > `U := ⋃{ supp P* : P* optimal }`.**
 
-*Proof.* `h_n ≥ ξ` pointwise and, for an optimizer `P*`, `E^{P*}[h_n] = p_n` (the static part
-prices to `E^{µ}` and the dynamic part is a `P*`-supermartingale integral with nonpositive
-expectation — the weak-duality computation of attempt 1's Def. 2.5 and attempt 2 §2, imported)
-while `E^{P*}[ξ] = P(µ)`. Hence `0 ≤ E^{P*}[h_n − ξ] ≤ p_n − P(µ) → 0`, and `h_n − ξ ≥ 0`
-gives `L¹(P*)`-convergence. The attained case is the special case `h_n ≡ h*`. ∎
+*Proof.* `h_n ≥ ξ` pointwise and, for an optimizer `P*`, `E^{P*}[h_n] ≤ p_n` [verifier-1
+correction: the previous draft claimed the stronger `E^{P*}[h_n] = p_n`, inconsistent with its
+own parenthetical justification — the static part prices to `E^{µ}` **exactly**, for every
+`P ∈ 𝒮_K(µ)` including `P*`, by the marginal constraint alone, but the dynamic part is only a
+`P*`-supermartingale integral with **nonpositive** expectation, generally strict; `≤` is what the
+cited weak-duality computation (attempt 1's Def. 2.5, attempt 2 §2, imported) actually gives, and
+it is all the argument below uses] while `E^{P*}[ξ] = P(µ)`. Hence
+`0 ≤ E^{P*}[h_n − ξ] ≤ p_n − P(µ) → 0`, and `h_n − ξ ≥ 0` gives `L¹(P*)`-convergence. The attained
+case is the special case `h_n ≡ h*`, where `p_n = p* = P(µ)` exactly (no duality gap), forcing
+`E^{P*}[h_n − ξ] = 0` and hence `h* = ξ` `P*`-a.s. ∎
 
 **Remark 8.2 (the complementary shape, and the honest limit).** Proposition H has an appealing
 complementarity with §§5–6: *the larger the optimal face, the larger `U`, hence the more of the
