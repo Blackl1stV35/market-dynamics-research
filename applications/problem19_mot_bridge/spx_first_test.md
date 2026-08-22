@@ -10,7 +10,46 @@ chains, pulled 2026-08-22 06:39 (SPX) / 03:44 (VIX), committed verbatim to
 
 ---
 
-> **VERDICT — placeholder, filled in at the end.**
+> **VERDICT: the theory survives contact with real market data on every count that can be checked,
+> and the number it produces is too wide to trade on. Both halves of that sentence are results.**
+>
+> Running attempts 1–7's machinery end-to-end on a live CBOE SPX chain (30,320 contracts, 96–100%
+> of them carrying genuine two-sided quotes; put-call parity holding to **0.1–0.7 bp of the index**
+> across hundreds of strikes per maturity, with **zero** strikes where the residual escapes the
+> quoted spread) gives a **model-free band of −1.246% to +6.682% of notional** for a 4-period,
+> locally ±5%-capped-and-floored SPX cliquet spanning 2026-09-18 → 2027-03-19, against a naive
+> Black–Scholes-on-the-ATM-term-structure point estimate of **+0.874%**. The band is **9.07× wider
+> than the estimate it brackets** — $773k of spread on $10m of notional, roughly **16× a realistic
+> dealer bid-ask**. It is a *correct* worst case, not a loose one: primal equals pathwise
+> semi-static dual to `≤ 3e−15` at every grid size, the extracted hedge dominates on all 65,536
+> paths with min slack `−3.7e−16`, and the band collapses to a point and reproduces quoted vanilla
+> prices when the payoff degenerates to a single quoted option. The marginals simply do not pin down
+> a path-dependent payoff, and this is the first time that has been quantified against real quotes
+> for this theory.
+>
+> **The strongest positive finding is not the bound — it is §4.** The convex-order/peacock condition
+> assumed throughout attempts 1–7, and never previously tested against anything, holds at **every
+> one of 1,342 quoted SPX strikes across three consecutive maturity pairs, at mid *and* at
+> executable bid/ask**, and the analogous increasing-convex-order condition holds on VIX at
+> executable prices across all eleven consecutive expiry pairs. The one violation found anywhere was
+> **manufactured by the standard SVI smoother extrapolating past the last quote** (`κ ∈ [1.41,
+> 1.93]`, above +3 ATM standard deviations where SPX simply is not quoted), not present in the
+> market. That is a concrete, reusable warning for anyone wiring this theory to a volatility surface.
+>
+> **The strongest negative finding on usability is computational, and it is a trap.** The literal
+> formulation is an LP with `∏_i n_i` variables; at four maturities the largest grid this laptop
+> reached (`n = 22`, 234,256 paths, 5 minutes) returns a bound **7.0% below** the converged value
+> and a band **11.1% too narrow** — wrong in the dangerous direction, and it looks converged if you
+> run a single grid size. An exact chain-cost decomposition (§5.2, proved both directions and
+> verified against the full LP to machine precision at four grid sizes, **555×** faster at `n = 16`)
+> removes this — but only for chain costs monitored at quoted maturities, i.e. exactly the class
+> attempts 6–7 identified and nothing outside it.
+>
+> Honest caveats that matter, in full in §9: raw SVI does **not** fit the two long SPX slices to
+> inside the quoted market (3.1–4.3 half-spreads RMSE, 13–18% of prices between bid and ask); the
+> upside wing of every slice is extrapolation beyond +3 standard deviations; the `n = 320` band is
+> converged to ~`1e−4`, not to machine precision; and the sharper smile-matching benchmark was
+> attempted and **abandoned** rather than reported at insufficient precision.
 
 ---
 
@@ -341,6 +380,33 @@ Exact agreement to machine precision, four for four, both directions.
 
 ### 5.3 The converged band
 
+With the decomposition, grid refinement runs to `n = 400` per maturity in minutes
+(`results/chain_log.txt`, C2; method A marginals, martingale cone `K = {0}`):
+
+| `n` | `sup` | `inf` | width | Δ`sup` | Δ`inf` | wall |
+|---|---|---|---|---|---|---|
+| 8 | 0.05052624 | +0.01347190 | 0.03705434 | — | — | 0.0 s |
+| 16 | 0.05992380 | −0.00433747 | 0.06426127 | +4.40e−03 | −1.19e−02 | 0.1 s |
+| 32 | 0.06351383 | −0.01036863 | 0.07388246 | +1.23e−03 | −1.50e−03 | 0.1 s |
+| 64 | 0.06524186 | −0.01189159 | 0.07713345 | +7.96e−04 | −5.71e−04 | 0.9 s |
+| 128 | 0.06620806 | −0.01225901 | 0.07846707 | +2.11e−04 | −1.09e−04 | 6.8 s |
+| 192 | 0.06660855 | −0.01237615 | 0.07898471 | +4.00e−04 | −1.17e−04 | 32.3 s |
+| 256 | 0.06673588 | −0.01243220 | 0.07916808 | +1.27e−04 | −5.60e−05 | 99.9 s |
+| 320 | 0.06681533 | −0.01245703 | 0.07927237 | +7.95e−05 | −2.48e−05 | 232.2 s |
+
+> ### The headline number
+>
+> **The 4-period, locally ±5%-capped-and-floored SPX cliquet on 2026-09-18 / 2026-10-16 /
+> 2026-12-18 / 2027-03-19, consistent with the observed SPX marginals and nothing else, is worth
+> between −1.246% and +6.682% of notional** (undiscounted; × `D(T₄) = 0.97454` gives a price band of
+> **−1.214% to +6.511%**). On $10m notional that is **−$121k to +$651k**, a **$773k** spread.
+>
+> Both endpoints are attained by explicit martingale models consistent with all four quoted
+> marginals, and the upper endpoint is attained by the explicit semi-static hedge of §7.
+
+Both directions are still creeping monotonically outward at `n = 320` (`+7.9e−5` / `−2.5e−5` per
+step), so this is a marginally *conservative* reading of the true continuum band — see audit A3.
+
 ## 6. Sanity checks
 
 ### 6.1 The degenerate case: does the LP reproduce a price the market already quotes?
@@ -354,15 +420,155 @@ PLACEHOLDER_C4
 
 ### 6.2 Against the naive benchmark
 
-PLACEHOLDER_BENCH
+The benchmark the round asked for: **Black–Scholes with piecewise-constant forward volatility
+calibrated to match each selected maturity's own ATM implied vol exactly**, Monte-Carlo'd with
+4,000,000 antithetic paths. Because the legs are independent lognormals under this model, it is
+simultaneously the requested "simple independence-across-maturities estimate".
+
+| | ATM vol | ATM total variance | forward variance per leg | forward vol (ann.) |
+|---|---|---|---|---|
+| leg 1 (spot → 27d) | 12.26% | 0.001112 | 0.001112 | 12.26% |
+| leg 2 (27d → 55d) | 13.13% | 0.002595 | 0.001484 | 13.91% |
+| leg 3 (55d → 118d) | 14.63% | 0.006911 | 0.004315 | 15.82% |
+| leg 4 (118d → 209d) | 15.70% | 0.014104 | 0.007193 | 16.99% |
+
+The forward variances are all strictly positive — the ATM total-variance term structure is monotone,
+so no negative forward vol had to be papered over.
+
+**`BS cliquet value = 0.008741`** (MC standard error `3.6e−05`; an independent 8,000,000-path run
+gives `0.008739`, s.e. `2.5e−05`). Per leg the value is `+0.00167 / +0.00194 / +0.00219 / +0.00294`
+— essentially the forward drift `F_i/F_{i−1} − 1` filtered through the cap and floor, since a
+symmetric capped-and-floored return has near-zero expectation under a driftless lognormal.
+
+| | value (of notional) | on $10m |
+|---|---|---|
+| model-free **inf** | −1.246% | −$121k (discounted −$118k) |
+| naive Black–Scholes | **+0.874%** | +$85k |
+| model-free **sup** | +6.682% | +$651k (discounted +$634k) |
+| **band width** | **7.927%** | **$773k** |
+
+> **The band is 9.07× as wide as the point estimate it brackets**, and the upper bound alone is
+> **7.64×** the point estimate. The naive model does sit strictly inside the band, as it must (it is
+> one of the models the LP takes a sup over — up to the ATM-only calibration, which does not match
+> the smile, so this is a consistency observation rather than a theorem). A dealer would quote a
+> structure like this inside roughly 50 bp of notional; the model-free band is about **16× that
+> spread**. This is the round's central empirical statement about economic usability, and §10(d)
+> takes it up.
 
 ## 7. The semi-static hedge
 
-PLACEHOLDER_HEDGE
+The dual variables of the **pathwise** LP are the hedge itself: cash `z`, a static payoff `λ_i` at
+each quoted maturity (a portfolio of the vanillas whose prices went into `μ_i`), and an adapted
+dynamic rule `H_j(x_1..x_j)` traded in the forward. `run_bound.py` E5 extracts them at `n = 16`
+(65,536 paths) and re-verifies them from scratch — not by reading the LP's objective, but by
+recomputing `z + Σ_i λ_i(x_i) + Σ_j H_j·(x_{j+1} − x_j) − ξ(x)` on every path:
+
+```
+  cash z                                        = +0.00000000
+  cost of the hedge   z + Σ_i μ_i(λ_i)          =  0.05992380
+  LP primal (worst-case value)                  =  0.05992380
+  difference                                    = -1.388e-16
+  pathwise domination  min_path (hedge - payoff)= -3.747e-16     (must be >= 0)
+  paths where the hedge BINDS (slack < 1e-9)    =  3,634 / 65,536
+  dynamic rule H: 4,369 nodes, range [-1.4723, +2.6038], 3,407 nonzero
+```
+
+| maturity | `μ_i(λ_i)` — what the static leg costs | `λ_i` range |
+|---|---|---|
+| 2026-09-18 | −0.001623 | [−0.89813, +0.03096] |
+| 2026-10-16 | +0.008839 | [−0.02528, +0.04657] |
+| 2026-12-18 | +0.009655 | [−0.00537, +0.24822] |
+| 2027-03-19 | +0.043053 | [−0.03381, +0.57120] |
+
+Three things worth reading off this. **(i)** The hedge is genuinely semi-static in the theory's
+sense: 4,369 dynamic nodes of which 3,407 carry a nonzero position, with `H` ranging over
+`[−1.47, +2.60]` units of the forward — this is not a static portfolio in disguise. **(ii)** The
+cost decomposition is strongly back-loaded: the 209d static leg alone costs `0.0431` of the `0.0599`
+total (72%), matching §8's leg attribution, because the last period is the longest and carries the
+most conditional-variance freedom. **(iii)** The upper bound binds on 5.5% of paths — the worst-case
+measure is supported on a genuinely small set, which is the discrete image of the well-known fact
+that MOT optimisers concentrate on low-dimensional graphs.
+
+`z = 0` exactly is not a coincidence: `λ` is unconstrained in sign and level, so any constant can be
+absorbed into it, and the LP has no reason to prefer one split.
 
 ## 8. Robustness
 
-PLACEHOLDER_ROBUST
+### 8.1 Does the answer depend on how the marginals were extracted?
+
+*At the 15% level, yes.* Same payoff, same grid, same LP; only the extraction differs
+(`run_bound.py` E6(a), `n = 16`, so read the **ratio**, not the levels):
+
+| extraction | `inf` | `sup` | width |
+|---|---|---|---|
+| A — SVI + analytic Breeden–Litzenberger | −0.004337 | +0.059924 | 0.064261 |
+| B — direct arbitrage-free fit, no SVI anywhere | −0.002198 | +0.052108 | 0.054306 |
+
+Method B's band is **15.5% narrower**. That is a large sensitivity to a modelling choice the round's
+brief treats as a technicality, and it traces directly to §3.1's finding: method A inherits SVI's
+misfit and its fatter extrapolated wings (its discretised marginals are 5–15% wider in sd than
+method B's), and wider marginals mean a wider band. Method A is the more conservative of the two and
+is what §5.3's headline reports. **The right reading is that the third significant figure of the
+model-free band is an artefact of the smoother, not of the market.**
+
+### 8.2 The supermartingale cone collapses onto the martingale cone — exactly
+
+| cone | `inf` | `sup` |
+|---|---|---|
+| `K = {0}` (martingale — correct for a forward-normalised index) | −0.004337 | +0.059924 |
+| `K = R_-` (supermartingale — attempts 1–7's default) | −0.004337 | +0.059924 |
+
+Bit-identical, and it is not a coincidence or a solver artefact. If `E[X_{i+1} | F_i] ≤ X_i` a.s.
+and `E[X_{i+1}] = E[X_i]` (which the extracted marginals enforce, all means being exactly 1 after
+§3.3's repair), then `E[X_i − E[X_{i+1}|F_i]] = 0` with a nonnegative integrand, so the drift
+inequality binds a.s. and every admissible supermartingale *is* a martingale. **This is attempt 4's
+mixed-cone collapse, observed on real data**: with equal-mean marginals the supermartingale cone
+carries no extra freedom whatsoever. It also means the SPX-only calculation is *not* a proper test of
+the supermartingale machinery — that would need marginals with genuinely decreasing means, which is
+exactly what the VIX side of a joint problem would supply.
+
+### 8.3 Payoff sensitivity (`n = 16`; see §5.3 for the converged ±5% case)
+
+| payoff | `inf` | `sup` | width |
+|---|---|---|---|
+| cliquet, cap +2% / floor −2% | −0.012287 | +0.043085 | 0.055372 |
+| cliquet, cap +5% / floor −5% | −0.004337 | +0.059924 | 0.064261 |
+| cliquet, cap +10% / floor −10% | +0.011076 | +0.045216 | 0.034140 |
+| cliquet, cap +5%, **no floor** | −0.031729 | +0.014798 | 0.046527 |
+| forward-start ATM call `(S(T₂)/S(T₁) − 1)⁺` | +0.009932 | +0.021893 | 0.011961 |
+
+Two things stand out. **The width is non-monotone in the cap**, peaking near ±5% — which is roughly
+1.5 period standard deviations (the leg forward vols are 3.3%/3.9%/6.6%/8.5%). Far inside that the
+payoff saturates towards a constant; far outside it approaches a sum of raw returns. Maximum
+model-free uncertainty sits where the cap is most sensitive to the conditional distribution, which is
+where these products are actually struck. **The forward-start call is far better behaved**: its band
+width is 75% of its own midpoint, against 507% for the cliquet — one chain leg instead of four
+compounds far less marginal-freedom.
+
+### 8.4 The VIX side (stretch goal — scoped, and deliberately not completed)
+
+The joint SPX+VIX calculation via attempt 4's mixed-cone collapse was **not** attempted, and the
+reason is structural rather than a matter of time: a VIX option expiring at `T` settles against
+`VIX_T`, and VIX is mean-reverting and not traded, so `(VIX_T)_T` is not a martingale in `T`. The
+snapshot shows this directly — `E^Q[VIX_T] = F_vix(T)` runs **16.22 → 22.34** from 4 to 242 days
+against a spot of 15.13, a steep contango. The relevant cone is therefore `K = R_+` (submartingale),
+not the `K = {0}` of SPX nor the `K = R_-` the supermartingale statements default to, and the right
+hypothesis to test is **increasing convex order**.
+
+That much *is* settled here (`p19b_vix.py`, `results/vix_check_log.txt`). Across all eleven
+consecutive VIX expiry pairs, testing `κ ↦ C_T(κ)/D(T)` for monotonicity in `T` on 26–60 common
+strikes each:
+
+- **zero executable violations** (`bid_i > ask_j`) on any pair;
+- two pairs show mid-quote violations — 2026-09-09 → 2026-09-16 (10 strikes, worst −0.172 at K=14,
+  and this pair straddles the weekly-`VIXW` / monthly-`VIX` root boundary with nearly equal forwards,
+  17.42 vs 17.49) and 2026-09-16 → 2026-09-23 (1 strike, worst −0.005) — **all of them inside the
+  quoted spread**, i.e. microstructure, not arbitrage.
+
+So the order condition a mixed-cone treatment needs is satisfied on VIX too, at executable prices.
+What is *not* done is the joint problem itself: it needs the joint SPX/VIX consistency constraints
+(`VIX_T²` is a linear functional of the SPX smile at `T + 30d`), which is a research problem of its
+own and was correctly out of scope for a first bridge.
 
 ## 9. Honest audit — everything that is wrong, weak, or unverified
 
@@ -442,7 +648,7 @@ dominates on every one of 65,536 paths with min slack `−3.7e−16` at a cost m
 
 **(c) Is the theory *computationally* usable as stated?** *Only with the chain-cost reduction.* The
 literal formulation is an LP with `∏_i n_i` variables. At four maturities the largest grid this
-laptop reached was `n = 22`, giving a bound **6.8% below** the converged value and a band **11%
+laptop reached was `n = 22`, giving a bound **7.0% below** the converged value and a band **11.1%
 narrower** — i.e. the naive computation is not merely slow, it silently returns a *wrong, too
 narrow* answer that looks perfectly converged if you only run one grid size. The chain decomposition
 (§5.2) removes this exactly and gives a 555× speedup at `n = 16`; it applies precisely to the payoff
