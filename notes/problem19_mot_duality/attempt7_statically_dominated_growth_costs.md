@@ -57,8 +57,9 @@ This round's scoped target and result, in one paragraph:
 > attempt 2's still-open Remark 5.5, and it is now identified as their common root.
 > **Reconciliation with [BDN], flagged open since attempt 1, is settled (§8): genuinely
 > complementary, and the separation is a theorem** — no static portfolio, even in [BDN]'s own
-> continuum-maturity class, dominates the continuously-monitored quadratic variation
-> (Proposition 8.2) — while the *mechanism* is literally the same: [BDN]'s own one-period
+> continuum-maturity class, dominates the pathwise quadratic variation, already on a family of
+> paths trapped in an arbitrarily narrow band (Proposition 8.2) — while the *mechanism* is
+> literally the same: [BDN]'s own one-period
 > hypothesis `|c(x,y)| ≤ a₀(x) + a₁(y)`, `a_i` `µ_i`-integrable, IS the two-marginal instance of
 > the gauge condition, and their dual class `Λ(µ) = {λ : µ(|λ|) < ∞}` is exactly the enlarged
 > static class used here. **Now honestly covered** (§9): vanilla calls/puts and worst-of/best-of
@@ -423,11 +424,18 @@ PROVEN (the only change from [GTT, Lem. 5.2] is `‖ζ‖_∞ ↦ B_R`).** Let `
 (ii) If `ζ` is `S*`-usc then so is `ζ_R`: `ω ↦ ‖ω‖` is `S`-lsc [GTT, Rmk. 3.3], `χ_R` is
 continuous nonincreasing, so `χ_R(‖·‖)` is usc and nonnegative, and a product of two nonnegative
 usc functions is usc.
-(iii) `ζ_R` inherits [GTT]'s Assumption 3.10(1)+(2) with the SAME modulus `α`: because
-`‖ω∘f_ε‖ ≤ ‖ω‖` and `‖ω∘b_ε‖ ≤ ‖ω‖` (both time changes take values of `ω`), we get
-`χ_R(‖ω∘f_ε‖) ≥ χ_R(‖ω‖)`, hence, using `ζ ≥ 0`,
-`ζ_R(ω) − ζ_R(ω∘f_ε) ≤ χ_R(‖ω‖)[ζ(ω) − ζ(ω∘f_ε)] ≤ [ζ(ω) − ζ(ω∘f_ε)]^+`, and likewise for
-`b_ε`.
+(iii) `ζ_R` inherits [GTT]'s Assumption 3.10(1)+(2) — in BOTH the one-sided and the
+absolute-value form — with the SAME modulus `α`, and likewise attempt 5's (FM). The reason is an
+exact identity, not an estimate: **all three time changes preserve the RANGE of the path**, hence
+the sup-norm. Indeed `f_ε` maps `[t_{i−1}+ε_i, t_i]` continuously and increasingly ONTO
+`[t_{i−1}, t_i]` (and `[t_{i−1}, t_{i−1}+ε_i)` to the point `t_{i−1}`), so
+`f_ε([0,1]) = [0,1]` and `{ω_{f_ε(t)} : t} = {ω_s : s}`; symmetrically for `b_ε`; and attempt 5's
+Definition 7.1 states the same property for `f_{t*,η}` explicitly (*"in particular its range is
+unchanged"*). Therefore `‖ω∘f_ε‖ = ‖ω‖`, `χ_R(‖ω∘f_ε‖) = χ_R(‖ω‖)`, and
+
+    | ζ_R(ω) − ζ_R(ω∘f_ε) |  =  χ_R(‖ω‖)·| ζ(ω) − ζ(ω∘f_ε) |  ≤  | ζ(ω) − ζ(ω∘f_ε) | ,
+
+since `χ_R ∈ [0,1]`; the same computation with `b_ε` and with `f_{F,η}`.
 (iv) `ζ_R` inherits Assumption 3.12 with a modulus depending on `R`: `ω ↦ ‖ω‖` is continuous for
 the Skorokhod `J1` topology and hence `ρ_T`-continuous, so
 `|ζ_R(ω) − ζ_R(ω')| ≤ B_R|χ_R(‖ω‖) − χ_R(‖ω'‖)| + |ζ(ω) − ζ(ω')|`, and both terms have a
@@ -448,10 +456,13 @@ other; the outer one is the only one that has to deal with unboundedness.
 [GTT]'s Assumptions 3.9, 3.10(1)+(2), 3.12 (resp. is `S*`-usc; resp. satisfies attempt 5's (FM))
 on a finite grid `G ⊇ {s_0,…,s_n}`, then so does `ξ + Φ`. *Proof.* `Φ` is `S`-continuous jointly
 with convergence of the coordinates `ω_{s_i}` (each `φ_i` is continuous), giving 3.9;
-`f_ε(s_i) = b_ε(s_i) = s_i` leaves `Σ_i φ_i(ω_{s_i})` EXACTLY invariant, so 3.10(1)+(2) and (FM)
-are inherited with the same modulus (this is attempt 2's Proposition 7.2(a) argument verbatim,
-with `g_i ↦ φ_i`); and 3.12 follows from `|ω_{s_i} − ω'_{s_i}| ≤ ρ_T(ω,ω')` [GTT, after (3.6)]
-plus local uniform continuity of `φ_i`. ∎
+`f_ε(s_i) = b_ε(s_i) = s_i` leaves `Σ_i φ_i(ω_{s_i})` EXACTLY invariant, so 3.10(1)+(2) are
+inherited with the same modulus (this is attempt 2's Proposition 7.2(a) argument verbatim, with
+`g_i ↦ φ_i`). For (FM) the same holds because `f_{F,η}` is the identity off the gaps
+`(t*, σ(t*)]`, which by construction contain **no** constrained time other than the right
+endpoint `σ(t*)`, and `f_{F,η}(t*) = t*`, `f_{F,η}(σ(t*)) = σ(t*)`: hence `f_{F,η}(s) = s` for
+every `s ∈ T ⊇ {s_i}`, so `Φ(ω∘f_{F,η}) = Φ(ω)` exactly. And 3.12 follows from
+`|ω_{s_i} − ω'_{s_i}| ≤ ρ_T(ω,ω')` [GTT, after (3.6)] plus local uniform continuity of `φ_i`. ∎
 
 *(Lemma 4.6 is why Definition 2.1 insists the gauge maturities lie in `T` and, in the
 finite-grid statements below, in the grid: the freeze maps fix exactly the grid times.)*
