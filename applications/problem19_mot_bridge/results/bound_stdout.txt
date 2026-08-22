@@ -58,3 +58,11 @@ E6  ROBUSTNESS
       K = {0}  (martingale, correct for a forward-normalised index): [-0.004337, 0.059924]
       K = R_-   (supermartingale, attempts 1-7's default)         : [-0.004337, 0.059924]
   (c) cap/floor sensitivity (martingale cone, method A)
+      cap +0.02 floor -0.02: [-0.012287, +0.043085]   width 0.055372
+      cap +0.05 floor -0.05: [-0.004337, +0.059924]   width 0.064261
+      cap +0.10 floor -0.10: [+0.011076, +0.045216]   width 0.034140
+      cap +0.05 floor -1.00: [-0.031729, +0.014798]   width 0.046527
+  (d) forward-start ATM call  (S_(T_2)/S_(T_1) - 1)^+   [a 2-maturity chain payoff]
+      model-free band: [0.009932, 0.021893]  width 0.011961
+
+total wall 302.3 s

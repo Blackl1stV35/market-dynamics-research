@@ -358,6 +358,8 @@ exactly with HiGHS.
 | 20 | 160,000 | 8,502 | 0.061899 | −0.007559 | 0.069458 | 0.061899 | +1.8e−16 | 162.4 s |
 | 22 | 234,256 | 11,244 | 0.062166 | −0.008324 | 0.070491 | 0.062166 | −2.9e−15 | 295.9 s |
 
+*(`n ≤ 16` from `results/bound_log.txt`; `n = 18/20/22` from `results/bound_large_log.txt`. Wall times are from the original sequential run; the reproduction script gives the same values.)*
+
 This is attempt 2's pathwise superhedging duality confirmed empirically to machine precision on
 marginals nobody constructed to make it work. It is the least surprising result in the document —
 finite LP duality is not in doubt — but it is the check that had to pass before anything else meant
@@ -676,9 +678,11 @@ python p19b_parity.py         # 1.3   forwards, discounts, parity residuals
 python p19b_svi.py            # 3.1   the four SVI fits (slow: 81-start multistart; caches to
                               #       results/svi_cache.json, which later scripts reuse)
 python run_marginals.py 20    # 3.2, 3.3, 4.2  densities, discretisation, convex order
-python p19b_calendar.py       # 4.1   the raw-quote calendar check
+python p19b_calendar.py       # 4.1, 4.2  raw-quote calendar check + SVI violation localisation
 python p19b_vix.py            # 8.4   the VIX order check
 python run_bound.py 8 12 16   # 5.1, 6.2, 7, 8.1-8.3  full path-space LP
+python run_bound_large.py     # 5.1   the n = 18/20/22 rows (~10 min; split out so the
+                              #       expensive grids can be redone without E3-E6)
 python run_chain.py           # 5.2, 5.3  decomposition cross-check and convergence sweep
 python run_chain2.py          # 6.1, 8    converged bounds, attribution, sensitivity
 ```
@@ -692,7 +696,11 @@ python run_chain2.py          # 6.1, 8    converged bounds, attribution, sensiti
 half-spreads RMSE, 13–18% of model prices between bid and ask, with a systematic wave in `k` rather
 than noise (§3.1). Raw SVI's single linear left-wing slope `b(1−ρ)` cannot follow an SPX smile whose
 measured left-wing total-variance slope steepens from ≈0.145 near `k = −0.5` to ≈0.218 at
-`k = −2.3`. Everything downstream inherits this. It is mitigated (method B, §8) but not removed.
+`k = −2.3`. Everything downstream inherits this — it is what leaves the converged degenerate check
+2.37 quoted half-spreads off the market (§6.1), and it is the reason the extracted marginals are
+5–15% wider in sd than the SVI-free method-B ones. Its effect on the *headline band* turns out to be
+small (§8.1: the two extractions agree to 0.14% on the upper bound once converged), but that is a
+measured outcome, not a guarantee, and it would not hold for a payoff with more wing sensitivity.
 
 **A2. The upside wing is extrapolation, not data.** Every slice stops at +2.5 to +3 ATM standard
 deviations on the call side (§2). The theory's own hypothesis fails exactly there and only there
@@ -726,8 +734,11 @@ and which is also an "independence-across-maturities" model, so it covers both s
 But the *sharper* comparison, against a model matching the whole surface (Dupire local volatility,
 or the minimum-L² marginal-consistent Markov martingale), was attempted only in the second form and
 **abandoned**: `lsq_linear` reached a maximum marginal-constraint residual of `1.3e−3` after 3,000
-iterations at `n = 48` (values around 0.0205, which would have been an interesting number), which is
-not tight enough to report. Recorded as NOT DONE rather than reported at that precision.
+iterations at `n = 48`, giving values around 0.0205 — which, sitting between the BS estimate 0.0087
+and the sup 0.0668, would have been an interesting number, and is exactly why it should not be
+reported at a precision that cannot support it. Recorded as NOT DONE. The consequence is that this
+round cannot say how much of the band width survives against a model that uses the *whole* surface
+rather than four ATM points.
 
 **A7. Single snapshot, single instrument class, no out-of-sample.** One Saturday's SPX chain, one
 payoff family, one index. Nothing here says anything about stability across dates, regimes, or
