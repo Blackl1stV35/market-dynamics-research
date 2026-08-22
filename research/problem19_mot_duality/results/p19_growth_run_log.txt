@@ -1,0 +1,81 @@
+
+=== W1: sup-norm growth class vs statically dominated class ===
+  grid max   2:  P[(mean x)^2] =       0.5556   P[(x_0+x_N)^2] =   1.0000
+  grid max   4:  P[(mean x)^2] =       0.7778   P[(x_0+x_N)^2] =   1.0000
+  grid max   8:  P[(mean x)^2] =       1.2222   P[(x_0+x_N)^2] =   1.0000
+  grid max  16:  P[(mean x)^2] =       2.1111   P[(x_0+x_N)^2] =   1.0000
+  grid max  32:  P[(mean x)^2] =       3.8889   P[(x_0+x_N)^2] =   1.0000
+  grid max  64:  P[(mean x)^2] =       7.4444   P[(x_0+x_N)^2] =   1.0000
+  successive ratios (grid doubling), sup-norm cost: ['1.400', '1.571', '1.727', '1.842', '1.914']   (predicted 2^(q-1) = 2.0)
+  => the sup-norm growth class gives an INFINITE primal; the statically
+     dominated class is bounded by mu(Phi) = (1+0)^2 = 1 exactly.
+
+=== W2/W3: two-scale truncation bound, and duality at an unbounded cost ===
+  instance: times 0..4, states 0.0..6.0 (step 0.5), 28561 paths, means m_t = [1.0, 0.95, 0.9, 0.8545, 0.8135]
+
+  [cliquet (linear growth p=1)]
+    W3: primal P(mu) = 0.5586500000000001
+        pathwise semi-static dual D3s(mu) = 0.5586500000000001
+        duality gap = 0.000e+00   (static domination price mu(Phi) = 4.5180)
+    W2: R= 1.5   P(xi_R)= 0.444650   err= 0.114000   bound(min over M)= 3.921198  at M*=  4.994   OK
+    W2: R= 2.0   P(xi_R)= 0.537950   err= 0.020700   bound(min over M)= 3.088832  at M*=  4.994   OK
+    W2: R= 3.0   P(xi_R)= 0.558650   err= 0.000000   bound(min over M)= 2.255710  at M*=  5.009   OK
+    W2: R= 4.0   P(xi_R)= 0.558650   err= 0.000000   bound(min over M)= 1.838317  at M*=  5.009   OK
+    W2: R= 5.0   P(xi_R)= 0.558650   err= 0.000000   bound(min over M)= 1.587882  at M*=  5.009   OK
+
+  [realized variance (quadratic growth p=2)]
+    W3: primal P(mu) = 0.7117999999999999
+        pathwise semi-static dual D3s(mu) = 0.7117999999999993
+        duality gap = -5.551e-16   (static domination price mu(Phi) = 21.0182)
+    W2: R= 1.5   P(xi_R)= 0.585550   err= 0.126250   bound(min over M)=19.714002  at M*= 19.976   OK
+    W2: R= 2.0   P(xi_R)= 0.684400   err= 0.027400   bound(min over M)=16.382485  at M*= 20.007   OK
+    W2: R= 3.0   P(xi_R)= 0.711800   err= 0.000000   bound(min over M)=13.048028  at M*= 20.007   OK
+    W2: R= 4.0   P(xi_R)= 0.711800   err= 0.000000   bound(min over M)=11.380800  at M*= 20.007   OK
+    W2: R= 5.0   P(xi_R)= 0.711800   err= 0.000000   bound(min over M)=10.380463  at M*= 20.007   OK
+
+=== W2b: on-calendar vs off-calendar growth ===
+  grid max   2:  P[cliquet off-calendar] =   0.50000   P[squared cliquet off-calendar] =      0.5000
+  grid max   4:  P[cliquet off-calendar] =   0.75000   P[squared cliquet off-calendar] =      2.2500
+  grid max   8:  P[cliquet off-calendar] =   0.87500   P[squared cliquet off-calendar] =      6.1250
+  grid max  16:  P[cliquet off-calendar] =   0.93750   P[squared cliquet off-calendar] =     14.0625
+  grid max  32:  P[cliquet off-calendar] =   0.96875   P[squared cliquet off-calendar] =     30.0312
+  grid max  64:  P[cliquet off-calendar] =   0.98438   P[squared cliquet off-calendar] =     62.0156
+  (a) linear off-calendar: finite, increasing to the buy-and-hold price X_0 = 1
+  (b) superlinear off-calendar: DIVERGES -- outside any growth class
+  (c) truncation tail  sup_P E[ X_u * 1_{max_t X_t >= R} ]:
+      R=  2.0:  u = 1 (UNconstrained) ->  0.900000 ;  u = 2 (constrained) ->  0.590000  (static bound mu_2((x-M)^+)+M/R)
+      R=  4.0:  u = 1 (UNconstrained) ->  0.528000 ;  u = 2 (constrained) ->  0.218000  (static bound mu_2((x-M)^+)+M/R)
+      R=  8.0:  u = 1 (UNconstrained) ->  0.406154 ;  u = 2 (constrained) ->  0.096154  (static bound mu_2((x-M)^+)+M/R)
+      R= 16.0:  u = 1 (UNconstrained) ->  0.354286 ;  u = 2 (constrained) ->  0.044286  (static bound mu_2((x-M)^+)+M/R)
+      => at an unconstrained time the tail decays far more slowly, and only
+         because mu_2 here has little mass at 0.  Extremal case, mu_2 = delta_0:
+      R=  2.0:  sup_P E[X_1 1_{max>=R}] = 1.0   (= X_0 = 1, NO decay)
+      R=  4.0:  sup_P E[X_1 1_{max>=R}] = 1.0   (= X_0 = 1, NO decay)
+      R=  8.0:  sup_P E[X_1 1_{max>=R}] = 1.0   (= X_0 = 1, NO decay)
+      R= 16.0:  sup_P E[X_1 1_{max>=R}] = 1.0   (= X_0 = 1, NO decay)
+      => escaping mass (attempt 1's Ex. 3.2 / attempt 2's Rmk 5.5) makes the
+         truncation tail at an UNCONSTRAINED time not vanish at all.
+
+=== W4: rate exponent of the two-scale truncation bound ===
+  p=1.0, q=2.0:  bound exponent measured ['0.500', '0.500', '0.500', '0.500'] (predicted 0.500);  M* exponent ['0.523', '0.504', '0.502', '0.501'] (predicted 0.500)
+  p=1.0, q=3.0:  bound exponent measured ['0.660', '0.666', '0.667', '0.667'] (predicted 0.667);  M* exponent ['0.368', '0.329', '0.317', '0.340'] (predicted 0.333)
+  p=2.0, q=3.0:  bound exponent measured ['0.327', '0.332', '0.333', '0.333'] (predicted 0.333);  M* exponent ['0.735', '0.662', '0.632', '0.681'] (predicted 0.667)
+  p=2.0, q=4.0:  bound exponent measured ['0.482', '0.495', '0.497', '0.500'] (predicted 0.500);  M* exponent ['0.602', '0.487', '0.467', '0.527'] (predicted 0.500)
+  p=2.0, q=8.0:  bound exponent measured ['0.578', '0.781', '0.742', '0.730'] (predicted 0.750);  M* exponent ['0.602', '0.000', '0.354', '0.249'] (predicted 0.250)
+
+=== W5: tightness of the two-scale split, and the martingale by-product ===
+  Phi(omega) = sum_{t in T} omega_t^2  (quadratic, EVERY maturity constrained)
+  comparing sup_P E[Phi 1_{||X||>=R}]  (exact LP)  with  min_M ( M/R + eta(M) ).
+  Note: when every maturity is quoted and the quotes are compactly supported,
+  ||X|| is a.s. bounded by that support, so the exact tail vanishes identically
+  beyond it while the analytic split bound only decays like 1/R.
+    R= 2.0:  exact sup_P =  1.044000   cheapest long-only semi-static hedge =  1.044000   split bound =  3.074500   slack =   2.0305
+    R= 3.0:  exact sup_P = -0.000000   cheapest long-only semi-static hedge =  0.000000   split bound =  2.407833   slack =   2.4078
+    R= 4.0:  exact sup_P = -0.000000   cheapest long-only semi-static hedge =  0.000000   split bound =  2.074500   slack =   2.0745
+    R= 6.0:  exact sup_P = -0.000000   cheapest long-only semi-static hedge =  0.000000   split bound =  1.707000   slack =   1.7070
+  realized variance under SUPERmartingale models: P = 0.5107499999999999
+     vs the Ito/martingale identity mu_N(x^2) - mu_0(x^2) = 0.07874999999999988   (gap +0.432000: the drift breaks the identity, so the robust bound has genuine content)
+  martingale by-product (cone K = {0}, hedge H unconstrained in sign):
+    realized variance, martingale models: P = 0.36718749999999994   (mu_N(x^2) - mu_0(x^2) = 0.3671875)
+
+total wall time 23.92 s
