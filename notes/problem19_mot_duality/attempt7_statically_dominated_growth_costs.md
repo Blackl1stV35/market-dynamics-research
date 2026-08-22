@@ -446,9 +446,187 @@ finite-grid statements below, in the grid: the freeze maps fix exactly the grid 
 
 ## 5. Existence under growth
 
+**Theorem 5.1 (existence of an optimal plan, unbounded costs). PROVEN-modulo (attempt 5's
+Theorem A / Corollary 4.4; attempt 3's Corollary 6.4; the `⇒*_D` Skorokhod representation).**
+Let `K ⊆ R^d` be a pointed closed convex cone, `T ⊆ [0,1]` with `{0,1} ⊆ T` and `T^ra = T`, and
+`µ` a càdlàg `≤_K`-peacock. Let `Φ` be a growth gauge for `µ` and let `ξ : Ω → R` be `S*`-usc
+with `ξ ≤ Φ` (condition (G⁺)). Then `P(µ) = E^{P*}[ξ]` for some `P* ∈ 𝒮_K(µ)`, and
+`P(µ) ≤ ‖Φ‖_µ < ∞`.
+
+*Proof.* Feasibility and the closedness/tightness input are unchanged (they involve `ξ` nowhere):
+`𝒮_K(µ) ≠ ∅` and, by attempt 5's Theorem A (which strictly improves [GTT, Lem. 3.7(ii)] from
+`T_0 = T` to `T^ra = T`), `𝒮_K(µ)` is `S`-tight and sequentially `⇒*_D`-closed. Take a maximizing
+sequence `P^m ∈ 𝒮_K(µ)` and extract `P^{m_k} ⇒*_D P* ∈ 𝒮_K(µ)`.
+
+Fix `M ≥ c₀`. Since `ξ ≤ Φ`, pointwise
+
+    ξ  ≤  (ξ ∧ M) + (Φ − M)^+  ≤  (ξ ∧ M) + Ψ_M ,
+
+(if `ξ ≤ M` the first term is `ξ`; if `ξ > M` then `ξ − M ≤ Φ − M`). Now `ξ ∧ M` is `S*`-usc
+and bounded above by `M`, so along the a.s.-Skorokhod representation of `⇒*_D` reverse Fatou
+(dominating constant `M`) gives `limsup_k E^{P^{m_k}}[ξ ∧ M] ≤ E^{P*}[ξ ∧ M] ≤ E^{P*}[ξ]`, the
+last step by `ξ ∧ M ≤ ξ`. And `E^{P^{m_k}}[Ψ_M] = µ(Ψ_M) = η_Φ(M)` for **every** `k`, by Lemma
+2.4(i) — no convergence is needed, only the marginal constraints. Hence
+
+    P(µ) = limsup_k E^{P^{m_k}}[ξ]  ≤  E^{P*}[ξ] + η_Φ(M)     for every M ≥ c₀,
+
+and `η_Φ(M) ↓ 0` (Lemma 2.4(ii)) gives `P(µ) ≤ E^{P*}[ξ] ≤ P(µ)`. Finiteness is Lemma 2.4(iii)
+(only the upper bound is used, so `(G⁺)` suffices). ∎
+
+**Remark 5.2 (the asymmetry is inherited exactly).** Existence needs the ONE-SIDED condition
+`ξ ≤ Φ`; the duality of §6 needs the two-sided `|ξ| ≤ Φ`. This is the precise growth-class
+analogue of the bounded theory's own asymmetry — attempt 1's Corollary 5.2 needs `ξ` bounded
+ABOVE, attempt 2's Theorem 7.3 needs `ξ` bounded (attempt 2's audit item 3) — and it arises in
+the same place: the primal only ever needs the upper tail controlled, the dual needs to normalize
+the cost to be nonnegative.
+
+**Remark 5.3 (attainment still fails exactly where attempt 5 says it does).** `T^ra = T` is
+necessary as well as sufficient (attempt 5's Theorems B and E), and that counterexample uses a
+bounded `S`-continuous cost, hence a statically dominated one (`Φ ≡ const`). So the growth
+extension does not enlarge the attainment range, and does not shrink it either.
+
 ## 6. The duality package under growth
 
+**Standing hypotheses (H).** `Ω⁺ ⊆ D([0,1],R^d)`, `d ≥ 1`; `K ⊆ R^d_+` a pointed closed convex
+cone for which **the bounded-cost pathwise duality of attempts 2–5 is available** — i.e.
+`K = R^d_+` (attempt 3, Thms 8.4/8.5), `K` a coordinate face `R^p_+ × {0}^q` of `R^d_+`
+including the martingale cone `{0}` (attempt 4, Cor. 6.2 and Thm 7.7, and [GTT] for `{0}`), and
+NOT the cones attempt 4's §10 leaves open; `T ⊆ [0,1]` with `{0,1} ⊆ T`; `µ` a càdlàg
+`≤_K`-peacock with `µ_0 = δ_1`, `supp µ_t ⊆ R^d_+`. Let `Φ` be a growth gauge with maturities
+`S = {s_0,…,s_n} ⊆ T`, and let `ξ` satisfy `|ξ| ≤ Φ` together with the regularity package of the
+relevant bounded-cost theorem — [GTT]'s Assumptions 3.9, 3.10(1)+(2), 3.12 on every grid of one
+mesh-vanishing refining sequence `(G_m)` with `{0,1} ∪ S ⊆ G_m` (for `T = [0,1]`), or on `T`
+itself (for `T` finite, with `S ⊆ T`), plus attempt 5's (FM) for a general `T`; and `S*`-usc
+where the underlying theorem asks for it.
+
+**Theorem 6.1 (the growth extension of the full package). PROVEN-modulo (exactly the black boxes
+of the bounded-cost theorem being wrapped: [FK, Ex. 2.3 + Prop. 4.1]; [GTT §§5.4.2, 5.5] / [DS];
+attempt 1's Thm 4.3; Jakubowski; and, for general `T`, attempt 5's Thm D).** Under (H),
+
+    P(µ)  =  D1_µ(µ)  =  D2ˢ_µ(µ)  =  D3ˢ_µ(µ)  ∈  R ,                                   (6.1)
+
+the duals taken over the enlarged static class `Λ^T_µ` of Definition 2.2 and the `K*`-valued
+("long-only in the `K` directions") pathwise dynamic strategies `𝒜ˢ_K`. Moreover the value is
+approximated with an explicit error: writing `ξ̃ := ξ + Φ ∈ [0, 2Φ]` and `ξ̃_R := ξ̃·χ_R(‖·‖)`,
+
+    0  ≤  D3ˢ_µ(µ, ξ̃) − P(µ, ξ̃_R)  ≤  d·M/R  +  η_{2Φ}(M)     for every R > 1, M ≥ 2c₀.  (6.2)
+
+*Proof.* **Step 0 (normalization by the gauge).** `ξ̃ := ξ + Φ` satisfies `0 ≤ ξ̃ ≤ 2Φ` and, by
+Lemma 4.6, inherits the regularity package. Since `Φ ∈ Λ^T_µ` with `µ(Φ) = ‖Φ‖_µ` and, by Lemma
+2.4(i), `E^P[Φ] = ‖Φ‖_µ` for every `P ∈ 𝒮_K(µ)`, both sides shift by the same finite constant:
+`P(µ,ξ̃) = P(µ,ξ) + ‖Φ‖_µ` and `D_i^µ(µ,ξ̃) = D_i^µ(µ,ξ) + ‖Φ‖_µ` for `i = 1,2,3` (add `Φ` to,
+resp. subtract it from, the static book). So it suffices to prove (6.1) for `ξ̃`.
+
+**Step 1 (weak duality).** For `λ ∈ Λ^T_µ` and `P ∈ 𝒮_K(µ)`, `E^P[λ(X)] = µ(λ)` is finite; for
+`H ∈ 𝒜ˢ_K`, `E^P[(H·X)_1] ≤ 0`; and `E^P[ξ̃]` is finite by Lemma 2.4(iii). Attempt 4's Lemma
+8.1(iii) / attempt 2's Lemma 2.3(iii) therefore give `P ≤ D1_µ ≤ D2ˢ_µ ≤ D3ˢ_µ` verbatim.
+
+**Step 2 (the split).** Fix `R > 1` and `M ≥ 2c₀`. Lemma 4.4 applied with the gauge `2Φ` gives
+
+    ξ̃  ≤  ξ̃_R  +  M·1_{{‖ω‖≥R}}  +  Ψ'_M ,       Ψ'_M := Σ_i ( 2φ_i(ω_{s_i}) − (M−2c₀)/(n+1) )^+ .
+
+**Step 3 (superhedge the three pieces).** `D3ˢ_µ` is monotone and subadditive (`𝒜ˢ_K` is a convex
+cone, so `H¹ + H² ∈ 𝒜ˢ_K`, and `Λ^T_µ` is a vector space), hence
+
+    D3ˢ_µ(µ, ξ̃)  ≤  D3ˢ_µ(µ, ξ̃_R) + D3ˢ_µ(µ, M·1_{‖X‖≥R}) + D3ˢ_µ(µ, Ψ'_M) .
+
+- *First piece.* By Lemma 4.5, `ξ̃_R` is BOUNDED and inherits the whole regularity package, so
+  the bounded-cost theorem of attempts 2–5 applies verbatim under (H) and gives
+  `D3ˢ(µ, ξ̃_R) = P(µ, ξ̃_R)`; and `D3ˢ_µ ≤ D3ˢ` since `Λ^T ⊆ Λ^T_µ`. Also `ξ̃_R ≤ ξ̃` (as
+  `ξ̃ ≥ 0`, `χ_R ≤ 1`), so `P(µ, ξ̃_R) ≤ P(µ, ξ̃)`.
+- *Second piece.* (4.1): `D3ˢ(µ, M·1_{‖X‖≥R}) ≤ dM/R`, using only the long-only barrier, which
+  is admissible for every `K ⊆ R^d_+` (§4.1).
+- *Third piece.* `Ψ'_M ∈ Λ^T_µ` (Lemma 2.4(ii)), so buying it outright is feasible for `D3ˢ_µ`
+  with no dynamic leg: `D3ˢ_µ(µ, Ψ'_M) ≤ µ(Ψ'_M) = η_{2Φ}(M)`.
+
+Combining gives (6.2) and
+
+    D3ˢ_µ(µ, ξ̃)  ≤  P(µ, ξ̃)  +  d·M/R  +  η_{2Φ}(M) .
+
+**Step 4 (iterated limits).** Let `R → ∞` with `M` fixed, then `M → ∞`, using `η_{2Φ}(M) ↓ 0`
+(Lemma 2.4(ii)). Hence `D3ˢ_µ(µ,ξ̃) ≤ P(µ,ξ̃)`, which with Step 1 forces equality throughout
+(6.1). Undo Step 0. ∎
+
+**Remark 6.2 (what the proof does NOT do, and why that is the result).** It never re-enters
+[FK], never touches the killing device, never re-derives a tightness or lifting statement, and
+never mentions the cone except in the one line of §4.1 that checks `e_j ∈ K*`. It is a genuinely
+modular wrapper: *the growth extension is a corollary of the bounded-cost theorem plus Lemma
+2.4 plus the long-only Doob barrier.* Consequences:
+
+**Corollary 6.3 (genericity, for free).** Under the hypotheses of Theorem 6.1:
+(i) **Dimension-generic**: every `d ≥ 1`, with the constant `d` in (4.1)/(6.2) and nothing else
+changing.
+(ii) **Cone-generic on `{K ⊆ R^d_+`, `K` pointed`}`**: the wrapper is valid for every such `K`;
+the *conclusion* holds exactly on the cone range of the bounded-cost theorem it wraps
+(`R^d_+`, coordinate faces, `{0}`). For the cones attempt 4's §10 leaves open at bounded costs,
+this round leaves them open at growth costs, with the identical reason — so no new technical debt
+is created.
+(iii) **`T`-generic**: arbitrary `T ⊆ [0,1]` with `{0,1} ⊆ T`, under attempt 5's (FM); with
+primal attainment additionally available exactly when `T^ra = T` (Theorem 5.1, and attempt 5's
+Theorem E for necessity). In particular the flagship cases `T` finite (a real option calendar)
+and `T = [0,1]` are both covered.
+(iv) **Martingale by-product**: taking `K = {0}` and citing [GTT, Thms 3.13/3.16] as the wrapped
+bounded-cost theorem, Theorem 6.1 extends [GTT]'s own martingale duality from bounded `ξ` to
+statically dominated `ξ`. (This is *not* subsumed by [CKPS]: their class is the sup-norm one and
+their route needs the terminal-power domination hypothesis of §1.4; §3 shows the two classes are
+incomparable — `{statically dominated, polynomial φ_i} ⊊ B_p`, strictly, by Proposition 3.4.)
+
+**Corollary 6.4 (the Kantorovich layer alone, under the weaker one-sided condition).** If only
+`ξ ≤ Φ` holds (condition (G⁺)) and `ξ` is `S*`-usc with the Kantorovich-layer regularity
+(attempt 1's Assumption 6.1), then `P(µ) = D1_µ(µ)` still holds. **PROVEN-modulo** (attempt 1's
+Thms 6.4/6.5, attempt 3's Thm 8.2, attempt 4's §6, attempt 5's Cor. 7.3).
+
+*Proof.* `ξ ∧ M` is `S*`-usc, bounded above by `M`, and inherits Assumption 6.1(B) because
+`x ↦ x ∧ M` is nondecreasing and `1`-Lipschitz (`(a∧M) − (b∧M) ≤ (a−b)^+`); so the bounded-above
+Kantorovich theorem gives `P(µ, ξ∧M) = D1(µ, ξ∧M)`, and since `Λ^T ⊆ Λ^T_µ` together with weak
+duality, also `P(µ, ξ∧M) = D1_µ(µ, ξ∧M)`. Next, `ξ ≤ (ξ∧M) + Ψ_M` pointwise (as in Theorem 5.1),
+and `D1_µ` is monotone and subadditive with `D1_µ(µ, Ψ_M) ≤ µ(Ψ_M) = η_Φ(M)` (take
+`λ = Ψ_M ∈ Λ^T_µ`, whose residual supremum is `0`). Hence
+
+    D1_µ(µ, ξ)  ≤  D1_µ(µ, ξ∧M) + η_Φ(M)  =  P(µ, ξ∧M) + η_Φ(M)  ≤  P(µ, ξ) + η_Φ(M),
+
+and `η_Φ(M) ↓ 0` with weak duality closes it. ∎
+
+*This is the layer relevant to lookback-type SELLER's prices, which are bounded above but not
+below — and it is why `(G⁺)` is recorded separately from `(G)`.*
+
 ## 7. The explicit truncation rate
+
+**Theorem 7.1 (rate). PROVEN.** In the setting of Theorem 6.1, suppose the gauge is polynomial:
+`φ_i(x) = a|x|^p` with `p ≥ 1`, and the gauge maturities have a strictly better moment,
+`µ_{s_i}(|x|^q) ≤ m_q < ∞` for some `q > p`. Then, with `N := n+1`,
+
+    inf_{M ≥ 2c₀} [ dM/R + η_{2Φ}(M) ]  ≤  C · R^{-(1 - p/q)} ,    attained at M* ≍ R^{p/q},  (7.1)
+
+with `C = C(d,N,a,m_q,p,q,c₀)` explicit. In particular the truncation error in (6.2) is
+`O(R^{-(1-p/q)})`, and as `q → ∞` the rate degrades continuously to the bounded-cost theory's
+own `O(1/R)` (attempt 3, Cor. 7.4).
+
+*Proof.* Write `θ = (M − 2c₀)/N`. On `{2a|x|^p > θ}` one has
+`2a|x|^p ≤ 2a|x|^p·(2a|x|^p/θ)^{q/p − 1} = (2a)^{q/p}|x|^q θ^{1-q/p}`, so
+`η_{2Φ}(M) = Σ_i µ_{s_i}((2a|x|^p − θ)^+) ≤ N (2a)^{q/p} m_q θ^{1-q/p}`. Minimizing
+`dM/R + c' M^{1-q/p}` (with `c' = N^{q/p}(2a)^{q/p}m_q`, absorbing `2c₀` into constants) over
+`M > 0` gives `M* = (c'(q/p − 1) R/d)^{p/q}` and value `≍ R^{p/q - 1}`. ∎
+
+**Numerical confirmation (§10, W4).** Over five decades of `R`, measured bound exponents versus
+the predicted `1 − p/q`:
+
+    (p,q)      = (1,2)   (1,3)   (2,3)   (2,4)   (2,8)
+    predicted  = 0.500   0.667   0.333   0.500   0.750
+    measured   = 0.500   0.667   0.333   0.500   0.730
+
+and the optimal cap exponent `p/q` is reproduced as `0.501, 0.340, 0.681, 0.527, 0.249` against
+`0.500, 0.333, 0.667, 0.500, 0.250`.
+
+**Remark 7.2 (what the rate is for, and its honest limitation).** (a) This is the quantity a
+numerical engine (step 2 of the applied-bridge plan) must budget: to price a `p`-growth payoff to
+accuracy `ε` on a grid truncated at `R`, one needs `R ≳ ε^{-q/(q-p)}` — e.g. a variance swap
+(`p = 2`) against smiles with finite fourth moments (`q = 4`) needs `R ≳ ε^{-2}`, which is the
+difference between a feasible and an infeasible grid. (b) The bound is genuinely conservative
+when the quotes are compactly supported, where the true error is eventually **zero** while (7.1)
+still decays polynomially — experiment W5 exhibits exactly this (`exact sup_P = 0` versus
+`split bound = 1.7`–`2.4`). (c) `q > p` is needed only for the RATE; Theorem 6.1 itself needs no
+moment gap at all, because the iterated limits of Step 4 use only `η_Φ(M) ↓ 0`.
 
 ## 8. Reconciliation with [BDN]'s unbounded QV family, and with [CKPS]
 
