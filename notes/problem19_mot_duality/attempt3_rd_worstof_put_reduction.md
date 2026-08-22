@@ -538,7 +538,14 @@ no worst-of puts needed. This **closes, for `T = [0,1]` and in `R^d`, the proof-
 attempt 1 located in [GTT, Prop. 3.15(i)]** (whose identification step invokes "the same
 arguments as Lemma 3.7", available only for `T_0 = T` and only when the constrained times can be
 chosen outside the subsequence's countable exceptional set `𝒯` — see attempt 1's Remark 5.4 and
-both of its verifications). The general-`T` case remains OPEN, unchanged.
+both of its verifications). Two scope points. First, the proof of Theorem 6.2 never uses
+`|G_m| → 0` as such: it uses only that `∪_m G_m` accumulates at every `τ ∈ (0,1)` **from both
+sides**, which is exactly what [GTT]'s own hypothesis (`∪_n T_n` dense in `T` for the lower-limit
+topology, with `T = [0,1]`) delivers — apply lower-limit density on `[τ−ε, τ)` and on
+`[τ+ε/2, τ+ε)`. So the statement closed here is [GTT, Prop. 3.15(i)] verbatim in the case
+`T = [0,1]`. Second, the general-`T` case remains OPEN, unchanged: at a right-isolated `t* ∈ T`
+there is nothing to squeeze against on the right, and no amount of test-function engineering
+helps.
 (ii) *Kellerer.* Corollary 6.3 is the supermartingale counterpart of Hirsch–Roynette's `R^d`
 peacock theorem; it is strictly weaker than theirs in one respect (it assumes weak
 right-continuity of `t ↦ µ_t`, which they do not) and strictly stronger in another (it produces
