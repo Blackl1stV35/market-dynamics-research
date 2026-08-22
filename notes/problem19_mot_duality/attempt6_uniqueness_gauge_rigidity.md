@@ -464,9 +464,304 @@ law, and still cannot separate the segment.
 
 ## 6. The gluing gauge and the rigidity criterion
 
+Theorem N2 reduces the uniqueness question for chain costs to: **when is a `K`-supermartingale
+measure determined by its consecutive couplings?** This section answers that exactly. Throughout,
+`m_0, …, m_N` are the effective marginals of Lemma 4.1, `𝒞_K(m,m′)` denotes the set of one-step
+`K`-supermartingale couplings of `m ≤_K m′` (nonempty by the `R^d` supermartingale Strassen
+theorem: attempt 3's Prop. 5.2 / Cor. 6.3, attempt 4 §6 — imported), and for `π ∈ 𝒞_K(m,m′)` we
+write `κ(x,·)` for its disintegration over the first coordinate.
+
+**Definition 6.0 (the gluing set).** For `π_k ∈ 𝒞_K(m_k, m_{k+1})`, `k = 0,…,N−1`, set
+
+    G(π_0,…,π_{N−1}) := { Q ∈ 𝒮_K^{disc}(m_0,…,m_N) : Q_{k,k+1} = π_k for every k } .
+
+**Lemma 6.0 (decoupling and the Markov section). PROVEN.** (i) The **Markov composition**
+`Q^{Mk} := m_0(dz_0) κ_0(z_0,dz_1) ⋯ κ_{N−1}(z_{N−1},dz_N)` lies in `G(π_0,…,π_{N−1})`; in
+particular the gluing set is never empty. (ii) Consequently, for a chain cost (3.1),
+
+    P(µ) = Σ_k V_k + Σ_k m_k(u_k),   V_k := sup_{π ∈ 𝒞_K(m_k,m_{k+1})} ∫ c_k dπ,   (6.1)
+
+and `Q` is optimal **iff** every `Q_{k,k+1}` attains `V_k`. So
+
+    argmax  =  ⋃ { G(π_0,…,π_{N−1}) : π_k attains V_k for every k } .          (6.2)
+
+*Proof.* (i) By induction the `k`-th marginal of `Q^{Mk}` is `m_k` and `Q^{Mk}_{k,k+1} = π_k`.
+The dynamic constraint: `E[Z_{k+1}|Z_0,…,Z_k] = E[Z_{k+1}|Z_k] = bar κ_k(Z_k,·) ∈ Z_k − K` a.s.,
+because `π_k ∈ 𝒞_K`. (ii) `≤` in (6.1) is termwise; `≥` because any tuple `(π_k)` is realized by
+its Markov composition, by (i). The characterization of optimality and (6.2) follow. ∎
+
+Lemma 6.0 is the exact structural reason a chain cost cannot select a model: it *decouples*, and
+the decoupled problem only ever constrains two-time objects.
+
+### 6.1 The splitting-rigidity lemma
+
+**Definition 6.1a.** Let `x ∈ R^d` and `ν ∈ 𝒫_1(R^d)` with barycentre `m` and `y := x − m ∈ K`.
+Call the pair `(ν,x)` **`K`-rigid** if the only decomposition `ν = θν_1 + (1−θ)ν_2` with
+`θ ∈ (0,1)`, `ν_i ∈ 𝒫_1(R^d)` and `bar(ν_i) ∈ x − K` for `i = 1,2` is the trivial one
+`ν_1 = ν_2 = ν`.
+
+**Lemma 6.1 (`K`-splitting rigidity, exact). PROVEN.** Let `F` be the minimal face of `K`
+containing `y`, `L := span F`, and `Q_L : R^d → L^⊥` the orthogonal projection. Define the linear
+map
+
+    Λ : L^∞(ν) → R × L^⊥ ,     Λ(g) := ( ∫ g dν ,  Q_L ∫ (x′ − x) g(x′) ν(dx′) ) .   (6.3)
+
+Then
+
+    (ν,x) is K-rigid   ⟺   Λ is injective
+                       ⟺   ν is finitely supported, on x_1,…,x_n say, and the points
+                           Q_L x_1, …, Q_L x_n are AFFINELY INDEPENDENT in L^⊥.       (6.4)
+
+In particular `K`-rigidity forces `n ≤ 1 + dim L^⊥ = 1 + d − dim L`, but is **strictly stronger**
+than that count (three collinear atoms in `R^2` with `L = {0}` satisfy `n = 3 ≤ 3` and are not
+rigid — experiment U5).
+
+*Proof.* Splittings are parametrized by `g := θ·dν_1/dν ∈ L^∞(ν)` with `0 ≤ g ≤ 1` `ν`-a.e. and
+`∫g dν = θ ∈ (0,1)`; then `ν_1 = gν/θ` and `ν_2 = (1−g)ν/(1−θ)`, and conversely. Put
+`v(g) := ∫(x′−x) g(x′)ν(dx′)`. Since `θ > 0` and `1−θ > 0`,
+
+    bar(ν_1) ∈ x − K ⟺ v(g) ∈ −K,      bar(ν_2) ∈ x − K ⟺ (m−x) − v(g) ∈ −K ⟺ v(g) ∈ −y + K.
+
+So the admissible `v`-values form `(−K) ∩ (−y + K) = −( K ∩ (y − K) ) =: −[0,y]_K`.
+
+Two facts about the order interval `[0,y]_K`. **(α)** `[0,y]_K ⊆ F ⊆ L`: if `w ∈ K` and
+`y − w ∈ K` then `y = w + (y−w)` exhibits `y ∈ F` as a sum of two elements of `K`, and a *face*
+`F` of `K` has the property that this forces `w, y−w ∈ F`. **(β)** `θy ∈ relint([0,y]_K)`
+(relative interior in `L`) for every `θ ∈ (0,1)`: `y` lies in the relative interior of the
+*minimal* face containing it, so `θy` and `(1−θ)y` do too, whence
+`θy ∈ relint F ∩ relint(y − F) = relint(F ∩ (y−F)) = relint([0,y]_K)`, using
+`relint(A∩B) = relint A ∩ relint B` for convex `A,B` whose relative interiors meet.
+
+*(Λ injective ⟹ rigid.)* Let `(θ,g)` be admissible. Then `v(g) ∈ −[0,y]_K ⊆ −L`, so
+`Q_L v(g) = 0`. Also `v(θ·1) = θ(m−x) = −θy ∈ L`, so `Q_L v(θ·1) = 0`. Hence `h := g − θ` has
+`Λ(h) = (0,0)`, so `h = 0` in `L^∞(ν)`, i.e. `g ≡ θ` and `ν_1 = ν_2 = ν`.
+
+*(Λ not injective ⟹ not rigid.)* Take `h ∈ ker Λ`, `h ≠ 0`, normalized to `‖h‖_∞ ≤ 1`. Put
+`θ := ½` and `g := ½ + εh`. Then `0 ≤ g ≤ 1` for `ε ≤ ½`, `∫g dν = ½`, and
+`v(g) = −y/2 + ε v(h)` with `v(h) ∈ L` (because `Q_L v(h) = 0`). By (β), `−y/2` is in the
+relative interior of `−[0,y]_K` inside `−L`, so `v(g) ∈ −[0,y]_K` for all small `ε > 0`. This is
+an admissible splitting with `ν_1 ≠ ν_2` (as `h ≠ 0`).
+
+*(The support description.)* If `ν` is finitely supported on `x_1,…,x_n` with weights `w_i > 0`,
+then `Λ(g) = Σ_i w_i g_i (1, Q_L x_i − Q_L x)`, so `Λ` is injective iff the vectors
+`(1, Q_L x_i − Q_L x) ∈ R × L^⊥` are linearly independent, iff the points `Q_L x_i` are affinely
+independent. If `dim L^∞(ν) = ∞` (infinitely many atoms, or a non-atomic part), `Λ` maps an
+infinite-dimensional space into `R × L^⊥` of dimension `1 + d − dim L`, so it is not injective. ∎
+
+**Corollary 6.1b (the cases that matter). PROVEN.**
+  (i) `K = {0}` (martingales), any `d`: `y = 0`, `L = {0}`, `Q_L = id`. `(ν,x)` is rigid iff
+      `supp ν` is an affinely independent set of at most `d+1` points — equivalently, iff **`ν`
+      is the unique probability measure on `supp ν` with barycentre `x`**, i.e. `x` has unique
+      barycentric coordinates in the simplex spanned by `supp ν`.
+  (ii) `K = {0}`, `d = 1`: rigid iff `|supp ν| ≤ 2` — the fiber is **binomial**.
+  (iii) `K = R_+`, `d = 1`: if the step is **mean-saturating** (`y = 0`) then, as in (ii), rigid
+      iff `|supp ν| ≤ 2`; if the step has **strict drift** (`y > 0`) then `L = R`, `L^⊥ = {0}`,
+      `Λ(g) = ∫g dν`, and rigid iff `ν` is a **Dirac**.
+  (iv) `K = R^d_+`: `L = span{e_j : y_j > 0}` and `L^⊥ = span{e_j : y_j = 0}`; rigid iff the
+      restrictions of the atoms to the **null-drift coordinates** are affinely independent. So
+      each coordinate in which the step strictly drifts costs one unit of allowed fiber size.
+
+**Remark 6.1c (the supermartingale-specific bite).** Corollary 6.1b(iii) is the sharpest
+new consequence. In the martingale world a rigid fiber is a *binomial* one — a two-point
+conditional law, exactly the structure the Spence–Mirrlees / left-curtain machinery produces. In
+the supermartingale world, the mean constraint is an *inequality*, and an inequality with slack
+is a direction of freedom: a fiber that strictly drifts can always be split (put the low mass in
+one piece, the high mass in the other; both still drift down enough). So a strictly-drifting
+fiber is rigid only if it does not randomize at all. Combined with attempt 4's collapse theorem
+(a `K`-supermartingale with constant mean is a martingale), the reading is: **uniqueness of the
+optimizer forces the optimal model to behave like a martingale wherever it genuinely
+randomizes**; every genuinely supermartingale step with a non-degenerate conditional law creates
+a gauge orbit. This is a supermartingale obstruction with no martingale counterpart, and it is
+what a "supermartingale Spence–Mirrlees condition" would have to defeat.
+
+### 6.2 From splitting rigidity to the gluing set
+
+**Lemma 6.2 (three effective times; exact). PROVEN for finitely supported `m_1`,
+PROVEN-modulo a measurable selection in general.** Let `N = 2`. Then `G(π_0, π_1)` is a
+singleton (equal to `{Q^{Mk}}`) **iff** for `m_1`-a.e. `x`, either `π_0(·|x)` (the backward
+conditional law of `Z_0` given `Z_1 = x`) is a Dirac, or `(κ_1(x,·), x)` is `K`-rigid.
+
+*Proof.* **(⟸)** Let `Q ∈ G(π_0,π_1)`. Disintegrate over `Z_1 = x`: `Q` prescribes, for
+`β_x`-a.e. `z_0` (with `β_x := π_0(·|x)`), a conditional law `ν_{z_0}` of `Z_2`, subject to
+(a) `∫ ν_{z_0} β_x(dz_0) = κ_1(x,·)` (that is `Q_{1,2} = π_1`) and (b) `bar(ν_{z_0}) ∈ x − K`
+(the dynamic constraint w.r.t. the full past). If `β_x` is a Dirac, (a) forces
+`ν_{z_0} = κ_1(x,·)`. Otherwise suppose `ν_{z_0} ≠ κ_1(x,·)` on a set of positive `β_x`-measure;
+pick a bounded measurable `f` with `∫f dν_{z_0} ≠ ∫f dκ_1(x,·)` on a positive-measure set and put
+`A := {z_0 : ∫f dν_{z_0} > ∫f dκ_1(x,·)}`. Since the `β_x`-average of `∫f dν_{z_0}` equals
+`∫f dκ_1(x,·)` by (a), both `A` and its complement have positive `β_x`-measure. Then
+`ν_1 := β_x(A)^{-1}∫_A ν_{z_0}β_x(dz_0)` and `ν_2 := β_x(A^c)^{-1}∫_{A^c} ν_{z_0}β_x(dz_0)`
+form a nontrivial splitting of `κ_1(x,·)` with barycentres in the convex set `x − K` —
+contradicting `K`-rigidity. So `ν_{z_0} = κ_1(x,·)` for `m_1⊗β`-a.e. `(x,z_0)`, i.e. `Q` is
+Markov, i.e. `Q = Q^{Mk}`.
+
+**(⟹, contrapositive)** Suppose on a set `A` of positive `m_1`-measure, `β_x` is not a Dirac and
+`(κ_1(x,·),x)` is not `K`-rigid. By the proof of Lemma 6.1, for each such `x` and **every**
+`θ ∈ (0,1)` there is an admissible splitting `κ_1(x,·) = θν_1^x + (1−θ)ν_2^x` with `ν_1^x ≠ ν_2^x`
+(take `g = θ + εh`, `h ∈ ker Λ`, `ε` small). Since `β_x` is not a Dirac there is a Borel set
+`B_x` with `θ_x := β_x(B_x) ∈ (0,1)`. Define `Q′` by replacing `κ_1(x,·)` with `ν_1^x` on `B_x`
+and `ν_2^x` on `B_x^c`, for `x ∈ A` (and leaving `Q^{Mk}` untouched off `A`). Then `Q′ ∈ 𝒮_K^{disc}`,
+`Q′_{0,1} = π_0`, `Q′_{1,2} = π_1`, and `Q′ ≠ Q^{Mk}`. When `m_1` is finitely supported the
+choices are finite in number and no measurability issue arises; in general one needs a
+measurable selection of `(B_x, ν_1^x, ν_2^x)`, which we flag rather than prove (§11, soft
+spot 2). ∎
+
+**Theorem 6.3 (general `N`; sufficient). PROVEN.** If for every `k ∈ {1,…,N−1}` and `m_k`-a.e.
+`x` the fiber `(κ_k(x,·), x)` is `K`-rigid, then `G(π_0,…,π_{N−1}) = {Q^{Mk}}`.
+
+*Proof.* Let `Q ∈ G`. Fix `k ≥ 1`. Conditionally on `Z_k = x`, the family of conditional laws of
+`Z_{k+1}` given `(Z_0,…,Z_{k−1})` is a disintegration of `κ_k(x,·)` over the conditional law of
+the past given `Z_k = x`, with every piece having barycentre in `x − K`; the merging argument of
+Lemma 6.2(⟸) plus rigidity forces every piece to equal `κ_k(x,·)`. Hence
+`law(Z_{k+1} | Z_0,…,Z_k) = κ_k(Z_k,·)` a.s., for every `k ≥ 1`; for `k = 0` this is automatic. So `Q` is a Markov chain with initial law `m_0` and kernels `κ_k`, i.e. `Q = Q^{Mk}`. ∎
+
+### 6.3 The dichotomy
+
+**Theorem D6 (uniqueness dichotomy for chain costs). PROVEN (finitely supported marginals);
+PROVEN-modulo the selection of Lemma 6.2 in general.** Let `T = [0,1]`, let `µ` be a
+piecewise-constant càdlàg `≤_K`-peacock with effective times `t_0 < … < t_N` and marginals
+`m_k` (Lemma 4.1), and let `ξ` be a chain cost (3.1) with each `c_k` bounded `≤_K`-integrable.
+Then an optimizer exists (attempt 5, Cor. 4.4 — `T^ra = T` holds since `T = [0,1]`), the value
+is (6.1), the optimal set is (6.2), and:
+
+  **(a)** `argmax` is a singleton **only if** each one-step problem `V_k` has a unique optimizer
+          `π_k^*`;
+  **(b)** for `N = 2`, `argmax` is a singleton **iff** `π_0^*, π_1^*` are unique **and** for
+          `m_1`-a.e. `x`, `π_0^*(·|x)` is a Dirac or `(κ_1^*(x,·), x)` is `K`-rigid;
+  **(c)** for general `N`, if each `π_k^*` is unique and every fiber `(κ_k^*(x,·),x)`,
+          `k = 1,…,N−1`, is `K`-rigid, then `argmax = {Q^{Mk}}` — the optimizer is unique **and
+          Markov**.
+
+*Proof.* (a) If some `V_k` has two optimizers `π ≠ π′`, the corresponding gluing sets are
+nonempty (Lemma 6.0(i)) and disjoint, so (6.2) is not a singleton. (b) Combine (a) with
+Lemma 6.2 and (6.2). (c) Combine (a) with Theorem 6.3 and (6.2). ∎
+
+**Remark 6.4 (the gauge is a genuine group action, and it is `ε`-free).** The moves of
+Lemma 6.2(⟹) preserve *all* marginals, *all* consecutive couplings, and the `K`-supermartingale
+property; they change only non-consecutive joint laws. So they act on `𝒮_K(µ)` preserving
+`E^P[ξ]` **exactly**, for every chain cost. Two consequences used later: the optimal set is a
+union of full gauge orbits (§6.3), and the same is true of every `ε`-optimal set, for every
+`ε > 0` (§9) — the gauge argument never uses optimality.
+
 ## 7. What the criterion says about the known literature
 
+The point of a criterion is that it should reproduce what is known and predict what is not.
+Corollary 6.1b does both.
+
+**7.1 Spence–Mirrlees ⟹ binomial ⟹ rigid ⟹ unique-and-Markov.** For `d = 1`, `K = {0}` and
+atomless marginals, a cost `c_k` with the martingale Spence–Mirrlees property `∂_{xyy}c_k > 0`
+has the **left-curtain coupling** as its unique one-step optimizer (Beiglböck–Juillet;
+Henry-Labordère–Touzi), and that coupling is carried by the graphs of two maps `T_d ≤ id ≤ T_u`,
+i.e. every fiber is **binomial**. By Corollary 6.1b(ii) every fiber is `K`-rigid, so Theorem
+D6(c) applies: **the optimal path measure exists, is unique, and is the Markov chain of
+left-curtain kernels.** This is the correct SMOT/path-space analogue of the classical uniqueness
+theorem, and it makes explicit why the twist condition works: it does *double duty* — it pins
+each one-step coupling, and the two-point structure it produces is exactly the rigidity condition
+that pins the gluing.
+
+**7.2 Atoms break it, and the mechanism matches Nutz–Stebegg–Tan.** When a marginal has an atom,
+the left-curtain coupling spreads that atom over a set of more than two points, so the fiber is
+no longer binomial and Corollary 6.1b(ii) fails. Theorem D6(b) then predicts non-uniqueness of
+the *path measure* while (6.2) still allows the *one-step couplings* to be unique. That is
+exactly the dichotomy Nutz–Stebegg–Tan (SPA 2020) report for multiperiod martingale transport:
+the bivariate projections are uniquely determined; the full measure is unique when `µ_0` is
+atomless; "if `µ_0` is a Dirac mass, the typical case is that there are infinitely many
+left-monotone couplings"; and left-monotone transports "are not Markovian in general, even if
+uniqueness holds" (their Example 7.17). **This round does not reprove those results; it explains
+them from a different direction** — as the failure of a fiberwise rigidity condition rather than
+as a property of `µ_0` — and in doing so extends the statement to `R^d`, to arbitrary pointed
+cones, and to continuous time. Their Example 7.17 (non-Markov optimizers) and this round's
+gauge are two views of the same object: their example exhibits one non-Markov point of a gauge
+orbit; Lemma 6.2 says exactly when the orbit is nontrivial.
+
+**7.3 The `d+1` count in `R^d`.** Corollary 6.1b(i) says a martingale fiber is rigid iff its
+support is an affinely independent set of at most `d+1` points — for `d = 1` the familiar
+binomial structure, for `d = 2` a genuine triangle (and **not** three collinear points, a case
+that a naive "count ≤ d+1" criterion gets wrong; experiment U5 checks exactly this). This sits
+next to, but is not the same as, the `R^d` structure theorems of Ghoussoub–Kim–Lim (Ann. Probab.
+2019) and De March–Touzi: those say the *optimal* fiber concentrates on extreme points of the
+convex hull of its support; Lemma 6.1 says when *any* fiber, optimal or not, admits no
+mean-constrained splitting. The two are logically independent — extremality of the support does
+not bound its cardinality — but they act in the same direction, and the natural conjecture (not
+pursued here, §12) is that a genuine `R^d` twist condition forces both at once.
+
+**7.4 Pass–Hiew's gluing lemmas.** Pass–Hiew (arXiv:2506.05505) study exactly the three-period
+gluing problem for `d = 1` martingales. Their Remark 2.2 records that the product (Markov)
+gluing always exists and is the only Markovian one — i.e. the gauge orbit always contains the
+Markov point, which is Lemma 6.0(i) here. What Lemma 6.2 adds is the **criterion**: when the
+orbit is a single point. Their uniqueness theorems (4.2, 4.5, 4.8) are obtained under specific
+assumptions on the marginals and cost; Lemma 6.1 supplies the underlying invariant.
+
+**7.5 [BDN]'s Markovian iteration.** [BDN] construct their continuous-time supermartingale
+optimizer by "Markovian iteration of one-period optimal supermartingale couplings", and make no
+uniqueness claim. Corollary 6.1b(iii) explains why they could not: their one-period couplings are
+Nutz–Stebegg canonical supermartingale couplings, which contain strictly mean-decreasing steps
+with non-degenerate fibers, and every such step is non-rigid. Their construction therefore
+selects one point — the Markov point — of a nontrivial gauge orbit. That the selected model is
+canonical and computable is a virtue; that it is *the* optimizer is not a theorem, and by
+Theorem D6 it cannot be one for the cost classes at issue.
+
 ## 8. What survives: value, chain-observables, and the hedge
+
+The brief asks explicitly what weaker uniqueness can be salvaged. Three statements, in increasing
+order of how much they say and decreasing order of how much they assume.
+
+**8.1 The value.** `P(µ)` is of course unique; and for chain costs it is *computable by
+decoupling*, (6.1) — the multi-marginal problem is `N` independent one-step problems. This is
+worth stating because it is the practical content of a robust bound.
+
+**8.2 The chain-observable content (U-obs).** By (6.2), the optimal **consecutive couplings** are
+unique exactly when each one-step problem has a unique optimizer — a condition entirely about
+two-marginal transport, where the classical machinery (Spence–Mirrlees, left-curtain,
+Nutz–Stebegg's canonical supermartingale couplings) applies unchanged. So:
+
+> **Proposition 8.1. PROVEN.** For a chain cost, every quantity that is a function of the
+> consecutive two-time couplings — every European price, every forward-start option, every
+> cliquet on consecutive periods, every discretely monitored variance or volatility swap — takes
+> the **same value under every optimizer**, provided only that each one-step optimizer is
+> unique. The non-uniqueness of the model is confined entirely to non-consecutive, higher-order
+> correlations.
+
+*Proof.* Immediate from (6.2) and Definition 6.0. ∎
+
+Financially this is the right statement: the calibrated, observable content of the extremal model
+is determined; the model itself is not. A calibration procedure that reports "the" worst-case
+model is reporting an arbitrary point of a gauge orbit (§7.5).
+
+**8.3 The hedge (U-hedge).** The practically relevant object is the superhedge, not the model.
+Here there is a clean, **assumption-free** statement, and an honest numerical limitation.
+
+> **Proposition H (hedge determinacy on the optimal support). PROVEN.** Let `ξ` be bounded above
+> and `S*`-usc, `T^ra = T`, and let `𝒜` be *any* class of superhedges with
+> `inf{ E^{µ}[static part] : h ∈ 𝒜, h ≥ ξ pointwise } = P(µ)` — for instance the semi-static
+> classes `D1`, `D2ˢ`, `D3ˢ` of attempts 1–2, for which this is exactly the duality theorem
+> `P = D1 = D2ˢ = D3ˢ` proved there. Let `(h_n) ⊆ 𝒜` be any minimizing sequence of superhedges
+> with prices `p_n ↓ P(µ)`. Then for **every** optimizer `P*` of (0.1),
+>
+>     h_n → ξ   in L¹(P*) ,   and  h_n ≥ ξ pointwise.                          (8.1)
+>
+> In particular all optimizers see the *same* limiting hedge payoff, namely `ξ` itself, `P*`-a.s.
+> If the dual infimum is attained by some `h*`, then `h* = ξ` `P*`-a.s. simultaneously for every
+> optimizer `P*`, i.e. **the optimal hedge is uniquely determined on
+> `U := ⋃{ supp P* : P* optimal }`.**
+
+*Proof.* `h_n ≥ ξ` pointwise and, for an optimizer `P*`, `E^{P*}[h_n] = p_n` (the static part
+prices to `E^{µ}` and the dynamic part is a `P*`-supermartingale integral with nonpositive
+expectation — the weak-duality computation of attempt 1's Def. 2.5 and attempt 2 §2, imported)
+while `E^{P*}[ξ] = P(µ)`. Hence `0 ≤ E^{P*}[h_n − ξ] ≤ p_n − P(µ) → 0`, and `h_n − ξ ≥ 0`
+gives `L¹(P*)`-convergence. The attained case is the special case `h_n ≡ h*`. ∎
+
+**Remark 8.2 (the complementary shape, and the honest limit).** Proposition H has an appealing
+complementarity with §§5–6: *the larger the optimal face, the larger `U`, hence the more of the
+hedge is pinned.* Maximal primal non-uniqueness (a blind cost, where `argmax = 𝒮_K(µ)`) pins the
+hedge on the union of the supports of **all feasible models**. But the converse temptation —
+"non-uniqueness of the model is harmless because the hedge is unique" — is **false as stated**,
+and the numerics say so: in experiment U7 (60 LP instances) the ON-support hedge width was `0` in
+`60/60` cases (max `3.0e−9`, i.e. LP zero — Proposition H confirmed), while the OFF-support hedge
+width was strictly positive in `9/60`. The superhedge is pinned exactly where it is used and
+genuinely free elsewhere; it is not globally unique. Experiment U6 also shows a case with a wide
+primal face (`0.42`) and a numerically unique hedge — so no implication holds in either direction
+in general. This is the honest answer to the brief's item 4: **the salvageable statement is
+Proposition H, not "the hedge is unique".**
 
 ## 9. The `ε`-optimizer reformulation for general `T`
 
