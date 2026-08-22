@@ -198,6 +198,139 @@ Part (ii) is the analytic counterpart of attempt 1's E2 numerical observation ("
 their dual class. §8's experiment E4 shows the same sign structure again and, more sharply,
 that dropping the constraint makes `D3` collapse to `−∞`.
 
+## 3. Attempt 1's conjectured obstruction (the backward freeze `b_ε`) is REFUTED
+
+Attempt 1 §9 wrote: "the supermartingale version of [GTT]'s Assumption 3.10(2)
+(backward-freeze) must be re-checked, since backward freezing shifts mass AGAINST the drift."
+The brief repeats this as "the precise obstruction". It is not an obstruction. Recall
+[GTT (3.4)–(3.5)]: for `ε = (ε_1,…,ε_m) ∈ R^m_+` with `|ε| < Δ_T`,
+
+    f_ε(t) := Σ_i 1_{(t_{i−1},t_i]}(t)·( t_{i−1} + (Δt_i/(Δt_i−ε_i))·(t − t_{i−1} − ε_i)^+ ),
+    b_ε(t) := Σ_i 1_{(t_{i−1},t_i]}(t)·( t_i − ( Δt_i − (Δt_i/(Δt_i−ε_i))(t − t_{i−1}) )^+ ).
+
+Both are nondecreasing with `f_ε(t_i) = b_ε(t_i) = t_i`; `f_ε(t) ≤ t` freezes `ω` at its value
+`ω_{t_{i−1}}` on `[t_{i−1}, t_{i−1}+ε_i)` (looking BACKWARD in time for the value), while
+`b_ε(t) ≥ t` freezes `ω` at `ω_{t_i}` on `[t_i − ε_i, t_i]` (looking FORWARD). The worry is that
+for a supermartingale the forward look-up systematically substitutes a *smaller* value, so that
+`ω ↦ ω∘b_ε` "moves mass against the drift". It does — and it does not matter:
+
+**Lemma 3.1 (deterministic time changes preserve supermartingality, in both directions).
+PROVEN.** Let `P ∈ 𝒮` and let `θ : [0,1] → [0,1]` be nondecreasing (no relation to the identity
+assumed). Then `P∘(X∘θ)^{-1} ∈ 𝒮`. If moreover `θ(t_i) = t_i` for `t_i ∈ T`, then
+`P ∈ 𝒮(µ) ⟹ P∘(X∘θ)^{-1} ∈ 𝒮(µ)`; and if `P ∈ 𝒮⁺` and `θ(0) = 0` then
+`P∘(X∘θ)^{-1} ∈ 𝒮⁺`.
+
+*Proof.* Put `Y_s := X_{θ(s)}` and `𝒢_s := σ(Y_u : u ≤ s)`. Since `θ` is nondecreasing,
+`θ(u) ≤ θ(s)` for `u ≤ s`, hence `𝒢_s ⊆ F_{θ(s)}`. For `s ≤ t`, the tower property and the
+supermartingale property of `X` between `θ(s) ≤ θ(t)` give
+
+    E[Y_t | 𝒢_s] = E[ E[X_{θ(t)} | F_{θ(s)}] | 𝒢_s ] ≤ E[ X_{θ(s)} | 𝒢_s ] = Y_s,
+
+`Y_s` being `𝒢_s`-measurable; integrability is inherited (`E|Y_s| = E|X_{θ(s)}| < ∞`).
+Marginals: `Y_{t_i} = X_{θ(t_i)} = X_{t_i}`. Positivity and `Y_0 = X_{θ(0)} = X_0 = 1` are
+immediate. ∎
+
+**Nothing in the proof uses `θ ≤ id` or `θ ≥ id`** — only monotonicity, which is what makes the
+time-changed filtration sit inside the original one at the right index. This covers, at one
+stroke, every measure-level use of a freeze in [GTT §§4–5] and in attempt 1:
+
+**Proposition 3.2 (all four freeze/extension maps are harmless for SMOT). PROVEN.**
+(i) `f_ε` (attempt 1's Prop. 6.2(i), used for the `W1^T`-usc of `µ ↦ P(µ)`): Lemma 3.1 with
+`θ = f_ε`.
+(ii) `b_ε` at the level of measures: Lemma 3.1 with `θ = b_ε`.
+(iii) The `δ'/δ` extension map of [GTT, Lemma 5.6(ii)],
+`ω^{δ',δ}_t := ω^δ_{(t − t_i^{δ'} + t_i^δ)∧t_{i+1}^δ}` on `[t_i^{δ'}, t_{i+1}^{δ'}]`, is a
+nondecreasing time change from `[0,1+δ']` onto `[0,1+δ]` sending `t_i^{δ'} ↦ t_i^δ` (for
+`δ < δ'` one has `t_{i+1}^{δ'} − t_i^{δ'} > t_{i+1}^δ − t_i^δ`, so the `∧` binds at the right
+endpoint and the map is a backward freeze there): Lemma 3.1 again.
+(iv) The map `ω ↦ ω^{δ,0}` of [GTT, Lemma 5.6(i)], used to turn a `δ`-superhedge into a
+`0`-superhedge: same.
+(v) `b_ε` at the level of the COST — [GTT]'s Assumption 3.10(2) — is a hypothesis on `ξ` alone,
+a purely pathwise modulus estimate with no probabilistic content whatsoever. Every example
+[GTT] verify it for (functions of `ω_1`, of `∫_0^1 φ(t,ω_t)dt`, usc functions of finitely many
+`ω_{t_i}`, minus lookback-type S-lsc functionals) satisfies it verbatim here, since the class
+of paths is smaller (`Ω⁺ ⊆ Ω`).
+
+**Verdict on attempt 1's §9 conjecture: REFUTED (PROVEN).** The intuition ("supermartingale
+conditional expectations drift one way, so time-reversal-like operations should break") is
+misapplied: `b_ε` is not a time reversal, it is a nondecreasing reparametrization, and the
+supermartingale inequality is invariant under those. Removing this false obstruction is a
+prerequisite for finding the true ones, which are in a completely different place.
+
+## 4. The two REAL obstructions, located precisely
+
+### 4.1 [GTT, Prop. 4.4] — the static-hedge normalization — fails, and sharply
+
+Throughout §4–§7, `T = {0=t_0<…<t_m=1}` is finite, `µ ∈ 𝒫^T_cd` satisfies Definition 2.1,
+`m_i := µ_{t_i}(x) ∈ [0,1]` (nonincreasing in `i`, `m_0 = 1`), and for `λ ∈ Λ^T`
+
+    I(λ) := sup_{P ∈ 𝒮⁺} E^P[ ξ(X) − λ(X) ],     J(λ) := µ(λ) + I(λ),    D1(µ) = inf_{λ∈Λ^T} J(λ).
+
+[GTT]'s Proposition 4.4 reduces `Λ^T` to `Λ^T_lip` (Lipschitz and boundedly supported) in three
+moves: (a) subtract `L(1 + 1·x)` from each `λ_{t_i}` to make it `≤ 0` on `R^d_+`; (b) multiply by
+a cutoff `χ_R`, which now *increases* `λ^L` pointwise, so `I` decreases and monotone convergence
+recovers the limit; (c) mollify. Move (a) is free for martingales because
+`E^P[1·X_{t_i}] = 1·X_0 = d = µ_{t_i}(1·x)` for **every** `P ∈ M⁺` **and** for `µ` — the linear
+payoff is priced identically by every model. That identity is exactly what a supermartingale
+destroys.
+
+**Theorem 4.1 (sharp failure of the normalization). PROVEN.** Let `λ ∈ Λ^T`, `L ≥ 0`, and
+`λ^L_{t_i}(x) := λ_{t_i}(x) − L(1+x)`. Write `A(P) := E^P[ξ(X) − λ(X)]` and
+`c(P) := Σ_{i=0}^m ( E^P[X_{t_i}] − m_i )`. Then
+
+    J(λ^L) = µ(λ) + sup_{P∈𝒮⁺} { A(P) + L·c(P) }.                                       (4.1)
+
+Moreover:
+(i) `sup_{P∈𝒮⁺} c(P) = Σ_{i=0}^m (1 − m_i) ≥ 0`, attained at `δ_{ω≡1} ∈ 𝒮⁺`, because
+`E^P[X_t] ≤ E^P[X_0] = 1` for every `P ∈ 𝒮⁺` and every `t`;
+(ii) hence `J(λ^L) ≤ J(λ) + L·Σ_i(1 − m_i)`, and this bound is ATTAINED: for `ξ ≡ 0` and
+`λ ≡ 0` one has `J(0) = 0` while `J(0^L) = L·Σ_i(1−m_i)`. So as soon as some `m_i < 1` the
+normalization changes the objective by an amount that grows without bound in `L`, and `L` must
+be taken large (it is the linear-growth constant of `λ`);
+(iii) `J(λ^L) ≤ J(λ)` for every `λ ∈ Λ^T`, every `L ≥ 0` and every `ξ` **if and only if**
+`m_i = 1` for all `i` — equivalently, iff `µ` is a peacock in the CONVEX order, i.e. a
+MARTINGALE peacock.
+
+*Proof.* (4.1): `µ(λ^L) = µ(λ) − LΣ_i(1+m_i)` while
+`E^P[ξ − λ^L(X)] = A(P) + LΣ_i(1 + E^P[X_{t_i}])` for every `P`; the `LΣ_i 1` terms cancel.
+(i) is the supermartingale mean inequality plus the deterministic path `ω ≡ 1`, which lies in
+`Ω⁺` and has `E[X_{t_i}] = 1`. (ii): from (4.1),
+`J(λ^L) ≤ µ(λ) + sup_P A(P) + L·sup_P c(P) = J(λ) + LΣ_i(1−m_i)`; the case `ξ = λ = 0` gives
+`A ≡ 0`, `J(0) = 0` and `J(0^L) = L·sup_P c(P) = LΣ_i(1−m_i)` exactly.
+(iii) "⟸": if `m_i = 1` for all `i` then `c(P) ≤ 0` for every `P ∈ 𝒮⁺`, so (4.1) gives
+`J(λ^L) ≤ J(λ)` — which is the direction [GTT] need. "⟹": if `m_{i_0} < 1` then (ii) exhibits
+`ξ, λ, L` with `J(λ^L) > J(λ)`. Finally `m_i = 1` for all `i`, together with
+`µ_0 ≤_cd µ_{t_i}`, is equivalent to `µ_0 ≤_cx µ_{t_i}` (for convex `φ` with bounded slope,
+`φ − cx` is convex nonincreasing for `c ≥ sup φ'`, and the linear parts cancel when the means
+agree), i.e. to `µ` being a peacock in the convex order; by Kellerer/Strassen those are exactly
+the marginal families of martingales. ∎
+
+*What is used downstream is only (ii): the normalization can, and in the worst case does, cost
+`L·Σ_i(1−m_i)`, so the reduction cannot be run this way. Note also that no rescaling escapes
+this: (iii) says the obstruction is precisely the strict supermartingale drift.*
+
+**Numerical confirmation (§8, E6).** On the test instance, `sup_{P∈𝒮⁺} E^P[X_t] = 1` at every
+`t` (LP, exact) while `m_t = (1, .95, .90, .8505, .8027)`; the per-unit-`L` cost of the
+normalization is `Σ_t(1 − m_t) = 0.4968 > 0`.
+
+**Honest labelling.** What Theorem 4.1 establishes is that [GTT]'s *argument* for Prop. 4.4 has
+no SMOT analogue, sharply. It does NOT establish that the *conclusion* fails. §5.3 recovers a
+weaker but sufficient conclusion by a different route, in which each `λ_{t_i}` keeps an AFFINE
+TAIL. Whether the affine tail can be removed — i.e. whether `D1(µ)` equals the infimum over
+BOUNDED static portfolios — is left **OPEN** (Remark 5.5).
+
+### 4.2 [GTT, Lemma 5.1] — the reduction to boundedly supported costs — also fails
+
+[GTT] reduce a bounded `ξ` to the boundedly supported `ξ_R := ξ·χ_R(‖ω‖)` by bounding
+`D3(µ, 1_{‖X‖≥R})`, using the Brown–Hobson–Rogers pathwise inequality
+`1_{‖ω‖≥R} ≤ (|ω_1|−K)^+/(R−K) + 1_{‖ω‖≥R}(R−ω_1)/(R−K)`. Reading the second term as a hedge:
+`1_{τ_R≤1}(R − ω_1) = −(H·ω)_1` with `H = 1_{(τ_R,1]}`, i.e. the hedger's strategy is
+`H = −1_{(τ_R,1]}/(R−K) ≤ 0` — **a short position in the underlying, opened when the barrier is
+touched.** By Proposition 2.4(ii) that strategy is not in `𝒜ˢ`, so this route is closed for
+supermartingales. (It is also wasteful: its bound involves the tail `µ_1((x−R/2)^+)` of the
+terminal marginal.) §5.1 replaces it by something strictly better and specific to
+supermartingales.
+
 ---
 
 ## References (primary, as read this round)
