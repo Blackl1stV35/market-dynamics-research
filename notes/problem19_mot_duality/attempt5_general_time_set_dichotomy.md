@@ -46,8 +46,11 @@ This round's scoped target and result, in one paragraph:
 > `T ⊆ [0,1]` with `{0,1} ⊆ T`**, with primal attainment additionally available exactly when
 > `T^ra = T`. The residual open case is narrow and precisely located: general `T` with
 > right-isolated points and a cost that is `S*`-usc and bounded above but violates (FM).
-> Five numerical experiments (§9), run before the proofs, include a 990-instance LP check that
-> the achievable law immediately after a right-isolated time is **exactly** the order interval
+> Five numerical experiments (§9), run before the proofs, include a 1980-instance LP check
+> [verifier-1 correction: originally stated as "990-instance"; the actual count, matching §9's
+> G5 table and the committed code/results exactly, is 2 peacock instances × 2 model cones × 495
+> swept candidate laws `= 1980`] that the achievable law immediately after a right-isolated time
+> is **exactly** the order interval
 > `[µ_{t*}, µ_{σ(t*)}]` in the order dual to the model cone.
 
 **Status labels** (house convention, unchanged): PROVEN (full proof written here),
@@ -263,13 +266,35 @@ Lem. 4.1(iii) / attempt 4's Thm 4.3. Also fix a further property used in §4:
   "subtract a constant, take the positive part" — attempt 3's Lem. 4.1(iv). This is what makes
   the tail estimate `µ_b(φ) − µ_b(φ ∧ M) ≤ µ_1((φ − M)^+) → 0` uniform in `b`.
 
-**Lemma 3.1 (`S`-continuity of time-averaged marginals; imported).** For `f : [0,1] × R^d → R`
-bounded continuous, `ω ↦ ∫_0^1 f(t, ω_t) dt` is `S`-continuous on `Ω`.
-*Source:* [GTT, Rmk 3.3(ii)], stated there for `R^d`; recalled as (J3) in attempt 1's
-Definition 2.6. **Used as a black box.** The whole point of §3 is contained in the contrast:
-`ω ↦ ω_t` is `S`-continuous only for `t = 1`, whereas its time-average against a continuous
-weight is `S`-continuous at every scale — the `S`-topology is built to see integrals of paths,
-not their values.
+**Lemma 3.1 (convergence of time-averaged expectations along `⇒*_D`). PROVEN.** [Verifier-1
+correction: the citation below to [GTT, Rmk 3.3(ii)] as stated in the previous draft
+over-claimed — that remark literally proves `S`-continuity only for `f(t,x) = x_i`,
+`f(t,x) = |x|` (no `t`-weight, and only those two `x`-shapes), not for a general bounded
+continuous `f(t,x) = ρ(t)g(x)`, which is what Lemma 3.2 actually needs. The needed fact is
+TRUE and is reproved here directly from Jakubowski's own theorem (already imported as (J2)),
+which is the correct primary source; it does not need GTT's Rmk 3.3(ii) at all.] For
+`f : [0,1] × R^d → R` bounded and jointly measurable with `x ↦ f(t,x)` continuous for each `t`,
+and `Q_n ⇒*_D Q` in the sense of (J2) (fdd convergence off a countable `𝒯 ⊆ [0,1)`, `1 ∉ 𝒯`),
+
+    E^{Q_n}[ ∫_0^1 f(t, X_t) dt ]  →  E^{Q}[ ∫_0^1 f(t, X_t) dt ] .
+
+*Proof.* `(t,ω) ↦ ω_t` is jointly measurable (pointwise limit of the jointly measurable dyadic
+step approximations `ω ↦ ω_{⌈2^n t⌉/2^n}`, by right-continuity of `ω`), so
+`(t,ω) ↦ f(t,ω_t)` is jointly measurable and bounded by `‖f‖_∞`; by Tonelli,
+`E^Q[∫_0^1 f(t,X_t)dt] = ∫_0^1 E^Q[f(t,X_t)]dt` for `Q ∈ {Q_n, Q}`. For `t ∉ 𝒯`, weak
+convergence of `Q_n∘X_t^{-1}` to `Q∘X_t^{-1}` (the `r=1` case of (J2)) and boundedness/continuity
+of `x ↦ f(t,x)` give `E^{Q_n}[f(t,X_t)] → E^Q[f(t,X_t)]`; since `𝒯` is countable (Lebesgue-null)
+this holds for a.e. `t ∈ [0,1]`, and `|E^{Q_n}[f(t,X_t)]| ≤ ‖f‖_∞` uniformly, so dominated
+convergence gives `∫_0^1 E^{Q_n}[f(t,X_t)]dt → ∫_0^1 E^Q[f(t,X_t)]dt`. ∎
+
+This is the only form used below (always applied to `Q_n = P_n`, `Q = P` with `P_n ⇒*_D P`, and
+to `f(t,x) = ρ(t)(φ(x) ∧ M)` in Lemma 3.2's proof, `f(t,x) = ρ(t)g(x)` in Theorem E's proof — in
+every use `x ↦ f(t,x)` is a fixed continuous function times a continuous weight `ρ(t)`, so
+joint measurability and the `t`-fiber continuity hypothesis above hold trivially). It replaces
+a pathwise `S`-topological continuity claim (which would need [GTT, Rmk 3.3(ii)] or Jakubowski's
+paper directly, and is not literally covered by either for this `f`) with a strictly weaker,
+sufficient statement about convergence of laws under `⇒*_D`, proved directly from (J2) — the
+same Jakubowski input [GTT, Lem. 3.7]'s own proof uses, with no further black box.
 
 **Lemma 3.2 (time-averaged sandwich). PROVEN.** Let `P_n ∈ 𝒮_K` with `P_n ⇒*_D P` (with fdd
 convergence off a countable `𝒯 ⊆ [0,1)`, as (J2) supplies), and assume the hypotheses under
@@ -560,7 +585,26 @@ Fix a continuous `ρ : [0,1] → [0,∞)` with `supp ρ ⊆ [t*, σ)`, `ρ(t*) >
 
     ξ(ω)  :=  − ∫_0^1 ρ(t) · g(ω_t) dt ,    g(x) := 1 − (|x| ∧ 1) ∈ [0,1] .
 
-`g` is bounded and continuous, so `ξ` is `S`-continuous by [GTT, Rmk 3.3(ii)] (Lemma 3.1), and
+`g` is bounded and continuous, so `ξ` is `S`-continuous. [Verifier-1 note: this specific claim —
+genuine PATHWISE `S`-continuity of `ω ↦ ∫ρ(t)g(ω_t)dt` for general bounded continuous `g` and
+continuous `ρ`, as a property of `ξ` itself rather than of a convergent sequence of laws — is
+NOT literally covered by [GTT, Rmk 3.3(ii)] (which states only the two special cases
+`f(t,x)=x_i`, `f(t,x)=|x|`, no `t`-weight) nor by the corrected Lemma 3.1 above (which only
+gives convergence along `⇒*_D`, i.e. a law-level fact, sufficient for §§3–7 but not by itself a
+topological continuity statement about `Ω`). It IS nonetheless true and independently
+verifiable from the actual primary source: Jakubowski (*A non-Skorokhod topology on the
+Skorokhod space*, EJP 2, 1997), Theorem 2.3 (relative `S`-compactness: bounded sup-norm +
+bounded crossing numbers) together with his own Corollary 2.9 there — cited verbatim under
+that same number in his own later paper, Jakubowski (*New characterizations of the S topology
+on the Skorokhod space*, arXiv:1609.00215, 2017), proof of Thm 5.2 — gives: if `ω^n →_S ω` then
+`{ω^n}∪{ω}` is relatively `S`-compact, hence (Thm 2.3) bounded in sup-norm, and along every
+subsequence there is a further subsequence and a countable `D ⊂ [0,1)` with
+`ω^{n_{k_l}}_t → ω_t` for `t ∉ D`. Since `D` is Lebesgue-null and `g` is bounded, dominated
+convergence gives `∫ρ(t)g(ω^{n_{k_l}}_t)dt → ∫ρ(t)g(ω_t)dt` along that further subsequence; as
+the limit is the same (`∫ρg(ω_t)dt`) regardless of which subsequence/further-subsequence was
+extracted, the full sequence converges — the standard subsequence principle. So `ξ` genuinely
+is `S`-continuous, confirmed from Jakubowski's own paper rather than from GTT's narrower
+remark; the citation in the note's original draft was imprecise but the claim itself holds.]
 `ξ ∈ [−1, 0]`.
 
 *Every feasible `P` has `E^P[ξ] < 0`.* Let `P ∈ 𝒮_K(µ)` and put `h(t) := E^P[g(X_t)] ∈ [0,1]`.
@@ -921,7 +965,7 @@ instance B separates them completely.
 |---|---|---|
 | §1 re-extraction of the gap from [GTT]'s LaTeX source (the (G-a)/(G-b) split) | — | sharpens attempt 1's Rmk 5.4 and attempt 3's verifier-2 re-derivation: (G-a) restriction-vs-approximation and (G-b) the exceptional set are separated for the first time, and only (G-b) turns out to be binding |
 | §2 diagnosis of attempt 3's fix (Sion is a red herring; the fix is the squeeze, and it repairs (G-a) only) | — | new; corrects the natural reading of the brief |
-| Lem. 3.2 / Cor. 3.4 (time-averaged sandwich; `𝒯`-free (L)/(U)) | PROVEN | **new**; the round's one technical device. Uses only [GTT, Rmk 3.3(ii)] plus backward-submartingale convergence, both already imported by attempt 1 |
+| Lem. 3.2 / Cor. 3.4 (time-averaged sandwich; `𝒯`-free (L)/(U)) | PROVEN | **new**; the round's one technical device. Lemma 3.1 as originally cited to [GTT, Rmk 3.3(ii)] over-claimed (that remark covers only `f(t,x)=x_i,\|x\|`, no `t`-weight); verifier-1 replaced it with a self-contained law-convergence proof from (J2) + Tonelli/DCT (sufficient for every use in §§3–7), and separately confirmed the stronger pathwise `S`-continuity used once more, in Theorem E, directly from Jakubowski (1997)'s own Thm 2.3/Cor. 2.9 |
 | Lem. 4.2 (`R` countable), Lem. 4.3 (`R ⊆ S`; density transfer) | PROVEN | new, elementary, but 4.3(i) is what makes Theorem D possible at all |
 | Thm A (identification at `T^ra`, closedness for `T^ra = T`) | PROVEN-modulo | **new**; strictly generalizes [GTT, Lem. 3.7(ii)] (`T₀ = T`), attempt 1's Thm 5.3 and attempt 3's Thm 6.2 (`T = [0,1]`) |
 | Cor. 4.4 / 4.5 (existence and reduction for `T^ra = T`) | PROVEN-modulo | **new** at this generality |
