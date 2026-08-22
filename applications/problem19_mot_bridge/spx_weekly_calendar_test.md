@@ -385,7 +385,7 @@ marginals are genuinely outside convex order, not a solver artefact.)
 **M4 needs no repair at all** — round 1's calendar is clean, which is why round 1 never met this —
 **and W23 does not run at all without one.**
 
-### The repair, and why it is legitimate
+### 5.1 The repair, and why it is legitimate
 
 For a discrete measure `q` on the common grid `g`, `P(k) = Σ_j q_j (k − g_j)⁺` is piecewise linear
 and convex with `P(g₀) = 0`, slopes in `[0,1]`, and `P(g_last) = g_last − 1` exactly when
@@ -412,7 +412,7 @@ checked in `p19c_repair.py`'s unit tests and again on the production marginals:
 it must be, since §4.1 established that the quotes themselves are arbitrage-free at executable
 prices.
 
-### One solver-level consequence, worth recording
+### 5.2 One solver-level consequence, worth recording
 
 The repair sets `P~_{i+1} = P~_i` *exactly* over whole intervals wherever two slices crossed. The
 feasible set `Mart(μ_i, μ_{i+1})` is then a nonempty but razor-thin face of the polytope, and
@@ -730,7 +730,7 @@ optimum's own diagnostics check out: `|row − μ_118| = 5.4e−16`, `|col − �
 
 None of these is automatic once 23 maturities, two roots and a calendar repair are in the pipeline.
 
-### K1 — cross-round identity
+### 9.1 K1 — cross-round identity
 
 ```
   round 2, M4, n = 256 : [-0.01243220, +0.06673588]   width 0.07916808
@@ -742,7 +742,7 @@ None of these is automatic once 23 maturities, two roots and a calendar repair a
 own tolerance, not a code difference. M4's marginals need no calendar repair (0 violations), so
 this is round 1's pipeline re-run, and every comparison in §6–§7 is against a verified baseline.
 
-### K2 — degenerate case, on a *weekly* slice (`n = 128`)
+### 9.2 K2 — degenerate case, on a *weekly* slice (`n = 128`)
 
 A payoff that is a single quoted `SPXW` vanilla at 2026-12-31 (131 dte, leg 19 of 23) must collapse
 the band to a point and land on that option's real quoted price:
@@ -762,14 +762,14 @@ points RMS = 2.14 quoted half-spreads**, with 2 of 6 inside the quoted market �
 verdict round 1 reached at 2.37 half-spreads and 1 of 8, and the same attribution: the residual is
 the SVI fit's, not the LP's (§10 A1).
 
-### K3 — leg 1 must have zero width
+### 9.3 K3 — leg 1 must have zero width
 
 `S(T₀)` is today's known spot, so the first leg is a single-maturity European payoff with no model
 freedom. The LP is not told this and finds it: `sup 0.0046792060`, `inf 0.0046792054`, **width
 `6.0e−10`** — LP tolerance, on a 23-leg chain. (Round 1 got exactly 0 on a 4-leg chain; the `1e−10`
 here is the accumulated solver tolerance of the denser problem, and is `5e−9` of the total width.)
 
-### K4 — duality and pathwise domination on a 23-leg chain
+### 9.4 K4 — duality and pathwise domination on a 23-leg chain
 
 The per-leg duals of the chain decomposition assemble into a genuine semi-static superhedge:
 `Σ_i [φ_i(X_{i−1}) + ψ_i(X_i) + h_i(X_{i−1})(X_i − X_{i−1})] ≥ ξ` pathwise, at cost `Σ_i M_i`.
