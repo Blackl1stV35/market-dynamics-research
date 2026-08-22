@@ -1,0 +1,66 @@
+==========================================================================
+U1/U2  blindness ladder + the explicit segment instance  (martingale, d=1)
+==========================================================================
+  feasible-set width (max over probes)        = 0.421108413
+  feasible-set width on the targeted probe    = 0.166666667 (analytic prediction 1/6 = 0.166666667)
+  P^alpha feasible for alpha in [0.16666666666666666, 0.25, 0.3333333333333333, 0.5]: True
+    cost european         spread over the alpha-segment = 0.000e+00
+    cost additive         spread over the alpha-segment = 0.000e+00
+    cost chain_absdiff    spread over the alpha-segment = 0.000e+00
+    cost chain_varswap    spread over the alpha-segment = 0.000e+00
+    cost chain_smirrlees  spread over the alpha-segment = 0.000e+00
+    cost lookback_max     spread over the alpha-segment = 8.333e-02
+    cost cross_0N         spread over the alpha-segment = 0.000e+00
+    cost random           spread over the alpha-segment = 2.721e-01
+  cost european         value =  2.333333   face width = 4.211e-01   [NON-UNIQUE]
+  cost additive         value =  7.000000   face width = 4.211e-01   [NON-UNIQUE]
+  cost chain_absdiff    value =  1.333333   face width = 4.211e-01   [NON-UNIQUE]
+  cost chain_varswap    value =  1.333333   face width = 4.211e-01   [NON-UNIQUE]
+  cost chain_smirrlees  value = -0.000000   face width = 4.211e-01   [NON-UNIQUE]
+  cost lookback_max     value = -0.541667   face width = 5.053e-09   [unique]
+  cost cross_0N         value = -1.000000   face width = 4.211e-01   [NON-UNIQUE]
+  cost random           value =  0.073743   face width = 4.220e-09   [unique]
+==========================================================================
+U3  gauge-rigidity criterion vs LP-measured gluing width
+    predicted rigid  <=>  at every x1: backward fiber Dirac, or
+                          |supp pi12(x1,.)| <= 1 + d - dim L_K(x1-bar)
+==========================================================================
+  martingale  K={0}                            agreement 200/200   (rigid 176, free 24, mismatch 0)
+  supermart.  K=R_+ (mean-saturating steps)    agreement 200/200   (rigid 173, free 27, mismatch 0)
+  supermart.  K=R_+ (with strict drift)        agreement 200/200   (rigid 182, free 18, mismatch 0)
+==========================================================================
+U4  supermartingale sharpening: a 2-point fiber is gauge-rigid for a
+    MEAN-SATURATING step and NOT rigid once the step has strict drift
+==========================================================================
+  A  K=R_+, 2-point fiber, mean = x1 (saturating)      predicted rigid | observed RIGID (unique gluing)        PASS
+  B  K=R_+, 2-point fiber, mean < x1 (strict drift)    predicted free  | observed FREE  (gluing width 1.0000)  PASS
+  C  K={0}, 2-point fiber (martingale)                 predicted rigid | observed RIGID (unique gluing)        PASS
+  D  K={0}, 3-point fiber (martingale)                 predicted free  | observed FREE  (gluing width 0.6343)  PASS
+  E  K=R_+, 3-point saturating fiber                   predicted free  | observed FREE  (gluing width 1.4068)  PASS
+==========================================================================
+U5  R^d count: for K = {0} the rigidity threshold is 1 + d = 3 in d = 2
+==========================================================================
+  2-point fiber  (|supp| = 2 <= 3)                     predicted rigid | observed RIGID (unique gluing)        PASS
+  3-point fiber  (|supp| = 3 <= 3 = d+1)               predicted rigid | observed RIGID (unique gluing)        PASS
+  4-point fiber  (|supp| = 4 >  3 = d+1)               predicted free  | observed FREE  (gluing width 0.4107)  PASS
+==========================================================================
+U6  is the SUPERHEDGE unique when the optimal model is not?
+==========================================================================
+  cost chain_absdiff    P =  1.333333  D =  1.333333  |P-D| = 2.22e-16   primal face 4.966e-01   hedge face 2.400e-08
+  cost chain_varswap    P =  1.333333  D =  1.333333  |P-D| = 2.22e-16   primal face 4.966e-01   hedge face 2.400e-08
+  cost lookback_max     P = -0.541667  D = -0.541667  |P-D| = 1.11e-16   primal face 8.136e-09   hedge face 2.400e-08
+  cost random           P =  0.118576  D =  0.118576  |P-D| = 1.11e-16   primal face 7.311e-09   hedge face 2.400e-08
+==========================================================================
+U7  sweep: primal optimal-face width vs superhedge-face width, split
+    ON-support / OFF-support.  Proposition H predicts the ON-support
+    hedge width is ALWAYS 0 (complementary slackness), while the
+    OFF-support part of the hedge is genuinely free.
+==========================================================================
+    primal_nonunique                         7
+    primal_unique                            53
+    on_support_hedge_nonunique               0
+    off_support_hedge_nonunique              9
+    (total LP instances scored: 60)
+    max ON-support hedge width over the sweep: 3.030e-09
+
+total wall time 74.5 s
