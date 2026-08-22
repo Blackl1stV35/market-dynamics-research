@@ -697,6 +697,119 @@ underlying, dominating the claim on every trajectory. The no-short-selling const
 imposed for realism — Proposition 2.4(ii) shows it is *forced* by the supermartingale model
 class, and experiment E4 shows that relaxing it collapses the dual price to `−∞`.
 
+## 8. Numerics (run BEFORE the proofs were written)
+
+Code `research/problem19_mot_duality/p19_pathwise_lp.py`; every number below is read from
+`results/p19_pathwise_results.json` (wall time `0.51 s`, deterministic, no seeds). Instance:
+times `0..4`, state grid `{0, 0.5, 1, 1.5, 2} ⊆ R_+`, `X_0 = 1` (so `625` paths, `156`
+prefix/history nodes), marginal family = the flow of an explicit nonnegative reference
+supermartingale (down `0.30` / up `0.20` / stay `0.50`, `0` absorbing; PCOCD property
+machine-checked on a put grid), means `m_t = (1, .95, .90, .8505, .8027)`.
+
+**E4 (Theorem 7.3 in microcosm; the admissibility class).** The pathwise semi-static
+superhedging LP — minimize `z + Σ_t µ_t(λ_t)` over `z`, `λ_t : STATES → R` free, and
+`H_{j,h} ≥ 0` adapted, subject to domination on **every one of the 625 paths** — returns
+`D3ˢ = 0.5999311388907218`, against the SMOT primal `P = 0.5999311388907219`: gap `1.1e−16`.
+The optimal hedge has `H ∈ [0, 1.704]` with `44` of `156` nodes active. Re-solving with `H`
+unconstrained in sign makes the LP **unbounded below** (`D3 = −∞`): its dual is martingale
+transport with these marginals, which is infeasible because the means decrease. So the sign
+constraint is not a modelling nicety — without it the pathwise dual carries no information at
+all. (Discrete LP duality is of course exact; what E4 tests is that the *formulation* — which
+constraints are equalities, which are inequalities, and which dual variables are sign-
+constrained — is the right one.)
+
+**E5 (Theorem 6.1: the one-sided penalty).** Without marginal constraints (only `X_0 = 1`),
+with a bounded cost rewarding both downward drift and an upward spike, so that neither corner
+is trivial:
+
+    sup over ALL measures            1.000000
+    sup over SUPERmartingales        0.8824059939852105
+    sup over MARTINGALES             0.658273123601478
+
+    n      one-sided  n·Σ(b_k)^+     two-sided  n·Σ|b_k|
+    0.00   1.000000                  1.000000
+    0.02   0.990000                  0.970000
+    0.05   0.975000                  0.925000
+    0.10   0.950000                  0.850000
+    0.25   0.8824059939852105        0.6582731236014779
+    0.50   0.8824059939852105        0.6582731236014779
+    1.00   0.8824059939852105        0.6582731236014779
+    8.00   0.8824059939852105        0.6582731236014779
+
+Both penalized values decrease monotonically; the **one-sided** penalty (the `[0,n]` cone,
+`q' = 0` in [FK, Ex. 2.3]) converges to the supermartingale value to machine precision, the
+**two-sided** one (the ball, `q = q' = n`) to the martingale value. This is exactly the
+mechanism of Theorem 6.1 and Lemma 6.2, isolated: [GTT]'s choice of constraint set is what
+selects martingale measures in the discretized dual, and swapping the ball for the cone is what
+selects supermartingale measures.
+
+**E6 (Theorem 4.1: the located obstruction).** LP values of `sup_{P∈𝒮⁺} E^P[X_t]` against
+`m_t = µ_t(x)`:
+
+    t        0        1        2        3        4
+    sup      1.0      1.0      1.0      1.0      1.0
+    m_t      1.0      0.95     0.90     0.8505   0.8027
+    gap      0.0      0.05     0.10     0.1495   0.1973      Σ = 0.4968
+
+For martingales both rows would read `1.0` and the gap would vanish — which is precisely why
+[GTT, Prop. 4.4] is free there. Here the normalization `λ ↦ λ − L(1+x)` costs `0.4968·L`.
+
+**E7 (Lemma 5.1: the long-only Doob hedge).** Cheapest superhedge of `1_{max_t X_t ≥ R}` using
+`H ≥ 0` and **no options at all**:
+
+    R      cheapest long-only superhedge      X_0/R      sup_{P∈𝒮⁺} P(max ≥ R)
+    1.5    0.6666666666666666                 0.6667     0.6666666666666666
+    2.0    0.5                                0.5        0.5
+
+The pathwise long-only hedge attains the Doob bound exactly and the primal attains it too — the
+bound of Lemma 5.1 is tight, with no options and no reference to the marginals, whereas
+[GTT]'s Brown–Hobson–Rogers route needs a short position, a call, and the terminal marginal's
+tail.
+
+## 9. Honest scope audit
+
+| item | status | new vs. [GTT]/[BDN]? |
+|---|---|---|
+| Lemma 2.3 (chain `P ≤ D1 ≤ D2ˢ ≤ D3ˢ`) | PROVEN | routine; but the observation that it makes `D2ˢ` free (no Neufeld–Nutz DPP needed) is a genuine simplification over [GTT §4.3] |
+| Prop. 2.4 (`𝒜ˢ` is exactly the long-only class) | PROVEN | new as a proof; matches [BDN]'s postulated `H ≥ 0` and attempt 1's E2 numerics |
+| Lemma 3.1 + Prop. 3.2 (nondecreasing time changes preserve `𝒮`; all four freeze/extension maps harmless) | PROVEN | **refutes attempt 1's own §9 conjecture** and the brief's stated obstruction |
+| Thm 4.1 (sharp failure of [GTT, Prop. 4.4]; free iff martingale peacock) | PROVEN | new; the round's precisely-located obstruction |
+| §4.2 (BHR hedge is short ⇒ [GTT, Lem. 5.1] unavailable) | PROVEN (one-line) | new observation |
+| Lemma 5.1 + Cor. 5.2 (long-only pathwise Doob; reduction to boundedly supported costs) | PROVEN | new; strictly stronger than the martingale route it replaces |
+| Prop. 5.3 (affine-tail static class; `D1` unchanged) | PROVEN | new; replaces [GTT, Prop. 4.4] by domination + `µ`-integrability |
+| Lemma 5.6 (killing device) | PROVEN | new as a tool; no martingale analogue |
+| Thm 6.1 (one-sided FK penalty) | PROVEN-modulo ([FK, Ex. 2.3 + Prop. 4.1]) | the analytic core; the FK input already covers asymmetric constraints, [GTT] use only the symmetric case |
+| Lemma 6.2 (one-sided Doob–Meyer split; `Y ≤ X`, `E[Y_t^-] ≤ κ`) | PROVEN | new; the one-sidedness is what makes §7 work |
+| Prop. 6.3 (primal half) | PROVEN-modulo (attempt 1 Thm 4.3; Jakubowski (J1); [GTT] Ass. 3.9/3.10(1)) | assembly, with two new steps (one-sided threshold; nonnegativity of the limit) |
+| Rmk 6.4 (repair of a wrinkle in [GTT, Prop. 5.8(ii)]) | PROVEN (located) | new observation about prior literature |
+| Prop. 6.5, 6.6 (dual half; `δ`-layer) | PROVEN-modulo ([GTT §§5.4.2, 5.5]; [DS]) | transcription + the `ĥ ≥ 0 ⇒ H ≥ 0` check |
+| Thm 7.1, Prop. 7.2 (unconstrained duality, bounded / affine-tail costs) | PROVEN-modulo (above) | new |
+| **Thm 7.3, 7.4 (`P = D1 = D2ˢ = D3ˢ`, finite `T` and the continuum)** | **PROVEN-modulo (above)** | **new; the round's headline** |
+| Rmk 5.5 (bounded static class?) | OPEN (precisely stated) | new question |
+| E4–E7 | NUMERICAL | supporting, exact LPs |
+
+**Imported wholesale, each flagged at point of use:** [FK]'s constrained optional decomposition
+and its Example 2.3 support-function computation; [GTT]'s path discretization/lifting §5.4.2 and
+its supporting [DS, Lemmas 3.5–3.6]; [GTT §5.5] (Lemmas 5.10–5.12); [GTT, Lemma 5.2];
+Jakubowski's S-tightness criterion in its native supermartingale form; attempt 1's Theorems 4.3,
+5.3, 6.4 and Corollary 5.2; Doob's maximal and optional-sampling theorems for nonnegative
+supermartingales; Kellerer/Strassen.
+
+**Residual soft spots, stated plainly.**
+1. Theorem 7.1 and everything above it inherit the standing "measure-theoretic hygiene" of
+   [GTT §5] (measurable `ε`-optimal selections in `Ω̂`, the replacement of [FK]'s `P_S` by all of
+   `P̂`, the aggregation issue [GTT, Rmk 2.4] flags for `D2`). This round does not re-derive
+   those; it re-uses them at the same level of rigour as the source. That is why the label is
+   PROVEN-modulo and not PROVEN.
+2. `d = 1` throughout, for the same two reasons attempt 1 gave (Remark 6.6 there). In `R^d`
+   the cone is `[0,n]^d` and [FK, Ex. 2.3] still gives `Ã_S = n Σ_j ∫ dB^{j,+}`, so §6 is
+   dimension-free; what is not is the nonemptiness input and attempt 1's put-sandwich reduction.
+3. `ξ` must be BOUNDED (not merely bounded above): boundedness is used in Corollary 5.2 and in
+   [FK, Prop. 4.1]. Attempt 1's first duality needed only boundedness above; the second layer
+   costs this.
+4. Remark 5.5 (whether affine tails can be removed from the static class) is genuinely open and
+   is the one place where the repair is weaker than [GTT]'s martingale statement.
+
 ---
 
 ## References (primary, as read this round)
