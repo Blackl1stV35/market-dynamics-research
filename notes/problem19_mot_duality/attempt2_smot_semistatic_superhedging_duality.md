@@ -594,6 +594,109 @@ Assumptions 3.9, 3.10 and condition (5.2)) is [GTT §5.5], Lemmas 5.10–5.12, v
 to be entirely path-space/S-topology arguments (zero occurrences of "martingale" in that
 subsection of the source), hence unchanged. ∎
 
+## 7. Main results
+
+Write `Pˢ(ζ) := sup_{P∈𝒮⁺} E^P[ζ(X)]` and
+`Dˢ(ζ) := inf{ z ∈ R : ∃H ∈ 𝒜ˢ,  z + (H·ω)_1 ≥ ζ(ω) ∀ω ∈ Ω⁺ }` for the UNCONSTRAINED
+(no-marginals) problems. Let `𝒢` denote the set of `g : R_+ → R` that are Lipschitz and
+coincide with an affine function `a + bx`, `b ≥ 0`, outside a compact set (so
+`inf_{x≥0} g(x) > −∞` and `g` is nondecreasing near `+∞`); `Λ^T_aff` from §5.2 is exactly
+`{λ : λ_{t_i} ∈ 𝒢}`.
+
+**Theorem 7.1 (unconstrained pathwise duality, bounded costs). PROVEN-modulo
+([FK, Ex. 2.3 + Prop. 4.1]; [GTT §§5.4.2, 5.5] / [DS, Lem. 3.5–3.6]; attempt 1, Thm 4.3;
+Jakubowski's S-tightness criterion).** Let `ζ : Ω → R` be bounded and satisfy [GTT]'s
+Assumptions 3.9, 3.10(1)+(2) and 3.12. Then `Pˢ(ζ) = Dˢ(ζ)`.
+
+*Proof.* Weak duality `Pˢ ≤ Dˢ`: for `H ∈ 𝒜ˢ` and `P ∈ 𝒮⁺`, `E^P[(H·X)_1] ≤ 0`. For the
+converse, normalize `0 ≤ ζ ≤ 1` by an affine change (both sides transform identically). By
+Corollary 5.2 it suffices to treat `ζ` boundedly supported; [GTT, Lemma 5.2] (purely pathwise)
+says `ζ_R` inherits Assumptions 3.9, 3.10 and satisfies the one-sided condition (5.2). For such
+`ζ`, Proposition 6.5 and Proposition 6.3 give
+`Dˢ_δ^c(ζ) ≤ liminf_n D̂^{(n),s} ≤ limsup_n D̂^{(n),s} ≤ Pˢ_δ(ζ)` for every `δ ≥ 0` (applied on
+`Ω^δ` with `ζ^δ`, legitimate by [GTT, Prop. 5.4(i)]), and Proposition 6.6 gives
+
+    Dˢ(ζ) ≤ liminf_{δ↓0} Dˢ_δ^c(ζ) ≤ limsup_{δ↓0} Pˢ_δ(ζ) ≤ Pˢ(ζ). ∎
+
+**Proposition 7.2 (unconstrained pathwise duality with affine tails). PROVEN-modulo (same).**
+Let `ζ(ω) = ζ_0(ω) − Σ_{i=0}^m g_i(ω_{t_i})` with `ζ_0` bounded (`|ζ_0| ≤ c_1`) satisfying
+Assumptions 3.9, 3.10(1)+(2), 3.12, and `g_i ∈ 𝒢`. Then `Pˢ(ζ) = Dˢ(ζ)`.
+
+*Proof.* Let `R_0` be a common compact-exit radius for the `g_i`, and for `R > max(R_0, 1)` put
+`ζ^{(R)}(ω) := ζ_0(ω) − Σ_i g_i(ω_{t_i} ∧ R)`.
+
+*(a) `ζ ≤ ζ^{(R)}` and `ζ^{(R)}` is admissible for Theorem 7.1.* For `x > R ≥ R_0`, `g_i` is
+affine with slope `b_i ≥ 0` on `[R,∞)`, so `g_i(x∧R) = g_i(R) ≤ g_i(x)`; hence
+`−g_i(ω_{t_i}∧R) ≥ −g_i(ω_{t_i})`. Each `x ↦ g_i(x∧R)` is bounded and Lipschitz, so `ζ^{(R)}`
+is bounded; Assumption 3.9 holds because the `t_i`-coordinates converge by hypothesis there
+(and `ω ↦ ω_1` is S-continuous); Assumptions 3.10(1)+(2) hold because `f_ε(t_i) = b_ε(t_i) = t_i`
+leaves `Σ_i g_i(ω_{t_i}∧R)` **exactly invariant**, so the modulus is inherited from `ζ_0`; and
+3.12 holds because `|ω_{t_i} − ω'_{t_i}| ≤ ρ_T(ω,ω')` [GTT, after (3.6)]. Theorem 7.1 gives
+`Dˢ(ζ^{(R)}) = Pˢ(ζ^{(R)})`.
+
+*(b) Killing bound: `Pˢ(ζ^{(R)}) ≤ Pˢ(ζ) + (2c_1 + c_2)/R`*, with
+`c_2 := Σ_i sup_{x≥0}(g_i(0) − g_i(x))^+ < ∞`. Let `P ∈ 𝒮⁺` with
+`E^P[ζ^{(R)}] ≥ Pˢ(ζ^{(R)}) − ε`, let `Y` be the level-`R` killing of `X` (Lemma 5.6) and
+`Q := P∘Y^{-1} ∈ 𝒮⁺`. On `{τ_R > 1}` one has `Y = X` and `X_t < R` for all `t ≤ 1`, so
+`ζ(Y) = ζ^{(R)}(X)` there. On `{τ_R ≤ 1}` (probability `≤ 1/R`),
+
+    ζ(Y) − ζ^{(R)}(X) = [ζ_0(Y) − ζ_0(X)] + Σ_i [ g_i(X_{t_i}∧R) − g_i(Y_{t_i}) ]  ≥  −2c_1 − c_2,
+
+because for `t_i < τ_R` the `i`-th bracket vanishes (`Y_{t_i} = X_{t_i} < R`), while for
+`t_i ≥ τ_R` it equals `g_i(X_{t_i}∧R) − g_i(0) ≥ −(g_i(0) − inf g_i)^+`. Hence
+`Pˢ(ζ) ≥ E^Q[ζ] = E^P[ζ(Y)] ≥ E^P[ζ^{(R)}] − (2c_1+c_2)/R ≥ Pˢ(ζ^{(R)}) − ε − (2c_1+c_2)/R`.
+
+*(c) Conclusion.* `Dˢ(ζ) ≤ Dˢ(ζ^{(R)})` (monotonicity of `Dˢ`, from (a)) `= Pˢ(ζ^{(R)}) ≤
+Pˢ(ζ) + (2c_1+c_2)/R`. Let `R → ∞` and combine with weak duality. ∎
+
+**Theorem 7.3 (semi-static superhedging duality, finitely many marginals — the round's main
+result). PROVEN-modulo (as Theorem 7.1, plus attempt 1's Thm 6.4 for `P = D1`).** Let
+`T = {0=t_0<…<t_m=1}` be finite, `µ ∈ 𝒫^T_cd` with `µ_0 = δ_1` and `supp µ_{t_i} ⊆ R_+`, and
+let `ξ` be bounded and satisfy [GTT]'s Assumptions 3.9, 3.10(1)+(2), 3.12. Then
+
+    P(µ) = D1(µ) = D2ˢ(µ) = D3ˢ(µ).                                                       (7.1)
+
+*Proof.* `P = D1` is attempt 1, Theorem 6.4 (its hypotheses — bounded above, Assumptions 3.9
+and 3.10(1) — are implied). By Lemma 2.3 it remains to prove `D3ˢ(µ) ≤ D1(µ)`. Fix `ε > 0`.
+By Proposition 5.3 choose `λ ∈ Λ^T_aff` with `µ(λ) + I(λ) ≤ D1(µ) + ε`, and set
+`ζ := ξ − λ(X) = ζ_0 − Σ_i g_i(ω_{t_i})` with `ζ_0 := ξ` and `g_i := λ_{t_i} ∈ 𝒢`. The
+hypotheses of Proposition 7.2 hold (as verified in its step (a)), so `Dˢ(ζ) = Pˢ(ζ) = I(λ)`.
+Choose `H ∈ 𝒜ˢ` and `z ≤ I(λ) + ε` with `z + (H·ω)_1 ≥ ξ(ω) − λ(ω)` for **every** `ω ∈ Ω⁺`.
+Absorb the cash into the static book at time `t_0 = 0`: `λ̃_{t_0} := λ_{t_0} + z`,
+`λ̃_{t_i} := λ_{t_i}` otherwise; since `µ_0 = δ_1`, `µ(λ̃) = µ(λ) + z`. Then `(λ̃, H)` is
+feasible for `D3ˢ` and `D3ˢ(µ) ≤ µ(λ) + z ≤ µ(λ) + I(λ) + ε ≤ D1(µ) + 2ε`. ∎
+
+**Theorem 7.4 (a full continuum of marginals). PROVEN-modulo (same, plus attempt 1's
+Thm 5.3 / Cor. 5.2).** Let `T = [0,1]`, `µ ∈ 𝒫^{[0,1]}_cd` with `µ_0 = δ_1` and
+`supp µ_t ⊆ R_+` for all `t`, and let `ξ` be bounded, `S*`-upper semicontinuous, and such that
+[GTT]'s Assumptions 3.9, 3.10(1)+(2) and 3.12 hold for every grid of one mesh-vanishing
+refining sequence `(G_m)` with `{0,1} ⊆ G_m`. Then
+
+    P(µ) = D1(µ) = D2ˢ(µ) = D3ˢ(µ),
+
+and an optimal transport plan `P* ∈ 𝒮⁺(µ)` exists.
+
+*Proof.* Attempt 1's Theorem 5.3 gives `P(µ|G_m) ↓ P(µ)`. Theorem 7.3 gives
+`P(µ|G_m) = D3ˢ(µ|G_m)`. Every pair `(λ,H)` feasible for the `G_m`-problem is feasible for the
+`[0,1]`-problem (its maturities lie in `G_m ⊆ [0,1]` and `µ` agrees there), so
+`D3ˢ(µ) ≤ D3ˢ(µ|G_m)`. Hence
+
+    P(µ) = lim_m D3ˢ(µ|G_m) ≥ D3ˢ(µ) ≥ D2ˢ(µ) ≥ D1(µ) ≥ P(µ),
+
+the last three by Lemma 2.3. Attainment: attempt 1's Corollary 5.2 (`T_0 = T` for `T = [0,1]`)
+yields `P* ∈ 𝒮(µ)`; each `µ_t` is carried by `R_+`, so `X_t ≥ 0` `P*`-a.s. for each fixed `t`,
+and right-continuity of paths upgrades this to `P*(Ω⁺) = 1` (using `µ_0 = δ_1` for `X_0 = 1`).
+Hence `P* ∈ 𝒮⁺(µ)`. ∎
+
+**Financial reading.** Given a continuum of quoted vanilla curves on an underlying that is only
+a SUPERmartingale (a dividend/carry/storage-cost-bearing asset, a repo-constrained or
+short-sale-constrained market, an American exercise value), the model-independent price of a
+bounded path-dependent claim equals the cheapest **pathwise** semi-static superhedge: finitely
+many vanillas at finitely many maturities plus a **long-only** dynamic position in the
+underlying, dominating the claim on every trajectory. The no-short-selling constraint is not
+imposed for realism — Proposition 2.4(ii) shows it is *forced* by the supermartingale model
+class, and experiment E4 shows that relaxing it collapses the dual price to `−∞`.
+
 ---
 
 ## References (primary, as read this round)
