@@ -39,5 +39,58 @@
    "executable_worst": 3.353669119798841e-05,
    "executable_worst_kappa": 0.10313115462825222
   }
+ ],
+ "svi_pairs": [
+  {
+   "pair": "2026-09-18 -> 2026-10-16",
+   "n_tested": 4000,
+   "violations": 0,
+   "worst": 6.938700897259818e-12,
+   "worst_kappa": 0.04000000000000001,
+   "violation_kappa_lo": null,
+   "violation_kappa_hi": null,
+   "fitted_kappa_range_i": [
+    0.6403520336534898,
+    1.085672991067338
+   ],
+   "fitted_kappa_range_j": [
+    0.4667545281916623,
+    1.1474382151378366
+   ]
+  },
+  {
+   "pair": "2026-10-16 -> 2026-12-18",
+   "n_tested": 4000,
+   "violations": 0,
+   "worst": 8.106462571667636e-09,
+   "worst_kappa": 0.04000000000000001,
+   "violation_kappa_lo": null,
+   "violation_kappa_hi": null,
+   "fitted_kappa_range_i": [
+    0.4667545281916623,
+    1.1474382151378366
+   ],
+   "fitted_kappa_range_j": [
+    0.25782788657063055,
+    1.2891394328531527
+   ]
+  },
+  {
+   "pair": "2026-12-18 -> 2027-03-19",
+   "n_tested": 4000,
+   "violations": 290,
+   "worst": -1.3882328188108417e-05,
+   "worst_kappa": 1.5510793819397395,
+   "violation_kappa_lo": 1.4104976330968158,
+   "violation_kappa_hi": 1.9269897952124926,
+   "fitted_kappa_range_i": [
+    0.25782788657063055,
+    1.2891394328531527
+   ],
+   "fitted_kappa_range_j": [
+    0.15318352022248052,
+    1.4297128554098182
+   ]
+  }
  ]
 }

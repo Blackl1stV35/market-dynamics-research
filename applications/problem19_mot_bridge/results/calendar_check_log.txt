@@ -16,3 +16,13 @@ C1/C2  RAW-QUOTE CALENDAR / CONVEX-ORDER CHECK (no SVI anywhere)
     C1 MID       : 0 violations; worst c_j - c_i = +2.044e-05 at kappa = 0.1031  (= +0.1564 index points)
     C2 EXECUTABLE: 0 violations (bid_i > ask_j); worst ask_j - bid_i = +3.354e-05 at kappa = 0.1031
     -> CLEAN
+
+====================================================================================================
+C3  SAME CHECK ON THE SVI-SMOOTHED MARGINALS -- localising the smoother's own damage
+====================================================================================================
+  2026-09-18 -> 2026-10-16: no violation over kappa in [0.04, 3.00]
+      fitted kappa ranges: [0.6404, 1.0857] and [0.4668, 1.1474]  -> violations begin n/a
+  2026-10-16 -> 2026-12-18: no violation over kappa in [0.04, 3.00]
+      fitted kappa ranges: [0.4668, 1.1474] and [0.2578, 1.2891]  -> violations begin n/a
+  2026-12-18 -> 2027-03-19: 290/4000 violations on kappa in [1.4105, 1.9270]; worst -1.388e-05 at kappa=1.5511
+      fitted kappa ranges: [0.2578, 1.2891] and [0.1532, 1.4297]  -> violations begin above the shorter slices fitted range

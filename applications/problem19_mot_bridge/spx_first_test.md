@@ -19,13 +19,17 @@ chains, pulled 2026-08-22 06:39 (SPX) / 03:44 (VIX), committed verbatim to
 > quoted spread) gives a **model-free band of −1.246% to +6.682% of notional** for a 4-period,
 > locally ±5%-capped-and-floored SPX cliquet spanning 2026-09-18 → 2027-03-19, against a naive
 > Black–Scholes-on-the-ATM-term-structure point estimate of **+0.874%**. The band is **9.07× wider
-> than the estimate it brackets** — $773k of spread on $10m of notional, roughly **16× a realistic
+> than the estimate it brackets** — $793k of spread on $10m of notional, roughly **16× a realistic
 > dealer bid-ask**. It is a *correct* worst case, not a loose one: primal equals pathwise
 > semi-static dual to `≤ 3e−15` at every grid size, the extracted hedge dominates on all 65,536
-> paths with min slack `−3.7e−16`, and the band collapses to a point and reproduces quoted vanilla
-> prices when the payoff degenerates to a single quoted option. The marginals simply do not pin down
-> a path-dependent payoff, and this is the first time that has been quantified against real quotes
-> for this theory.
+> paths with min slack `−3.7e−16`, and the band collapses to a point (`≤ 1.9e−16`) whenever the
+> payoff degenerates to something a static position already spans — both when the payoff is a single
+> quoted vanilla and, unprompted, on the cliquet's own first leg, which runs from a known spot. The
+> marginals simply do not pin down a path-dependent payoff, and this is the first time that has been
+> quantified against real quotes for this theory. The width is not uniform, either: **the same
+> pipeline prices a single-period forward-start call to a band 32% of its midpoint** against 292%
+> for the four-period cliquet, and 49% of the cliquet's whole band comes from one 91-day gap between
+> quoted maturities.
 >
 > **The strongest positive finding is not the bound — it is §4.** The convex-order/peacock condition
 > assumed throughout attempts 1–7, and never previously tested against anything, holds at **every
@@ -43,13 +47,19 @@ chains, pulled 2026-08-22 06:39 (SPX) / 03:44 (VIX), committed verbatim to
 > run a single grid size. An exact chain-cost decomposition (§5.2, proved both directions and
 > verified against the full LP to machine precision at four grid sizes, **555×** faster at `n = 16`)
 > removes this — but only for chain costs monitored at quoted maturities, i.e. exactly the class
-> attempts 6–7 identified and nothing outside it.
+> attempts 6–7 identified and nothing outside it. The same trap has a second mouth: at `n = 16` the
+> two independent marginal extractions disagree by **15.5%** on the band width, which reads as a
+> serious modelling sensitivity — and at `n = 256` they agree to **0.14%** on the upper bound. Both
+> the too-narrow bound and the phantom method-disagreement are pure coarse-grid artefacts, and
+> neither announces itself from inside a single run.
 >
 > Honest caveats that matter, in full in §9: raw SVI does **not** fit the two long SPX slices to
-> inside the quoted market (3.1–4.3 half-spreads RMSE, 13–18% of prices between bid and ask); the
-> upside wing of every slice is extrapolation beyond +3 standard deviations; the `n = 320` band is
-> converged to ~`1e−4`, not to machine precision; and the sharper smile-matching benchmark was
-> attempted and **abandoned** rather than reported at insufficient precision.
+> inside the quoted market (3.1–4.3 half-spreads RMSE, 13–18% of prices between bid and ask), and
+> that error — not the LP, not the grid — is what keeps the degenerate check 2.4 quoted half-spreads
+> off the market at converged resolution; the upside wing of every slice is extrapolation beyond +3
+> standard deviations; the `n = 320` band is converged to ~`1e−4`, not to machine precision; and the
+> sharper smile-matching benchmark was attempted and **abandoned** rather than reported at
+> insufficient precision.
 
 ---
 
@@ -69,7 +79,8 @@ chain has ever met a market quote. This round runs the whole pipeline end-to-end
 | 3 | `p19b_calendar.py` | the convex-order / peacock check **on the raw quotes**, at mid and at executable bid/ask |
 | 4 | `p19b_lp.py` | the full path-space semi-static superhedging LP (both cones), extending `research/problem19_mot_duality/p19_growth_lp.py`'s attempt-7 chain-cost machinery to per-time state sets and COO assembly |
 | 4 | `p19b_chain.py` | the exact chain decomposition that makes a *converged* bound reachable |
-| 4–6 | `run_marginals.py`, `run_bound.py`, `run_chain.py` | the drivers |
+| 6 | `p19b_vix.py` | the VIX side: forwards from parity, and the increasing-convex-order check the mixed-cone case needs |
+| 4–6 | `run_marginals.py`, `run_bound.py`, `run_chain.py`, `run_chain2.py` | the drivers |
 
 The instrument priced is a **4-period locally capped-and-floored cliquet** on SPX,
 
@@ -260,7 +271,9 @@ discrete measure `q` on the same grid minimising the same spread-normalised squa
 the same filtered quotes subject to `q ≥ 0`, `Σq = 1`, `Σ q x = 1`, plus a small second-difference
 smoothness term. It is arbitrage-free by construction, has exact unit mass and exact unit mean with
 no repair needed, and never touches SVI. At `n = 20` the two extractions differ by total variation
-0.10–0.12 and in sd by 5–15% (method A always the wider). §8 recomputes the headline bound on both.
+0.058 / 0.062 / 0.086 / 0.122 and in sd by 4–15% (method A always the wider, since it inherits SVI's
+fatter extrapolated wings). §8.1 recomputes the headline bound on both — and finds they agree to
+0.14% once the grid is fine enough.
 
 ---
 
@@ -289,15 +302,19 @@ real quoted SPX chain, in the whole region where the chain is actually quoted �
 thin (the worst-case slack is 0.05–0.16 index points, well inside a quoted spread), which is exactly
 what a competitively arbitraged market should look like: no free money, and not much room either.
 
-### 4.2 On the extracted continuous densities (`run_marginals.py`, M3)
+### 4.2 On the extracted continuous densities (`p19b_calendar.py` C3, `run_marginals.py` M3)
 
-Same test on the method-A densities, `κ ∈ [0.04, 3.0]`, 4,000 test points:
+Same test on the method-A densities, `κ ∈ [0.04, 3.0]`, 4,000 test points, against the `κ` range the
+SVI fit actually saw:
 
-| pair | violations | worst | where |
-|---|---|---|---|
-| 2026-09-18 → 2026-10-16 | none | — | — |
-| 2026-10-16 → 2026-12-18 | none | — | — |
-| 2026-12-18 → 2027-03-19 | **290 / 4000** | −1.39e−05 | `κ ∈ [1.4105, 1.9270]`, worst at `κ = 1.5511` |
+| pair | violations | worst | violation band | fitted `κ` ranges |
+|---|---|---|---|---|
+| 2026-09-18 → 2026-10-16 | **0 / 4000** | — | — | [0.640, 1.086] / [0.467, 1.147] |
+| 2026-10-16 → 2026-12-18 | **0 / 4000** | — | — | [0.467, 1.147] / [0.258, 1.289] |
+| 2026-12-18 → 2027-03-19 | **290 / 4000** | −1.39e−05 at `κ = 1.5511` | `κ ∈ [1.4105, 1.9270]` | [0.258, 1.289] / [0.153, 1.430] |
+
+(`run_marginals.py` M3 runs the same check on a narrower `κ` window and finds 244/3000 — same
+violation, same location, different test grid.)
 
 One violation, and it is precisely locatable. The **fitted** `κ` ranges are `≤ 1.2891` (2026-12-18)
 and `≤ 1.4297` (2027-03-19); the violation band starts at `κ = 1.4105` — above the 118d slice's last
@@ -312,9 +329,12 @@ result, the diagnosis is unambiguous:
 This is a real, practical warning for anyone wiring this theory to a surface: the peacock condition
 must be checked on the *quotes*, and the smoother must be calibrated jointly across maturities (or
 at least post-hoc calendar-repaired) or it will inject infeasibility the market never had. In this
-run the discretised marginals happen to pass (the `n ≤ 24` grids cannot resolve a 1e−5 discrepancy
-at `κ = 1.55`, and the barycentric projection smooths it away), so the LP is feasible — but that is
-luck of resolution, not a property of the pipeline.
+run the discretised marginals do pass — `run_marginals.py` M3 reports 0 violations out of 2,018 test
+strikes for **both** extraction methods, worst residual `−1.1e−15`, i.e. float noise — and that is
+what keeps the LP feasible. But it is luck of resolution rather than a property of the pipeline: the
+grid cannot resolve a `1e−5` discrepancy at `κ = 1.55` and the barycentric projection smooths it
+away. A finer grid, or a payoff with real weight in the far upside, would surface it as an infeasible
+LP with no diagnostic beyond HiGHS status 8 — which is exactly how §3.3's failure 2 presented.
 
 ## 5. The computed bound
 
@@ -399,7 +419,8 @@ With the decomposition, grid refinement runs to `n = 400` per maturity in minute
 > **The 4-period, locally ±5%-capped-and-floored SPX cliquet on 2026-09-18 / 2026-10-16 /
 > 2026-12-18 / 2027-03-19, consistent with the observed SPX marginals and nothing else, is worth
 > between −1.246% and +6.682% of notional** (undiscounted; × `D(T₄) = 0.97454` gives a price band of
-> **−1.214% to +6.511%**). On $10m notional that is **−$121k to +$651k**, a **$773k** spread.
+> **−1.214% to +6.511%**). On $10m notional that is **−$125k to +$668k** undiscounted, a **$793k**
+> spread (**$772k** after discounting).
 >
 > Both endpoints are attained by explicit martingale models consistent with all four quoted
 > marginals, and the upper endpoint is attained by the explicit semi-static hedge of §7.
@@ -470,10 +491,10 @@ symmetric capped-and-floored return has near-zero expectation under a driftless 
 
 | | value (of notional) | on $10m |
 |---|---|---|
-| model-free **inf** | −1.246% | −$121k (discounted −$118k) |
-| naive Black–Scholes | **+0.874%** | +$85k |
-| model-free **sup** | +6.682% | +$651k (discounted +$634k) |
-| **band width** | **7.927%** | **$773k** |
+| model-free **inf** | −1.246% | −$125k (discounted −$121k) |
+| naive Black–Scholes | **+0.874%** | +$87k (discounted +$85k) |
+| model-free **sup** | +6.682% | +$668k (discounted +$651k) |
+| **band width** | **7.927%** | **$793k** (discounted **$772k**) |
 
 > **The band is 9.07× as wide as the point estimate it brackets**, and the upper bound alone is
 > **7.64×** the point estimate. The naive model does sit strictly inside the band, as it must (it is
@@ -590,23 +611,33 @@ that the band is bought down by *adding quoted maturities inside the long gaps*,
 anything about the existing ones — which is also why the §7 hedge's cost is 72% concentrated in the
 209d static leg.
 
-### 8.3 Payoff sensitivity (`n = 16`; see §5.3 for the converged ±5% case)
+### 8.3 Payoff sensitivity (`n = 256`, converged; `results/chain2_log.txt`, C6)
 
-| payoff | `inf` | `sup` | width |
-|---|---|---|---|
-| cliquet, cap +2% / floor −2% | −0.012287 | +0.043085 | 0.055372 |
-| cliquet, cap +5% / floor −5% | −0.004337 | +0.059924 | 0.064261 |
-| cliquet, cap +10% / floor −10% | +0.011076 | +0.045216 | 0.034140 |
-| cliquet, cap +5%, **no floor** | −0.031729 | +0.014798 | 0.046527 |
-| forward-start ATM call `(S(T₂)/S(T₁) − 1)⁺` | +0.009932 | +0.021893 | 0.011961 |
+| payoff | `inf` | `sup` | width | width / midpoint |
+|---|---|---|---|---|
+| cliquet, cap +2% / floor −2% | −0.0164413 | +0.0475930 | 0.0640343 | 411% |
+| cliquet, cap +5% / floor −5% | −0.0124322 | +0.0667359 | **0.0791681** | 292% |
+| cliquet, cap +10% / floor −10% | −0.0040071 | +0.0530145 | 0.0570217 | 233% |
+| cliquet, cap +5%, **no floor** | −0.0374321 | +0.0184548 | 0.0558868 | −588% |
+| forward-start call `(S(T₂)/S(T₁) − 0.98)⁺` | +0.0258356 | +0.0357630 | 0.0099273 | 32% |
+| forward-start call `(S(T₂)/S(T₁) − 1.00)⁺` | +0.0093363 | +0.0223304 | 0.0129941 | 82% |
+| forward-start call `(S(T₂)/S(T₁) − 1.02)⁺` | +0.0009501 | +0.0135504 | 0.0126002 | 174% |
 
-Two things stand out. **The width is non-monotone in the cap**, peaking near ±5% — which is roughly
-1.5 period standard deviations (the leg forward vols are 3.3%/3.9%/6.6%/8.5%). Far inside that the
-payoff saturates towards a constant; far outside it approaches a sum of raw returns. Maximum
-model-free uncertainty sits where the cap is most sensitive to the conditional distribution, which is
-where these products are actually struck. **The forward-start call is far better behaved**: its band
-width is 75% of its own midpoint, against 507% for the cliquet — one chain leg instead of four
-compounds far less marginal-freedom.
+**The absolute width is non-monotone in the cap, peaking at ±5%** — roughly 1.5 period standard
+deviations (the leg forward vols are 3.3% / 3.9% / 6.6% / 8.5%). Far inside that the payoff saturates
+toward a constant; far outside it approaches a sum of raw returns. Maximum model-free uncertainty
+sits where the cap is most sensitive to the conditional distribution — which is, of course, where
+these products are actually struck.
+
+**The forward-start call is an order of magnitude better behaved.** One chain leg instead of four
+compounds far less marginal freedom: at 0.98 strike the model-free band is 32% of its own midpoint,
+against 292% for the four-period cliquet, and the whole band `[+0.0258, +0.0358]` is only about 1% of
+notional wide. This matters for the §10 usability verdict: *the theory's output is not uniformly
+useless — it is useless in proportion to how many chain legs the payoff has.* A single-period
+forward-start structure is very nearly priceable model-free; a four-period cliquet is not.
+
+*(The `n = 16` numbers, which differ by 10–20%, are in `results/bound_stdout.txt` E6(c–d); §8.1's
+lesson applies — do not read a coarse grid.)*
 
 ### 8.4 The VIX side (stretch goal — scoped, and deliberately not completed)
 
@@ -731,29 +762,44 @@ is the structure real option chains actually have.
 **(b) Does the duality hold computationally on real marginals?** *Yes, to machine precision.* Primal
 equals pathwise semi-static dual to `≤ 3e−15` at every grid size (§5.1), and the extracted hedge
 dominates on every one of 65,536 paths with min slack `−3.7e−16` at a cost matching the bound to
-`1.4e−16` (§7). Nothing about real marginals breaks the machinery.
+`1.4e−16` (§7). Both degenerate cases collapse the band to `≤ 1.9e−16` (§6.1, §8.2b), and the
+supermartingale cone provably and observably collapses onto the martingale cone under equal-mean
+marginals (§8.2) — an instance of attempt 4's mixed-cone result appearing unbidden in real data.
+Nothing about real marginals breaks the machinery.
 
-**(c) Is the theory *computationally* usable as stated?** *Only with the chain-cost reduction.* The
-literal formulation is an LP with `∏_i n_i` variables. At four maturities the largest grid this
-laptop reached was `n = 22`, giving a bound **7.0% below** the converged value and a band **11.1%
-narrower** — i.e. the naive computation is not merely slow, it silently returns a *wrong, too
-narrow* answer that looks perfectly converged if you only run one grid size. The chain decomposition
-(§5.2) removes this exactly and gives a 555× speedup at `n = 16`; it applies precisely to the payoff
-class attempts 6–7 identified (chain costs monitored at quoted maturities), and does **not** apply
-to global-cap cliquets, lookbacks, or anything that is not a sum of consecutive-pair functions. So
-the honest statement is: usable for exactly the payoff family the theory is sharpest on, and
-exponentially hard immediately outside it.
+**(c) Is the theory *computationally* usable as stated?** *Only with the chain-cost reduction, and
+the failure mode is a trap rather than a wall.* The literal formulation is an LP with `∏_i n_i`
+variables. At four maturities the largest grid this laptop reached was `n = 22`, giving a bound
+**7.0% below** the converged value and a band **11.1% narrower** — the naive computation is not
+merely slow, it silently returns a *wrong, too narrow* answer that looks perfectly converged from
+inside a single run. The same under-resolution independently manufactures a **15.5%** disagreement
+between two marginal extractions that actually agree to **0.14%** once converged (§8.1). Anyone
+running this pipeline needs a grid-refinement sweep as a first-class step, not a robustness
+afterthought. The chain decomposition (§5.2) removes the cost exactly and gives a 555× speedup at
+`n = 16`; it applies precisely to the payoff class attempts 6–7 identified (chain costs monitored at
+quoted maturities), and does **not** apply to global-cap cliquets, lookbacks, or anything that is not
+a sum of consecutive-pair functions. So the honest statement is: usable for exactly the payoff family
+the theory is sharpest on, and exponentially hard immediately outside it.
 
 **(d) Is the resulting number *economically* usable?** *No, and this is the most important negative
 finding.* The converged model-free band on the 4-period ±5% cliquet is `[−1.25%, +6.68%]` of
-notional against a naive Black–Scholes point estimate of `0.87%` — a band **9.1× wider than the
-estimate it is supposed to bracket**, and on $10m notional a $792k spread. A dealer would quote this
+notional against a naive Black–Scholes point estimate of `0.87%` — a band **9.07× wider than the
+estimate it is supposed to bracket**, and on $10m notional a $793k spread. A dealer would quote this
 structure inside 50 bp. The bound is *correct* — it is a genuine worst case over every model
-consistent with the observed marginals, and §6.1 confirms it degenerates exactly to quoted prices
-when it should — but "the price is somewhere in a range 16× the dealer's spread" is not a number
-anyone trades on. The marginals alone simply do not pin down a path-dependent payoff, which is the
+consistent with the observed marginals, and §6.1 confirms it degenerates exactly to a point when it
+should — but "the price is somewhere in a range 16× the dealer's spread" is not a number anyone
+trades on. The marginals alone simply do not pin down a path-dependent payoff, which is the
 qualitative fact the MOT literature has always asserted and which this round now quantifies on real
 quotes.
+
+*But the width is structural, not uniform, and that is the actionable part.* §8.3 prices the same
+four marginals against a single-period forward-start call and gets a band **32% of its own
+midpoint** — a number a desk could genuinely use as a risk limit. §8.2b shows why: model-free width
+accumulates per chain leg, and **49% of the cliquet's entire band comes from the single 91-day gap
+between the last two selected maturities**, with the first leg (spot → 27d, no unknown starting
+point) contributing exactly zero. The lever is therefore not resolution, not the smoother, and not a
+better LP — **it is quoting density along the calendar**. A payoff whose monitoring dates are one
+liquid expiry apart is close to model-free priceable; one that steps across a quarter is not.
 
 **The synthesis.** Problem 19's theory is *sound against real data and computationally sound* — but
 what it is sound *about* is a bound too wide to price with. Its realistic use is not as a pricing

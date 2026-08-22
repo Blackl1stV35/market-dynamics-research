@@ -39,3 +39,7 @@ C6  PAYOFF SENSITIVITY (n = 256, method A, martingale cone)
   cliquet cap +0.10 floor -0.10: [-0.0040071, +0.0530145]  width 0.0570217
   cliquet cap +0.05 floor -1.00: [-0.0374321, +0.0184548]  width 0.0558868
   forward-start call (S_T2/S_T1 - 0.98)^+ : [+0.0258356, +0.0357630]  width 0.0099273
+  forward-start call (S_T2/S_T1 - 1.00)^+ : [+0.0093363, +0.0223304]  width 0.0129941
+  forward-start call (S_T2/S_T1 - 1.02)^+ : [+0.0009501, +0.0135504]  width 0.0126002
+
+total wall 912.1 s

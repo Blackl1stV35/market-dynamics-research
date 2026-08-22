@@ -5,8 +5,8 @@ E1/E2  MODEL-FREE BAND FOR THE 4-PERIOD LOCALLY CAPPED/FLOORED CLIQUET
   maturities ['2026-09-18', '2026-10-16', '2026-12-18', '2027-03-19'], S_(T_0) = spot = 7674.3701
      n    paths    rows         sup         inf     width   dual(sup)        gap   wall_s
      8     4096     618    0.050526    0.013472  0.037054    0.050526  -7.63e-17      0.3
-    12    20736    1934    0.055523    0.007600  0.047923    0.055523  -5.55e-17      4.2
-    16    65536    4434    0.059924   -0.004337  0.064261    0.059924  -1.25e-16     42.3
+    12    20736    1934    0.055523    0.007600  0.047923    0.055523  -2.78e-17      3.9
+    16    65536    4434    0.059924   -0.004337  0.064261    0.059924  -2.01e-16     42.5
 
 ================================================================================================
 E3  DEGENERATE SANITY CHECK -- does the LP reproduce a QUOTED option price?
@@ -28,7 +28,7 @@ E4  NAIVE BENCHMARK -- Black-Scholes, piecewise-constant vol on the ATM term str
 ================================================================================================
   ATM total variance w_i    : [0.001112, 0.002595, 0.006911, 0.014104]
   forward variance per leg  : [0.001112, 0.001484, 0.004315, 0.007193]
-  implied ATM vols          : ['3.33%', '5.09%', '8.31%', '11.88%']
+  implied ATM vols          : ['12.26%', '13.13%', '14.63%', '15.70%']
   BS cliquet value = 0.008741  (MC s.e. 3.59e-05, 4,000,000 antithetic paths)
 
 ================================================================================================
@@ -38,7 +38,7 @@ E5  THE SEMI-STATIC SUPERHEDGE THAT ATTAINS THE UPPER BOUND
   cash z                       = +0.00000000
   cost of the hedge  z + sum mu_i(lambda_i) = 0.05992380
   LP primal (worst-case value)              = 0.05992380
-  difference                                = -1.388e-16
+  difference                                = -2.151e-16
   pathwise domination  min_path (hedge - payoff) = -3.747e-16  (must be >= 0)
   paths where the hedge BINDS (slack < 1e-9)     = 3,634 / 65,536
   dynamic rule H: 4,369 nodes, range [-1.4723, +2.6038], 3,407 nonzero
@@ -51,17 +51,10 @@ E5  THE SEMI-STATIC SUPERHEDGE THAT ATTAINS THE UPPER BOUND
 ================================================================================================
 E6  ROBUSTNESS
 ================================================================================================
-Traceback (most recent call last):
-  File "D:\market-dynamics-research\applications\problem19_mot_bridge\run_bound.py", line 336, in <module>
-    main()
-  File "D:\market-dynamics-research\applications\problem19_mot_bridge\run_bound.py", line 326, in main
-    e6_robustness(slices, thetas, F, nfix)
-  File "D:\market-dynamics-research\applications\problem19_mot_bridge\run_bound.py", line 264, in e6_robustness
-    gB, qB, _ = make_marginals(thetas, n, slices=slices, method="B")
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "D:\market-dynamics-research\applications\problem19_mot_bridge\run_bound.py", line 54, in make_marginals
-    q, d = exact_mean_fix(q, grid)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "D:\market-dynamics-research\applications\problem19_mot_bridge\p19b_marginals.py", line 200, in exact_mean_fix
-    raise RuntimeError("not enough mass at the left endpoint to fix the mean")
-RuntimeError: not enough mass at the left endpoint to fix the mean
+  (a) extraction method
+      A (SVI + analytic Breeden-Litzenberger):  [-0.004337, 0.059924]  width 0.064261
+      B (direct arbitrage-free fit, no SVI)  :  [-0.002198, 0.052108]  width 0.054306
+  (b) cone
+      K = {0}  (martingale, correct for a forward-normalised index): [-0.004337, 0.059924]
+      K = R_-   (supermartingale, attempts 1-7's default)         : [-0.004337, 0.059924]
+  (c) cap/floor sensitivity (martingale cone, method A)

@@ -93,6 +93,51 @@ def main():
         log(f"    C2 EXECUTABLE: {nviol_exe} violations (bid_i > ask_j); worst "
             f"ask_j - bid_i = {d_exe.min():+.3e} at kappa = {kk[int(np.argmin(d_exe))]:.4f}")
         log(f"    -> {'CLEAN' if nviol_exe == 0 else 'EXECUTABLE CALENDAR ARBITRAGE PRESENT'}")
+    # ---- C3: where (if anywhere) the SVI-SMOOTHED marginals break convex order,
+    #      and how that region compares with the range the fit actually saw.
+    from p19b_marginals import KGRID
+    from p19b_svi import FIT_MAX_RELSPREAD, FIT_MIN_MID, svi_density_k
+    log()
+    log("=" * 100)
+    log("C3  SAME CHECK ON THE SVI-SMOOTHED MARGINALS -- localising the smoother's own damage")
+    log("=" * 100)
+    xx = np.exp(KGRID)
+    kaps = np.exp(np.linspace(np.log(0.04), np.log(3.0), 4000))
+    puts = []
+    for s in slices:
+        pk = svi_density_k(KGRID, s["svi"]["theta"])
+        puts.append(np.array([float(np.trapezoid(np.maximum(k - xx, 0.0) * pk, KGRID))
+                              for k in kaps]))
+
+    def fitted_kappa_range(s):
+        q = [r for r in s["quotes"]
+             if r["mid"] >= FIT_MIN_MID and (r["ask"] - r["bid"]) / r["mid"] <= FIT_MAX_RELSPREAD]
+        return min(r["K"] for r in q) / s["F"], max(r["K"] for r in q) / s["F"]
+
+    out["svi_pairs"] = []
+    for i in range(len(slices) - 1):
+        d = puts[i + 1] - puts[i]
+        v = d < -1e-14
+        fa, fb = fitted_kappa_range(slices[i]), fitted_kappa_range(slices[i + 1])
+        r = dict(pair=f"{slices[i]['expiry']} -> {slices[i+1]['expiry']}",
+                 n_tested=len(kaps), violations=int(v.sum()),
+                 worst=float(d.min()), worst_kappa=float(kaps[int(np.argmin(d))]),
+                 violation_kappa_lo=float(kaps[v].min()) if v.any() else None,
+                 violation_kappa_hi=float(kaps[v].max()) if v.any() else None,
+                 fitted_kappa_range_i=list(fa), fitted_kappa_range_j=list(fb))
+        out["svi_pairs"].append(r)
+        if v.any():
+            log(f"  {r['pair']}: {int(v.sum())}/{len(kaps)} violations on kappa in "
+                f"[{r['violation_kappa_lo']:.4f}, {r['violation_kappa_hi']:.4f}]; worst "
+                f"{d.min():+.3e} at kappa={r['worst_kappa']:.4f}")
+        else:
+            log(f"  {r['pair']}: no violation over kappa in [0.04, 3.00]")
+        log(f"      fitted kappa ranges: [{fa[0]:.4f}, {fa[1]:.4f}] and [{fb[0]:.4f}, {fb[1]:.4f}]"
+            f"  -> violations begin "
+            f"{'ABOVE both fitted ranges' if v.any() and kaps[v].min() > max(fa[1], fb[1]) else ''}"
+            f"{'above the shorter slice''s fitted range' if v.any() and fa[1] < kaps[v].min() <= fb[1] else ''}"
+            f"{'n/a' if not v.any() else ''}")
+
     with open(os.path.join(RES, "calendar_check.json"), "w") as f:
         json.dump(out, f, indent=1, default=float)
     with open(os.path.join(RES, "calendar_check_log.txt"), "w") as f:
