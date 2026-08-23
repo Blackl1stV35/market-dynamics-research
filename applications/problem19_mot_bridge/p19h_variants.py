@@ -75,8 +75,10 @@ def forwards(kind, ctx):
     """
     cd, i, S_t, h1, h2 = ctx["cd"], ctx["i"], ctx["S_t"], ctx["h1"], ctx["h2"]
     if kind in ("fut", "futlock"):
-        F_W, F_E, dg = forwards_from_futures(ctx["by_date"], ctx["obs"], S_t,
-                                             h1, h2)
+        # `bar` is day t-2: its 08:00-UTC close falls on day t-1, sixteen hours
+        # BEFORE the instant `S_t` is observed.  See p19h_futcurve's header.
+        F_W, F_E, dg = forwards_from_futures(ctx["by_date"], ctx["perp"],
+                                             ctx["bar"], S_t, h1, h2)
         return F_W, F_E, dg
     if kind == "r2":
         c = est_r2(cd, i)

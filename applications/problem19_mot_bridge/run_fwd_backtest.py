@@ -39,7 +39,8 @@ from p19f_shortchain import (SPX_FS, cached_marginals, fit_slices_cached,
 from p19g_costs import (FEE_OPT_TAKER, MKT_REL_SPREAD, MKT_SPREAD_FRAC_SPOT,
                         option_delivery_cost, option_leg_cost)
 from p19h_forward import daily_carry
-from p19h_futcurve import forwards_from_futures, load_futures
+from p19h_futcurve import (BAR_LAG_DAYS, forwards_from_futures, load_futures,
+                           load_perp_closes)
 from p19h_variants import (MKT_PERP_REL_SPREAD, forwards, futures_programme,
                            leg_rates, perp_programme)
 
@@ -54,6 +55,10 @@ VARIANTS = (sys.argv[3].split(",") if len(sys.argv) > 3 else
 # written as `fwd_backtest_btc_part<i>.json` and merged by `run_fwd_merge.py`.
 PART = int(sys.argv[4]) if len(sys.argv) > 4 else 0
 NPARTS = int(sys.argv[5]) if len(sys.argv) > 5 else 1
+# An optional output tag, so a SUBSET of variants can be re-run without
+# clobbering a completed sweep; `run_fwd_vmerge.py` folds the tagged file's
+# variant columns back into the main record set, date by date.
+OUTTAG = sys.argv[6] if len(sys.argv) > 6 else ""
 SHAPE_EXP = date(2026, 9, 25)
 H1D, H2D = 30, 60
 Z = (SPX_FS["k"] - 1.0) / leg_sigma(SPX_FS["T1"], SPX_FS["T2"], SPX_FS["fwd_vol"])
@@ -68,6 +73,7 @@ ds = sorted(ix)
 pos = {d: i for i, d in enumerate(ds)}
 cd = daily_carry(ix, ds)
 by_date, fmeta = load_futures()
+perp = load_perp_closes()
 dates = [d for d in sorted(dv) if d in pos]
 
 log(f"L0  {CCY.upper()} forward-construction sweep, n = {NGRID}, step {STEP} d, "
@@ -91,7 +97,11 @@ if NPARTS > 1:
         f"({todo[0]} .. {todo[-1]})")
 for nn, d in enumerate(todo):
     i = pos[d]
-    if i == 0 or i + H2D - 1 >= len(ds):
+    # BAR_LAG_DAYS of history is needed so the futures bar read is strictly
+    # older than the observation instant; a date without it is SKIPPED rather
+    # than served a stale-or-future bar.  The archive starts 2021-03-01 and the
+    # first backtest date is 2021-03-24, so this never fires in practice.
+    if i < BAR_LAG_DAYS or i + H2D - 1 >= len(ds):
         continue
     obs = ds[i - 1]
     S_t = ix[obs][0]
@@ -109,12 +119,15 @@ for nn, d in enumerate(todo):
     xi = max(S_E / S_W - k_t, 0.0)           # identical across variants
     idx = np.array([ix[ds[j]][0] for j in range(i, i + H2D)], float)
     fnd = np.array([ix[ds[j]][1] for j in range(i, i + H2D)], float)
-    # the forward the market quotes AT W for delivery at E -- read from the
-    # futures curve observed at W, i.e. information available when the dynamic
-    # leg is actually opened.  Used only by `futlock`.
-    obsW = ds[i + H1D - 1]
-    fW2, _, dgW = forwards_from_futures(by_date, obsW, S_W, H1D, H2D)
-    ctx = dict(cd=cd, i=i, S_t=S_t, obs=obs, by_date=by_date, h1=H1D, h2=H2D)
+    # the forward the market quotes AT W for delivery at E.  Read from the
+    # futures bar dated (W - 2), whose 08:00-UTC close falls on day W-1 --
+    # information available when the dynamic leg is actually opened at W, on
+    # exactly the same convention as the trial's own observation.
+    barW = ds[i + H1D - 1 - (BAR_LAG_DAYS - 1)]
+    fW2, _, dgW = forwards_from_futures(by_date, perp, barW, S_W, H1D, H2D)
+    bar = ds[i - BAR_LAG_DAYS]
+    ctx = dict(cd=cd, i=i, S_t=S_t, obs=obs, bar=bar, perp=perp,
+               by_date=by_date, h1=H1D, h2=H2D)
 
     base = dict(t=d, dvol=dv[d], k=k_t, S_t=S_t, S_W=S_W, S_E=S_E,
                 payoff=xi, sig=sig_t)
@@ -259,9 +272,10 @@ else:
 
 OUT = dict(ccy=CCY, ngrid=NGRID, step=STEP, variants=VARIANTS, n=len(recs),
            equivalence=eq, records=recs)
-with open(os.path.join(RES, f"fwd_backtest_{CCY}.json"), "w") as f:
+suf = f"_{OUTTAG}" if OUTTAG else ""
+with open(os.path.join(RES, f"fwd_backtest_{CCY}{suf}.json"), "w") as f:
     json.dump(OUT, f, default=float)
 log("")
-log(f"    raw records -> results_crypto/fwd_backtest_{CCY}.json "
-    f"(reporting is in run_fwd_report.py)")
-dump_log(f"fwd_backtest_{CCY}_log.txt")
+log(f"    raw records -> results_crypto/fwd_backtest_{CCY}{suf}.json "
+    f"({'fold in with run_fwd_vmerge.py' if OUTTAG else 'reporting is in run_fwd_report.py'})")
+dump_log(f"fwd_backtest_{CCY}{suf}_log.txt")

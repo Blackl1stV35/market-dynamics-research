@@ -1,25 +1,28 @@
-K1  dated-futures coverage.  294/313 instruments fetched, 2251 distinct observation dates
+K1  dated-futures coverage.  294/313 instruments fetched, 2251 distinct bar dates
+    bars are 08:00-UTC aligned, so the bar read is dated t-2 (its close falls at 08:00 on day t-1, 16 h before S_t is observed) and the
+    basis denominator is the PERPETUAL's own bar from the same date, so that
+    numerator and denominator share one clock.  See p19h_futcurve's header.
     endpoint get_tradingview_chart_data (public, unauthenticated), pulled 2026-08-23T15:43:42Z
 
     275/275 backtest dates have a usable dated-futures curve (100.0%)
     contracts quoted on the observation day: mean 6.8, min 4, max 8
-    shortest / longest listed maturity: mean 2.3 d / 312.8 d
+    shortest / longest listed maturity: mean 3.0 d / 313.5 d
     maturity gap the 30-day target is interpolated ACROSS: mean 28.6 d, median 28.0, p90 35.0, max 84.0
-    maturity gap the 60-day target is interpolated ACROSS: mean 61.8 d, median 63.0, p90 91.0, max 98.0
+    maturity gap the 60-day target is interpolated ACROSS: mean 62.1 d, median 63.0, p90 91.0, max 98.0
     mode_W: interp 275
     mode_E: interp 275
 
 K2  the implied LEG carry over [W, E], per day, in bp
     construction                                        mean        sd        p5       p95
     round 2: one day's perpetual funding, held flat     +1.36      3.42     -0.75     +6.38
-    dated futures, maturity-interpolated               +1.93      1.51     +0.10     +4.64
+    dated futures, maturity-interpolated               +1.93      1.50     +0.03     +4.81
     (realised perpetual funding over [W, E])           +1.28      2.08     -1.30     +5.44
 
 K3  FORECAST ERROR against realised perpetual funding over [W, E),
     in bp of log-carry over the 30-day leg.  err = 30*(estimate - realised)
     construction                                        mean        SD        p5       p95      MAE
     round 2: one day's perpetual funding, held flat     +2.49    109.66   -137.75   +182.02    69.74
-    dated futures, maturity-interpolated              +19.55     68.25    -94.53   +140.01    52.50
+    dated futures, maturity-interpolated              +19.49     69.04   -100.04   +131.99    53.34
 
     NOTE, and it decides how this table should be read: a dated future is
     NOT trying to forecast perpetual funding.  If the dynamic leg is run ON

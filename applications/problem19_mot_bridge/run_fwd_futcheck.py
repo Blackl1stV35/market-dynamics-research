@@ -22,7 +22,8 @@ import numpy as np
 from p19e_backtest import load_dvol, load_index
 from p19e_deribit import RES, dump_log, log
 from p19h_forward import daily_carry
-from p19h_futcurve import forwards_from_futures, implied_leg_carry, load_futures
+from p19h_futcurve import (BAR_LAG_DAYS, forwards_from_futures,
+                           implied_leg_carry, load_futures, load_perp_closes)
 
 CCY = "btc"
 H1D, H2D = 30, 60
@@ -34,9 +35,14 @@ pos = {d: i for i, d in enumerate(ds)}
 cd = daily_carry(ix, ds)
 dv = load_dvol(CCY)
 by_date, meta = load_futures()
+perp = load_perp_closes()
 
 log(f"K1  dated-futures coverage.  {meta['found']}/{meta['tried']} instruments "
-    f"fetched, {len(by_date)} distinct observation dates")
+    f"fetched, {len(by_date)} distinct bar dates")
+log(f"    bars are 08:00-UTC aligned, so the bar read is dated t-{BAR_LAG_DAYS} "
+    f"(its close falls at 08:00 on day t-1, 16 h before S_t is observed) and the")
+log("    basis denominator is the PERPETUAL's own bar from the same date, so that")
+log("    numerator and denominator share one clock.  See p19h_futcurve's header.")
 log(f"    endpoint {meta['endpoint']}, pulled {meta['pulled_utc'][:19]}Z")
 log("")
 
@@ -44,11 +50,12 @@ dates = [d for d in sorted(dv) if d in pos][::STEP]
 rows, miss = [], []
 for d in dates:
     i = pos[d]
-    if i == 0 or i + H2D - 1 >= len(ds):
+    if i < BAR_LAG_DAYS or i + H2D - 1 >= len(ds):
         continue
     obs = ds[i - 1]                       # the day whose close IS S_t
+    bar = ds[i - BAR_LAG_DAYS]            # the futures/perp bar that is ex ante
     S_t = ix[obs][0]
-    F_W, F_E, dg = forwards_from_futures(by_date, obs, S_t, H1D, H2D)
+    F_W, F_E, dg = forwards_from_futures(by_date, perp, bar, S_t, H1D, H2D)
     r2_c = cd[i]
     if not dg["ok"]:
         miss.append(d)
@@ -57,12 +64,12 @@ for d in dates:
     # how wide is the maturity gap the interpolation has to span?  A target
     # bracketed by contracts 9 and 93 days out is a weaker observation than one
     # bracketed by contracts 28 and 37 days out, and the note should say which.
-    taus = [r[0] for r in (by_date.get(obs) or [])]
+    taus = [r[0] for r in (by_date.get(bar) or [])]
     def _brk(tt):
         lo = max([x for x in taus if x <= tt], default=float("nan"))
         hi = min([x for x in taus if x >= tt], default=float("nan"))
         return hi - lo
-    rows.append(dict(t=d, obs=obs, S_t=S_t, F_W=F_W, F_E=F_E,
+    rows.append(dict(t=d, obs=obs, bar=bar, S_t=S_t, F_W=F_W, F_E=F_E,
                      brk_W=_brk(float(H1D)), brk_E=_brk(float(H2D)),
                      n_contracts=dg["n_contracts"], mode_W=dg["mode_W"],
                      mode_E=dg["mode_E"], tau_min=dg["tau_min"],

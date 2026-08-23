@@ -42,7 +42,7 @@ from p19e_hedge import calibrate_to_dvol, leg_hedge
 from p19f_shortchain import (SPX_FS, cached_marginals, fit_slices_cached,
                              leg_sigma)
 from p19h_forward import daily_carry
-from p19h_futcurve import load_futures
+from p19h_futcurve import BAR_LAG_DAYS, load_futures, load_perp_closes
 from p19h_variants import forwards, leg_rates
 
 CCY = "btc"
@@ -60,13 +60,14 @@ ix0 = load_index(CCY)
 ds = sorted(ix0)
 pos = {d: i for i, d in enumerate(ds)}
 by0, _ = load_futures()
+perp0 = load_perp_closes()
 
 TEST_DATES = ["2021-09-15", "2022-06-08", "2023-01-18", "2023-11-01",
               "2024-07-10", "2025-03-05", "2025-12-03", "2026-05-06"]
 TEST_DATES = [d for d in TEST_DATES if d in pos and d in dv]
 
 
-def corrupt(ix, by, cut_idx, mode):
+def corrupt(ix, by, perp, cut_idx, mode):
     """Path-varying corruption of the funding archive and the futures curve.
 
     `mode="after"` touches only records dated strictly after `ds[cut_idx]`;
@@ -82,6 +83,8 @@ def corrupt(ix, by, cut_idx, mode):
             return j == cut_idx          # exactly the observation day, t-1
         if mode == "at_t":
             return j == cut_idx + 1      # exactly day t -- what round 2 peeks at
+        if mode == "at_bar":
+            return j == cut_idx - 1      # day t-2 -- the futures bar `fut` reads
         raise ValueError(mode)
 
     ix2 = {}
@@ -100,14 +103,22 @@ def corrupt(ix, by, cut_idx, mode):
             by2[d] = [(t, F * f, nm) for (t, F, nm) in lst]
         else:
             by2[d] = list(lst)
-    return ix2, by2
+    # the perpetual bar is the basis DENOMINATOR, so corrupting only the
+    # numerator would leave a detectable signal for the wrong reason; both move.
+    perp2 = {}
+    for d, v in perp.items():
+        j = pos.get(d)
+        perp2[d] = v * float(np.exp(-0.0015 * np.sin(0.07 * ((j or 0) - cut_idx)))) \
+            if (j is not None and hit(j)) else v
+    return ix2, by2, perp2
 
 
-def evaluate(ix, by, d):
+def evaluate(ix, by, perp, d):
     """Every ex-ante quantity for one date, under one (possibly corrupt) world."""
     i = pos[d]
     cd = daily_carry(ix, ds)
     obs = ds[i - 1]
+    bar = ds[i - BAR_LAG_DAYS]
     S_t = ix[obs][0]
     S_W = ix[ds[i + H1D - 1]][0]
     c = calibrate_to_dvol(TH0, dv[d] / 100.0)
@@ -116,7 +127,8 @@ def evaluate(ix, by, d):
     idxp = np.array([ix[ds[j]][0] for j in range(i, i + H2D)], float)
     fndp = np.array([ix[ds[j]][1] for j in range(i, i + H2D)], float)
     out = dict(k=k_t, S_t=S_t)
-    ctx = dict(cd=cd, i=i, S_t=S_t, obs=obs, by_date=by, h1=H1D, h2=H2D)
+    ctx = dict(cd=cd, i=i, S_t=S_t, obs=obs, bar=bar, perp=perp,
+               by_date=by, h1=H1D, h2=H2D)
     for v in VARIANTS:
         F_W, F_E, _ = forwards(v, ctx)
         Rm = (g[None, :] * F_E) / (g[:, None] * F_W)
@@ -143,7 +155,7 @@ _BASE = {}
 def base_for(d):
     """The uncorrupted world, computed once per date and shared by all modes."""
     if d not in _BASE:
-        _BASE[d] = evaluate(ix0, by0, d)
+        _BASE[d] = evaluate(ix0, by0, perp0, d)
     return _BASE[d]
 
 
@@ -159,13 +171,20 @@ MODEHDR = {
              "(section 1.4)",
              "required: 0 for every strictly-trailing estimator; ROUND 2's OWN "
              "MUST MOVE,\n              and that movement IS the look-ahead"),
-    "at_obs": ("N3     corrupting the OBSERVATION day t-1 -- the last fully "
-               "observed day",
-               "required: > 0 for every estimator whose window contains t-1 "
-               "(`last`, every\n              trailing mean, and the futures "
-               "curve); 0 for `r2`, which reads day t"),
+    "at_obs": ("N3     corrupting the OBSERVATION day t-1 -- the last funding "
+               "day fully in the past",
+               "required: > 0 for every funding estimator whose window contains "
+               "t-1 (`last`\n              and every trailing mean); 0 for `r2`, "
+               "which reads day t, and 0 for\n              `fut`, which reads "
+               "the 08:00-aligned bar dated t-2 -- earlier still"),
+    "at_bar": ("N3b    corrupting day t-2 -- the futures/perpetual BAR whose "
+               "08:00-UTC close\n       is the dated-futures variant's own "
+               "observation",
+               "required: > 0 for `fut` (it must read the bar it claims to); "
+               "0 for `r2` and\n              `last`, whose single days are t "
+               "and t-1"),
 }
-for mode in ("after", "at_t", "at_obs"):
+for mode in ("after", "at_t", "at_obs", "at_bar"):
     agg = {v: dict(dF_W=0.0, dF_E=0.0, dsup=0.0, dinf=0.0, dgross=0.0)
            for v in VARIANTS}
     dk = 0.0
@@ -173,8 +192,11 @@ for mode in ("after", "at_t", "at_obs"):
     for d in TEST_DATES:
         i = pos[d]
         base = base_for(d)
-        ixc, byc = corrupt(ix0, by0, i - 1, mode)     # cut at the OBSERVATION day
-        pert = evaluate(ixc, byc, d)
+        # the cut sits at day t-1 -- the last instant fully in the past when
+        # S_t is observed.  `at_t` then probes day t, `at_obs` day t-1, and
+        # `after` everything strictly later than t-1.
+        ixc, byc, perpc = corrupt(ix0, by0, perp0, i - 1, mode)
+        pert = evaluate(ixc, byc, perpc, d)
         dk = max(dk, abs(pert["k"] - base["k"]))
         dS = max(dS, abs(pert["S_t"] - base["S_t"]))
         for v in VARIANTS:
@@ -202,8 +224,12 @@ ok2 = all(res["after"]["agg"][v]["dgross"] > 0.0 for v in VARIANTS)
 ok1b = all(res["at_t"]["agg"][v]["dF_W"] == 0.0 for v in HONEST)
 r2_moves = res["at_t"]["agg"]["r2"]["dF_W"] > 0.0
 ok3 = all(res["at_obs"]["agg"][v]["dF_W"] > 0.0
-          for v in VARIANTS if v != "r2")
-r2_still = res["at_obs"]["agg"]["r2"]["dF_W"] == 0.0
+          for v in ("last", "trail7", "trail30", "trail60"))
+r2_still = (res["at_obs"]["agg"]["r2"]["dF_W"] == 0.0
+            and res["at_obs"]["agg"]["fut"]["dF_W"] == 0.0)
+ok3b = (res["at_bar"]["agg"]["fut"]["dF_W"] > 0.0
+        and res["at_bar"]["agg"]["r2"]["dF_W"] == 0.0
+        and res["at_bar"]["agg"]["last"]["dF_W"] == 0.0)
 
 log(f"N1   no look-ahead for the honest estimators "
     f"({', '.join(HONEST)}):        {'PASS' if ok1 else 'FAIL'}")
@@ -211,8 +237,10 @@ log(f"N2   the test has teeth (realised funding does move):                    "
     f"{'PASS' if ok2 else 'FAIL'}")
 log(f"N1b  honest estimators ignore day t; round 2's own DOES read it:         "
     f"{'PASS' if (ok1b and r2_moves) else 'FAIL'}")
-log(f"N3   every honest estimator genuinely reads day t-1; round 2's does not:  "
+log(f"N3   every trailing funding estimator reads day t-1; r2 and fut do not:  "
     f"{'PASS' if (ok3 and r2_still) else 'FAIL'}")
+log(f"N3b  the dated-futures variant reads the bar dated t-2, and only it does: "
+    f"{'PASS' if ok3b else 'FAIL'}")
 log("")
 log("    N1b is the mechanical confirmation of section 1.4.  Corrupting day t --")
 log("    the 24 hours that have NOT happened at the moment S_t is observed -- moves")
@@ -225,8 +253,8 @@ log("    day, not merely one day too few.")
 
 with open(os.path.join(RES, "fwd_c5_btc.json"), "w") as f:
     json.dump(dict(dates=TEST_DATES, res=res, N1=ok1, N2=ok2,
-                   N1b=bool(ok1b and r2_moves), N3=bool(ok3 and r2_still)),
-              f, indent=1, default=float)
+                   N1b=bool(ok1b and r2_moves), N3=bool(ok3 and r2_still),
+                   N3b=bool(ok3b)), f, indent=1, default=float)
 log("")
 log("    -> results_crypto/fwd_c5_btc.json")
 dump_log("fwd_c5_btc_log.txt")
