@@ -381,9 +381,36 @@ and its forecast error against realised **perpetual** funding, in bp over the 30
 
 *(to be written)*
 
-## 5. No-look-ahead
+## 5. No-look-ahead — checked mechanically, with teeth in both directions
 
-*(to be written)*
+This thread has guarded against look-ahead in every round, and §1.4 records that it nevertheless
+carried a real one through four independent audits. So the standard here is deliberately higher
+than "the estimator is written to be trailing".
+
+**Round 2's own C5 could not have caught this round's subject.** It corrupts each date's future
+**index levels** and requires the bound, the strike and `S_t` to come back bit-identical. It passes,
+and it never touches the funding series or the futures curve — which is exactly why §1.4's one-day
+peek in `carry_d` survived it.
+
+`run_fwd_c5.py` is C5 rebuilt for the forward construction, with **three** requirements rather than
+two, on 8 dates spanning 2021-09-15 → 2026-05-06, each with its own past/future corrupted separately
+(a single global corruption would poison later dates' own trailing windows and the test would fail
+for the wrong reason):
+
+| | what is corrupted | what must happen |
+|---|---|---|
+| **N1** | every funding record **and** every dated-futures bar dated strictly **after** the observation instant (24:00 UTC of day `t−1`) | `F_W`, `F_E`, `sup`, `inf`, `k_t`, `S_t` all **bit-identical** |
+| **N2** | the same corruption | the realised funding cost **must move** — otherwise N1 is vacuous |
+| **N3** | records dated strictly **before** the observation instant | every averaging estimator and the futures curve **must move** |
+
+**N3 is new to this thread and it is the one that matters most here.** An estimator that silently
+ignored its own trailing window — a plausible off-by-one — would pass N1 *trivially*. N3 is what
+separates "correctly ex ante" from "not reading the data at all". Round 2's C5 had no analogue of
+it, and its own first version failed the N2-style teeth check (a common multiplicative corruption
+cancels in a ratio payoff) and reported its own failure; the corruption used here is **path-varying**
+from the start for exactly that reason.
+
+RESULTS_C5_PLACEHOLDER
 
 ## 6. Is the problem more fundamental than the estimator?
 
