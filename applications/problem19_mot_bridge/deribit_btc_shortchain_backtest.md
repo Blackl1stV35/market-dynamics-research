@@ -515,7 +515,21 @@ different payoff, on a different leg, with a different normalisation. **The info
 model-free band is a property of the payoff's scale relative to the underlying's volatility, not of
 the market.**
 
-**On the practical question.** *(to be filled)*
+**On the practical question — no, and by more than an order of magnitude, but the gap is now
+measured rather than remembered.** Rounds 1–4 all closed by comparing the band to a *recalled*
+dealer spread. This round compares it to the quotes: the real 2026-10-30 BTC chain trades at a
+**median 0.100% of spot / 2.53% of premium** across the 23 OTM strikes in `κ ∈ [0.85, 1.15]`. The
+vol-matched 2-leg band is **33× that absolute spread and 14× that relative spread**, against
+**232×** absolute for the 4-leg cliquet. So the short chain buys roughly a **7× improvement** and
+still leaves the model-free price "known to within fourteen market spreads". Both multiples are
+lower bounds on the real gap (§3.1) — a desk quotes an exotic wider than a listed vanilla — but
+nothing in free data says how much wider, and a 14× gap is not closed by that adjustment.
+
+The one number that *did* cross into usefulness is the model-risk one: the band is **0.36× the naive
+Black–Scholes point estimate it brackets**, against 9.07× (SPX) and 30.0× (BTC) for the 4-leg
+cliquets. "The ATM-vol price could be wrong by ±18% of itself and still be consistent with every
+quoted option" is a sentence a risk desk can act on. "The price is somewhere in a 14-spread range"
+is not a sentence a market maker can quote.
 
 **On the historical backtest.** *(to be filled)*
 
