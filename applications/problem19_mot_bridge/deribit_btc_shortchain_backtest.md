@@ -969,7 +969,38 @@ cliquets. "The ATM-vol price could be wrong by ±18% of itself and still be cons
 quoted option" is a sentence a risk desk can act on. "The price is somewhere in a 14-spread range"
 is not a sentence a market maker can quote.
 
-**On the historical backtest.** *(to be filled)*
+**On the historical backtest — the measure-free prediction survives a test that was, for the first
+time, actually sharp.** Over 275 weekly dates and 5.3 years of real BTC outcomes the mean realised
+payoff `+0.118822` sits inside the mean model-free band `[+0.088731, +0.128501]`, at **0.60 σ** below
+the upper endpoint. Round 1 was explicit that its own version of this test was weak — "a band 8.3×
+the realised mean is not hard to land inside". The forward-start structure's upper bound is
+**1.08×** the realised mean, so a five-year average 10% higher would have breached a bound that a
+pathwise argument says holds under *every* measure. It did not. That is the sharpest confrontation
+between attempts 1–7 and realised data in five rounds — and `0.60 σ` is close enough that it should
+be read as *"consistent, and no longer trivially so"*, not as confirmation with room to spare (see
+§4.6 for the frozen-shape sensitivity, which is the same size as the margin).
+
+The backtest also produced two structural results neither round found alone. **(a)** The band's
+absolute width is almost a deterministic function of the implied-vol level (`R² = 0.98` on DVOL),
+and its *relative* width is flat across a 3.7× DVOL range — so you cannot wait for a calm market to
+make the bound usable. **(b)** The safe continuum extension of a discrete MOT dual is
+curvature-dependent and side-dependent: for the convex forward-start payoff the **superhedge**
+extends safely (3/275 violations, worst `−8e−5`) while the **sub-hedge** does not (110/275); round
+1's capped/floored payoff, which has a concave region, shows the mirror image (13 vs 6). Round 1's
+"`n = 96` is enough to price this and not enough to hedge it" survives with the sharper statement
+that *which* hedge it is not enough for is set by the sign of the second derivative.
+
+**On the calendar-density lever — SPX round 1's conjecture is confirmed in direction and refuted in
+magnitude.** That round closed by asserting, without measuring, that "a payoff whose monitoring
+dates are one liquid expiry apart is close to model-free priceable". Deribit's daily expiries make
+it measurable. Across real quoted legs of **1, 1, 2, 7, 14 and 35 days**, `width/σ_leg` is constant
+to within 15% (0.262–0.300) and the band does shrink like `√T`, from 3.32% of notional at 35 days to
+**0.68% at one day**. But the ratio that matters improves only about **2×** (33.2× → 13.4–17.1× the
+quoted spread), non-monotonically, because Deribit's spread schedule is a step function that stops
+falling at 0.040% of spot. And the *relative* improvement (14.3× → 3.1×) is a mirage: `width/mid`
+actually **rises** at the short end (0.361 → 0.397–0.435); the whole gain comes from the market's own
+relative spread widening from 2.53% to 12.92% on cheap short-dated options. **There is no leg short
+enough on any real calendar to make this structure quotable.**
 
 **On ETH.** *(to be filled)*
 
