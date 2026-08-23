@@ -897,7 +897,8 @@ Attempt 4's collapse theorem observed for the third time on real data, now on a 
 
 **C5 — no look-ahead, checked mechanically rather than asserted, and this is new.** For each of a
 handful of historical dates, the panel is rebuilt with **that date's own future** corrupted (every
-index level from `t` onward multiplied by 1.37) and every quantity recomputed. The bound, the
+index level strictly after that date's own `S_t` print scaled by a *path-varying* factor) and every
+quantity recomputed. The bound, the
 strike, and `S_t` must be **bit-identical**; the realised payoff must **change**, otherwise the test
 has no teeth. The corruption has to be applied separately per date — a single global corruption
 would also poison the `S_t` of every later date and the test would fail for the wrong reason.
