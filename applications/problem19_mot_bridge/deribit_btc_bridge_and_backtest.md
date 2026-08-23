@@ -613,3 +613,44 @@ opposite reason. No transaction costs anywhere.
 ## 9. Verdict
 
 ## 10. Reproducing this
+
+Everything is committed: the data (`data_crypto/`, ~1.6 MB, with `PROVENANCE.md`), the code, and the
+machine output (`results_crypto/`). All Deribit endpoints used are **public and unauthenticated** —
+no API key, secret or token appears anywhere in this directory, and the whole tree was scanned for
+credential-like patterns before push.
+
+```
+cd applications/problem19_mot_bridge
+
+# 1. data (only needed to refresh; the committed pull is self-contained)
+python p19e_fetch.py            # chain, DVOL history, perp charts, settlements
+python p19e_fetch_funding.py    # historical index + carry from the funding archive
+
+# 2. data quality, the USD-conversion convention, parity          -> crypto_inspect_log.txt
+python run_crypto_inspect.py
+
+# 3. marginals, density verification, peacock                     -> crypto_marginals_log.txt
+python run_crypto_marginals.py
+
+# 4. the bound, to n = 320 (~7 min)                               -> crypto_bound_log.txt
+python run_crypto_bound.py
+
+# 5. the five sanity checks + the cap sweep (~5 min)              -> crypto_checks_log.txt
+python run_crypto_checks.py
+
+# 6. THE HISTORICAL BACKTEST                                      -> crypto_dvol_backtest_log.txt
+python run_crypto_dvol_backtest.py
+
+# 7. the bootstrap null and the power analysis (~4 min)           -> crypto_dvol_power_log.txt
+python run_crypto_dvol_power.py
+
+# 8. the walk-forward hedge backtest (~30 min)                    -> crypto_hedge_log.txt
+python run_crypto_hedge.py
+```
+
+Reused from rounds 1–3, unchanged and imported rather than copied: `p19b_svi.py` (Black-76, SVI,
+Durrleman, analytic Breeden–Litzenberger), `p19b_marginals.py` (grid construction, barycentric
+projection, exact mean repair), `p19b_chain.py` (the chain-decomposed LP and the two-marginal
+martingale/supermartingale MOT solver). New in this round: `p19e_fetch.py`,
+`p19e_fetch_funding.py`, `p19e_deribit.py`, `p19e_slices.py`, `p19e_backtest.py`, `p19e_hedge.py`.
+
