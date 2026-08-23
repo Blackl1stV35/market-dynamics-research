@@ -613,7 +613,30 @@ is not a sentence a market maker can quote.
 
 **On ETH.** *(to be filled)*
 
-**What this round adds to the four before it.** *(to be filled)*
+**What this round adds to the four before it.** Three things, and one of them is a correction of
+emphasis rather than a new number.
+
+1. **A measured spread, not a remembered one.** Every previous round in this thread closed by
+   comparing the model-free band against a dealer spread quoted from memory ("inside 50 bp"). This
+   round compares it against the actual quotes in the actual file, at the actual maturity, in two
+   dimensionally-clean ways. The conclusion is the same conclusion — *too wide* — but it is now a
+   measurement with a number attached and a stated direction of bias.
+2. **The 2-leg lever is real and quantified, on two crypto assets.** SPX round 1 observed it in one
+   line of a sensitivity table. Here it is the object of study: like-for-like leg, vol-matched
+   strike, converged grid, two assets, 275 historical dates, and a `σ_leg` normalisation under which
+   SPX, BTC and ETH agree to ~2%.
+3. **`C3` isolates what the band actually is.** The identical contract moved one maturity earlier —
+   so that it starts from today's known spot — has a band of **exactly zero**. Every basis point of
+   the 3.3% is the price of not knowing `S(T_1)`. That is a sharper statement of the MOT literature's
+   qualitative claim than anything in rounds 1–4, and it is what makes §3.4's calendar-density
+   question the right next question rather than a fishing expedition.
+
+**The correction of emphasis.** Rounds 1–4 kept concluding "the theory is sound and the number is
+too wide", with the implication that a better-chosen payoff might fix it. This round chose the
+best-behaved payoff the theory has — the shortest possible chain, at the best moneyness, on the
+densest part of a real calendar — and the number improved by 7× and stayed a factor of 14 away.
+**The width is not a payoff-selection problem. It is what one unknown intermediate price costs, and
+the only thing that buys it down is knowing that price better — i.e. quoting closer together.**
 
 ## 9. Reproducing this
 
