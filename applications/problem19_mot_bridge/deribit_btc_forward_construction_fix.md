@@ -388,7 +388,55 @@ and its forecast error against realised **perpetual** funding, in bp over the 30
 
 ## 4. The full cost-adjusted walk-forward, per candidate
 
-*(to be written)*
+### 4.1 What is held fixed, and the equivalence check that proves it
+
+Round 2's 275 weekly BTC dates, 2021-03-24 → 2026-06-24, `n = 96`, **everything about the physics
+unchanged and everything about the costs unchanged** — `p19g_costs.py` is imported byte for byte,
+including every fee rate, the 12.5%-of-premium cap, the Carr–Madan strip decomposition, the
+delivery-fee pricer and the slippage brackets. The **only** thing that varies is `F_W` and `F_E`.
+
+Every variant is run **inside one loop, off one set of marginals per date**, so the comparison is
+not confounded by anything: the strike `k_t`, the realised payoff `ξ_t`, the DVOL calibration and
+the discretised marginals are literally the same objects for all seven.
+
+`run_fwd_backtest.py` re-implements round 2's per-date loop for the same reason round 3 did, so the
+first thing it does is prove it did not drift. Variant `r2` against round 3's own committed
+per-date records, produced by a **different script**:
+
+RESULTS_L0_PLACEHOLDER
+
+### 4.2 The forward each variant produces, and the carry-forecast error it leaves
+
+RESULTS_M1_PLACEHOLDER
+
+### 4.3 The itemised cost
+
+RESULTS_M2_PLACEHOLDER
+
+### 4.4 The measure-free check, round 3's hard version
+
+Round 3 §5.3 argued — correctly, and against its own convenience — that the right cost-adjusted
+version of round 2 §4.4 is the **hard** one: not *"is the payoff inside a cost-widened band"*
+(costs make that easier and it re-tests nothing) but *"could a desk charging the **frictionless**
+model-free upper bound have delivered the payoff **and** paid its costs?"*. That framing is
+inherited unchanged, and so is round 3's own framing point:
+
+> `E^P[ξ] ≤ sup` is a statement about the **law of ξ**. Transaction costs do not change that law,
+> and neither does the forward construction. **The theorem is untouched.** What is tested below is
+> the *trading* reading of the same inequality.
+
+RESULTS_M3_PLACEHOLDER
+
+### 4.5 THE HEADLINE — the superhedge's slack, net of costs
+
+This is the table the round exists to produce. Round 2 frictionless: **3/275** loss-making.
+Round 3 with real costs: **64–96/275**. Does a better forward bring that back?
+
+RESULTS_M4_PLACEHOLDER
+
+### 4.6 The cost-widened executable band
+
+RESULTS_M6_PLACEHOLDER
 
 ## 5. No-look-ahead — checked mechanically, with teeth in both directions
 
