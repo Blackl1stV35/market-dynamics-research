@@ -290,7 +290,86 @@ modelled at all because the number of legs a Deribit combo accepts is far below 
 
 ## 4. The dynamic leg — rebalancing fees and funding
 
-*(section to be written)*
+This is the piece the task flagged as "the more complex and more important", on the strength of round
+2 §6 C1's `Δ ∈ [0, +72]`. Three separate things turn out to be true, and only the third is a real
+problem.
+
+### 4.1 The rebalancing frequency is zero, and that is structural
+
+There is no rebalancing to price. The dual's `delta` depends on `X_W` alone, so the dynamic position
+is **opened once at `W` and closed once at `E`** — a buy-and-hold forward position for the whole
+30-day leg. Over a complete trial the trader sends:
+
+| ticket | when | instrument |
+|---|---|---|
+| 1 | `t` | option strip, W expiry |
+| 2 | `t` | option strip, E expiry |
+| 3 | `t` | perpetual — net of `phi`'s and `psi`'s linear parts |
+| 4 | `W` | perpetual — adjust to `psi`'s linear part **+** `delta(X_W)` |
+| 5 | `W` | (the `phi` strip settles — delivery fee, no ticket) |
+| 6 | `E` | perpetual — close |
+| 7 | `E` | (the `psi` strip settles — delivery fee, no ticket) |
+
+**Three perpetual tickets and zero rebalances.** Whatever else costs money here, "the rebalancing
+cost of the dynamic hedge" is not a large line item, and it cannot be made smaller by rebalancing
+less often — it is already at the minimum the structure allows.
+
+### 4.2 The `+72` is a grid artefact; the position actually run is under one unit of notional
+
+Round 2 §6 C1 and A7b report `Δ` running to `+72` and call it "the one respect in which the
+forward-start structure is worse to deploy than the cliquet". Measuring the profile against the
+marginal it lives under, and then netting it against the static legs' own forward positions, changes
+that picture substantially (`fee_bound_btc_log.txt`, G1/G3, `n = 256`):
+
+| | superhedge | sub-hedge |
+|---|---|---|
+| `Δ` min / max over the grid | 0.0000 / **71.978** | −0.0000 / 1.958 |
+| `Δ` at the money (`x = 1`) | **1.893** | 0.920 |
+| `E_μ1[ \|Δ\| ]` — mass-weighted | **2.011** | 0.943 |
+| `Δ` at μ₁'s own 95th percentile | 1.222 | 0.746 |
+| **net perpetual position, `t → T_1`** | **+0.039** | −0.000 |
+| **net perpetual position, `T_1 → T_2`** | **+0.813** | +1.004 |
+
+> **The dynamic leg's `+72` never trades.** Weighted by the marginal the LP itself prices under, the
+> position is **2.0 units of notional**; and because `psi`'s linear part is **short 1.08 units** while
+> `phi`'s is **long 1.11**, the whole programme nets inside one Deribit perpetual to **+0.81 units of
+> notional from `T_1` to `T_2` and +0.04 before that**. A desk running this hedge carries less than
+> one unit of forward exposure, not seventy-two.
+>
+> Round 2's warning is not wrong — the *dual function* really is unbounded as `S(T_1) → 0`, and a
+> risk system really would refuse to sign off a position defined that way — but it is a statement
+> about the **tail of the hedge specification**, not about the position on any path with mass. Two
+> rounds of this thread have carried it as a deployment blocker; it is a **specification-truncation
+> problem**, and §6.2 shows it is cheap to fix.
+
+The ticket consequence follows immediately. Netting the three legs into the one perpetual position
+Deribit actually holds costs **5.65 bp** of notional (taker, all three tickets) on the live chain,
+against **28.41 bp** if each leg is priced separately — a **5×** difference, and my own first cut of
+this cost model made exactly that error. Funding and the carry credit are **linear** in the position
+and so are untouched by the netting; only the tickets move.
+
+### 4.3 The funding is the real number, and it needs the gross/net distinction of §2.3
+
+On the live chain the put–call-parity-implied carry between the two maturities is **+4.212%
+annualised** (`+1.153 bp/day`, `+40.4 bp` over the 35-day leg). Applied to the positions above:
+
+| leg | units | days | **carry drag (bp of notional)** |
+|---|---|---|---|
+| dynamic `Δ(atm)` | +1.893 | 35 | **+75.95** |
+| `phi`'s linear part | +1.114 | 33 | +42.31 |
+| `psi`'s linear part | −1.080 | 68 | **−84.34** |
+| **net programme** | | | **≈ +34** |
+
+So the *gross* carry the whole hedge pays over its life is about **34 bp of notional**, not the
+76 bp the dynamic leg alone suggests: `psi`'s short forward leg finances most of it. That is the
+second place in this round where looking at the dynamic leg in isolation overstates the cost.
+
+And 34 bp gross is **not** 34 bp of damage to round 2's arithmetic, for the reason set out in §2.3:
+round 2's forward normalisation already credited the hedge with exactly this carry. What is
+incremental is the **carry-forecast error** — realised funding over `[W, E]` minus the funding the
+forward curve was built from at `t` — which cannot be evaluated on the live chain because `[W, E]`
+has not happened yet. **It is measured historically, on five years of real Deribit `interest_1h`
+records, in §5.**
 
 ## 5. The walk-forward backtest, net of costs
 
