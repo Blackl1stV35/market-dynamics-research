@@ -1,0 +1,25 @@
+C5  NO LOOK-AHEAD for BTC, checked mechanically (not asserted).
+    For each tested date, the panel is rebuilt with THAT DATE's own future
+    corrupted by a PATH-VARYING factor exp(0.02*(j-cut)) applied to every index
+    level strictly after the date's own S_t print.  A common multiplicative
+    factor would cancel in the ratio payoff -- that was the first version of
+    this test and it correctly reported itself as having no teeth.
+
+            date      d sup      d inf      d k_t      d S_t  payoff base  payoff alt   d payoff
+      2021-03-24   0.00e+00   0.00e+00   0.00e+00   0.00e+00     0.000000    0.437224   0.437224
+      2021-10-30   0.00e+00   0.00e+00   0.00e+00   0.00e+00     0.000000    0.661051   0.661051
+      2022-06-07   0.00e+00   0.00e+00   0.00e+00   0.00e+00     0.222487    1.155170   0.932683
+      2023-01-13   0.00e+00   0.00e+00   0.00e+00   0.00e+00     0.179595    1.094754   0.915159
+      2023-08-21   0.00e+00   0.00e+00   0.00e+00   0.00e+00     0.109887    0.976377   0.866490
+      2024-03-28   0.00e+00   0.00e+00   0.00e+00   0.00e+00     0.171297    1.054430   0.883133
+      2024-11-03   0.00e+00   0.00e+00   0.00e+00   0.00e+00     0.069213    0.884417   0.815205
+      2025-06-11   0.00e+00   0.00e+00   0.00e+00   0.00e+00     0.059841    0.885891   0.826050
+      2026-01-17   0.00e+00   0.00e+00   0.00e+00   0.00e+00     0.127683    1.013973   0.886290
+
+    dates tested: 9
+    max |change in sup|             = 0.00e+00   (must be exactly 0)
+    max |change in inf|             = 0.00e+00   (must be exactly 0)
+    max |change in strike k_t|      = 0.00e+00   (must be exactly 0)
+    max |change in S_t|             = 0.00e+00   (must be exactly 0)
+    max |change in realised payoff| = 0.932683   (must be > 0: teeth)
+    VERDICT: PASS

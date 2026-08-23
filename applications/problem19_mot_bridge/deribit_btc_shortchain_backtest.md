@@ -584,7 +584,20 @@ corruption, `level_j → level_j · exp(0.02·(j − cut))`, which moves `S_W` a
 amounts (a factor `e^{0.6}` apart over the 30-day gap). The test now lives in its own script,
 `run_shortchain_c5.py`, and its log records both the defect and the repair.
 
-*(result to be filled)*
+Nine dates spanning 2021-03-24 → 2026-01-17, each with its own future corrupted
+(`shortchain_c5_btc_log.txt`):
+
+| | value | required |
+|---|---|---|
+| `max \|change in sup\|` | **0.00e+00** | exactly 0 |
+| `max \|change in inf\|` | **0.00e+00** | exactly 0 |
+| `max \|change in strike k_t\|` | **0.00e+00** | exactly 0 |
+| `max \|change in S_t\|` | **0.00e+00** | exactly 0 |
+| `max \|change in realised payoff\|` | **0.932683** | `> 0` (teeth) |
+
+Bit-identical bounds, bit-identical strikes, and realised payoffs that move by up to 0.93 of
+notional. **PASS.** Round 1's no-look-ahead discipline was correct; it had simply never been
+executed against a deliberately corrupted future.
 
 **C6 — grid refinement of the continuum extension of the hedge (round 1's H6).** Round 1 found
 13/275 continuum superhedge violations at `n = 96` for the capped/floored leg, converging to zero at
