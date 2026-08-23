@@ -627,6 +627,19 @@ One honest wrinkle: the node-level superhedge slack for the forward-start call i
 `Δ ∈ [0, +72]` (§6 C1), not a domination failure — but it is four orders of magnitude looser than
 round 1's and is recorded rather than rounded away.
 
+### 4.6 How much of §4.4 is the frozen smile shape? — the caveat that had to be measured
+
+§4.4's margin is `(mean sup − mean payoff)/mean sup = (0.128501 − 0.118822)/0.128501 = ` **7.5%**.
+Crypto round 1's H5 measured the frozen-shape approximation as worth **7.2%** on the upper endpoint
+of *its* product. Those are the same size, so the sharpness of the test cannot be asserted — a
+different smile shape could plausibly move the bound by more than the margin and put the realised
+mean outside it. `run_shortchain_shape.py` is round 1's H5 for this payoff: the same walk-forward
+with the standardised shape taken from two *other* real slices of the same chain (124-day and
+215-day, visibly different SVI parameters), everything else identical, at `STEP = 14` including a
+re-run base row so the three are strictly comparable.
+
+*(results to be filled)*
+
 ## 5. ETH — the same structure on a second crypto chain
 
 Crypto round 1 pulled ETH's chain and its DVOL history, ran the marginal extraction and the peacock
