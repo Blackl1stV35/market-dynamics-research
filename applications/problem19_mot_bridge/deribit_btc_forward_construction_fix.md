@@ -583,18 +583,110 @@ inherited unchanged, and so is round 3's own framing point:
 > and neither does the forward construction. **The theorem is untouched.** What is tested below is
 > the *trading* reading of the same inequality.
 
-RESULTS_M3_PLACEHOLDER
+`run_fwd_report.py` M3. Standard errors are Newey–West at round 2's own lag 17:
+
+| variant | mean `sup` | fees only | fees + net funding | + rel. slippage | + abs. slippage |
+|---|---|---|---|---|---|
+| *(no costs — round 2's own test)* | 0.128501 | **0.60 σ** | — | — | — |
+| `r2` | 0.128501 | 0.42 σ | 0.50 σ | 0.41 σ | 0.24 σ |
+| `last` | 0.129136 | 0.46 σ | 0.60 σ | 0.50 σ | 0.33 σ |
+| `trail7` | 0.128790 | 0.44 σ | 0.56 σ | 0.46 σ | 0.29 σ |
+| `trail30` | 0.128910 | 0.44 σ | 0.57 σ | 0.48 σ | 0.31 σ |
+| `trail60` | 0.129033 | 0.45 σ | 0.59 σ | 0.49 σ | 0.32 σ |
+| **`fut`** | 0.129720 | 0.49 σ | **0.66 σ** | **0.56 σ** | **0.39 σ** |
+| `futlock` | 0.129720 | 0.46 σ | 0.55 σ | 0.44 σ | 0.27 σ |
+
+**All 28 rows are inside the bound.**
+
+> **The measure-free result is restored to — and slightly past — round 2's own frictionless margin.**
+> Round 3's headline was that costs took `0.60 σ` down to `0.42 σ`, and to `0.24 σ` on the harshest
+> bundle. With the dated-futures forward the fees-plus-funding figure is **`0.66 σ`, above round 2's
+> uncosted `0.60 σ`**, and the harshest bundle recovers from `0.24 σ` to **`0.39 σ`**.
+>
+> **And that is a smaller achievement than it looks, for two reasons that must be stated together.**
+> First, `sup` itself rises (0.128501 → 0.129720, +0.9%) because the futures curve implies a slightly
+> higher leg carry, so part of the gain is a higher bound rather than a lower cost. Second, most of
+> the rest is §4.3's embedded basis carry trade — which is why `futlock`, the internally consistent
+> version that cannot harvest it, sits at **`0.55 σ`** rather than 0.66.
+>
+> **The honest summary of this table: costs no longer meaningfully weaken round 2's measure-free
+> result.** That is a real repair of round 3's §5.3, and it is *not* the question this round was set
+> — because §4.5 is.
 
 ### 4.5 THE HEADLINE — the superhedge's slack, net of costs
 
 This is the table the round exists to produce. Round 2 frictionless: **3/275** loss-making.
 Round 3 with real costs: **64–96/275**. Does a better forward bring that back?
 
-RESULTS_M4_PLACEHOLDER
+`run_fwd_report.py` M4, superhedge slack net of costs, 275 dates:
+
+| variant | bundle | mean (bp) | **trials < 0** | % | p5 (bp) | worst (bp) |
+|---|---|---|---|---|---|---|
+| *(frictionless — round 2)* | none | 175.3 | **3/275** | **1.1%** | +3.1 | −0.8 |
+| `r2` — round 3's own | fees only | 146.0 | 72/275 | 26.2% | −25.9 | −35.9 |
+| `r2` | **fees + net funding** | 160.6 | **64/275** | **23.3%** | −59.7 | **−329.1** |
+| `r2` | + abs. slippage | 117.0 | 93/275 | 33.8% | −105.1 | −377.5 |
+| `last` (honest baseline) | fees only | 146.5 | 70/275 | 25.5% | −25.9 | −35.7 |
+| `last` | **fees + net funding** | 169.8 | **65/275** | **23.6%** | −66.0 | −226.2 |
+| `trail7` | fees + net funding | 166.9 | 59/275 | 21.5% | −57.0 | −295.8 |
+| **`trail30`** | fees only | 146.6 | 70/275 | 25.5% | −26.0 | −36.0 |
+| **`trail30`** | **fees + net funding** | 168.7 | **55/275** | **20.0%** | −43.9 | **−99.3** |
+| `trail30` | + abs. slippage | 125.1 | 86/275 | 31.3% | −86.6 | −148.7 |
+| `trail60` | fees + net funding | 169.4 | 56/275 | 20.4% | −47.5 | −104.2 |
+| **`fut`** | fees only | 146.0 | 72/275 | 26.2% | −26.1 | −35.6 |
+| **`fut`** | **fees + net funding** | 173.4 | **38/275** | **13.8%** | **−26.2** | **−94.3** |
+| `fut` | + rel. slippage | 157.9 | 55/275 | 20.0% | −39.4 | −108.3 |
+| `fut` | + abs. slippage | 129.9 | 82/275 | 29.8% | −68.4 | −136.4 |
+| **`futlock`** | fees only | 140.1 | 79/275 | 28.7% | −31.7 | −46.6 |
+| **`futlock`** | **fees + net funding** | 155.8 | **53/275** | **19.3%** | **−26.0** | **−95.9** |
+| `futlock` | + abs. slippage | 110.5 | 97/275 | 35.3% | −71.0 | −142.2 |
+
+> ### The answer to the question this round exists to ask
+>
+> **Both fixes are real, the dated future is clearly the better of the two, and neither comes close
+> to recovering the pathwise guarantee.**
+>
+> On the main bundle the loss rate goes from round 3's **64/275 (23.3%)** — or **65/275 (23.6%)**
+> against the honest, non-peeking baseline — to **55/275 (20.0%)** with a trailing-30 mean and
+> **38/275 (13.8%)** with the dated-futures forward. Against round 2's frictionless **3/275 (1.1%)**,
+> the best available fix closes **roughly 40% of the gap in count** and leaves a loss rate **twelve
+> times** round 2's.
+>
+> **The tail improves much more than the count does, and that is the part worth having.** The
+> worst-case loss falls from **−329 bp to −94 bp** (`fut`) or **−99 bp** (`trail30`) — a **3.5×**
+> reduction — and the 5th percentile from **−60 bp to −26 bp**. Round 3's warning was that the
+> failure mode "looks like bad luck for a long time"; a −94 bp worst case on a structure whose mean
+> slack is +173 bp is a materially more survivable distribution than a −329 bp one, even at a similar
+> frequency. **If anything is worth taking from this round into a risk limit, it is this line.**
+>
+> **And the fees-only column does not move at all.** 70–72/275 for every funding variant, and
+> **79/275** for `futlock`, whose extra 6 bp of unnetted futures tickets makes it the *worst* row in
+> that column. This is §6's prediction, confirmed on the actual sweep: **a forward construction
+> cannot touch the fee floor, and the fee floor alone is a ~26% loss rate.**
+>
+> **One reading trap in this table, flagged rather than exploited.** `fut`'s fees-plus-funding count
+> (38) is *lower* than its fees-only count (72) because its funding line is a −27 bp **credit** —
+> §4.3's embedded basis carry trade. `futlock`, which cannot harvest that, sits at **53/275**, and
+> **53/275 (19.3%) is the most defensible single number in this table**: a genuinely locked carry, an
+> honest fee bill including the lost netting, and no term-premium harvesting.
 
 ### 4.6 The cost-widened executable band
 
-RESULTS_M6_PLACEHOLDER
+`run_fwd_report.py` M6, mean over the 275 dates, as a fraction of notional:
+
+| variant | frictionless | fees only | fees + funding | × frictionless |
+|---|---|---|---|---|
+| `r2` (round 3's own: 3.977% → 4.510%) | 3.977% | 4.642% | 4.510% | ×1.134 |
+| `last` | 3.966% | 4.633% | 4.334% | ×1.093 |
+| `trail30` | 3.970% | 4.641% | 4.375% | ×1.102 |
+| **`fut`** | 3.954% | 4.630% | **4.205%** | **×1.063** |
+| `futlock` | 3.954% | 4.689% | 4.453% | ×1.126 |
+
+> Round 3's conclusion is unchanged and marginally softened: costs widen the model-free band by
+> **6%–13%** rather than its 13%, and every widened version remains inside the 1–8%-of-notional
+> industry range it was being checked against. **The frictionless band itself barely moves across
+> forwards (3.954%–3.977%, a 0.6% spread)** — one more measurement of the same fact §4.3 and §6
+> keep producing: the forward construction is not where this structure's economics live.
 
 ## 5. No-look-ahead — checked mechanically, with teeth in both directions
 
