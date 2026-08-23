@@ -207,7 +207,7 @@ unauthenticated, like every other pull in this project; committed as
 | the 30-day target: interpolated / extrapolated | **275 / 0** |
 | the 60-day target: interpolated / extrapolated | **275 / 0** |
 | maturity gap the 30-day target is interpolated **across** | mean 28.6 d, median 28.0, p90 35.0, max 84.0 |
-| maturity gap the 60-day target is interpolated **across** | mean **61.8 d**, median 63.0, p90 91.0, max 98.0 |
+| maturity gap the 60-day target is interpolated **across** | mean **62.1 d**, median 63.0, p90 91.0, max 98.0 |
 
 > **Both horizons are bracketed by real listed contracts on every one of the 275 dates.** Not one
 > date needed extrapolation.
@@ -230,7 +230,59 @@ structure's own two legs are 2026-09-25 (33 d) and 2026-10-30 (68 d), and Deribi
 | **BTC-30OCT26** *(the `T_2` leg)* | 77,690.0 | 77,700.0 | **1.29 bp** | \$13,950,070 |
 | BTC-PERPETUAL *(round 2's instrument)* | 77,130.5 | 77,131.0 | 0.06 bp | \$902,848,470 |
 
-### 2.4 A free cross-check that falls out of this, and it is a strong one
+### 2.4 The defect this round found in its own first draft — Deribit's bars close at 08:00, not midnight
+
+**This is recorded before any result because it is the most important methodological finding of the
+round, and because the first version of §4's dated-futures rows was wrong.**
+
+Deribit's `get_tradingview_chart_data` daily bars are **08:00-UTC aligned**, not midnight-aligned —
+they run `[08:00 day d, 08:00 day d+1)`, matching Deribit's own 08:00 expiry and settlement time.
+Verified two independent ways:
+
+* every `ticks` entry in the committed `btc_perp_daily.json` is stamped **08:00**;
+* `BTC-31DEC21`'s last *traded* bar is dated **2021-12-30** while the contract expires at 08:00 on
+  **2021-12-31** — i.e. the bar dated `d` closes exactly at 08:00 on `d+1`.
+
+Round 2's `S_t` is the funding archive's `index_close`, the **last hourly print of the UTC calendar
+day** (~23:00). Mixing the two clocks is wrong twice over, and the first draft of this round's
+`p19h_futcurve` did exactly that:
+
+1. **An eight-hour look-ahead.** The bar dated `t−1` closes at 08:00 on day `t` — *after* the 00:00
+   instant at which `S_t` is observed.
+2. **A spurious basis.** `ln(futures_bar_close / index_close)` compares prices **nine hours apart**,
+   so on a fast-moving day the *whole* futures strip shifts against the index. Measured against the
+   perpetual's own bar from the same endpoint, that mismatch has a standard deviation of **158 bp**
+   and reaches −1201/+966 bp. On 2021-04-22 it made a contract expiring **in eight hours** appear
+   **7% below spot**, which is impossible in a functioning market.
+
+**How it hid, which is the part worth reusing.** The mismatch is a *common* shift of the whole
+strip, so it **cancels identically in `b(60) − b(30)`** — and that difference is exactly and only
+what the LP's payoff matrix sees (`Rm = (g_j/g_i)·(F_E/F_W)`). **The model-free bound was never
+affected.** What *was* affected is `X_W = S_W/F_W`, `X_E = S_E/F_E`, the option strip's strikes and
+premiums, and the futures-implementation residual — i.e. everything about the *hedge* and nothing
+about the *price*. A check that looked only at the bound would have passed.
+
+**The fix**, and both halves are needed:
+
+* **read the bar dated `t−2`**, whose close is 08:00 UTC on day `t−1` — **16 hours before** the
+  observation instant, ex ante with margin rather than eight hours too late;
+* **measure the basis against the perpetual's own bar from the same bar date**, so numerator and
+  denominator share one clock and the mismatch cancels *identically* rather than statistically.
+
+What the curve then supplies is a **carry rate**, which is applied to round 2's own `S_t` over round
+2's own horizons — keeping all seven variants structurally identical and differing only in where the
+rate comes from.
+
+| the 30-day futures basis | before the fix | **after** |
+|---|---|---|
+| sd at `t` | 164.41 bp | **56.64 bp** |
+| sd at `W` | 175.78 bp | **48.69 bp** |
+| range at `W` | −653 to +676 bp | **−93 to +236 bp** |
+
+> **The dispersion falls by two-thirds and the impossible values disappear.** §5's N3b is the
+> mechanical check that the corrected variant reads the bar it claims to and only that bar.
+
+### 2.5 A free cross-check that falls out of this, and it is a strong one
 
 Round 2 **never reads a futures price**. Its live `F(T_1) = 77,412.2` and `F(T_2) = 77,725.3` come
 from its own put–call-parity fit to the option chain. The quoted dated futures are a completely
@@ -382,7 +434,7 @@ are reported:
 | construction | mean | **sd** | p5 | p95 |
 |---|---|---|---|---|
 | round 2: one day's perpetual funding, held flat | +1.36 | **3.42** | −0.75 | +6.38 |
-| **dated futures, maturity-interpolated** | +1.93 | **1.51** | +0.10 | +4.64 |
+| **dated futures, maturity-interpolated** | +1.93 | **1.50** | +0.03 | +4.81 |
 | *(realised perpetual funding over `[W, E]`)* | +1.28 | *2.08* | −1.30 | +5.44 |
 
 and its forecast error against realised **perpetual** funding, in bp over the 30-day leg:
@@ -391,17 +443,16 @@ and its forecast error against realised **perpetual** funding, in bp over the 30
 |---|---|---|---|---|---|
 | round 2: one day's perpetual funding, held flat | +2.49 | **109.66** | −137.8 | +182.0 | 69.74 |
 | trailing 30-day mean *(§3.4)* | +8.38 | 86.99 | — | — | — |
-| **dated futures, maturity-interpolated** | **+19.55** | **68.25** | −94.5 | +140.0 | 52.50 |
+| **dated futures, maturity-interpolated** | **+19.49** | **69.04** | −100.0 | +132.0 | 53.34 |
 
-> **The dated-futures curve is the best forward estimator of the three, and it beats the
-> perpetual-funding floor it is being scored against.** Its leg-carry dispersion is **1.51 bp/day
-> against round 2's 3.42** — less than the realised series' own 2.08, because a forward price is a
-> smoothed expectation rather than a realisation — and its forecast error is **68.3 bp against
-> 109.7 and 87.0**, below the 62.4 bp "floor" only in the sense that it is a *different* forecast
-> problem: 68.3 vs a floor of 62.4 means it is within 10% of the best any forecast of perpetual
-> funding could do.
+> **The dated-futures curve is the best forward estimator of the three.** Its leg-carry dispersion
+> is **1.50 bp/day against round 2's 3.42** — less than the realised series' own 2.08, because a
+> forward price is a smoothed expectation rather than a realisation — and its forecast error is
+> **69.0 bp against 109.7 and 87.0**. Against the irreducible floor of **62.4 bp** (the standard
+> deviation of the realised window itself, which no forecast can beat), it is **within 11%**, where
+> the trailing-30 mean is 39% above and round 2's own is 76% above.
 >
-> **It carries a +19.6 bp mean bias, and the bias is real economics rather than an error.** Dated
+> **It carries a +19.5 bp mean bias, and the bias is real economics rather than an error.** Dated
 > futures trade at a premium to the carry the perpetual actually accrues — the standard futures
 > term premium — so a hedge that *credits* itself the futures basis and *pays* perpetual funding
 > systematically over-credits by about 20 bp per leg. That is a cost of the mismatch, and it is why
