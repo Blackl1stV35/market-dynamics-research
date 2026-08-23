@@ -498,11 +498,84 @@ it would otherwise be easy to overclaim in either direction:
 > evidence for or against attempts 1–7. What is being tested below is the *trading* reading of the
 > same inequality — a strictly harder question that round 2 never asked.
 
-*(tables to be filled)*
+The margin that has to absorb the costs:
 
-### 5.4 The superhedge's slack, net of costs — the P&L test
+<pre>
+  mean model-free upper bound   = +0.128501
+  mean realised payoff          = +0.118822
+  margin                        = +0.009679  =  96.8 bp of notional  =  7.5% of sup
+</pre>
 
-*(subsection to be written)*
+**So the whole question is whether the cost bundle is bigger or smaller than 96.8 basis points.**
+It is smaller, in every bundle tested (`fee_report_btc_log.txt`, H3):
+
+| cost bundle | mean cost | `E[ξ] + E[TC]` | **σ below `sup`** | inside? |
+|---|---|---|---|---|
+| none — round 2's own test of the theorem | 0.0 bp | 0.118822 | **0.60** | YES |
+| **fees only** | **29.4 bp** | 0.121761 | **0.42** | YES |
+| fees + net funding (carry-forecast error) | 14.7 bp | 0.120292 | 0.50 | YES |
+| fees + net funding + relative slippage | 30.2 bp | 0.121843 | 0.41 | YES |
+| fees + net funding + **absolute** slippage | 58.3 bp | 0.124647 | **0.24** | YES |
+| fees + **gross** funding (all cash out the door) | 53.4 bp | 0.124159 | 0.27 | YES |
+
+> ### The answer to the question this round exists to ask
+>
+> **The measure-free result survives realistic costs, and it is meaningfully weaker.** Round 2's
+> `0.60 σ` becomes **`0.42 σ` on fees alone**, `0.41 σ` once execution slippage is modelled on the
+> market's own relative spread, and **`0.24 σ` under the harshest bundle tested**. The realised mean
+> payoff *plus* the full cost of hedging it stays inside the frictionless model-free upper bound on
+> every bundle — a desk that had charged round 2's `sup` over 2021–2026 would have collected the
+> payoff, paid every fee and every funding cash-flow, and still been ahead.
+>
+> **It is not wiped out, and it is no longer comfortable.** The cost bundles consume between
+> **15% and 60%** of a margin that round 2 itself described as "not comfortable" at `0.60 σ`. On the
+> harsh bundle the five-year average sits a quarter of a standard error inside a bound that a
+> pathwise argument says can never be breached — which is *consistent* with the theorem and is not
+> evidence for it.
+>
+> **The single most useful number to take away is the comparison of two spreads**, because it is
+> what makes the fee finding boring and the funding finding not: the **fee** bill is 29.4 bp with a
+> standard deviation of **3.2 bp**; the **funding** line is −14.7 bp with a standard deviation of
+> **98.5 bp**. The fees are a toll. The funding is a lottery ticket, and it is bigger than the
+> margin.
+
+### 5.4 The superhedge's slack, net of costs — and this is where something does break
+
+Round 2 §4.5's headline was that the superhedge leaves **+1.75% of notional per 30-day leg** of
+slack on real paths, and that it dominates on essentially every date (3/275 continuum violations).
+That is the entire economic content of "the guarantee is pathwise". Subtracting the costs of
+actually running it (`fee_report_btc_log.txt`, H4):
+
+| cost bundle | mean net slack | **dates < 0** | p5 |
+|---|---|---|---|
+| none — round 2's own figure | +175.3 bp | **3/275 (1.1%)** | +3.1 bp |
+| **fees only** | +146.0 bp | **72/275 (26.2%)** | −25.9 bp |
+| fees + net funding | +160.6 bp | 64/275 (23.3%) | −59.7 bp |
+| fees + net funding + relative slippage | +145.1 bp | 74/275 (26.9%) | −78.1 bp |
+| fees + net funding + **absolute** slippage | +117.1 bp | **93/275 (33.8%)** | −105.0 bp |
+| fees + **gross** funding | +122.0 bp | 96/275 (34.9%) | −79.1 bp |
+
+> ### The genuinely negative finding of this round
+>
+> **The mean survives and the pathwise character does not.** The average slack falls from 175 bp to
+> **117–161 bp** — costs eat 8–33% of it and the hedge is still profitable on average. But the
+> fraction of trials on which the hedge **loses money** goes from **1.1% to between 23% and 35%**.
+>
+> That is not a small revision to round 2's §4.5. Round 2's claim — inherited from attempts 1–7's
+> pathwise duality and verified numerically — was that this hedge dominates the payoff **on every
+> path**. Implemented on Deribit at the standard fee tier, **it dominates the payoff on roughly two
+> paths in three.** A guarantee that holds 65–77% of the time is not a guarantee; it is a positive-
+> expectation trade with a one-in-three drawdown rate, and it must be sized, margined and risk-
+> managed as one.
+>
+> **The mechanism matters for what to do about it, and it is not the same for the two halves.**
+> On *fees alone* the fraction jumps from 1.1% to 26.2% while the mean falls only 29 bp — because
+> round 2's own slack distribution is heavily right-skewed (median far below mean: 3/275 violations
+> but p5 of only +3.1 bp), so a flat 29 bp toll pushes a quarter of the distribution through zero
+> **almost regardless of its size**. That part is structural and no fee tier fixes it: even VIP6's
+> 10.7 bp bill would still convert a large share of the near-zero-slack dates into losses.
+> Adding *funding* then widens the left tail from −25.9 bp to −79 / −105 bp at the 5th percentile —
+> that part is the carry noise of §6.3, and it *is* addressable.
 
 ## 6. The bound net of costs, the industry benchmark, and where the levers are
 
