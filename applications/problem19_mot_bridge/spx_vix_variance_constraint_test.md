@@ -616,6 +616,44 @@ Both bracketing checks behave exactly as they must. The vacuous case returns the
 
 ### 7.6 Sensitivity (`results/vix_chain_log.txt`, C4)
 
+All at `n = 96` on the 4-leg product, `ν` rescaled to the SPX log moment throughout, against a
+control width of 0.07380919.
+
+**(a) Number of `ν` atoms `m`** — converged by `m = 24`:
+
+| `m` | band | width | tightening |
+|---|---|---|---|
+| 4 | `[−0.00863121, +0.06404239]` | 0.07267359 | 1.539% |
+| 8 | `[−0.00852192, +0.06401739]` | 0.07253931 | 1.720% |
+| 12 | `[−0.00852898, +0.06400526]` | 0.07253424 | 1.727% |
+| **24** (base) | `[−0.00851614, +0.06398955]` | 0.07250569 | **1.766%** |
+| 40 | `[−0.00851559, +0.06399048]` | 0.07250607 | 1.766% |
+| 64 | `[−0.00851576, +0.06398868]` | 0.07250444 | 1.768% |
+
+**(b) VIX-smile extrapolation window** — the audit item A3 measurement:
+
+| `k_cap` | `ν`'s VIX support | width | tightening |
+|---|---|---|---|
+| `[−0.154, +1.233]` — **quoted strikes only** | `[14.99, 59.44]` | 0.07224075 | **2.125%** |
+| `\|k\| ≤ 1.233` | `[11.22, 59.31]` | 0.07223559 | 2.132% |
+| `\|k\| ≤ 1.5` | `[11.22, 76.39]` | 0.07236691 | 1.954% |
+| **`\|k\| ≤ 2.0` (base case)** | `[11.22, 117.42]` | 0.07250569 | **1.766%** |
+| `\|k\| ≤ 3.0` | `[11.22, 199.00]` | 0.07261763 | 1.614% |
+| `\|k\| ≤ 4.0` | `[11.22, 240.59]` | 0.07264099 | 1.583% |
+
+> **This is the reassuring direction.** More extrapolation of the VIX wings makes `ν` *more*
+> dispersed and the left-hand inequality *weaker*. The version built from **quoted strikes only**
+> — no extrapolation at all — gives the **largest** tightening, 2.125%. So the base case's 1.766% is
+> a **conservative** reading, and audit A3's concern bounds the effect from below, not above: the
+> honest range across every extrapolation choice tested is **1.58% – 2.13%** on the product, i.e.
+> **9.7% – 13.1% of the leg-2 width**.
+
+**(c) `ν`'s own tail-quantile cut `u_tail`** — which sets `ν`'s support endpoints:
+
+*(filled)*
+
+**(d) Rescaling mode:**
+
 *(filled)*
 
 ## 8. Honest audit — everything that is wrong, weak, or unverified
@@ -636,10 +674,14 @@ and `n` was not solved within this round's budget. The `per_l` (conditioning on 
 **The gap between "the sandwich" and "the exact conditional law" is the single largest unquantified
 item in this note.**
 
-**A3. `ν` depends on extrapolation of the VIX smile, and the binding end is the extrapolated one.**
-VIX quotes span `k ∈ [−0.154, +1.233]`, i.e. `VIX ∈ [15.0, 60]`. The left-hand sandwich inequality
-binds near `ν`'s **upper** `y` end, i.e. its **low-VIX** tail — the side that is *not* quoted. §7's
-`u_tail` and `k_cap` sweeps measure the resulting sensitivity directly and it is not small.
+**A3. `ν` depends on extrapolation of the VIX smile — but the dependence runs the CONSERVATIVE way.**
+VIX quotes span `k ∈ [−0.154, +1.233]`, i.e. `VIX ∈ [15.0, 60]`, and the left-hand sandwich
+inequality binds near `ν`'s low-VIX end, which is not quoted. §7.6(b) measures this directly: more
+extrapolation makes `ν` more dispersed and the constraint *weaker*, so the quoted-strikes-only `ν`
+gives the **largest** tightening (2.125%) and the base case (1.766%) is conservative. The honest
+range across all extrapolation choices is 1.58%–2.13% on the product. This does not remove the
+sensitivity — a factor of 1.35 between the extremes is not nothing — but it does mean the headline
+is not an artefact of extrapolating a wing.
 
 **A4. The level question is unresolved, not resolved (§5.1).** SPX and VIX agree on the 30-day
 forward log-contract variance only to `±0.4` vol points, and the sign of the disagreement flips
