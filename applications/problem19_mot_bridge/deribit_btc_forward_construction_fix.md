@@ -277,7 +277,7 @@ unauthenticated, like every other pull in this project; committed as
 |---|---|
 | backtest dates with a usable curve | **275 / 275 (100.0%)** |
 | contracts quoted on the observation day | mean **6.8**, min 4, max 8 |
-| shortest / longest listed maturity | mean 2.3 d / **312.8 d** |
+| shortest / longest listed maturity | mean 3.0 d / **313.5 d** |
 | the 30-day target: interpolated / extrapolated | **275 / 0** |
 | the 60-day target: interpolated / extrapolated | **275 / 0** |
 | maturity gap the 30-day target is interpolated **across** | mean 28.6 d, median 28.0, p90 35.0, max 84.0 |
