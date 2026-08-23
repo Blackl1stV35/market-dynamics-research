@@ -13,7 +13,52 @@ this bridge (`spx_first_test.md`, `spx_weekly_calendar_test.md`,
 
 ---
 
-> **VERDICT — placeholder, filled in at §9.**
+> **VERDICT: the pipeline transfers to a completely different market without touching the
+> mathematics; the bound is the same bound once you normalise for volatility; the theory's
+> qualitative structure holds up against five years of real outcomes wherever it can be tested at
+> all — and the one part that carries information turns out to be untestable by history by a factor
+> of 5.8 in noise, which is itself the round's most useful finding.**
+>
+> Running rounds 1–3's machinery unchanged on a fresh, public, unauthenticated Deribit pull (1,038
+> live BTC options across 12 expiries, 92.7% two-sided, plus **1,978 days of real BTCDVOL and
+> ETHDVOL history** and the real index/carry archive) gives a model-free band of **−9.611% to
+> +12.022% of notional** for a 4-period BTC cliquet at the vol-matched cap `±14.17%` spanning
+> 2026-09-25 → 2027-03-26. That is `19.4%`–`23.2%` wide against SPX's `7.9%` — **2.4× wider
+> absolutely, and 20.5% of its own vacuous ceiling against SPX's 19.8%**. The informativeness of the
+> band is set by the payoff-scale-to-volatility ratio and is essentially blind to a **30× smaller
+> chain** and **5–30× looser** put–call parity. All five of round 1's sanity checks reproduce: the
+> band collapses to `≤ 8.3e−17` on a statically spanned payoff, leg 1 has *exactly* zero width, and
+> the supermartingale cone collapses onto the martingale cone to `1.9e−16`.
+>
+> The BTC/USD quoting convention — the classic silent killer in crypto option work — was settled
+> **empirically**: `D(T)·F(T) = S` holds to 1.4–25 bp under `price_BTC × spot` and misses by
+> 34–365 bp, growing monotonically with maturity, under `price_BTC × forward`.
+>
+> **The historical backtest, which is what the pivot was for, returns three things.**
+> **(1)** Round 3's finding that the textbook side of the Lemma 4.2 sandwich (`ν ≤_cx law(R)`) is
+> *exactly vacuous* survives 1,950 real 30-day windows on two assets with **zero violations in every
+> calendar year**, at a dispersion ratio of **13–15×**. And the peacock hypothesis assumed throughout
+> attempts 1–7 holds with **zero violations** on the **realised physical** return laws across five
+> horizon pairs from 7 to 180 days — the first time it has been tested on anything but quotes.
+> **(2)** The informative side (`law(m(X_W)) ≤_cx ν`) comes out *nominally violated* (BTC decile
+> dispersion 1.95× `sd(ν)`, `β = 1.557`) — **and a block bootstrap under which the true conditional
+> mean is constant reproduces that 71.8% of the time**, with the naive reading firing on pure noise
+> **99.2%** of the time. A calibrated test has correct size and essentially no power until the true
+> effect is 4× `sd(ν)`. The estimator's noise floor is **5.8× the entire quantity the constraint is
+> about**, and closing it needs **179 years** of history against the 5.3 that exist. **The apparent
+> violation is nothing; the impossibility is the result.**
+> **(3)** The variance risk premium is `+1.4%` (BTC) and `+2.2%` (ETH) per 30 days — 17%/yr and
+> 27%/yr — with `t = 0.77` / `0.91`, a sign that flips year to year, and `R² = 1.1%` / `0.1%`.
+>
+> **The walk-forward hedge backtest** (275 dates, real DVOL and real path, frozen smile *shape*,
+> itemised in §7.1) confirms the theory's one **measure-free** prediction: because the semi-static
+> superhedge dominates pathwise, `E^P[ξ]` must lie inside the band under the *physical* measure too,
+> and it does — realised mean **+0.36%** against bounds **+3.03%** / **−3.36%**, i.e. **2.2 σ** and
+> **3.1 σ** inside. The price of that robustness on real paths is **3.8% of notional per 30-day
+> leg**, 60% of the band's own width. Honest caveats in full at §8; the two that matter most are
+> that BTC's SVI fit is *ten times worse than SPX's in absolute terms* and merely looks better
+> because Deribit's spreads are wide, and that **`ν` has no crypto counterpart at any date** — there
+> are no options on DVOL — so round 3's actual tightening mechanism cannot be run here at all.
 
 ---
 
