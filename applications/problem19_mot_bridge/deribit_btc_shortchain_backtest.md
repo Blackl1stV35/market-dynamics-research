@@ -462,6 +462,9 @@ must coincide and equal the option's price.
 | 79,000 C | 1.0164 | 9.0e−17 | 4,803.2 | 4,780.6 | 4,857.7 | **YES** | −0.41 |
 | 82,000 C | 1.0550 | 1.4e−17 | 3,660.3 | 3,624.0 | 3,701.1 | **YES** | −0.06 |
 | 85,000 C | 1.0936 | 1.4e−17 | 2,775.0 | 2,737.3 | 2,814.4 | **YES** | −0.02 |
+| 88,000 C | 1.1322 | 1.7e−17 | 2,105.1 | 2,043.3 | 2,159.0 | **YES** | +0.07 |
+
+`max |sup − inf| = 1.04e−16`; **8/8 inside the quoted spread, RMSE 0.32 half-spreads.**
 
 **The collapse is exact (`≤ 1.0e−16`) and the pipeline reprices every quoted strike inside the
 market — 8/8, against round 1's 8/8 on BTC and 1/8 on SPX.** Round 1's split reading applies
@@ -475,7 +478,18 @@ caveat attached.
 is then a plain vanilla on `S(T_1)`, fully determined by `μ_1`, with no model freedom at all — the
 band must collapse to a point. The check is worth more here than the analogous one in rounds 1 and
 4, because it isolates exactly what the 2-leg width *is*: the entire band comes from the single fact
-that the strike is set by an unknown `S(T_1)`, and nothing else. *(to be filled)*
+that the strike is set by an unknown `S(T_1)`, and nothing else.
+
+| | `sup` | `inf` | `\|gap\|` |
+|---|---|---|---|
+| the call on **leg 1** (known spot) | 0.090721304607 | 0.090721304607 | **0.00e+00** |
+| the call on **leg 2** (unknown `S(T_1)`) | 0.108686538895 | 0.075335528886 | 0.033351 |
+
+> **Exactly zero — not `1e−16`, zero.** Move the identical contract one maturity earlier, so that it
+> starts from a price the market already knows, and every basis point of model-free uncertainty
+> disappears. The 3.335%-of-notional band of §2 is *entirely* the price of not knowing `S(T_1)`;
+> nothing about the 35-day horizon, the extraction, the grid or the LP contributes to it. **PASS**,
+> and it is the sharpest statement in this note about what the number actually measures.
 
 **C4 — the supermartingale cone must collapse onto the martingale cone**, since the extracted
 marginals have exactly equal means (attempt 4's Theorem 6.1; observed in rounds 1 and 4).
