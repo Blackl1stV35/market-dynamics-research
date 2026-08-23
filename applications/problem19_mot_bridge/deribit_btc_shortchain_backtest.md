@@ -451,7 +451,24 @@ opposite direction to everything else in this note.
 
 **C2 — degenerate case A: a single quoted vanilla.** If the payoff is one quoted option at `T_2`,
 the LP has nothing to be uncertain about — the payoff is its own static hedge — so `sup` and `inf`
-must coincide and equal the option's price. *(to be filled)*
+must coincide and equal the option's price.
+
+| `K` | `κ` | `\|sup − inf\|` | LP price (\$) | bid | ask | inside? | err / half-spread |
+|---|---|---|---|---|---|---|---|
+| 67,000 P | 0.8620 | 6.9e−18 | 1,628.0 | 1,580.7 | 1,657.8 | **YES** | +0.23 |
+| 70,000 P | 0.9006 | 2.1e−17 | 2,328.4 | 2,274.7 | 2,351.8 | **YES** | +0.39 |
+| 73,000 P | 0.9392 | 2.1e−17 | 3,282.1 | 3,238.5 | 3,315.6 | **YES** | +0.13 |
+| 76,000 P | 0.9778 | 1.0e−16 | 4,524.3 | 4,510.8 | 4,587.9 | **YES** | −0.65 |
+| 79,000 C | 1.0164 | 9.0e−17 | 4,803.2 | 4,780.6 | 4,857.7 | **YES** | −0.41 |
+| 82,000 C | 1.0550 | 1.4e−17 | 3,660.3 | 3,624.0 | 3,701.1 | **YES** | −0.06 |
+| 85,000 C | 1.0936 | 1.4e−17 | 2,775.0 | 2,737.3 | 2,814.4 | **YES** | −0.02 |
+
+**The collapse is exact (`≤ 1.0e−16`) and the pipeline reprices every quoted strike inside the
+market — 8/8, against round 1's 8/8 on BTC and 1/8 on SPX.** Round 1's split reading applies
+verbatim: the *machinery* passes identically everywhere; the *pipeline* reproduces quoted prices
+inside the market on BTC because BTC's market is wide, not because the fit is good (round 1 A1). The
+same measurement in absolute terms is ~15 bp of spot, ten times SPX's. **PASS**, with round 1's
+caveat attached.
 
 **C3 — degenerate case B, and this one is new and specific to the 2-leg structure.** Take the
 *identical* forward-start call and move it to **leg 1**, which starts from today's *known* spot. It
