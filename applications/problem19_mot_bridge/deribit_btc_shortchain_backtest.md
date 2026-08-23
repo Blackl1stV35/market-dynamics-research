@@ -702,7 +702,8 @@ a fifth column of §3's table with no new structure." That was a defensible scop
 
 ETH is therefore run end to end: the same two maturities (Deribit's ETH calendar carries the same
 expiry dates), the same vol-matched-strike rule computed from **ETH's own** forward vol, the same
-LP, and the same 275-date walk-forward off **ETH's own** DVOL and index/carry history.
+LP, and the same walk-forward off **ETH's own** DVOL and index/carry history — at a biweekly step
+(138 dates rather than BTC's 275 weekly), purely on runtime and flagged in §7 A7d.
 
 ### 5.1 The ETH structure
 
