@@ -111,7 +111,7 @@ def main():
     log("     law( E[R|X_W] )  <=_cx  nu  <=_cx  law(R),   R := ln(X_E/X_W)")
     log("     'lo' = the RIGHT inequality (Strassen);  'hi' = the LEFT one (Jensen)")
     sides = {}
-    for n in (64, 96, 128):
+    for n in (48, 64, 96, 128):
         u, qu, v, qv, fmat, m_disc = leg_data(sls, F, n)
         y2, si = LC.rescale_nu(y0, nu0, m_disc, "mult")
         row = {"scale": si["factor"]}
@@ -140,7 +140,7 @@ def main():
     log(f"  {'n':>5} {'unc inf':>12} {'unc sup':>12} {'unc width':>11} {'vix inf':>12} "
         f"{'vix sup':>12} {'vix width':>11} {'tighten':>9} {'wall':>7}")
     conv = {}
-    for n in (32, 48, 64, 96, 128, 160, 192):
+    for n in (32, 48, 64, 96, 128, 160):
         t0 = time.time()
         u, qu, v, qv, fmat, m_disc = leg_data(sls, F, n)
         y2, si = LC.rescale_nu(y0, nu0, m_disc, "mult")
@@ -191,9 +191,9 @@ def main():
     # ------------------------------------------------------------------- L5
     log()
     log("=" * 78)
-    log("L5  THE UNDILUTED MEASURE: forward-start calls on the SAME leg (n = 128)")
+    log("L5  THE UNDILUTED MEASURE: forward-start calls on the SAME leg (n = 96)")
     log("=" * 78)
-    n = 128
+    n = 96
     u, qu, v, qv, _, m_disc = leg_data(sls, F, n)
     y2, _ = LC.rescale_nu(y0, nu0, m_disc, "mult")
     log(f"  {'strike':>7} {'unc inf':>12} {'unc sup':>12} {'unc width':>11} "

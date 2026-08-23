@@ -22,6 +22,7 @@ import p19d_vixmarg as VM
 from p19b_chain import cliquet_leg, two_marginal_mot
 from p19b_inspect import RES
 from p19c_slices import forwards, load_slices_for
+from p19c_repair import convex_order_violations, repair_calendar
 from p19d_grids import log_uniform_grids
 
 SEL = [(date(2026, 9, 16), "SPXW"), (date(2026, 10, 16), "SPX"),
@@ -38,9 +39,36 @@ def log(m=""):
     LOG.append(str(m))
 
 
+_GC = {}
+
+
+def grids(sls, n):
+    """Log-uniform common grid + round 2's post-hoc calendar repair.
+
+    The repair is NEEDED here and was not in round 1: on a grid uniform in ln x
+    the far wings carry many nodes, and there the independently fitted SVI slices
+    at 118 d and 209 d cross in discrete convex order, so leg 4's martingale LP is
+    infeasible (Strassen needs mu_i <=_cx mu_{i+1}, not nearly).  Round 2's
+    `repair_calendar` enforces it by a running pointwise maximum of the put
+    curves: mean-preserving, and it moves every marginal OUTWARD in convex order,
+    so the band moves in the CONSERVATIVE (wider) direction.
+    """
+    if n in _GC:
+        return _GC[n]
+    gq = log_uniform_grids(sls, n)
+    g = gq[0][0]
+    qs = [x[1] for x in gq]
+    before = convex_order_violations(g, qs)
+    qs2, rep = repair_calendar(g, qs)
+    after = convex_order_violations(g, qs2)
+    out = ([(g, q, 0.0) for q in qs2], dict(before=before, after=after, repair=rep))
+    _GC[n] = out
+    return out
+
+
 def chain(sls, F, n, y=None, nu=None, maximise=True, scale="mult", sides=("lo", "hi"),
           rescale=True):
-    gq = log_uniform_grids(sls, n)
+    gq, _ = grids(sls, n)
     xa, qa = np.array([1.0]), np.array([1.0])
     legf = cliquet_leg(F, CAP, FLOOR)
     total, legs, info = 0.0, [], {}
@@ -87,6 +115,22 @@ def main():
     y0, nu0, ni = LC.nu_from_vix(th_v, Fv, M_ATOMS, k_cap=K_CAP)
 
     NS = (32, 48, 64, 96, 128)
+
+    log("=" * 78)
+    log("C-1  THE CALENDAR REPAIR THE LOG-UNIFORM GRID MAKES NECESSARY")
+    log("=" * 78)
+    rep = {}
+    for n in NS:
+        _, info = grids(sls, n)
+        rep[n] = dict(before=info["before"], after=info["after"],
+                      max_put_increase=[r["max_put_increase"] for r in info["repair"]],
+                      total_variation=[r["total_variation"] for r in info["repair"]])
+        log(f"  n={n:>4}  violations before {info['before'][0]:>5} (worst "
+            f"{info['before'][1]:+.3e})  after {info['after'][0]:>3} (worst "
+            f"{info['after'][1]:+.3e})   max put increase "
+            f"{max(r['max_put_increase'] for r in info['repair']):.3e}   max TV "
+            f"{max(r['total_variation'] for r in info['repair']):.3e}")
+    out["Cm1"] = rep
 
     # -------------------------------------------------------------------- C1
     log("=" * 78)

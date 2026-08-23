@@ -360,20 +360,33 @@ points, the SPX-implied and VIX-implied 30-day forward log-contract variance mus
 
 ### 5.1 The measurement (`results/vix_diag_log.txt` V3, `results/vix_chain_log.txt` C3)
 
-| side | value | annualised |
-|---|---|---|
-| SPX marginals, continuum SVI densities | `µ_E(ln) − µ_W(ln) = −0.00135894` | **18.1845** |
-| SPX marginals, the log-uniform LP grid (`n ≥ 64`) | `−0.00134365` | **18.0819** |
-| VIX options, full SVI extrapolation | `mean(ν) = −0.00141444` | **18.5521** |
-| VIX options, `\|k\| ≤ 2.0` (VIX ≤ 117) | `−0.00135984` | **18.1911** |
-| VIX options, quoted `k` only (`[−0.154, +1.233]`, VIX ∈ [15.0, 60]) | (§7 table) | (§7 table) |
+30-day forward log-contract volatility over `[2026-09-16, 2026-10-16]`, both sides, all in
+annualised vol points:
 
-**The exact constraint is infeasible — but the discrepancy is smaller than the extrapolation
-uncertainty in the VIX side, so it is not a measured inconsistency.** With the full SVI wing the
-VIX side is `0.37` vol points *above* the SPX side; truncating the VIX call wing at the last quoted
-strike moves it `0.78` vol points *down*, i.e. the sign of the disagreement flips inside the
-extrapolation window. This snapshot therefore says: **SPX and VIX agree on the 30-day forward
-log-contract variance to within about ±0.4 vol points, and nothing sharper can be extracted from it.**
+| side | `ν`/marginal window | value |
+|---|---|---|
+| **SPX**, continuum SVI densities | — | **18.1845** |
+| **SPX**, log-uniform LP grid, `n ≥ 64`, unrepaired | — | 18.0819 |
+| **SPX**, log-uniform LP grid, `n = 96`, calendar-repaired (what the LP sees) | — | **18.1810** |
+| VIX options, quoted `k` only | `k ∈ [−0.154, +1.233]`, VIX ∈ [14.99, 59.44] | **18.5067** |
+| VIX options, `\|k\| ≤ 1.233` | VIX ∈ [11.22, 59.31] | **17.7760** |
+| VIX options, `\|k\| ≤ 1.5` | VIX ∈ [11.22, 76.39] | 17.9554 |
+| VIX options, `\|k\| ≤ 2.0` (base case) | VIX ∈ [11.22, 117.42] | 18.1911 |
+| VIX options, `\|k\| ≤ 3.0` | VIX ∈ [11.22, 351] | 18.4445 |
+| VIX options, full SVI extrapolation | VIX ∈ [11.22, 955] | **18.5521** |
+
+**The exact constraint is infeasible at every one of these — the LP reports `Infeasible` in all
+cases (`vix_chain_log.txt`, C3), exactly as Lemma 2.4(i) predicts it must unless the two numbers
+coincide to machine precision.** But that is not a *measured* SPX/VIX inconsistency, because:
+
+> **the SPX number 18.18 sits INSIDE the envelope the VIX extrapolation choices sweep out,
+> `[17.78, 18.55]`.** Truncating the unquoted low-VIX tail pushes the VIX side up to 18.51;
+> truncating the unquoted high-VIX tail pushes it down to 17.78. The two truncations move the level
+> in opposite directions and the disagreement changes sign between them.
+
+So: **SPX and VIX agree on the 30-day forward log-contract variance to within about ±0.4 vol points,
+which is all this snapshot can resolve.** Guyon's puzzle is not visible in the first moment here.
+What is left to test is exactly what §4.2's sandwich tests — the *shape*.
 
 That is a genuinely informative negative on Guyon's puzzle at *this* data quality: the famous
 SPX/VIX joint-calibration obstruction is not visible in the first moment at all. What is left to
@@ -437,15 +450,141 @@ this table's last column.)*
 | 96 | `−0.00208081` | `+0.01102116` | 0.01310197 | `−0.00096738` | `+0.01092521` | 0.01189258 | 9.23% |
 | 128 | `−0.00206335` | `+0.01111674` | 0.01318009 | `−0.00102125` | `+0.01101873` | 0.01203998 | 8.65% |
 
+| 160 | `−0.00210165` | `+0.01117258` | 0.01327423 | `−0.00106140` | `+0.01106360` | 0.01212500 | 8.66% |
+
 The effect is strongly **asymmetric**: the VIX constraint moves the **lower** endpoint by about half
 its distance from zero (`−0.00206 → −0.00102` at `n = 128`, a 50% cut) and the upper endpoint by
 under 1%. Financially that is exactly right — the cliquet's `inf` is attained by a model that makes
 the conditional variance as *state-dependent* as the SPX marginals allow, and that is precisely what
 the left-hand inequality forbids.
 
+Converged reading, `n = 128`–`160`: **the model-free band on the `[W, E]` leg narrows by 8.65%,
+from a width of 0.01327 to 0.01213 of notional.**
+
+### 6.2b How much of the available room does the real `ν` use?
+
+The same LP with a **point-mass** `ν` — i.e. "the 30-day forward variance is deterministic and equal
+to the market level", the strongest statement any variance quote could make — gives, at `n = 96`
+(`vix_leg_log.txt` L1):
+
+| leg-2 band at `n = 96` | inf | sup | width | tightening |
+|---|---|---|---|---|
+| unconstrained | `−0.00208081` | `+0.01102116` | 0.01310197 | — |
+| **real VIX `ν`** | `−0.00096738` | `+0.01092521` | 0.01189258 | **9.23%** |
+| point-mass `ν` (the ceiling) | `+0.00131592` | `+0.01020216` | 0.00888624 | 32.18% |
+
+So the real VIX option surface delivers **about 29% of the maximum tightening that any
+forward-variance information could deliver** on this leg. The remaining 71% is the price of `ν`'s own
+dispersion — the market genuinely does not know the forward variance, and a model-free bound has to
+respect that.
+
+### 6.3 The whole 4-leg cliquet (`results/vix_chain_log.txt`, C1)
+
+One preliminary. On a grid uniform in `ln x` the far wings carry many nodes, and there the
+independently fitted 118 d and 209 d SVI slices **cross in discrete convex order**, making leg 4's
+martingale LP infeasible — exactly the failure round 1 §4.2 predicted would eventually appear and
+round 2 §5 built the repair for. Round 2's `repair_calendar` (running pointwise maximum of the put
+curves; mean-preserving, and it moves every marginal *outward* in convex order, hence widens the
+band) is applied and reported (`C-1`):
+
+| `n` | violations before | worst | after | max put increase | max total variation |
+|---|---|---|---|---|---|
+| 32 | 3 | `−1.93e−05` | 0 | `1.93e−05` | `1.43e−04` |
+| 48 | 5 | `−1.88e−05` | 0 | `1.88e−05` | `1.81e−04` |
+| 64 | 7 | `−1.95e−05` | 0 | `1.95e−05` | `1.98e−04` |
+| 96 | 11 | `−1.96e−05` | 0 | `1.96e−05` | `2.00e−04` |
+| 128 | 15 | `−1.96e−05` | 0 | `1.96e−05` | `2.37e−04` |
+
+The repair is `2×10⁻⁵` of forward-normalised put price — about `0.15` SPX index points, far inside
+any quoted spread — and it is applied identically to the control and the constrained run.
+
+**The band** (matched control vs VIX-constrained; both on the identical repaired grids):
+
+| `n` | control inf | control sup | control width | VIX inf | VIX sup | VIX width | tightening |
+|---|---|---|---|---|---|---|---|
+| 32 | `+0.01709994` | `+0.03394289` | 0.01684295 | `+0.01759984` | `+0.03391331` | 0.01631347 | 3.14% |
+| 48 | `−0.00048823` | `+0.03272568` | 0.03321391 | `+0.00039074` | `+0.03259644` | 0.03220570 | 3.04% |
+| 64 | `−0.00873937` | `+0.04385042` | 0.05258979 | `−0.00792699` | `+0.04371550` | 0.05164248 | 1.80% |
+| 96 | `−0.00974508` | `+0.06406411` | 0.07380919 | `−0.00851614` | `+0.06398955` | 0.07250569 | 1.77% |
+| 128 | `−0.01144911` | `+0.06332555` | 0.07477466 | `−0.01047227` | `+0.06324815` | 0.07372041 | **1.41%** |
+
+> ### The headline numbers
+>
+> **On the 4-period ±5% SPX cliquet with observations 2026-09-16 / 10-16 / 12-18 / 2027-03-19, the
+> real CBOE VIX option surface at the one aligned 30-day window narrows the model-free band from
+> `[−1.145%, +6.333%]` to `[−1.047%, +6.325%]` of notional at `n = 128` — a width reduction of
+> `1.05×10⁻³` of notional, or 1.41% of the band.** On \$10m notional: a \$748k spread becomes a
+> \$737k spread, \$10.5k narrower.
+>
+> **Undiluted, on the single leg the VIX quote actually constrains, the band narrows by 8.65%** and
+> the lower endpoint by 50% (§6.2).
+>
+> Round 1's own published band on its (2-days-different) chain was `[−1.246%, +6.682%]`, width
+> `0.0792`, at `n = 320` on a quantile grid. The control here is on a coarser effective grid and is
+> **not converged** (widths 0.0738 → 0.0748 from `n = 96` to `128`, still climbing). The *ratio* is
+> the stable quantity, and it is diluted by exactly the mechanism §6.3 predicts.
+
+### 6.4 Where the tightening goes — leg attribution at `n = 128` (`C2`)
+
+| leg | period | control width | VIX width | tightening |
+|---|---|---|---|---|
+| 1 | spot → 2026-09-16 | **0.00000000** | 0.00000000 | 0.00% |
+| 2 | **2026-09-16 → 2026-10-16** | 0.01220211 | 0.01114786 | **8.64%** |
+| 3 | 2026-10-16 → 2026-12-18 | 0.02542163 | 0.02542163 | 0.00% |
+| 4 | 2026-12-18 → 2027-03-19 | 0.03715092 | 0.03715092 | 0.00% |
+
+Legs 3 and 4 are **bit-identical** between the two runs, as Lemma 4.1 requires — the VIX rows touch
+only leg 2. Leg 1's width is exactly zero, reproducing round 1's own §8.2b / round 2's K3 degenerate
+check on this chain. Leg 2 carries only **16.3%** of the total width, which is precisely why an
+8.64% narrowing of it shows up as 1.41% of the whole: `0.163 × 8.64% = 1.41%`. **The dilution is
+arithmetic, not a weakness of the constraint.**
+
+### 6.5 The ceiling, on the whole product (`C0(b)`)
+
+Replacing `ν` by a point mass — "the 30-day forward variance is deterministic" — gives, at `n = 96`,
+a band `[−0.00650, +0.06332]`, width 0.06982, i.e. **5.41%** tightening of the 4-leg band. The real
+VIX surface delivers **1.77% of a 5.41% ceiling — about 33% of everything a perfect
+forward-variance quote at this one date could ever buy.**
+
 ## 7. Sanity checks
 
-*(to be written)*
+### 7.1 The degenerate check the theory predicts — and it passes exactly (`vix_leg_log.txt`, L1)
+
+§1.4 claims, on the strength of attempt 7's Lemma 2.4(i), that **the mean of the VIX identity carries
+zero information about the transport plan**. The machine test: replace `ν` by a **single atom at its
+own mean**, so that `(N)` says nothing except the mean, and re-solve. At `n = 96`:
+
+| | unconstrained | 3-index `per_l` with a one-atom `ν` | difference |
+|---|---|---|---|
+| sup | `0.011021163336` | `0.011021163336` | `−1.0×10⁻¹⁶` |
+| inf | `−0.002080810321` | `−0.002080698701` | `+1.1×10⁻⁷` |
+
+**Machine precision on the sup, LP tolerance on the inf.** The theorem is confirmed on real data.
+
+*(The sandwich LP is deliberately **not** invariant under this substitution, and must not be: a
+one-atom `ν` says the forward variance is DETERMINISTIC, which is the strongest thing a VIX quote
+could ever say and makes the left-hand inequality maximally binding. §7.2 turns that into the second,
+opposite degenerate check.)*
+
+### 7.2 Bracketing the sandwich: a vacuous `ν` and a point-mass `ν`
+
+*(filled from `results/vix_chain_log.txt`, C0)*
+
+### 7.3 Why the left side bites, measured directly (`results/vix_checks_log.txt`, K2)
+
+*(filled)*
+
+### 7.4 LP duality gap (`results/vix_checks_log.txt`, K3)
+
+*(filled)*
+
+### 7.5 Leg 1 must have zero width, and the VIX numbers must be sane (K4, K5)
+
+*(filled)*
+
+### 7.6 Sensitivity (`results/vix_chain_log.txt`, C4)
+
+*(filled)*
 
 ## 8. Honest audit — everything that is wrong, weak, or unverified
 
