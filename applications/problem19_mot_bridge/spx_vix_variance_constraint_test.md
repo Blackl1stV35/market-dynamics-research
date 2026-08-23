@@ -371,9 +371,12 @@ annualised vol points:
 | VIX options, quoted `k` only | `k ∈ [−0.154, +1.233]`, VIX ∈ [14.99, 59.44] | **18.5067** |
 | VIX options, `\|k\| ≤ 1.233` | VIX ∈ [11.22, 59.31] | **17.7760** |
 | VIX options, `\|k\| ≤ 1.5` | VIX ∈ [11.22, 76.39] | 17.9554 |
-| VIX options, `\|k\| ≤ 2.0` (base case) | VIX ∈ [11.22, 117.42] | 18.1911 |
-| VIX options, `\|k\| ≤ 3.0` | VIX ∈ [11.22, 351] | 18.4445 |
+| VIX options, `\|k\| ≤ 2.0` (base case) | VIX ∈ [11.22, 117.42] | **18.1905** |
+| VIX options, `\|k\| ≤ 3.0` | VIX ∈ [11.22, 199.00] | 18.4009 |
 | VIX options, full SVI extrapolation | VIX ∈ [11.22, 955] | **18.5521** |
+
+*(VIX rows are the discretised `mean(ν)` the LP actually uses, `m = 24` atoms, from `C3`; the
+continuum values in `run_vix_diag.py` differ in the third decimal.)*
 
 **The exact constraint is infeasible at every one of these — the LP reports `Infeasible` in all
 cases (`vix_chain_log.txt`, C3), exactly as Lemma 2.4(i) predicts it must unless the two numbers
@@ -386,6 +389,9 @@ coincide to machine precision.** But that is not a *measured* SPX/VIX inconsiste
 
 So: **SPX and VIX agree on the 30-day forward log-contract variance to within about ±0.4 vol points,
 which is all this snapshot can resolve.** Guyon's puzzle is not visible in the first moment here.
+(At `k_cap = 2.0` the two sides land `0.0095` vol points apart — `δ = −1.4×10⁻⁶` — which is a
+coincidence of where the truncation happens to sit, not evidence of anything; the LP is still
+infeasible there, because Lemma 2.4(i) demands *exact* equality, not near-equality.)
 What is left to test is exactly what §4.2's sandwich tests — the *shape*.
 
 That is a genuinely informative negative on Guyon's puzzle at *this* data quality: the famous
@@ -642,7 +648,68 @@ not repeated.
 
 ## 9. Verdict
 
-*(to be written)*
+**Formulation: PROVEN-sound, and the previous attempt's conceptual error is located and fixed.**
+A VIX quote is a *conditional* log-contract statement (C′), not an unconditional marginal. Adding
+`law(VIX_W)` as an extra mixed-cone coordinate is worthless by attempt 4's Theorem 6.1 — the exact
+collapse round 1 §8.2 already observed on this data. The repair is to make the state at `W` the pair
+`(X_W, Y_W)` and tie the coordinates by the identity itself: `(M)+(L)+(N)` of §1.3, all three exact
+consequences of (C′) by the tower property and all three linear. The log contract is a legal dual
+instrument because attempt 7's `Λ^T_µ` (Definition 2.2, Remark 2.3) was enlarged precisely to admit
+it, and Lemma 4.1 shows round 1's chain decomposition survives a leg-local constraint — verified
+numerically by legs 3 and 4 coming out bit-identical (§6.4).
+
+**A theorem-level negative, established before any computation.** By attempt 7's Lemma 2.4(i), the
+log contract's *unconditional* price is a static-book object, so **the mean of the VIX identity
+carries exactly zero information about the transport plan** — it is a hard SPX/VIX consistency
+condition instead. Confirmed on real data to `1.0×10⁻¹⁶` (§7.1). Corollary: a VIX **future** alone
+can never narrow an SPX bound; only the VIX **option surface** can.
+
+**Genuine tightening, quantified, and not spun.**
+- On the single leg the aligned VIX quote constrains, the model-free band narrows **8.65%**
+  (0.01327 → 0.01213 of notional, converged over `n = 128, 160`), and the **lower endpoint halves**
+  (`−0.00210 → −0.00106`).
+- On the whole 4-leg cliquet the same effect is **1.41%** (`n = 128`) — arithmetic dilution:
+  leg 2 carries 16.3% of the width, and `0.163 × 8.64% = 1.41%`.
+- That is **≈ 33% of the ceiling** a perfectly known (deterministic) forward variance at that date
+  would give (5.41% on the product, 32.2% on the leg).
+- In money, on \$10m notional: a \$748k model-free spread becomes \$737k.
+
+**The precisely-located structural finding, which is the round's main scientific content.** Of the
+two exact LP-representable consequences of the identity (Lemma 4.2's sandwich
+`law(E[R|X_W]) ≤_cx ν ≤_cx law(R)`):
+- the **right** inequality — the textbook "VIX² is dominated in convex order by realised variance"
+  necessary condition — is **exactly vacuous on real data**, reproducing the unconstrained bound to
+  `≤ 1.1×10⁻⁷` at every grid size, because a one-month *conditional mean* is an order of magnitude
+  less dispersed than the return itself;
+- the **left** inequality carries **all** of the information. In words: **a VIX quote does not
+  usefully bound how dispersed SPX can be; it bounds how STATE-DEPENDENT the SPX conditional variance
+  can be** — and a model-free SPX bound's extremal models are exactly the ones that make conditional
+  variance wildly state-dependent, which is why the lower endpoint moves so much and the upper one
+  barely at all.
+
+**Infeasibility, honestly.** The *exact* market-level constraint is infeasible at every extrapolation
+choice, as Lemma 2.4(i) says it must be unless two independently measured numbers agree to machine
+precision. But the disagreement is **not measurable** here: the SPX-implied 30-day forward
+log-contract vol, 18.18, sits *inside* the `[17.78, 18.55]` envelope swept by the VIX-wing
+extrapolation choices, and the sign of the disagreement flips within it (§5.1). All constrained
+numbers therefore come from a level-rescaled `ν` (factor 0.9881) and answer a **shape** question.
+Guyon's joint-calibration puzzle is not visible in the first moment at this data quality.
+
+**A precisely-located new obstruction, for the next round.** The exact statement is
+`law(E[R|F_W]) = ν`; what is imposed is the sandwich, which it implies but which does not imply it.
+The three-index `(M)+(L)+(N)` LP *is* exact for the `σ(X_W,Y_W)` conditioning, but its `per_il` rows
+were not solvable at usable `(n, m)` within this round (§8 A2). **The gap between "the sandwich" and
+"the exact conditional law" is this round's single largest unquantified quantity**, and it is
+bounded below by 0 and above by the 5.41% ceiling of §6.5. Closing it is the obvious next target,
+alongside the concrete data ask: **SPX weekly quotes at 2026-11-18 and 2027-02-17**, which would put
+VIX constraints on legs 3 and 4 — 84% of the product's width instead of 16%.
+
+**What this says about the round-2 recommendation that motivated the round.** Round 2 refuted
+calendar density and closed by asking for a *different kind* of information. The answer is now
+quantitative: **a different kind of information does help where more of the same kind did not** —
+8.65% on the leg it touches, against round 2's measured 0% for extra SPX marginals on the same
+product — but it helps through a channel (conditional-variance dispersion) that no amount of
+SPX-only data can reach, and it is limited by how much the VIX market itself does not know.
 
 ## 10. Reproducing this
 
