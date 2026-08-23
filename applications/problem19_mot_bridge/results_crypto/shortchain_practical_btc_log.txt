@@ -1,0 +1,37 @@
+P1  BTC -- absolute: band width vs. quoted bid-ask, both as % of spot
+                                                           % of spot
+    model-free band, 2-leg fwd-start call (vol-matched)      3.3351%
+    model-free band, 1-leg capped/floored +-14.17%           4.8773%
+    model-free band, 4-leg cliquet (round 1)                23.2150%
+    REAL median quoted vanilla spread, same maturity         0.1000%
+    REAL ATM quoted vanilla spread, same maturity            0.1000%
+    REAL tightest quoted spread in the kappa window          0.1000%
+
+    band / median quoted spread :  2-leg fwd-start     33.4x
+                                     1-leg cap/floor    48.8x
+                                     4-leg cliquet     232.1x
+
+P2  BTC -- relative: band / own midpoint vs. the market's own relative spread
+                                                               ratio
+    model-free band / midpoint, 2-leg (vol-matched)           0.362
+    model-free band / midpoint, 2-leg at SPX raw k=0.98       0.705
+    SPX 2-leg precedent (round 1 8.3)                         0.322
+    REAL median quoted relative spread (ask-bid)/mid          0.025
+    REAL ATM quoted relative spread                           0.015
+
+    THE HEADLINE RATIO -- how many market spreads wide is the model-free price?
+      2-leg fwd-start call, vol-matched :     14.3x the market's own relative spread
+      1-leg capped/floored              :   2754.5x
+      4-leg cliquet (round 1)           :   2212.3x
+
+P3  BTC -- historical: the same question over 275 weekly dates, 2021-03-24 .. 2026-06-24
+                                                                mean         min         max
+    band width, 2-leg fwd-start call (% of spot)             3.9770%     2.1557%     7.6625%
+    band / own midpoint, 2-leg                                 0.369       0.214       0.674
+    band width, 1-leg capped/floored (% of spot)             6.3888%     2.4720%    14.5652%
+
+    historical mean band / TODAY's median quoted spread: 39.8x  (2-leg), 63.9x  (1-leg cap/floor)
+    historical mean band/midpoint / TODAY's median relative spread: 14.6x
+    (the spread benchmark is TODAY's -- Deribit publishes no free historical
+     option chain, so there is no historical bid-ask to compare against.  This
+     is a real limitation and is stated rather than papered over.)

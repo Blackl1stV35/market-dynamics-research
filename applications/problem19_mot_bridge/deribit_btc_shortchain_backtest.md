@@ -274,7 +274,30 @@ Crypto round 1's historical hedge backtest priced a **one-leg** capped-and-floor
 approximated marginals. Pricing the same product on the *current, real* chain over the same leg
 gives a directly comparable number and ties this round's machinery to round 1's published figures.
 
-*(to be filled)*
+| | `sup` | `inf` | width | % of its vacuous ceiling `2·cap` |
+|---|---|---|---|---|
+| BTC, current chain, `n = 256` | +0.02508582 | −0.02368698 | **0.04877279** (4.877% of notional) | **17.21%** |
+| ETH, current chain, `n = 256` | +0.03360798 | −0.04028832 | 0.07389630 (7.390%) | 26.07% |
+| BTC, round 1 §7.4 historical mean, `n = 96`, approximated marginals | +0.030278 | −0.033610 | 0.063888 (6.389%) | 22.54% |
+
+The current-chain BTC number (4.88%) is 24% tighter than round 1's five-year historical mean (6.39%)
+— unsurprising, since August 2026's DVOL of ~40 sits in the lowest quintile of the 2021–26 sample
+(§4.3), and §4.3's regression says the width is almost a linear function of DVOL. Feeding the
+current DVOL into that regression gives `0.004014 + 0.058138 × 0.40 = 0.0273` for the *forward-start*
+band against §2's directly computed `0.0334` at 35 days versus the regression's 30-day leg — the two
+are the same size, which is as much agreement as a 30-vs-35-day horizon difference allows.
+
+**Ordering, on the current BTC chain, all against the same median quoted spread of 0.100% of spot:**
+
+| structure | band width | ÷ quoted spread |
+|---|---|---|
+| **2-leg forward-start call (vol-matched)** | **3.335%** | **33.4×** |
+| 1-leg capped/floored `±14.17%` | 4.877% | 48.8× |
+| 4-leg cliquet `±14.17%` (crypto round 1) | 23.215% | 232.1× |
+
+So the payoff ordering is monotone and the gaps are large: going from four cliquet legs to one buys
+**4.8×**, and swapping the capped/floored payoff for a forward-start call at comparable moneyness
+buys a further **1.5×**.
 
 ## 3. The comparison that this round exists to make: bound width vs. real bid–ask
 
@@ -326,8 +349,11 @@ standards.
 | | band width (% of notional) | ÷ median quoted spread |
 |---|---|---|
 | **BTC 2-leg forward-start call, vol-matched** | **3.335%** | **33.4×** |
-| BTC 1-leg capped/floored `±14.17%` (round 1 §7 product, current chain) | *(§2.5)* | *(§2.5)* |
+| BTC 1-leg capped/floored `±14.17%` (round 1 §7 product, current chain) | 4.877% | **48.8×** |
 | BTC 4-leg cliquet `±14.17%` (crypto round 1 §3.2) | 23.215% | **232×** |
+| BTC 2-leg forward-start, **historical mean** over 275 dates (§4.2) | 3.977% | 39.8×\*\* |
+
+\*\* *against **today's** spread — there is no historical bid–ask (§7 A3).*
 
 and in the sharper, relative form:
 

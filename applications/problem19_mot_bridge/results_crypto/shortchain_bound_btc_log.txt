@@ -1,0 +1,63 @@
+B0  BTC 2-leg forward-start structure  (chain pulled 2026-08-23T02:09:00.662933+00:00, spot 77,106.89)
+
+     #       expiry  dte    T(yr)            F         D   ATM iv   nq  parity bp
+     1   2026-09-25   33   0.0903     77,412.2   0.99585   40.07%   44       3.33
+     2   2026-10-30   68   0.1862     77,725.3   0.99190   40.56%   51       3.02
+
+    leg = 2026-09-25 -> 2026-10-30,  35 days
+    leg forward vol 41.02%  ->  leg sigma 12.70% of notional
+    SPX (round 1 leg 2, 27d->55d): fwd vol 13.91%, leg sigma 3.85%   ->  ratio 3.296x
+    SPX strike k = 0.9800  is  z = -0.5192 leg sigmas from the money
+    the VOL-MATCHED BTC strike at the same z is  k_VM = 0.9341
+
+B1  grid convergence of the band (vol-matched strike).  Round 2's warning:
+    a single grid size looks converged when it is not.  Sweep, always.
+        n          sup          inf        width          mid     w/mid      d sup      d inf
+       32   0.10781524   0.07657750   0.03123774   0.09219637    0.339x                      
+       64   0.10819400   0.07563719   0.03255681   0.09191559    0.354x  +3.79e-04  -9.40e-04
+      128   0.10843928   0.07540751   0.03303177   0.09192340    0.359x  +2.45e-04  -2.30e-04
+      192   0.10858182   0.07535428   0.03322754   0.09196805    0.361x  +1.43e-04  -5.32e-05
+      256   0.10868654   0.07533553   0.03335101   0.09201103    0.362x  +1.05e-04  -1.87e-05
+      320   0.10876836   0.07531894   0.03344942   0.09204365    0.363x  +8.18e-05  -1.66e-05
+
+B2  the band across strikes, n = 256.  `z` = (k-1)/sigma_leg, so the SPX
+    comparison point is z = -0.519 whatever the underlying's volatility.
+           k       z          sup          inf        width          mid     w/mid          BS     w/BS
+      0.7460  -2.000   0.26918494   0.25919701   0.00998794   0.26419097    0.038x  0.25837536    0.04x
+      0.8730  -1.000   0.15600872   0.13308580   0.02292293   0.14454726    0.159x  0.13915845    0.16x
+      0.9341  -0.519   0.10868654   0.07533553   0.03335101   0.09201103    0.362x  0.09176122    0.36x  <- vol-matched (SPX-comparable)
+      0.9365  -0.500   0.10698127   0.07316704   0.03381423   0.09007416    0.375x  0.09008263    0.38x
+      0.9800  -0.157   0.07962039   0.03812215   0.04149825   0.05887127    0.705x  0.06315531    0.66x  <- SPX's own raw strike
+      1.0000  +0.000   0.06924293   0.02534962   0.04389330   0.04729627    0.928x  0.05277632    0.83x
+      1.0000  +0.000   0.06924293   0.02534962   0.04389330   0.04729627    0.928x  0.05277632    0.83x
+      1.0635  +0.500   0.04569074   0.00482732   0.04086342   0.02525903    1.618x  0.02788198    1.47x
+      1.1270  +1.000   0.03283306   0.00113785   0.03169521   0.01698546    1.866x  0.01331192    2.38x
+
+B3  the three-way comparison -- is the 2-leg structure meaningfully tighter?
+                                       structure      width        mid   width/mid
+    SPX 2-leg fwd-start call k=0.98 (round 1 8.3)   0.009927   0.030799      0.322x
+           BTC 2-leg fwd-start call, VOL-MATCHED   0.033351   0.092011      0.362x
+            BTC 2-leg fwd-start call, k=0.98 raw   0.041498   0.058871      0.705x
+            SPX 4-leg cliquet +-5% (round 1 5.3)   0.079272   0.027179      2.917x
+     BTC 4-leg cliquet +-14.17% (crypto round 1)   0.232150   0.004145     56.007x
+
+B4  THE PRACTICAL QUESTION: the band against the REAL quoted bid-ask at the
+    same maturity.  Both are fractions of the underlying's notional, so they
+    are directly comparable without a units fudge.
+    real 2026-10-30 chain, 23 OTM quotes with kappa in [0.85, 1.15]:
+      median quoted spread   = 0.1000% of spot   (half 0.0500%)
+      median relative spread = 2.53% of premium
+      nearest-ATM quote  K=78,000 (C) kappa=1.0035: bid 5,204.7 / ask 5,281.8
+        spread = 0.1000% of spot, premium = 6.8000% of spot, rel = 1.5%
+
+    model-free band width (vol-matched fwd-start call) = 3.3351% of notional
+      -> 33.4x the median quoted vanilla spread at this maturity
+      -> 33.4x the ATM quoted spread
+      -> 16.7x a two-vanilla round trip (a crude proxy for what hedging the leg would cost in spread)
+
+B5  the ONE-LEG capped/floored cliquet (round 1 section 7's historical product),
+    cap +-14.17%, same leg, n = 256
+    sup +0.02508582  inf -0.02368698  width 0.04877279 (4.877% of notional)
+    as a fraction of its own vacuous ceiling 2*cap = 28.34%: 17.21%
+    round 1 section 7.4 reported a mean HISTORICAL width of 6.389% for this
+    product at n = 96 on approximated marginals; this is the CURRENT chain.
