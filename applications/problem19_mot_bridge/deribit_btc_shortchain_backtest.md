@@ -1205,9 +1205,14 @@ cd applications/problem19_mot_bridge
 python run_shortchain_bound.py btc 256          # -> shortchain_bound_btc_log.txt
 python run_shortchain_bound.py eth 256          # -> shortchain_bound_eth_log.txt
 
-# 2. the walk-forward historical backtest (the long one)
+# 2. the walk-forward historical backtest (the long one).  ETH's third argument
+#    (STEP=14, biweekly) is NOT optional -- omitting it silently reruns ETH at
+#    STEP=7 (283 weekly dates) instead of the 138 biweekly dates section 5.4's
+#    numbers are computed from (audit 1 caught this: the committed command line
+#    here had dropped the argument even though section 5.4 and A7d correctly
+#    describe what was actually run).
 python run_shortchain_backtest.py btc 96        # -> shortchain_backtest_btc_log.txt
-python run_shortchain_backtest.py eth 96        # -> shortchain_backtest_eth_log.txt
+python run_shortchain_backtest.py eth 96 14     # -> shortchain_backtest_eth_log.txt
 
 # 3. the practical-usability table (pure post-processing of 1 and 2)
 python run_shortchain_practical.py btc          # -> shortchain_practical_btc_log.txt
