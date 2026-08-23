@@ -453,8 +453,11 @@ domination easier), so the finding is not an artefact of the recentring.
 
 Two conditionings.
 
-**(a) On the DVOL level itself.** With a linear conditional mean, `law(m) ≤_cx ν` with equal means is
-*exactly* `|β| ≤ 1`.
+**(a) On the DVOL level itself.** With a linear conditional mean `m = α + βY` and means matched, the
+comparison is between `law(β·Ỹ)` and `law(Ỹ)` for the centred `Ỹ`, so for **`β ≥ 0`** it is *exactly*
+`β ≤ 1`. (For `β < 0` the reduction fails unless `ν` is symmetric, and `ν` is not — `Y = −½V²τ` is
+left-skewed. Both `β` estimates below are positive, so the reduction applies; the code nevertheless
+runs the full convex-order comparison, `p19e_backtest.cx_compare`, rather than relying on it.)
 
 | | β | sd(m) | sd(ν) | `law(m) ≤_cx ν` |
 |---|---|---|---|---|
