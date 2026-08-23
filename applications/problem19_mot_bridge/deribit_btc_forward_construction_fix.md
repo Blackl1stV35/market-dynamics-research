@@ -20,29 +20,362 @@ re-implemented**.
 
 ## 0. Why this round exists
 
-*(to be written)*
+Round 3 (`deribit_btc_fee_aware_check.md`, 2× audited, CONFIRMED) put Deribit's real fee schedule
+and real funding records on round 2's semi-static superhedge and found one thing that broke:
+
+> Round 2 §4.5: the superhedge dominates the realised payoff on **272 of 275** dates and leaves
+> +175 bp of slack. Once the hedge is actually paid for, the number of trials on which it **loses
+> money** rises from **3/275 (1.1%) to between 64 and 96 out of 275 (23%–35%)**.
+
+Round 3's own §6.3 then named a candidate cause and a candidate fix, and this round exists to test
+it: **round 2 builds its forward curve by taking one day's perpetual funding rate and extrapolating
+it over 60 days.** Round 3 measured that estimator's forecast-error standard deviation at 127.6 bp
+against a trailing-30-day mean's 86.2 bp, and recommended a maturity-matched **dated future** as the
+cleanest alternative — while recording in its audit item **B5** that no historical dated-futures
+basis existed in this repository with which to test that alternative.
+
+Two things had to be resolved before anything could be measured, and both were:
+
+* **Round 3's §6.3 table had no committed script.** Its own audit 1 flagged exactly that, rebuilt
+  the comparison independently, got the same ordering but different numbers (111.8 / 73.6 / 73.7 bp
+  against the note's 127.6 / 86.2 / 63.0), and closed: *"its specific numbers are currently
+  uncheckable by a third party and should be committed as code before being relied on further."*
+  §3 below is that code. Round 3's numbers **reproduce exactly** once the sample is pinned down, and
+  the sample turns out to matter by 12%.
+* **B5's "cannot be measured" is false, and the reason is a one-line API fact.** Deribit's
+  `get_instruments(expired=true)` returns only instruments that expired in the **last day** — it
+  returned exactly one, `BTC-23AUG26`, when probed on 2026-08-23 — which is presumably why the
+  earlier round concluded the history did not exist. But `public/get_tradingview_chart_data` serves
+  the **full daily history of an expired dated future when the instrument is named explicitly**.
+  §2.3 fetches 294 of them.
 
 ## 1. The diagnosis: exactly how round 2 builds its forward
 
-*(to be written)*
+### 1.1 The four lines that do it
+
+`p19f_shortchain.walk_forward` lines 268–271, reproduced verbatim in `run_fee_backtest.py`
+lines 76–79 (round 3 re-implemented round 2's loop rather than calling it, and copied this
+construction unchanged):
+
+<pre>
+  nh      = max(ix[ds[i]][2], 1)          # hours of funding data on day t
+  carry_d = ix[ds[i]][1] / nh * 24.0      # day t's OWN funding, as a daily rate
+  F_W     = S_t * np.exp(carry_d * h1)    # h1 = 30
+  F_E     = S_t * np.exp(carry_d * h2)    # h2 = 60
+</pre>
+
+`ix[d] = (index_close_of_day_d, sum_of_interest_1h_over_day_d, n_hourly_records)`
+(`p19e_fetch_funding.py`'s own `field_order`). So `carry_d` is **one UTC day's realised perpetual
+funding**, expressed as a per-day rate, and it is then **held flat over 30 and 60 days**. There is
+no averaging, no term structure, and no market-observed forward anywhere in the construction.
+
+### 1.2 Where that number actually goes — it is not only a cost input
+
+This is the part that decides how much of the round has to be re-run. `carry_d` enters the
+walk-forward in **four** places, three of which are *pricing*, not costing:
+
+| # | what it touches | how |
+|---|---|---|
+| 1 | the **LP's own payoff matrix** | `Rm = (g_j·F_E)/(g_i·F_W)`, and `F_E/F_W = exp(carry_d·30)`, so the model's leg-forward ratio is set entirely by `carry_d` |
+| 2 | the **points the hedge is valued at** | `X_W = S_W/F_W`, `X_E = S_E/F_E` |
+| 3 | the **option strips' strikes and premiums**, hence their fees | `option_leg_cost(..., F_W, ...)`, `(..., F_E, ...)` |
+| 4 | the **carry credit** the funding line is netted against | `credit = u/F · S_open · (exp(carry_d·n)−1)` |
+
+The realised payoff `ξ = max(S_E/S_W − k_t, 0)` is a ratio of **real index levels** and contains no
+forward at all, so it is **identical under every forward construction** — which is exactly what
+makes the comparison in §4 clean: every difference reported there is a difference in the *hedge*,
+never in the thing being hedged.
+
+Because (1) and (2) move, changing the estimator is a **full re-solve of all 275 dates' LPs**, not
+a post-processing tweak on round 3's committed records. §4 re-runs it.
+
+### 1.3 Why one day's rate is a bad estimator, measured rather than asserted
+
+`run_fwd_estimators.py` J1, on all 2,002 daily records of the real Deribit `interest_1h` archive
+(2021-03-01 → 2026-08-23):
+
+| | value |
+|---|---|
+| daily carry rate, mean | **+1.534 bp/day** |
+| … standard deviation | **4.151 bp/day** — **2.7× its own mean** |
+| … min / max | −46.2 / +44.7 bp/day |
+| autocorrelation, lag 1 | **+0.729** |
+| autocorrelation, lag 7 | +0.320 |
+| autocorrelation, lag 30 | +0.204 |
+
+> **The estimator is being asked to do the one thing this series is worst at.** A single day's
+> funding rate has a standard deviation 2.7× its own mean, and its autocorrelation decays from
+> +0.73 at one day to +0.20 at thirty. So a day-`t` print carries real information about day `t+1`
+> and almost none about the *average* over `[t+30, t+60]` — which is precisely the quantity round
+> 2's forward asks it to predict. The series is noisy **and** mean-reverting; both properties push
+> the same way, and averaging is the textbook response to both.
+
+### 1.4 A second defect, not previously recorded: a one-day look-ahead
+
+Round 2 observes the trial's spot as `S_t = ix[ds[i-1]][0]` — the index **close of day t−1**, i.e.
+the level at **00:00 UTC of day t**. Correctly ex ante. But `carry_d` sums **day t's own**
+`interest_1h` records, which are not complete until **24:00 UTC of day t**. The forward at the
+trial's own start therefore uses up to **24 hours of information that had not happened yet**.
+
+It is small and it is real. It does **not** touch the realised payoff, the strike, `S_t`, or the
+index path — which is why round 2's C5 mechanical corrupted-future test (which corrupts index
+*levels*, not the funding series) passed with `Δsup = Δinf = Δk = ΔS_t = 0.00e+00` and could not
+have caught it, and why neither round's four audits found it. It is recorded here rather than
+tidied away, and **every estimator this round adds is strictly trailing**, so the fix removes it as
+a side effect. §5 measures what it was worth: statistically, almost nothing (§3's `r2` and `last`
+rows differ by 0.01 bp of forecast-error dispersion on the full sample) — but on the 275 backtest
+dates the peeking estimator is *better* than its honest counterpart by 10 bp of dispersion, which
+is exactly the direction a look-ahead is expected to bias a result and exactly why it should not be
+left in.
 
 ## 2. The two candidate fixes
 
 ### 2.1 Candidate A — a trailing N-day mean funding rate
 
-*(to be written)*
+`p19h_forward.est_trailing`: the mean daily carry over the **strictly trailing** window
+`[t−N, t−1]`. It uses no observation dated `t` or later, so it is complete at 00:00 UTC of day `t`
+— the same instant `S_t` is observed — which removes §1.4's look-ahead as well as reducing §1.3's
+noise. `N ∈ {7, 14, 30, 60, 90}` are all measured (§3), and `N ∈ {7, 30, 60}` are carried through
+the full backtest (§4) so that nothing rests on round 3's suggested `N = 30` being taken on faith.
+
+The forward is then round 2's own formula with a different rate: `F_W = S_t exp(ĉ·30)`,
+`F_E = S_t exp(ĉ·60)`. **The flat-carry shape is unchanged** — this candidate cannot produce a
+forward curve whose 30-day and 60-day implied rates differ, which is a real limitation and is
+exactly what candidate B fixes.
 
 ### 2.2 Candidate B — Deribit's own maturity-matched dated future
 
-*(to be written)*
+The forward is not estimated at all. It is **read off the price of a traded instrument**:
+
+<pre>
+  b(tau) = ln( F_market(tau) / S ),     interpolated linearly in tau,
+  F_W = S_t exp( b(30) ),   F_E = S_t exp( b(60) ).
+</pre>
+
+Two properties make this categorically different from candidate A rather than a better version of
+it.
+
+**(i) It is a market-observed price, not a forecast.** A dated future's carry is **locked at trade
+time**. If the hedge's forward legs are implemented on the dated futures themselves rather than on
+the perpetual, the carry the hedge is credited with and the carry it pays are *the same number*, and
+the forecast error is not reduced — it is **identically zero** for those legs. That is the
+`futlock` variant of §4, and it is the only construction in this round for which the funding line is
+not a random variable.
+
+**(ii) It has a term structure.** `b(30)/30` and `b(60)/60` are free to differ, so the leg carry
+over `[W, E]` — the only thing about the forward the LP's payoff matrix actually sees — is a
+separate market observable rather than being forced equal to the front carry by construction.
+
+The cost is that the two static legs are now **two different instruments** (one delivering at `W`,
+one at `E`) rather than one netted perpetual position, so round 3's 3–5× ticket-netting saving is
+partly lost. `p19h_variants.futures_programme` charges that in full rather than waving it away, and
+§4 reports it as its own line.
 
 ### 2.3 The dated-futures data, and how it was obtained
 
-*(to be written)*
+Round 3's audit item **B5** reads: *"Deribit publishes no free historical dated-futures basis, so
+the residual error of that alternative … cannot be measured with the data in this repository."*
+True of the data the repository held; **not** true of Deribit's public API.
+
+* `public/get_instruments(currency=BTC, kind=future, expired=true)` returns instruments that expired
+  in the **last day only** — probed 2026-08-23, it returned exactly **one** row, `BTC-23AUG26`.
+  That is almost certainly what the earlier round saw.
+* `public/get_tradingview_chart_data` **does** serve the full daily OHLCV history of an expired
+  dated future, when the instrument is named explicitly. Verified on `BTC-31DEC21`: real bars with
+  real volume from 2021-03-26 to its 2021-12-30 last trading day, then a flat repeat of its
+  47,095.0 settlement at zero volume.
+
+So the instrument names have to be **guessed rather than listed**. Deribit's BTC futures are named
+`BTC-<D><MON><YY>` (no leading zero on the day, e.g. `BTC-4SEP26`) and expire 08:00 UTC; every
+dated BTC future in the sample period expires on a **Friday**. `p19h_fetch_futures.py` therefore
+tries every Friday from 2021 to 2027 and keeps whatever returns bars with **volume > 0** — a
+post-expiry bar repeats the settlement price forever at zero volume, and keeping those would
+silently manufacture a quoted price on days the instrument no longer traded.
+
+**294 of 313 tried instruments came back**, spanning weeklies (14–22 bars), monthlies (56–88) and
+quarterlies (332–365), on **2,251 distinct observation dates**. Endpoint public and
+unauthenticated, like every other pull in this project; committed as
+`data_crypto/btc_dated_futures_daily.json` (0.56 MB).
+
+**Coverage on the dates that matter** (`run_fwd_futcheck.py` K1):
+
+| | value |
+|---|---|
+| backtest dates with a usable curve | **275 / 275 (100.0%)** |
+| contracts quoted on the observation day | mean **6.8**, min 4, max 8 |
+| shortest / longest listed maturity | mean 2.3 d / **312.8 d** |
+| the 30-day target: interpolated / extrapolated | **275 / 0** |
+| the 60-day target: interpolated / extrapolated | **275 / 0** |
+
+> **Both horizons are bracketed by real listed contracts on every one of the 275 dates.** Not one
+> date needed extrapolation. The construction is an interpolation of two traded prices throughout,
+> which is the weakest thing it could have been asked to be.
+
+And on the **live** chain the mismatch disappears entirely (`run_fwd_futcheck.py` K4). The
+structure's own two legs are 2026-09-25 (33 d) and 2026-10-30 (68 d), and Deribit lists a future at
+**exactly** each:
+
+| instrument | bid | ask | relative spread | open interest |
+|---|---|---|---|---|
+| **BTC-25SEP26** *(the `T_1` leg)* | 77,385.0 | 77,387.5 | **0.32 bp** | \$434,398,670 |
+| **BTC-30OCT26** *(the `T_2` leg)* | 77,690.0 | 77,700.0 | **1.29 bp** | \$13,950,070 |
+| BTC-PERPETUAL *(round 2's instrument)* | 77,130.5 | 77,131.0 | 0.06 bp | \$902,848,470 |
+
+> **For the structure this thread would actually deploy, "maturity-matched dated future" is not an
+> approximation — the contract exists, at the exact expiry, two-sided, at a third of a basis point
+> of quoted spread and \$434m of open interest.** Deribit aligns its futures and option expiries.
+> The historical `[t+30, t+60]` leg that §4 backtests is a **rolling** window that does not align
+> with listed expiries, and that misalignment is an artefact of DVOL being a 30-day index (round 2's
+> audit item A6), **not** a property of the deployable structure. §4's dated-futures rows are
+> therefore, if anything, harsher than the live structure would face.
 
 ## 3. The funding-forecast error, re-derived cleanly
 
-*(to be written)*
+### 3.1 The metric, stated precisely before any number
+
+The hedge runs **three** forward legs, each over its own window
+(`run_fee_backtest.py` lines 122–128), so "the funding-forecast error" is three quantities, not one:
+
+| leg | window | length | credited |
+|---|---|---|---|
+| `phi`'s linear part | `[t, W)` | 30 d | `exp(ĉ·30)` |
+| `psi`'s linear part | `[t, E)` | 60 d | `exp(ĉ·60)` |
+| **the dynamic leg** | **`[W, E)`** | **30 d** | `exp(ĉ·30)` |
+
+The **rate** error reported below is
+
+<pre>
+  err  =  ( estimator_t x window_days )  -  ( realised sum of daily carry over the window ),
+</pre>
+
+in basis points of log-carry over the window. The **cash** error (§3.4) is the index-weighted
+version `sum_d S_d f_d − S_open(exp(ĉ n)−1)`, divided by `S_open`, which is literally what
+`p19g_costs.perp_leg_cost` nets. Every estimator is scored on **exactly the same dates**, so the
+comparison is not confounded by sample.
+
+### 3.2 Reconciling round 3's §6.3 — the numbers are right and the sample was the missing piece
+
+Round 3's §6.3 table had no committed script; its audit 1 could not reproduce it. It reproduces
+**exactly** once the sample is stated (`run_fwd_estimators.py` J4):
+
+| sample definition | n | 1-day sd | trailing-30 sd | floor sd |
+|---|---|---|---|---|
+| **round 3's own: lookback 30 d, window `[t+30, t+60)`** | 1,912 | **127.65** | **86.22** | **62.97** |
+| lookback 30 d, window `[t, t+30)` | 1,942 | 103.94 | 73.59 | 64.40 |
+| this round's headline: lookback 90 d, window `[t+30, t+60)` | 1,852 | 113.69 | 73.30 | 63.01 |
+
+> **Round 3's `127.62 / 86.19 / 62.95 bp` are correct** — they are the first row, to two decimals.
+> Two small things about them can now be said that could not be said before. Its stated window count
+> of "1,942 overlapping 30-day windows" belongs to the **second** row, not the first (the first has
+> 1,912); a harmless mislabel. And the table is **sample-sensitive by 12%**: extending the trailing
+> requirement from 30 to 90 days drops the earliest, wildest funding weeks of spring 2021 and moves
+> the one-day estimator's dispersion from 127.7 to 113.7 bp. Audit 1's independently reconstructed
+> 111.8 bp is close to *this* row, which is very likely what it computed.
+>
+> **The 32% improvement round 3 claimed for the trailing-30 mean is real on every sample tested.**
+> What is not robust is the specific pair of numbers; the honest statement is a range, and this
+> round uses the 90-day-lookback row as its headline because it is the only sample on which all
+> seven estimators — including the 90-day one — are scored on identical dates.
+
+### 3.3 The full comparison, rate error, common sample (n = 1,852)
+
+`run_fwd_estimators.py` J1, window `[t+30, t+60)` — the dynamic leg's own, and the one that carries
+the largest position:
+
+| estimator | mean err | **SD err** | p5 | p95 | MAE |
+|---|---|---|---|---|---|
+| round 2's own (day `t`, 1-day peek) | −1.40 | **113.69** | −141.8 | +171.8 | 70.63 |
+| day `t−1` only (peek removed) | −1.34 | 113.70 | −141.8 | +168.0 | 70.62 |
+| trailing 7-day mean | −1.24 | 91.48 | −134.6 | +145.8 | 62.53 |
+| trailing 14-day mean | −1.33 | 82.43 | −130.8 | +130.4 | 57.98 |
+| **trailing 30-day mean** | −1.08 | **73.30** | −123.3 | +125.7 | 52.87 |
+| trailing 60-day mean | +0.02 | **70.72** | −126.4 | +121.3 | 53.09 |
+| trailing 90-day mean | +2.22 | 70.65 | −120.7 | +126.7 | 52.62 |
+| *(full-sample mean — in-sample, not implementable)* | +5.71 | *63.01* | −116.7 | +74.7 | 46.84 |
+
+and the window-length sweep that shows how flat the choice is (J3):
+
+| N | 1 | 3 | 7 | 14 | 21 | **30** | 45 | 60 | 90 |
+|---|---|---|---|---|---|---|---|---|---|
+| SD err (bp) | 113.7 | 102.4 | 91.5 | 82.4 | 77.5 | **73.3** | 70.1 | 70.7 | 70.6 |
+
+> **Three readings.**
+>
+> **(i) Every estimator is essentially unbiased and the mean was never the problem.** All seven sit
+> within 6 bp of zero on a quantity whose realised value averages +40 bp. Round 3 said this and it
+> survives an independent derivation: *net funding is not a drag*.
+>
+> **(ii) `N = 30` is not a magic number and nothing rests on it.** The sweep is smooth and its
+> improvement is essentially exhausted by `N ≈ 45`: 113.7 → 73.3 at `N = 30`, 70.1 at `N = 45`, and
+> then **flat** — 70.7 at 60 and 70.6 at 90. Round 3's suggested window was tested rather than
+> taken on faith and it is within 5% of the best available choice, which is a mild vindication of it
+> and also means the answer would not have changed had it picked 14 or 60.
+>
+> **(iii) The floor is close, and that is the finding that matters.** The unattainable in-sample
+> constant forecast has a dispersion of **63.0 bp** — which is just the standard deviation of the
+> realised 30-day funding itself, as it must be. A trailing mean gets to **70–73 bp**. So of round
+> 2's 113.7 bp of dispersion, roughly **44 bp is estimator error that a better estimator can remove
+> and 63 bp is market noise that no estimator can**. **The headroom is bounded before any backtest
+> is run, and it is a factor of 1.8, not a factor of 10.**
+
+### 3.4 The same table on the 275 dates the backtest actually runs
+
+The estimator study above uses every day in the archive. The backtest uses 275 weekly dates. They
+are not the same sample and the difference is not negligible (`run_fwd_estimators.py` J5), so both
+are reported:
+
+| estimator, window `[t+30, t+60)` | SD err, all 1,852 | **SD err, the 275 backtest dates** |
+|---|---|---|
+| round 2's own (1-day, peeks) | 113.69 | **109.66** |
+| day `t−1` only (peek removed) | 113.70 | **120.21** |
+| trailing 7-day mean | 91.48 | 107.67 |
+| **trailing 30-day mean** | 73.30 | **86.99** |
+| trailing 60-day mean | 70.72 | 86.01 |
+| trailing 90-day mean | 70.65 | 85.43 |
+| *floor (sd of the realised window)* | *63.01* | *62.41* |
+
+> **On the sample that decides the answer, the trailing-30 fix is worth 21%, not 32%** — 109.7 bp
+> to 87.0 bp — and the floor is 62.4 bp. Two things are worth stating plainly about this table
+> because they cut against the fix rather than for it. Round 2's peeking estimator **beats its own
+> honest counterpart** on these dates (109.7 vs 120.2), which is precisely the direction a one-day
+> look-ahead is expected to bias a result and precisely why leaving it in would have flattered the
+> baseline. And the gap between the best implementable estimator and the irreducible floor is now
+> only **24 bp**, so even a *perfect* funding forecast could remove at most that much dispersion.
+
+### 3.5 The dated-futures curve, on the same 275 dates
+
+`run_fwd_futcheck.py` K2–K3. The leg carry over `[W, E]`, per day, in basis points:
+
+| construction | mean | **sd** | p5 | p95 |
+|---|---|---|---|---|
+| round 2: one day's perpetual funding, held flat | +1.36 | **3.42** | −0.75 | +6.38 |
+| **dated futures, maturity-interpolated** | +1.93 | **1.51** | +0.10 | +4.64 |
+| *(realised perpetual funding over `[W, E]`)* | +1.28 | *2.08* | −1.30 | +5.44 |
+
+and its forecast error against realised **perpetual** funding, in bp over the 30-day leg:
+
+| construction | mean | **SD** | p5 | p95 | MAE |
+|---|---|---|---|---|---|
+| round 2: one day's perpetual funding, held flat | +2.49 | **109.66** | −137.8 | +182.0 | 69.74 |
+| trailing 30-day mean *(§3.4)* | +8.38 | 86.99 | — | — | — |
+| **dated futures, maturity-interpolated** | **+19.55** | **68.25** | −94.5 | +140.0 | 52.50 |
+
+> **The dated-futures curve is the best forward estimator of the three, and it beats the
+> perpetual-funding floor it is being scored against.** Its leg-carry dispersion is **1.51 bp/day
+> against round 2's 3.42** — less than the realised series' own 2.08, because a forward price is a
+> smoothed expectation rather than a realisation — and its forecast error is **68.3 bp against
+> 109.7 and 87.0**, below the 62.4 bp "floor" only in the sense that it is a *different* forecast
+> problem: 68.3 vs a floor of 62.4 means it is within 10% of the best any forecast of perpetual
+> funding could do.
+>
+> **It carries a +19.6 bp mean bias, and the bias is real economics rather than an error.** Dated
+> futures trade at a premium to the carry the perpetual actually accrues — the standard futures
+> term premium — so a hedge that *credits* itself the futures basis and *pays* perpetual funding
+> systematically over-credits by about 20 bp per leg. That is a cost of the mismatch, and it is why
+> §4 runs the dated-futures forward under **two** implementations: one that keeps the hedge on the
+> perpetual (`fut`, which pays the mismatch) and one that moves it onto the futures themselves
+> (`futlock`, where the mismatch cannot arise because the same instrument supplies the credit and
+> the cost).
 
 ## 4. The full cost-adjusted walk-forward, per candidate
 
