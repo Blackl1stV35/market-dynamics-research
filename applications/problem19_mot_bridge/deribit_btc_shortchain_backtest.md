@@ -13,11 +13,63 @@ this bridge (`spx_first_test.md`, `spx_weekly_calendar_test.md`,
 
 ---
 
-> **VERDICT: the short chain works exactly as the theory says it should — and "exactly as the theory
-> says" turns out to mean *seven times better and still an order of magnitude short*. The tightening
-> is real, reproducible on three markets to within 1%, and not enough.**
+> **VERDICT: the short chain does everything the theory promises and it is still not a price. The
+> 2-leg BTC forward-start band is 7× closer to tradeable than the 4-leg cliquet, agrees with SPX's
+> and ETH's to within 1% once normalised, survives the sharpest measure-free test this thread has
+> run — and is still 33× the bid–ask of a listed option at the same maturity. The one lever that
+> could close that, calendar density, was measured for the first time and is worth 2×, not 30×.**
 >
-> *(headline numbers filled in below as each section lands)*
+> Reusing crypto round 1's committed Deribit pull and its machinery unchanged, a **2-leg forward-start
+> call** `(S(T_2)/S(T_1) − k)⁺` on `2026-09-25 → 2026-10-30` (33 d → 68 d, the like-for-like analogue
+> of SPX round 1's own 27 d → 55 d leg) at the **vol-matched strike `k = 0.9341`** has a model-free
+> band of **`[+7.534%, +10.869%]` of notional — a width of 3.335%, or 0.362× its own midpoint**,
+> against the SPX precedent's **0.322×** and against crypto round 1's 4-leg BTC cliquet at
+> **30.0×** its own naive point estimate. Measured in the leg's own standard deviations the three
+> markets agree to **1%** (SPX 0.2577, ETH 0.2586, BTC 0.2626 `σ_leg`), and the historical mean over
+> 275 weekly dates lands within **2%** of the live-chain value by a completely independent
+> construction. **The tightening is real, large, and reproducible on every axis tested.**
+>
+> **And it is not enough, by a measured margin rather than a remembered one.** Against the real
+> 2026-10-30 BTC chain — median quoted spread **0.100% of spot / 2.53% of premium** across 23 OTM
+> strikes — the band is **33.4× the absolute spread** and **14.3× the relative one** (ETH: 34.8× and
+> 18.2×). The 4-leg cliquet was 232×, so the short chain buys **7×** and leaves an order of
+> magnitude. Both multiples are *lower* bounds on the true gap, since a desk quotes an exotic wider
+> than a listed vanilla.
+>
+> **The lever that was supposed to close it was measured and does not.** SPX round 1 asserted, never
+> having tested it, that monitoring dates "one liquid expiry apart" would be "close to model-free
+> priceable". Deribit's daily expiries make that testable: across real quoted legs of **1, 1, 2, 7,
+> 14 and 35 days**, `width/σ_leg` is constant to 15% and the band shrinks like `√T` from 3.32% to
+> **0.68% of notional** — but the ratio to the quoted spread improves only **2×** (33.2× → 13.4×),
+> non-monotonically, because the spread schedule is a step function that floors at 0.040% of spot.
+> The apparent 4.6× relative-terms improvement is a **mirage**: `width/mid` actually *rises* at the
+> short end; the whole gain is the market's own relative spread widening on cheap short-dated
+> options. **No leg short enough exists on any real calendar.**
+>
+> **What did become a real test is the theory's one falsifiable prediction.** Because the semi-static
+> superhedge dominates pathwise, the historical mean realised payoff must lie inside the mean band
+> under the *physical* measure. Round 1's version of this test was weak by its own admission (a band
+> 8.3× the realised mean). Here the upper bound is **1.08×** the realised mean and the five-year
+> average sits **0.60 σ** below it — a five-year outcome 10% higher would have broken a theorem.
+> **It holds.** Two structural results fell out along the way, neither visible from one round: the
+> band's absolute width is a near-deterministic function of DVOL (`R² = 0.98`) while its *relative*
+> width is flat across a 3.7× vol range — **you cannot wait for a calm market** — and the safe
+> continuum extension of a discrete MOT dual is **curvature- and side-dependent** (for the convex
+> forward-start payoff the superhedge extends safely, 3/275, and the sub-hedge does not, 110/275;
+> round 1's capped/floored payoff shows the mirror image, 13 vs 6).
+>
+> Sanity checks all pass, three of them exactly: duality gap `2.8e−17`, the degenerate vanilla
+> collapses to `1.0e−16` and reprices **8/8** quoted strikes inside the market, the supermartingale
+> cone collapses onto the martingale cone to `2.8e−17`, and — the sharpest of them — **the identical
+> contract moved one maturity earlier, so that it starts from today's known spot, has a band of
+> exactly `0.00e+00`.** Every basis point of the 3.3% is the price of not knowing `S(T_1)`.
+> Two defects were found and fixed in this round's own work and are recorded rather than tidied away:
+> a strike-lookup rounding bug that silently found no vol-matched row, and a no-look-ahead test that
+> **had no teeth** because a common multiplicative corruption cancels in a ratio payoff — it reported
+> its own failure and was repaired with a path-varying one. Honest caveats in full at §7; the two
+> that matter most are that a vanilla's bid–ask is not what a desk would charge for a forward-start
+> call (so §3's multiples are lower bounds), and that §4.4's `0.60 σ` margin is the same size as the
+> frozen-shape approximation it inherits (§4.6 measures it rather than assuming it away).
 
 ---
 
