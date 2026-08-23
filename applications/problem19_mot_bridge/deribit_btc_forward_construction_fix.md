@@ -823,6 +823,38 @@ Read the other way:
 > anyway, because *how much* they recover is a real and useful number — but the ceiling on what they
 > could possibly have recovered was fixed before they were built.
 
+**And the sweep confirms both halves of the prediction directly.** The frictionless slack
+distribution is essentially *the same distribution* under all seven forwards
+(`run_fwd_report.py` M7):
+
+| variant | mean | median | p25 | p10 | p5 | **p1** | min |
+|---|---|---|---|---|---|---|---|
+| `r2` | 175.3 | 113.1 | 28.9 | 10.4 | 3.1 | **+0.1** | −0.8 |
+| `last` | 175.9 | 118.3 | 29.6 | 8.4 | 2.9 | **−0.0** | −0.1 |
+| `trail7` | 175.5 | 121.4 | 27.9 | 8.5 | 3.0 | **+0.1** | −0.4 |
+| `trail30` | 176.0 | 118.3 | 29.2 | 8.4 | 3.5 | **+0.1** | −0.1 |
+| `trail60` | 175.9 | 116.1 | 28.0 | 8.4 | 3.2 | **−0.0** | −0.1 |
+| `fut` / `futlock` | 175.4 | 119.5 | 28.3 | 7.5 | 4.1 | **+0.2** | −0.2 |
+
+and the fees-only violation count is flat across every one of them (M5):
+
+| variant | fees only | fees + funding | **fees with the funding line set to exactly zero** |
+|---|---|---|---|
+| `r2` | 72/275 | 64/275 | **72/275** |
+| `last` | 70/275 | 65/275 | **70/275** |
+| `trail30` | 70/275 | 55/275 | **70/275** |
+| `fut` | 72/275 | 38/275 | **72/275** |
+| `futlock` | 79/275 | 53/275 | **79/275** |
+
+> **The third column is the whole answer to "is the problem more fundamental than the estimator?"**
+> It is what happens under a *perfect, unattainable* carry forecast — the funding line identically
+> zero — and it is **identical to the first column by construction**, because with funding removed
+> the only cost left is the fee bill. **A carry forecast that was exactly right on every one of the
+> 275 dates would still leave 70–79 trials out of 275 losing money.**
+>
+> And the mean frictionless slack is 175.3–176.0 bp and the 1st percentile is +0.1 bp under *every*
+> forward. **Whatever puts mass at zero, it is not the forward.**
+
 ### 6.2 Why the margin is thin — complementary slackness, not bad luck
 
 This is not an accident of BTC, of 2021–2026, or of the grid. It is what an **optimal** superhedge
