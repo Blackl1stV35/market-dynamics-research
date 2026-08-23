@@ -562,7 +562,56 @@ forward reads the wrong day, not merely one day too few.** Round 2's own first C
 N2-style teeth check (a common multiplicative corruption cancels in a ratio payoff) and reported its
 own failure; the corruption used here is **path-varying** from the start for exactly that reason.
 
-RESULTS_C5_PLACEHOLDER
+`run_fwd_c5.py`, `n = 96`. Largest change in each ex-ante quantity, over the 8 dates
+(`F_W`, `F_E` in USD; `sup`, `inf` in units of notional):
+
+**N1 — corrupting the FUTURE (everything strictly after 24:00 on day `t−1`)**
+
+| variant | max Δ`F_W` | max Δ`F_E` | max Δ`sup` | max Δ`inf` | max Δ realised funding |
+|---|---|---|---|---|---|
+| **`r2` (round 2's own)** | **2.52e+02** | **5.17e+02** | **5.89e−03** | **7.06e−03** | 2.23e−03 |
+| `last` | **0.00e+00** | **0.00e+00** | **0.00e+00** | **0.00e+00** | 2.62e−03 |
+| `trail7` | **0.00e+00** | **0.00e+00** | **0.00e+00** | **0.00e+00** | 2.56e−03 |
+| `trail30` | **0.00e+00** | **0.00e+00** | **0.00e+00** | **0.00e+00** | 2.62e−03 |
+| `trail60` | **0.00e+00** | **0.00e+00** | **0.00e+00** | **0.00e+00** | 2.64e−03 |
+| `fut` | **0.00e+00** | **0.00e+00** | **0.00e+00** | **0.00e+00** | 2.64e−03 |
+
+with `max |Δk_t| = max |ΔS_t| = 0.00e+00` throughout.
+
+**N1b / N3 / N3b — which day does each estimator actually read?**
+
+| corrupt only… | `r2` | `last` | `trail7` | `trail30` | `trail60` | `fut` |
+|---|---|---|---|---|---|---|
+| **day `t`** (has not happened at the observation instant) | **252** | 0 | 0 | 0 | 0 | 0 |
+| **day `t−1`** (last funding day fully in the past) | 0 | **126** | **18.2** | **4.19** | **2.09** | 0 |
+| **day `t−2`** (the 08:00 bar `fut` reads) | 0 | 0 | **23.3** | **5.38** | **2.68** | **177** |
+
+*(entries are max `|ΔF_W|` in USD; a zero is exact.)*
+
+| | result |
+|---|---|
+| **N1** — no look-ahead for `last`, `trail7/30/60`, `fut` | **PASS** (all exactly 0) |
+| **N2** — the test has teeth (realised funding moves) | **PASS** |
+| **N1b** — honest estimators ignore day `t`; round 2's own reads it | **PASS** |
+| **N3** — every trailing funding estimator reads day `t−1`; `r2` and `fut` do not | **PASS** |
+| **N3b** — `fut` reads the bar dated `t−2`, and only it does | **PASS** |
+
+> **The middle table is the whole §1.4 finding in one row, and it needed a test that did not
+> previously exist.** Corrupting **day `t`** — twenty-four hours that have *not happened* when `S_t`
+> is observed — moves round 2's forward by up to **\$252 on `F_W` and \$517 on `F_E`**, moves its
+> `sup` by `5.9e−03` of notional (**59 bp**, i.e. more than twice the entire fee bill), and moves
+> **nothing else at all**. Every estimator this round adds is exactly zero on that row.
+>
+> Round 2's own C5 could not have produced this line: it corrupts index **levels**, and the defect
+> is in the **funding series**. Four independent audits across two rounds passed over it. **The
+> lesson generalises past this note: a no-look-ahead test only covers the inputs it actually
+> perturbs, and "we corrupt the future" is not the same claim as "we corrupt every input's future".**
+>
+> The diagonal structure of the middle table is the second thing worth having. Each estimator moves
+> on exactly the days its own window contains and nowhere else, and the magnitudes fall like `1/N`
+> across the trailing means (126 → 18.2 → 4.19 → 2.09 for windows of 1, 7, 30, 60), which is what
+> an average of `N` terms must do. That is a much sharper statement than "no look-ahead was found":
+> it is a positive identification of what each construction reads.
 
 ## 6. Is the problem more fundamental than the estimator? — yes, and it is provable before any variant is run
 
