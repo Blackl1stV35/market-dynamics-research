@@ -1,0 +1,27 @@
+L0  BTC forward-construction sweep, n = 96, step 280 d, leg [t+30d, t+60d]
+    variants: r2, fut, futlock
+    costs: round 3's `p19g_costs` imported UNCHANGED (options 3.0 bp capped at 12.5% of premium, delivery 1.5 bp same cap, perps 3.5 bp taker, funding from the real interest_1h archive)
+    dated futures: 294 instruments, 2251 observation dates, pulled 2026-08-23T15:43:42Z
+
+    [0/8] 2021-03-24 dvol=84.8 k=0.8917 sup=0.202667 fees=30.0bp fund_net=-351.3bp [34s]
+
+    7 usable dates, 2021-03-24 .. 2025-10-29, 53s
+
+L0  HARNESS EQUIVALENCE -- variant `r2` must reproduce round 3's committed
+    per-date records, which were produced by a DIFFERENT script
+    (`run_fee_backtest.py`), on every field this round recomputes.
+    7 dates matched against round 3's own records
+    field                          max |diff|    this round mean    round 3 mean
+    sup                             0.000e+00        0.139067275     0.139067275
+    inf                             0.000e+00        0.098319674     0.098319674
+    payoff                          0.000e+00        0.040007081     0.040007081
+    slack_up                        0.000e+00        0.009266492     0.009266492
+    sup_fee_opt                     0.000e+00        0.002239792     0.002239792
+    sup_fee_deliv                   0.000e+00        0.000132541     0.000132541
+    sup_fund_gross                  8.674e-19        0.000801076     0.000801076
+    sup_carry_credit                5.256e-16        0.011620571     0.011620571
+    sup_fund_net                    5.265e-16       -0.010819495    -0.010819495
+    sup_delta                       0.000e+00        1.435169376     1.435169376
+    sup_fee_perp                    0.000e+00        0.000722250     0.000722250
+
+    raw records -> results_crypto/fwd_backtest_btc.json (reporting is in run_fwd_report.py)

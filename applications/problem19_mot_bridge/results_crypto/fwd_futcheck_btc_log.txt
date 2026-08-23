@@ -1,0 +1,47 @@
+K1  dated-futures coverage.  294/313 instruments fetched, 2251 distinct observation dates
+    endpoint get_tradingview_chart_data (public, unauthenticated), pulled 2026-08-23T15:43:42Z
+
+    275/275 backtest dates have a usable dated-futures curve (100.0%)
+    contracts quoted on the observation day: mean 6.8, min 4, max 8
+    shortest / longest listed maturity: mean 2.3 d / 312.8 d
+    mode_W: interp 275
+    mode_E: interp 275
+
+K2  the implied LEG carry over [W, E], per day, in bp
+    construction                                        mean        sd        p5       p95
+    round 2: one day's perpetual funding, held flat     +1.36      3.42     -0.75     +6.38
+    dated futures, maturity-interpolated               +1.93      1.51     +0.10     +4.64
+    (realised perpetual funding over [W, E])           +1.28      2.08     -1.30     +5.44
+
+K3  FORECAST ERROR against realised perpetual funding over [W, E),
+    in bp of log-carry over the 30-day leg.  err = 30*(estimate - realised)
+    construction                                        mean        SD        p5       p95      MAE
+    round 2: one day's perpetual funding, held flat     +2.49    109.66   -137.75   +182.02    69.74
+    dated futures, maturity-interpolated              +19.55     68.25    -94.53   +140.01    52.50
+
+    NOTE, and it decides how this table should be read: a dated future is
+    NOT trying to forecast perpetual funding.  If the dynamic leg is run ON
+    THE FUTURE rather than on the perpetual, this error is never paid at all
+    -- the carry is locked at trade time.  The row is here because round 2's
+    hedge is implemented on the perpetual, and section 4 runs both.
+
+K4  the LIVE 2026-08-23 chain -- do maturity-matched instruments exist?
+    instrument              bid        ask       mark  rel spread  open interest
+    BTC-11SEP26         77265.0    77277.5    77276.0       1.62bp      4,054,040
+    BTC-23AUG26         77082.5    77097.5    77092.3       1.95bp     18,125,700
+    BTC-24AUG26         77117.5    77127.5    77123.3       1.30bp      4,496,580
+    BTC-25AUG26         77132.5    77152.5    77142.9       2.59bp      3,559,210
+    BTC-25DEC26         78310.0    78325.0    78317.5       1.92bp    229,521,930
+    BTC-25JUN27         79997.5    80050.0    80019.5       6.56bp     11,314,040
+    BTC-25SEP26         77385.0    77387.5    77385.4       0.32bp    434,398,670
+    BTC-26AUG26         77147.5    77170.0    77158.7       2.92bp        280,870
+    BTC-26MAR27         79115.0    79167.5    79144.5       6.63bp     54,163,810
+    BTC-28AUG26         77180.0    77182.5    77185.3       0.32bp     77,356,040
+    BTC-30OCT26         77690.0    77700.0    77705.7       1.29bp     13,950,070
+    BTC-4SEP26          77222.5    77232.5    77228.5       1.29bp     21,261,260
+    BTC-PERPETUAL       77130.5    77131.0    77130.6       0.06bp    902,848,470
+
+    the structure's own two legs are 2026-09-25 (33 d) and 2026-10-30 (68 d);
+    BTC-25SEP26 and BTC-30OCT26 are both listed, both two-sided.
+
+    -> results_crypto/fwd_futcheck_btc.json
