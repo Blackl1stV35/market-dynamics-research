@@ -214,7 +214,28 @@ band excluding the naive estimate is a *correct* statement about the naive estim
 
 ### 2.3 The three-way comparison — is the 2-leg structure meaningfully tighter?
 
-*(to be filled)*
+The question this round was set: does the SPX precedent (a 2-leg band **32%** of its midpoint against
+**292%** for the 4-leg cliquet) reproduce on BTC?
+
+| structure | width | midpoint | width / midpoint | width / naive BS |
+|---|---|---|---|---|
+| SPX 2-leg fwd-start call, `k = 0.98` (round 1 §8.3) | 0.009927 | 0.030799 | **0.322×** | — |
+| **BTC 2-leg fwd-start call, vol-matched `k = 0.9341`** | **0.033351** | **0.092011** | **0.362×** | **0.36×** |
+| BTC 2-leg fwd-start call, SPX's raw `k = 0.98` | 0.041498 | 0.058871 | 0.705× | 0.66× |
+| SPX 4-leg cliquet `±5%` (round 1 §5.3) | 0.079272 | 0.027179 | 2.917× | 9.07× |
+| BTC 4-leg cliquet `±14.17%` (crypto round 1 §3.2) | 0.232150 | 0.004145 | 56.0×\* | 30.0× |
+
+\* *near-zero midpoint; see the note at the end of §3.3 — the `width / naive BS` column is the
+honest one for the cliquets.*
+
+> **Yes, and by about the amount SPX predicted.** On BTC the 2-leg band is **0.362×** its own
+> midpoint against SPX's **0.322×** for the same contract in leg-σ units — 12% looser, on a market
+> with 3.3× the volatility, 30× fewer contracts and 5–30× looser parity. Against the naive
+> Black–Scholes point estimate the improvement is the headline one: **0.36×** for the 2-leg
+> structure against **30.0×** for the BTC 4-leg cliquet and **9.07×** for the SPX one — an **83×**
+> reduction in relative model-free uncertainty from removing three chain legs.
+
+*(the 1-leg capped/floored row, for continuity with round 1 §7, is in §2.5)*
 
 ### 2.4 The normalisation that makes SPX and BTC comparable
 
