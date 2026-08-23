@@ -260,6 +260,15 @@ normalisation is the **leg's own standard deviation**: how many `σ_leg` wide is
 > underlying's volatility, and it transfers across a 30× difference in chain size, a 3.3× difference
 > in volatility, and two entirely different product types.
 
+### 2.5 The 1-leg capped/floored cliquet, for continuity with round 1 §7
+
+Crypto round 1's historical hedge backtest priced a **one-leg** capped-and-floored cliquet at cap
+`±14.17%`, and reported a mean historical band width of **6.389% of notional** at `n = 96` on
+approximated marginals. Pricing the same product on the *current, real* chain over the same leg
+gives a directly comparable number and ties this round's machinery to round 1's published figures.
+
+*(to be filled)*
+
 ## 3. The comparison that this round exists to make: bound width vs. real bid–ask
 
 ### 3.1 Why this comparison, and what it can and cannot say
