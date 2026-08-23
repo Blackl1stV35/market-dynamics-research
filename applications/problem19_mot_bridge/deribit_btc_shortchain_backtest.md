@@ -514,7 +514,15 @@ that the strike is set by an unknown `S(T_1)`, and nothing else.
 
 **C4 — the supermartingale cone must collapse onto the martingale cone**, since the extracted
 marginals have exactly equal means (attempt 4's Theorem 6.1; observed in rounds 1 and 4).
-*(to be filled)*
+
+| cone | `sup` | `inf` |
+|---|---|---|
+| `K = {0}` (martingale) | 0.108686538895 | 0.075335528886 |
+| `K = R_-` (supermartingale) | 0.108686538895 | 0.075335528886 |
+| difference | **2.78e−17** | **9.71e−17** |
+
+Attempt 4's collapse theorem observed for the third time on real data, now on a third payoff class.
+**PASS.**
 
 **C5 — no look-ahead, checked mechanically rather than asserted, and this is new.** For each of a
 handful of historical dates, the panel is rebuilt with **that date's own future** corrupted (every
