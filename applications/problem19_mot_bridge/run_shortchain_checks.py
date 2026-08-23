@@ -155,41 +155,13 @@ pos = {d: i for i, d in enumerate(ds)}
 dates = [d for d in sorted(dv) if d in pos]
 
 log("")
-log("C5  NO LOOK-AHEAD, checked mechanically.  For each of a handful of dates, re-run")
-log("    FUTURE index path corrupted (every level from t onward multiplied by 1.37).  Every")
-log("    bound, strike and hedge COST must be bit-identical; the realised payoff must")
-log("    change -- otherwise the test has no teeth.")
-# The corruption has to be applied SEPARATELY for each date, because "the future"
-# is date-relative: a single global corruption would also poison the S_t of every
-# later date and the test would trivially fail for the wrong reason.
-cands = dates[::260][:8]
-dsup = dk = dSt = 0.0
-dxi = 0.0
-m = 0
-for d0 in cands:
-    b0 = walk_forward(dv, ix, ds, pos, [d0], TH0, zSPX, 96, CAP, step=1,
-                      tag="c5", verbose=False)
-    if not b0:
-        continue
-    cut = pos[d0] - 1                # S_t is the ds[pos-1] print; nothing later is admissible
-    ix2 = {d: ((v[0] * 1.37, v[1], v[2]) if pos[d] > cut else v) for d, v in ix.items()}
-    a0 = walk_forward(dv, ix2, ds, pos, [d0], TH0, zSPX, 96, CAP, step=1,
-                      tag="c5", verbose=False)
-    if not a0:
-        continue
-    m += 1
-    dsup = max(dsup, abs(b0[0]["fs_sup"] - a0[0]["fs_sup"]))
-    dk = max(dk, abs(b0[0]["k"] - a0[0]["k"]))
-    dSt = max(dSt, abs(b0[0]["S_t"] - a0[0]["S_t"]))
-    dxi = max(dxi, abs(b0[0]["fs_payoff"] - a0[0]["fs_payoff"]))
-log(f"    dates tested (each with its OWN future corrupted): {m}")
-log(f"    max |change in sup|            = {dsup:.2e}   (must be 0)")
-log(f"    max |change in strike k_t|     = {dk:.2e}   (must be 0)")
-log(f"    max |change in S_t|            = {dSt:.2e}   (must be 0)")
-log(f"    max |change in realised payoff|= {dxi:.4f}   (must be > 0: the test has teeth)")
-out["C5"] = dict(n=m, dsup=dsup, dk=dk, dSt=dSt, dpayoff=dxi,
-                 passes=bool(dsup == 0.0 and dk == 0.0 and dSt == 0.0 and dxi > 0))
-
+log("C5  NO LOOK-AHEAD -- moved to its own script, `run_shortchain_c5.py`.")
+log("    The first version of the test lived here and was WRONG in a way worth")
+log("    recording: it corrupted the future by a COMMON multiplicative factor, which")
+log("    cancels exactly in a ratio payoff (S_E/S_W - k)^+.  It reported `max |change")
+log("    in realised payoff| = 0.0000`, i.e. it correctly detected its own lack of")
+log("    teeth.  The fix -- a PATH-VARYING corruption -- and the passing result are in")
+log("    results_crypto/shortchain_c5_btc_log.txt.")
 log("")
 log("C6  grid refinement of the CONTINUUM extension of the hedge (round 1's H6).")
 log("    Round 1 found 13/275 continuum violations at n = 96 for the CAPPED/FLOORED")

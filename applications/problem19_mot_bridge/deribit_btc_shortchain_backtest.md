@@ -571,7 +571,16 @@ index level from `t` onward multiplied by 1.37) and every quantity recomputed. T
 strike, and `S_t` must be **bit-identical**; the realised payoff must **change**, otherwise the test
 has no teeth. The corruption has to be applied separately per date — a single global corruption
 would also poison the `S_t` of every later date and the test would fail for the wrong reason.
-*(to be filled)*
+
+**The first version of this test was wrong, and it caught itself.** It corrupted the future by a
+**common multiplicative factor** (every level from `t` onward × 1.37) — which cancels *exactly* in a
+ratio payoff `(S_E/S_W − k)⁺`. It duly reported `max |change in realised payoff| = 0.0000`, i.e. the
+precise "no teeth" condition the test was written to detect. The fix is a **path-varying**
+corruption, `level_j → level_j · exp(0.02·(j − cut))`, which moves `S_W` and `S_E` by different
+amounts (a factor `e^{0.6}` apart over the 30-day gap). The test now lives in its own script,
+`run_shortchain_c5.py`, and its log records both the defect and the repair.
+
+*(result to be filled)*
 
 **C6 — grid refinement of the continuum extension of the hedge (round 1's H6).** Round 1 found
 13/275 continuum superhedge violations at `n = 96` for the capped/floored leg, converging to zero at
