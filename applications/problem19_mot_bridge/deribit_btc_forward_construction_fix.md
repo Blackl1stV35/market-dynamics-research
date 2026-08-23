@@ -498,8 +498,10 @@ are reported:
 > because they cut against the fix rather than for it. Round 2's peeking estimator **beats its own
 > honest counterpart** on these dates (109.7 vs 120.2), which is precisely the direction a one-day
 > look-ahead is expected to bias a result and precisely why leaving it in would have flattered the
-> baseline. And the gap between the best implementable estimator and the irreducible floor is now
-> only **24 bp**, so even a *perfect* funding forecast could remove at most that much dispersion.
+> baseline. And the gap between the best **trailing-mean** estimator and the irreducible floor is
+> only **23 bp** (85.4 vs 62.4), so within candidate (a) even a *perfect* funding forecast could
+> remove at most that much further dispersion. §3.5 shows candidate (b) does better than that,
+> because it is not the same forecasting problem.
 
 ### 3.5 The dated-futures curve, on the same 275 dates
 
