@@ -480,11 +480,77 @@ too, and the historical average realised payoff **must** lie inside the average 
 This is the one prediction in the whole backtest that the P/Q wedge (crypto round 1 §4.2) cannot
 excuse, and the one that could genuinely have failed.
 
-*(to be filled)*
+| | forward-start call (this round) | capped/floored leg (round 1's product) |
+|---|---|---|
+| mean model-free **upper** bound | +0.128501 | +0.030278 |
+| mean **realised** payoff | **+0.118822** (NW se 0.016111) | +0.003644 (NW se 0.011876) |
+| mean model-free **lower** bound | +0.088731 | −0.033610 |
+| inside the band? | **yes** | yes |
+| distance from `sup` | **0.60 σ** | 2.24 σ |
+| distance from `inf` | 1.87 σ | 3.14 σ |
+| `sup` / realised mean payoff | **1.08×** | 8.31× |
 
-### 4.5 The hedge on the realised path
+> **The prediction holds — and this time it was a real test.** Round 1 was careful to say that its
+> own version was "not a strong test — a band 8.3× the realised mean is not hard to land inside".
+> The forward-start structure removes that excuse: its upper bound is **1.08×** the realised mean
+> payoff, and the realised mean sits **0.60 standard errors** below it. A five-year realised average
+> that came in 10% higher would have breached a bound that a pathwise argument says can never be
+> breached under *any* measure.
+>
+> It did not. **This is the sharpest confrontation between attempts 1–7 and realised market data
+> anywhere in this five-round thread, and the theory survives it.** It is also, honestly, close
+> enough that a different five years could plausibly have looked different: `0.60 σ` is not
+> comfortable, and the right reading is "consistent with the theorem, and no longer trivially so",
+> not "confirmed with room to spare".
 
-*(to be filled)*
+Date-by-date, `ξ_t ≤ sup_t` on 176/275 and `ξ_t ≥ inf_t` on 134/275. **These counts are not a
+prediction of anything** — the bounds constrain an *expectation*, and only the superhedge is
+pathwise — and are reported only to forestall the misreading, exactly as round 1 did.
+
+### 4.5 The hedge on the realised path — and a clean asymmetry the convexity explains
+
+| | forward-start call | capped/floored leg |
+|---|---|---|
+| LP dual consistency, `max\|cost − value\|` | 2.50e−16 | 4.65e−16 |
+| node-level **super**hedge domination, worst | −8.34e−09 | −1.33e−14 |
+| node-level **sub**-hedge domination, worst | −1.35e−12 | −3.62e−14 |
+| realised `(X_W, X_E)` outside the grid | 0/275 | 0/275 |
+| continuum **super**hedge violations | **3/275** (worst −0.000082) | 13/275 (worst −0.081) |
+| continuum **sub**-hedge violations | **110/275** | 6/275 |
+| mean superhedge slack | +0.017535 | +0.038234 |
+| … as a fraction of the mean band width | **0.441** | 0.598 |
+
+Three things, and the middle one is the interesting one.
+
+**(i) The superhedge behaves better than the cliquet's, as §6 C6 predicts.** 3 continuum violations
+instead of 13, and the worst is `−8.2e−5` against `−8.1e−2` — a thousand times smaller. Convexity is
+doing exactly what it should: a linear interpolant of a function that dominates a convex payoff at
+the nodes still dominates it between them.
+
+**(ii) The *sub*-hedge is dramatically worse — 110/275 — and this is not a defect, it is the same
+theorem read backwards.** For a convex `f`, linear interpolation *over*-states `f` between nodes.
+That is what protects the superhedge, and it is exactly what breaks the sub-hedge: a dual `H ≤ f` at
+the nodes gives `interp(H) ≤ interp(f)`, but the sub-hedge needs `interp(H) ≤ f`, and `f ≤ interp(f)`
+points the wrong way. Round 1's cliquet, whose payoff has a concave region, shows the mirror image
+(6 sub-hedge violations against 13 superhedge ones).
+
+> **The reusable rule, which neither round found on its own:** the safe continuum extension of a
+> discrete MOT dual depends on the payoff's curvature and on *which side of the band* you are
+> extending. For a convex payoff, interpolate the **super**hedge and refine the grid before trusting
+> the **sub**-hedge; for a payoff with a concave region, the reverse. Round 1's "`n = 96` is enough
+> to price this structure and not enough to hedge it" survives, with the sharper statement that
+> *which* hedge it is not enough for is determined by the sign of the second derivative.
+
+**(iii) Robustness is cheaper here, but not cheap.** The superhedge leaves **1.75% of notional per
+30-day leg** of slack on real paths — 44% of the band's own width, against the cliquet's 60% — so a
+desk selling at the model-free upper bound and running the theory's hedge would still have banked
+1.75% of notional per leg on average over five years. That is the price of a guarantee that holds on
+every path, and it is smaller than round 1's but the same order.
+
+One honest wrinkle: the node-level superhedge slack for the forward-start call is `−8.3e−09`, not
+`−1e−14`. That is the LP solver's own tolerance meeting a payoff whose dual has a dynamic range of
+`Δ ∈ [0, +72]` (§6 C1), not a domination failure — but it is four orders of magnitude looser than
+round 1's and is recorded rather than rounded away.
 
 ## 5. ETH — the same structure on a second crypto chain
 
