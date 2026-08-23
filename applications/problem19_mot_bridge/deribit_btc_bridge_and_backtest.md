@@ -478,6 +478,72 @@ uninformative. §6.
 
 ## 6. Power: can 5.4 years resolve the constraint that matters?
 
+`run_crypto_dvol_power.py` → `results_crypto/crypto_dvol_power_log.txt`.
+
+### 6.1 The null
+
+A **circular block bootstrap** of `R` in blocks of 60 days (two horizons), so that the
+overlap-induced dependence survives while the link between `R` and the conditioning variable is
+destroyed. Under this null the true conditional-mean function is **constant**, so `law(m)` is a
+point mass — which is `≤_cx` anything. The null is therefore *"the left constraint holds with maximal
+slack"*, and any statistic at least as extreme as the observed one under this null is not evidence
+of a violation. 4,000 replicates.
+
+### 6.2 The result, and it is decisive
+
+| | observed | null distribution | `P(null ≥ observed)` | verdict |
+|---|---|---|---|---|
+| **BTC**, β | +1.557 (NW se 1.577) | sd 1.585, 5–95% [−2.58, +2.66] | **33.1%** | not distinguishable from noise |
+| **BTC**, decile sd of `m` | 0.02090 (1.95× sd ν) | median 0.02546, p95 0.04060 | **71.8%** | not distinguishable from noise |
+| **ETH**, β | +0.422 (NW se 1.314) | sd 1.342, 5–95% [−2.17, +2.30] | **74.8%** | not distinguishable from noise |
+| **ETH**, decile sd of `m` | 0.02842 (1.74× sd ν) | median 0.03437, p95 0.05515 | **73.0%** | not distinguishable from noise |
+
+And the line that settles §5.3:
+
+> **Under a CONSTANT true conditional mean — the case where the left constraint holds with the
+> greatest possible slack — the naive reading `sd(m) > sd(ν)` declares a violation 99.2% of the time
+> on BTC and 98.5% on ETH, and `|β| > 1` fires 52.1% / 45.5% of the time.**
+
+The observed "violations" in §5.3 sit *below* the null's median. They are not merely
+insignificant — the data are *less* dispersed than pure noise would make them.
+
+### 6.3 The power curve, and what would be needed
+
+Simulating a true state-dependence with cross-state sd `= c × sd(ν)`, 3,000 replicates each:
+
+| `c` | 0 | 0.5 | 1 | 2 | 4 | 8 |
+|---|---|---|---|---|---|---|
+| BTC, naive test | 99.5% | 99.2% | 99.3% | 99.8% | 100% | 100% |
+| BTC, **bootstrap-calibrated** test | **6.0%** | 6.4% | 9.5% | **22.6%** | 72.2% | 100% |
+| ETH, calibrated | 4.9% | 6.6% | 10.0% | 29.0% | 82.2% | 100% |
+
+The calibrated test has correct size (6.0% / 4.9% at `c = 0`) and essentially no power until the true
+state-dependence is **four times** the entire dispersion of `ν`. And the reason is arithmetic:
+
+>     sd(R) = 0.1587,  effective independent 30-day windows = 64,
+>     so a decile conditional mean has standard error ~ 0.0627  =  5.8 x sd(nu).
+
+To bring that standard error down to `sd(ν)` itself would take
+`n_eff = 10 · (sd(R)/sd(ν))² = 2,183` **independent** 30-day windows — **179 years** of BTC history
+(134 for ETH). There are 5.3.
+
+> ### The central negative result of this round
+>
+> **The historical record cannot test the side of the sandwich that matters, and this is a
+> structural fact about the estimator, not a limitation of Deribit's archive.** The quantity the
+> left constraint bounds — the cross-state dispersion of the conditional 30-day forward log-contract
+> — is ~1% of notional. The noise in estimating it from realised outcomes is ~6% of notional. The
+> ratio is 5.8, it improves only as `√n`, and closing it needs two orders of magnitude more
+> independent windows than exist.
+>
+> This is precisely why round 3 had to read `ν` off a **VIX option surface** rather than out of
+> history: the option market prices the *cross-sectional* law of `Y_W` at a single instant, which is
+> the object the constraint is about; a time series of realised outcomes estimates it at a
+> signal-to-noise ratio of 1:6. The crypto pivot was undertaken to see whether multi-year history
+> could substitute for the snapshot. **It cannot, and now there is a number for why.**
+
+---
+
 ## 7. The walk-forward hedge backtest
 
 ## 8. Honest audit
