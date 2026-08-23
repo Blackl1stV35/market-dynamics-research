@@ -43,6 +43,40 @@ def per_maturity_grids(slices, n, method="A"):
     return out
 
 
+def log_uniform_grids(slices, n, lo_q=1e-4, hi_q=1e-4):
+    """
+    Grids UNIFORM IN ln x, common range = the union of the maturities' own
+    (lo_q, 1-hi_q) quantile ranges, with the outermost nodes replaced by the
+    widest marginal's conditional tail means.
+
+    Why uniform-in-log and not a quantile grid, for THIS round only: the
+    left-side sandwich constraint of `p19d_logcontract.leg_lp_sandwich` compares
+    the model's own X_W-conditional log-mean  m(u) = E[ln(X_E/u) | X_W=u]  with
+    the VIX law's support.  On a quantile grid the v-nodes are metres apart in
+    the tails, so the BEST achievable m(u) there -- the concave envelope of ln at
+    u -- is already as low as -0.14, an order of magnitude outside nu's support
+    [-0.10, -0.0009].  That is a pure discretisation artefact and it makes the
+    constraint spuriously infeasible.  Uniform-in-log spacing h bounds the
+    artefact by ~h^2/8 uniformly: at n = 128 over a log-range of 1.6 that is
+    2e-5, i.e. two orders of magnitude INSIDE nu's support.
+    """
+    lo, hi = [], []
+    for sl in slices:
+        th = sl["svi"]["theta"]
+        g = build_common_grid([th], max(8, n // 2))
+        lo.append(g[0])
+        hi.append(g[-1])
+    a, b = np.log(min(lo)), np.log(max(hi))
+    base = np.exp(np.linspace(a, b, n))
+    out = []
+    for sl in slices:
+        th = sl["svi"]["theta"]
+        q = project_barycentric(th, base)
+        q, moved = exact_mean_fix(q, base)
+        out.append((base.copy(), q, float(moved)))
+    return out
+
+
 def log_moment_cont(theta):
     pk = svi_density_k(KGRID, theta)
     return float(np.trapezoid(KGRID * pk, KGRID) / np.trapezoid(pk, KGRID))

@@ -186,9 +186,79 @@ with the VIX rows removed — so no comparison in §6 depends on the 2-day shift
 §4.1, or on the `SPXW`/`SPX` root change at leg 1. Round 1's own published band is quoted alongside
 for continuity only.
 
-## 3. The VIX-implied law
+## 3. The VIX-implied law of the conditional log-contract (`run_vix_diag.py`, `results/vix_diag_log.txt`)
 
-*(to be written)*
+### 3.0 What the formulation actually needs — a full marginal, not a futures level
+
+The brief asked this to be reconsidered explicitly. §1.4 settles it: the **VIX futures level alone is
+provably useless**, because a futures price is a statement about `E[VIX_W]`, one moment, and even the
+*variance* moment `E[VIX_W²]` — which is what enters `mean(ν)` — is pinned by the SPX marginals via
+attempt 7's Lemma 2.4(i). All usable information lives in `ν`'s **shape**, so the **full
+Breeden–Litzenberger marginal of `VIX_W` is required**, and the stray draft's extraction layer
+(parity → SVI → analytic BL → method-B replication → the `V = (VIX/100)² τ` transform) is reused
+essentially verbatim as `p19d_vixmarg.py`. This is the one place where the interrupted attempt's
+code was already right.
+
+### 3.1 The VIX slice at `W = 2026-09-16`
+
+| quantity | value |
+|---|---|
+| dte / `T` | 25 d / 0.068446 yr |
+| VIX future `F_vix` (from put–call parity on 54 live pairs) | **17.4904** |
+| implied discount `D` | 0.997103 |
+| parity residual rms | 0.01458 VIX pts |
+| SVI fit | 42 of 45 quotes; price rmse 0.0041 (**0.16 half-spreads**); **97.6% of model prices inside the quoted spread** |
+| Durrleman `g` min | `+2.469e−01` — **butterfly-free**, no repair needed |
+| quoted `k = ln(K/F_vix)` range | `[−0.154, +1.233]` |
+| extracted density mass | 0.99999898 |
+
+The fit quality is *far* better than the SPX side of round 1 (0.16 half-spreads here against 3.14 and
+4.29 at round 1's two long SPX maturities). This is a small, tightly quoted surface.
+
+### 3.2 Moments, and the sanity check that matters
+
+| quantity | value | check |
+|---|---|---|
+| `E[VIX_W]` from the extracted density | **17.4889** | vs the futures price 17.4904 — **diff `−1.5e−03`**, i.e. `8.7e−05` relative |
+| `sd(VIX_W)` | 6.1903 | |
+| `E[VIX_W²]` | 344.1809 | |
+| `sqrt(E[VIX_W²])` | **18.5521** | `≥ F_vix` by Jensen; convexity premium `+1.062` vol pts |
+| `E[V_W] = E[(VIX_W/100)²]·τ` | 0.00282888 | the 30-day forward log-contract **variance** |
+| `mean(ν) = −E[V_W]/2` | **−0.00141444** | the number (2.4i) must match |
+
+The `E[VIX_W]` vs futures check is the sanity check the brief asked for and it passes to `1.5e−3` VIX
+points. Spot VIX in the snapshot is 15.13 and the September future is 17.49 — the steep contango
+round 1 §8.4 recorded (16.22 → 22.34 across the curve) is reproduced.
+
+The **left** tail of the VIX density is extrapolation: quotes start at `k = −0.154`, i.e. `VIX ≈ 15.0`.
+`E[VIX²]` is dominated by the **upside**, which is quoted out to `k = +1.233` (`VIX ≈ 60`), so this
+particular moment is the well-supported one. See audit A3.
+
+### 3.3 The SPX side of the same object
+
+| slice | root | dte | `F` | `E[ln X]` | `w_log = −2E[ln X]` | log-contract vol |
+|---|---|---|---|---|---|---|
+| 2026-09-16 | `SPXW` | 25 | 7687.50 | `−0.00073264` | 0.00146527 | 14.631% |
+| 2026-10-16 | `SPX` | 55 | 7712.83 | `−0.00209158` | 0.00418315 | 16.667% |
+| 2026-12-18 | `SPX` | 118 | 7757.11 | `−0.00598324` | 0.01196648 | 19.246% |
+| 2027-03-19 | `SPX` | 209 | 7833.74 | `−0.01246426` | 0.02492852 | 20.872% |
+
+So `µ_E(ln) − µ_W(ln) = −0.00135894`, i.e. the SPX-implied 30-day **forward** log-contract variance
+over `[W,E]` is `0.00271788`, or **18.1845 annualised vol points**.
+
+### 3.4 The two windows this snapshot cannot use
+
+For context (`V4`), the same extraction at the two other aligned VIX expiries:
+
+| `W` | `E` | `F_vix` | `sqrt(E[VIX_W²])` | `E[V_W]` |
+|---|---|---|---|---|
+| 2026-11-18 | 2026-12-18 | 19.8790 | 23.7266 | 0.00462698 |
+| 2027-02-17 | 2027-03-19 | 21.7477 | 26.6664 | 0.00584464 |
+
+Both would land on round 1's legs 3 and 4 — which carry **34.4% and 49.2%** of round 1's total width
+against leg 2's 16.4%. A snapshot with SPX weeklies at those two Wednesdays would therefore test the
+same question with ~5× more of the product's uncertainty exposed to it. That is the single most
+valuable extension this round can name.
 
 ## 4. The LP
 
