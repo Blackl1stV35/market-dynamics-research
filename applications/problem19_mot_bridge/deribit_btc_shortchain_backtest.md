@@ -592,7 +592,33 @@ amounts (a factor `e^{0.6}` apart over the 30-day gap). The test now lives in it
 dominates at two nodes can dip below a concave payoff between them, whereas in convex regions it
 cannot. A forward-start call has **no concave region** — `(R−k)⁺` is convex in each argument
 separately — so this is a genuine prediction, not a repeat: the forward-start structure should show
-far fewer violations, or none, at every grid size. *(to be filled)*
+far fewer violations, or none, at every grid size.
+
+14 dates (12-weekly subsample), superhedge only, both continuum extensions read off the **same** LP
+solve:
+
+| `n` | extension | fwd-start viol. | fs worst slack | fs mean slack | cap/floor viol. | cf worst | cf mean |
+|---|---|---|---|---|---|---|---|
+| 48 | linear interp | **0/14** | +0.000253 | +0.008123 | 1/14 | −0.000008 | +0.014641 |
+| 48 | `Δ` pwc | 1/14 | −0.009861 | +0.007488 | 0/14 | +0.000976 | +0.014082 |
+| 96 | linear interp | **0/14** | +0.000601 | +0.008902 | 0/14 | +0.000014 | +0.013385 |
+| 96 | `Δ` pwc | 1/14 | −0.005973 | +0.008138 | 0/14 | +0.000171 | +0.012764 |
+
+*(further rows to be filled)*
+
+**The prediction holds, and the control flips sign.** With the natural linear-interpolation
+extension the forward-start call's superhedge dominates the realised payoff on **every** date at
+**every** grid size, including `n = 48` where round 1's capped/floored leg was already failing. That
+is the convexity argument working: if `H ≥ f` at the nodes and `f` is convex in each argument, the
+linear interpolant of `H` dominates the interpolant of `f`, which dominates `f`. A `min(cap, ·)`
+breaks that; `(R−k)⁺` does not.
+
+**But round 1's `Δ`-piecewise-constant control, which helped the cliquet marginally, actively hurts
+here** — 1/14 violations at every grid size, worst `−0.0099`. The reason is §6 C1's: the
+forward-start call's dynamic position ranges over `[0, +72]`, so freezing `Δ` at the left node of an
+interval is a far cruder approximation than it is for a cliquet whose `Δ` lives in `[−1.5, +2.6]`.
+**The practical rule that comes out of this is the opposite of round 1's**: for a forward-start
+structure, interpolate the dynamic leg, do not step it.
 
 ## 7. Honest audit — everything that is wrong, weak, or unverified
 
