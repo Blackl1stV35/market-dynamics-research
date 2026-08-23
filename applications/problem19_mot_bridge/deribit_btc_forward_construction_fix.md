@@ -478,7 +478,25 @@ the discretised marginals are literally the same objects for all seven.
 first thing it does is prove it did not drift. Variant `r2` against round 3's own committed
 per-date records, produced by a **different script**:
 
-RESULTS_L0_PLACEHOLDER
+| field | max \|diff\| over 275 dates | this round's mean | round 3's mean |
+|---|---|---|---|
+| `sup` | **0.000e+00** | 0.128500992 | 0.128500992 |
+| `inf` | **0.000e+00** | 0.088731009 | 0.088731009 |
+| `payoff` | **0.000e+00** | 0.118821636 | 0.118821636 |
+| `slack_up` | **0.000e+00** | 0.017534606 | 0.017534606 |
+| `sup_fee_opt` | 0.000e+00 | 0.002230577 | 0.002230577 |
+| `sup_fee_deliv` | 0.000e+00 | 0.000133828 | 0.000133828 |
+| `sup_fund_gross` | 3.469e−18 | 0.002398303 | 0.002398303 |
+| `sup_carry_credit` | 1.133e−15 | 0.003866607 | 0.003866607 |
+| `sup_fund_net` | 1.133e−15 | −0.001468304 | −0.001468304 |
+| `sup_delta` | 0.000e+00 | 1.294880184 | 1.294880184 |
+| `sup_fee_perp` | 0.000e+00 | 0.000574558 | 0.000574558 |
+
+> **Eleven fields, 275 dates, worst discrepancy `1.1e−15`** — and eight of the eleven are **exactly
+> zero**. Round 3's own published means (`0.128501`, `0.088731`, `0.118822`, `0.017535`, fees
+> 22.31/1.34/5.75 bp, funding net −14.68 bp) all fall out of this table. So every difference reported
+> below is a difference of **forward**, not of pipeline — the same discipline round 3's H0 applied to
+> round 2 and round 2's §4.1b applied to round 1.
 
 ### 4.2 The forward each variant produces, and the carry-forecast error it leaves
 
