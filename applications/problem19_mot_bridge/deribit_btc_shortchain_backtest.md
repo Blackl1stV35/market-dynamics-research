@@ -990,8 +990,9 @@ current-date comparison in §3 is the one that is internally consistent.
 
 **A4. The frozen smile *shape* is the one place 2026 information enters a 2021 date.** This is round
 1's main approximation, restated. Round 1's H5 measured it at 7.2% on the upper endpoint and 4.4% on
-the lower across three genuinely different real smile shapes; §4 re-measures it for the
-forward-start structure. It is not negligible and it is not fatal.
+the lower across three genuinely different real smile shapes; **§4.6 re-measures it for the
+forward-start structure**, because §4.4's margin is the same size as round 1's measured shape
+sensitivity and the sharpness of that test therefore cannot be asserted.
 
 **A5. The vol-matched strike is one particular choice.** `z = −0.5192` is inherited from SPX's
 `k = 0.98`, and the leg standard deviation is computed from the **ATM** total-variance term
