@@ -379,9 +379,80 @@ records, in §5.**
 
 *(section to be written)*
 
-## 7. Honest audit
+## 7. Honest audit — everything that is wrong, weak, or unverified
 
-*(section to be written)*
+**B1. Every caveat of rounds 1 and 2 is inherited unchanged.** The SVI fit is ten times worse than
+SPX's in absolute terms; the historical smile *shape* is frozen at 2026-08-23 and only the *level*
+is real; the historical leg is 30 days while the live leg is 35; there is no historical bid–ask at
+all. None of that is re-litigated here, and §5's cost figures inherit all of it — in particular the
+**option prices used for the 12.5%-of-premium cap** on a 2021 date come from a 2021-DVOL-rescaled
+2026 smile shape, not from a 2021 quote that does not exist.
+
+**B2. The industry benchmark is taken as given, not re-derived.** The 1–8%-of-notional range for
+comparable exotic path-dependent structured notes comes from the earlier benchmarking check, which
+is **not a committed artefact in this repository**. §6 uses it as an external input and any error in
+it propagates directly. Its use here is also only as a *sanity band*, never as a target.
+
+**B3. Execution slippage is modelled, not measured.** The fee and funding numbers are real: the fee
+rates are transcribed from Deribit's own page and the funding from Deribit's own `interest_1h`
+records. The **slippage** line is not — it applies round 2 §3.2's two measured *median* spread
+conventions from the 2026-10-30 chain uniformly to every strike in the strip and to every historical
+date, floored at half a tick. Deep-wing strikes and 2021 dates would both trade worse than that.
+It is reported on its own line for exactly this reason, and every headline is given with and without
+it. **Read the slippage line as an order of magnitude, not a measurement.**
+
+**B4. The strip is priced as if every grid node were a listed strike.** It is not: the real
+2026-10-30 BTC chain carries 51 usable quotes, and the `n = 256` `phi` strip wants 254 breakpoints.
+Two things make this less bad than it looks — §3.1 shows the *capped* fee is flat to ±2% across
+`n = 48 … 256`, so the fee does not depend on the fiction; and a coarser real strip would introduce
+**replication error**, which is a different cost this round does not price at all. What is *not*
+established is that a 51-strike replication of `phi` still dominates. **That is a genuine gap and it
+sits on the safe side of nothing.**
+
+**B5. The dated-future alternative is argued, not measured.** §6.3's recommendation to move the
+dynamic leg from the perpetual onto a maturity-matched dated future rests on the observation that a
+dated future locks the carry at trade time. Deribit publishes no free historical dated-futures
+basis, so the residual error of that alternative — the difference between the market's quoted
+`[W, E]` basis at `W` and the carry round 2 extrapolated from `t` — **cannot be measured with the
+data in this repository**. The estimator comparison in §6.3 uses the *perpetual funding series* as a
+proxy for the basis and is explicitly a proxy.
+
+**B6. The carry-credit algebra assumes the perpetual mark tracks the index.** §2.3's exact identity
+prices the perpetual position's P&L as `q(S_E − S_W)` plus funding, i.e. it assumes the perpetual's
+own mark-to-market equals the index move. Deribit's perpetual mark deviates from the index by
+precisely the premium that *drives* the funding rate, so this double-counts nothing on average but
+does ignore the entry/exit premium (bounded by the ±0.5%-per-8h funding cap, typically a few bps).
+Not modelled.
+
+**B7. Margin is not priced.** Deribit charges no financing fee, but a position of ~0.8 units of
+notional plus a two-expiry option strip consumes portfolio margin, and the opportunity cost of that
+collateral is a real business cost. Out of scope, and it moves in the direction of *more* cost.
+
+**B8. Liquidation risk is not priced.** §1's schedule carries a liquidation fee of 1% for futures
+and `MIN(0.01 BTC, 25% of option price)` for options, and fee discounts do **not** apply to it. A
+hedge whose specification is unbounded as `S(T_1) → 0` (§4.2) is exactly the kind that gets
+liquidated in a gap. §6.2's truncation is the mitigation and it is only checked on the live chain.
+
+**B9. Two reductions available to a real desk are deliberately not taken**, so §5's totals are
+conservative in that direction: Deribit's **option-combo fee discount** (zero fees on the cheaper
+direction of a two-sided combo — the strips are two-sided) and the **VIP tiers**. H6 gives the tier
+sensitivity; the combo discount is not modelled because a Deribit combo accepts far fewer legs than
+the strip has.
+
+**B10. One error of my own was found and corrected mid-round and is recorded rather than tidied
+away.** The first cut of this cost model priced the three perpetual legs separately, overstating the
+ticket bill by **5×** on the live chain (28.41 bp against the correct netted 5.65 bp). `phi`'s long
+linear part, `psi`'s short one and the dynamic leg are one Deribit position and only the net change
+trades. Funding and the carry credit are linear in the position and were unaffected.
+
+**B11. ETH is not run.** BTC only, 275 dates. The cost model is currency-agnostic and ETH's funding
+cap is ±1.0% per 8h rather than BTC's ±0.5%, so ETH's funding noise would be *larger*, not smaller.
+Recorded as NOT DONE.
+
+**B12. The measure-free theorem is not being retested.** §5's H3 is explicit about this and it
+bears repeating here: `E^P[ξ] ≤ sup` is a statement about the *law of ξ*, and transaction costs do
+not change that law. Round 2's `0.60 σ` stands as a test of the theorem. What §5 tests is the
+**trading** reading of the same inequality, which is a different and strictly harder question.
 
 ## 8. Verdict
 

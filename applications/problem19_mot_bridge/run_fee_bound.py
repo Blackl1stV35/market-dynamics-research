@@ -256,6 +256,33 @@ for tag, wv in [("frictionless (round 2 section 2)", b["width"])] + \
 out["G5"] = dict(median_spread=sp["median_spread_frac_spot"],
                  median_rel=sp["median_rel_spread"], n_quotes=sp["n"])
 
+# ------------------------------------------------------------------ G6
+log("")
+log("G6  is round 2's Delta = +72 a real deployment blocker, or a truncation")
+log("    problem?  Cap the dual's dynamic position at D and measure (a) the mass")
+log("    mu_1 puts where the cap bites, and (b) the resulting worst node-level")
+log("    superhedge violation, recomputed from scratch over the whole grid.")
+log("")
+log(f"    {'cap D':>8} {'P_mu1[Delta > D]':>18} {'worst node slack':>18} "
+    f"{'mu1 mass violated':>19} {'ticket saving bp':>18}")
+G6 = []
+base_tick = NETT["super"]["tickets"]
+for D in (float("inf"), 10.0, 5.0, 3.0, 2.0, 1.5):
+    dl = np.minimum(up["delta"], D)
+    H = up["phi"][:, None] + up["psi"][None, :] + dl[:, None] * (g[None, :] - g[:, None])
+    slk = H - fm
+    pmass = float(ms[0][(slk < -1e-12).any(axis=1)].sum())
+    pcap = float(ms[0][up["delta"] > D].sum()) if np.isfinite(D) else 0.0
+    dref2 = float(np.interp(1.0, g, dl))
+    q1b = NETT["super"]["s1"] / F[1] + NETT["super"]["s2"] / F[2]
+    q2b = NETT["super"]["s2"] / F[2] + dref2 / F[2]
+    tkb, _, _ = perp_tickets([q1b, q2b], [S, S, S])
+    log(f"    {D:8.1f} {pcap:18.3e} {slk.min():18.3e} {pmass:19.3e} "
+        f"{1e4*(base_tick-tkb):18.2f}")
+    G6.append(dict(D=D, p_cap=pcap, worst_slack=float(slk.min()),
+                   mass_violated=pmass, ticket_saving=base_tick - tkb))
+out["G6"] = G6
+
 with open(os.path.join(RES, f"fee_bound_{CCY}.json"), "w") as f:
     json.dump(out, f, indent=1, default=float)
 dump_log(f"fee_bound_{CCY}_log.txt")
