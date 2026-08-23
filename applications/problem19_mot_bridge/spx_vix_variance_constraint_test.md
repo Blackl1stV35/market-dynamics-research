@@ -33,11 +33,158 @@ Sections filled in as the round proceeds:
 
 ## 1. The identity, exactly, and the formulation decision
 
-*(to be written)*
+### 1.1 The CBOE identity, with its own day count
 
-## 2. Date alignment
+CBOE's VIX is, by construction, a strike-discretised replication of the 30-day **log contract** on
+SPX. Writing `V_W := VIX_W/100` and `tau := 30/365`, the replication identity behind the published
+formula is
 
-*(to be written)*
+>     E^Q[ ln( S_E / F_{W,E} ) | F_W ]  =  -(1/2) V_W^2 tau ,      E := W + 30 calendar days.   (C)
+
+Three points, each of which the round depends on:
+
+- **The day count is exactly `30/365`.** CBOE's own formula uses `T = N_T / N_365` with `N_T` the
+  *minutes* to expiry and `N_365 = 525,600`. On a **VIX monthly expiration date** the near-term SPX
+  series has exactly 30 calendar days = 43,200 minutes left, so `T = 43200/525600 = 30/365` exactly
+  and *no interpolation between two SPX series occurs at all*. That is not an approximation; it is
+  why the VIX monthly expiry is placed on the Wednesday 30 days before an SPX third-Friday expiry.
+- **It is a log-contract identity, not a realised-variance identity.** (C) holds for any
+  semimartingale, jumps included, because the right-hand side is literally what the OTM SPX strip
+  prices. The familiar reading `V^2 tau = E_W[∫σ² ]` is (C) **plus** an assumption that `S` is
+  continuous. Nothing below assumes continuity.
+- **It is CONDITIONAL.** An SPX marginal at `W` fixes `law(S_W)`; an SPX marginal at `E` fixes
+  `law(S_E)`; neither says anything about the conditional law of `S_E` given `F_W`, which is all (C)
+  reads.
+
+In this bridge's forward-normalised coordinates `X_t := S_t / F(t)` (rounds 1–2 throughout), and
+with deterministic rates/dividends so that `F_{W,E} = X_W · F(E)`, (C) becomes
+
+>     E^Q[ ln X_E − ln X_W | F_W ]  =  −(1/2) V_W^2 tau  =:  Y_W .                             (C′)
+
+### 1.2 Why "add VIX_W as another mixed-cone marginal" is the wrong move — provably
+
+The interrupted previous attempt tried to add `law(VIX_W)` as an extra **unconditional coordinate**
+in attempt 4's mixed cone `K = R^p_+ × {0}^q`. That is worthless here, and the theory says so twice:
+
+- **attempt 4, Theorem 6.1 (the collapse theorem).** For `K = R^p_+ × {0}^q` and any `µ ∈ 𝒫^T_K`,
+  `𝒮_K(µ) = 𝒮_{R^d_+}(µ)`. Attempt 4's own Remark 6.4(b) spells out the financial content: *"the
+  martingale property of the VIX-type coordinates adds nothing to the model class once their vanilla
+  curves are quoted."* Round 1 §8.2 then observed the collapse bit-identically on this very SPX data.
+  Adding a second *marginal-constrained* coordinate is exactly the operation Theorem 6.1 says is
+  free.
+- **the object is the wrong type.** (C′) constrains a conditional expectation given `F_W`. An
+  unconditional marginal of a new coordinate is a statement about `law(VIX_W)` in isolation and
+  carries no coupling to `S_E | F_W` whatsoever. Bolting one onto the cone system encodes *none* of
+  (C′).
+
+### 1.3 The chosen formulation: an auxiliary state coordinate at `W`, tied by the chain cost
+
+The repair keeps `VIX_W` but attaches it through (C′) instead of through a cone. **At date `W` the
+state is the pair `(X_W, Y_W)`.** Since `σ(X_W, Y_W) ⊆ F_W`, taking `E[ · | X_W, Y_W]` of (C′) and
+of the martingale property gives, for *every* model consistent with the quotes,
+
+>     (M)  E[ X_E | X_W, Y_W ]           =  X_W
+>     (L)  E[ ln(X_E / X_W) | X_W, Y_W ] =  Y_W
+>     (N)  law(Y_W)                      =  ν   :=  the VIX-option marginal, pushed through v ↦ −(1/2)(v/100)² tau
+
+**These are exact, not relaxations** — they are consequences of (C′) by the tower property, with no
+Markov, continuity, or completeness assumption. All three are **linear** in the joint law of
+`(X_W, Y_W, X_E)`, so the problem stays an LP. This is option (a) of the brief — a path-dependent
+*chain cost* constraint, in this thread's own language — not option "another marginal".
+
+**Why the log contract is a legal object in the proven theory.** `g(x_W, x_E) := ln x_E − ln x_W` is
+a two-time-point chain cost that happens to split into single-maturity legs, i.e. it is a member of
+**attempt 7's enlarged static class `Λ^T_µ`** (Definition 2.2: `λ_{t_i} ∈ C(R^d_+;R)` with
+`µ_{t_i}(|λ_{t_i}|) < ∞` — no linear-growth requirement). Attempt 7's Remark 2.3 enlarged `Λ^T` to
+`Λ^T_µ` for *precisely* this reason:
+
+> *"A cost with quadratic growth cannot be superhedged by linear-growth vanillas alone… Financially
+> this is the familiar statement that a variance swap is hedged with a power/log contract, i.e. a
+> continuum of strikes (Carr–Madan), not with a finite book of linear-growth payoffs."*
+
+So the dual instrument this round adds to the static book — a log contract at `W` and one at `E` — is
+exactly the instrument `Λ^T_µ` was built to admit. Its price is finite here:
+`µ_W(|ln|)` and `µ_E(|ln|)` are finite (§3), which is Definition 2.2's own admissibility test.
+
+### 1.4 The one theorem that decides feasibility before any LP is solved
+
+**Attempt 7, Lemma 2.4(i)** — *"a growth gauge is priced identically by every feasible model":*
+`E^P[Φ] = ‖Φ‖_µ`, an **equality**, independent of `P`. Apply it to the gauge
+`Φ = ±(ln x_E − ln x_W)`, whose maturities `W, E` are both in `T`:
+
+>     E^P[ ln X_E − ln X_W ]  =  µ_E(ln) − µ_W(ln)   for EVERY P ∈ 𝒮(µ).                       (2.4i)
+
+Now take unconditional expectations in (C′). The left side is (2.4i)'s left side; the right side is
+`E[Y_W] = mean(ν)`. Therefore:
+
+> **The mean of the VIX constraint carries exactly zero information about the transport plan.**
+> It is not a constraint at all — it is a hard *consistency condition between two markets*,
+> `mean(ν) = µ_E(ln) − µ_W(ln)`, which either holds or makes the joint problem infeasible.
+
+This is the precise, theorem-backed version of the intuition that a VIX *future* alone cannot narrow
+an SPX bound. It also tells us in advance where all of VIX's usable information must live: in the
+**dispersion of `Y_W`**, i.e. in the shape of `ν` beyond its first moment — which is reachable only
+through the auxiliary coordinate of §1.3, never through the mean.
+
+It is worth noting the structural rhyme with round 1 §8.2. There, forward normalisation equalised
+the marginal *means* and the supermartingale drift inequality was forced to bind, collapsing the
+mixed cone onto the martingale cone. Here, the same normalisation makes the log-contract's
+*unconditional* price a static-book object, and (2.4i) forces the mean of the VIX identity to bind.
+Both are the same phenomenon at different levels: **anything the marginals already price cannot
+constrain the plan.**
+
+### 1.5 Two constraint modes, and one provable equivalence
+
+Discretised, (M)+(L)+(N) are imposed in two nested strengths (`p19d_logcontract.py`):
+
+| mode | log rows imposed | status |
+|---|---|---|
+| `per_l` | `E[ln(X_E/X_W) | Y_W] = Y_W` (one row per `ν`-atom) | exact (coarser conditioning); free of grid artefacts |
+| `per_il` | additionally `E[ln(X_E/X_W) | X_W, Y_W] = Y_W` per cell, wherever the discrete grid can represent it | strictly stronger; the exact σ(X_W,Y_W) statement |
+
+**Lemma 4.2 (below) shows `per_l` has the same value as the plain convex-order relaxation**
+`ν ≤_cx law(ln(X_E/X_W))` on an `n_W·n_E`-variable LP — which is used as an independent cross-check
+in §7. Both modes only ever impose a **subset** of the true constraints, so every number reported is
+a valid **outer** bound on the true VIX-constrained band: any tightening found is a *lower* bound on
+the true tightening.
+
+## 2. Date alignment: the one exactly-alignable window in this snapshot
+
+VIX monthly expiries sit 30 days before SPX third-Fridays, so the aligned pairs `(W, E = W+30d)` in
+the committed 2026-08-22 snapshot are:
+
+| VIX expiry `W` | `W + 30d` | is `E` an SPX slice used in round 1? | is `W` itself a quoted SPX expiry? |
+|---|---|---|---|
+| 2026-09-16 | **2026-10-16** | **yes — round 1's `T₂`** | **yes — `SPXW`, 270 live two-sided quotes** |
+| 2026-10-21 | 2026-11-20 | no | no |
+| **2026-11-18** | **2026-12-18** | **yes — round 1's `T₃`** | no |
+| 2026-12-16 | 2027-01-15 | no | no |
+| 2027-01-20 | 2027-02-19 | no | no |
+| **2027-02-17** | **2027-03-19** | **yes — round 1's `T₄`** | no |
+| 2027-03-17 | 2027-04-16 | no | no |
+| 2027-04-21 | 2027-05-21 | no | no |
+
+Three of round 1's own four cliquet dates are the far end of a VIX 30-day window. But (C′) needs an
+SPX marginal at **both** ends, and this snapshot quotes SPX only out to ~a month of weeklies (round
+2's 23 weekly slices), so only the **first** window is usable: `W = 2026-09-16`, `E = 2026-10-16`.
+The other two are reported for context in §3.4 and are a concrete, quantified statement of what a
+richer snapshot would buy.
+
+### 2.1 The product, and how it compares to round 1
+
+Round 1's cliquet observes `2026-09-18 / 2026-10-16 / 2026-12-18 / 2027-03-19`. This round moves the
+**first observation two days earlier**, to `W = 2026-09-16`, and changes nothing else:
+
+> **The product.** 4-period locally capped/floored cliquet,
+> `Σ_{i=1..4} min(+5%, max(−5%, S(T_i)/S(T_{i−1}) − 1))`, on
+> `2026-09-16 / 2026-10-16 / 2026-12-18 / 2027-03-19`.
+
+Leg 2 is then exactly the CBOE 30-day window `[W, E]`, so the VIX constraint sits on a **single
+adjacent chain link** and the chain decomposition applies with no cross-leg coupling. Everything is
+reported against a **matched control**: the identical product, identical grids, identical solver,
+with the VIX rows removed — so no comparison in §6 depends on the 2-day shift, on the grid change of
+§4.1, or on the `SPXW`/`SPX` root change at leg 1. Round 1's own published band is quoted alongside
+for continuity only.
 
 ## 3. The VIX-implied law
 
