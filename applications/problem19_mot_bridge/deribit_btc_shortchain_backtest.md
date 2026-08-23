@@ -449,7 +449,37 @@ LP, and the same 275-date walk-forward off **ETH's own** DVOL and index/carry hi
 spot **2,420.32**. Leg forward vol **54.20%**, `σ_leg = ` **16.78%** of notional — `4.355×` SPX's
 and `1.32×` BTC's — so the vol-matched strike at the same `z = −0.5192` is **`k_VM = 0.9129`**.
 
-*(remaining results to be filled)*
+### 5.2 The ETH band, and the three-market normalisation
+
+Grid convergence at the vol-matched strike (`shortchain_bound_eth_log.txt`, B1):
+
+| `n` | `sup` | `inf` | width | midpoint | width/mid |
+|---|---|---|---|---|---|
+| 32 | 0.13864069 | 0.09746965 | 0.04117104 | 0.11805517 | 0.349× |
+| 64 | 0.13900585 | 0.09622497 | 0.04278088 | 0.11761541 | 0.364× |
+| 128 | 0.13920833 | 0.09598149 | 0.04322684 | 0.11759491 | 0.368× |
+| 192 | 0.13930115 | 0.09590872 | 0.04339243 | 0.11760493 | 0.369× |
+| **256** | **0.13936489** | **0.09589315** | **0.04347174** | **0.11762902** | **0.370×** |
+| 320 | 0.13940773 | 0.09587156 | 0.04353617 | 0.11763965 | 0.370× |
+
+and the comparison that matters, at `n = 256` on all three markets:
+
+| | `σ_leg` | band width | **width / `σ_leg`** | width / midpoint |
+|---|---|---|---|---|
+| **SPX** (round 1 §8.3) | 3.853% | 0.009927 | **0.2577** | 0.322× |
+| **BTC** (§2) | 12.699% | 0.033351 | **0.2626** | 0.362× |
+| **ETH** (here) | 16.781% | 0.043472 | **0.2586** | 0.370× |
+| spread across the three | 4.36× | 4.38× | **±1.0%** | ±7% |
+
+> **Three markets, volatilities spanning 4.4×, chain sizes spanning 30×, and the model-free band of
+> the identical contract is the same width to within 1% once measured in the leg's own standard
+> deviations.** ETH sits *between* SPX and BTC on the `σ_leg` normalisation despite being the most
+> volatile of the three. Whatever else is uncertain in this thread, the claim that the
+> informativeness of a model-free band is a property of the payoff and not of the market now has
+> three independent confirmations on real quotes, two of them out of sample relative to where the
+> claim was made.
+
+*(remaining ETH results to be filled)*
 
 ## 6. Sanity checks
 
