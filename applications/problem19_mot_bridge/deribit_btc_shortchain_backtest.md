@@ -687,10 +687,13 @@ of *its* product. Those are the same size, so the sharpness of the test cannot b
 different smile shape could plausibly move the bound by more than the margin and put the realised
 mean outside it. `run_shortchain_shape.py` is round 1's H5 for this payoff: the same walk-forward
 with the standardised shape taken from two *other* real slices of the same chain (124-day and
-215-day, visibly different SVI parameters), everything else identical, at `STEP = 14` including a
+215-day, visibly different SVI parameters), everything else identical, at `STEP = 28` including a
 re-run base row so the three are strictly comparable.
 
 *(results to be filled)*
+
+*(Note: the run is at `STEP = 28`, not §4's weekly step — see §7 A7d. Its base row reproduces §4.4's
+`0.60 σ` on its own smaller sample, which is what makes the three rows comparable to each other.)*
 
 ## 5. ETH — the same structure on a second crypto chain
 
