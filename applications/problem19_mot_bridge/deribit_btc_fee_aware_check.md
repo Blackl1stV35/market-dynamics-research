@@ -373,7 +373,58 @@ records, in §5.**
 
 ## 5. The walk-forward backtest, net of costs
 
-*(section to be written)*
+`run_fee_backtest.py` → `run_fee_report.py` → `results_crypto/fee_report_btc_log.txt`. Round 2's
+275 weekly BTC dates, 2021-03-24 → 2026-06-24, `n = 96`, everything about the physics unchanged;
+the only addition is that the hedge the dual produces is decomposed into the instruments a trader
+would have to buy on Deribit and each is charged the real fee, with the funding leg driven by the
+real per-day `interest_1h` sums.
+
+### 5.0 Harness equivalence — before any costed number
+
+`run_fee_backtest.py` re-implements round 2's per-date loop rather than calling
+`p19f_shortchain.walk_forward`, because the costing needs the `phi`, `psi` and `delta` **vectors**
+and `walk_forward` returns only scalars. That is a real risk of drift, so the uncosted numbers are
+checked against round 2's published figures first (H1).
+
+*(table to be filled)*
+
+### 5.1 The traded footprint
+
+*(subsection to be written)*
+
+### 5.2 The itemised cost
+
+*(subsection to be written)*
+
+### 5.3 The measure-free check, redone — and which version of it is the honest one
+
+There are two ways to put costs into round 2 §4.4's test and **they point in opposite directions**,
+so the choice has to be argued rather than made silently.
+
+* **Add the cost to the bound** — ask whether the realised mean payoff sits inside
+  `[inf − TC_sub, sup + TC_super]`. This is a correct statement about *executable prices* (§6.1) and
+  it makes the test **easier**: costs push the upper edge away from the payoff. Round 2's result was
+  interesting precisely because it was *hard* — `sup` was only `1.08×` the realised mean — so
+  loosening it is not a re-test of anything.
+* **Add the cost to the payoff side** — ask whether `E^P[ξ] + E[TC] ≤ sup`, i.e. whether a desk that
+  charged the **frictionless** model-free upper bound could have delivered the payoff *and* paid its
+  costs. This makes the test **harder**, and it is the question a paper-trading decision actually
+  turns on.
+
+**The second is the one reported as the headline**, and the first is reported alongside in §6.1 as
+the price statement it is. And one framing point that has to be stated before the numbers, because
+it would otherwise be easy to overclaim in either direction:
+
+> `E^P[ξ] ≤ sup` is a statement about the **law of ξ**. Transaction costs do not change that law.
+> **The theorem is untouched, and round 2's `0.60 σ` stands as a test of it.** Nothing below is
+> evidence for or against attempts 1–7. What is being tested below is the *trading* reading of the
+> same inequality — a strictly harder question that round 2 never asked.
+
+*(tables to be filled)*
+
+### 5.4 The superhedge's slack, net of costs — the P&L test
+
+*(subsection to be written)*
 
 ## 6. The bound net of costs, the industry benchmark, and where the levers are
 
