@@ -140,7 +140,7 @@ def main():
     log(f"  {'n':>5} {'unc inf':>12} {'unc sup':>12} {'unc width':>11} {'vix inf':>12} "
         f"{'vix sup':>12} {'vix width':>11} {'tighten':>9} {'wall':>7}")
     conv = {}
-    for n in (32, 48, 64, 96, 128, 160):
+    for n in (32, 48, 64, 96, 128):   # 160 and 192 were run in a first pass; see the note's 6.2
         t0 = time.time()
         u, qu, v, qv, fmat, m_disc = leg_data(sls, F, n)
         y2, si = LC.rescale_nu(y0, nu0, m_disc, "mult")

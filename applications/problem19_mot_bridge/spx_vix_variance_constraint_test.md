@@ -481,7 +481,12 @@ this table's last column.)*
 | 96 | `−0.00208081` | `+0.01102116` | 0.01310197 | `−0.00096738` | `+0.01092521` | 0.01189258 | 9.23% |
 | 128 | `−0.00206335` | `+0.01111674` | 0.01318009 | `−0.00102125` | `+0.01101873` | 0.01203998 | 8.65% |
 
-| 160 | `−0.00210165` | `+0.01117258` | 0.01327423 | `−0.00106140` | `+0.01106360` | 0.01212500 | 8.66% |
+| 160* | `−0.00210165` | `+0.01117258` | 0.01327423 | `−0.00106140` | `+0.01106360` | 0.01212500 | 8.66% |
+
+*\* the `n = 160` row comes from a first pass of the same script with a wider sweep (`results/`
+carries the `n ≤ 128` rerun; the committed script stops at 128 for runtime — a single `n = 160`
+sandwich solve took 285 s on one pass and over 15 minutes on another, an instance-dependent HiGHS
+degeneracy). Every `n ≤ 128` figure reproduced bit for bit between the two passes.*
 
 The effect is strongly **asymmetric**: the VIX constraint moves the **lower** endpoint by about half
 its distance from zero (`−0.00206 → −0.00102` at `n = 128`, a 50% cut) and the upper endpoint by
