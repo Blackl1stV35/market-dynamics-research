@@ -421,9 +421,98 @@ from the start for exactly that reason.
 
 RESULTS_C5_PLACEHOLDER
 
-## 6. Is the problem more fundamental than the estimator?
+## 6. Is the problem more fundamental than the estimator? — yes, and it is provable before any variant is run
 
-*(to be written)*
+§4's variants can only move the **funding** line. This section asks what the answer would be if the
+funding line were removed *entirely* — a perfect, unattainable carry forecast — and it turns out the
+question can be settled from round 2's own frictionless numbers, with no cost model and no forward
+construction entering at all.
+
+### 6.1 The tolerance curve of the frictionless slack
+
+Round 2's superhedge slack on the 275 realised paths, before any cost
+(`run_fwd_report.py` M7, computed from round 3's committed records):
+
+| | value |
+|---|---|
+| mean | +175.3 bp |
+| median | +113.1 bp |
+| **p25** | **+28.9 bp** |
+| **p10** | **+10.4 bp** |
+| **p5** | **+3.1 bp** |
+| **p1** | **+0.1 bp** |
+| min | −0.8 bp |
+
+and the toll that distribution can absorb:
+
+| flat toll (bp of notional) | 0 | 5 | 10 | 11 | 20 | **29** | 40 | 60 | 100 |
+|---|---|---|---|---|---|---|---|---|---|
+| trials pushed below zero | 3 | 17 | 26 | 33 | 48 | **70** | 81 | 95 | 130 |
+| … as a fraction of 275 | 1.1% | 6.2% | 9.5% | 12.0% | 17.5% | **25.5%** | 29.5% | 34.5% | 47.3% |
+
+Read the other way:
+
+| to hold the loss rate at | 1.1% (round 2's) | 5% | 10% | 20% |
+|---|---|---|---|---|
+| **the total cost must be below** | **0.1 bp** | 3.1 bp | 10.4 bp | 21.6 bp |
+
+> ### The decisive number in this round
+>
+> **To restore round 2's 3/275 pathwise record, the entire cost of running the hedge would have to
+> be under 0.1 basis points of notional.** Not 29. Not 10. **One tenth of one basis point.**
+>
+> The **option strips alone** cost **22.31 bp** with a standard deviation of 1.64 bp (round 3 §5.2),
+> and *nothing about the forward construction changes that number materially* — the strips replicate
+> `phi` and `psi`, whose shape is set by the marginals and the payoff, not by the carry. Even round
+> 3's H6 VIP6 tier, which requires \$100m–\$3b of 30-day volume and cuts options from 3.0 bp to
+> 1.0 bp, lands at a total of ~10.7 bp — which this table prices at a **~10% loss rate**, ten times
+> round 2's.
+>
+> **So no forward-construction fix can recover the pathwise guarantee, and the proof does not
+> require running one.** The funding line is at most a ±100 bp random variable added to a toll that
+> is already an order of magnitude larger than the margin the guarantee has. §4 runs the variants
+> anyway, because *how much* they recover is a real and useful number — but the ceiling on what they
+> could possibly have recovered was fixed before they were built.
+
+### 6.2 Why the margin is thin — complementary slackness, not bad luck
+
+This is not an accident of BTC, of 2021–2026, or of the grid. It is what an **optimal** superhedge
+is.
+
+The hedge `H = phi + psi + delta·(X_E − X_W)` is read off the LP's dual, so it is the **cheapest**
+function dominating the payoff subject to the two marginals and the martingale constraint. LP
+optimality (complementary slackness) then forces
+
+<pre>
+  H(x_i, x_j)  =  f(x_i, x_j)      on the support of the optimal coupling.
+</pre>
+
+The hedge **touches the payoff exactly** on a set the model itself says carries all the mass of the
+worst-case measure — round 2's own C1 measures the minimum node-level slack at `−1.7e−15`, i.e.
+exactly zero, on the whole `256×256` grid. Any physical measure that charges neighbourhoods of that
+contact set must therefore produce realised paths on which the pathwise margin is a few basis points.
+`run_fwd_tightness.py` measures how much mass a neutral, marginal-consistent reference measure
+(the independent coupling `q_W ⊗ q_E`) puts near it:
+
+RESULTS_TIGHTNESS_PLACEHOLDER
+
+> ### The structural result, and it is the one worth carrying out of this round
+>
+> **A tighter model-free bound has a thinner pathwise margin.** The two are the same fact seen from
+> opposite sides: the bound is tight *because* the superhedge touches the payoff, and it is exactly
+> where it touches that the guarantee has no economic room left.
+>
+> That inverts round 2's own headline. Round 2's achievement was that the 2-leg forward-start
+> structure gives an unusually **tight** band — `0.36×` its own midpoint against `30×` for the 4-leg
+> cliquet, an 83× improvement in relative model-free uncertainty. **That very tightness is what
+> makes its pathwise guarantee unusually fragile to costs.** Round 1's loose 4-leg cliquet would have
+> absorbed a 29 bp toll comfortably; it was simply never worth trading for a different reason.
+>
+> **Model-free tightness and pathwise cost-robustness are in direct conflict** — a second conflict
+> of exactly the same shape as round 3's own §6.2 finding that *model-free width and hedge
+> boundedness* are in conflict. Two independent trade-offs, both discovered by trying to make this
+> structure deployable, both pointing the same way: **the properties that make the bound interesting
+> as mathematics are the properties that make it fragile as a trade.**
 
 ## 7. Honest audit — everything that is wrong, weak, or unverified
 
