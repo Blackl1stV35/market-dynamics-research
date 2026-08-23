@@ -604,11 +604,51 @@ Both bracketing checks behave exactly as they must. The vacuous case returns the
 
 ### 7.3 Why the left side bites, measured directly (`results/vix_checks_log.txt`, K2)
 
-*(filled)*
+Take the **unconstrained** optimal leg-2 plans and read off the law of
+`m(u) = E[ln(X_E/X_W) | X_W = u]` they imply (`n = 96`, chain grid, `µ_W`-mass-weighted):
+
+| | 1% | 10% | 50% | 90% | 99% | `sd` | mean | worst convex-order violation vs `ν` |
+|---|---|---|---|---|---|---|---|---|
+| `m(u)`, **sup** plan | `−0.011698` | `−0.003186` | `−0.001101` | `−0.000941` | `−0.000909` | 0.001924 | `−0.0013584` | `+1.27×10⁻⁴` |
+| `m(u)`, **inf** plan | `−0.017303` | `−0.004696` | `−0.000685` | `−0.000337` | `−4.9×10⁻⁵` | **0.004212** | `−0.0013585` | **`+5.55×10⁻⁴`** |
+| `ν` | `−0.049790` | `−0.001944` | `−0.001108` | `−0.000874` | `−0.000786` | 0.002880 | `−0.0013584` | — |
+
+This is the whole mechanism in one table.
+
+- All three have the **same mean** — attempt 7's Lemma 2.4(i) again, now visible in the data.
+- The **sup** plan's conditional log-mean is already *less* dispersed than `ν` (`sd` ratio 0.668);
+  it violates the left-hand inequality only by `1.3×10⁻⁴`. So the constraint barely moves it.
+- The **inf** plan's is *more* dispersed than `ν` (`sd` ratio **1.462**) and violates by
+  `5.5×10⁻⁴`, **4.4× more**. Its 99th percentile of `m(u)` is `−4.9×10⁻⁵`, i.e. it wants states in
+  which the next month's forward variance is essentially **zero** — which the VIX smile says never
+  happens (`ν`'s largest atom is `−7.9×10⁻⁴`, VIX ≈ 11).
+- Hence the 50% move in the lower endpoint and the <1% move in the upper one (§6.2). **The
+  worst-case-low model for a capped cliquet is a model with wildly state-dependent conditional
+  variance, and that is exactly the model a VIX quote rules out.**
 
 ### 7.4 LP duality gap (`results/vix_checks_log.txt`, K3)
 
-*(filled)*
+Primal vs dual objective (`b_eq·y_eq + b_ub·y_ub`) on the constrained leg:
+
+| `n` | sup primal | sup dual | gap | inf primal | inf dual | gap |
+|---|---|---|---|---|---|---|
+| 48 | `0.004715659498` | `0.004715659498` | `−3.45e−15` | `0.001849498716` | `0.001849498716` | `+1.35e−13` |
+| 64 | `0.006929690351` | `0.006929690351` | `−7.78e−14` | `0.000577486000` | `0.000577484677` | `−1.32e−09` |
+| 96 | `0.010247082961` | `0.010247082961` | `−1.06e−13` | `−0.000338772233` | `−0.000338772233` | `−1.89e−13` |
+
+Strong duality holds to `10⁻¹³` on five of six solves and `1.3×10⁻⁹` on the sixth — the LP with the
+VIX rows and their auxiliary variables is well posed. (Numbers differ from §6.2's because
+`run_vix_checks.py` uses the four-maturity chain grid, unrepaired, not the two-maturity leg grid.)
+
+### 7.5 Leg 1's width, and whether the VIX numbers are sane (K4, K5)
+
+- **K4.** Leg 1 (spot → `W`) is a single-maturity European payoff and must have **zero** model-free
+  width: `sup 0.003378650669`, `inf 0.003378649853`, width `8.2×10⁻¹⁰`. Round 1's §8.2b / round 2's
+  K3 check reproduced on this chain (§6.4 reports it as exactly 0 at `n = 128`).
+- **K5.** The extracted `E[VIX_W] = 17.48888` against the **quoted VIX future 17.49040** —
+  `−8.7×10⁻⁵` relative. `sqrt(E[VIX_W²]) = 18.5521 ≥` the future, as Jensen requires. Spot VIX 15.13
+  → September future 17.49 reproduces the contango round 1 §8.4 recorded. The base-case `ν` implies
+  a 30-day forward vol of 18.19, right where §3.3's SPX side sits.
 
 ### 7.5 Leg 1 must have zero width, and the VIX numbers must be sane (K4, K5)
 
