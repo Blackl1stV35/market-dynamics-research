@@ -181,11 +181,10 @@ for side, h, dref in (("super", up, d_atm_up), ("sub", dn, d_atm_dn)):
                    * (abs(s1) * S / F[1] + abs(s2) * S / F[2] + abs(dref) * S / F[2]))
     log(f"    {side:>6}  phi_lin {s1:+.4f}  psi_lin {s2:+.4f}  Delta(atm) {dref:+.4f}"
         f"  ->  q1*F2 {q1*F[2]:+.4f}, q2*F2 {q2*F[2]:+.4f}")
-    log(f"    {'':6}  traded sizes (x notional) {np.round(sz/S, 4).tolist()}  "
+    log(f"    {'':6}  traded sizes (x notional) {np.round(dq*F[2], 4).tolist()}  "
         f"-> tickets {1e4*tk:.2f} bp   (un-netted, per leg: {1e4*gross_naive:.2f} bp)")
     NETT[side] = dict(s1=s1, s2=s2, q1=q1, q2=q2, tickets=tk,
                       tickets_unnetted=gross_naive)
-out["G3"]["netted"] = NETT
 log("")
 log("    NOTE the carry drag is NOT an incremental cost against round 2's own")
 log("    arithmetic: round 2 normalises by the forwards, so the dynamic term is a")
@@ -193,6 +192,7 @@ log("    fair zero-cost forward trade whose P&L is ALREADY net of exactly this")
 log("    carry.  It is reported here because it is real cash that moves and had")
 log("    never been quantified.  The incremental cost is the carry-FORECAST")
 log("    error, which only history can measure -- see run_fee_backtest.py.")
+G3["netted"] = NETT
 G3["carry_leg_ann"] = carry_leg
 G3["carry_daily"] = carry_daily
 out["G3"] = G3

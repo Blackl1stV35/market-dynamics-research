@@ -115,11 +115,178 @@ of the dynamic leg is the funding transfer itself.)*
 
 ## 2. What actually has to be paid — the cost model, stated before any number
 
-*(section to be written)*
+### 2.1 The hedge is four traded objects, and the trade schedule is short
 
-## 3. The static leg's option fees
+Round 2's semi-static superhedge, read off the LP dual, is
 
-*(section to be written)*
+<pre>
+  H(X_W, X_E)  =  phi(X_W)  +  psi(X_E)  +  delta(X_W) * (X_E - X_W),
+</pre>
+
+with `X_u = S_u / F_{t,u}` and `phi`, `psi`, `delta` piecewise-linear interpolants of node vectors on
+the LP's common grid. On Deribit that is:
+
+| when | what trades |
+|---|---|
+| `t` | a strip of **W-expiry** options replicating `phi`'s curvature; a strip of **E-expiry** options replicating `psi`'s curvature; a perpetual position for `phi`'s and `psi`'s **linear** parts |
+| `W` | the `phi` strip **settles** (delivery fees on whatever is ITM); the perpetual position changes to `psi`'s linear part **plus** `delta(X_W)` |
+| `E` | the `psi` strip settles; the perpetual position closes |
+
+**Two structural facts fall out of this table before any number is computed, and both cut against
+the framing the task started from.**
+
+**(i) There is no rebalancing to price.** The dynamic leg is a *single buy-and-hold position*,
+opened once at `W` and closed once at `E`. That is what "semi-static" means, and it is the whole
+economic point of attempts 1–7's duality: the dual variable `delta` is a function of `X_W` alone, so
+once `X_W` is observed the position is fixed until `E`. Across the whole trial the trader sends
+**three** perpetual tickets (at `t`, at `W`, at `E`) and **zero** rebalances between `W` and `E`.
+So the dynamic leg's exposure to *trading* fees is small and bounded by construction. Its exposure
+to *funding* is not: it is 30 days of carry on a position whose size round 2 never measured on the
+realised path.
+
+**(ii) The three perpetual legs net.** `phi`'s linear part is long, `psi`'s is short, and the
+dynamic leg is long; on Deribit they are one position in one instrument, so only the *net change* is
+ever sent to the exchange. My own first cut of this cost model priced the three legs separately and
+overstated the perpetual ticket bill by about **5×** on the live chain. That is corrected in
+`p19g_costs.perp_tickets` and recorded here rather than tidied away. Funding and the carry credit
+are **linear** in the position, so netting cannot change them — only the tickets.
+
+### 2.2 The static strips are decomposed exactly, not approximately
+
+`phi` is a piecewise-linear function on the grid, so its "second derivative" is a finite sum of point
+masses at the interior nodes and the Carr–Madan decomposition is **exact**, not a quadrature:
+
+<pre>
+  phi(u) = phi(1) + s(1)(u - 1)
+                 + sum_{x_j > 1} w_j (u - x_j)^+  +  sum_{x_j < 1} w_j (x_j - u)^+ ,
+      w_j = (slope right of x_j) - (slope left of x_j).
+</pre>
+
+Checked numerically against the interpolant on random data at `max |strip − interp| = 8.1e−16`
+relative to the function's scale (`8.1e−14` absolute). So the decomposition introduces **no**
+replication error of its own; the only approximation left is round 2's own linear-vs-clipped
+extension beyond the grid endpoints, which is immaterial because round 2 reports **0/275** dates
+with the realised pair outside the grid.
+
+The prices used for the 12.5%-of-premium cap are taken from **the LP's own discrete marginals** —
+the same `q_W`, `q_E` the bound is computed from — rather than from a separate pricer. That is what
+makes the cap internally consistent: it is 12.5% of the premium a market agreeing with the quoted
+smile would charge.
+
+### 2.3 The one accounting distinction that decides the whole round: gross vs. net funding
+
+This is the piece that is easy to get wrong in either direction, so it is stated in full before any
+number appears.
+
+A trader running the dynamic leg on the perpetual **pays real funding** — the position is long, BTC
+funding is positive on the great majority of days, and the position runs for 30 days. That cash is
+real and rounds 1–2 never quantified it. Call it `funding_gross`.
+
+But round 2's arithmetic is **not** ignoring carry. It normalises by the forwards
+`F_{t,u} = S_t exp(carry_t · u)`, built from the perpetual funding rate observed *at `t`*, which is
+exactly what makes the dynamic term `delta·(X_E − X_W)` a **fair, zero-cost forward trade**. Writing
+`a = s_phi/F_W`, `b = s_psi/F_E`, `d = delta/F_E` and comparing the perpetual implementation with
+round 2's own hedge P&L gives, exactly,
+
+<pre>
+  (perpetual P&L)  -  (round 2's hedge P&L)
+      =  a S_t (e^{30 c} - 1)  +  b S_t (e^{60 c} - 1)  +  d S_W (e^{30 c} - 1)
+         -  sum_j Q_j S_j f_j ,
+</pre>
+
+with `c = carry_t`, `Q_j` the net position on day `j` and `f_j` the realised funding that day. The
+first three terms are the carry round 2 **already credited**; the last is what is actually paid. So
+
+<pre>
+  funding_net  =  funding_gross  -  carry_credit
+</pre>
+
+is the **carry-forecast error** — realised funding minus the funding the forward curve was built
+from — and *that*, not the gross figure, is what is genuinely incremental to round 2's numbers.
+
+> **Both are reported throughout, and neither alone is honest.** Quoting only `funding_gross` would
+> overstate the damage by charging round 2 twice for carry it already priced. Quoting only
+> `funding_net` would hide the size of the position being run and the fact that its mean is a
+> forecast error with a large standard deviation rather than a small deterministic drag. The tables
+> in §4 and §5 carry both columns, and the verdict in §8 is stated against both.
+
+### 2.4 What is a fee, what is not
+
+The task's brief is *fees and funding*. Execution slippage — crossing the bid–ask on the replicating
+strip — is a real and probably larger cost, but it is **not a fee**, and it is the same measurement
+round 2's §3 already uses for a different purpose. It is therefore computed and reported on a
+**separate, clearly-labelled line**, bracketed by round 2 §3.2's two measured spread conventions on
+the real 2026-10-30 chain (median absolute half-spread `5 bp of spot`; median relative half-spread
+`1.27% of premium`), floored at half a Deribit tick. Every headline total is given **both with and
+without** it. It is a modelled quantity, not a measured one, and §7 says so.
+
+Margin funding is **not** charged: Deribit's fee page states explicitly that it charges nothing for
+"holding positions overnight (or for any other period)", leverage, API usage, or funding. The
+opportunity cost of posting margin against a `+72`-unit position is a real business cost and is
+**out of scope**, flagged in §7.
+
+## 3. The static leg's option fees, on the live 2026-08-23 chain
+
+`run_fee_bound.py` → `results_crypto/fee_bound_btc_log.txt`, G2. The structure is round 2 §2's
+exactly: BTC forward-start call, `k = 0.9341`, `2026-09-25 → 2026-10-30`, `n = 256`, band
+`[+7.534%, +10.869%]`, width `3.335%` of notional.
+
+| side | leg | strikes | contracts / notional | fwd units | **fee (bp)** | uncapped (bp) | % of strip capped |
+|---|---|---|---|---|---|---|---|
+| **superhedge** | `phi` (W) | 254 | 6.263 | +1.1141 | **10.29** | 18.71 | 6.3% |
+| **superhedge** | `psi` (E) | 248 | 3.742 | −1.0799 | **9.75** | 11.14 | 1.2% |
+| **superhedge** | *both* | | 10.004 | | **20.04** | 29.85 | |
+| sub-hedge | `phi` (W) | 124 | 15.631 | −0.0845 | 41.82 | 46.71 | 6.3% |
+| sub-hedge | `psi` (E) | 109 | 3.611 | +0.0845 | 10.67 | 10.75 | 1.2% |
+| sub-hedge | *both* | | 19.242 | | **52.49** | 57.46 | |
+
+**The superhedge's entire option-fee bill is 20 bp of notional.** Against a band of 333.5 bp that is
+**6.0%** of the band's width — real, and an order of magnitude smaller than the thing it is being
+compared against. The sub-hedge costs 2.6× more, because its `phi` needs **15.6 contracts** per unit
+of notional against the superhedge's 6.3: the convexity asymmetry round 2 §4.5 found in the
+*domination* behaviour shows up again here in the *replication cost*, same sign, different measure.
+
+### 3.1 The 12.5%-of-premium cap is what makes the cost well-defined at all
+
+The cap was flagged in §1.1 as the load-bearing line of the fee schedule. It is, but not for the
+reason expected. Only **6.3%** of the `phi` strip and **1.2%** of the `psi` strip are capped — and
+yet the cap removes **33%** of the fee (29.85 → 20.04 bp). A handful of deep-wing strikes carry a
+third of the bill, because a forward-start call's `phi` inherits the payoff's `1/S(T_1)` and has
+enormous curvature at the low end of the grid, exactly where the options are nearly worthless.
+
+That has a consequence worth more than the number:
+
+| `n` | contracts / notional | **capped fee (bp)** | uncapped fee (bp) |
+|---|---|---|---|
+| 48 | 7.210 | **19.75** | 21.51 |
+| 96 | 8.260 | **20.51** | 24.65 |
+| 192 | 9.419 | **20.16** | 28.10 |
+| 256 | 10.004 | **20.04** | 29.85 |
+
+> **The uncapped fee diverges with grid refinement and the capped fee does not.** Contracts and
+> uncapped fee both grow ~39% from `n = 48` to `n = 256` and are still growing; the capped fee is
+> flat to **±2%** across the same range. Every additional contract a finer grid demands sits in the
+> deep wing where the cap binds, so it costs 12.5% of an almost-worthless option rather than 3 bps of
+> a whole bitcoin.
+>
+> This matters beyond bookkeeping: **without the cap, "the cost of the superhedge" would not be a
+> well-defined number** — it would be an artefact of how finely the LP's grid was drawn, and the
+> honest answer would have been "unbounded". Deribit's cap is what makes the semi-static superhedge
+> of a payoff with a `1/S` singularity a costable object. Round 2's `n = 96` grid, which every
+> historical number in §5 uses, sits within 2.5% of the `n = 256` cost.
+
+### 3.2 The delivery fee, and what a desk would actually do
+
+A superhedge is held to expiry, so every strike that finishes ITM pays the 1.5 bp delivery fee
+(same cap) on top. That is path-dependent and is therefore measured per date in §5 rather than here.
+Closing the strip early instead would cost a further **3 bps** trading fee rather than 1.5, so
+holding to delivery is the cheaper choice and is what is modelled.
+
+Two reductions available to a real desk are **deliberately not taken**, and both make §5's totals
+conservative: Deribit's **option-combo fee discount** (a combo containing both buy and sell legs has
+the cheaper direction's fees zeroed — the strips contain both signs) and the **VIP tiers** (options
+fall from 3.0 to 1.0 bps at VIP6). §5's H6 gives the tier sensitivity; the combo discount is not
+modelled at all because the number of legs a Deribit combo accepts is far below the strip's size.
 
 ## 4. The dynamic leg — rebalancing fees and funding
 
