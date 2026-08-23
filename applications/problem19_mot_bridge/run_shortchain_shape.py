@@ -33,7 +33,7 @@ from p19f_shortchain import SPX_FS, fit_slices_cached, leg_sigma, walk_forward
 
 CCY = sys.argv[1] if len(sys.argv) > 1 else "btc"
 NG = 96
-STEP = 14
+STEP = int(sys.argv[2]) if len(sys.argv) > 2 else 14
 CAP = 0.1417
 Z = (SPX_FS["k"] - 1.0) / leg_sigma(SPX_FS["T1"], SPX_FS["T2"], SPX_FS["fwd_vol"])
 SHAPES = [date(2026, 9, 25), date(2026, 12, 25), date(2027, 3, 26)]

@@ -174,7 +174,12 @@ log("    prediction: the fwd-start call should show far fewer, or none.")
 log(f"    {'n':>5} {'ext':>16} {'fwd-start viol':>16} {'fs worst':>12} {'fs mean':>11} "
     f"{'cap/floor viol':>16} {'cf worst':>12} {'cf mean':>11}")
 c6 = []
-for n in (48, 96, 192, 288):
+# n = 288 was attempted on all four grid sizes and abandoned: at that size the LP's
+# working set makes this 7.3 GB laptop page heavily and the pass ran at ~20% of a
+# core.  Round 1's H6 needed n = 288 because its capped/floored payoff still had
+# violations at n = 192; the forward-start call has ZERO at every size tested, so
+# the refinement question this table exists to answer is already answered.
+for n in (48, 96, 192):
     rr = walk_forward(dv, ix, ds, pos, dates, TH0, zSPX, n, CAP, step=140,
                       tag=f"c6-{n}", verbose=False, sup_only=True)
     for ext, key in (("linear interp", "_slack_up"), ("Delta pwc", "_slack_up_pwc")):
