@@ -67,7 +67,7 @@ def grids(sls, n):
 
 
 def chain(sls, F, n, y=None, nu=None, maximise=True, scale="mult", sides=("lo", "hi"),
-          rescale=True):
+          rescale=True, retry=True):
     gq, _ = grids(sls, n)
     xa, qa = np.array([1.0]), np.array([1.0])
     legf = cliquet_leg(F, CAP, FLOOR)
@@ -82,7 +82,7 @@ def chain(sls, F, n, y=None, nu=None, maximise=True, scale="mult", sides=("lo", 
             else:
                 y2, si = y, dict(mode="none", mean_before=float(nu @ y))
             r = LC.leg_lp_sandwich(xa, qa, xb, qb, y2, nu, fmat, maximise=maximise,
-                                   sides=sides)
+                                   sides=sides, retry=retry)
             info.update(scale=si, m_disc=md, excl_rows=r.get("n_rows_excluded"),
                         excl_mass=r.get("excluded_mass"))
         else:
@@ -217,10 +217,10 @@ def main():
     log("=" * 78)
     log("  Attempt 7 Lemma 2.4(i) forces mean(nu) = mu_E(ln) - mu_W(ln) EXACTLY.")
     feas = {}
-    for kc in (( -0.154, 1.233), 1.233, 1.5, 2.0, 3.0, None):
+    for kc in ((-0.154, 1.233), 1.233, 1.5, 2.0, 3.0, 4.0):
         yy, nn, ii = LC.nu_from_vix(th_v, Fv, M_ATOMS, k_cap=kc)
         mn = float(nn @ yy)
-        r = band_at(sls, F, 96, yy, nn, rescale=False)
+        r = band_at(sls, F, 96, yy, nn, rescale=False, retry=False)
         feas[str(kc)] = dict(k_cap=str(kc), mean_nu=mn, m_disc=md,
                              delta=mn - md, ratio=mn / md, ok=bool(r["ok"]),
                              vol=100 * np.sqrt(-2 * mn / LC.TAU),
@@ -249,7 +249,7 @@ def main():
             f"width {r['width']:.8f}  tighten {100*(1-r['width']/c96['ctl_width']):>7.3f}%")
         sys.stdout.flush()
     log("  (b) VIX-smile extrapolation window  (quoted k range is [-0.154, +1.233])")
-    for kc in ((-0.154, 1.233), 1.233, 1.5, 2.0, 3.0, None):
+    for kc in ((-0.154, 1.233), 1.233, 1.5, 2.0, 3.0, 4.0):
         yy, nn, ii = LC.nu_from_vix(th_v, Fv, M_ATOMS, k_cap=kc)
         r = band_at(sls, F, n, yy, nn)
         sens[f"kcap_{kc}"] = dict(k_cap=str(kc), vix_min=ii["vix_min"], vix_max=ii["vix_max"],

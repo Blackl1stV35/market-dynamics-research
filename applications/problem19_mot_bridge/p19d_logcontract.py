@@ -308,7 +308,7 @@ def sandwich_targets(y, nu, a_grid):
 
 
 def leg_lp_sandwich(u, qu, v, qv, y, nu, fmat, maximise=True, n_thresh=80,
-                    sides=("lo", "hi"), a_grid=None, return_m=False):
+                    sides=("lo", "hi"), a_grid=None, return_m=False, retry=True):
     """
     THE CONSTRAINT WITH TEETH.  Two exact consequences of the CBOE identity, both
     linear in the (X_W, X_E) pair law, sandwiching the VIX law nu:
@@ -400,7 +400,10 @@ def leg_lp_sandwich(u, qu, v, qv, y, nu, fmat, maximise=True, n_thresh=80,
         kw["A_ub"] = vstack(ub_rows).tocsr()
         kw["b_ub"] = np.concatenate(b_ub)
     res = linprog(c, **kw)
-    if not res.success:
+    if not res.success and retry:
+        # only for razor-thin FEASIBLE faces; on a genuinely infeasible model the
+        # presolve-off path can run for many minutes, so feasibility TESTS pass
+        # retry=False (see run_vix_chain.py C3)
         res = linprog(c, options={"presolve": False}, **kw)
     wall = time.time() - t0
     if not res.success:

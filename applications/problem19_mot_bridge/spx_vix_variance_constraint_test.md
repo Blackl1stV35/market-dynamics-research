@@ -1,13 +1,27 @@
 # Problem 19, applied bridge — round 3: does a real VIX quote tighten the SPX cliquet bound?
 
-**Status: IN PROGRESS (skeleton committed early, per the round's output-management brief).**
-
 Branch `applications/problem19-vix-logcontract-cost`, off round 2's
-`applications/problem19-weekly-calendar` (tip `b748fb4`).
+`applications/problem19-weekly-calendar` (tip `b748fb4`). Data: the committed 2026-08-22 CBOE
+SPX + VIX snapshot used by rounds 1 and 2, unchanged.
 
 ---
 
-## 0. What this round does, in outline
+## 0. What this round does, in outline — and the one-paragraph answer
+
+> Round 2 refuted the hypothesis that more SPX marginals narrow a cliquet bound and asked for a
+> **different kind** of information. This round tests real CBOE VIX option quotes. The formulation
+> that stalled the previous attempt — "add `law(VIX_W)` as an extra mixed-cone marginal" — is
+> provably worthless (attempt 4's Theorem 6.1). The correct object is a **conditional** log-contract
+> identity, imposed by making the state at the VIX date the pair `(X_W, Y_W)`. A theorem
+> (attempt 7's Lemma 2.4(i)) then says the identity's **mean** carries zero information about the
+> plan, so a VIX *future* can never help; only the option surface can. It does: on the one 30-day
+> window this snapshot aligns, the model-free band on that leg narrows **8.65%** and its lower
+> endpoint **halves**, worth **1.41%** of the whole 4-leg product — about **a third** of the ceiling
+> a perfectly known forward variance would give. All of it comes from one side of a two-sided
+> convex-order sandwich; the textbook side (`VIX² ≤_cx` realised variance) turns out to be **exactly
+> vacuous** on real data.
+
+## 0.1 Outline
 
 Round 1 priced a 4-leg monthly SPX cliquet model-free from four real SPX marginals and got
 `[-1.246%, +6.682%]` of notional — 9.06× a naive Black–Scholes estimate. Round 2 **refuted** the
@@ -17,17 +31,16 @@ forward-variance-type payoffs the single exception (`~4%`). Round 2's own closin
 was therefore to test a **different kind** of information. This round does that, with real CBOE
 VIX option quotes.
 
-Sections filled in as the round proceeds:
-
 1. §1 The identity, exactly, and the formulation decision (the piece the previous attempt got wrong)
 2. §2 Date alignment: which VIX expiry, which SPX legs
 3. §3 The VIX-implied law of the conditional log-contract
-4. §4 The LP with the auxiliary state coordinate
+4. §4 The LP with the auxiliary state coordinate, and Lemmas 4.1–4.2
 5. §5 Feasibility: is the joint SPX/VIX problem solvable at all?
 6. §6 The bound, side by side with rounds 1–2
 7. §7 Sanity checks
 8. §8 Honest audit
 9. §9 Verdict
+10. §10 Reproducing this
 
 ---
 
@@ -572,9 +585,20 @@ one-atom `ν` says the forward variance is DETERMINISTIC, which is the strongest
 could ever say and makes the left-hand inequality maximally binding. §7.2 turns that into the second,
 opposite degenerate check.)*
 
-### 7.2 Bracketing the sandwich: a vacuous `ν` and a point-mass `ν`
+### 7.2 Bracketing the sandwich: a vacuous `ν` and a point-mass `ν` (`vix_chain_log.txt`, C0)
 
-*(filled from `results/vix_chain_log.txt`, C0)*
+The sandwich must (i) do **nothing** when `ν` is so dispersed that both inequalities are slack, and
+(ii) bite **hardest** when `ν` is a point mass. On the 4-leg chain at `n = 96`:
+
+| `ν` | inf | sup | width | vs control |
+|---|---|---|---|---|
+| control (no VIX rows) | `−0.00974508` | `+0.06406411` | 0.07380919 | — |
+| **vacuous** (2 atoms at 50× and 1/50× the mean) | `−0.00974373` | `+0.06406411` | — | inf `+1.35e−06`, sup `−1.87e−09` |
+| real VIX `ν` | `−0.00851614` | `+0.06398955` | 0.07250569 | −1.77% width |
+| **point mass** (deterministic forward variance) | `−0.00649825` | `+0.06331864` | 0.06981689 | −5.41% width |
+
+Both bracketing checks behave exactly as they must. The vacuous case returns the control to
+`1.4×10⁻⁶` — LP tolerance, not a residual effect.
 
 ### 7.3 Why the left side bites, measured directly (`results/vix_checks_log.txt`, K2)
 
@@ -643,8 +667,27 @@ sensitivity entries in §7 should be read with this floor in mind.
 
 **A9. The chain decomposition under a leg-local constraint (Lemma 4.1) is proved here but not
 independently verified against a full path-space LP**, as round 1 §5.2 did for the unconstrained
-case. The proof is four lines and reuses round 1's own argument verbatim, but the machine check was
-not repeated.
+case. The proof is four lines and reuses round 1's own argument verbatim, and §6.4's bit-identical
+legs 3 and 4 are a partial check, but the full cross-validation was not repeated.
+
+**A10. The 4-leg control is NOT converged in `n`.** Widths run 0.0738 → 0.0748 from `n = 96` to
+`128` and are still climbing (round 1 needed `n ≈ 320` on a *narrower* effective grid). The
+log-uniform grid spans `x ∈ [0.045, 2.24]` — set by the 209-day marginal's `10⁻⁴` quantiles — so at
+the same `n` it resolves the near-money region far more coarsely than round 1's quantile grid. Every
+absolute 4-leg number in §6.3 is therefore provisional; the **ratios** (8.64% on the leg, and the
+16.3% leg-share that dilutes it) are stable across `n = 96`–`160` and are what the verdict rests on.
+
+**A11. The calendar repair is needed here and was not in round 1 (§6.3).** It is small
+(`2×10⁻⁵` in forward-normalised put price, `≈0.15` index points) and conservative (it moves
+marginals *outward* in convex order, widening the band), and it is applied identically to control
+and treatment — but it is a modification of the market data, inherited from round 2 §5.1's own
+justification.
+
+**A12. The `k_cap = None` (unrestricted SVI extrapolation) feasibility case was not solved.** Its
+`ν` reaches `VIX ≈ 240` at the `2×10⁻⁴` tail quantile, and HiGHS's presolve-off path on the
+resulting infeasible model did not terminate in 15 minutes. It is replaced by `k_cap = 4.0` in `C3`;
+the uncapped `mean(ν)` is still reported (from `run_vix_diag.py`) and its qualitative message —
+"more extrapolation ⇒ higher VIX-implied level" — is unchanged by the substitution.
 
 ## 9. Verdict
 
