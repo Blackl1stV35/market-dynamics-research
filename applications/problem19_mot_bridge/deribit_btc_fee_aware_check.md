@@ -339,8 +339,11 @@ that picture substantially (`fee_bound_btc_log.txt`, G1/G3, `n = 256`):
 > Round 2's warning is not wrong — the *dual function* really is unbounded as `S(T_1) → 0`, and a
 > risk system really would refuse to sign off a position defined that way — but it is a statement
 > about the **tail of the hedge specification**, not about the position on any path with mass. Two
-> rounds of this thread have carried it as a deployment blocker; it is a **specification-truncation
-> problem**, and §6.2 shows it is cheap to fix.
+> rounds of this thread have carried it as a deployment blocker without ever measuring it.
+>
+> **What it is *not* is a truncation problem, and I expected it to be.** §6.2 tested the obvious fix
+> — cap the dual's position at `D` and keep everything else — and it fails badly. That is a real
+> result and it points at a different fix.
 
 The ticket consequence follows immediately. Netting the three legs into the one perpetual position
 Deribit actually holds costs **5.65 bp** of notional (taker, all three tickets) on the live chain,
@@ -579,9 +582,50 @@ actually running it (`fee_report_btc_log.txt`, H4):
 
 ## 6. The bound net of costs, the industry benchmark, and where the levers are
 
-### 6.1 The cost-widened band
+### 6.1 The cost-widened band — costs never tighten a model-free bound
 
-*(subsection to be written)*
+A superhedge that costs `TC_super` to implement is only executable at `sup + TC_super`; a sub-hedge
+only at `inf − TC_sub`. So the honest *tradeable* band is `[inf − TC_sub, sup + TC_super]`, and it
+is strictly **wider** than the frictionless one. This is the correct answer to "should the bound
+itself reflect financing costs" — yes, and doing so moves it in the unhelpful direction.
+
+Historically, over the 275 dates (`fee_report_btc_log.txt`, H5, and the sub-hedge's own itemisation):
+
+| bundle | `TC_super` | `TC_sub` | mean width | vs. frictionless |
+|---|---|---|---|---|
+| frictionless (round 2 §4.2) | — | — | **3.977%** | — |
+| fees only | 29.4 bp | 37.1 bp | 4.642% | **×1.167** |
+| fees + net funding | 14.7 bp | 38.6 bp | 4.510% | ×1.134 |
+| fees + net funding + relative slippage | 30.2 bp | 49.7 bp | 4.776% | ×1.201 |
+| fees + net funding + **absolute** slippage | 58.3 bp | 92.2 bp | **5.482%** | **×1.378** |
+
+The sub-hedge is the dearer side on every bundle (fees 37.1 bp against 29.4), for §3's reason: its
+`phi` needs more contracts. Note also that `TC_sub`'s funding line is `+1.5 bp` against the
+superhedge's `−14.7 bp` — the sub-hedge's dynamic position is smaller and shorter, so it is far less
+exposed to the carry-forecast noise. **The cost asymmetry between the two sides of the band is
+real and it is a convexity effect, not an accident.**
+
+And on the live 2026-08-23 chain at `n = 256` (`fee_bound_btc_log.txt`, G4/G5), where the frictionless
+band is round 2 §2's headline `3.335%`:
+
+| bundle | `TC_super` | `TC_sub` | executable band | width | vs. frictionless | ÷ median quoted spread |
+|---|---|---|---|---|---|---|
+| frictionless (round 2 §2) | — | — | `[+7.534%, +10.869%]` | **3.335%** | — | **33.4×** |
+| fees only | 25.7 bp | 59.5 bp | `[+6.939%, +11.125%]` | 4.187% | ×1.255 | 41.9× |
+| fees + relative slippage | 39.1 bp | 77.5 bp | `[+6.758%, +11.259%]` | 4.501% | ×1.350 | 45.0× |
+| fees + **absolute** slippage | 75.4 bp | 155.2 bp | `[+5.981%, +11.623%]` | **5.642%** | ×1.692 | 56.4× |
+
+> **Costs widen the model-free band by 13% to 69%, and every widened version is still inside the
+> 1–8%-of-notional industry range.** Round 2's "33.4× the quoted bid–ask of a listed option at the
+> same maturity" becomes **42–56×**. That conclusion — *too wide to quote* — was already the
+> conclusion, and costs make it worse rather than changing it.
+>
+> The benchmark comparison, though, gets **fairer**, and this is worth stating because it cuts the
+> other way. A bank's 1–8%-of-notional charge for a comparable exotic **includes that bank's own
+> hedging costs**; round 2's 3.335% did not. Comparing the two was quietly biased in the theory's
+> favour. Now both sides carry costs, and the answer is still **inside the range** — travelling from
+> the lower-middle of it toward the upper-middle. **The benchmark verdict survives, and it survives
+> a like-for-like version of the test it originally passed.**
 
 ### 6.2 The `+72` position is a truncation problem, and truncating is nearly free
 
@@ -712,7 +756,105 @@ not change that law. Round 2's `0.60 σ` stands as a test of the theorem. What �
 
 ## 8. Verdict
 
-*(section to be written)*
+**On the fees themselves — real, sourced, and smaller than expected.** Deribit's current schedule
+(§1, fetched from its own pages, page-updated 2026-08-17 and 2026-07-27) charges **3.0 bps of the
+underlying** on options, maker *and* taker, **capped at 12.5% of the option's premium**, plus
+**1.5 bps at delivery** under the same cap; **1.5/3.5 bps maker/taker** on perpetuals and futures;
+and **nothing at all** on funding, leverage, or holding a position. Applied to the hedge round 2's
+own LP dual produces, on round 2's own 275 dates, the whole fee bill is **29.4 bp of notional per
+trial with a standard deviation of 3.2 bp** — 75.9% option strips, 19.6% perpetual tickets, 4.6%
+delivery. Against a model-free band of 398 bp that is **7.4%**, and against the measure-free test's
+96.8 bp margin it is **30%**. **Fees are a toll, not a threat.**
+
+Two mechanical findings fell out of costing them, and both are reusable. **The 12.5%-of-premium cap
+is what makes the superhedge's cost a well-defined number at all**: the *uncapped* fee diverges as
+the LP's grid is refined (21.5 → 29.9 bp from `n = 48` to `n = 256`, still climbing) because a
+forward-start call's `phi` inherits the payoff's `1/S(T_1)` and keeps demanding more deep-wing
+contracts, while the *capped* fee is flat to **±2%** across the same range. And **netting matters
+by 3–5×**: `phi`'s long linear part, `psi`'s short one and the dynamic leg are one Deribit
+perpetual position, and pricing them separately — as my own first cut did — overstates the ticket
+bill from 5.75 bp to 16.68 bp historically and from 5.65 to 28.41 bp on the live chain.
+
+**On the dynamic leg — the thing that was supposed to be the problem is not, and the thing that is
+was not on the list.** There is **no rebalancing to price**: the dual's `delta` depends on `X_W`
+alone, so the dynamic position is opened once at `W`, held for 30 days, and closed at `E` — three
+perpetual tickets per trial and **zero** rebalances. And round 2's `Δ ∈ [0, +72]` alarm, carried
+across two rounds as a deployment blocker, is a statement about the tail of the hedge
+*specification*: across 275 real dates the grid maximum of that same dual averages **714** and
+reaches **7,096**, while the `Δ` actually realised at the realised `X_W` never exceeded **3.48**,
+and after netting the perpetual position never exceeded **2.69 units of notional**. Three to four
+orders of magnitude, on every date.
+
+What *is* a problem is the funding. **Gross funding is the largest single cash line** — +24.0 bp on
+the netted programme, +50.9 bp on the dynamic leg alone, paid on 204/275 dates, ranging −146 to
++271 bp. Net of the carry round 2's own forward normalisation already credited, its **mean is
+−14.7 bp**, i.e. marginally favourable — but its **standard deviation is 98.5 bp, 6.7× its own
+mean**, and the median total cost (+27.8 bp) is nearly double the mean total cost (+14.7 bp) because
+a minority of dates hand the hedge a large notional carry credit it never had to pay. **Funding is
+not a drag on this trade. It is noise, and the noise is larger than the margin the whole result
+rests on.**
+
+**On the measure-free result — it survives, and it is meaningfully weaker.** The right cost-adjusted
+version of round 2 §4.4 is the *hard* one (§5.3): not "is the payoff inside a cost-widened band"
+(costs make that easier and it re-tests nothing) but "could a desk charging the **frictionless**
+model-free upper bound have delivered the payoff *and* paid its costs". It could have, on every
+bundle tested. Round 2's **`0.60 σ` becomes `0.42 σ` on fees alone**, `0.41 σ` with slippage on the
+market's own relative spread, and **`0.24 σ` under the harshest bundle**. Costs consume **15–60%**
+of a 96.8 bp margin round 2 already described as "not comfortable". **Not wiped out; not
+comfortable either; and it should now be read as *consistent with the theorem* rather than as
+support for it.**
+
+And the theorem itself is untouched. `E^P[ξ] ≤ sup` is a statement about the law of `ξ`, and no fee
+schedule changes that law. Nothing in this round is evidence for or against attempts 1–7.
+
+**On the honest negative finding — the pathwise guarantee does not survive, and that is the result
+that should change what happens next.** Round 2 §4.5: the superhedge dominates the realised payoff
+on **272 of 275** dates and leaves +175 bp of slack. Once the hedge is actually paid for, the mean
+slack falls only to **+117 to +161 bp** — still comfortably positive — but the number of trials on
+which it **loses money** rises from **3/275 (1.1%) to between 64 and 96 out of 275 (23%–35%)**.
+
+The mechanism splits cleanly and only half of it is fixable. Round 2's slack distribution is
+heavily right-skewed — 3 violations but a 5th percentile of only **+3.1 bp** — so a flat ~29 bp fee
+toll pushes a quarter of the distribution through zero **almost independently of the toll's size**;
+even VIP6's 10.7 bp would do most of it. That part is structural. Funding then widens the left tail
+from −25.9 bp to **−79 / −105 bp** at the 5th percentile, and that part is addressable.
+
+> **What this means for a paper-trading bot, stated plainly.** The structure is a **positive-
+> expectation trade with a one-in-three loss rate**, not a pathwise-dominating hedge. It must be
+> sized, margined and monitored as a statistical edge. Any engineering built on the sentence "the
+> superhedge dominates on every path" would be built on a claim that is true in the model and false
+> on the exchange, and the failure mode — a third of trials losing, with a −105 bp 5th percentile —
+> is exactly the kind that looks like bad luck for a long time.
+
+**On the industry benchmark — the comparison is *fairer* now, and still passes.** The earlier
+benchmarking check put the real-world charge for comparable exotic path-dependent structured notes
+at **1–8% of notional**, and round 2's 3.335% frictionless band sat comfortably inside. That
+comparison was quietly biased in the theory's favour: **a bank's 1–8% includes its hedging costs and
+round 2's 3.335% did not.** Now both sides include them. The cost-widened band runs
+**3.98% → 4.51–5.48%** historically and **3.34% → 4.19–5.64%** on the live chain — still inside the
+range on every bundle, but travelling from the lower-middle of it toward the upper-middle, and the
+ratio to the market's own quoted vanilla spread goes from round 2's **33.4× to 42–56×**. **The
+benchmark verdict is unchanged and the margin on it is smaller.**
+
+**On the productive lever — it is not the fee schedule, and it is not the hedge.** Neither lever the
+brief proposed is available: the dynamic leg already trades the minimum number of times, and the
+netted position is already under one unit of notional. The lever this round found instead is
+**round 2's own forward construction**, which takes *one day's* perpetual funding rate and
+extrapolates it over 60 days. Measured against 1,942 overlapping windows of real
+`interest_1h` data, that estimator's forecast error has a standard deviation of **127.6 bp** per
+unit of position; a **trailing 30-day mean** cuts it to **86.2 bp** for one line of code, and the
+irreducible floor — the standard deviation of realised 30-day funding itself — is **63 bp**. Moving
+the dynamic leg onto a **maturity-matched dated future**, which locks the carry at trade time, would
+remove the accrual risk outright; §7 B5 records that this repository holds no historical
+dated-futures basis with which to measure that alternative's residual error.
+
+**What this round adds to the two before it.** Round 2's audit item A8 read, in full: *"No
+transaction costs, anywhere."* That item is now closed, with real rates from Deribit's own pages and
+real funding from Deribit's own records, on round 2's own dates, through a harness that reproduces
+round 2's published figures to nine decimal places before any cost is applied. The headline result
+survives. **The claim that did not survive is one nobody had thought to doubt** — that a hedge whose
+whole selling point is that it dominates *pathwise* still does so once it is paid for. It does not,
+and finding that here rather than in a live account is what this check was for.
 
 ## 9. Reproducing this
 

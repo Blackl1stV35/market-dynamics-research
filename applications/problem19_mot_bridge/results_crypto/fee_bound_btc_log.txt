@@ -42,6 +42,14 @@ G3  the DYNAMIC leg -- perpetual tickets and the carry drag
        |Delta| 95th pct of mu1      1.213                8.49       3.64           49.04
        Delta max over the grid     71.405              499.84     214.22         2887.74
 
+    the NETTED perpetual programme -- phi's long linear part, psi's short one
+    and the dynamic leg all live in ONE Deribit perpetual position, so only
+    the net change is ever traded.  Positions in BTC per unit of notional:
+     super  phi_lin +1.1141  psi_lin -1.0799  Delta(atm) +1.8930  ->  q1*F2 +0.0387, q2*F2 +0.8131
+            traded sizes (x notional) [0.0387, 0.7744, 0.8131]  -> tickets 5.65 bp   (un-netted, per leg: 28.41 bp)
+       sub  phi_lin -0.0845  psi_lin +0.0845  Delta(atm) +0.9195  ->  q1*F2 -0.0003, q2*F2 +1.0040
+            traded sizes (x notional) [0.0003, 1.0044, 1.004]  -> tickets 6.97 bp   (un-netted, per leg: 7.56 bp)
+
     NOTE the carry drag is NOT an incremental cost against round 2's own
     arithmetic: round 2 normalises by the forwards, so the dynamic term is a
     fair zero-cost forward trade whose P&L is ALREADY net of exactly this
@@ -59,18 +67,31 @@ G4  the COST-WIDENED band.  A superhedge that costs TC to implement is only
     tradeable band is [inf - TC_sub, sup + TC_super] and it is WIDER than
     the frictionless one -- costs never tighten a model-free band.
 
-    fees only                                   TC_super    48.5 bp   TC_sub    60.0 bp
-                                                band [+6.933%, +11.353%]  width 4.420% (vs 3.335% frictionless, +1.085 pp, x1.325)
-    fees + slippage (relative half-spread)      TC_super    61.8 bp   TC_sub    78.1 bp
-                                                band [+6.752%, +11.487%]  width 4.735% (vs 3.335% frictionless, +1.400 pp, x1.420)
-    fees + slippage (absolute half-spread)      TC_super    98.2 bp   TC_sub   155.8 bp
-                                                band [+5.975%, +11.851%]  width 5.875% (vs 3.335% frictionless, +2.540 pp, x1.762)
+    fees only                                   TC_super    25.7 bp   TC_sub    59.5 bp
+                                                band [+6.939%, +11.125%]  width 4.187% (vs 3.335% frictionless, +0.851 pp, x1.255)
+    fees + slippage (relative half-spread)      TC_super    39.1 bp   TC_sub    77.5 bp
+                                                band [+6.758%, +11.259%]  width 4.501% (vs 3.335% frictionless, +1.166 pp, x1.350)
+    fees + slippage (absolute half-spread)      TC_super    75.4 bp   TC_sub   155.2 bp
+                                                band [+5.981%, +11.623%]  width 5.642% (vs 3.335% frictionless, +2.307 pp, x1.692)
 
 G5  against round 2 section 3's MEASURED market, and the industry range
     median quoted spread at 2026-10-30: 0.1000% of spot, 2.53% of premium (23 OTM quotes)
 
                                                      width   / spread   in 1-8% band?
     frictionless (round 2 section 2)                3.335%      33.4x             YES
-    fees only                                       4.420%      44.2x             YES
-    fees + slippage (relative half-spread)          4.735%      47.3x             YES
-    fees + slippage (absolute half-spread)          5.875%      58.8x             YES
+    fees only                                       4.187%      41.9x             YES
+    fees + slippage (relative half-spread)          4.501%      45.0x             YES
+    fees + slippage (absolute half-spread)          5.642%      56.4x             YES
+
+G6  is round 2's Delta = +72 a real deployment blocker, or a truncation
+    problem?  Cap the dual's dynamic position at D and measure (a) the mass
+    mu_1 puts where the cap bites, and (b) the resulting worst node-level
+    superhedge violation, recomputed from scratch over the whole grid.
+
+       cap D   P_mu1[Delta > D]   worst node slack   mu1 mass violated   ticket saving bp
+         inf          0.000e+00         -1.721e-15           0.000e+00               0.00
+        10.0          7.442e-04         -2.877e+02           7.442e-04               0.00
+         5.0          7.442e-04         -3.121e+02           7.442e-04               0.00
+         3.0          2.995e-02         -3.219e+02           2.995e-02               0.00
+         2.0          4.338e-01         -3.268e+02           4.338e-01               0.00
+         1.5          8.307e-01         -3.292e+02           8.307e-01               2.73
