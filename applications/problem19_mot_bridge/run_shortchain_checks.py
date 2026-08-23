@@ -31,7 +31,8 @@ from p19e_backtest import load_dvol, load_index
 from p19e_deribit import RES, dump_log, load_chain, log, spot_index
 from p19e_hedge import leg_hedge
 from p19e_slices import build_slice, fit_slice
-from p19f_shortchain import (BTC_SEL2, SPX_FS, fs_call, leg_sigma,
+from p19f_shortchain import (BTC_SEL2, SPX_FS, discretise,
+                             fit_slices_cached, fs_call, leg_sigma,
                              two_leg_band, volmatched_strike, walk_forward)
 
 CCY = sys.argv[1] if len(sys.argv) > 1 else "btc"
@@ -41,7 +42,7 @@ CAP = 0.1417
 rows, asof, stamp = load_chain(CCY)
 S = spot_index(CCY)
 today = asof.date()
-slices = [fit_slice(build_slice(rows, e, S, today)) for e in BTC_SEL2]
+slices = fit_slices_cached(rows, BTC_SEL2, S, today, stamp, CCY, RES)
 thetas = [sl["svi"]["theta"] for sl in slices]
 F = [S] + [sl["F"] for sl in slices]
 T = [sl["T"] for sl in slices]
@@ -52,12 +53,7 @@ sig = leg_sigma(T[0], T[1], fwd_vol)
 kVM, zSPX = volmatched_strike(SPX_FS["k"], T1=T[0], T2=T[1], fwd_vol=fwd_vol)
 out = dict(ccy=CCY, k_vm=kVM, n=N)
 
-g = build_common_grid(thetas, N)
-ms = []
-for th in thetas:
-    q = project_barycentric(th, g)
-    q, _ = exact_mean_fix(q, g)
-    ms.append(q)
+g, ms = discretise(thetas, N)
 gs = [g] * 2
 
 # ------------------------------------------------------------------ C1
@@ -67,7 +63,7 @@ Rm = (g[None, :] * F[2]) / (g[:, None] * F[1])
 fm = np.maximum(Rm - kVM, 0.0)
 up = leg_hedge(g, ms[0], g, ms[1], fm, maximise=True)
 dn = leg_hedge(g, ms[0], g, ms[1], fm, maximise=False)
-b = two_leg_band(thetas, F, fs_call(F, 2, kVM), N)
+b = two_leg_band(thetas, F, fs_call(F, 2, kVM), N, disc=(g, ms))
 log(f"    chain-decomposed primal   sup = {b['sup']:.12f}   inf = {b['inf']:.12f}")
 log(f"    semi-static dual cost     sup = {up['cost']:.12f}   inf = {dn['cost']:.12f}")
 log(f"    |primal - dual|                {abs(b['sup']-up['cost']):.2e}        "
@@ -142,7 +138,8 @@ out["C3"] = dict(leg1_gap=abs(hi1["value"] - lo1["value"]), leg1_sup=hi1["value"
 # ------------------------------------------------------------------ C4
 log("")
 log("C4  supermartingale cone vs martingale cone (attempt 4 Theorem 6.1)")
-bs_ = two_leg_band(thetas, F, fs_call(F, 2, kVM), N, martingale=False)
+bs_ = two_leg_band(thetas, F, fs_call(F, 2, kVM), N, martingale=False,
+                   disc=(g, ms))
 log(f"    martingale   sup {b['sup']:.12f}   inf {b['inf']:.12f}")
 log(f"    supermart.   sup {bs_['sup']:.12f}   inf {bs_['inf']:.12f}")
 log(f"    diff              {abs(bs_['sup']-b['sup']):.2e}        "
@@ -150,8 +147,7 @@ log(f"    diff              {abs(bs_['sup']-b['sup']):.2e}        "
 out["C4"] = dict(dsup=abs(bs_["sup"] - b["sup"]), dinf=abs(bs_["inf"] - b["inf"]))
 
 # ------------------------------------------------------------------ C5 / C6
-sl0 = fit_slice(build_slice(rows, date(2026, 9, 25), S, today))
-TH0 = tuple(sl0["svi"]["theta"])
+TH0 = tuple(slices[0]["svi"]["theta"])       # the 33d slice is the shape source
 dv = load_dvol(CCY)
 ix = load_index(CCY)
 ds = sorted(ix)
@@ -194,23 +190,25 @@ log("    Round 1 found 13/275 continuum violations at n = 96 for the CAPPED/FLOO
 log("    leg, converging to 0 at n = 288, and traced them to the payoff's CONCAVE")
 log("    cap region.  A forward-start call has no concave region, so this is a real")
 log("    prediction: the fwd-start call should show far fewer, or none.")
-STEP6 = 6 * 7 // 7        # 6-weekly subsample, as round 1's H6
-log(f"    {'n':>5} {'extension':>22} {'fs viol':>9} {'fs worst':>12} {'fs mean':>11} "
-    f"{'cf viol':>9} {'cf worst':>12} {'cf mean':>11}")
+# 12-weekly subsample and SUPERHEDGE only: the domination test does not need the
+# inf LP, and the n = 288 LPs are what dominates the runtime.  Both continuum
+# extensions come out of the SAME LP solve, so they cost nothing extra.
+log(f"    {'n':>5} {'ext':>16} {'fwd-start viol':>16} {'fs worst':>12} {'fs mean':>11} "
+    f"{'cap/floor viol':>16} {'cf worst':>12} {'cf mean':>11}")
 c6 = []
 for n in (48, 96, 192, 288):
-    for pwc in (False, True):
-        rr = walk_forward(dv, ix, ds, pos, dates, TH0, zSPX, n, CAP, step=42,
-                          tag=f"c6-{n}", verbose=False, delta_pwc=pwc)
-        row = dict(n=n, delta_pwc=pwc, n_dates=len(rr))
+    rr = walk_forward(dv, ix, ds, pos, dates, TH0, zSPX, n, CAP, step=84,
+                      tag=f"c6-{n}", verbose=False, sup_only=True)
+    for ext, key in (("linear interp", "_slack_up"), ("Delta pwc", "_slack_up_pwc")):
+        row = dict(n=n, ext=ext, n_dates=len(rr))
         for nm in ("fs", "cf"):
-            s = np.array([r[f"{nm}_slack_up"] for r in rr])
-            row[f"{nm}_viol"] = int((s < -1e-12).sum())
-            row[f"{nm}_worst"] = float(s.min())
-            row[f"{nm}_mean"] = float(s.mean())
-        log(f"    {n:5d} {'Delta pwc' if pwc else 'linear interp':>22} "
-            f"{row['fs_viol']:4d}/{row['n_dates']:<4d} {row['fs_worst']:12.6f} "
-            f"{row['fs_mean']:11.6f} {row['cf_viol']:4d}/{row['n_dates']:<4d} "
+            sl_ = np.array([r[f"{nm}{key}"] for r in rr])
+            row[f"{nm}_viol"] = int((sl_ < -1e-12).sum())
+            row[f"{nm}_worst"] = float(sl_.min())
+            row[f"{nm}_mean"] = float(sl_.mean())
+        log(f"    {n:5d} {ext:>16} {row['fs_viol']:9d}/{row['n_dates']:<6d} "
+            f"{row['fs_worst']:12.6f} {row['fs_mean']:11.6f} "
+            f"{row['cf_viol']:9d}/{row['n_dates']:<6d} "
             f"{row['cf_worst']:12.6f} {row['cf_mean']:11.6f}")
         c6.append(row)
 out["C6"] = c6

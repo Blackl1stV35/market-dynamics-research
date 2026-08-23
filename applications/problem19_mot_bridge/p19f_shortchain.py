@@ -125,7 +125,20 @@ def fs_call_spread(F, i_leg, k1, k2):
 
 
 # ---------------------------------------------------------------- bound
-def two_leg_band(thetas, F, payoff, n, martingale=True, x0=1.0):
+def discretise(thetas, n):
+    """Round 1's pooled-quantile common grid + barycentric projection + exact
+    mean repair, for a list of SVI slices.  Factored out so a strike sweep at a
+    fixed `n` builds it once instead of once per strike."""
+    g = build_common_grid(thetas, n)
+    ms = []
+    for th in thetas:
+        q = project_barycentric(th, g)
+        q, _ = exact_mean_fix(q, g)
+        ms.append(q)
+    return g, ms
+
+
+def two_leg_band(thetas, F, payoff, n, martingale=True, x0=1.0, disc=None):
     """
     The model-free band for a payoff living on leg 2 of a TWO-maturity chain.
 
@@ -135,12 +148,7 @@ def two_leg_band(thetas, F, payoff, n, martingale=True, x0=1.0):
     check -- solving its LP would only re-verify feasibility.  This is round 1's
     own `chain_bound` flag, not a new shortcut.
     """
-    g = build_common_grid(thetas, n)
-    ms = []
-    for th in thetas:
-        q = project_barycentric(th, g)
-        q, _ = exact_mean_fix(q, g)
-        ms.append(q)
+    g, ms = discretise(thetas, n) if disc is None else disc
     gs = [g] * len(thetas)
     hi = chain_bound(gs, ms, payoff, maximise=True, martingale=martingale,
                      x0=x0, skip_zero_legs=True)
@@ -234,14 +242,19 @@ def cached_marginals(shape_theta, c, n):
 
 
 def walk_forward(dv, ix, ds, pos, dates, shape_theta, z, n, cap,
-                 h1=30, h2=60, step=7, tag="", verbose=True, delta_pwc=False):
+                 h1=30, h2=60, step=7, tag="", verbose=True, sup_only=False):
     """
     One record per weekly date.  `z` fixes the forward-start strike in units of
     the leg's own ex-ante standard deviation; `cap` is round 1's cliquet leg,
     run alongside on the identical dates.
 
-    `delta_pwc` switches the continuum extension of the dynamic position from
-    linear interpolation to piecewise-constant -- round 1's H6 control.
+    BOTH continuum extensions of the dynamic position are evaluated on every
+    date -- linear interpolation (round 1's default) and piecewise-constant
+    (round 1's H6 control) -- because they share the SAME LP solution, so
+    computing them together costs nothing and re-solving would double the work.
+
+    `sup_only` skips the lower bound.  The grid-refinement check (C6) only tests
+    SUPERhedge domination, so it does not need the inf LP; the main backtest does.
     """
     recs = []
     todo = dates[::step]
@@ -278,27 +291,27 @@ def walk_forward(dv, ix, ds, pos, dates, shape_theta, z, n, cap,
                            ("cf", np.minimum(cap, np.maximum(-cap, Rm - 1.0)),
                             min(cap, max(-cap, S_E / S_W - 1.0)))):
             up = leg_hedge(g, qW, g, qE, fm, maximise=True)
-            dn = leg_hedge(g, qW, g, qE, fm, maximise=False)
-            if up is None or dn is None:
+            dn = None if sup_only else leg_hedge(g, qW, g, qE, fm, maximise=False)
+            if up is None or (not sup_only and dn is None):
                 ok = False
                 break
-            if delta_pwc:
-                hv, clipped = _hedge_pwc(g, up, XW, XE)
-                lv, _ = _hedge_pwc(g, dn, XW, XE)
-            else:
-                hv, clipped = hedge_value_at(g, up["phi"], up["psi"],
-                                             up["delta"], g, XW, XE)
-                lv, _ = hedge_value_at(g, dn["phi"], dn["psi"],
-                                       dn["delta"], g, XW, XE)
+            hv, clipped = hedge_value_at(g, up["phi"], up["psi"],
+                                         up["delta"], g, XW, XE)
+            hp, _ = _hedge_pwc(g, up, XW, XE)
             rec.update({
-                f"{nm}_sup": up["value"], f"{nm}_inf": dn["value"],
+                f"{nm}_sup": up["value"],
                 f"{nm}_cost_gap": abs(up["cost"] - up["value"]),
                 f"{nm}_node_up": up["node_min_slack"],
-                f"{nm}_node_dn": dn["node_min_slack"],
-                f"{nm}_hedge_up": hv, f"{nm}_hedge_dn": lv,
-                f"{nm}_payoff": float(xi),
-                f"{nm}_slack_up": hv - xi, f"{nm}_slack_dn": xi - lv,
+                f"{nm}_hedge_up": hv, f"{nm}_payoff": float(xi),
+                f"{nm}_slack_up": hv - xi,
+                f"{nm}_slack_up_pwc": hp - xi,
                 f"{nm}_clipped": clipped})
+            if dn is not None:
+                lv, _ = hedge_value_at(g, dn["phi"], dn["psi"],
+                                       dn["delta"], g, XW, XE)
+                rec.update({f"{nm}_inf": dn["value"],
+                            f"{nm}_node_dn": dn["node_min_slack"],
+                            f"{nm}_hedge_dn": lv, f"{nm}_slack_dn": xi - lv})
         if ok:
             recs.append(rec)
     return recs
@@ -314,3 +327,42 @@ def _hedge_pwc(xa, h, u, v):
     d = float(h["delta"][j])
     return p + q + d * (vv - uu), bool(u < xa[0] or u > xa[-1]
                                        or v < xa[0] or v > xa[-1])
+
+
+# ---------------------------------------------------------------- SVI cache
+# `p19e_slices.fit_slice` runs a 144-start multistart least-squares per slice,
+# which costs 1-2 minutes.  Nothing about it is date- or run-dependent, so the
+# fitted theta is cached on disk keyed by (currency, expiry, PULL TIMESTAMP).
+# Including the pull timestamp is what makes the cache safe: refreshing the data
+# invalidates every entry automatically.  Only the fit is cached; `build_slice`
+# (quotes, parity, D, F, T) is recomputed from the raw file every time.
+import json as _json                                        # noqa: E402
+import os as _os                                            # noqa: E402
+
+
+def fit_slices_cached(rows, expiries, spot, asof_date, stamp, ccy, res_dir):
+    from p19e_slices import build_slice, fit_slice
+    path = _os.path.join(res_dir, "shortchain_svi_cache.json")
+    cache = {}
+    if _os.path.exists(path):
+        try:
+            with open(path) as f:
+                cache = _json.load(f)
+        except Exception:
+            cache = {}
+    out, dirty = [], False
+    for e in expiries:
+        sl = build_slice(rows, e, spot, asof_date)
+        key = f"{ccy}|{e}|{stamp}"
+        hit = cache.get(key)
+        if hit is not None:
+            sl["svi"] = hit
+        else:
+            sl = fit_slice(sl)
+            cache[key] = sl["svi"]
+            dirty = True
+        out.append(sl)
+    if dirty:
+        with open(path, "w") as f:
+            _json.dump(cache, f, indent=1)
+    return out

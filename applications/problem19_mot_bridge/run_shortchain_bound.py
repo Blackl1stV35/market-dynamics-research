@@ -22,17 +22,18 @@ from p19b_svi import bs76
 from p19e_deribit import RES, dump_log, load_chain, log, spot_index
 from p19e_slices import build_slice, fit_slice
 from p19f_shortchain import (BTC_CLIQ4, BTC_SEL2, SPX_CLIQ4, SPX_FS,
-                             fs_call, fs_capfloor, leg_sigma, spread_stats,
+                             discretise, fit_slices_cached, fs_call,
+                             fs_capfloor, leg_sigma, spread_stats,
                              two_leg_band, volmatched_strike)
 
 CCY = sys.argv[1] if len(sys.argv) > 1 else "btc"
-NFINAL = 384
+NFINAL = int(sys.argv[2]) if len(sys.argv) > 2 else 256
 
 rows, asof, stamp = load_chain(CCY)
 S = spot_index(CCY)
 today = asof.date()
-SEL = BTC_SEL2
-slices = [fit_slice(build_slice(rows, e, S, today)) for e in SEL]
+SEL = BTC_SEL2                     # ETH's Deribit calendar carries the same dates
+slices = fit_slices_cached(rows, SEL, S, today, stamp, CCY, RES)
 thetas = [sl["svi"]["theta"] for sl in slices]
 F = [S] + [sl["F"] for sl in slices]
 T = [sl["T"] for sl in slices]
@@ -74,8 +75,10 @@ log("    a single grid size looks converged when it is not.  Sweep, always.")
 log(f"    {'n':>5} {'sup':>12} {'inf':>12} {'width':>12} {'mid':>12} {'w/mid':>9} "
     f"{'d sup':>10} {'d inf':>10}")
 conv, prev = [], None
+DISC = {}
 for n in (32, 64, 128, 192, 256, 320, 384):
-    b = two_leg_band(thetas, F, fs_call(F, 2, kVM), n)
+    DISC[n] = discretise(thetas, n)
+    b = two_leg_band(thetas, F, fs_call(F, 2, kVM), n, disc=DISC[n])
     ds = "" if prev is None else f"{b['sup']-prev['sup']:+10.2e}"
     di = "" if prev is None else f"{b['inf']-prev['inf']:+10.2e}"
     log(f"    {b['n']:5d} {b['sup']:12.8f} {b['inf']:12.8f} {b['width']:12.8f} "
@@ -93,8 +96,9 @@ log(f"    {'k':>8} {'z':>7} {'sup':>12} {'inf':>12} {'width':>12} {'mid':>12} "
 strikes = sorted(set([round(1.0 + z * sig, 6) for z in (-2.0, -1.0, zSPX, -0.5, 0.0, 0.5, 1.0)]
                      + [SPX_FS["k"], 1.00]))
 b2 = []
+DF = DISC.get(NFINAL) or discretise(thetas, NFINAL)
 for k in strikes:
-    b = two_leg_band(thetas, F, fs_call(F, 2, k), NFINAL)
+    b = two_leg_band(thetas, F, fs_call(F, 2, k), NFINAL, disc=DF)
     bs = bs76(F[2] / F[1], k, fwd_vol ** 2 * (T[1] - T[0]), 1.0, "C")
     z = (k - 1.0) / sig
     tag = ""
@@ -118,14 +122,16 @@ log("B3  the three-way comparison -- is the 2-leg structure meaningfully tighter
 log(f"    {'structure':>44} {'width':>10} {'mid':>10} {'width/mid':>11}")
 log(f"    {'SPX 2-leg fwd-start call k=0.98 (round 1 8.3)':>44} "
     f"{SPX_FS['width']:10.6f} {SPX_FS['mid']:10.6f} {SPX_FS['width']/SPX_FS['mid']:10.3f}x")
-log(f"    {'BTC 2-leg fwd-start call, VOL-MATCHED':>44} "
+log(f"    {CCY.upper()+' 2-leg fwd-start call, VOL-MATCHED':>44} "
     f"{kv['width']:10.6f} {kv['mid']:10.6f} {kv['width_over_mid']:10.3f}x")
-log(f"    {'BTC 2-leg fwd-start call, k=0.98 raw':>44} "
+log(f"    {CCY.upper()+' 2-leg fwd-start call, k=0.98 raw':>44} "
     f"{kr['width']:10.6f} {kr['mid']:10.6f} {kr['width_over_mid']:10.3f}x")
 log(f"    {'SPX 4-leg cliquet +-5% (round 1 5.3)':>44} "
     f"{SPX_CLIQ4['width']:10.6f} {SPX_CLIQ4['mid']:10.6f} "
     f"{SPX_CLIQ4['width']/SPX_CLIQ4['mid']:10.3f}x")
-log(f"    {'BTC 4-leg cliquet +-14.17% (crypto round 1)':>44} "
+log(f"    {'BTC 4-leg cliquet +-14.17% (crypto round 1)':>44} "        # BTC only:
+      # crypto round 1 A11 records that no ETH 4-leg bound was ever computed, so
+      # for ETH this row is a BTC reference and is labelled as such.
     f"{BTC_CLIQ4['width']:10.6f} "
     f"{0.5*(BTC_CLIQ4['sup']+BTC_CLIQ4['inf']):10.6f} "
     f"{BTC_CLIQ4['width']/(0.5*(BTC_CLIQ4['sup']+BTC_CLIQ4['inf'])):10.3f}x")
@@ -172,7 +178,7 @@ out["B4"] = dict(
 log("")
 log(f"B5  the ONE-LEG capped/floored cliquet (round 1 section 7's historical product),")
 log(f"    cap +-{100*BTC_CLIQ4['cap']:.2f}%, same leg, n = {NFINAL}")
-bc = two_leg_band(thetas, F, fs_capfloor(F, 2, BTC_CLIQ4["cap"]), NFINAL)
+bc = two_leg_band(thetas, F, fs_capfloor(F, 2, BTC_CLIQ4["cap"]), NFINAL, disc=DF)
 log(f"    sup {bc['sup']:+.8f}  inf {bc['inf']:+.8f}  width {bc['width']:.8f} "
     f"({100*bc['width']:.3f}% of notional)")
 log(f"    as a fraction of its own vacuous ceiling 2*cap = {100*2*BTC_CLIQ4['cap']:.2f}%: "
