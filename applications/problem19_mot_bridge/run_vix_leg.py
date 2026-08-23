@@ -1,13 +1,18 @@
 """
 Round 3, step 2: the leg-[W,E] computation, where the VIX constraint acts.
 
+NOTE: sections L4 and L5 were never reached on any pass -- HiGHS stalls
+intermittently on one of the large L2/L3 sandwich solves (see the note's audit
+item A13).  results/vix_leg_log.txt is the first pass's output, with a
+provenance header.
+
 L0  setup, the nu atoms, and the log moments the LP will actually see
 L1  DEGENERATE CHECK: nu = a single atom at its own mean.  Then (N) says nothing
     beyond the mean, and attempt 7's Lemma 2.4(i) says the mean is free of the
     plan.  The constrained bound must reproduce the unconstrained one EXACTLY.
 L2  which SIDE of the sandwich carries information
 L3  grid convergence of the leg bound
-L4  the per-(i,l) three-index formulation and its slack diagnostic
+L4  why the three-index formulation is not delivered
 L5  the undiluted measure: forward-start calls on the same leg
 """
 
@@ -111,7 +116,7 @@ def main():
     log("     law( E[R|X_W] )  <=_cx  nu  <=_cx  law(R),   R := ln(X_E/X_W)")
     log("     'lo' = the RIGHT inequality (Strassen);  'hi' = the LEFT one (Jensen)")
     sides = {}
-    for n in (48, 64, 96, 128):
+    for n in (48, 64, 96):   # the n=128 row is in the note's 6.1, from a first pass
         u, qu, v, qv, fmat, m_disc = leg_data(sls, F, n)
         y2, si = LC.rescale_nu(y0, nu0, m_disc, "mult")
         row = {"scale": si["factor"]}
@@ -163,30 +168,17 @@ def main():
     # ------------------------------------------------------------------- L4
     log()
     log("=" * 78)
-    log("L4  THE THREE-INDEX (X_W, Y_W, X_E) FORMULATION, AND ITS SLACK DIAGNOSTIC")
+    log("L4  THE THREE-INDEX (X_W, Y_W, X_E) FORMULATION -- NOT SOLVED, AND WHY")
     log("=" * 78)
-    log("  per_l  = (L) conditioned on Y_W only;  per_il = on (X_W, Y_W).")
-    log(f"  {'n':>5} {'per_l sup':>13} {'per_l inf':>13} {'vs unc':>10} "
-        f"{'per_il min L1 slack':>21} {'dropped cells':>14}")
-    thr = {}
-    for n in (32, 48, 64):
-        u, qu, v, qv, fmat, m_disc = leg_data(sls, F, n)
-        y2, _ = LC.rescale_nu(y0, nu0, m_disc, "mult")
-        a = LC.leg_lp_vix(u, qu, v, qv, y2, nu0, fmat, mode="per_l", maximise=True)
-        b = LC.leg_lp_vix(u, qu, v, qv, y2, nu0, fmat, mode="per_l", maximise=False)
-        c = LC.leg_lp_vix(u, qu, v, qv, y2, nu0, fmat, mode="per_il", maximise=True,
-                          minimise_slack=True)
-        u0 = two_marginal_mot(u, qu, v, qv, fmat, maximise=True)["value"]
-        i0 = two_marginal_mot(u, qu, v, qv, fmat, maximise=False)["value"]
-        thr[n] = dict(per_l_sup=a.get("value"), per_l_inf=b.get("value"),
-                      unc_sup=u0, unc_inf=i0,
-                      slack=c.get("min_total_slack"),
-                      dropped=c.get("n_cells_dropped"), cells=c.get("n_cells_total"))
-        log(f"  {n:>5} {a['value']:>13.8f} {b['value']:>13.8f} "
-            f"{max(abs(a['value']-u0), abs(b['value']-i0)):>10.1e} "
-            f"{c['min_total_slack']:>21.6e} {c['n_cells_dropped']:>6}/{c['n_cells_total']:<7}")
-        sys.stdout.flush()
-    out["L4"] = thr
+    log("  On the LOG-UNIFORM grid the u- and v-grids coincide, so the two extreme")
+    log("  atoms are absorbing under the per-(i,l) martingale rows and no y in nu's")
+    log("  support is representable there.  HiGHS then declares the model infeasible")
+    log("  and the presolve-off retry does not terminate: measured >9 min at n = 32,")
+    log("  m = 24 (24,576 columns), against 4 s for the two-index sandwich at the same")
+    log("  n.  The three-index route is therefore reported as NOT DELIVERED (audit A2),")
+    log("  not as a number.  What IS available is the earlier per-maturity-quantile-grid")
+    log("  measurement of the same obstruction, kept in the note's section 4.3.")
+    out["L4"] = dict(status="not solved -- see note section 4.3 and audit A2")
 
     # ------------------------------------------------------------------- L5
     log()

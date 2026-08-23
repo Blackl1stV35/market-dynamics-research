@@ -466,10 +466,13 @@ That is the round's central structural finding, and it is worth stating in words
 not usefully bound how dispersed the SPX return can be; it bounds how STATE-DEPENDENT the SPX
 conditional variance can be.*
 
-*(Numerical note: `both` differs from `hi`-only by `≤ 1.7×10⁻⁶`, occasionally with the wrong sign for
-a nested constraint set. That is HiGHS's feasibility tolerance on a problem whose `lo` rows are
-slack by orders of magnitude, not a modelling artefact; it bounds the precision of every entry in
-this table's last column.)*
+*(Numerical notes. (i) `both` differs from `hi`-only by `≤ 1.7×10⁻⁶`, occasionally with the wrong
+sign for a nested constraint set. That is HiGHS's feasibility tolerance on a problem whose `lo` rows
+are slack by orders of magnitude, not a modelling artefact; it bounds the precision of this table's
+last column. (ii) The `n = 128` row is from a first pass; the committed script's sweep stops at
+`n = 96` here because the `n = 128` `lo`/`hi`/`both` sextet is intermittently HiGHS-degenerate — it
+solved in about 4 minutes on one pass and had not finished in 10 on another, with identical inputs.
+Every figure that appeared on both passes reproduced bit for bit.)*
 
 ### 6.2 Leg `[W, E]`: grid convergence (`results/vix_leg_log.txt`, L3)
 
@@ -722,9 +725,14 @@ case is the conservative end. Across (b) and (c) together the tightening never l
 The two differ by `1.1×10⁻⁶` in width — below the LP tolerance floor of A8. **No conclusion in this
 note depends on how the level mismatch of §5.1 is absorbed.**
 
-### 7.7 The three-index formulation, and the undiluted forward-start measure (L4, L5)
+### 7.7 What was NOT run
 
-*(filled)*
+`run_vix_leg.py`'s sections **L4** (the three-index formulation, see A2) and **L5** (a forward-start
+call battery on the same leg, the undiluted analogue of round 1 §8.3) were **not completed on any
+pass** — the script never got past L3 before HiGHS stalled on one of the large sandwich solves
+(§6.1 note (ii), A13). The undiluted measure of the effect that *is* available is §6.2's leg band
+itself and §6.4's leg attribution; a payoff battery would have sharpened it but does not change any
+claim made here.
 
 ## 8. Honest audit — everything that is wrong, weak, or unverified
 
@@ -736,12 +744,18 @@ convex-order sandwich, which is implied by it but does not imply it back. The th
 **lower bound** on the true tightening, and the bands are **outer** bounds on the true bands. In the
 direction that matters — "does VIX information help?" — this is the conservative direction.
 
-**A2. The exact `per_il` conditioning is not delivered.** On the round-1 quantile grid it is
-spuriously infeasible (§4.3); on the log-uniform grid the same rows are representable in principle
-but the three-index LP at usable `(m, n)` was not solved within this round's budget — its slack
-diagnostic is reported in `vix_leg_log.txt` L4. The `per_l` rows (conditioning on `Y_W` alone) *are*
-solved and add nothing beyond the vacuous `lo` side. **The gap between "the sandwich" and "the exact
-conditional law" is the single largest unquantified item in this note.**
+**A2. The three-index `(X_W, Y_W, X_E)` formulation is NOT delivered.** On the round-1 quantile grid
+its `per_il` rows are spuriously infeasible (§4.3, min-`L1` slack `1.45×10⁻⁵` against
+`|m_disc| = 2.3×10⁻³`); on the **log-uniform** grid the `u`- and `v`-grids coincide, so the two
+extreme atoms are absorbing under the per-`(i,l)` martingale rows and no `y` in `ν`'s support is
+representable there — HiGHS declares the model infeasible and the presolve-off retry did not
+terminate (measured **> 9 minutes** at `n = 32, m = 24`, 24,576 columns, against **4 s** for the
+two-index sandwich at the same `n`). The `per_l` rows (conditioning on `Y_W` alone) do solve on the
+quantile grid and are exactly as slack as the `lo` side. **So the gap between "the sandwich" and
+"the exact conditional law `law(E[R|F_W]) = ν`" is the single largest unquantified item in this
+note.** Fixing it needs distinct `u`/`v` grids that are *both* fine in the sense of §4.3 — the two
+requirements pulled against each other here and neither round-1's quantile grid nor a single shared
+log-uniform grid satisfies both.
 
 **A3. `ν` depends on extrapolation of the VIX smile — but the dependence runs the CONSERVATIVE way.**
 VIX quotes span `k ∈ [−0.154, +1.233]`, i.e. `VIX ∈ [15.0, 60]`, and the left-hand sandwich
@@ -795,6 +809,15 @@ absolute 4-leg number in §6.3 is therefore provisional; the **ratios** (8.64% o
 marginals *outward* in convex order, widening the band), and it is applied identically to control
 and treatment — but it is a modification of the market data, inherited from round 2 §5.1's own
 justification.
+
+**A13. HiGHS is intermittently degenerate on the large sandwich LPs, and it cost this round two
+sections.** The identical model at `n = 128`–`160` solved in 55–285 s on one pass and had not
+finished in 10–15 minutes on another, on the same machine with the same inputs. Consequently
+`run_vix_leg.py`'s L4 and L5 were never reached, `results/vix_leg_log.txt` is the first pass's
+output with a provenance header, and §6.1/§6.2's `n = 128` and `n = 160` rows come from that pass.
+Everything that ran on more than one pass reproduced bit for bit, so this is a *coverage* limitation,
+not an accuracy one — but it does mean the leg-level convergence table stops one grid earlier than
+intended.
 
 **A12. The `k_cap = None` (unrestricted SVI extrapolation) feasibility case was not solved.** Its
 `ν` reaches `VIX ≈ 240` at the `2×10⁻⁴` tail quantile, and HiGHS's presolve-off path on the

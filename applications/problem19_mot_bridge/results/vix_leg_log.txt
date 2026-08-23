@@ -1,0 +1,57 @@
+# PROVENANCE: this is the stdout of run_vix_leg.py, first pass (sweep L3 to n=192).
+# The pass was stopped during L3's n=192 solve, which HiGHS did not complete in 15
+# minutes on this laptop; sections L4 and L5 were therefore never reached.  Two
+# later passes with a reduced sweep hit the same intermittent HiGHS degeneracy at
+# n=128 (see the note's 6.1 numerical note (ii)), so this is the most complete
+# leg-level log the round produced.  Every figure here that also appears in a
+# later pass reproduced bit for bit.  Cited by the note as sections 6.1, 6.2, 7.1.
+
+==============================================================================
+L0  SETUP
+==============================================================================
+  nu: 24 atoms, k_cap 2.0 (k in [-2.000,2.000]), VIX support [11.22, 117.42]
+      E[V] cont 0.00272070 disc 0.00271968 (rel -3.74e-04)  mean(nu) -0.00135984
+      continuum m_SPX -0.00135894  ->  market level gap  mean(nu)/m_SPX = 1.000663
+
+  log moment on the LOG-UNIFORM grid (uniform in ln x; the round-1 quantile
+  grid's own bias in this moment was larger than the whole SPX/VIX gap):
+      n   m_disc(logunif)       vol   m_disc(quantile)       vol
+     32       -0.00134401   18.0843        -0.00269526   25.6095
+     64       -0.00134364   18.0818        -0.00208929   22.5476
+     96       -0.00134365   18.0819        -0.00184620   21.1953
+    128       -0.00134365   18.0819        -0.00171294   20.4161
+    192       -0.00134365   18.0819        -0.00157396   19.5703
+    256       -0.00134365   18.0819        -0.00150516   19.1378
+  continuum: -0.00135894   vol 18.1845
+
+==============================================================================
+L1  DEGENERATE CHECK: a one-atom nu must change NOTHING
+==============================================================================
+  sup: unconstrained 0.011021163336   sandwich 0.010202157616 (diff -8.19e-04)   3-index per_l 0.011021163336 (diff -1.01e-16)
+  inf: unconstrained -0.002080810321   sandwich 0.001315917746 (diff +3.40e-03)   3-index per_l -0.002080698701 (diff +1.12e-07)
+
+==============================================================================
+L2  WHICH SIDE OF THE SANDWICH CARRIES INFORMATION?
+==============================================================================
+     law( E[R|X_W] )  <=_cx  nu  <=_cx  law(R),   R := ln(X_E/X_W)
+     'lo' = the RIGHT inequality (Strassen);  'hi' = the LEFT one (Jensen)
+  n=  64 scale 0.9881  excluded rows 2 (mass 2.87e-06)
+        inf: unc -0.00190890  lo-only -0.00190890  hi-only -0.00087634  both -0.00087592
+        sup: unc +0.01071493  lo-only +0.01071492  hi-only +0.01062065  both +0.01062082
+  n=  96 scale 0.9881  excluded rows 2 (mass 2.77e-06)
+        inf: unc -0.00208081  lo-only -0.00208070  hi-only -0.00096888  both -0.00096738
+        sup: unc +0.01102116  lo-only +0.01102116  hi-only +0.01092584  both +0.01092521
+  n= 128 scale 0.9881  excluded rows 2 (mass 2.72e-06)
+        inf: unc -0.00206335  lo-only -0.00206335  hi-only -0.00102041  both -0.00102125
+        sup: unc +0.01111674  lo-only +0.01111674  hi-only +0.01101829  both +0.01101873
+
+==============================================================================
+L3  GRID CONVERGENCE OF THE LEG BOUND
+==============================================================================
+      n      unc inf      unc sup   unc width      vix inf      vix sup   vix width   tighten    wall
+     32  -0.00152190  +0.00851597  0.01003787  -0.00044297  +0.00848387  0.00892684   11.068%    1.7s
+     48  -0.00134709  +0.01045667  0.01180376  -0.00044456  +0.01038490  0.01082946    8.254%    2.7s
+     64  -0.00190890  +0.01071493  0.01262384  -0.00087592  +0.01062082  0.01149674    8.928%    4.8s
+     96  -0.00208081  +0.01102116  0.01310197  -0.00096738  +0.01092521  0.01189258    9.231%   15.0s
+    128  -0.00206335  +0.01111674  0.01318009  -0.00102125  +0.01101873  0.01203998    8.650%   71.0s
+    160  -0.00210165  +0.01117258  0.01327423  -0.00106140  +0.01106360  0.01212500    8.658%  284.8s
