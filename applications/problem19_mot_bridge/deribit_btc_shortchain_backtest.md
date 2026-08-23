@@ -326,6 +326,31 @@ economically meaningless: a symmetric capped-and-floored cliquet has a midpoint 
 This is why §2.4 normalises by `σ_leg` for calls and round 1 normalised by the vacuous ceiling for
 cliquets, and why the absolute row above is the honest one for the cliquet comparison.)*
 
+### 3.4 The one lever that could close the gap, tested rather than asserted
+
+SPX round 1 §10(d) closed with a claim it never measured:
+
+> *"The lever is not resolution, not the smoother, and not a better LP — **it is quoting density
+> along the calendar**. A payoff whose monitoring dates are one liquid expiry apart is close to
+> model-free priceable; one that steps across a quarter is not."*
+
+That was an inference from a leg-attribution table. Round 1's four SPX maturities were 27 / 55 / 118
+/ 209 days apart and nothing shorter was ever priced, so the claim was never tested at the short end.
+
+**Deribit quotes daily BTC expiries, so it can be.** `run_shortchain_calendar.py` runs the identical
+forward-start structure, at the identical moneyness in leg-σ units, across real quoted maturity
+pairs whose leg length runs from **one day to thirty-five**, and puts each band next to *that pair's
+own* real quoted bid–ask. The two effects pull opposite ways and only the quotes can settle which
+wins:
+
+* the **band** should shrink like `√(leg length)` — it is proportional to `σ_leg` at fixed
+  moneyness-in-σ;
+* the **quoted spread** should *not* shrink the same way — short-dated options are cheap, so their
+  spreads are tight in absolute terms (0.040% of spot at 1–5 days against 0.100% at 68 days) and
+  much *wider* in relative terms (11–19% of premium against 2.53%).
+
+*(results to be filled)*
+
 ## 4. The walk-forward historical backtest
 
 ### 4.1 What is real and what is approximated — round 1's itemised list, unchanged
