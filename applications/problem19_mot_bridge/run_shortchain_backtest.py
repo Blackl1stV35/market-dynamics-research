@@ -48,7 +48,11 @@ NGRID = int(sys.argv[2]) if len(sys.argv) > 2 else 96
 SHAPE_EXP = date(2026, 9, 25)
 CAP = 0.1417
 H1D, H2D = 30, 60
-STEP = 7
+# Weekly for BTC.  ETH is run at STEP = 14 purely on runtime: 60-day windows
+# overlap so heavily that 275 weekly dates carry only ~33 independent
+# observations, and halving the sample costs essentially no information while
+# halving the LP count.  Stated rather than hidden.
+STEP = int(sys.argv[3]) if len(sys.argv) > 3 else 7
 
 Z_SPX = (SPX_FS["k"] - 1.0) / leg_sigma(SPX_FS["T1"], SPX_FS["T2"], SPX_FS["fwd_vol"])
 
