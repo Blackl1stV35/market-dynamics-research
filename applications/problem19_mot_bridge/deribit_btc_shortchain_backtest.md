@@ -325,7 +325,7 @@ standards.
 | | band width (% of notional) | ÷ median quoted spread |
 |---|---|---|
 | **BTC 2-leg forward-start call, vol-matched** | **3.335%** | **33.4×** |
-| BTC 1-leg capped/floored `±14.17%` (round 1 §7 product, current chain) | *(§2.3)* | *(§2.3)* |
+| BTC 1-leg capped/floored `±14.17%` (round 1 §7 product, current chain) | *(§2.5)* | *(§2.5)* |
 | BTC 4-leg cliquet `±14.17%` (crypto round 1 §3.2) | 23.215% | **232×** |
 
 and in the sharper, relative form:
