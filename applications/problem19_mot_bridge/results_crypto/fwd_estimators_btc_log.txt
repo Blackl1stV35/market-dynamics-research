@@ -1,0 +1,128 @@
+J1  BTC funding-forecast error, from 2002 daily records 2021-03-01 .. 2026-08-23
+    daily carry rate: mean +1.534 bp/day, sd 4.151, min -46.2, max +44.7
+    lag-1 autocorrelation of the daily rate: +0.7293   lag-7: +0.3202   lag-30: +0.2043
+
+    common sample: 1852 dates 2021-05-30 .. 2026-06-24 (needs 90d trailing history and a complete 60d forward window)
+
+J1  RATE forecast error, in basis points of log-carry over the window
+    error = (estimator_t * window_days) - (realised sum of daily carry over the window)
+
+    [t, t+30)   phi's linear leg   realised: mean  +39.14 bp, sd  63.80 bp
+    estimator                                     mean err    SD ERR        p5       p95      MAE
+    round 2's own (day t, 1-day peek)                -0.23     93.75   -104.05   +152.10    52.58
+    day t-1 only (peek removed)                      -0.18     97.31   -108.24   +155.41    54.76
+    trailing 7-day mean (strictly < t)               -0.07     77.02    -95.95   +133.61    49.75
+    trailing 14-day mean (strictly < t)              -0.17     71.32   -100.21   +132.43    50.37
+    trailing 30-day mean (strictly < t)              +0.08     67.69   -102.89   +125.99    50.19
+    trailing 60-day mean (strictly < t)              +1.19     63.72   -107.55   +110.45    45.63
+    trailing 90-day mean (strictly < t)              +3.39     67.85   -114.97   +109.40    48.81
+    (full-sample mean -- IN-SAMPLE, not implementable)     +6.88     63.80   -116.70    +88.04    48.00
+
+    [t, t+60)   psi's linear leg   realised: mean  +79.45 bp, sd 107.52 bp
+    estimator                                     mean err    SD ERR        p5       p95      MAE
+    round 2's own (day t, 1-day peek)                -1.63    197.25   -216.67   +275.49   115.32
+    day t-1 only (peek removed)                      -1.52    200.68   -218.86   +279.93   117.44
+    trailing 7-day mean (strictly < t)               -1.31    155.17   -197.67   +241.53   103.87
+    trailing 14-day mean (strictly < t)              -1.50    138.70   -197.57   +242.15    99.43
+    trailing 30-day mean (strictly < t)              -1.00    124.05   -190.53   +208.16    91.54
+    trailing 60-day mean (strictly < t)              +1.21    116.62   -171.97   +199.87    87.30
+    trailing 90-day mean (strictly < t)              +5.60    121.10   -175.85   +233.42    92.39
+    (full-sample mean -- IN-SAMPLE, not implementable)    +12.59    107.52   -178.23   +141.92    83.87
+
+    [t+30, t+60)  THE DYNAMIC LEG   realised: mean  +40.31 bp, sd  63.01 bp
+    estimator                                     mean err    SD ERR        p5       p95      MAE
+    round 2's own (day t, 1-day peek)                -1.40    113.69   -141.81   +171.75    70.63
+    day t-1 only (peek removed)                      -1.34    113.70   -141.76   +167.98    70.62
+    trailing 7-day mean (strictly < t)               -1.24     91.48   -134.57   +145.82    62.53
+    trailing 14-day mean (strictly < t)              -1.33     82.43   -130.77   +130.37    57.98
+    trailing 30-day mean (strictly < t)              -1.08     73.30   -123.28   +125.70    52.87
+    trailing 60-day mean (strictly < t)              +0.02     70.72   -126.41   +121.34    53.09
+    trailing 90-day mean (strictly < t)              +2.22     70.65   -120.72   +126.74    52.62
+    (full-sample mean -- IN-SAMPLE, not implementable)     +5.71     63.01   -116.70    +74.66    46.84
+
+J2  CASH error -- what `perp_leg_cost` actually nets, per unit of position
+    credit = S_t (exp(c_hat n) - 1);  paid = sum_d S_d f_d;  error = paid - credit,
+    both divided by S_t so the units are basis points of the position's notional.
+
+    [t, t+30)   phi's linear leg   realised cash: mean  +44.10 bp, sd  69.60 bp
+    estimator                                     mean err    SD ERR        p5       p95
+    round 2's own (day t, 1-day peek)                +4.54     94.97   -142.07   +123.86
+    day t-1 only (peek removed)                      +4.49     98.83   -149.34   +127.00
+    trailing 7-day mean (strictly < t)               +4.61     80.39   -130.55   +117.94
+    trailing 14-day mean (strictly < t)              +4.78     75.41   -127.87   +123.92
+    trailing 30-day mean (strictly < t)              +4.60     72.39   -120.57   +123.66
+    trailing 60-day mean (strictly < t)              +3.54     68.46   -107.47   +140.26
+    trailing 90-day mean (strictly < t)              +1.35     72.80   -107.14   +136.46
+
+    [t, t+60)   psi's linear leg   realised cash: mean  +94.65 bp, sd 126.87 bp
+    estimator                                     mean err    SD ERR        p5       p95
+    round 2's own (day t, 1-day peek)               +14.24    202.54   -269.79   +282.72
+    day t-1 only (peek removed)                     +14.13    206.36   -272.65   +281.68
+    trailing 7-day mean (strictly < t)              +14.81    166.26   -233.02   +255.92
+    trailing 14-day mean (strictly < t)             +15.29    151.84   -222.54   +259.47
+    trailing 30-day mean (strictly < t)             +15.07    138.41   -187.48   +243.99
+    trailing 60-day mean (strictly < t)             +13.06    131.97   -189.62   +239.77
+    trailing 90-day mean (strictly < t)              +8.69    136.76   -213.32   +249.79
+
+    [t+30, t+60)  THE DYNAMIC LEG   realised cash: mean  +45.24 bp, sd  68.84 bp
+    estimator                                     mean err    SD ERR        p5       p95
+    round 2's own (day t, 1-day peek)                +5.68    115.94   -158.45   +164.98
+    day t-1 only (peek removed)                      +5.63    115.95   -154.45   +165.28
+    trailing 7-day mean (strictly < t)               +5.75     94.84   -135.95   +154.17
+    trailing 14-day mean (strictly < t)              +5.92     86.09   -124.36   +154.32
+    trailing 30-day mean (strictly < t)              +5.74     77.30   -124.42   +139.65
+    trailing 60-day mean (strictly < t)              +4.68     75.44   -122.06   +150.07
+    trailing 90-day mean (strictly < t)              +2.49     75.26   -123.70   +142.09
+
+J3  trailing-window sweep on the DYNAMIC leg's window [t+30, t+60), rate error
+        N   mean err     SD ERR        MAE
+        1      -1.34     113.70      70.62
+        2      -1.33     106.99      67.88
+        3      -1.31     102.37      66.30
+        5      -1.27      95.97      64.34
+        7      -1.24      91.48      62.53
+       10      -1.21      86.68      60.34
+       14      -1.33      82.43      57.98
+       21      -1.34      77.48      55.12
+       30      -1.08      73.30      52.87
+       45      -0.78      70.11      52.26
+       60      +0.02      70.72      53.09
+       90      +2.22      70.65      52.62
+
+J4  RECONCILIATION with round 3 section 6.3, whose script was never committed
+    (its own audit 1 could not reproduce it; the sample definition is the reason)
+    sample definition                                             n  1-day sd  trail30 sd  floor sd
+    round 3's own: lookback 30d, window [t+30, t+60)           1912    127.65       86.22     62.97
+    lookback 30d, window [t, t+30)                             1942    103.94       73.59     64.40
+    this round's headline: lookback 90d, window [t+30, t+60)   1852    113.69       73.30     63.01
+    -> round 3's 127.62 / 86.19 / 62.95 bp reproduce EXACTLY on the first row.
+
+J5  the SAME comparison restricted to the 275 dates the backtest actually runs
+    275 dates, 2021-03-24 .. 2026-06-24
+    window                 estimator                                     mean err    SD ERR
+    [t, t+30)   phi's li   round 2's own (day t, 1-day peek)                -1.04     82.47
+    [t, t+30)   phi's li   day t-1 only (peek removed)                      +6.82     94.89
+    [t, t+30)   phi's li   trailing 7-day mean (strictly < t)               +2.71     91.59
+    [t, t+30)   phi's li   trailing 14-day mean (strictly < t)              +3.48     81.87
+    [t, t+30)   phi's li   trailing 30-day mean (strictly < t)              +4.85     75.57
+    [t, t+30)   phi's li   trailing 60-day mean (strictly < t)              +6.56     73.41
+    [t, t+30)   phi's li   trailing 90-day mean (strictly < t)              +8.62     76.63
+    [t, t+30)   phi's li   (floor: sd of the realised window itself)                  68.33
+    [t, t+60)   psi's li   round 2's own (day t, 1-day peek)                +1.45    180.55
+    [t, t+60)   psi's li   day t-1 only (peek removed)                     +17.16    204.58
+    [t, t+60)   psi's li   trailing 7-day mean (strictly < t)               +8.96    186.84
+    [t, t+60)   psi's li   trailing 14-day mean (strictly < t)             +10.50    164.90
+    [t, t+60)   psi's li   trailing 30-day mean (strictly < t)             +13.23    146.62
+    [t, t+60)   psi's li   trailing 60-day mean (strictly < t)             +16.65    143.23
+    [t, t+60)   psi's li   trailing 90-day mean (strictly < t)             +20.77    145.88
+    [t, t+60)   psi's li   (floor: sd of the realised window itself)                 109.86
+    [t+30, t+60)  THE DY   round 2's own (day t, 1-day peek)                +2.49    109.66
+    [t+30, t+60)  THE DY   day t-1 only (peek removed)                     +10.35    120.21
+    [t+30, t+60)  THE DY   trailing 7-day mean (strictly < t)               +6.25    107.67
+    [t+30, t+60)  THE DY   trailing 14-day mean (strictly < t)              +7.01     97.06
+    [t+30, t+60)  THE DY   trailing 30-day mean (strictly < t)              +8.38     86.99
+    [t+30, t+60)  THE DY   trailing 60-day mean (strictly < t)             +10.09     86.01
+    [t+30, t+60)  THE DY   trailing 90-day mean (strictly < t)             +12.15     85.43
+    [t+30, t+60)  THE DY   (floor: sd of the realised window itself)                  62.41
+
+    -> results_crypto/fwd_estimators_btc.json
