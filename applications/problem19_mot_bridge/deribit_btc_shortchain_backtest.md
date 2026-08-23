@@ -46,7 +46,9 @@ Two pieces of this were partly done in crypto round 1, and the increment should 
 | a BTC forward-start call bound | §3.3 K4 — but on **leg 3** (68d→124d) at strikes 0.95/1.00/1.05, i.e. neither SPX's leg nor SPX's strike | the **like-for-like leg** (33d→68d, the analogue of SPX's 27d→55d) at the **vol-matched strike**, so the SPX 32% is a real comparison and not a horizon comparison in disguise |
 | a 1-leg historical hedge backtest | §7 — but on the **capped/floored** cliquet leg | the **forward-start call**, which is the structure the SPX 32% refers to; round 1's capped/floored leg is run **alongside on the identical dates** so the two are directly comparable and this round's harness is tied to round 1's published figures |
 | bound vs. real bid-ask | **not done** | §3 — the question this round exists to answer |
-| ETH | marginals + peacock only; no LP | §5, full bound + full backtest |
+| the calendar-density lever | asserted by SPX round 1 §10(d), **never measured** (its shortest SPX leg was 28 days) | §3.4 — the same structure across real quoted legs of **1 to 35 days**, each against its own quoted spread |
+| ETH | marginals + peacock only; no LP (round 1 A11) | §5, full bound + full backtest |
+| no-look-ahead | asserted and carefully designed | §6 C5 — checked **mechanically**, by corrupting each date's own future and requiring bit-identical bounds |
 
 Everything else — the Deribit pull, the convention-A conversion, the SVI/Breeden–Litzenberger
 extraction, the chain-decomposed LP, the self-similar smile rescaling, the walk-forward panel — is
