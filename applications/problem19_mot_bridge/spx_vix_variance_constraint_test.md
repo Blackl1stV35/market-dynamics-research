@@ -447,6 +447,8 @@ Leg `[W, E]` alone, `ν` rescaled by 0.9881, cap/floor ±5%:
 
 | `n` | | unconstrained | `lo` only (`ν ≤_cx law R`) | `hi` only (`law m ≤_cx ν`) | both |
 |---|---|---|---|---|---|
+| 48 | inf | `−0.00134709` | `−0.00134709` | `−0.00044438` | `−0.00044456` |
+| 48 | sup | `+0.01045667` | `+0.01045667` | `+0.01038486` | `+0.01038490` |
 | 64 | inf | `−0.00190890` | `−0.00190890` | `−0.00087634` | `−0.00087592` |
 | 64 | sup | `+0.01071493` | `+0.01071492` | `+0.01062065` | `+0.01062082` |
 | 96 | inf | `−0.00208081` | `−0.00208070` | `−0.00096888` | `−0.00096738` |
@@ -658,10 +660,6 @@ VIX rows and their auxiliary variables is well posed. (Numbers differ from §6.2
   → September future 17.49 reproduces the contango round 1 §8.4 recorded. The base-case `ν` implies
   a 30-day forward vol of 18.19, right where §3.3's SPX side sits.
 
-### 7.5 Leg 1 must have zero width, and the VIX numbers must be sane (K4, K5)
-
-*(filled)*
-
 ### 7.6 Sensitivity (`results/vix_chain_log.txt`, C4)
 
 All at `n = 96` on the 4-leg product, `ν` rescaled to the SPX log moment throughout, against a
@@ -718,6 +716,10 @@ case is the conservative end. Across (b) and (c) together the tightening never l
 
 The two differ by `1.1×10⁻⁶` in width — below the LP tolerance floor of A8. **No conclusion in this
 note depends on how the level mismatch of §5.1 is absorbed.**
+
+### 7.7 The three-index formulation, and the undiluted forward-start measure (L4, L5)
+
+*(filled)*
 
 ## 8. Honest audit — everything that is wrong, weak, or unverified
 
