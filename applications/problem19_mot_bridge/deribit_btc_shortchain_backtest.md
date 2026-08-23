@@ -162,7 +162,23 @@ endpoints are.
 
 ### 2.2 The band across strikes
 
-*(to be filled)*
+The strike is swept in **leg-σ units** so the comparison with SPX is a comparison of the same
+contract, not of the same number. `BS` is round 1's naive benchmark — Black–Scholes with the leg's
+forward vol taken from the **ATM** total-variance term structure — computed here in closed form
+(under BS the leg return is independent of `S(T_1)`, so the forward-start call is exactly a Black-76
+call on `F_2/F_1`) rather than by Monte Carlo.
+
+*(table to be filled)*
+
+**One reading of this table needs stating before anyone treats it as a bug.** At deep strikes the
+naive `BS` value falls **outside** the model-free band. That is not an inconsistency: the benchmark
+is Black–Scholes calibrated to a *single* ATM vol, so it does **not** reproduce the quoted marginals
+and is therefore **not** one of the models the LP takes a sup/inf over. BTC's smile puts 8.3 vol
+points of wing premium into the log contract (round 1 §2.2), so every marginal-consistent model
+prices a deep-out-of-the-money wing far above an ATM-lognormal — and by put–call parity a deep
+*in*-the-money forward-start call is a forward plus exactly that wing. Round 1 §6.2 flagged the same
+caveat ("a consistency observation rather than a theorem"); here the caveat actually bites, and the
+band excluding the naive estimate is a *correct* statement about the naive estimate.
 
 ### 2.3 The three-way comparison — is the 2-leg structure meaningfully tighter?
 
@@ -310,7 +326,15 @@ round 1 established is a market-structure fact and not a data-depth one.
 
 ## 8. Verdict
 
-*(to be written)*
+**On the payoff comparison.** *(to be filled)*
+
+**On the practical question.** *(to be filled)*
+
+**On the historical backtest.** *(to be filled)*
+
+**On ETH.** *(to be filled)*
+
+**What this round adds to the four before it.** *(to be filled)*
 
 ## 9. Reproducing this
 
