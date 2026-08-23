@@ -1,27 +1,33 @@
-L0  BTC forward-construction sweep, n = 96, step 280 d, leg [t+30d, t+60d]
-    variants: r2, fut, futlock
+L0  BTC forward-construction sweep, n = 96, step 7 d, leg [t+30d, t+60d]
+    variants: r2, last, trail7, trail30, trail60, fut, futlock
     costs: round 3's `p19g_costs` imported UNCHANGED (options 3.0 bp capped at 12.5% of premium, delivery 1.5 bp same cap, perps 3.5 bp taker, funding from the real interest_1h archive)
     dated futures: 294 instruments, 2251 observation dates, pulled 2026-08-23T15:43:42Z
 
-    [0/8] 2021-03-24 dvol=84.8 k=0.8917 sup=0.202667 fees=30.0bp fund_net=-351.3bp [34s]
+    [0/283] 2021-03-24 dvol=84.8 k=0.8917 sup=0.202667 fees=30.0bp fund_net=-351.3bp [48s]
+    [40/283] 2021-12-29 dvol=76.7 k=0.9018 sup=0.161909 fees=34.9bp fund_net=-127.5bp [803s]
+    [80/283] 2022-10-05 dvol=69.9 k=0.9103 sup=0.142077 fees=29.3bp fund_net=-130.8bp [1298s]
+    [120/283] 2023-07-12 dvol=44.0 k=0.9431 sup=0.098531 fees=28.7bp fund_net=-70.3bp [1646s]
+    [160/283] 2024-04-17 dvol=70.9 k=0.9090 sup=0.142477 fees=29.1bp fund_net=+69.5bp [1977s]
+    [200/283] 2025-01-22 dvol=61.9 k=0.9203 sup=0.132906 fees=30.7bp fund_net=-85.9bp [2311s]
+    [240/283] 2025-10-29 dvol=42.4 k=0.9451 sup=0.092903 fees=34.0bp fund_net=-60.9bp [2719s]
 
-    7 usable dates, 2021-03-24 .. 2025-10-29, 53s
+    275 usable dates, 2021-03-24 .. 2026-06-24, 3007s
 
 L0  HARNESS EQUIVALENCE -- variant `r2` must reproduce round 3's committed
     per-date records, which were produced by a DIFFERENT script
     (`run_fee_backtest.py`), on every field this round recomputes.
-    7 dates matched against round 3's own records
+    275 dates matched against round 3's own records
     field                          max |diff|    this round mean    round 3 mean
-    sup                             0.000e+00        0.139067275     0.139067275
-    inf                             0.000e+00        0.098319674     0.098319674
-    payoff                          0.000e+00        0.040007081     0.040007081
-    slack_up                        0.000e+00        0.009266492     0.009266492
-    sup_fee_opt                     0.000e+00        0.002239792     0.002239792
-    sup_fee_deliv                   0.000e+00        0.000132541     0.000132541
-    sup_fund_gross                  8.674e-19        0.000801076     0.000801076
-    sup_carry_credit                5.256e-16        0.011620571     0.011620571
-    sup_fund_net                    5.265e-16       -0.010819495    -0.010819495
-    sup_delta                       0.000e+00        1.435169376     1.435169376
-    sup_fee_perp                    0.000e+00        0.000722250     0.000722250
+    sup                             0.000e+00        0.128500992     0.128500992
+    inf                             0.000e+00        0.088731009     0.088731009
+    payoff                          0.000e+00        0.118821636     0.118821636
+    slack_up                        0.000e+00        0.017534606     0.017534606
+    sup_fee_opt                     0.000e+00        0.002230577     0.002230577
+    sup_fee_deliv                   0.000e+00        0.000133828     0.000133828
+    sup_fund_gross                  3.469e-18        0.002398303     0.002398303
+    sup_carry_credit                1.133e-15        0.003866607     0.003866607
+    sup_fund_net                    1.133e-15       -0.001468304    -0.001468304
+    sup_delta                       0.000e+00        1.294880184     1.294880184
+    sup_fee_perp                    0.000e+00        0.000574558     0.000574558
 
     raw records -> results_crypto/fwd_backtest_btc.json (reporting is in run_fwd_report.py)
