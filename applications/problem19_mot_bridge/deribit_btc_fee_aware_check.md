@@ -386,15 +386,93 @@ real per-day `interest_1h` sums.
 and `walk_forward` returns only scalars. That is a real risk of drift, so the uncosted numbers are
 checked against round 2's published figures first (H1).
 
-*(table to be filled)*
+| | this round | round 2 §4 published | \|diff\| |
+|---|---|---|---|
+| dates | 275 | 275 | 0 |
+| mean model-free `sup` | 0.128501 | 0.128501 | 8.1e−09 |
+| mean model-free `inf` | 0.088731 | 0.088731 | 9.2e−09 |
+| mean realised payoff | 0.118822 | 0.118822 | 3.6e−07 |
+| mean superhedge slack | 0.017535 | 0.017535 | 3.9e−07 |
+| mean band width | 0.039770 | 0.039770 | 1.7e−08 |
 
-### 5.1 The traded footprint
+**Every uncosted figure reproduces round 2's published value to 7–9 decimal places.** So every
+difference below is a difference of *costs*, not of pipeline.
 
-*(subsection to be written)*
+### 5.1 The traded footprint, and what the realised dynamic position actually was
+
+| per trial | count |
+|---|---|
+| option strips entered (`phi` at `t`, `psi` at `t`) | 2 |
+| option strips delivered (at `W`, at `E`) | 2 |
+| perpetual tickets (at `t`, `W`, `E`) | 3 |
+| **dynamic-leg rebalances between `W` and `E`** | **0** |
+
+| | mean | sd | p50 | p95 | max |
+|---|---|---|---|---|---|
+| strikes across the two strips | 186.4 | 1.30 | 187 | 188 | 188 |
+| contracts per unit of notional | 8.757 | 0.520 | 8.576 | 9.700 | 11.93 |
+| fraction of the strip fee-capped | 2.50% | 1.09% | 2.66% | 4.26% | 4.79% |
+| **realised `Δ` at the realised `X_W`** | **1.295** | 0.776 | 1.301 | 2.571 | **3.479** |
+| *grid maximum of `Δ` (never traded)* | *713.6* | *1275* | *98.2* | *3604* | *7096* |
+| net perpetual position, `t → W` | 0.028 | 0.008 | 0.028 | 0.043 | 0.059 |
+| **net perpetual position, `W → E`** | **0.879** | 0.583 | 0.812 | 2.010 | **2.690** |
+| perpetual notional traded, whole trial | 1.642 | 0.797 | 1.616 | 2.912 | 3.658 |
+
+> **Round 2's `+72` warning is, if anything, understated as a statement about the *specification* and
+> badly overstated as a statement about the *position*.** Across 275 real dates the grid maximum of
+> the dual's dynamic position averages **714** and reaches **7,096**; the position the trader would
+> actually have carried never exceeded **3.48**, and after netting against `psi`'s short forward leg
+> the perpetual position never exceeded **2.69** units of notional. The gap between the hedge's
+> unbounded tail and its traded size is **three to four orders of magnitude**, on every single date.
+>
+> This does not make the tail harmless — §6.2 — but it does mean that "the dynamic leg is too big to
+> deploy" was never a measurement.
 
 ### 5.2 The itemised cost
 
-*(subsection to be written)*
+Superhedge, basis points of notional, 275 dates (`fee_report_btc_log.txt`, H2):
+
+| item | **mean** | sd | **p50** | p95 | % of the fee subtotal |
+|---|---|---|---|---|---|
+| option entry fees (capped) | **22.31** | 1.64 | 22.07 | 25.03 | **75.9%** |
+| option delivery fees | 1.34 | 0.97 | 1.10 | 3.29 | 4.6% |
+| perpetual tickets (netted) | 5.75 | 2.79 | 5.65 | 10.19 | 19.6% |
+| **FEES, subtotal** | **29.39** | **3.23** | **29.05** | 35.41 | **100%** |
+| funding paid, **gross** | +23.98 | 49.32 | 14.66 | 106.77 | |
+| … of which the dynamic leg alone | +50.93 | 82.65 | 23.14 | 212.20 | |
+| carry **already credited** by round 2's forwards | +38.67 | 98.98 | 9.63 | 208.25 | |
+| **funding, net (carry-forecast error)** | **−14.68** | **98.47** | −0.04 | 93.29 | |
+| **TOTAL incremental cost** (fees + net funding) | **+14.71** | 98.28 | **+27.81** | 122.82 | |
+| TOTAL cash cost (fees + gross funding) | +53.37 | 49.23 | +45.35 | 136.83 | |
+| *option fees without the 12.5% cap* | *26.13* | | | | *cap saves 3.82 bp, 15%* |
+| *perpetual tickets without netting* | *16.68* | | | | *netting saves 10.9 bp, 65%* |
+| **not a fee** — slippage, relative half-spread | 15.51 | 3.95 | 14.52 | 22.38 | |
+| **not a fee** — slippage, absolute half-spread | 43.55 | 2.81 | 42.73 | 48.45 | |
+
+**Four readings, and the fourth is the one to carry forward.**
+
+**(i) The fee bill is small, stable, and dominated by the option strips.** 29.4 bp of notional per
+trial, standard deviation **3.2 bp** across five years and a 3.7× range of implied volatility.
+Three quarters of it is the two option strips; a fifth is the three perpetual tickets; delivery is
+4.6%. **This part of the answer is boring, and that is the useful thing about it** — it is a fixed,
+predictable, order-30-bp toll.
+
+**(ii) Gross funding is real cash and it is the largest single line.** +24.0 bp on the netted
+programme (+50.9 bp on the dynamic leg alone, partly financed by `psi`'s short leg), paid on
+204/275 dates, ranging from −146 bp to +271 bp.
+
+**(iii) Net of the carry round 2 already credited, funding is not a cost at all — on average.**
+`funding_net` has a mean of **−14.7 bp**, i.e. a small *benefit*: round 2's forward construction
+slightly over-credits carry, so the hedge on average receives more than it pays.
+
+**(iv) But the mean is the wrong statistic for that line, and the median says so.** `funding_net`
+has a standard deviation of **98.5 bp** — **6.7× larger than its own mean** — with p5 at −167.9 bp
+and p95 at +93.3 bp. The total incremental cost has a **mean of +14.7 bp and a median of +27.8 bp**:
+the mean is dragged down by a minority of dates on which round 2's *one-day* carry extrapolation
+(§6.3) happened to be wildly high, handing the hedge a large notional credit it never had to pay.
+**The median trial pays about 28 bp; a typical trial's funding line is roughly ±1% of notional of
+pure noise.** Every table below therefore reports mean and median side by side, and the verdict is
+stated against the *median*, not the mean.
 
 ### 5.3 The measure-free check, redone — and which version of it is the honest one
 
