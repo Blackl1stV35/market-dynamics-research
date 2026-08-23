@@ -677,11 +677,15 @@ deliberate — it is what makes §4 a controlled comparison — and it is also t
 cannot answer any question about the *other* levers round 3 identified (the payoff cap of its §6.2,
 the VIP fee tiers, the combo discount).
 
-**C3. The dated-futures history is DAILY CLOSES, not the quote at the trial's own instant.**
-`get_tradingview_chart_data` at `resolution=1D` gives one OHLCV bar per UTC day. The construction
-uses the **close of day `t−1`**, which is the last print strictly before the observation instant and
-is therefore correctly ex ante — but it is a *traded* price, not a mid, and it carries whatever
-last-trade noise a thinly-traded contract had at the end of that day. The weeklies in the archive
+**C3. The dated-futures history is DAILY CLOSES, on an 08:00 clock, not the quote at the trial's own
+instant.** `get_tradingview_chart_data` at `resolution=1D` gives one OHLCV bar per **08:00-to-08:00**
+day (§2.4). The construction reads the bar dated `t−2`, whose close falls at 08:00 UTC on day `t−1`
+— **16 hours before** the observation instant, so it is ex ante with margin. The price of that
+margin is a **16-hour staleness**: the basis used is the one the market quoted the previous morning,
+not the one it would quote at 00:00. That is the conservative direction (a stale forward is a worse
+forward, so §4's dated-futures rows are if anything understated), but it is real and it is not
+measured. It is also a *traded* price, not a mid, and it carries whatever last-trade noise a
+thinly-traded contract had at that instant. The weeklies in the archive
 are thin; the monthlies and quarterlies that actually bracket the 30- and 60-day targets are not.
 **No historical bid–ask exists for the futures either**, so §4's `futlock` rows charge execution at
 the *live* chain's median relative futures spread (1.62 bp) applied uniformly to every historical
@@ -709,6 +713,15 @@ own cost and its own basis risk. On the **live** structure this does not arise (
 futures expire on exactly the option expiries). On the **historical** `[t+30, t+60]` leg it does,
 and it is not priced. This is the single largest unmodelled item in `futlock` and it moves in the
 direction of *more* cost.
+
+**C5b. One defect of this round's own was found, fixed, and re-run rather than tidied away.** §2.4:
+the first draft of the dated-futures curve mixed Deribit's 08:00-aligned chart bars with the
+midnight-aligned funding-archive index, producing an eight-hour look-ahead and a 158 bp spurious
+basis. It was caught by a plausibility check — a contract expiring in eight hours cannot trade 7%
+below spot — not by any test in the suite, which is itself worth recording. §4's dated-futures rows
+are computed **after** the fix, from a re-solve of all 275 dates
+(`run_fwd_backtest.py … futfix` → `run_fwd_vmerge.py`), and the fold refuses to proceed unless every
+forward-independent field is bit-identical between the two runs.
 
 **C6. The one-day look-ahead of §1.4 is reported and removed, not retro-corrected.** Rounds 2 and 3's
 published numbers were computed with it and are reproduced with it here (the `r2` variant), because
