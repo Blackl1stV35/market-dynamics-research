@@ -494,4 +494,69 @@ B8b). No re-run of the `inf` side's own forward sensitivity beyond what §4's M6
 
 ## 9. Reproducing this
 
-*(to be written)*
+**One new market-data pull, public and unauthenticated like every other in this project.**
+`p19h_fetch_futures.py` reads Deribit's `public/get_tradingview_chart_data` for 313 guessed
+dated-future instrument names and keeps the 294 that return traded bars. No API key, secret or
+token is used or stored, and the whole tree was scanned for credential-like patterns before push.
+Everything else reuses round 1's committed `data_crypto/` verbatim. `numpy` + `scipy` (HiGHS), no
+network access at run time, no random seeds.
+
+```
+cd applications/problem19_mot_bridge
+
+# 1. the dated-futures history (the only new fetch; ~4 min, network)
+python p19h_fetch_futures.py 2021 2027      # -> data_crypto/btc_dated_futures_daily.json
+
+# 2. the funding-forecast-error study, including the reconciliation of round 3's
+#    own section 6.3 (whose script was never committed).  Seconds, no LP.
+python run_fwd_estimators.py btc            # -> fwd_estimators_btc_log.txt
+
+# 3. dated-futures coverage + the live-chain instrument check.  Seconds, no LP.
+python run_fwd_futcheck.py 7                # -> fwd_futcheck_btc_log.txt
+
+# 4. THE LONG ONE: the 275-date walk-forward, re-solved once per forward
+#    construction.  6 distinct forwards x 2 LPs x 275 dates.  ~50 min.
+#    Run it as one process if the machine allows:
+python run_fwd_backtest.py 96 7 r2,last,trail7,trail30,trail60,fut,futlock
+#    ...or as bounded chunks, which is what this laptop needed.  The chunks are
+#    contiguous and disjoint, and the merge REFUSES a duplicate date:
+python run_fwd_backtest.py 96 7 r2,last,trail7,trail30,trail60,fut,futlock 0 6
+#      ... parts 1,2,3,4,5 ...
+python run_fwd_merge.py                     # -> fwd_backtest_btc.json + L0
+
+# 5. every table in sections 4 and 6, as pure post-processing of step 4.
+python run_fwd_report.py                    # -> fwd_report_btc_log.txt
+
+# 6. the mechanical no-look-ahead test (section 5).  ~3 min.
+python run_fwd_c5.py 96                     # -> fwd_c5_btc_log.txt
+```
+
+**`futlock` shares `fut`'s LP solve.** The two variants differ only in how the forward legs are
+*implemented*, not in the forward itself, so `run_fwd_backtest.py` caches the solve on
+`(F_W, F_E)` and computes both from it. That is a speed device with no effect on any number: the
+two rows' `sup`, `inf` and `slack_up` columns are bit-identical by construction, which is itself a
+readable check that the caching is doing what it claims.
+
+**Reused from rounds 1–3, imported and not copied**: `p19b_svi.py`, `p19b_marginals.py`,
+`p19b_chain.py`, `p19e_deribit.py`, `p19e_slices.py`, `p19e_backtest.py` (including `nw_se`),
+`p19e_hedge.py`, `p19f_shortchain.py` (`cached_marginals`, `fit_slices_cached`, `leg_sigma`, and
+the `SPX_FS` constants that fix the vol-matched strike), and **`p19g_costs.py` in its entirety and
+unmodified** — every fee rate, the 12.5%-of-premium cap, the Carr–Madan strip decomposition, the
+delivery-fee pricer and the slippage brackets are round 3's, byte for byte. **New in this round**:
+`p19h_forward.py`, `p19h_futcurve.py`, `p19h_variants.py`, `p19h_fetch_futures.py`, and the five
+`run_fwd_*.py` drivers.
+
+**No file from rounds 1, 2 or 3 was modified.** `run_fwd_backtest.py` re-implements the per-date
+loop for the same reason round 3 did (it needs the hedge's `phi`, `psi`, `delta` vectors, and it
+needs to run several forwards off one set of marginals), and that duplication is exactly why the
+**L0 harness-equivalence check against round 3's own committed per-date records runs first, before
+any new number is reported** — as round 3's H0 did against round 2, and round 2's §4.1b against
+round 1.
+
+**A note on this machine, because it cost real time again.** Round 3's §9 warns "run these one at a
+time"; that warning is correct and this round re-learned it. The 275-date sweep was started as one
+background process, appeared to have died (its stdout was block-buffered and its log stayed at zero
+bytes, and a process query returned empty once, transiently), a chunked re-run was launched
+alongside it, and the two then competed for a 7.3 GB laptop until the duplicate was killed. The
+chunking machinery survives as the robust path and is documented above; the recommendation is to use
+it.
