@@ -1,0 +1,84 @@
+D1  BTC 2-leg forward-start walk-forward backtest, grid n = 96
+    shape source: real 2026-09-25 BTC slice, dte 33, log-contract vol 48.36% (ATM 40.07%)
+    strike rule (EX ANTE):  k_t = 1 + z * sigma_t,  z = -0.5192 (SPX's own moneyness in leg-sigma units),
+                            sigma_t = sqrt(ATM total variance of the DVOL_t-calibrated 30d slice)
+    leg = [t+30d, t+60d];  the calibrated 60d slice is the 30d one with total variance x2
+
+    275 usable dates out of 283 weekly candidates
+
+D2  [forward-start call]  historical distribution of the band, 275 weekly dates 2021-03-24 .. 2026-06-24
+                                  mean          sd         min         p25         p75         max
+    band width                0.039770    0.010923    0.021557    0.031631    0.048211    0.076625
+    sup                       0.128501    0.036020    0.073832    0.100524    0.152840    0.255120
+    inf                       0.088731    0.026080    0.049511    0.069171    0.104631    0.184485
+    width / |mid|             0.368883    0.037990    0.213987    0.353902    0.388558    0.673676
+    realised payoff           0.118822    0.137138    0.000000    0.000000    0.177053    0.669061
+
+    band width by DVOL quintile (does it tighten in low vol, as expected?)
+            DVOL range     n   mean width  mean w/|mid|    mean sup    mean inf
+       34.6 -   44.9    55     0.026714         0.364    0.086932    0.060218
+       44.9 -   53.6    55     0.033200         0.379    0.104588    0.071387
+       53.6 -   60.8    55     0.037142         0.362    0.122113    0.084971
+       60.8 -   80.0    55     0.045108         0.377    0.143269    0.098161
+       80.0 -  129.1    55     0.056685         0.363    0.185603    0.128918
+    OLS  width = +0.004014 +0.058138 * (DVOL/100),  R^2 = 0.9799
+    corr(width, DVOL) = +0.9899
+
+D3  [forward-start call]  the MEASURE-FREE check: E^P[payoff] must lie inside the band
+    mean model-free UPPER bound = +0.128501
+    mean REALISED payoff        = +0.118822   (NW se 0.016111)
+    mean model-free LOWER bound = +0.088731
+    inside the band: True   -> 0.60 sigma below sup, 1.87 sigma above inf
+    date-by-date (NOT a prediction): payoff <= sup on 176/275, payoff >= inf on 134/275
+
+D4  [forward-start call]  the hedge on the REALISED path
+    LP dual consistency  max|cost - value|         = 2.50e-16
+    node-level superhedge domination, worst        = -8.34e-09
+    node-level sub-hedge domination, worst         = -1.35e-12
+    realised (X_W, X_E) outside the grid on        = 0/275 dates
+    continuum superhedge slack on the real path: min -0.000082, mean +0.017535, max +0.127376
+    continuum violations (slack < 0): 3/275
+    sub-hedge violations:             110/275
+    mean slack as a fraction of the mean band width: 0.441
+
+D2  [capped/floored leg +-14.17% (round 1 section 7)]  historical distribution of the band, 275 weekly dates 2021-03-24 .. 2026-06-24
+                                  mean          sd         min         p25         p75         max
+    band width                0.063888    0.026967    0.024720    0.042406    0.084998    0.145652
+    sup                       0.030278    0.012968   -0.006304    0.020585    0.038134    0.087291
+    inf                      -0.033610    0.017802   -0.102221   -0.045768   -0.020739    0.003880
+    width / |mid|            44.549990  311.756875    1.568317   10.887067   22.078014 5093.648621
+    realised payoff           0.003644    0.102092   -0.141700   -0.093931    0.104519    0.141700
+
+    band width by DVOL quintile (does it tighten in low vol, as expected?)
+            DVOL range     n   mean width  mean w/|mid|    mean sup    mean inf
+       34.6 -   44.9    55     0.032009       113.943    0.017805   -0.014204
+       44.9 -   53.6    55     0.046047        43.222    0.021684   -0.024363
+       53.6 -   60.8    55     0.057722        27.196    0.029643   -0.028079
+       60.8 -   80.0    55     0.076720        19.688    0.034338   -0.042382
+       80.0 -  129.1    55     0.106942        18.701    0.047922   -0.059021
+    OLS  width = -0.025074 +0.144650 * (DVOL/100),  R^2 = 0.9952
+    corr(width, DVOL) = +0.9976
+
+D3  [capped/floored leg +-14.17% (round 1 section 7)]  the MEASURE-FREE check: E^P[payoff] must lie inside the band
+    mean model-free UPPER bound = +0.030278
+    mean REALISED payoff        = +0.003644   (NW se 0.011876)
+    mean model-free LOWER bound = -0.033610
+    inside the band: True   -> 2.24 sigma below sup, 3.14 sigma above inf
+    date-by-date (NOT a prediction): payoff <= sup on 157/275, payoff >= inf on 172/275
+
+D4  [capped/floored leg +-14.17% (round 1 section 7)]  the hedge on the REALISED path
+    LP dual consistency  max|cost - value|         = 4.65e-16
+    node-level superhedge domination, worst        = -1.33e-14
+    node-level sub-hedge domination, worst         = -3.62e-14
+    realised (X_W, X_E) outside the grid on        = 0/275 dates
+    continuum superhedge slack on the real path: min -0.081032, mean +0.038234, max +0.417093
+    continuum violations (slack < 0): 13/275
+    sub-hedge violations:             6/275
+    mean slack as a fraction of the mean band width: 0.598
+
+D5  the two structures side by side on the IDENTICAL 275 dates
+                                         mean width  mean w/|mid|  mean payoff  sup/|payoff|
+    forward-start call (2-leg)             0.039770         0.369     0.118822         1.08x
+    capped/floored leg (round 1)           0.063888        44.550     0.003644         8.31x
+    round 1 section 7.4 published, same product, same dates, n=96:
+    capped/floored leg                     0.063888                   0.003644         8.31x

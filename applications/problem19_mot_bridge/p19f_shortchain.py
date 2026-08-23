@@ -340,7 +340,10 @@ import json as _json                                        # noqa: E402
 import os as _os                                            # noqa: E402
 
 
-def fit_slices_cached(rows, expiries, spot, asof_date, stamp, ccy, res_dir):
+def fit_slices_cached(rows, expiries, spot, asof_date, stamp, ccy, res_dir,
+                      tag="full", **fitkw):
+    """`tag` enters the cache key so a coarse-multistart fit can never be served
+    where a full-multistart one is expected, or vice versa."""
     from p19e_slices import build_slice, fit_slice
     path = _os.path.join(res_dir, "shortchain_svi_cache.json")
     cache = {}
@@ -353,12 +356,12 @@ def fit_slices_cached(rows, expiries, spot, asof_date, stamp, ccy, res_dir):
     out, dirty = [], False
     for e in expiries:
         sl = build_slice(rows, e, spot, asof_date)
-        key = f"{ccy}|{e}|{stamp}"
+        key = f"{ccy}|{e}|{stamp}|{tag}"
         hit = cache.get(key)
         if hit is not None:
             sl["svi"] = hit
         else:
-            sl = fit_slice(sl)
+            sl = fit_slice(sl, **fitkw)
             cache[key] = sl["svi"]
             dirty = True
         out.append(sl)

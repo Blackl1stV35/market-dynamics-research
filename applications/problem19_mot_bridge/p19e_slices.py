@@ -27,8 +27,18 @@ PEN_W = 3.0e3
 GEPS = 2.0e-3
 
 
+# Round-2 (short-chain) addition.  `starts` and `max_nfev` were hard-coded; they
+# are now parameters whose DEFAULTS reproduce the original behaviour exactly, so
+# every number in crypto round 1 is unaffected.  They exist because the 1-5 day
+# Deribit slices needed by the calendar-density sweep are badly enough conditioned
+# that the 144-start / 4000-nfev grid burns ~10 minutes PER SLICE on this laptop.
+_STARTS_FULL = ((0.05, 0.15, 0.4, 1.0), (-0.6, -0.3, 0.0, 0.3),
+                (-0.05, 0.0, 0.05), (0.05, 0.15, 0.4))
+_STARTS_COARSE = ((0.15, 0.4, 1.0), (-0.3, 0.0), (0.0,), (0.05, 0.15, 0.4))
+
+
 def fit_svi_crypto(k, w_mkt, F, K, D, cp, price_mid, price_spread, T,
-                   tick, pen_k):
+                   tick, pen_k, starts=_STARTS_FULL, max_nfev=4000):
     """Vega-weighted least squares in PRICE space with a Durrleman penalty.
 
     Same objective as `p19b_svi.fit_svi` (residual = model-market in units of
@@ -50,17 +60,18 @@ def fit_svi_crypto(k, w_mkt, F, K, D, cp, price_mid, price_spread, T,
 
     best, best_cost = None, np.inf
     a0 = float(np.median(w_mkt))
-    for b0 in (0.05, 0.15, 0.4, 1.0):
-        for rho0 in (-0.6, -0.3, 0.0, 0.3):
-            for m0 in (-0.05, 0.0, 0.05):
-                for s0 in (0.05, 0.15, 0.4):
+    for b0 in starts[0]:
+        for rho0 in starts[1]:
+            for m0 in starts[2]:
+                for s0 in starts[3]:
                     th0 = np.array([max(a0 - b0 * s0, 1e-6), b0, rho0, m0, s0])
                     try:
                         r = least_squares(
                             resid, th0, method="trf",
                             bounds=([-5.0, 1e-8, -0.999, -3.0, 1e-4],
                                     [5.0, min(4.0 / T, 50.0), 0.999, 3.0, 5.0]),
-                            xtol=1e-14, ftol=1e-14, gtol=1e-14, max_nfev=4000)
+                            xtol=1e-14, ftol=1e-14, gtol=1e-14,
+                            max_nfev=max_nfev)
                     except Exception:
                         continue
                     if r.cost < best_cost:
@@ -106,7 +117,7 @@ def build_slice(rows, expiry, spot, asof_date, min_mid_btc=5e-4,
                 parity_n=fit["n"], quotes=out)
 
 
-def fit_slice(sl, tick_btc=1e-4, pad=0.6):
+def fit_slice(sl, tick_btc=1e-4, pad=0.6, starts=_STARTS_FULL, max_nfev=4000):
     q = sl["quotes"]
     k = np.array([r["k"] for r in q])
     w = np.array([r["w"] for r in q])
@@ -117,7 +128,7 @@ def fit_slice(sl, tick_btc=1e-4, pad=0.6):
     tick = tick_btc * sl["spot"]
     pen_k = (min(-3.0, k.min() - pad), max(1.2, k.max() + pad))
     res = fit_svi_crypto(k, w, sl["F"], K, sl["D"], cp, pm, sp, sl["T"],
-                         tick, pen_k)
+                         tick, pen_k, starts=starts, max_nfev=max_nfev)
     th = res.x
     model = np.array([bs76(sl["F"], Ki, svi_w(ki, th), sl["D"], ci)
                       for Ki, ki, ci in zip(K, k, cp)])

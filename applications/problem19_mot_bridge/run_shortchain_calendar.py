@@ -30,8 +30,17 @@ import numpy as np
 
 from p19b_svi import bs76
 from p19e_deribit import RES, dump_log, load_chain, log, spot_index
+from p19e_slices import _STARTS_COARSE
 from p19f_shortchain import (SPX_FS, fit_slices_cached, fs_call, leg_sigma,
                              spread_stats, two_leg_band, volmatched_strike)
+
+# The 1-5 day Deribit slices are badly enough conditioned that the standard
+# 144-start / 4000-nfev multistart burns ~10 minutes PER SLICE on this laptop.
+# The whole sweep therefore uses a COARSER multistart (24 starts / 1500 nfev),
+# applied UNIFORMLY to every slice including the 33d and 68d ones -- so within the
+# sweep the extraction is identical everywhere -- and E3 cross-checks the 33d->68d
+# row against section 2's full-multistart number.  If the two disagree, the sweep
+# is an artefact of the fitter and says so.
 
 CCY = sys.argv[1] if len(sys.argv) > 1 else "btc"
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 192
@@ -56,7 +65,8 @@ log(f"    {'T1':>11} {'T2':>11} {'leg d':>6} {'ATM1':>7} {'ATM2':>7} {'fwd vol':
     f"{'sig_leg':>8} {'k_VM':>7} {'fit1 hs':>8} {'fit2 hs':>8}")
 info = []
 for e1, e2 in PAIRS:
-    sls = fit_slices_cached(rows, [e1, e2], S, today, stamp, CCY, RES)
+    sls = fit_slices_cached(rows, [e1, e2], S, today, stamp, CCY, RES,
+                            tag="coarse", starts=_STARTS_COARSE, max_nfev=1500)
     T = [sl["T"] for sl in sls]
     atm = [sl["svi"]["atm_iv"] for sl in sls]
     w = [a * a * t for a, t in zip(atm, T)]
@@ -117,6 +127,15 @@ log("    2-leg band really is governed by payoff-scale-to-volatility alone, this
 log("    should be roughly CONSTANT down the table while everything else moves.")
 log("    `w/spr` = how many quoted vanilla spreads wide the model-free price is.")
 log("    `(w/mid)/rel` = the same question in relative terms, and the sharper one.")
+log("")
+log("E3  CROSS-CHECK of the coarse multistart: the 2026-09-25 -> 2026-10-30 row above")
+log("    against section 2's SAME band computed with the FULL 144-start fit at n = 256.")
+log("    A material disagreement would mean the sweep measures the fitter, not the market.")
+last = [r for r in out["rows"] if r.get("ok") and r["e1"] == "2026-09-25"]
+if last:
+    log(f"    coarse-fit width {100*last[0]['width']:.4f}% of notional, "
+        f"w/mid {last[0]['wom']:.4f}")
+    log(f"    section 2 (full fit, n=256): width 3.3351% of notional, w/mid 0.3624")
 log("")
 log(f"    SPX round 1 8.3 reference: w/mid = {SPX_FS['width']/SPX_FS['mid']:.3f}, "
     f"w/sig = {SPX_FS['width']/leg_sigma(SPX_FS['T1'],SPX_FS['T2'],SPX_FS['fwd_vol']):.3f}")

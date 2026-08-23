@@ -410,13 +410,68 @@ but the payoff.
 The consequence is round 1's and is respected here: the hedge's **cost** inherits the approximation;
 the hedge's **payoff on the realised path** does not.
 
+### 4.1b The harness reproduces round 1 exactly — a check worth having
+
+Before any new number: because `walk_forward` was *refactored* out of round 1's
+`run_crypto_hedge.py`, the capped/floored leg it computes on the identical 275 dates must reproduce
+round 1 §7's published figures. It does, to every digit round 1 printed:
+
+| | round 1 §7 published | this round's refactored harness |
+|---|---|---|
+| dates | 275 | **275** |
+| mean band width | 0.063888 | **0.063888** |
+| mean model-free `sup` | +0.030278 | **+0.030278** |
+| mean model-free `inf` | −0.033610 | **−0.033610** |
+| mean realised payoff | +0.003644 | **+0.003644** |
+| mean superhedge slack | +0.038234 | **+0.038234** |
+| continuum violations at `n = 96` | 13/275 | **13/275** |
+| `sup` / realised mean payoff | 8.31× | **8.31×** |
+
+So every difference reported below is a difference of **payoff**, not of pipeline.
+
 ### 4.2 The historical distribution of the band
 
-*(to be filled)*
+275 weekly dates, 2021-03-24 → 2026-06-24, `n = 96`
+(`shortchain_backtest_btc_log.txt`, D2):
 
-### 4.3 Does the band tighten in low-vol regimes?
+| | mean | sd | min | p25 | p75 | max |
+|---|---|---|---|---|---|---|
+| band **width** | **0.039770** | 0.010923 | 0.021557 | 0.031631 | 0.048211 | 0.076625 |
+| `sup` | 0.128501 | 0.036020 | 0.073832 | 0.100524 | 0.152840 | 0.255120 |
+| `inf` | 0.088731 | 0.026080 | 0.049511 | 0.069171 | 0.104631 | 0.184485 |
+| **width / \|mid\|** | **0.368883** | 0.037990 | 0.213987 | 0.353902 | 0.388558 | 0.673676 |
+| realised payoff | 0.118822 | 0.137138 | 0.000000 | 0.000000 | 0.177053 | 0.669061 |
 
-*(to be filled)*
+The historical mean relative width, **0.3689**, sits within **2%** of the current-chain value
+computed independently from live quotes in §2 (**0.3624** at `n = 256`, **0.3593** at `n = 96`). Two
+completely different marginal constructions — a live SVI fit to today's chain, and 275 DVOL-
+calibrated rescalings of a frozen shape across five years — land on the same relative band width.
+That is the strongest internal-consistency check in this round, and it was not designed as one.
+
+### 4.3 Does the band tighten in low-vol regimes? Yes — and the *relative* band does not move at all
+
+| DVOL quintile | n | mean width | mean width/\|mid\| | mean `sup` | mean `inf` |
+|---|---|---|---|---|---|
+| 34.6 – 44.9 | 55 | **0.026714** | **0.364** | 0.086932 | 0.060218 |
+| 44.9 – 53.6 | 55 | 0.033200 | 0.379 | 0.104588 | 0.071387 |
+| 53.6 – 60.8 | 55 | 0.037142 | 0.362 | 0.122113 | 0.084971 |
+| 60.8 – 80.0 | 55 | 0.045108 | 0.377 | 0.143269 | 0.098161 |
+| 80.0 – 129.1 | 55 | **0.056685** | **0.363** | 0.185603 | 0.128918 |
+
+`OLS: width = 0.004014 + 0.058138 · (DVOL/100)`, **R² = 0.9799**, `corr(width, DVOL) = +0.9899`.
+
+> **The absolute band is almost a deterministic linear function of the implied-vol level** — it
+> doubles from the lowest to the highest DVOL quintile and 98% of its five-year variance is explained
+> by DVOL alone. **The relative band is flat**: `width/|mid|` is 0.364 / 0.379 / 0.362 / 0.377 /
+> 0.363 across quintiles, a ±2% wobble with no trend, over a DVOL range of 34.6 to 129.1.
+>
+> This is §2.4's cross-market result appearing again along a completely different axis. Across three
+> markets at one instant, and across a 3.7× range of implied volatility on one market over five
+> years, the model-free band of this structure is **the same fraction of its own price**. The
+> vol-scaling is not a coincidence of the 2026-08-23 snapshot; it is how the object behaves.
+>
+> The practical corollary is unwelcome: **you cannot wait for a calm market to make the bound
+> usable.** Quiet regimes shrink the band and the price in exactly the same proportion.
 
 ### 4.4 The measure-free check
 
