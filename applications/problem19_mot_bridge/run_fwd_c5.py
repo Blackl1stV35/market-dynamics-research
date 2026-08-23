@@ -137,6 +137,16 @@ log(f"    {len(TEST_DATES)} dates, each with its OWN future (and, separately, it
 log("    past) corrupted; a single global corruption would poison later dates'")
 log("    own trailing windows and the test would fail for the wrong reason.")
 log("")
+_BASE = {}
+
+
+def base_for(d):
+    """The uncorrupted world, computed once per date and shared by all modes."""
+    if d not in _BASE:
+        _BASE[d] = evaluate(ix0, by0, d)
+    return _BASE[d]
+
+
 res = {}
 MODEHDR = {
     "after": ("N1/N2  corrupting each date's FUTURE (funding records and futures "
@@ -162,7 +172,7 @@ for mode in ("after", "at_t", "at_obs"):
     dS = 0.0
     for d in TEST_DATES:
         i = pos[d]
-        base = evaluate(ix0, by0, d)
+        base = base_for(d)
         ixc, byc = corrupt(ix0, by0, i - 1, mode)     # cut at the OBSERVATION day
         pert = evaluate(ixc, byc, d)
         dk = max(dk, abs(pert["k"] - base["k"]))
