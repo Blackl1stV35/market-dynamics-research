@@ -160,7 +160,23 @@ magnitude smaller, so it changes nothing. Note also that the *relative* width `w
 three decimals from `n = 128` on: the quantity this round is about is converged well before the
 endpoints are.
 
-*(remaining sub-sections to be filled)*
+### 2.2 The band across strikes
+
+*(to be filled)*
+
+### 2.3 The three-way comparison — is the 2-leg structure meaningfully tighter?
+
+*(to be filled)*
+
+### 2.4 The normalisation that makes SPX and BTC comparable
+
+Crypto round 1's central methodological finding was that the informativeness of a model-free band is
+governed almost entirely by **the ratio of the payoff's own scale to the underlying's volatility**,
+and hardly at all by market structure. For a *cliquet* the natural normalisation is the vacuous
+ceiling `8·cap`. A forward-start call has no such ceiling — it is unbounded above — so the analogous
+normalisation is the **leg's own standard deviation**: how many `σ_leg` wide is the model-free band?
+
+*(to be filled)*
 
 ## 3. The comparison that this round exists to make: bound width vs. real bid–ask
 
