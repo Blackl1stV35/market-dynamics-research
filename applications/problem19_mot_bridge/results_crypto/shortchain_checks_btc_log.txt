@@ -1,0 +1,54 @@
+C1  LP duality gap and pathwise domination, BTC 2-leg fwd-start call k = 0.9341, n = 256
+    chain-decomposed primal   sup = 0.108686538895   inf = 0.075335528886
+    semi-static dual cost     sup = 0.108686538895   inf = 0.075335528886
+    |primal - dual|                2.78e-17        1.39e-17
+    node-level domination  superhedge - payoff, min = -1.72e-15   (must be >= 0)
+    node-level domination  payoff - subhedge,  min = -1.89e-14
+    dynamic leg: Delta over [+0.0000, +71.9781], 255/256 nonzero  (a genuinely semi-static hedge, not a static one in disguise)
+
+C2  degenerate A: a single QUOTED vanilla at 2026-10-30 -- the band must
+    collapse to a point (no model risk) and reprice the market
+            K   kappa        LP sup        LP inf      |s-i|       LP $     bid $     ask $   in  err/hs
+       67,000 P  0.8620  0.0211168002  0.0211168002   6.94e-18    1,628.0   1,580.7   1,657.8  YES   +0.23
+       70,000 P  0.9006  0.0302011651  0.0302011651   2.08e-17    2,328.4   2,274.7   2,351.8  YES   +0.39
+       73,000 P  0.9392  0.0425722656  0.0425722656   2.08e-17    3,282.1   3,238.5   3,315.6  YES   +0.13
+       76,000 P  0.9778  0.0586834273  0.0586834273   1.04e-16    4,524.3   4,510.8   4,587.9  YES   -0.65
+       79,000 C  1.0164  0.0623021228  0.0623021228   9.02e-17    4,803.2   4,780.6   4,857.7  YES   -0.41
+       82,000 C  1.0550  0.0474765996  0.0474765996   1.39e-17    3,660.3   3,624.0   3,701.1  YES   -0.06
+       85,000 C  1.0936  0.0359946395  0.0359946395   1.39e-17    2,775.0   2,737.3   2,814.4  YES   -0.02
+       88,000 C  1.1322  0.0273044810  0.0273044810   1.73e-17    2,105.1   2,043.3   2,159.0  YES   +0.07
+    max |sup - inf| = 1.04e-16   |   8/8 inside the quoted spread, RMSE 0.32 half-spreads
+
+C3  degenerate B: the SAME forward-start call on LEG 1, which starts from the
+    KNOWN spot -- a plain vanilla, so the band must be exactly a point.
+    leg-1 version:  sup 0.090721304607   inf 0.090721304607   |gap| = 0.00e+00
+    leg-2 version:  sup 0.108686538895   inf 0.075335528886   |gap| = 0.033351
+    So the ENTIRE width of the 2-leg band is attributable to the one thing the
+    marginals do not pin down: the joint law of (X_1, X_2) given the strike is
+    set by an unknown S(T_1).
+
+C4  supermartingale cone vs martingale cone (attempt 4 Theorem 6.1)
+    martingale   sup 0.108686538895   inf 0.075335528886
+    supermart.   sup 0.108686538895   inf 0.075335528886
+    diff              2.78e-17        9.71e-17
+
+C5  NO LOOK-AHEAD -- moved to its own script, `run_shortchain_c5.py`.
+    The first version of the test lived here and was WRONG in a way worth
+    recording: it corrupted the future by a COMMON multiplicative factor, which
+    cancels exactly in a ratio payoff (S_E/S_W - k)^+.  It reported `max |change
+    in realised payoff| = 0.0000`, i.e. it correctly detected its own lack of
+    teeth.  The fix -- a PATH-VARYING corruption -- and the passing result are in
+    results_crypto/shortchain_c5_btc_log.txt.
+
+C6  grid refinement of the CONTINUUM extension of the hedge (round 1's H6).
+    Round 1 found 13/275 continuum violations at n = 96 for the CAPPED/FLOORED
+    leg, converging to 0 at n = 288, and traced them to the payoff's CONCAVE
+    cap region.  A forward-start call has no concave region, so this is a real
+    prediction: the fwd-start call should show far fewer, or none.
+        n              ext   fwd-start viol     fs worst     fs mean   cap/floor viol     cf worst     cf mean
+       48    linear interp         0/14         0.000253    0.008123         1/14        -0.000008    0.014641
+       48        Delta pwc         1/14        -0.009861    0.007488         0/14         0.000976    0.014082
+       96    linear interp         0/14         0.000601    0.008902         0/14         0.000014    0.013385
+       96        Delta pwc         1/14        -0.005973    0.008138         0/14         0.000171    0.012764
+      192    linear interp         0/14         0.000229    0.008940         0/14         0.000016    0.014024
+      192        Delta pwc         1/14        -0.000563    0.008898         0/14         0.000096    0.013982
