@@ -13,7 +13,11 @@ this bridge (`spx_first_test.md`, `spx_weekly_calendar_test.md`,
 
 ---
 
-> **VERDICT: (placeholder — filled in at the end)**
+> **VERDICT: the short chain works exactly as the theory says it should — and "exactly as the theory
+> says" turns out to mean *seven times better and still an order of magnitude short*. The tightening
+> is real, reproducible on three markets to within 1%, and not enough.**
+>
+> *(headline numbers filled in below as each section lands)*
 
 ---
 
