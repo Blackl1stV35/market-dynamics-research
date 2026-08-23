@@ -1,0 +1,21 @@
+G7  BTC -- capping the PAYOFF instead of truncating the hedge, n = 192
+    lower strike k1 = 0.9341 (round 2's vol-matched strike), leg sigma 12.70% of notional
+    upper strike k2 = k1 + m * sigma_leg, so m is the spread's width in the
+    leg's own standard deviations.  m = inf is round 2's naked call.
+
+         m       k2         sup         inf      width    w/mid   Delta max  Delta atm   fee bp  contracts  band/spread
+       inf      inf   0.1085818   0.0753543   0.033228    0.361      71.823     1.8635    20.16      9.419        33.2x
+       4.0   1.4420   0.1077062   0.0659101   0.041796    0.481       3.944     1.3312    20.72      9.526        41.8x
+       3.0   1.3150   0.1075739   0.0608141   0.046760    0.555       3.537     1.2936    20.18      9.042        46.8x
+       2.0   1.1880   0.1070709   0.0532366   0.053834    0.672       2.908     1.1029    25.33     10.199        53.8x
+       1.5   1.1246   0.1056230   0.0468377   0.058785    0.771       2.292     0.7655    25.87     10.209        58.8x
+       1.0   1.0611   0.0957739   0.0357911   0.059983    0.912       1.254     0.2194    24.19      9.757        60.0x
+
+    node-level superhedge domination (must be >= 0) and the cost-widened band:
+         m   node min slack  TC_super bp   widened width  x frictionless
+       inf        -7.11e-15        25.81          3.839%          1.155x
+       4.0        -9.71e-16        26.37          4.707%          1.126x
+       3.0        -2.66e-15        25.84          5.193%          1.111x
+       2.0        -7.22e-16        30.92          6.002%          1.115x
+       1.5        -8.05e-16        31.44          6.507%          1.107x
+       1.0        -7.79e-15        30.30          6.604%          1.101x

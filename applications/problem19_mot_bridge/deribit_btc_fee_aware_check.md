@@ -627,9 +627,66 @@ band is round 2 §2's headline `3.335%`:
 > the lower-middle of it toward the upper-middle. **The benchmark verdict survives, and it survives
 > a like-for-like version of the test it originally passed.**
 
-### 6.2 The `+72` position is a truncation problem, and truncating is nearly free
+### 6.2 The `+72` position — the obvious fix fails, and the reason points at the right one
 
-*(subsection to be written)*
+**The hypothesis this subsection was written to confirm is false, and it is recorded rather than
+replaced.** §4.2 establishes that the dual's `Δ` reaches `+72` on the live chain (and a grid maximum
+averaging **714** historically) while the position ever actually carried never exceeds **3.48**. The
+obvious inference — that the tail is an artefact and can simply be truncated — was tested in G6 by
+capping the dual's dynamic position at `D` and recomputing node-level domination from scratch over
+the entire grid (`fee_bound_btc_log.txt`, G6, `n = 256`):
+
+| cap `D` | `P_μ1[Δ > D]` | **worst node slack** | `μ₁` mass where domination fails | ticket saving |
+|---|---|---|---|---|
+| ∞ (round 2's hedge) | 0 | **−1.7e−15** | 0 | — |
+| 10.0 | 7.44e−04 | **−287.7** | 7.44e−04 | **0.00 bp** |
+| 5.0 | 7.44e−04 | −312.1 | 7.44e−04 | 0.00 bp |
+| 3.0 | 2.99e−02 | −321.9 | 2.99e−02 | 0.00 bp |
+| 2.0 | 4.34e−01 | −326.8 | 4.34e−01 | 0.00 bp |
+| 1.5 | 8.31e−01 | −329.2 | 8.31e−01 | 2.73 bp |
+
+> **Truncation buys nothing and costs everything.** It saves **exactly zero basis points** until
+> `D` falls below the at-the-money position itself (`Δ(1) = 1.89`), because the tickets are paid on
+> the position actually traded and that position was never near the cap. And the moment the cap
+> binds anywhere, node-level superhedge domination fails by **−288 units of notional**.
+>
+> **That is not a numerical artefact and the size of it is the clue.** A naked forward-start call's
+> payoff `(S_E/S_W − k)⁺` is **itself unbounded** as `S_W → 0` — at the grid's lowest node the payoff
+> is worth hundreds of times the notional. The `+72` is not the LP being clumsy; it is what
+> dominating an unbounded payoff costs. **Round 2's A7b was right for a reason round 2 did not
+> state: the problem is the payoff, not the hedge.**
+
+Which means the productive reformulation is to cap the **payoff**, not the hedge — to trade the
+forward-start **call spread** `(R − k₁)⁺ − (R − k₂)⁺`, which is what a desk writes anyway for
+bounded risk, and which round 2's own `p19f_shortchain.fs_call_spread` already implements.
+`run_fee_spread.py` prices it at `n = 192` with `k₂ = k₁ + m·σ_leg`:
+
+| `m` | `k₂` | width | width/mid | **`Δ` max** | `Δ` at the money | fee | node min slack | band ÷ spread |
+|---|---|---|---|---|---|---|---|---|
+| **∞** *(round 2's naked call)* | — | **3.323%** | 0.361 | **71.82** | 1.864 | 20.16 bp | −7.1e−15 | **33.2×** |
+| 4.0 | 1.4420 | 4.180% | 0.481 | **3.944** | 1.331 | 20.72 bp | −9.7e−16 | 41.8× |
+| 3.0 | 1.3150 | 4.676% | 0.555 | 3.537 | 1.294 | 20.18 bp | −2.7e−15 | 46.8× |
+| 2.0 | 1.1880 | 5.383% | 0.672 | 2.908 | 1.103 | 25.33 bp | −7.2e−16 | 53.8× |
+| 1.5 | 1.1246 | 5.879% | 0.771 | 2.292 | 0.766 | 25.87 bp | −8.1e−16 | 58.8× |
+| 1.0 | 1.0611 | 5.998% | 0.912 | **1.254** | 0.219 | 24.19 bp | −7.8e−15 | 60.0× |
+
+> **Capping the payoff four leg-standard-deviations out of the money cuts the maximum dynamic
+> position by 18× — from 71.8 to 3.94 — while node-level domination stays exact at `1e−16`.**
+> Unlike truncating the hedge, this produces a structure that is *genuinely* a pathwise superhedge
+> and that a risk system could sign off: the position is bounded by construction because the payoff
+> is. The option fee is essentially unchanged (20.16 → 20.72 bp).
+>
+> **And it is not free, in the currency this thread cares about.** The model-free band widens from
+> **3.323% to 4.180%** of notional (+26%), its relative width from 0.361 to 0.481, and its multiple
+> of the market's own quoted spread from **33.2× to 41.8×**. Tighter caps are worse still: at
+> `m = 1` the position is bounded by 1.25 and the band is 6.0% of notional, **60× the quoted
+> spread**.
+>
+> **So the deployable version of this structure is further from quotable than the undeployable
+> one.** That is a clean statement of the trade this theory offers and it has not appeared in any
+> previous round: **model-free width and hedge boundedness are in direct conflict, and the exchange
+> rate between them on real BTC quotes is roughly 26% of extra band width per 18× of position
+> reduction.**
 
 ### 6.3 The productive lever is the forward construction, not the fee schedule
 
