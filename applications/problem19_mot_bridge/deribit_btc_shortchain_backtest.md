@@ -164,7 +164,31 @@ endpoints are.
 
 ## 3. The comparison that this round exists to make: bound width vs. real bid–ask
 
-*(to be written)*
+### 3.1 Why this comparison, and what it can and cannot say
+
+Rounds 1–4 all ended on some version of "too wide to trade", and all of them settled that by
+comparing the band against a *remembered* dealer spread ("a dealer would quote this inside 50 bp").
+That is a plausible number and it is not in the data. This round replaces it with a measurement.
+
+Two comparisons are made, both from the same real quote file, both dimensionally clean:
+
+* **absolute** — the band width, as a fraction of the underlying's notional, against the quoted
+  bid–ask of the listed options at the *same maturity*, also as a fraction of spot. Both are
+  fractions of the same underlying, so they compare without a units fudge.
+* **relative** — the band width divided by the structure's own midpoint, against the market's own
+  quoted **relative** spread `(ask−bid)/mid`. This is the sharper of the two: it asks *"to trade the
+  nearest listed instrument the market charges X% of the premium; the theory says the price of this
+  structure is unknown to within Y% of its premium"*, and `Y/X` is the number that decides whether
+  a model-free bound could ever be a quote rather than a risk limit.
+
+**The honest limitation, stated before the numbers** (and repeated in §7 A2): a vanilla's bid–ask is
+*not* what a desk would charge for a forward-start call. Exotics quote wider — how much wider is not
+observable in any free data. So both ratios are **lower bounds** on the spread the structure would
+actually face, which is the conservative direction for the theory: a band that loses against a
+vanilla spread loses by less than it would against a real exotic quote, and a band that wins against
+a vanilla spread wins outright.
+
+*(results to be filled)*
 
 ## 4. The walk-forward historical backtest
 

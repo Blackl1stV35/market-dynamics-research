@@ -40,7 +40,8 @@ from p19e_deribit import RES, dump_log, load_chain, log, spot_index
 from p19e_hedge import (calibrate_to_dvol, hedge_value_at, leg_hedge,
                         logcontract_vol, marginals_for, scale_theta)
 from p19e_slices import build_slice, fit_slice
-from p19f_shortchain import SPX_FS, leg_sigma, walk_forward
+from p19f_shortchain import (SPX_FS, fit_slices_cached, leg_sigma,
+                             walk_forward)
 
 CCY = sys.argv[1] if len(sys.argv) > 1 else "btc"
 NGRID = int(sys.argv[2]) if len(sys.argv) > 2 else 96
@@ -53,7 +54,7 @@ Z_SPX = (SPX_FS["k"] - 1.0) / leg_sigma(SPX_FS["T1"], SPX_FS["T2"], SPX_FS["fwd_
 
 rows, asof, stamp = load_chain(CCY)
 S0 = spot_index(CCY)
-sl0 = fit_slice(build_slice(rows, SHAPE_EXP, S0, asof.date()))
+sl0 = fit_slices_cached(rows, [SHAPE_EXP], S0, asof.date(), stamp, CCY, RES)[0]
 TH0 = tuple(sl0["svi"]["theta"])
 
 log(f"D1  {CCY.upper()} 2-leg forward-start walk-forward backtest, grid n = {NGRID}")
