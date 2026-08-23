@@ -1,0 +1,41 @@
+BTC bound run.  spot = 77,106.89   asof 2026-08-23
+  maturities: 2026-09-25(33d), 2026-10-30(68d), 2026-12-25(124d), 2027-03-26(215d)
+  forwards  : 77,106.9, 77,412.2, 77,725.3, 78,319.9, 79,184.5
+
+  vol matching (forward vols from the ATM total-variance term structure)
+     leg  BTC atm  BTC fwd vol  SPX fwd vol
+       1   40.07%       40.07%       12.26%
+       2   40.56%       41.02%       13.91%
+       3   41.84%       43.35%       15.82%
+       4   42.23%       42.76%       16.99%
+    mean BTC forward vol 41.80%  /  SPX 14.74%  = 2.835x   ->  vol-matched cap = 14.17%
+
+  ===== product cap5: 4-leg cliquet, local cap/floor +-5.00% =====
+    naive BS (piecewise-constant forward vol, ATM-matched, 4e6 antithetic): -0.005632  (s.e. 4.53e-05)
+        n           sup           inf        width       d sup       d inf    wall
+       16    0.07466967   -0.07360678   0.14827645                            0.1s
+       32    0.08987867   -0.08989787   0.17977655   +1.52e-02   -1.63e-02    0.1s
+       64    0.09516678   -0.09294436   0.18811114   +5.29e-03   -3.05e-03    0.3s
+      128    0.09692293   -0.09510237   0.19202529   +1.76e-03   -2.16e-03    4.4s
+      192    0.09731339   -0.09564630   0.19295969   +3.90e-04   -5.44e-04   16.1s
+      256    0.09760117   -0.09595465   0.19355582   +2.88e-04   -3.08e-04   50.9s
+      320    0.09777531   -0.09611256   0.19388787   +1.74e-04   -1.58e-04  111.0s
+    CONVERGED (n=320):  [-9.611%, +9.778%] of notional, width 19.389%
+    width / |BS point estimate| = 34.42x   (SPX round 1: 9.07x)
+    leg attribution (sup): -0.065%, 2.874%, 3.360%, 3.608%
+    leg attribution (inf): -0.065%, -2.732%, -3.219%, -3.595%
+
+  ===== product capVM: 4-leg cliquet, local cap/floor +-14.17% =====
+    naive BS (piecewise-constant forward vol, ATM-matched, 4e6 antithetic): -0.007747  (s.e. 1.04e-04)
+        n           sup           inf        width       d sup       d inf    wall
+       16    0.09118716   -0.08069130   0.17187846                            0.0s
+       32    0.10706800   -0.09981236   0.20688037   +1.59e-02   -1.91e-02    0.1s
+       64    0.11467802   -0.10800776   0.22268578   +7.61e-03   -8.20e-03    0.5s
+      128    0.11913517   -0.11055354   0.22968871   +4.46e-03   -2.55e-03    4.5s
+      192    0.11965458   -0.11134102   0.23099560   +5.19e-04   -7.87e-04   20.2s
+      256    0.11999963   -0.11169088   0.23169051   +3.45e-04   -3.50e-04   69.6s
+      320    0.12022065   -0.11192917   0.23214982   +2.21e-04   -2.38e-04  154.6s
+    CONVERGED (n=320):  [-11.193%, +12.022%] of notional, width 23.215%
+    width / |BS point estimate| = 29.97x   (SPX round 1: 9.07x)
+    leg attribution (sup): 0.003%, 2.529%, 4.068%, 5.422%
+    leg attribution (inf): 0.003%, -2.382%, -3.662%, -5.151%

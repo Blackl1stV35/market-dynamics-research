@@ -1,0 +1,44 @@
+K1  cap sweep and normalisations  (n = 128; the n=320 numbers are in crypto_bound.json)
+    BTC mean forward vol 41.80%,  SPX 14.74%,  ratio 2.836x
+
+        cap        sup        inf      width  w/ceiling  w/volratio
+      2.00%     4.580%    -4.629%     9.209%     57.56%      3.247%
+      5.00%     9.692%    -9.510%    19.203%     48.01%      6.772%
+      8.00%    12.240%   -11.593%    23.833%     37.24%      8.405%
+     14.17%    11.914%   -11.055%    22.969%     20.26%      8.100%
+     20.00%     9.753%    -9.440%    19.192%     12.00%      6.768%
+     30.00%     6.946%    -7.085%    14.031%      5.85%      4.948%
+     50.00%     4.040%    -4.229%     8.269%      2.07%      2.916%
+
+    SPX round 1 reference (n=320, cap 5%): width 7.927% of notional, 19.82% of its own ceiling
+
+K2  degenerate payoff: a single QUOTED vanilla at maturity 3 (2026-12-25).
+    sup and inf must coincide (no model risk) and reprice the market.
+            K   kappa       LP sup       LP inf      |s-i|       LP $     bid $     ask $   in  err/hs
+       68,000 P  0.8682   0.04277257   0.04277257   2.08e-17    3,293.9   3,238.5   3,354.1  YES   -0.04
+       70,000 P  0.8938   0.05080604   0.05080604   6.94e-18    3,912.6   3,855.3   3,971.0  YES   -0.01
+       72,000 P  0.9193   0.05999581   0.05999581   4.16e-17    4,620.3   4,549.3   4,703.5  YES   -0.08
+       74,000 P  0.9448   0.07038293   0.07038293   0.00e+00    5,420.2   5,358.9   5,474.6  YES   +0.06
+       75,000 P  0.9576   0.07603872   0.07603872   0.00e+00    5,855.7   5,783.0   5,937.2  YES   -0.06
+       76,000 P  0.9704   0.08200061   0.08200061   5.55e-17    6,314.9   6,245.7   6,399.9  YES   -0.10
+       78,000 P  0.9959   0.09484657   0.09484657   8.33e-17    7,304.1   7,248.0   7,402.3  YES   -0.27
+       80,000 C  1.0215   0.08745130   0.08745130   1.39e-17    6,734.6   6,708.3   6,824.0  YES   -0.54
+    max |sup - inf| = 8.33e-17   |   8/8 inside the quoted spread, RMSE 0.22 half-spreads
+
+K3  leg 1 zero width (payoff starts from the known spot -> statically spanned)
+    leg1 sup -0.0006417158   inf -0.0006417158   |gap| = 0.00e+00
+    legs 2-4 gaps: 0.0558, 0.0654, 0.0708
+
+K4  single-period forward-start call  (S_T3/S_T2 - k)^+  on leg 3 only
+         k         sup         inf       width         mid  width/mid
+      0.95    0.121648    0.069349    0.052300    0.095498     0.548x
+      1.00    0.094434    0.033891    0.060543    0.064163     0.944x
+      1.05    0.074042    0.012720    0.061322    0.043381     1.414x
+    SPX round 1 section 8.3: the same one-period forward-start call had a band
+    32% of its midpoint, against 292% for the four-period cliquet.
+
+K5  supermartingale cone vs martingale cone (attempt 4 Theorem 6.1 / round 1 8.2)
+    martingale   sup 0.0969229258
+    supermart.   sup 0.0969229258   diff 8.33e-17
+    martingale   inf -0.0951023685
+    supermart.   inf -0.0951023685   diff 1.94e-16
