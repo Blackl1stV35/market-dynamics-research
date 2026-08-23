@@ -799,7 +799,15 @@ holds for either reading, which is the only reason the substitution is tolerable
 **A9. §7's historical marginals are approximations, itemised in §7.1**, and the level of every
 number in §7.3–7.5 inherits them. The pathwise domination test §7.2 does not.
 
-**A10. What was NOT run.** No ETH bound (the ETH marginals and peacock checks were run; the LP was
+**A10. §7's hedge backtest runs at `n = 96`, which §7.6 then shows is too coarse to hedge with.**
+The H6 refinement is on a 46-date subsample, not on all 275, and the headline H2/H3/H4/H5 numbers
+are the `n = 96` ones. The *values* (`sup`, `inf`) are converged enough for §7.3's 2.2 σ / 3.1 σ
+statement — the band moves by well under a standard error between `n = 96` and `n = 288` — but the
+*slack* statistics in §7.4 are `n = 96` numbers and would shift by roughly the difference visible in
+H6's mean-slack column (`+0.0269 → +0.0289`, about 7%). Re-running all 275 dates at `n = 288` was
+scoped out on runtime.
+
+**A11. What was NOT run.** No ETH bound (the ETH marginals and peacock checks were run; the LP was
 not — it would be a fifth column of §3's table with no new structure). No method-B (SVI-free)
 marginal extraction on BTC, so round 1's §8.1 method-sensitivity check has no crypto analogue. No
 three-index VIX/DVOL-style LP: DVOL has no option market, so round 3's `ν` simply does not exist for
