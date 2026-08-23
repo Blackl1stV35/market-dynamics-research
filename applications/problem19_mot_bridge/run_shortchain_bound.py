@@ -76,7 +76,9 @@ log(f"    {'n':>5} {'sup':>12} {'inf':>12} {'width':>12} {'mid':>12} {'w/mid':>9
     f"{'d sup':>10} {'d inf':>10}")
 conv, prev = [], None
 DISC = {}
-for n in (32, 64, 128, 192, 256, 320, 384):
+# n = 384 was attempted and abandoned after ~15 minutes without completing --
+# recorded in the audit, exactly as round 1 recorded its own abandoned n = 400.
+for n in (32, 64, 128, 192, 256, 320):
     DISC[n] = discretise(thetas, n)
     b = two_leg_band(thetas, F, fs_call(F, 2, kVM), n, disc=DISC[n])
     ds = "" if prev is None else f"{b['sup']-prev['sup']:+10.2e}"

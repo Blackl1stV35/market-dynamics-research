@@ -137,7 +137,30 @@ than asserting it.
 
 ## 2. The current-date bound
 
-*(to be written)*
+### 2.1 Grid convergence — read the sweep, never one grid
+
+Round 2's standing warning applies unchanged: a single grid size returns a bound that *looks*
+converged and is not, and the error is in the dangerous (too-narrow) direction. The chain-decomposed
+LP (`p19b_chain.chain_bound`, imported unchanged; the brute-force path-space LP is never used) at
+the vol-matched strike `k = 0.9341`:
+
+| `n` | `sup` | `inf` | width | midpoint | width/mid | Δ`sup` | Δ`inf` |
+|---|---|---|---|---|---|---|---|
+| 32 | 0.10781524 | 0.07657750 | 0.03123774 | 0.09219637 | 0.339× | — | — |
+| 64 | 0.10819400 | 0.07563719 | 0.03255681 | 0.09191559 | 0.354× | +3.79e−04 | −9.40e−04 |
+| 128 | 0.10843928 | 0.07540751 | 0.03303177 | 0.09192340 | 0.359× | +2.45e−04 | −2.30e−04 |
+| 192 | 0.10858182 | 0.07535428 | 0.03322754 | 0.09196805 | 0.361× | +1.43e−04 | −5.32e−05 |
+| 256 | 0.10868654 | 0.07533553 | 0.03335101 | 0.09201103 | 0.362× | +1.05e−04 | −1.87e−05 |
+| 320 | 0.10876836 | 0.07531894 | 0.03344942 | 0.09204365 | 0.363× | +8.18e−05 | −1.66e−05 |
+
+Both endpoints are still creeping monotonically outward at the last step, so — exactly as in rounds
+1 and 4 — the reported band is marginally **conservative**, i.e. slightly narrower than the true
+continuum band. The remaining drift is of order `1e−4` against a width of `3.3e−2`, three orders of
+magnitude smaller, so it changes nothing. Note also that the *relative* width `w/mid` is flat to
+three decimals from `n = 128` on: the quantity this round is about is converged well before the
+endpoints are.
+
+*(remaining sub-sections to be filled)*
 
 ## 3. The comparison that this round exists to make: bound width vs. real bid–ask
 
@@ -166,13 +189,27 @@ but the payoff.
 The consequence is round 1's and is respected here: the hedge's **cost** inherits the approximation;
 the hedge's **payoff on the realised path** does not.
 
-## 5. ETH
+## 5. ETH — the same structure on a second crypto chain
 
-*(to be written)*
+Crypto round 1 pulled ETH's chain and its DVOL history, ran the marginal extraction and the peacock
+check on both, and then stopped: its A11 records "**No ETH bound** — the LP was not run; it would be
+a fifth column of §3's table with no new structure." That was a defensible scoping call for a
+4-leg cliquet. It is not defensible here, because the whole question of this round is whether a
+*number* is small enough to be useful, and one asset is one data point.
+
+ETH is therefore run end to end: the same two maturities (Deribit's ETH calendar carries the same
+expiry dates), the same vol-matched-strike rule computed from **ETH's own** forward vol, the same
+LP, and the same 275-date walk-forward off **ETH's own** DVOL and index/carry history.
+
+*(results to be filled)*
 
 ## 6. Sanity checks
 
-*(to be written)*
+`run_shortchain_checks.py` → `results_crypto/shortchain_checks_btc_log.txt`. Six checks, of which
+two (C3, C5) are new to this round and four are rounds 1–4's, repeated because a new payoff on a new
+leg is a new opportunity for the machinery to be wrong.
+
+*(results to be filled)*
 
 ## 7. Honest audit — everything that is wrong, weak, or unverified
 
@@ -210,6 +247,12 @@ log-contract-based `σ_leg` would move `k_VM` toward the money and widen the ban
 there is no other historical volatility observable, so the backtest cannot run the 33 d → 68 d
 structure §2 prices. The two are close but not identical, and the §4 numbers should not be read as a
 historical time series *of the §2 number*.
+
+**A7a. `n = 384` was attempted and abandoned.** The grid sweep is capped at `n = 320`; an `n = 384`
+point ran for ~15 minutes on this laptop without completing and was killed, exactly as round 1
+abandoned its own `n = 400`. The strike sweep and every headline number therefore run at `n = 256`,
+which the sweep shows is converged to `~1e−4` on the endpoints and to three decimals on the
+*relative* width that this round's conclusions actually use.
 
 **A7. Convergence is to ~`1e−4`, not machine precision, and the band is still creeping outward.**
 Same as rounds 1 and 4 (A3 in both). The reported band is therefore marginally **conservative** —
