@@ -245,6 +245,27 @@ but the payoff.
 The consequence is round 1's and is respected here: the hedge's **cost** inherits the approximation;
 the hedge's **payoff on the realised path** does not.
 
+### 4.2 The historical distribution of the band
+
+*(to be filled)*
+
+### 4.3 Does the band tighten in low-vol regimes?
+
+*(to be filled)*
+
+### 4.4 The measure-free check
+
+A pathwise superhedge dominates under **every** measure, so `E^P[ξ] ≤ cost` for the physical measure
+too, and the historical average realised payoff **must** lie inside the average model-free band.
+This is the one prediction in the whole backtest that the P/Q wedge (crypto round 1 §4.2) cannot
+excuse, and the one that could genuinely have failed.
+
+*(to be filled)*
+
+### 4.5 The hedge on the realised path
+
+*(to be filled)*
+
 ## 5. ETH — the same structure on a second crypto chain
 
 Crypto round 1 pulled ETH's chain and its DVOL history, ran the marginal extraction and the peacock
@@ -265,7 +286,40 @@ LP, and the same 275-date walk-forward off **ETH's own** DVOL and index/carry hi
 two (C3, C5) are new to this round and four are rounds 1–4's, repeated because a new payoff on a new
 leg is a new opportunity for the machinery to be wrong.
 
-*(results to be filled)*
+**C1 — LP duality gap and pathwise domination.** The chain-decomposed primal against the cost of
+the semi-static hedge read off the LP's *own dual*, with the domination inequality recomputed from
+scratch at every grid node rather than read off the objective. *(to be filled)*
+
+**C2 — degenerate case A: a single quoted vanilla.** If the payoff is one quoted option at `T_2`,
+the LP has nothing to be uncertain about — the payoff is its own static hedge — so `sup` and `inf`
+must coincide and equal the option's price. *(to be filled)*
+
+**C3 — degenerate case B, and this one is new and specific to the 2-leg structure.** Take the
+*identical* forward-start call and move it to **leg 1**, which starts from today's *known* spot. It
+is then a plain vanilla on `S(T_1)`, fully determined by `μ_1`, with no model freedom at all — the
+band must collapse to a point. The check is worth more here than the analogous one in rounds 1 and
+4, because it isolates exactly what the 2-leg width *is*: the entire band comes from the single fact
+that the strike is set by an unknown `S(T_1)`, and nothing else. *(to be filled)*
+
+**C4 — the supermartingale cone must collapse onto the martingale cone**, since the extracted
+marginals have exactly equal means (attempt 4's Theorem 6.1; observed in rounds 1 and 4).
+*(to be filled)*
+
+**C5 — no look-ahead, checked mechanically rather than asserted, and this is new.** For each of a
+handful of historical dates, the panel is rebuilt with **that date's own future** corrupted (every
+index level from `t` onward multiplied by 1.37) and every quantity recomputed. The bound, the
+strike, and `S_t` must be **bit-identical**; the realised payoff must **change**, otherwise the test
+has no teeth. The corruption has to be applied separately per date — a single global corruption
+would also poison the `S_t` of every later date and the test would fail for the wrong reason.
+*(to be filled)*
+
+**C6 — grid refinement of the continuum extension of the hedge (round 1's H6).** Round 1 found
+13/275 continuum superhedge violations at `n = 96` for the capped/floored leg, converging to zero at
+`n = 288`, and traced them to the payoff's **concave** cap region: a linear interpolant that
+dominates at two nodes can dip below a concave payoff between them, whereas in convex regions it
+cannot. A forward-start call has **no concave region** — `(R−k)⁺` is convex in each argument
+separately — so this is a genuine prediction, not a repeat: the forward-start structure should show
+far fewer violations, or none, at every grid size. *(to be filled)*
 
 ## 7. Honest audit — everything that is wrong, weak, or unverified
 
