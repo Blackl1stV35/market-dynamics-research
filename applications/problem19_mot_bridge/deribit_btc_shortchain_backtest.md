@@ -186,7 +186,8 @@ call on `F_2/F_1`) rather than by Monte Carlo.
 | 1.1270 | +1.000 | 0.03283300 | 0.00113785 | 0.03169515 | 0.01698542 | 1.866× | 0.01331185 | 2.38× |
 
 (The bold row is the vol-matched, SPX-comparable strike; `k = 0.9800` is SPX's own raw strike, which
-on BTC is only `−0.157 σ`.)
+on BTC is only `−0.157 σ`. The raw log prints `k = 1.0000` twice — the sweep's strike list contains
+it both as `z = 0` and as an explicit at-the-money entry — and the two rows are bit-identical.)
 
 Three readings.
 
