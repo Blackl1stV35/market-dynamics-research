@@ -1,0 +1,36 @@
+H0  shape source: real 2026-09-25 BTC slice, dte 33, SVI theta = [-0.046108, 0.143628, -0.202541, -0.087757, 0.430947]
+    its own log-contract vol = 48.36%   (ATM iv 40.07%)
+    flat-forward-vol check on the REAL chain: 33d ATM 40.07% vs 68d ATM 40.56%  -> +0.49 vol pts
+
+H1  275 weekly walk-forward dates, 2021-03-24 .. 2026-06-24, grid n = 96
+    LP dual consistency  max |cost - value|      = 4.65e-16
+    node-level domination, worst over all dates  = -1.33e-14   (must be >= 0)
+    sub-hedge node-level, worst over all dates   = -3.62e-14
+    realised (X_W, X_E) fell outside the grid on 0/275 dates
+
+H2  the semi-static superhedge evaluated on the REALISED path
+    superhedge value - realised payoff:  min -0.081032, mean +0.038234, max +0.417093
+    violations (slack < 0): 13/275
+    sub-hedge: realised payoff - subhedge value:  min -0.000131, mean +0.029286;  violations 6/275
+
+H3  the MEASURE-FREE prediction: E^P[payoff] must lie inside the band.
+    mean model-free UPPER bound  = +0.030278  (sd across dates 0.012968)
+    mean REALISED payoff         = +0.003644  (NW se 0.011876)
+    mean model-free LOWER bound  = -0.033610
+    inside the band: True
+    date-by-date: payoff <= sup on 157/275,  payoff >= inf on 172/275
+    (the date-by-date counts are NOT a prediction of the theory -- a single
+     realised payoff may sit outside a bound on EXPECTATIONS; only the
+     AVERAGE is constrained, and only the superhedge is pathwise.)
+
+H4  the price of robustness on real paths
+    band width per date: mean 0.063888  (= 6.389% of notional for a ONE-leg product)
+    superhedge slack as a fraction of the band width: 0.598
+    upper bound as a multiple of the realised mean payoff: 8.31x
+
+H5  sensitivity to the FROZEN SHAPE (the round's main approximation).
+    Re-run with the shape taken from two other REAL slices of the same chain.
+                    shape source   mean sup   mean inf  mean payoff  mean slack   viol
+               2026-09-25 (base)   0.030278  -0.033610     0.003644    0.038234     13
+                      2026-12-25   0.031381  -0.032733     0.003644    0.037923     11
+                      2027-03-26   0.032472  -0.034188     0.003644    0.038085     15

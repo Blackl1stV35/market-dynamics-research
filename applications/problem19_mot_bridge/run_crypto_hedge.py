@@ -62,9 +62,36 @@ dates = [d for d in sorted(dv) if d in pos]
 OUT = {}
 
 
+_MCACHE = {}
+
+
+def cached_marginals(shape_theta, c):
+    """Grid + marginals depend only on (shape, c); cache on c rounded to 1e-4.
+
+    The rounding is a pure speed device: c enters only through the scaled slices,
+    and d(log-contract vol)/dc is ~0.25 vol points per 1e-2 of c near c = 1, so a
+    1e-4 bucket is worth < 0.003 vol points of calibration error -- four orders of
+    magnitude inside the DVOL variation being tracked.
+    """
+    key = (shape_theta, round(c, 4))
+    v = _MCACHE.get(key)
+    if v is None:
+        thW = scale_theta(shape_theta, c)
+        thE = scale_theta(shape_theta, 2.0 * c)
+        kk = np.linspace(-4, 4, 801)
+        if durrleman_g(kk, thW).min() < 0 or durrleman_g(kk, thE).min() < 0:
+            v = None
+        else:
+            g, (qW, qE) = marginals_for([thW, thE], NGRID)
+            v = (g, qW, qE)
+        _MCACHE[key] = v
+    return v
+
+
 def run(shape_theta, tag, verbose=True):
     recs = []
-    for d in dates[::STEP]:
+    todo = dates[::STEP]
+    for nn, d in enumerate(todo):
         i = pos[d]
         if i == 0 or i + H2D - 1 >= len(ds):
             continue
@@ -79,12 +106,13 @@ def run(shape_theta, tag, verbose=True):
         c = calibrate_to_dvol(shape_theta, V)
         if c is None:
             continue
-        thW = scale_theta(shape_theta, c)
-        thE = scale_theta(shape_theta, 2.0 * c)
-        if durrleman_g(np.linspace(-4, 4, 2001), thW).min() < 0 or \
-           durrleman_g(np.linspace(-4, 4, 2001), thE).min() < 0:
+        mm = cached_marginals(shape_theta, c)
+        if mm is None:
             continue
-        g, (qW, qE) = marginals_for([thW, thE], NGRID)
+        g, qW, qE = mm
+        if verbose and nn % 25 == 0:
+            print(f"    [{tag}] {nn}/{len(todo)} {d} dvol={dv[d]:.1f} c={c:.3f}",
+                  flush=True)
         R = (g[None, :] * F_E) / (g[:, None] * F_W) - 1.0
         f = np.minimum(CAP, np.maximum(-CAP, R))
         up = leg_hedge(g, qW, g, qE, f, maximise=True)

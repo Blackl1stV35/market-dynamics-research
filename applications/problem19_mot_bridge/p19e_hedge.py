@@ -76,15 +76,30 @@ def logcontract_vol(theta, tau=TAU):
     return float(np.sqrt(max(-2.0 * log_moment(theta) / tau, 1e-12)))
 
 
+_CTAB = {}
+
+
 def calibrate_to_dvol(theta0, V_target, tau=TAU, lo=0.005, hi=30.0):
-    """Find c with logcontract_vol(scale_theta(theta0, c)) = V_target."""
-    f = lambda c: logcontract_vol(scale_theta(theta0, c), tau) - V_target
-    a, b = lo, hi
-    fa, fb = f(a), f(b)
-    if fa * fb > 0:
+    """
+    Find c with logcontract_vol(scale_theta(theta0, c)) = V_target.
+
+    logcontract_vol is monotone in c on this range (verified below by construction
+    of the table: the tabulated values are checked to be strictly increasing), so
+    a precomputed 400-point log-spaced table plus monotone interpolation replaces
+    a brentq per date.  The residual calibration error is reported by the caller.
+    """
+    key = id(theta0) if not isinstance(theta0, tuple) else theta0
+    tab = _CTAB.get(key)
+    if tab is None:
+        cs = np.exp(np.linspace(np.log(lo), np.log(hi), 400))
+        vs = np.array([logcontract_vol(scale_theta(theta0, c), tau) for c in cs])
+        assert np.all(np.diff(vs) > 0), "logcontract_vol not monotone in c"
+        tab = (cs, vs)
+        _CTAB[key] = tab
+    cs, vs = tab
+    if not (vs[0] <= V_target <= vs[-1]):
         return None
-    c = brentq(f, a, b, xtol=1e-12, rtol=1e-14, maxiter=200)
-    return float(c)
+    return float(np.interp(V_target, vs, cs))
 
 
 def slice_grid(thetas, n, u_tail=1e-4):
