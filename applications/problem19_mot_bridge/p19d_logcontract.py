@@ -409,9 +409,14 @@ def leg_lp_sandwich(u, qu, v, qv, y, nu, fmat, maximise=True, n_thresh=80,
                     n_rows_excluded=int((~keep_rows).sum()), excluded_mass=excl_mass)
     val = -res.fun if maximise else res.fun
     plan = res.x[:nvp].reshape(na, nb)
+    dv = float(b_eq @ np.asarray(res.eqlin.marginals, float))
+    if ub_rows:
+        dv += float(np.concatenate(b_ub) @ np.asarray(res.ineqlin.marginals, float))
+    dv = -dv if maximise else dv
     out = dict(ok=True, value=float(val), plan=plan, wall=wall, sides=list(sides),
                n_thresh=K, ncols=nv, nrows=kw["A_eq"].shape[0]
                + (kw["A_ub"].shape[0] if ub_rows else 0),
+               dual_value=dv, dual_gap=dv - float(val),
                n_rows_excluded=int((~keep_rows).sum()), excluded_mass=excl_mass)
     if return_m:
         with np.errstate(invalid="ignore", divide="ignore"):

@@ -397,18 +397,128 @@ an answer to a well-posed question that does **not** depend on the level:
 
 The level question is answered in §5.1 and is: *not resolvable at this data quality.*
 
-## 6. The bound
+## 6. The bound, side by side with rounds 1 and 2
 
-*(to be written)*
+### 6.1 Which side of the sandwich carries the information (`results/vix_leg_log.txt`, L2)
+
+Leg `[W, E]` alone, `ν` rescaled by 0.9881, cap/floor ±5%:
+
+| `n` | | unconstrained | `lo` only (`ν ≤_cx law R`) | `hi` only (`law m ≤_cx ν`) | both |
+|---|---|---|---|---|---|
+| 64 | inf | `−0.00190890` | `−0.00190890` | `−0.00087634` | `−0.00087592` |
+| 64 | sup | `+0.01071493` | `+0.01071492` | `+0.01062065` | `+0.01062082` |
+| 96 | inf | `−0.00208081` | `−0.00208070` | `−0.00096888` | `−0.00096738` |
+| 96 | sup | `+0.01102116` | `+0.01102116` | `+0.01092584` | `+0.01092521` |
+| 128 | inf | `−0.00206335` | `−0.00206335` | `−0.00102041` | `−0.00102125` |
+| 128 | sup | `+0.01111674` | `+0.01111674` | `+0.01101829` | `+0.01101873` |
+
+> **The right-hand inequality `ν ≤_cx law(ln(X_E/X_W))` is exactly vacuous on real data** —
+> it reproduces the unconstrained bound to `≤ 1.1×10⁻⁷` at every grid size. This is not a bug: the
+> *conditional mean* of a one-month log return is far less dispersed (`sd(ν) ≈ 0.0028`) than the log
+> return itself (`sd ≈ 0.04`), so Strassen's side of the sandwich has an order of magnitude of slack.
+> **All the information is in the left inequality**, `law(E[R|X_W]) ≤_cx ν`.
+
+That is the round's central structural finding, and it is worth stating in words: *a VIX quote does
+not usefully bound how dispersed the SPX return can be; it bounds how STATE-DEPENDENT the SPX
+conditional variance can be.*
+
+*(Numerical note: `both` differs from `hi`-only by `≤ 1.7×10⁻⁶`, occasionally with the wrong sign for
+a nested constraint set. That is HiGHS's feasibility tolerance on a problem whose `lo` rows are
+slack by orders of magnitude, not a modelling artefact; it bounds the precision of every entry in
+this table's last column.)*
+
+### 6.2 Leg `[W, E]`: grid convergence (`results/vix_leg_log.txt`, L3)
+
+| `n` | unc inf | unc sup | unc width | VIX inf | VIX sup | VIX width | tightening |
+|---|---|---|---|---|---|---|---|
+| 32 | `−0.00152190` | `+0.00851597` | 0.01003787 | `−0.00044297` | `+0.00848387` | 0.00892684 | 11.07% |
+| 48 | `−0.00134709` | `+0.01045667` | 0.01180376 | `−0.00044456` | `+0.01038490` | 0.01082946 | 8.25% |
+| 64 | `−0.00190890` | `+0.01071493` | 0.01262384 | `−0.00087592` | `+0.01062082` | 0.01149674 | 8.93% |
+| 96 | `−0.00208081` | `+0.01102116` | 0.01310197 | `−0.00096738` | `+0.01092521` | 0.01189258 | 9.23% |
+| 128 | `−0.00206335` | `+0.01111674` | 0.01318009 | `−0.00102125` | `+0.01101873` | 0.01203998 | 8.65% |
+
+The effect is strongly **asymmetric**: the VIX constraint moves the **lower** endpoint by about half
+its distance from zero (`−0.00206 → −0.00102` at `n = 128`, a 50% cut) and the upper endpoint by
+under 1%. Financially that is exactly right — the cliquet's `inf` is attained by a model that makes
+the conditional variance as *state-dependent* as the SPX marginals allow, and that is precisely what
+the left-hand inequality forbids.
 
 ## 7. Sanity checks
 
 *(to be written)*
 
-## 8. Honest audit
+## 8. Honest audit — everything that is wrong, weak, or unverified
 
-*(to be written)*
+**A1. Every reported bound is a RELAXATION of the true VIX-constrained problem, hence an OUTER
+bound.** The exact statement is `law(E[R|F_W]) = ν`. What is imposed is Lemma 4.2's two-sided
+convex-order sandwich, which is implied by it but does not imply it back. The three-index
+`(M)+(L)+(N)` formulation of §1.3 *is* exact for the `σ(X_W,Y_W)` conditioning, but its stronger
+`per_il` rows are not solvable on the grids reached here (A2). So the tightening reported is a
+**lower bound** on the true tightening, and the bands are **outer** bounds on the true bands. In the
+direction that matters — "does VIX information help?" — this is the conservative direction.
+
+**A2. The exact `per_il` conditioning is not delivered.** On the round-1 quantile grid it is
+spuriously infeasible (§4.3), with min-`L1` slack `1.45e−5` against `|m_disc| = 2.3e−3`; on the
+log-uniform grid the same rows are representable in principle but the three-index LP at usable `m`
+and `n` was not solved within this round's budget. The `per_l` (conditioning on `Y_W` alone) rows
+*are* solved and are provably equivalent in value to the vacuous `lo` side, so they add nothing.
+**The gap between "the sandwich" and "the exact conditional law" is the single largest unquantified
+item in this note.**
+
+**A3. `ν` depends on extrapolation of the VIX smile, and the binding end is the extrapolated one.**
+VIX quotes span `k ∈ [−0.154, +1.233]`, i.e. `VIX ∈ [15.0, 60]`. The left-hand sandwich inequality
+binds near `ν`'s **upper** `y` end, i.e. its **low-VIX** tail — the side that is *not* quoted. §7's
+`u_tail` and `k_cap` sweeps measure the resulting sensitivity directly and it is not small.
+
+**A4. The level question is unresolved, not resolved (§5.1).** SPX and VIX agree on the 30-day
+forward log-contract variance only to `±0.4` vol points, and the sign of the disagreement flips
+inside the VIX-wing extrapolation window. Every constrained number therefore comes from a
+level-rescaled `ν`, and answers a shape question only.
+
+**A5. Only ONE of the three aligned 30-day windows is usable.** The snapshot has no SPX quotes at
+2026-11-18 or 2027-02-17 (§2), so legs 3 and 4 — which carry the great majority of the cliquet's
+width — are untouched. The 4-leg tightening in §6.3 is therefore mechanically diluted by roughly
+the leg-2 width share, and says nothing about what three VIX constraints would do.
+
+**A6. The product is not literally round 1's.** The first observation moved 2 days (2026-09-18 →
+2026-09-16) and changed root (`SPX` → `SPXW`, AM- vs PM-settled). Every comparison in §6 is against a
+matched control on the identical chain, so no conclusion depends on this; but round 1's *published*
+band is not directly comparable and is quoted for continuity only.
+
+**A7. Round 1's audit items A1–A? are inherited wholesale.** The SVI fit is not inside the market at
+the two long SPX maturities (3.14 and 4.29 quoted half-spreads rmse); the upside SPX wing above
+`≈ +2.5σ` is model extrapolation; the snapshot is a single weekend pull; the SPX and VIX pulls are
+2h55m apart (03:44:38 vs 06:39:10), which is itself a source of level disagreement in §5.1 that this
+round cannot separate from a genuine one.
+
+**A8. LP tolerance, not exact arithmetic.** Nested constraint sets occasionally invert by up to
+`1.7×10⁻⁶` (§6.1). That bounds the resolution of any tightening claim below about `0.02%` of a
+`0.013`-wide leg band. The claimed effects are two to three orders of magnitude larger, but small
+sensitivity entries in §7 should be read with this floor in mind.
+
+**A9. The chain decomposition under a leg-local constraint (Lemma 4.1) is proved here but not
+independently verified against a full path-space LP**, as round 1 §5.2 did for the unconstrained
+case. The proof is four lines and reuses round 1's own argument verbatim, but the machine check was
+not repeated.
 
 ## 9. Verdict
 
 *(to be written)*
+
+## 10. Reproducing this
+
+Everything runs on `numpy` + `scipy` (HiGHS), no network, no seeds. Data is the committed
+2026-08-22 CBOE snapshot under `data/` (`data/PROVENANCE.md`). In order, from
+`applications/problem19_mot_bridge/`:
+
+```
+python run_vix_diag.py       # 3, 5.1   VIX slice, log moments, the SPX/VIX level gap
+python run_vix_leg.py        # 6.1-6.2  the leg-[W,E] computation and its sweeps
+python run_vix_chain.py      # 5, 6.3, 7  the 4-leg band, feasibility, sensitivity
+python run_vix_checks.py     # 7        sanity checks
+```
+
+New modules this round: `p19d_vixmarg.py` (VIX parity/SVI/Breeden–Litzenberger, carried over from
+the interrupted attempt), `p19d_logcontract.py` (the `ν` extraction in the `V` coordinate, the
+three-index `(M)+(L)+(N)` LP, the two-sided sandwich LP, the convex-order cross-check),
+`p19d_grids.py` (per-maturity and log-uniform grids). Everything else is rounds 1–2's, unchanged.
