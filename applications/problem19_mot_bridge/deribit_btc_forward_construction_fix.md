@@ -1008,7 +1008,154 @@ B8b). No re-run of the `inf` side's own forward sensitivity beyond what §4's M6
 
 ## 8. Verdict
 
-*(to be written)*
+**On the diagnosis — the estimator is as bad as round 3 said, and it had a second defect nobody had
+looked for.** Round 2's forward is `F_u = S_t·exp(carry_d·u)` with `carry_d` a **single UTC day's**
+perpetual funding, held flat to 30 and 60 days (`p19f_shortchain.walk_forward` lines 268–271). On
+the real archive that day's rate has a standard deviation **2.7× its own mean** and an
+autocorrelation that decays from +0.73 at one day to **+0.20 at thirty** — noisy and mean-reverting,
+so a snapshot carries almost no information about the average it is asked to predict. And it sums
+day `t`'s **own** `interest_1h` records, which are not complete until 24:00 UTC on day `t`, while
+`S_t` is the level at 00:00 — a **one-day look-ahead** that survived four independent audits because
+round 2's C5 corrupts index *levels* and the defect is in the *funding series*. §5's N1b moves round
+2's `F_E` by **\$517** and its `sup` by **59 bp of notional** by corrupting day `t` alone, and moves
+nothing else at all.
+
+**On round 3's own unreproducible table — it is correct, and now committed.** Round 3's §6.3
+(127.6 / 86.2 / 63.0 bp) had no script; its audit 1 flagged that and could not reproduce it. It
+reproduces to **two decimals** (127.65 / 86.22 / 62.97) once the sample is pinned: lookback 30 d,
+forecast window `[t+30, t+60)`, **n = 1,912** — round 3's stated "1,942" belongs to a different
+window. The table is also **12% sample-sensitive**, which is why this round's headline uses a
+90-day-lookback common sample on which all seven estimators are scored on identical dates.
+
+**On round 3's audit item B5 — "cannot be measured with the data in this repository" is false, and
+the reason is one line of API behaviour.** `get_instruments(expired=true)` returns only instruments
+that expired in the last **day** (probed 2026-08-23: exactly one row), which is presumably what the
+earlier round saw. But `get_tradingview_chart_data` serves the **full history of an expired dated
+future when the instrument is named explicitly**. 294 of 313 guessed Friday-expiry BTC futures came
+back, 14,145 traded bars, **100% coverage of all 275 backtest dates with both horizons bracketed and
+never extrapolated**. B5 is closed.
+
+**On this round's own defect, recorded rather than tidied away.** Deribit's daily chart bars are
+**08:00-UTC aligned**, not midnight-aligned. The first draft mixed them with the midnight-aligned
+funding archive and produced an **eight-hour look-ahead** and a **158 bp spurious basis** — on
+2021-04-22 a contract expiring in eight hours appeared 7% below spot. It was caught by a plausibility
+check, not by any test in the suite. It **cancels in `b(60) − b(30)`**, which is exactly and only
+what the LP payoff sees, so the *bound* was never wrong — only `X_W`, `X_E`, the strip strikes and
+the futures-implementation residual. Fixed by reading the bar dated `t−2` and measuring the basis
+against the **perpetual's own bar from the same clock**; basis dispersion falls **164/176 → 57/49 bp**
+and all 275 dates were re-solved.
+
+**On the two fixes — both are real, the dated future is clearly better, and the honest baseline is
+worse than round 3's published one.** Removing the look-ahead alone makes round 2's estimator
+*worse* (forecast-error dispersion **98.47 → 124.47 bp**), so round 3's number was flattered by a
+day it should not have read. Against that honest baseline:
+
+| | `fund_net` sd | loss rate (fees + funding) | worst trial |
+|---|---|---|---|
+| `last` — honest baseline | 124.47 bp | 65/275 (23.6%) | −226 bp |
+| **`trail30`** — candidate (a) | **88.13 bp** | **55/275 (20.0%)** | **−99 bp** |
+| **`fut`** — candidate (b), perp implementation | **66.52 bp** | **38/275 (13.8%)** | **−94 bp** |
+| **`futlock`** — candidate (b), futures implementation | **49.48 bp** | **53/275 (19.3%)** | **−96 bp** |
+| *(round 2, frictionless)* | — | *3/275 (1.1%)* | *−0.8 bp* |
+
+**Candidate (b) wins, and it wins for a structural reason rather than a statistical one.** A trailing
+mean is still a *forecast*; a dated future is a *price*, and when the legs are actually run on it the
+static legs' carry credit and carry cost are **the same number** and cancel identically, leaving only
+the dynamic leg's basis-forecast residual. That is why `futlock`'s dispersion (49.48 bp) sits *below*
+the 62.4 bp irreducible floor of any perpetual-funding forecast: it is no longer the same problem.
+The window length `N` was tested rather than assumed — the sweep is flat from `N ≈ 30` to `N = 90`,
+so round 3's suggested 30 is within 5% of the best available and the answer would not have changed at
+14 or 60.
+
+**Two honest deductions from candidate (b)'s headline.** `fut`'s **38/275** is partly a **carry trade,
+not a hedging improvement**: crediting the futures basis while paying perpetual funding harvests a
+term premium worth ~19.5 bp per leg, which is real money and real risk but is not the theory working
+better. `futlock`, which cannot harvest it and which pays 6 bp more in fees because two dated futures
+do not net into one perpetual position, lands at **53/275 (19.3%)** — **the most defensible single
+number this round produces.**
+
+**On whether either fix recovers the pathwise guarantee — no, and the reason is not the estimator.**
+This is settled independently of any variant, from round 2's own frictionless numbers. Its superhedge
+slack has a **1st percentile of +0.1 bp** and a 5th of **+3.1 bp**. To hold the loss rate at round
+2's 1.1%, **the entire cost of running the hedge would have to be under 0.1 basis points of
+notional**. The option strips alone cost **22.3 bp**, and the sweep shows the fee bill is the same
+number — **29.38 to 29.42 bp** — under six of the seven forwards. Setting the funding line to
+*exactly zero*, a perfect and unattainable forecast, still leaves **70–79 of 275 trials losing
+money**. The frictionless slack distribution is the same distribution under all seven forwards
+(mean 175.3–176.0 bp, p1 ≈ +0.1 bp).
+
+**Why the margin is that thin is a theorem, not an accident, and this is the result to carry
+forward.** An optimal superhedge read off an LP dual **touches the payoff exactly on the support of
+the optimal coupling** — complementary slackness, and round 2's own C1 measures the minimum node
+slack at `−1.7e−15`. A neutral, marginal-consistent reference measure puts **23.32%** of its mass
+within 29 bp of that contact set, against a **measured 25.5%** of realised paths whose frictionless
+slack is below 29 bp: the LP's geometry predicts the empirical violation rate to within two
+percentage points, from opposite directions. And the contact set's size is **3.40–3.57% across 69
+dates and a 3× DVOL range** — a property of the payoff and the constraints, not of the market.
+
+> **The structural statement, which inverts round 2's own headline: a tighter model-free bound has a
+> thinner pathwise margin.** The bound is tight *because* the superhedge touches the payoff, and it
+> is exactly where it touches that the guarantee has no economic room. Round 2's achievement was that
+> the 2-leg forward-start structure gives an unusually **tight** band — `0.36×` its midpoint against
+> `30×` for the 4-leg cliquet, an 83× improvement. **That very tightness is what makes its pathwise
+> guarantee fragile to costs.** Round 1's loose 4-leg cliquet would have absorbed a 29 bp toll
+> comfortably; it was simply unattractive for a different reason.
+>
+> This is the **second** trade-off of exactly this shape the applied bridge has turned up. Round 3's
+> §6.2 found that **model-free width and hedge boundedness** are in direct conflict (capping the
+> payoff cuts `Δ_max` 18× and widens the band 26%). This round finds that **model-free tightness and
+> pathwise cost-robustness** are in direct conflict. Two independent trade-offs, both discovered by
+> trying to make this structure deployable, both pointing the same way: **the properties that make
+> the bound interesting as mathematics are the properties that make it fragile as a trade.**
+
+**On what did get repaired.** Round 3's measure-free result — `0.60 σ` frictionless, `0.42 σ` on
+fees, `0.24 σ` on the harshest bundle — comes back to **`0.66 σ`** (fees + funding, `fut`) and
+**`0.39 σ`** on the harshest, with all 28 variant × bundle rows inside the bound. Part of that is a
+higher `sup` (+0.9%) and part is the basis carry trade, so `futlock`'s **`0.55 σ`** is the sober
+figure; either way, **costs no longer meaningfully weaken round 2's measure-free result.** The
+cost-widened band improves from round 3's ×1.134 to **×1.063** and stays inside the 1–8% industry
+range. And the **worst-case trial improves 3.5×, from −329 bp to −94 bp**, with the 5th percentile
+from −60 bp to −26 bp. If one line survives into a risk limit, it is that one.
+
+### Should the paper-trading bot be built now?
+
+> **No — not as a pathwise hedge, and not yet as anything. One further piece of work is needed
+> first, and this round has identified precisely what it is.**
+>
+> **What is now settled and does not need revisiting.** The forward construction is fixed and the
+> best available version is a real, market-observed, maturity-matched dated future that **exists at
+> exactly the live structure's own two expiries** (`BTC-25SEP26` at 0.32 bp of quoted spread and
+> \$434m open interest; `BTC-30OCT26` at 1.29 bp) and that **agrees with round 2's independent
+> parity-implied leg forward to 0.55 bp**. Round 3's B5 is closed, its §6.3 is reproduced and
+> committed, a one-day look-ahead in round 2 and an eight-hour one in this round's own first draft
+> are found and removed, and five mechanical no-look-ahead checks pass. **None of that is the
+> blocker.**
+>
+> **The blocker is that the structure is not a pathwise-dominating hedge on a real exchange and no
+> forward construction can make it one.** At the standard fee tier it loses money on **19–14% of
+> historical trials** with the best fix, against round 2's 1.1%, and a *perfect* carry forecast would
+> still leave **~26%**. Anything engineered around the sentence "the superhedge dominates on every
+> path" would be engineered around a claim that is true in the model and false on the exchange —
+> round 3 said this and this round has now shown the claim cannot be rescued from the direction it
+> was hoped it could be.
+>
+> **What the honest next round is, and why it is the right one rather than a fourth attempt at this
+> one.** Round 3's §6.2 found that capping the **payoff** — trading the forward-start **call spread**
+> a desk would write anyway — cuts the maximum dynamic position **18×** with node-level domination
+> still exact, at the price of a 26% wider band. It priced that on the **live chain only, at one grid
+> size, and never backtested it** (its own audit item B8b). That is now the single highest-value
+> open question, for a reason this round supplies: **a wider band is a thicker pathwise margin.**
+> §6.2's mechanism says the contact set is where the margin vanishes, and a deliberately looser
+> superhedge stands further from its payoff — so the call spread should trade 26% of band width for
+> exactly the cost-robustness the naked call lacks. **That is a testable prediction, it runs on
+> machinery that already exists, and it is the first thing in four rounds that could plausibly move
+> the 26% fee floor.**
+>
+> **If it works, the bot is worth building on the spread, with the dated-futures forward and the
+> `futlock` implementation, sized as a statistical edge rather than a guarantee. If it does not, the
+> honest conclusion is that this structure is a model-risk instrument and not a trade, and the
+> engineering effort should not be spent.** Either way the answer is one bounded round away, and it
+> should be obtained before any bot is written.
 
 ## 9. Reproducing this
 
