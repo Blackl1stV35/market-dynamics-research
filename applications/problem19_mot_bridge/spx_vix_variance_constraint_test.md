@@ -146,20 +146,20 @@ mixed cone onto the martingale cone. Here, the same normalisation makes the log-
 Both are the same phenomenon at different levels: **anything the marginals already price cannot
 constrain the plan.**
 
-### 1.5 Two constraint modes, and one provable equivalence
+### 1.5 What is actually solved
 
-Discretised, (M)+(L)+(N) are imposed in two nested strengths (`p19d_logcontract.py`):
+Two nested implementations, both in `p19d_logcontract.py`:
 
-| mode | log rows imposed | status |
-|---|---|---|
-| `per_l` | `E[ln(X_E/X_W) | Y_W] = Y_W` (one row per `ν`-atom) | exact (coarser conditioning); free of grid artefacts |
-| `per_il` | additionally `E[ln(X_E/X_W) | X_W, Y_W] = Y_W` per cell, wherever the discrete grid can represent it | strictly stronger; the exact σ(X_W,Y_W) statement |
+- **the three-index LP** (`leg_lp_vix`), over `law(X_W, Y_W, X_E)` with `(M)+(L)+(N)` imposed
+  directly — the exact formulation, `n_W·m·n_E` variables. Its weaker conditioning `per_l`
+  (`E[R | Y_W] = Y_W`) solves; its exact conditioning `per_il` (`E[R | X_W, Y_W] = Y_W`) does not, on
+  the grids reached here (§8 A2);
+- **the two-index sandwich LP** (`leg_lp_sandwich`), over the pair law only, imposing the two exact
+  consequences of Lemma 4.2. This is what every number in §6 uses.
 
-**Lemma 4.2 (below) shows `per_l` has the same value as the plain convex-order relaxation**
-`ν ≤_cx law(ln(X_E/X_W))` on an `n_W·n_E`-variable LP — which is used as an independent cross-check
-in §7. Both modes only ever impose a **subset** of the true constraints, so every number reported is
-a valid **outer** bound on the true VIX-constrained band: any tightening found is a *lower* bound on
-the true tightening.
+Both impose only a **subset** of the true constraint set, so every bound reported is a valid
+**outer** bound on the true VIX-constrained band: any tightening found is a *lower* bound on the
+true tightening.
 
 ## 2. Date alignment: the one exactly-alignable window in this snapshot
 
@@ -386,10 +386,12 @@ annualised vol points:
 | VIX options, `\|k\| ≤ 1.5` | VIX ∈ [11.22, 76.39] | 17.9554 |
 | VIX options, `\|k\| ≤ 2.0` (base case) | VIX ∈ [11.22, 117.42] | **18.1905** |
 | VIX options, `\|k\| ≤ 3.0` | VIX ∈ [11.22, 199.00] | 18.4009 |
-| VIX options, full SVI extrapolation | VIX ∈ [11.22, 955] | **18.5521** |
+| VIX options, `\|k\| ≤ 4.0` | VIX ∈ [11.22, 240.59] | 18.4490 |
+| VIX options, unrestricted SVI extrapolation (continuum, `V1`) | VIX to 955 | **18.5521** |
 
-*(VIX rows are the discretised `mean(ν)` the LP actually uses, `m = 24` atoms, from `C3`; the
-continuum values in `run_vix_diag.py` differ in the third decimal.)*
+*(the `k_cap` rows are the discretised `mean(ν)` the LP actually uses, `m = 24` atoms, from `C3`; the
+last row is the continuum value from `run_vix_diag.py` V1. `C3` reports `LP feasible: False` on
+every one of them.)*
 
 **The exact constraint is infeasible at every one of these — the LP reports `Infeasible` in all
 cases (`vix_chain_log.txt`, C3), exactly as Lemma 2.4(i) predicts it must unless the two numbers
@@ -766,6 +768,9 @@ python run_vix_leg.py        # 6.1-6.2  the leg-[W,E] computation and its sweeps
 python run_vix_chain.py      # 5, 6.3, 7  the 4-leg band, feasibility, sensitivity
 python run_vix_checks.py     # 7        sanity checks
 ```
+
+The pipeline is deterministic: `run_vix_chain.py` was run twice end to end (once before and once
+after the `retry=False` change of A12) and every `C-1`/`C1` figure reproduced **bit for bit**.
 
 New modules this round: `p19d_vixmarg.py` (VIX parity/SVI/Breeden–Litzenberger, carried over from
 the interrupted attempt), `p19d_logcontract.py` (the `ν` extraction in the `V` coordinate, the
