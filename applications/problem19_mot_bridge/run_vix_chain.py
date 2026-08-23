@@ -1,12 +1,12 @@
 """
 Round 3, step 3: the whole 4-leg cliquet, with the VIX rows on leg 2 only.
 
-C0  the chain decomposition with a leg-local constraint (note Lemma 4.1)
-C1  the headline band: matched control vs VIX-constrained, and round 1 alongside
+C0  the two degenerate checks that bracket the sandwich
+C1  the headline band: matched control vs VIX-constrained
 C2  leg attribution
 C3  FEASIBILITY of the exact market-level constraint (no rescaling at all)
-C4  sensitivity: nu atom count, VIX-wing extrapolation cap, rescaling mode
-C5  duality gap on the constrained leg
+C4  sensitivity: nu atom count, VIX-wing extrapolation, tail cut, rescaling mode
+C5  LP duality gap
 """
 
 import json
@@ -22,14 +22,13 @@ import p19d_vixmarg as VM
 from p19b_chain import cliquet_leg, two_marginal_mot
 from p19b_inspect import RES
 from p19c_slices import forwards, load_slices_for
-from p19d_grids import per_maturity_grids
+from p19d_grids import log_uniform_grids
 
 SEL = [(date(2026, 9, 16), "SPXW"), (date(2026, 10, 16), "SPX"),
        (date(2026, 12, 18), "SPX"), (date(2027, 3, 19), "SPX")]
 VIX_W = (date(2026, 9, 16), "VIX")
 CAP, FLOOR = 0.05, -0.05
-K_CAP, M_ATOMS = 2.0, 24
-VIX_LEG = 2
+K_CAP, M_ATOMS, VIX_LEG = 2.0, 24, 2
 
 LOG = []
 
@@ -39,12 +38,9 @@ def log(m=""):
     LOG.append(str(m))
 
 
-def chain(sls, F, n, y=None, nu=None, mode="per_l", maximise=True, scale="mult"):
-    """
-    Chain-decomposed bound with the VIX rows imposed on leg VIX_LEG only.
-    y/nu = None reproduces the unconstrained control on identical grids.
-    """
-    gq = per_maturity_grids(sls, n)
+def chain(sls, F, n, y=None, nu=None, maximise=True, scale="mult", sides=("lo", "hi"),
+          rescale=True):
+    gq = log_uniform_grids(sls, n)
     xa, qa = np.array([1.0]), np.array([1.0])
     legf = cliquet_leg(F, CAP, FLOOR)
     total, legs, info = 0.0, [], {}
@@ -52,14 +48,15 @@ def chain(sls, F, n, y=None, nu=None, mode="per_l", maximise=True, scale="mult")
         xb, qb = gq[i][0], gq[i][1]
         fmat = legf(i + 1, xa, xb)
         if y is not None and i + 1 == VIX_LEG:
-            m_disc = float(qb @ np.log(xb)) - float(qa @ np.log(xa))
-            y2, sinfo = LC.rescale_nu(y, nu, m_disc, scale)
-            r = LC.leg_lp_vix(xa, qa, xb, qb, y2, nu, fmat, mode=mode, maximise=maximise)
-            info["scale"] = sinfo
-            info["m_disc"] = m_disc
-            if r["ok"]:
-                info["dual_gap"] = r["dual_gap"]
-                info["nu_duals"] = r["nu_duals"]
+            md = float(qb @ np.log(xb)) - float(qa @ np.log(xa))
+            if rescale:
+                y2, si = LC.rescale_nu(y, nu, md, scale)
+            else:
+                y2, si = y, dict(mode="none", mean_before=float(nu @ y))
+            r = LC.leg_lp_sandwich(xa, qa, xb, qb, y2, nu, fmat, maximise=maximise,
+                                   sides=sides)
+            info.update(scale=si, m_disc=md, excl_rows=r.get("n_rows_excluded"),
+                        excl_mass=r.get("excluded_mass"))
         else:
             r = two_marginal_mot(xa, qa, xb, qb, fmat, maximise=maximise)
         if not r["ok"]:
@@ -70,146 +67,173 @@ def chain(sls, F, n, y=None, nu=None, mode="per_l", maximise=True, scale="mult")
     return dict(ok=True, value=float(total), legs=legs, **info)
 
 
+def band_at(sls, F, n, y, nu, **kw):
+    s = chain(sls, F, n, y, nu, maximise=True, **kw)
+    t = chain(sls, F, n, y, nu, maximise=False, **kw)
+    if not (s["ok"] and t["ok"]):
+        return dict(ok=False, sup=s, inf=t)
+    return dict(ok=True, sup=s["value"], inf=t["value"],
+                width=s["value"] - t["value"], legs_sup=s["legs"], legs_inf=t["legs"],
+                scale=s.get("scale"), m_disc=s.get("m_disc"),
+                excl_rows=s.get("excl_rows"), excl_mass=s.get("excl_mass"))
+
+
 def main():
     out = {}
     sls = load_slices_for(SEL, verbose=False)
     F = forwards(sls)
     vsl = VM.load_vix_slices([VIX_W], verbose=False)[0]
     th_v, Fv = vsl["svi"]["theta"], vsl["F"]
-    y0, nu0, ninfo = LC.nu_from_vix(th_v, Fv, M_ATOMS, k_cap=K_CAP)
+    y0, nu0, ni = LC.nu_from_vix(th_v, Fv, M_ATOMS, k_cap=K_CAP)
+
+    NS = (32, 48, 64, 96, 128)
 
     # -------------------------------------------------------------------- C1
     log("=" * 78)
     log("C1  THE 4-LEG CLIQUET BAND: matched control vs VIX-constrained")
     log("=" * 78)
     log(f"  {'n':>5} {'ctl inf':>12} {'ctl sup':>12} {'ctl width':>11} "
-        f"{'vix inf':>12} {'vix sup':>12} {'vix width':>11} {'tighten':>9} {'s':>7}")
+        f"{'vix inf':>12} {'vix sup':>12} {'vix width':>11} {'tighten':>9} {'wall':>7}")
     band = {}
-    for n in (32, 48, 64, 96, 128, 192):
+    for n in NS:
         t0 = time.time()
-        row = {}
-        for maxi in (True, False):
-            k = "sup" if maxi else "inf"
-            row[f"ctl_{k}"] = chain(sls, F, n, maximise=maxi)
-            row[f"vix_{k}"] = chain(sls, F, n, y0, nu0, maximise=maxi)
-        cw = row["ctl_sup"]["value"] - row["ctl_inf"]["value"]
-        vw = row["vix_sup"]["value"] - row["vix_inf"]["value"]
-        band[n] = dict(ctl_inf=row["ctl_inf"]["value"], ctl_sup=row["ctl_sup"]["value"],
-                       vix_inf=row["vix_inf"]["value"], vix_sup=row["vix_sup"]["value"],
-                       ctl_width=cw, vix_width=vw, tighten=1.0 - vw / cw,
-                       ctl_legs=row["ctl_sup"]["legs"], vix_legs=row["vix_sup"]["legs"],
-                       ctl_legs_inf=row["ctl_inf"]["legs"],
-                       vix_legs_inf=row["vix_inf"]["legs"],
-                       scale=row["vix_sup"].get("scale"),
-                       dual_gap=row["vix_sup"].get("dual_gap"),
+        c = band_at(sls, F, n, None, None)
+        v = band_at(sls, F, n, y0, nu0)
+        band[n] = dict(ctl_inf=c["inf"], ctl_sup=c["sup"], ctl_width=c["width"],
+                       vix_inf=v["inf"], vix_sup=v["sup"], vix_width=v["width"],
+                       tighten=1 - v["width"] / c["width"],
+                       ctl_legs_sup=c["legs_sup"], ctl_legs_inf=c["legs_inf"],
+                       vix_legs_sup=v["legs_sup"], vix_legs_inf=v["legs_inf"],
+                       scale=v["scale"], m_disc=v["m_disc"],
+                       excl_rows=v["excl_rows"], excl_mass=v["excl_mass"],
                        wall=time.time() - t0)
-        log(f"  {n:>5} {band[n]['ctl_inf']:>12.8f} {band[n]['ctl_sup']:>12.8f} {cw:>11.8f} "
-            f"{band[n]['vix_inf']:>12.8f} {band[n]['vix_sup']:>12.8f} {vw:>11.8f} "
-            f"{100*band[n]['tighten']:>8.3f}% {band[n]['wall']:>6.1f}")
+        b = band[n]
+        log(f"  {n:>5} {b['ctl_inf']:>+12.8f} {b['ctl_sup']:>+12.8f} {b['ctl_width']:>11.8f} "
+            f"{b['vix_inf']:>+12.8f} {b['vix_sup']:>+12.8f} {b['vix_width']:>11.8f} "
+            f"{100*b['tighten']:>8.3f}% {b['wall']:>6.1f}s")
         sys.stdout.flush()
     out["C1"] = band
+    nb = max(band)
+
+    # -------------------------------------------------------------------- C0
+    log()
+    log("=" * 78)
+    log("C0  THE TWO DEGENERATE CHECKS THAT BRACKET THE SANDWICH  (n = 96)")
+    log("=" * 78)
+    n = 96
+    md = band[n]["m_disc"]
+    ctl = band[n]
+    # (a) a VACUOUS nu: same mean, dispersion so large that both sides are slack
+    yv = np.array([50.0 * md, md / 50.0])
+    p = (md - yv[1]) / (yv[0] - yv[1])
+    nuv = np.array([p, 1 - p])
+    a = band_at(sls, F, n, yv, nuv, rescale=False)
+    log(f"  (a) nu = 2 atoms at 50x and 1/50x the mean forward variance (vacuous):")
+    log(f"      inf {a['inf']:+.10f} vs control {ctl['ctl_inf']:+.10f} "
+        f"(diff {a['inf']-ctl['ctl_inf']:+.2e})")
+    log(f"      sup {a['sup']:+.10f} vs control {ctl['ctl_sup']:+.10f} "
+        f"(diff {a['sup']-ctl['ctl_sup']:+.2e})")
+    # (b) a POINT-MASS nu: deterministic forward variance, the maximum information
+    b1 = band_at(sls, F, n, np.array([md]), np.array([1.0]), rescale=False)
+    log(f"  (b) nu = a single atom (forward variance deterministic -- the MOST any")
+    log(f"      VIX quote could ever say):")
+    log(f"      band [{b1['inf']:+.8f}, {b1['sup']:+.8f}] width {b1['width']:.8f}  "
+        f"vs control width {ctl['ctl_width']:.8f}  -> tighten "
+        f"{100*(1-b1['width']/ctl['ctl_width']):.3f}%")
+    log(f"      the real VIX nu achieves {100*ctl['tighten']:.3f}% of the "
+        f"{100*(1-b1['width']/ctl['ctl_width']):.3f}% ceiling.")
+    out["C0"] = dict(vacuous=dict(inf=a["inf"], sup=a["sup"]),
+                     pointmass=dict(inf=b1["inf"], sup=b1["sup"], width=b1["width"]),
+                     control=dict(inf=ctl["ctl_inf"], sup=ctl["ctl_sup"],
+                                  width=ctl["ctl_width"]))
 
     # -------------------------------------------------------------------- C2
     log()
     log("=" * 78)
-    log("C2  LEG ATTRIBUTION at the finest grid solved")
+    log(f"C2  LEG ATTRIBUTION at n = {nb}")
     log("=" * 78)
-    nb = max(band)
     b = band[nb]
     log(f"  {'leg':>4} {'ctl sup':>12} {'ctl inf':>12} {'ctl width':>11} "
         f"{'vix sup':>12} {'vix inf':>12} {'vix width':>11} {'tighten':>9}")
+    att = []
     for i in range(4):
-        cw = b["ctl_legs"][i] - b["ctl_legs_inf"][i]
-        vw = b["vix_legs"][i] - b["vix_legs_inf"][i]
-        t = (1 - vw / cw) if cw > 1e-14 else 0.0
-        log(f"  {i+1:>4} {b['ctl_legs'][i]:>12.8f} {b['ctl_legs_inf'][i]:>12.8f} {cw:>11.8f} "
-            f"{b['vix_legs'][i]:>12.8f} {b['vix_legs_inf'][i]:>12.8f} {vw:>11.8f} "
-            f"{100*t:>8.3f}%")
-    out["C2"] = dict(n=nb)
+        cw = b["ctl_legs_sup"][i] - b["ctl_legs_inf"][i]
+        vw = b["vix_legs_sup"][i] - b["vix_legs_inf"][i]
+        t = (1 - vw / cw) if cw > 1e-13 else 0.0
+        att.append(dict(leg=i + 1, ctl_width=cw, vix_width=vw, tighten=t))
+        log(f"  {i+1:>4} {b['ctl_legs_sup'][i]:>+12.8f} {b['ctl_legs_inf'][i]:>+12.8f} "
+            f"{cw:>11.8f} {b['vix_legs_sup'][i]:>+12.8f} {b['vix_legs_inf'][i]:>+12.8f} "
+            f"{vw:>11.8f} {100*t:>8.3f}%")
+    out["C2"] = dict(n=nb, legs=att)
 
     # -------------------------------------------------------------------- C3
     log()
     log("=" * 78)
     log("C3  FEASIBILITY OF THE EXACT MARKET-LEVEL CONSTRAINT (no rescaling)")
     log("=" * 78)
-    log("  Attempt 7's Lemma 2.4(i) forces  mean(nu) = mu_E(ln) - mu_W(ln)  EXACTLY.")
-    log("  This block imposes the market's own nu with NO level adjustment.")
+    log("  Attempt 7 Lemma 2.4(i) forces mean(nu) = mu_E(ln) - mu_W(ln) EXACTLY.")
     feas = {}
-    for n in (48, 64, 96, 128):
-        gq = per_maturity_grids(sls[:2], n)
-        u, qu = gq[0][0], gq[0][1]
-        v, qv = gq[1][0], gq[1][1]
-        fmat = cliquet_leg(F, CAP, FLOOR)(2, u, v)
-        m_disc = float(qv @ np.log(v)) - float(qu @ np.log(u))
-        r = LC.leg_lp_vix(u, qu, v, qv, y0, nu0, fmat, mode="per_l", maximise=True)
-        feas[n] = dict(m_disc=m_disc, mean_nu=float(nu0 @ y0),
-                       delta=float(nu0 @ y0) - m_disc, ok=bool(r["ok"]),
-                       status=r.get("status"))
-        log(f"  n={n:>4}  m_disc {m_disc:+.8f}  mean(nu) {float(nu0@y0):+.8f}  "
-            f"delta {float(nu0@y0)-m_disc:+.3e}  LP feasible: {r['ok']}")
+    for kc in (( -0.154, 1.233), 1.233, 1.5, 2.0, 3.0, None):
+        yy, nn, ii = LC.nu_from_vix(th_v, Fv, M_ATOMS, k_cap=kc)
+        mn = float(nn @ yy)
+        r = band_at(sls, F, 96, yy, nn, rescale=False)
+        feas[str(kc)] = dict(k_cap=str(kc), mean_nu=mn, m_disc=md,
+                             delta=mn - md, ratio=mn / md, ok=bool(r["ok"]),
+                             vol=100 * np.sqrt(-2 * mn / LC.TAU),
+                             vix_min=ii["vix_min"], vix_max=ii["vix_max"])
+        log(f"  k_cap {str(kc):>15}  VIX supp [{ii['vix_min']:6.2f},{ii['vix_max']:8.2f}]  "
+            f"VIX-implied fwd vol {100*np.sqrt(-2*mn/LC.TAU):7.4f}  "
+            f"vs SPX {100*np.sqrt(-2*md/LC.TAU):7.4f}  "
+            f"delta {mn-md:+.3e}  LP feasible: {r['ok']}")
+        sys.stdout.flush()
     out["C3"] = feas
 
     # -------------------------------------------------------------------- C4
     log()
     log("=" * 78)
-    log("C4  SENSITIVITY  (n = 96 throughout)")
+    log("C4  SENSITIVITY  (n = 96, rescaled to the SPX log moment throughout)")
     log("=" * 78)
-    n = 96
-    sens = {}
+    n, sens = 96, {}
+    c96 = band[96]
     log("  (a) number of nu atoms m")
     for m in (4, 8, 12, 24, 40, 64):
         yy, nn, ii = LC.nu_from_vix(th_v, Fv, m, k_cap=K_CAP)
-        s = chain(sls, F, n, yy, nn, maximise=True)
-        t = chain(sls, F, n, yy, nn, maximise=False)
-        c = band[n]
-        w = s["value"] - t["value"]
-        sens[f"m{m}"] = dict(m=ii["n_atoms"], sup=s["value"], inf=t["value"], width=w,
-                             tighten=1 - w / c["ctl_width"])
-        log(f"      m={ii['n_atoms']:>3}  inf {t['value']:>12.8f}  sup {s['value']:>12.8f}  "
-            f"width {w:>11.8f}  tighten {100*(1-w/c['ctl_width']):>7.3f}%")
+        r = band_at(sls, F, n, yy, nn)
+        sens[f"m{m}"] = dict(m=ii["n_atoms"], inf=r["inf"], sup=r["sup"],
+                             width=r["width"], tighten=1 - r["width"] / c96["ctl_width"])
+        log(f"      m={ii['n_atoms']:>3}  [{r['inf']:+.8f}, {r['sup']:+.8f}]  "
+            f"width {r['width']:.8f}  tighten {100*(1-r['width']/c96['ctl_width']):>7.3f}%")
         sys.stdout.flush()
-    log("  (b) VIX-wing extrapolation cap k_cap  (last quoted k = 1.233 -> VIX 60)")
-    for kc in (1.233, 1.5, 2.0, 3.0, None):
+    log("  (b) VIX-smile extrapolation window  (quoted k range is [-0.154, +1.233])")
+    for kc in ((-0.154, 1.233), 1.233, 1.5, 2.0, 3.0, None):
         yy, nn, ii = LC.nu_from_vix(th_v, Fv, M_ATOMS, k_cap=kc)
-        s = chain(sls, F, n, yy, nn, maximise=True)
-        t = chain(sls, F, n, yy, nn, maximise=False)
-        c = band[n]
-        w = s["value"] - t["value"]
-        sens[f"kcap{kc}"] = dict(k_cap=kc, vix_max=ii["vix_max"],
-                                 EV=ii["EV_cont"],
-                                 vol=100 * np.sqrt(ii["EV_cont"] / LC.TAU),
-                                 sup=s["value"], inf=t["value"], width=w,
-                                 tighten=1 - w / c["ctl_width"])
-        log(f"      k_cap {str(kc):>5}  VIXmax {ii['vix_max']:>7.1f}  "
-            f"sqrt(E[VIX^2]) {100*np.sqrt(ii['EV_cont']/LC.TAU):>7.4f}  "
-            f"width {w:>11.8f}  tighten {100*(1-w/c['ctl_width']):>7.3f}%")
+        r = band_at(sls, F, n, yy, nn)
+        sens[f"kcap_{kc}"] = dict(k_cap=str(kc), vix_min=ii["vix_min"], vix_max=ii["vix_max"],
+                                  inf=r["inf"], sup=r["sup"], width=r["width"],
+                                  tighten=1 - r["width"] / c96["ctl_width"])
+        log(f"      k_cap {str(kc):>15}  VIX [{ii['vix_min']:6.2f},{ii['vix_max']:8.2f}]  "
+            f"width {r['width']:.8f}  tighten "
+            f"{100*(1-r['width']/c96['ctl_width']):>7.3f}%")
         sys.stdout.flush()
-    log("  (c) rescaling mode")
+    log("  (c) nu tail-quantile cut u_tail  (sets nu's own support endpoints)")
+    for ut in (2e-4, 1e-3, 5e-3, 2e-2):
+        yy, nn, ii = LC.nu_from_vix(th_v, Fv, M_ATOMS, u_tail=ut, k_cap=K_CAP)
+        r = band_at(sls, F, n, yy, nn)
+        sens[f"utail{ut}"] = dict(u_tail=ut, vix_min=ii["vix_min"], vix_max=ii["vix_max"],
+                                  width=r["width"],
+                                  tighten=1 - r["width"] / c96["ctl_width"])
+        log(f"      u_tail {ut:>7.1e}  VIX [{ii['vix_min']:6.2f},{ii['vix_max']:8.2f}]  "
+            f"width {r['width']:.8f}  tighten "
+            f"{100*(1-r['width']/c96['ctl_width']):>7.3f}%")
+        sys.stdout.flush()
+    log("  (d) rescaling mode")
     for sc in ("mult", "add"):
-        s = chain(sls, F, n, y0, nu0, maximise=True, scale=sc)
-        t = chain(sls, F, n, y0, nu0, maximise=False, scale=sc)
-        c = band[n]
-        w = s["value"] - t["value"]
-        sens[f"scale_{sc}"] = dict(sup=s["value"], inf=t["value"], width=w,
-                                   tighten=1 - w / c["ctl_width"])
-        log(f"      {sc:>5}  inf {t['value']:>12.8f}  sup {s['value']:>12.8f}  "
-            f"width {w:>11.8f}  tighten {100*(1-w/c['ctl_width']):>7.3f}%")
+        r = band_at(sls, F, n, y0, nu0, scale=sc)
+        sens[f"scale_{sc}"] = dict(inf=r["inf"], sup=r["sup"], width=r["width"],
+                                   tighten=1 - r["width"] / c96["ctl_width"])
+        log(f"      {sc:>5}  [{r['inf']:+.8f}, {r['sup']:+.8f}]  width {r['width']:.8f}  "
+            f"tighten {100*(1-r['width']/c96['ctl_width']):>7.3f}%")
     out["C4"] = sens
-
-    # -------------------------------------------------------------------- C5
-    log()
-    log("=" * 78)
-    log("C5  LP DUALITY GAP ON THE CONSTRAINED LEG, AND THE VIX ROW PRICES")
-    log("=" * 78)
-    for n in sorted(band):
-        log(f"  n={n:>4}  |primal - dual| = {abs(band[n]['dual_gap']):.3e}")
-    r = chain(sls, F, 96, y0, nu0, maximise=True)
-    d = np.array(r["nu_duals"])
-    log(f"  nu-row multipliers at n=96: min {d.min():+.6e}  max {d.max():+.6e}  "
-        f"|.| sum {np.abs(d).sum():.6e}")
-    log("  (these are the prices the superhedge pays for each VIX-marginal row;")
-    log("   they are the marginal value of the VIX information, atom by atom.)")
-    out["C5"] = dict(nu_duals=r["nu_duals"])
 
     with open(os.path.join(RES, "vix_chain.json"), "w") as f:
         json.dump(out, f, indent=1, default=str)

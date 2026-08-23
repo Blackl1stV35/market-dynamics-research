@@ -260,13 +260,142 @@ against leg 2's 16.4%. A snapshot with SPX weeklies at those two Wednesdays woul
 same question with ~5× more of the product's uncertainty exposed to it. That is the single most
 valuable extension this round can name.
 
-## 4. The LP
+## 4. The LP (`p19d_logcontract.py`, `p19d_grids.py`)
 
-*(to be written)*
+### 4.1 The chain decomposition survives a leg-local constraint
 
-## 5. Feasibility
+**Lemma 4.1 (leg-local constraints decompose). PROVEN.** Let the cost be a chain cost
+`ξ = Σ_i f_i(x_{i−1}, x_i)` and let `𝒞` be any set of constraints that depends on `P` only through
+the pair law `π_k := law(X_{k−1}, X_k)` of one leg `k`. Then
 
-*(to be written)*
+>     sup{ E^P[ξ] : P ∈ Mart(µ), P ∈ 𝒞 }  =  Σ_{i≠k} M_i  +  M_k^𝒞 ,
+
+where `M_i := sup{E^π[f_i] : π ∈ Mart(µ_{i−1},µ_i)}` and `M_k^𝒞` is the same with `𝒞` imposed.
+
+*Proof.* (≤) Round 1 §5.2: under any admissible `P` the tower property makes each `law(X_{i−1},X_i)`
+a two-marginal martingale coupling, so `E^P[f_i] ≤ M_i`; and leg `k`'s pair law lies in `𝒞` by
+hypothesis, so `E^P[f_k] ≤ M_k^𝒞`. Sum. (≥) Take an optimal `π_i` per leg (`π_k` optimal for the
+constrained problem — the feasible set is a nonempty compact convex polytope, so the sup is
+attained) and compose the disintegrations into a Markov chain from `µ_0`. Its time-`i` law is `µ_i`
+by induction, it is a martingale, its leg-`k` pair law is exactly `π_k` and hence lies in `𝒞`, and its
+value is `Σ_{i≠k} M_i + M_k^𝒞`. ∎
+
+Everything below therefore prices legs 1, 3, 4 with round 1's untouched machinery and only leg 2 with
+the VIX rows. No cross-leg coupling is introduced.
+
+### 4.2 The two LP-representable consequences, and which one has teeth
+
+`(M)+(L)+(N)` of §1.3 involve the three-index object `law(X_W, Y_W, X_E)` (implemented as
+`leg_lp_vix`, `n_W·m·n_E` variables). Two **exact consequences** live on the much smaller two-index
+pair law, and it turns out they are what matters. Write `R := ln(X_E/X_W)` and `m(u) := E[R | X_W=u]`.
+
+> **Lemma 4.2 (the sandwich). PROVEN.** For every model consistent with the SPX marginals and the
+> CBOE identity (C′),
+>
+>     law( m(X_W) )   ≤_cx   ν   ≤_cx   law( R ) ,       with all three means equal.
+>
+> *Proof.* Right: `E[R | F_W] = Y_W` with `law(Y_W)=ν`, so conditional Jensen gives
+> `E[f(R)] ≥ E[f(Y_W)] = ν(f)` for convex `f` (equivalently, Strassen: `R` is a martingale increment
+> above `Y_W`). Left: `m(X_W) = E[R|X_W] = E[E[R|F_W]|X_W] = E[Y_W|X_W]` is a *further* conditioning
+> of `Y_W`, so `law(m(X_W)) ≤_cx law(Y_W) = ν`. Equality of means is (2.4i). ∎
+
+Both are **linear** in the pair law once written as call-price dominance on a threshold grid `{a_k}`
+with targets `C_k := ν((·−a_k)^+)`:
+
+| side | constraint | LP form |
+|---|---|---|
+| right (`lo`) | `E[(R−a_k)^+] ≥ C_k` | one dense row per `a_k` |
+| left (`hi`) | `Σ_i (m_i − a_k q_i)^+ ≤ C_k`, `m_i := Σ_j π_ij r_ij` | auxiliaries `s_{ik} ≥ m_i − a_k q_i ≥ 0`, `Σ_i s_{ik} ≤ C_k` |
+
+plus the single mean equality. Each is a *subset* of the true constraint set, so **every bound below
+is a valid outer bound**: the reported tightening is a lower bound on the true tightening.
+
+**Financial reading of the left side, which is the one that binds.** It says: *the SPX model's own
+`X_W`-conditional 30-day forward log-variance cannot be more dispersed across states of `X_W` than
+the VIX option market says the forward variance is.* A model-free SPX bound is free to make the
+conditional variance wildly state-dependent; the VIX smile forbids that. Note it is a genuinely
+*joint* statement — nothing about `µ_W` and `µ_E` alone implies it.
+
+### 4.3 The grid, and one artefact that had to be removed first
+
+The left side compares `m(u)` with `ν`'s support, so it is only meaningful if the discretisation can
+*represent* values of `m(u)` inside that support. On a **quantile** grid it cannot: the best `m(u)`
+achievable at `u` is the concave envelope of `ln` over the `v`-grid, and in the sparse tail cells of a
+quantile grid that envelope already sits at `−0.14` — an order of magnitude outside `ν`'s support
+`[−0.056, −0.00052]`. The constraint is then **spuriously infeasible**, and the three-index `per_il`
+formulation inherits the same defect.
+
+`p19d_grids.log_uniform_grids` fixes it: one grid **uniform in `ln x`**, spanning the union of the
+maturities' own `10⁻⁴` quantile ranges. Uniform spacing `h` bounds the artefact by `≈ h²/8` — at
+`n = 128` over a log-range of 1.6 that is `2×10⁻⁵`, two orders of magnitude *inside* `ν`'s support.
+
+Two nodes remain genuinely degenerate — the grid endpoints, where the martingale row admits only the
+absorbing coupling and forces `m = 0`. They are **excluded from the left-side sum** (deleting a
+nonnegative term only weakens the constraint, so the bound stays a valid outer bound); their combined
+`µ_W` mass is `2.7×10⁻⁶`, reported at every grid size.
+
+**The log-uniform grid also fixes the log moment**, which is what feasibility hangs on. Measured
+30-day forward log-contract vol implied by the *discretised* SPX marginals (`results/vix_leg_log.txt`,
+L0):
+
+| `n` | log-uniform grid | round 1's quantile grid |
+|---|---|---|
+| 32 | 18.0843 | 25.6095 |
+| 64 | 18.0818 | 22.5476 |
+| 96 | 18.0819 | 21.1953 |
+| 128 | 18.0819 | 20.4161 |
+| 192 | 18.0819 | 19.5703 |
+| 256 | 18.0819 | 19.1378 |
+| **continuum** | **18.1845** | 18.1845 |
+
+The quantile grid's own bias in this one moment is **1.0 to 7.4 vol points** and still 0.95 at
+`n = 256` — larger than the entire SPX/VIX discrepancy this round is about. The log-uniform grid is
+converged from `n = 64` and sits 0.10 vol points low (pure range truncation at `x ∈ [0.292, 1.485]`).
+
+## 5. Feasibility: does the real joint SPX/VIX constraint admit a model at all?
+
+This is the question §1.4 turned into a sharp one. `mean(ν)` must equal `µ_E(ln) − µ_W(ln)` *exactly*
+— not approximately — or **no** model reproduces both markets. Equivalently, in annualised vol
+points, the SPX-implied and VIX-implied 30-day forward log-contract variance must be the same number.
+
+### 5.1 The measurement (`results/vix_diag_log.txt` V3, `results/vix_chain_log.txt` C3)
+
+| side | value | annualised |
+|---|---|---|
+| SPX marginals, continuum SVI densities | `µ_E(ln) − µ_W(ln) = −0.00135894` | **18.1845** |
+| SPX marginals, the log-uniform LP grid (`n ≥ 64`) | `−0.00134365` | **18.0819** |
+| VIX options, full SVI extrapolation | `mean(ν) = −0.00141444` | **18.5521** |
+| VIX options, `\|k\| ≤ 2.0` (VIX ≤ 117) | `−0.00135984` | **18.1911** |
+| VIX options, quoted `k` only (`[−0.154, +1.233]`, VIX ∈ [15.0, 60]) | (§7 table) | (§7 table) |
+
+**The exact constraint is infeasible — but the discrepancy is smaller than the extrapolation
+uncertainty in the VIX side, so it is not a measured inconsistency.** With the full SVI wing the
+VIX side is `0.37` vol points *above* the SPX side; truncating the VIX call wing at the last quoted
+strike moves it `0.78` vol points *down*, i.e. the sign of the disagreement flips inside the
+extrapolation window. This snapshot therefore says: **SPX and VIX agree on the 30-day forward
+log-contract variance to within about ±0.4 vol points, and nothing sharper can be extracted from it.**
+
+That is a genuinely informative negative on Guyon's puzzle at *this* data quality: the famous
+SPX/VIX joint-calibration obstruction is not visible in the first moment at all. What is left to
+test is exactly what §4.2's sandwich tests — the *shape*.
+
+### 5.2 The protocol this forces, stated plainly
+
+Because the LP's mean row is an equality, `ν` is rescaled onto the LP's own discrete SPX log moment
+before every constrained solve:
+
+- **`mult` (base case):** `y ↦ y · (m_disc / mean(ν))`. Preserves the coefficient of variation of the
+  forward-variance law exactly — i.e. it keeps *all* the shape and none of the level.
+- **`add` (robustness):** `y ↦ y + (m_disc − mean(ν))`. Preserves the centred law, hence the absolute
+  variance.
+
+At the base case (`k_cap = 2.0`) the factor is **0.9881** — a 1.2% level adjustment, of which about
+half is the market gap and half is the grid's residual truncation. Every number in §6 is therefore
+an answer to a well-posed question that does **not** depend on the level:
+
+> **Does the SHAPE of the VIX-option-implied forward-variance law tighten the SPX cliquet bound?**
+
+The level question is answered in §5.1 and is: *not resolvable at this data quality.*
 
 ## 6. The bound
 

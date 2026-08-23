@@ -1,14 +1,14 @@
 """
-Round 3, step 2: the leg-[W,E] computation, where the VIX constraint actually acts.
+Round 3, step 2: the leg-[W,E] computation, where the VIX constraint acts.
 
-L0  setup and the nu atoms
+L0  setup, the nu atoms, and the log moments the LP will actually see
 L1  DEGENERATE CHECK: nu = a single atom at its own mean.  Then (N) says nothing
-    beyond the mean, and attempt 7's Lemma 2.4(i) says the mean is free.  The
-    constrained bound must therefore reproduce the unconstrained one EXACTLY.
-L2  grid convergence, unconstrained vs VIX-constrained, sup and inf
-L3  the cross-check: mode "per_l" against the (n_W*n_E)-variable convex-order LP
-L4  the per-(i,l) slack diagnostic
-L5  a forward-start call on the same leg -- the undiluted measure of the effect
+    beyond the mean, and attempt 7's Lemma 2.4(i) says the mean is free of the
+    plan.  The constrained bound must reproduce the unconstrained one EXACTLY.
+L2  which SIDE of the sandwich carries information
+L3  grid convergence of the leg bound
+L4  the per-(i,l) three-index formulation and its slack diagnostic
+L5  the undiluted measure: forward-start calls on the same leg
 """
 
 import json
@@ -24,14 +24,13 @@ import p19d_vixmarg as VM
 from p19b_chain import cliquet_leg, forward_start_leg, two_marginal_mot
 from p19b_inspect import RES
 from p19c_slices import forwards, load_slices_for
-from p19d_grids import per_maturity_grids
+from p19d_grids import log_moment_cont, log_uniform_grids, per_maturity_grids
 
 SEL = [(date(2026, 9, 16), "SPXW"), (date(2026, 10, 16), "SPX"),
        (date(2026, 12, 18), "SPX"), (date(2027, 3, 19), "SPX")]
 VIX_W = (date(2026, 9, 16), "VIX")
 CAP, FLOOR = 0.05, -0.05
-K_CAP = 2.0            # base case: SVI extrapolation of the VIX wing to VIX ~ 117
-M_ATOMS = 24
+K_CAP, M_ATOMS = 2.0, 24
 
 LOG = []
 
@@ -41,14 +40,8 @@ def log(m=""):
     LOG.append(str(m))
 
 
-def setup():
-    sls = load_slices_for(SEL, verbose=False)
-    vsl = VM.load_vix_slices([VIX_W], verbose=False)[0]
-    return sls, vsl, forwards(sls)
-
-
 def leg_data(sls, F, n):
-    gq = per_maturity_grids(sls[:2], n)
+    gq = log_uniform_grids(sls[:2], n)
     u, qu, _ = gq[0]
     v, qv, _ = gq[1]
     fmat = cliquet_leg(F, CAP, FLOOR)(2, u, v)
@@ -58,153 +51,168 @@ def leg_data(sls, F, n):
 
 def main():
     out = {}
-    sls, vsl, F = setup()
+    sls = load_slices_for(SEL, verbose=False)
+    F = forwards(sls)
+    vsl = VM.load_vix_slices([VIX_W], verbose=False)[0]
     th_v, Fv = vsl["svi"]["theta"], vsl["F"]
 
     log("=" * 78)
     log("L0  SETUP")
     log("=" * 78)
-    y0, nu0, ninfo = LC.nu_from_vix(th_v, Fv, M_ATOMS, k_cap=K_CAP)
-    log(f"  nu: {ninfo['n_atoms']} atoms, k_cap {K_CAP}, VIX support "
-        f"[{ninfo['vix_min']:.2f}, {ninfo['vix_max']:.2f}]")
-    log(f"      E[V] continuum {ninfo['EV_cont']:.8f}  discretised {ninfo['EV_disc']:.8f}  "
-        f"(rel {ninfo['EV_disc']/ninfo['EV_cont']-1:+.2e})")
-    log(f"      mean(nu) = {float(nu0 @ y0):.8f}   sd(nu) = "
-        f"{float(np.sqrt(nu0 @ (y0 - nu0@y0)**2)):.8f}   "
-        f"cv = {float(np.sqrt(nu0 @ (y0 - nu0@y0)**2) / abs(nu0@y0)):.4f}")
-    out["L0"] = dict(nu_info=ninfo, mean_nu=float(nu0 @ y0),
-                     sd_nu=float(np.sqrt(nu0 @ (y0 - nu0 @ y0) ** 2)))
+    y0, nu0, ni = LC.nu_from_vix(th_v, Fv, M_ATOMS, k_cap=K_CAP)
+    mnu = float(nu0 @ y0)
+    log(f"  nu: {ni['n_atoms']} atoms, k_cap {K_CAP} (k in [{ni['k_lo']:.3f},{ni['k_hi']:.3f}]),"
+        f" VIX support [{ni['vix_min']:.2f}, {ni['vix_max']:.2f}]")
+    log(f"      E[V] cont {ni['EV_cont']:.8f} disc {ni['EV_disc']:.8f} "
+        f"(rel {ni['EV_disc']/ni['EV_cont']-1:+.2e})  mean(nu) {mnu:.8f}")
+    mc = log_moment_cont(sls[1]["svi"]["theta"]) - log_moment_cont(sls[0]["svi"]["theta"])
+    log(f"      continuum m_SPX {mc:.8f}  ->  market level gap  mean(nu)/m_SPX = {mnu/mc:.6f}")
+    log()
+    log("  log moment on the LOG-UNIFORM grid (uniform in ln x; the round-1 quantile")
+    log("  grid's own bias in this moment was larger than the whole SPX/VIX gap):")
+    log(f"  {'n':>5} {'m_disc(logunif)':>17} {'vol':>9} {'m_disc(quantile)':>18} {'vol':>9}")
+    lm = {}
+    for n in (32, 64, 96, 128, 192, 256):
+        _, _, _, _, _, md = leg_data(sls, F, n)
+        gq2 = per_maturity_grids(sls[:2], n)
+        md2 = float(gq2[1][1] @ np.log(gq2[1][0])) - float(gq2[0][1] @ np.log(gq2[0][0]))
+        vol = 100 * np.sqrt(-2 * md / LC.TAU)
+        vol2 = 100 * np.sqrt(-2 * md2 / LC.TAU)
+        lm[n] = dict(logunif=md, logunif_vol=vol, quantile=md2, quantile_vol=vol2)
+        log(f"  {n:>5} {md:>17.8f} {vol:>9.4f} {md2:>18.8f} {vol2:>9.4f}")
+    log(f"  continuum: {mc:.8f}   vol {100*np.sqrt(-2*mc/LC.TAU):.4f}")
+    out["L0"] = dict(nu_info=ni, mean_nu=mnu, m_spx_cont=mc, logmoments=lm)
 
     # ------------------------------------------------------------------- L1
     log()
     log("=" * 78)
     log("L1  DEGENERATE CHECK: a one-atom nu must change NOTHING")
     log("=" * 78)
-    n = 64
+    n = 96
     u, qu, v, qv, fmat, m_disc = leg_data(sls, F, n)
     deg = {}
     for maxi in (True, False):
         r0 = two_marginal_mot(u, qu, v, qv, fmat, maximise=maxi)
-        y1 = np.array([m_disc])
-        nu1 = np.array([1.0])
-        r1 = LC.leg_lp_vix(u, qu, v, qv, y1, nu1, fmat, mode="per_l", maximise=maxi)
-        r2 = LC.leg_lp_vix(u, qu, v, qv, y1, nu1, fmat, mode="per_il", maximise=maxi)
-        p2 = f"{r2['value']:.12f} (diff {r2['value']-r0['value']:+.2e})" if r2["ok"]             else "INFEASIBLE (grid artefact -- see L4)"
-        log(f"  {'sup' if maxi else 'inf'}: unconstrained {r0['value']:.12f}  "
-            f"per_l {r1['value']:.12f} (diff {r1['value']-r0['value']:+.2e})  "
-            f"per_il {p2}")
-        deg["sup" if maxi else "inf"] = dict(unc=r0["value"], per_l=r1["value"],
-                                             per_il=r2.get("value"))
+        y1, nu1 = np.array([m_disc]), np.array([1.0])
+        r1 = LC.leg_lp_sandwich(u, qu, v, qv, y1, nu1, fmat, maximise=maxi)
+        r2 = LC.leg_lp_vix(u, qu, v, qv, y1, nu1, fmat, mode="per_l", maximise=maxi)
+        log(f"  {'sup' if maxi else 'inf'}: unconstrained {r0['value']:.12f}   "
+            f"sandwich {r1['value']:.12f} (diff {r1['value']-r0['value']:+.2e})   "
+            f"3-index per_l {r2['value']:.12f} (diff {r2['value']-r0['value']:+.2e})")
+        deg["sup" if maxi else "inf"] = dict(unc=r0["value"], sandwich=r1["value"],
+                                             per_l=r2["value"])
     out["L1"] = deg
 
     # ------------------------------------------------------------------- L2
     log()
     log("=" * 78)
-    log("L2  GRID CONVERGENCE: leg 2 bound, unconstrained vs VIX-constrained (per_l)")
+    log("L2  WHICH SIDE OF THE SANDWICH CARRIES INFORMATION?")
     log("=" * 78)
-    log(f"  {'n':>5} {'m_disc':>13} {'scale':>7} {'unc inf':>12} {'unc sup':>12} "
-        f"{'unc width':>11} {'vix inf':>12} {'vix sup':>12} {'vix width':>11} "
-        f"{'tighten':>9} {'gap':>10} {'s':>7}")
-    conv = {}
-    for n in (32, 48, 64, 96, 128, 192, 256):
-        t0 = time.time()
+    log("     law( E[R|X_W] )  <=_cx  nu  <=_cx  law(R),   R := ln(X_E/X_W)")
+    log("     'lo' = the RIGHT inequality (Strassen);  'hi' = the LEFT one (Jensen)")
+    sides = {}
+    for n in (64, 96, 128):
         u, qu, v, qv, fmat, m_disc = leg_data(sls, F, n)
-        y2, sinfo = LC.rescale_nu(y0, nu0, m_disc, "mult")
-        row = dict(n=n, m_disc=m_disc, scale=sinfo["factor"])
+        y2, si = LC.rescale_nu(y0, nu0, m_disc, "mult")
+        row = {"scale": si["factor"]}
         for maxi in (True, False):
-            k = "sup" if maxi else "inf"
-            r0 = two_marginal_mot(u, qu, v, qv, fmat, maximise=maxi)
-            r1 = LC.leg_lp_vix(u, qu, v, qv, y2, nu0, fmat, mode="per_l", maximise=maxi)
-            row[f"unc_{k}"] = r0["value"] if r0["ok"] else None
-            row[f"vix_{k}"] = r1["value"] if r1["ok"] else None
-            row[f"gap_{k}"] = r1.get("dual_gap")
-            row[f"ok_{k}"] = bool(r1["ok"])
-        uw = row["unc_sup"] - row["unc_inf"]
-        vw = row["vix_sup"] - row["vix_inf"]
-        row["unc_width"], row["vix_width"] = uw, vw
-        row["tighten"] = 1.0 - vw / uw
-        row["wall"] = time.time() - t0
-        conv[n] = row
-        log(f"  {n:>5} {m_disc:>+13.8f} {sinfo['factor']:>7.4f} {row['unc_inf']:>12.8f} "
-            f"{row['unc_sup']:>12.8f} {uw:>11.8f} {row['vix_inf']:>12.8f} "
-            f"{row['vix_sup']:>12.8f} {vw:>11.8f} {100*row['tighten']:>8.3f}% "
-            f"{max(abs(row['gap_sup']), abs(row['gap_inf'])):>10.1e} {row['wall']:>6.1f}")
+            kk = "sup" if maxi else "inf"
+            row[f"unc_{kk}"] = two_marginal_mot(u, qu, v, qv, fmat, maximise=maxi)["value"]
+            for sd, nm in ((("lo",), "lo"), (("hi",), "hi"), (("lo", "hi"), "both")):
+                r = LC.leg_lp_sandwich(u, qu, v, qv, y2, nu0, fmat, maximise=maxi, sides=sd)
+                row[f"{nm}_{kk}"] = r["value"] if r["ok"] else None
+                row["excl_rows"] = r.get("n_rows_excluded")
+                row["excl_mass"] = r.get("excluded_mass")
+        sides[n] = row
+        log(f"  n={n:>4} scale {si['factor']:.4f}  excluded rows {row['excl_rows']} "
+            f"(mass {row['excl_mass']:.2e})")
+        for kk in ("inf", "sup"):
+            log(f"        {kk}: unc {row[f'unc_{kk}']:+.8f}  lo-only {row[f'lo_{kk}']:+.8f}  "
+                f"hi-only {row[f'hi_{kk}']:+.8f}  both {row[f'both_{kk}']:+.8f}")
         sys.stdout.flush()
-    out["L2"] = conv
+    out["L2"] = sides
 
     # ------------------------------------------------------------------- L3
     log()
     log("=" * 78)
-    log("L3  CROSS-CHECK: mode 'per_l'  ==  the convex-order LP  nu <=_cx law(ln(X_E/X_W))")
+    log("L3  GRID CONVERGENCE OF THE LEG BOUND")
     log("=" * 78)
-    xc = {}
-    for n in (32, 48, 64, 96, 128):
+    log(f"  {'n':>5} {'unc inf':>12} {'unc sup':>12} {'unc width':>11} {'vix inf':>12} "
+        f"{'vix sup':>12} {'vix width':>11} {'tighten':>9} {'wall':>7}")
+    conv = {}
+    for n in (32, 48, 64, 96, 128, 160, 192):
+        t0 = time.time()
         u, qu, v, qv, fmat, m_disc = leg_data(sls, F, n)
-        y2, _ = LC.rescale_nu(y0, nu0, m_disc, "mult")
-        rowd = {}
+        y2, si = LC.rescale_nu(y0, nu0, m_disc, "mult")
+        row = dict(scale=si["factor"], m_disc=m_disc)
         for maxi in (True, False):
-            k = "sup" if maxi else "inf"
-            a = LC.leg_lp_vix(u, qu, v, qv, y2, nu0, fmat, mode="per_l", maximise=maxi)
-            b = LC.leg_lp_convex_order(u, qu, v, qv, y2, nu0, fmat, maximise=maxi)
-            rowd[k] = dict(per_l=a["value"] if a["ok"] else None,
-                           cx=b["value"] if b["ok"] else None,
-                           diff=(a["value"] - b["value"]) if (a["ok"] and b["ok"]) else None,
-                           wall_per_l=a["wall"], wall_cx=b["wall"])
-        xc[n] = rowd
-        log(f"  n={n:>4}  sup: per_l {rowd['sup']['per_l']:.10f}  cx {rowd['sup']['cx']:.10f}  "
-            f"diff {rowd['sup']['diff']:+.2e}   |  inf: per_l {rowd['inf']['per_l']:.10f}  "
-            f"cx {rowd['inf']['cx']:.10f}  diff {rowd['inf']['diff']:+.2e}")
+            kk = "sup" if maxi else "inf"
+            row[f"unc_{kk}"] = two_marginal_mot(u, qu, v, qv, fmat, maximise=maxi)["value"]
+            r = LC.leg_lp_sandwich(u, qu, v, qv, y2, nu0, fmat, maximise=maxi)
+            row[f"vix_{kk}"] = r["value"] if r["ok"] else None
+        uw = row["unc_sup"] - row["unc_inf"]
+        vw = row["vix_sup"] - row["vix_inf"]
+        row.update(unc_width=uw, vix_width=vw, tighten=1 - vw / uw, wall=time.time() - t0)
+        conv[n] = row
+        log(f"  {n:>5} {row['unc_inf']:>+12.8f} {row['unc_sup']:>+12.8f} {uw:>11.8f} "
+            f"{row['vix_inf']:>+12.8f} {row['vix_sup']:>+12.8f} {vw:>11.8f} "
+            f"{100*row['tighten']:>8.3f}% {row['wall']:>6.1f}s")
         sys.stdout.flush()
-    out["L3"] = xc
+    out["L3"] = conv
 
     # ------------------------------------------------------------------- L4
     log()
     log("=" * 78)
-    log("L4  THE per-(i,l) SLACK DIAGNOSTIC (is the stronger conditioning feasible?)")
+    log("L4  THE THREE-INDEX (X_W, Y_W, X_E) FORMULATION, AND ITS SLACK DIAGNOSTIC")
     log("=" * 78)
-    log(f"  {'n':>5} {'cells':>7} {'dropped':>8} {'drop mass':>11} {'min L1 slack':>14} "
-        f"{'max row':>11} {'rel to |m|':>11}")
-    sl4 = {}
-    for n in (32, 48, 64, 96, 128):
+    log("  per_l  = (L) conditioned on Y_W only;  per_il = on (X_W, Y_W).")
+    log(f"  {'n':>5} {'per_l sup':>13} {'per_l inf':>13} {'vs unc':>10} "
+        f"{'per_il min L1 slack':>21} {'dropped cells':>14}")
+    thr = {}
+    for n in (32, 48, 64):
         u, qu, v, qv, fmat, m_disc = leg_data(sls, F, n)
         y2, _ = LC.rescale_nu(y0, nu0, m_disc, "mult")
-        r = LC.leg_lp_vix(u, qu, v, qv, y2, nu0, fmat, mode="per_il",
-                          maximise=True, minimise_slack=True)
-        sl4[n] = {k: r.get(k) for k in ("min_total_slack", "max_abs_row_slack",
-                                        "n_cells_total", "n_cells_dropped",
-                                        "dropped_mass", "wall")}
-        sl4[n]["rel"] = r["min_total_slack"] / abs(m_disc)
-        log(f"  {n:>5} {r['n_cells_total']:>7} {r['n_cells_dropped']:>8} "
-            f"{r['dropped_mass']:>11.3e} {r['min_total_slack']:>14.6e} "
-            f"{r['max_abs_row_slack']:>11.3e} {sl4[n]['rel']:>11.3e}")
+        a = LC.leg_lp_vix(u, qu, v, qv, y2, nu0, fmat, mode="per_l", maximise=True)
+        b = LC.leg_lp_vix(u, qu, v, qv, y2, nu0, fmat, mode="per_l", maximise=False)
+        c = LC.leg_lp_vix(u, qu, v, qv, y2, nu0, fmat, mode="per_il", maximise=True,
+                          minimise_slack=True)
+        u0 = two_marginal_mot(u, qu, v, qv, fmat, maximise=True)["value"]
+        i0 = two_marginal_mot(u, qu, v, qv, fmat, maximise=False)["value"]
+        thr[n] = dict(per_l_sup=a.get("value"), per_l_inf=b.get("value"),
+                      unc_sup=u0, unc_inf=i0,
+                      slack=c.get("min_total_slack"),
+                      dropped=c.get("n_cells_dropped"), cells=c.get("n_cells_total"))
+        log(f"  {n:>5} {a['value']:>13.8f} {b['value']:>13.8f} "
+            f"{max(abs(a['value']-u0), abs(b['value']-i0)):>10.1e} "
+            f"{c['min_total_slack']:>21.6e} {c['n_cells_dropped']:>6}/{c['n_cells_total']:<7}")
         sys.stdout.flush()
-    out["L4"] = sl4
+    out["L4"] = thr
 
     # ------------------------------------------------------------------- L5
     log()
     log("=" * 78)
-    log("L5  THE UNDILUTED MEASURE: a forward-start call on the SAME leg")
+    log("L5  THE UNDILUTED MEASURE: forward-start calls on the SAME leg (n = 128)")
     log("=" * 78)
     n = 128
     u, qu, v, qv, _, m_disc = leg_data(sls, F, n)
     y2, _ = LC.rescale_nu(y0, nu0, m_disc, "mult")
-    fs = {}
     log(f"  {'strike':>7} {'unc inf':>12} {'unc sup':>12} {'unc width':>11} "
         f"{'vix inf':>12} {'vix sup':>12} {'vix width':>11} {'tighten':>9}")
+    fs = {}
     for k in (0.96, 0.98, 1.00, 1.02, 1.04):
         fmat = forward_start_leg(F, 2, k)(2, u, v)
         row = {}
         for maxi in (True, False):
             kk = "sup" if maxi else "inf"
             row[f"unc_{kk}"] = two_marginal_mot(u, qu, v, qv, fmat, maximise=maxi)["value"]
-            r1 = LC.leg_lp_vix(u, qu, v, qv, y2, nu0, fmat, mode="per_l", maximise=maxi)
-            row[f"vix_{kk}"] = r1["value"]
+            r = LC.leg_lp_sandwich(u, qu, v, qv, y2, nu0, fmat, maximise=maxi)
+            row[f"vix_{kk}"] = r["value"] if r["ok"] else None
         uw = row["unc_sup"] - row["unc_inf"]
         vw = row["vix_sup"] - row["vix_inf"]
-        row["tighten"] = 1.0 - vw / uw if uw > 0 else None
+        row["tighten"] = 1 - vw / uw if uw > 1e-14 else None
         fs[k] = row
-        log(f"  {k:>7.2f} {row['unc_inf']:>12.8f} {row['unc_sup']:>12.8f} {uw:>11.8f} "
-            f"{row['vix_inf']:>12.8f} {row['vix_sup']:>12.8f} {vw:>11.8f} "
+        log(f"  {k:>7.2f} {row['unc_inf']:>+12.8f} {row['unc_sup']:>+12.8f} {uw:>11.8f} "
+            f"{row['vix_inf']:>+12.8f} {row['vix_sup']:>+12.8f} {vw:>11.8f} "
             f"{100*row['tighten']:>8.3f}%")
         sys.stdout.flush()
     out["L5"] = fs
