@@ -13,8 +13,82 @@ re-implemented**.
 
 ---
 
-> **VERDICT: (pending — this is a skeleton committed early per the round's output-management
-> discipline; every section below is filled in as it is measured.)**
+> **VERDICT: both fixes work, the dated future works better, and neither recovers the pathwise
+> guarantee — because the guarantee was never the estimator's to give. Round 2's superhedge has a
+> 1st-percentile slack of `+0.1 bp of notional`. To restore its 3/275 record the entire cost of
+> running it would have to be under a tenth of a basis point. The option strips alone cost 22.3 bp.
+> A *perfect* carry forecast still leaves 70–79 of 275 trials losing money. Do not build the bot
+> yet — run round 3's own untested call-spread reformulation first, because a wider band is a
+> thicker pathwise margin and that is the only lever left that could move the fee floor.**
+>
+> **What the fixes are worth, measured against an honest baseline rather than round 2's published
+> one.** Round 2's forward extrapolates **one UTC day's** perpetual funding flat over 60 days — and
+> it reads the wrong day: `carry_d` sums day `t`'s own `interest_1h` records, complete only at 24:00
+> UTC on day `t`, while `S_t` is the level at 00:00. **A one-day look-ahead, through four independent
+> audits**, because round 2's C5 corrupts index *levels* and the defect is in the *funding series*.
+> §5's new day-resolved test moves round 2's `F_E` by **\$517** and its `sup` by **59 bp of notional**
+> by corrupting day `t` alone, and moves nothing else. Removing the peek makes the baseline *worse*
+> (forecast-error dispersion **98.5 → 124.5 bp**), which is the direction a look-ahead is expected to
+> bias a result.
+>
+> | | `fund_net` sd | loss rate | worst trial |
+> |---|---|---|---|
+> | `last` — round 2's estimator, peek removed | 124.5 bp | 65/275 (23.6%) | −226 bp |
+> | **(a) trailing 30-day mean** | 88.1 bp | 55/275 (20.0%) | −99 bp |
+> | **(b) dated futures, perp implementation** | **66.5 bp** | **38/275 (13.8%)** | **−94 bp** |
+> | **(b) dated futures, futures implementation** | **49.5 bp** | 53/275 (19.3%) | −96 bp |
+> | *(round 2, frictionless)* | — | *3/275 (1.1%)* | *−0.8 bp* |
+>
+> **(b) wins structurally, not statistically**: a trailing mean is still a forecast, a dated future
+> is a price, and when the legs are run on it the static legs' carry credit and cost are *the same
+> number* and cancel identically — which is why its dispersion sits *below* the 62.4 bp irreducible
+> floor of any perpetual-funding forecast. `N` was swept, not assumed (flat from 30 to 90).
+> **`53/275` is the most defensible number here**: `fut`'s 38 is partly a ~19.5 bp/leg basis carry
+> trade the accounting harvests by crediting futures basis while paying perpetual funding, and
+> `futlock` both forgoes that and pays 6 bp more because two dated futures do not net into one
+> perpetual.
+>
+> **Round 3's audit item B5 — "no historical dated-futures basis … cannot be measured with the data in
+> this repository" — is false, and closing it took one line of API behaviour.**
+> `get_instruments(expired=true)` returns only instruments that expired in the last **day** (probed:
+> exactly one row), but `get_tradingview_chart_data` serves the **full history of an expired dated
+> future when named explicitly**. **294 instruments, 14,145 traded bars, 100% coverage of all 275
+> dates with both horizons bracketed and never extrapolated.** And on the live chain the
+> maturity-matched contracts *exist at exactly the structure's own expiries* — `BTC-25SEP26` at
+> **0.32 bp** of quoted spread and \$434m open interest — and agree with round 2's independent
+> parity-implied leg forward to **0.55 bp**. Round 3's §6.3, which had no committed script and which
+> its own audit could not reproduce, **reproduces to two decimals** (127.65 / 86.22 / 62.97 bp) once
+> the sample is pinned, and is now committed as code.
+>
+> **One defect of this round's own, found by a plausibility check rather than by any test in the
+> suite, and re-run rather than tidied away.** Deribit's daily chart bars are **08:00-UTC aligned**.
+> Mixing them with the midnight-aligned funding archive gave an **eight-hour look-ahead** and a
+> **158 bp spurious basis** — on 2021-04-22 a contract expiring *in eight hours* appeared 7% below
+> spot. It **cancels in `b(60) − b(30)`**, which is exactly and only what the LP payoff sees, so the
+> *bound* was never wrong — only the hedge. Fixed, dispersion **164/176 → 57/49 bp**, all 275 dates
+> re-solved. **A no-look-ahead test only covers the inputs it actually perturbs.**
+>
+> **Why no forward can fix this, as a theorem rather than an observation.** An optimal superhedge
+> **touches the payoff exactly on the optimal coupling's support** — complementary slackness; round
+> 2's own C1 measures the minimum node slack at `−1.7e−15`. A neutral, marginal-consistent reference
+> measure puts **23.32%** of its mass within 29 bp of that contact set, against a **measured 25.5%**
+> of realised paths below 29 bp of slack: **the LP's geometry predicts the empirical violation rate
+> to within two percentage points**, from opposite directions, one with no market data and one with
+> no LP geometry. The contact set is **3.40–3.57% wide across 69 dates and a 3× DVOL range**.
+>
+> > **A tighter model-free bound has a thinner pathwise margin** — the bound is tight *because* the
+> > hedge touches the payoff, and it is where it touches that the guarantee has no economic room.
+> > Round 2's headline achievement, an unusually tight band (`0.36×` its midpoint against `30×` for
+> > the 4-leg cliquet), **is what makes its guarantee fragile to costs.** This is the *second*
+> > trade-off of this shape the bridge has found: round 3's §6.2 put model-free **width** against
+> > hedge **boundedness**; this round puts model-free **tightness** against **cost-robustness**.
+>
+> **What did get repaired, and it is not nothing.** Round 3's measure-free result goes from
+> `0.42 σ` back to **`0.66 σ`** (`0.55 σ` on the sober `futlock` reading, against round 2's own
+> uncosted `0.60 σ`), all 28 variant × bundle rows inside the bound; the cost-widened band from
+> ×1.134 to **×1.063**; and the **worst-case trial from −329 bp to −94 bp, a 3.5× improvement**, with
+> the 5th percentile from −60 bp to −26 bp. **Costs no longer meaningfully weaken the measure-free
+> result. The pathwise character is still gone, and it is gone for a reason that lives in the LP.**
 
 ---
 
