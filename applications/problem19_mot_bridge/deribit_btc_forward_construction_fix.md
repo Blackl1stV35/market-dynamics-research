@@ -1263,11 +1263,22 @@ python run_fwd_backtest.py 96 7 r2,last,trail7,trail30,trail60,fut,futlock 0 6
 #      ... parts 1,2,3,4,5 ...
 python run_fwd_merge.py                     # -> fwd_backtest_btc.json + L0
 
+# 4b. OPTIONAL, and the path this round actually took: re-solve a SUBSET of
+#     variants into a tagged file and fold it back.  This is how the two
+#     dated-futures rows were re-run after the 08:00 fix of section 2.4
+#     without re-solving the five funding-rate rows.  The fold refuses to
+#     proceed unless every forward-INDEPENDENT field is bit-identical.
+python run_fwd_backtest.py 96 7 fut,futlock 0 1 futfix
+python run_fwd_vmerge.py futfix             # -> fwd_vmerge_btc_futfix_log.txt
+
 # 5. every table in sections 4 and 6, as pure post-processing of step 4.
 python run_fwd_report.py                    # -> fwd_report_btc_log.txt
 
-# 6. the mechanical no-look-ahead test (section 5).  ~3 min.
+# 6. the mechanical no-look-ahead test (section 5).  ~4 min.
 python run_fwd_c5.py 96                     # -> fwd_c5_btc_log.txt
+
+# 7. the complementary-slackness diagnostic behind section 6.2.  ~2 min.
+python run_fwd_tightness.py 96 28           # -> fwd_tightness_btc_log.txt
 ```
 
 **`futlock` shares `fut`'s LP solve.** The two variants differ only in how the forward legs are
@@ -1282,8 +1293,9 @@ readable check that the caching is doing what it claims.
 the `SPX_FS` constants that fix the vol-matched strike), and **`p19g_costs.py` in its entirety and
 unmodified** — every fee rate, the 12.5%-of-premium cap, the Carr–Madan strip decomposition, the
 delivery-fee pricer and the slippage brackets are round 3's, byte for byte. **New in this round**:
-`p19h_forward.py`, `p19h_futcurve.py`, `p19h_variants.py`, `p19h_fetch_futures.py`, and the five
-`run_fwd_*.py` drivers.
+`p19h_forward.py`, `p19h_futcurve.py`, `p19h_variants.py`, `p19h_fetch_futures.py`, and the eight
+`run_fwd_*.py` drivers (`estimators`, `futcheck`, `backtest`, `merge`, `vmerge`, `report`, `c5`,
+`tightness`).
 
 **No file from rounds 1, 2 or 3 was modified.** `run_fwd_backtest.py` re-implements the per-date
 loop for the same reason round 3 did (it needs the hedge's `phi`, `psi`, `delta` vectors, and it
