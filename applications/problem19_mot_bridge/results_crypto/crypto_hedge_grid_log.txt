@@ -1,0 +1,21 @@
+H6  continuum evaluation of the LP dual hedge: three extensions, four grids
+    48 dates (4-weekly), cap 14.17%
+
+        n         mode  n dates   viol   min slack  mean slack  node slack
+       48       interp       46      4   -0.107385   +0.024969   -2.83e-15
+       48   delta_step       46      3   -0.097096   +0.025188   -2.83e-15
+       48         snap       46     10   -0.128598   +0.024187   -2.83e-15
+       96       interp       46      3   -0.038666   +0.026866   -1.33e-14
+       96   delta_step       46      3   -0.033949   +0.026599   -1.33e-14
+       96         snap       46     10   -0.038625   +0.025571   -1.33e-14
+      192       interp       46      2   -0.001463   +0.028669   -2.20e-14
+      192   delta_step       46      1   -0.001463   +0.028834   -2.20e-14
+      192         snap       46      7   -0.011902   +0.028227   -2.20e-14
+      288       interp       46      0   +0.000000   +0.028870   -4.26e-09
+      288   delta_step       46      0   +0.000000   +0.028933   -4.26e-09
+      288         snap       46      3   -0.010070   +0.029248   -4.26e-09
+
+    Reading: if 'interp' violations shrink with n while 'snap' never violates,
+    the effect is a continuum-extension artefact of the discrete dual, not a
+    failure of the superhedging theorem -- which is stated for the discrete
+    state space the LP actually solves.

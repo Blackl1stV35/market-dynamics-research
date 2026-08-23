@@ -27,12 +27,17 @@ import numpy as np
 from p19b_svi import durrleman_g
 from p19e_backtest import load_dvol, load_index
 from p19e_deribit import RES, dump_log, load_chain, log, spot_index
+
+
+def _LOG_APPEND(r):
+    from p19e_deribit import _LOG
+    _LOG.append(r)
 from p19e_hedge import (calibrate_to_dvol, leg_hedge, marginals_for,
                         scale_theta)
 from p19e_slices import build_slice, fit_slice
 
 CCY, CAP, H1D, H2D = "btc", 0.1417, 30, 60
-STEP = 28                      # 4-weekly subsample, ~69 dates, so 4 grid sizes fit
+STEP = 42                      # 6-weekly subsample, ~46 dates, so 4 grid sizes fit
 
 rows, asof, stamp = load_chain(CCY)
 S0 = spot_index(CCY)
@@ -57,13 +62,14 @@ def evaluate(g, phi, psi, dlt, u, v, mode):
     return float(p + q + d * (v - u))
 
 
+_LOGROWS = []
 OUT = {}
 log("H6  continuum evaluation of the LP dual hedge: three extensions, four grids")
 log(f"    {len(dates)} dates (4-weekly), cap {100*CAP:.2f}%")
 log("")
 log(f"    {'n':>5} {'mode':>12} {'n dates':>8} {'viol':>6} {'min slack':>11} "
     f"{'mean slack':>11} {'node slack':>11}")
-for NG in (48, 96, 192, 384):
+for NG in (48, 96, 192, 288):
     recs = {m: [] for m in ("interp", "delta_step", "snap")}
     nodemin = 0.0
     used = 0
@@ -97,12 +103,16 @@ for NG in (48, 96, 192, 384):
                                     XW, XE, m) - xi)
     for m in ("interp", "delta_step", "snap"):
         a = np.array(recs[m])
-        log(f"    {NG:5d} {m:>12} {used:8d} {int((a < -1e-12).sum()):6d} "
-            f"{a.min():+11.6f} {a.mean():+11.6f} {nodemin:+11.2e}")
+        print(f"    {NG:5d} {m:>12} {used:8d} {int((a < -1e-12).sum()):6d} "
+              f"{a.min():+11.6f} {a.mean():+11.6f} {nodemin:+11.2e}", flush=True)
+        _LOGROWS.append(f"    {NG:5d} {m:>12} {used:8d} {int((a < -1e-12).sum()):6d} "
+                        f"{a.min():+11.6f} {a.mean():+11.6f} {nodemin:+11.2e}")
         OUT.setdefault(str(NG), {})[m] = dict(n=used, n_viol=int((a < -1e-12).sum()),
                                               min=float(a.min()), mean=float(a.mean()),
                                               node_min=float(nodemin))
 
+for _r in _LOGROWS:
+    _LOG_APPEND(_r)
 log("")
 log("    Reading: if 'interp' violations shrink with n while 'snap' never violates,")
 log("    the effect is a continuum-extension artefact of the discrete dual, not a")

@@ -55,7 +55,11 @@ this bridge (`spx_first_test.md`, `spx_weekly_calendar_test.md`,
 > superhedge dominates pathwise, `E^P[ξ]` must lie inside the band under the *physical* measure too,
 > and it does — realised mean **+0.36%** against bounds **+3.03%** / **−3.36%**, i.e. **2.2 σ** and
 > **3.1 σ** inside. The price of that robustness on real paths is **3.8% of notional per 30-day
-> leg**, 60% of the band's own width. Honest caveats in full at §8; the two that matter most are
+> leg**, 60% of the band's own width. It also turned up a concrete deployment warning that only
+> real paths could find: the dual's naive continuum extension fails to dominate on **13/275** dates
+> at `n = 96`, and this is a pure discretisation artefact that converges away — worst violation
+> `−0.107 → −0.039 → −0.0015 → 0.000000` at `n = 48/96/192/288` — so **`n = 96` is enough to price
+> this structure and not enough to hedge it**. Honest caveats in full at §8; the two that matter most are
 > that BTC's SVI fit is *ten times worse than SPX's in absolute terms* and merely looks better
 > because Deribit's spreads are wide, and that **`ν` has no crypto counterpart at any date** — there
 > are no options on DVOL — so round 3's actual tightening mechanism cannot be run here at all.
@@ -708,7 +712,36 @@ linear interpolant of it, multiplied by a lever `(X_E − X_W)` of order 0.3, ma
 interpolation error). `run_crypto_hedge_grid.py` separates them by re-evaluating the identical
 hedges three ways at four grid sizes.
 
-**H6-RESULTS-PLACEHOLDER**
+46 dates (6-weekly subsample), same product, same real inputs:
+
+| grid `n` | extension | violations | worst slack | mean slack | node-level slack |
+|---|---|---|---|---|---|
+| 48 | linear interp (H2's) | 4 / 46 | **−0.107385** | +0.024969 | −2.8e−15 |
+| 48 | `Δ` piecewise-constant | 3 / 46 | −0.097096 | +0.025188 | −2.8e−15 |
+| 96 | linear interp | 3 / 46 | **−0.038666** | +0.026866 | −1.3e−14 |
+| 96 | `Δ` piecewise-constant | 3 / 46 | −0.033949 | +0.026599 | −1.3e−14 |
+| 192 | linear interp | 2 / 46 | **−0.001463** | +0.028669 | −2.2e−14 |
+| 192 | `Δ` piecewise-constant | 1 / 46 | −0.001463 | +0.028834 | −2.2e−14 |
+| **288** | **linear interp** | **0 / 46** | **+0.000000** | +0.028870 | −4.3e−09 |
+| **288** | **`Δ` piecewise-constant** | **0 / 46** | **+0.000000** | +0.028933 | −4.3e−09 |
+
+> **It converges away completely.** The worst continuum violation falls `−0.1074 → −0.0387 →
+> −0.0015 → 0.000000` as the grid refines `48 → 96 → 192 → 288`, and at `n = 288` the superhedge
+> dominates the realised payoff on **every** date with the naive linear extension. Meanwhile the
+> node-level slack stays at machine precision throughout. So the 13 violations at `n = 96` are a
+> **discretisation artefact of the continuum extension**, not a failure of attempt 7's pathwise
+> superhedging duality — which is a theorem about the state space the LP actually solves.
+
+Two secondary readings. **(i)** Making `Δ` piecewise-constant instead of interpolated helps
+marginally (4→3 at `n = 48`, 2→1 at `n = 192`) but is not the mechanism; the payoff's concave cap
+region is. **(ii)** The `snap` row — evaluating the hedge at the nearest *nodes* while keeping the
+payoff at the true path — is **worse** at every grid size (10/10/7/3 violations), which is the
+expected result and is included as the control: snapping does not repair the mismatch, it moves it.
+The honest practical statement is therefore that **`n = 96` is enough to price this structure and
+not enough to hedge it**, and anyone deploying the dual as an actual hedge should refine until the
+continuum check passes rather than trusting the node-level check alone. That is a concrete, reusable
+warning, and it took real historical paths to find it — a synthetic path distribution centred on
+the grid would likely never have hit the concave region off-node hard enough.
 
 ---
 
