@@ -456,16 +456,18 @@ for the wrong reason):
 
 | | what is corrupted | what must happen |
 |---|---|---|
-| **N1** | every funding record **and** every dated-futures bar dated strictly **after** the observation instant (24:00 UTC of day `t−1`) | `F_W`, `F_E`, `sup`, `inf`, `k_t`, `S_t` all **bit-identical** |
+| **N1** | every funding record **and** every dated-futures bar dated strictly **after** the observation instant (24:00 UTC of day `t−1`) | `F_W`, `F_E`, `sup`, `inf`, `k_t`, `S_t` all **bit-identical**, for every honest estimator |
 | **N2** | the same corruption | the realised funding cost **must move** — otherwise N1 is vacuous |
-| **N3** | records dated strictly **before** the observation instant | every averaging estimator and the futures curve **must move** |
+| **N1b** | **day `t` itself** — the 24 hours `carry_d` sums but which have not happened at the observation instant | **0** for every strictly-trailing estimator; **round 2's own must move**, and that movement *is* §1.4's look-ahead |
+| **N3** | **day `t−1`** — the last fully observed day | **> 0** for every estimator whose window contains it (`last`, every trailing mean, and the futures curve); **0** for `r2`, which reads day `t` |
 
-**N3 is new to this thread and it is the one that matters most here.** An estimator that silently
-ignored its own trailing window — a plausible off-by-one — would pass N1 *trivially*. N3 is what
-separates "correctly ex ante" from "not reading the data at all". Round 2's C5 had no analogue of
-it, and its own first version failed the N2-style teeth check (a common multiplicative corruption
-cancels in a ratio payoff) and reported its own failure; the corruption used here is **path-varying**
-from the start for exactly that reason.
+**N1b and N3 are new to this thread and they are the pair that matters.** N1 alone is passed
+*trivially* by an estimator that silently ignores its own trailing window — a plausible off-by-one.
+N3 is what separates "correctly ex ante" from "not reading the data at all"; N1b is the mechanical
+confirmation of §1.4, and the two together say the same thing from opposite sides: **round 2's
+forward reads the wrong day, not merely one day too few.** Round 2's own first C5 failed an
+N2-style teeth check (a common multiplicative corruption cancels in a ratio payoff) and reported its
+own failure; the corruption used here is **path-varying** from the start for exactly that reason.
 
 RESULTS_C5_PLACEHOLDER
 

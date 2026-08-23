@@ -75,10 +75,19 @@ def corrupt(ix, by, cut_idx, mode):
     ratio -- round 2's C5 learned that lesson the hard way and it is applied
     here from the start.
     """
+    def hit(j):
+        if mode == "after":
+            return j > cut_idx           # strictly the FUTURE of the observation
+        if mode == "at_obs":
+            return j == cut_idx          # exactly the observation day, t-1
+        if mode == "at_t":
+            return j == cut_idx + 1      # exactly day t -- what round 2 peeks at
+        raise ValueError(mode)
+
     ix2 = {}
     for j, d in enumerate(ds):
         lvl, car, nh = ix[d]
-        if (mode == "after" and j > cut_idx) or (mode == "before" and j < cut_idx):
+        if hit(j):
             f = float(np.exp(0.35 * np.sin(0.11 * (j - cut_idx)) + 0.20))
             ix2[d] = (lvl, car * f + 3.0e-5 * f, nh)
         else:
@@ -86,8 +95,7 @@ def corrupt(ix, by, cut_idx, mode):
     by2 = {}
     for d, lst in by.items():
         j = pos.get(d)
-        if j is not None and ((mode == "after" and j > cut_idx)
-                              or (mode == "before" and j < cut_idx)):
+        if j is not None and hit(j):
             f = float(np.exp(0.004 * np.sin(0.11 * (j - cut_idx)) + 0.0025))
             by2[d] = [(t, F * f, nm) for (t, F, nm) in lst]
         else:
@@ -129,8 +137,25 @@ log(f"    {len(TEST_DATES)} dates, each with its OWN future (and, separately, it
 log("    past) corrupted; a single global corruption would poison later dates'")
 log("    own trailing windows and the test would fail for the wrong reason.")
 log("")
-res = {"after": {}, "before": {}}
-for mode in ("after", "before"):
+res = {}
+MODEHDR = {
+    "after": ("N1/N2  corrupting each date's FUTURE (funding records and futures "
+              "bars dated\n       strictly AFTER the observation instant, i.e. day "
+              "index > t-1)",
+              "required: dF_W = dF_E = dsup = dinf = 0 EXACTLY for every honest "
+              "estimator;\n              d fund_gross > 0 (teeth)"),
+    "at_t": ("N1b    corrupting day t ITSELF -- the 24 hours round 2's `carry_d` "
+             "sums but\n       which have not happened at the observation instant "
+             "(section 1.4)",
+             "required: 0 for every strictly-trailing estimator; ROUND 2's OWN "
+             "MUST MOVE,\n              and that movement IS the look-ahead"),
+    "at_obs": ("N3     corrupting the OBSERVATION day t-1 -- the last fully "
+               "observed day",
+               "required: > 0 for every estimator whose window contains t-1 "
+               "(`last`, every\n              trailing mean, and the futures "
+               "curve); 0 for `r2`, which reads day t"),
+}
+for mode in ("after", "at_t", "at_obs"):
     agg = {v: dict(dF_W=0.0, dF_E=0.0, dsup=0.0, dinf=0.0, dgross=0.0)
            for v in VARIANTS}
     dk = 0.0
@@ -147,14 +172,8 @@ for mode in ("after", "before"):
                              ("inf", "dinf"), ("fund_gross", "dgross")):
                 agg[v][tag] = max(agg[v][tag], abs(pert[v][key] - base[v][key]))
     res[mode] = dict(agg=agg, dk=dk, dS=dS)
-    hdr = ("N1/N2  corrupting each date's FUTURE (records strictly AFTER the "
-           "observation instant)" if mode == "after" else
-           "N3     corrupting each date's PAST (records strictly BEFORE the "
-           "observation instant)")
+    hdr, req = MODEHDR[mode]
     log(hdr)
-    req = ("required: dF_W = dF_E = dsup = dinf = 0 EXACTLY; d fund_gross > 0 (teeth)"
-           if mode == "after" else
-           "required: dF_W, dF_E > 0 for every estimator that reads its trailing window")
     log(f"    {req}")
     log(f"    {'variant':16} {'max dF_W':>12} {'max dF_E':>12} {'max dsup':>12} "
         f"{'max dinf':>12} {'max d fund':>12}")
@@ -165,26 +184,38 @@ for mode in ("after", "before"):
     log(f"    {'max |d k_t|':16} {dk:12.3e}     {'max |d S_t|':16} {dS:12.3e}")
     log("")
 
+HONEST = [v for v in VARIANTS if v != "r2"]
 ok1 = all(res["after"]["agg"][v][t] == 0.0
-          for v in VARIANTS for t in ("dF_W", "dF_E", "dsup", "dinf"))
+          for v in HONEST for t in ("dF_W", "dF_E", "dsup", "dinf"))
 ok1 = ok1 and res["after"]["dk"] == 0.0 and res["after"]["dS"] == 0.0
 ok2 = all(res["after"]["agg"][v]["dgross"] > 0.0 for v in VARIANTS)
-ok3 = all(res["before"]["agg"][v]["dF_W"] > 0.0
-          for v in VARIANTS if v not in ("r2", "last"))
-log(f"N1  no look-ahead (nothing ex ante moves when the future is corrupted): "
-    f"{'PASS' if ok1 else 'FAIL'}")
-log(f"N2  the test has teeth (realised funding does move):                    "
+ok1b = all(res["at_t"]["agg"][v]["dF_W"] == 0.0 for v in HONEST)
+r2_moves = res["at_t"]["agg"]["r2"]["dF_W"] > 0.0
+ok3 = all(res["at_obs"]["agg"][v]["dF_W"] > 0.0
+          for v in VARIANTS if v != "r2")
+r2_still = res["at_obs"]["agg"]["r2"]["dF_W"] == 0.0
+
+log(f"N1   no look-ahead for the honest estimators "
+    f"({', '.join(HONEST)}):        {'PASS' if ok1 else 'FAIL'}")
+log(f"N2   the test has teeth (realised funding does move):                    "
     f"{'PASS' if ok2 else 'FAIL'}")
-log(f"N3  the trailing estimators genuinely read their trailing window:       "
-    f"{'PASS' if ok3 else 'FAIL'}")
+log(f"N1b  honest estimators ignore day t; round 2's own DOES read it:         "
+    f"{'PASS' if (ok1b and r2_moves) else 'FAIL'}")
+log(f"N3   every honest estimator genuinely reads day t-1; round 2's does not:  "
+    f"{'PASS' if (ok3 and r2_still) else 'FAIL'}")
 log("")
-log("    `r2` and `last` are excluded from N3 by construction: they read ONE day")
-log("    (t and t-1 respectively), and the cut is placed AT day t-1, so a")
-log("    'before' corruption legitimately leaves them untouched.  Every estimator")
-log("    that claims to average a window must move, and every one of them does.")
+log("    N1b is the mechanical confirmation of section 1.4.  Corrupting day t --")
+log("    the 24 hours that have NOT happened at the moment S_t is observed -- moves")
+log("    round 2's forward and nothing else's.  Round 2's own C5 could not have")
+log("    produced this line: it corrupts index LEVELS, and the defect is in the")
+log("    FUNDING series.  N3 is its mirror: corrupting the last fully-observed day")
+log("    moves every honest estimator and leaves round 2's untouched, which is the")
+log("    same fact stated from the other side -- round 2's forward reads the wrong")
+log("    day, not merely one day too few.")
 
 with open(os.path.join(RES, "fwd_c5_btc.json"), "w") as f:
-    json.dump(dict(dates=TEST_DATES, res=res, N1=ok1, N2=ok2, N3=ok3),
+    json.dump(dict(dates=TEST_DATES, res=res, N1=ok1, N2=ok2,
+                   N1b=bool(ok1b and r2_moves), N3=bool(ok3 and r2_still)),
               f, indent=1, default=float)
 log("")
 log("    -> results_crypto/fwd_c5_btc.json")
