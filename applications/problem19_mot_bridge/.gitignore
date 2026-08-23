@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+_*stdout.txt
+_*partial.txt
