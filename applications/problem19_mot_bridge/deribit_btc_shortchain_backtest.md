@@ -845,6 +845,18 @@ day BTC expiries have 17–23 usable quotes and quoted *relative* spreads of 11�
 68 days. The SVI fit's own error in half-spreads is reported alongside every row of §3.4 precisely
 because those rows are the ones most likely to be extraction artefacts rather than market facts.
 
+**A7d. The ETH backtest and the shape-sensitivity run are biweekly, not weekly.** `STEP = 14`
+instead of 7, purely on runtime. 60-day windows overlap so heavily that 275 weekly dates carry only
+~33 independent observations (crypto round 1 A6), so halving the sample costs little information —
+but it is a smaller sample and it is not the sample §4's BTC numbers come from. The shape run
+re-computes its own base row at the same step so its three rows are internally comparable.
+
+**A7e. The calendar sweep uses a coarser SVI multistart than the rest of the round.** 24 starts /
+1500 `nfev` instead of 144 / 4000, because the 1–5 day slices burn ~10 minutes each at the full
+setting. It is applied **uniformly to every slice in the sweep**, and §3.4's E3 row cross-checks the
+33 d → 68 d band against §2's full-multistart number. Crypto round 1's own numbers are untouched:
+the parameters were added with defaults that reproduce the previous behaviour exactly.
+
 **A8. No transaction costs, anywhere.** Neither in the hedge backtest nor in the spread comparison.
 The §3 comparison is a *price-uncertainty vs. price-uncertainty* comparison, not a P&L one.
 
