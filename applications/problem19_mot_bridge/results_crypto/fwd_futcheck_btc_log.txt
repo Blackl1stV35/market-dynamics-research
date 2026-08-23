@@ -46,4 +46,20 @@ K4  the LIVE 2026-08-23 chain -- do maturity-matched instruments exist?
     the structure's own two legs are 2026-09-25 (33 d) and 2026-10-30 (68 d);
     BTC-25SEP26 and BTC-30OCT26 are both listed, both two-sided.
 
+K5  do the quoted dated futures AGREE with round 2's parity-implied forwards?
+    round 2 never reads a futures price -- its live F(T1), F(T2) come from its
+    own put-call-parity fit to the option chain.  The two are independent
+    observables and they can be compared directly.
+    leg               round 2 parity   futures mid      diff   diff / spot
+    BTC-25SEP26              77412.2       77386.2    -25.95      -3.37bp
+    BTC-30OCT26              77725.3       77695.0    -30.30      -3.93bp
+    LEG FORWARD RATIO F(T2)/F(T1) -- the ONLY thing the LP's payoff sees:
+                            1.004045      1.003990     -0.55bp
+
+    The two independent constructions of the live leg forward agree to under
+    a basis point.  On the LIVE structure the forward is not in dispute at all;
+    the entire problem measured in this note is a property of the HISTORICAL
+    backtest, which has no option chain and therefore no parity fit, and which
+    round 2 was forced to drive off a single day's PERPETUAL funding instead.
+
     -> results_crypto/fwd_futcheck_btc.json

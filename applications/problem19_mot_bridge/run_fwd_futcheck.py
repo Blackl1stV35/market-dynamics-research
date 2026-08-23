@@ -140,9 +140,42 @@ for x in sorted(fut["result"], key=lambda z: z["instrument_name"]):
 log("")
 log("    the structure's own two legs are 2026-09-25 (33 d) and 2026-10-30 (68 d);")
 log("    BTC-25SEP26 and BTC-30OCT26 are both listed, both two-sided.")
+log("")
+
+log("K5  do the quoted dated futures AGREE with round 2's parity-implied forwards?")
+log("    round 2 never reads a futures price -- its live F(T1), F(T2) come from its")
+log("    own put-call-parity fit to the option chain.  The two are independent")
+log("    observables and they can be compared directly.")
+FUT = {x["instrument_name"]: x for x in fut["result"]}
+PAR = {"BTC-25SEP26": 77412.2, "BTC-30OCT26": 77725.3}     # round 2 section 1.2, B0
+SPOT = 77106.89
+log(f"    {'leg':16} {'round 2 parity':>15} {'futures mid':>13} {'diff':>9} "
+    f"{'diff / spot':>13}")
+K5 = {}
+for nm, Fp in PAR.items():
+    x = FUT[nm]
+    mid = 0.5 * (x["bid_price"] + x["ask_price"])
+    K5[nm] = dict(parity=Fp, fut_mid=mid, diff=mid - Fp)
+    log(f"    {nm:16} {Fp:15.1f} {mid:13.1f} {mid-Fp:+9.2f} "
+        f"{1e4*(mid-Fp)/SPOT:+10.2f}bp")
+r_par = PAR["BTC-30OCT26"] / PAR["BTC-25SEP26"]
+r_fut = (0.5 * (FUT["BTC-30OCT26"]["bid_price"] + FUT["BTC-30OCT26"]["ask_price"])
+         / (0.5 * (FUT["BTC-25SEP26"]["bid_price"]
+                   + FUT["BTC-25SEP26"]["ask_price"])))
+K5["leg_ratio"] = dict(parity=r_par, futures=r_fut, diff_bp=1e4 * (r_fut - r_par))
+log(f"    LEG FORWARD RATIO F(T2)/F(T1) -- the ONLY thing the LP's payoff sees:")
+log(f"    {'':16} {r_par:15.6f} {r_fut:13.6f} "
+    f"{1e4*(r_fut-r_par):+9.2f}bp")
+log("")
+log("    The two independent constructions of the live leg forward agree to under")
+log("    a basis point.  On the LIVE structure the forward is not in dispute at all;")
+log("    the entire problem measured in this note is a property of the HISTORICAL")
+log("    backtest, which has no option chain and therefore no parity fit, and which")
+log("    round 2 was forced to drive off a single day's PERPETUAL funding instead.")
+OUT_K5 = K5
 
 OUT = dict(ccy=CCY, step=STEP, n=len(rows), n_all=n_all, missing=miss,
-           K3=K3, records=rows)
+           K3=K3, K5=OUT_K5, records=rows)
 with open(os.path.join(RES, "fwd_futcheck_btc.json"), "w") as f:
     json.dump(OUT, f, indent=1, default=float)
 log("")

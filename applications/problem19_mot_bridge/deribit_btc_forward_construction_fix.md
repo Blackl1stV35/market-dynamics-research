@@ -230,6 +230,30 @@ structure's own two legs are 2026-09-25 (33 d) and 2026-10-30 (68 d), and Deribi
 | **BTC-30OCT26** *(the `T_2` leg)* | 77,690.0 | 77,700.0 | **1.29 bp** | \$13,950,070 |
 | BTC-PERPETUAL *(round 2's instrument)* | 77,130.5 | 77,131.0 | 0.06 bp | \$902,848,470 |
 
+### 2.4 A free cross-check that falls out of this, and it is a strong one
+
+Round 2 **never reads a futures price**. Its live `F(T_1) = 77,412.2` and `F(T_2) = 77,725.3` come
+from its own put–call-parity fit to the option chain. The quoted dated futures are a completely
+independent observable of the same quantity, so they can simply be compared
+(`run_fwd_futcheck.py` K5):
+
+| leg | round 2's parity fit | futures mid | diff | diff / spot |
+|---|---|---|---|---|
+| `BTC-25SEP26` (`T_1`) | 77,412.2 | 77,386.2 | −25.95 | −3.37 bp |
+| `BTC-30OCT26` (`T_2`) | 77,725.3 | 77,695.0 | −30.30 | −3.93 bp |
+| **leg ratio `F(T_2)/F(T_1)`** — the only thing the LP's payoff sees | **1.004045** | **1.003990** | — | **−0.55 bp** |
+
+> **The two independent constructions of the live leg forward agree to under one basis point.** The
+> individual forwards differ by 3–4 bp of spot in the same direction (parity sits slightly above the
+> futures, which is what a 5–30×-looser-than-SPX parity fit on a 30×-smaller chain would produce),
+> and that common bias **cancels in the ratio** — which is the only thing the payoff matrix uses.
+>
+> **So on the live structure the forward is not in dispute at all.** Everything measured in this
+> note is a property of the **historical** backtest, which has no option chain, therefore no parity
+> fit, and which round 2 was consequently forced to drive off a single day's *perpetual funding*
+> instead. That is a sharper statement of the problem than round 3 could make: the defect is not in
+> the structure, it is in the only forward the historical test could reach.
+
 > **For the structure this thread would actually deploy, "maturity-matched dated future" is not an
 > approximation — the contract exists, at the exact expiry, two-sided, at a third of a basis point
 > of quoted spread and \$434m of open interest.** Deribit aligns its futures and option expiries.
@@ -655,9 +679,10 @@ The 60-day windows overlap so heavily that 275 weekly dates carry only ~33 indep
 here is a soft number.
 
 **C9. What was NOT done.** No ETH (round 3's B11 is unchanged — and ETH's ±1.0%-per-8h funding cap
-means its funding noise would be *larger*). No live-chain re-pricing of the band under the
-dated-futures forward at `n = 256` — the live band is round 2's `3.335%` computed off parity-implied
-forwards, and swapping in `BTC-25SEP26`/`BTC-30OCT26` would move it slightly; not measured. No
+means its funding noise would be *larger*). No live-chain **re-solve** of the band at `n = 256`
+under the dated-futures forward: §2.4 measures the input difference (the leg forward ratio moves by
+**0.55 bp**, and 0.55 bp on a 333.5 bp band is ~0.2%), but the LP was not re-run to confirm the
+band moves by the amount that implies. No
 backtest of round 3's §6.2 call-spread reformulation, which is still the obvious next round (its
 B8b). No re-run of the `inf` side's own forward sensitivity beyond what §4's M6 reports.
 
