@@ -1037,7 +1037,10 @@ re-computes its own base row at the same step so its three rows are internally c
 1500 `nfev` instead of 144 / 4000, because the 1–5 day slices burn ~10 minutes each at the full
 setting. It is applied **uniformly to every slice in the sweep**, and §3.4's E3 row cross-checks the
 33 d → 68 d band against §2's full-multistart number. Crypto round 1's own numbers are untouched:
-the parameters were added with defaults that reproduce the previous behaviour exactly.
+the parameters were added with defaults that reproduce the previous behaviour exactly. *(The
+SVI-fit cache is read-modify-write, so two scripts running concurrently can clobber each other's
+entries; it is a pure speed device keyed by currency, expiry, pull timestamp **and** fit setting, so
+the only consequence is a refit, never a wrong fit.)*
 
 **A7f. The C6 grid refinement stops at `n = 192`, and the subsample is 14 dates, not round 1's 46.**
 `n = 288` was attempted and abandoned on paging (§6 C6). Round 1's H6 result — that its capped/
