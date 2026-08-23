@@ -189,6 +189,112 @@ convex-order comparison is made instead of extrapolating into it. The round-1 wa
 
 ## 3. The model-free bound, side by side with SPX
 
+### 3.1 The product and the machinery
+
+Same product as round 1, same LP: a **4-period locally capped-and-floored cliquet**
+
+<pre>
+  xi  =  sum_{i=1..4} min( +cap, max( -cap, S(T_i)/S(T_{i-1}) - 1 ) ),      S(T_0) = spot,
+</pre>
+
+priced with round 1's **exact chain decomposition** (`p19b_chain.chain_bound`, imported unchanged).
+Round 2's warning applies verbatim and is the reason the brute-force LP is never used here: at
+reachable grid sizes it returns a wrong, too-tight bound that *looks* converged.
+
+Two caps are priced, and the second is the point:
+
+* **cap5** — the identical `±5%` product round 1 priced on SPX. Directly comparable, and misleading
+  on its own: `±5%` is 0.41 per-leg standard deviations for BTC against 1.50 for SPX, so the cap is
+  almost always breached and the product is nearly a constant.
+* **capVM** — **vol-matched**: `cap = 5% × (mean BTC forward vol / mean SPX forward vol)`. BTC's ATM
+  total-variance term structure gives forward vols `40.07 / 41.02 / 43.35 / 42.76 %` against SPX's
+  `12.26 / 13.91 / 15.82 / 16.99 %`, a ratio of **2.835×**, hence `cap = 14.17%`.
+
+### 3.2 The converged bands (`results_crypto/crypto_bound_log.txt`)
+
+Both run to `n = 320` per maturity; both are still creeping outward by `~2e−4` per step at `n = 320`,
+so these are marginally **conservative** readings of the continuum band, exactly as in round 1.
+
+| | BTC, cap 5% | BTC, cap 14.17% | SPX, cap 5% (round 1) |
+|---|---|---|---|
+| model-free `inf` | **−9.611%** | **−11.193%** | −1.246% |
+| naive Black–Scholes | −0.563% | −0.775% | +0.874% |
+| model-free `sup` | **+9.778%** | **+12.022%** | +6.682% |
+| **band width** | **19.389%** | **23.215%** | **7.927%** |
+| width / \|BS point estimate\| | 34.4× | 30.0× | 9.07× |
+| **width / the vacuous ceiling `8·cap`** | **48.5%** | **20.5%** | **19.8%** |
+
+The naive benchmark is round 1's: Black–Scholes with piecewise-constant forward vol matched to each
+maturity's own ATM implied vol, 4,000,000 antithetic paths (s.e. `4.5e−5` / `1.0e−4`). Note it comes
+out **negative** for BTC where it was positive for SPX — not an error: a symmetrically
+capped-and-floored return has negative expectation under a driftless lognormal because the return
+distribution is right-skewed, and at 42% vol that dominates the small positive forward drift.
+This also makes `width / |BS|` a fragile statistic — it is quoted for continuity with round 1 and
+then set aside.
+
+### 3.3 Is BTC tighter or wider than SPX? Both, depending on the normalisation
+
+**Absolutely, wider.** `19.4%` of notional against `7.9%` — 2.45× on the identical product.
+
+**Relative to volatility, essentially identical.** The mechanical driver is BTC's 2.835× vol level.
+Dividing the width by that ratio gives `19.39/2.835 = 6.84%` (cap 5%) and `23.21/2.835 = 8.19%`
+(vol-matched) against SPX's `7.93%`. The vol-matched product is within **3.3%** of SPX's
+vol-normalised width.
+
+**Relative to the product's own information ceiling, identical to within 4%.** The cleanest
+normalisation is the width as a fraction of the *vacuous* band `[−4·cap, +4·cap]`, i.e. what an LP
+with **no** marginal information at all would return. That is "how much of the available uncertainty
+the quoted marginals actually remove":
+
+| | fraction of the vacuous ceiling the band consumes |
+|---|---|
+| SPX, cap 5% (1.50 σ per leg) | **19.8%** |
+| BTC, cap 14.17% (1.16 σ per leg) | **20.5%** |
+| BTC, cap 5% (0.41 σ per leg) | 48.5% |
+
+and the cap sweep (`run_crypto_checks.py` K1, `n = 128`) shows this is a smooth function of
+cap/vol, not a coincidence:
+
+| cap | 2% | 5% | 8% | 14.17% | 20% | 30% | 50% |
+|---|---|---|---|---|---|---|---|
+| width | 9.21% | 19.20% | 23.83% | 22.97% | 19.19% | 14.03% | 8.27% |
+| **/ ceiling** | **57.6%** | **48.0%** | **37.2%** | **20.3%** | **12.0%** | **5.9%** | **2.1%** |
+
+> **The answer to "does BTC's market structure make the bound tighter or wider" is: it does not
+> materially do either.** The informativeness of the model-free band is governed almost entirely by
+> the ratio of the payoff's own scale to the underlying's volatility, and hardly at all by the
+> 30× difference in chain size, the 5–30× looser parity residuals, or the absence of centralised
+> clearing. Once the product is scaled to BTC's volatility, BTC's marginals remove essentially the
+> same fraction of the uncertainty that SPX's do (20.5% vs 19.8%). That is a stronger statement than
+> the raw width comparison and it is the one this section supports.
+
+**Leg attribution** (cap 14.17%, `n = 320`): `sup` = `+0.003 / +2.529 / +4.068 / +5.422 %`,
+`inf` = `+0.003 / −2.382 / −3.662 / −5.151 %`. As in round 1, the width is back-loaded onto the long
+legs, and leg 1 has **exactly zero** width.
+
+**A single-period forward-start call** (K4, `n = 128`, leg 3) has a band **0.55× / 0.94× / 1.41×** of
+its own midpoint at `k = 0.95 / 1.00 / 1.05`, against SPX's **0.32×** at the money. So the round-1
+finding that path dependence is what the marginals fail to pin — a single-period structure is far
+better determined than a four-period one — reproduces on BTC, at a level scaled up by roughly the
+vol ratio.
+
+### 3.4 The five sanity checks (`results_crypto/crypto_checks_log.txt`)
+
+| check | SPX (round 1) | BTC (here) |
+|---|---|---|
+| **K2** degenerate payoff: band collapses | `≤ 1.9e−16` | **`≤ 8.3e−17`** |
+| **K2** degenerate payoff: reprices the market | 1/8 inside spread, **2.37** half-spreads RMSE | **8/8 inside**, **0.22** half-spreads RMSE |
+| **K3** leg 1 has zero width | passes | **exactly `0.00e+00`** |
+| **K5** supermartingale cone collapses onto martingale | exact | **`8.3e−17` (sup), `1.9e−16` (inf)** |
+
+K2's second row is the split verdict of round 1 §6.1 repeated with the halves swapped: on BTC the
+*pipeline* reproduces every quoted price inside the market, because the market is wide; on SPX it
+did not, because the market is tight. The *machinery* passes identically on both. K5 is attempt 4's
+Theorem 6.1 (the collapse theorem) observed for the second time on real data, on a market it was
+never derived for.
+
+---
+
 ## 4. The historical DVOL backtest — design and the P/Q caveat
 
 ## 5. The historical DVOL backtest — results
