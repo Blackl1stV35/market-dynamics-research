@@ -54,7 +54,20 @@ log("")
 if B.get("equivalence"):
     worst = max(B["equivalence"].values())
     log(f"    harness equivalence vs round 3's own committed records: "
-        f"worst |diff| over 11 fields = {worst:.3e}")
+        f"worst |diff| over {len(B['equivalence'])} fields = {worst:.3e}")
+
+# A NaN in any cost column would silently UNDERCOUNT the violation table
+# (`net < 0` is False for NaN), so it is checked explicitly, loudly, first.
+bad = {}
+for v in VS:
+    for k in ("sup_fund_net", "sup_fees", "sup_tc", "inf_tc", "slack_up"):
+        c = int((~np.isfinite(A(v, k))).sum())
+        if c:
+            bad[f"{v}.{k}"] = c
+log(f"    non-finite cost/slack entries across every variant and column: "
+    f"{'NONE' if not bad else bad}")
+if bad:
+    raise SystemExit("non-finite entries present -- fix before reporting")
 log("")
 
 log("M1  the forward, and the carry-forecast error it leaves behind")
