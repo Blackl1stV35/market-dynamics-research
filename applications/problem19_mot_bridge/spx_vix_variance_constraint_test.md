@@ -899,10 +899,12 @@ Everything runs on `numpy` + `scipy` (HiGHS), no network, no seeds. Data is the 
 `applications/problem19_mot_bridge/`:
 
 ```
-python run_vix_diag.py       # 3, 5.1   VIX slice, log moments, the SPX/VIX level gap
-python run_vix_leg.py        # 6.1-6.2  the leg-[W,E] computation and its sweeps
-python run_vix_chain.py      # 5, 6.3, 7  the 4-leg band, feasibility, sensitivity
-python run_vix_checks.py     # 7        sanity checks
+python run_vix_diag.py       # 3, 5.1     VIX slice, log moments, the SPX/VIX level gap
+python run_vix_leg.py        # 6.1-6.2, 7.1  the leg-[W,E] computation (see A13: its L4/L5
+                             #             sections were never reached; the committed
+                             #             results/vix_leg_log.txt is a first pass, headered)
+python run_vix_chain.py      # 5, 6.3-6.5, 7.2, 7.6  the 4-leg band, feasibility, sensitivity
+python run_vix_checks.py     # 7.3-7.5    sanity checks
 ```
 
 The pipeline is deterministic: `run_vix_chain.py` was run twice end to end (once before and once
