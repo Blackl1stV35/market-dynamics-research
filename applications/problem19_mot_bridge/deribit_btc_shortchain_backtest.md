@@ -503,6 +503,18 @@ Same as rounds 1 and 4 (A3 in both). The reported band is therefore marginally *
 too narrow, not too wide — which is the unsafe direction for a *bound* and the safe direction for
 this round's conclusion, since the conclusion is about the band being too wide to trade.
 
+**A7b. The forward-start superhedge's dynamic position is unbounded as `S(T_1) → 0`.** §6 C1
+measures `Δ` running to **+72 units of the forward** at the lowest grid node, against `[−1.47,
++2.60]` for round 1's SPX cliquet. This is structural — the payoff carries a `1/S(T_1)` — and it is
+the one respect in which the forward-start structure is *worse* to deploy than the cliquet, in the
+opposite direction to every other comparison in this note. The extreme nodes carry negligible mass,
+so the *cost* is barely affected; the *position* is not something a risk system would sign off.
+
+**A7c. The calendar sweep's short-dated slices are the weakest extraction in the round.** The 1–5
+day BTC expiries have 17–23 usable quotes and quoted *relative* spreads of 11–19%, against 2.5% at
+68 days. The SVI fit's own error in half-spreads is reported alongside every row of §3.4 precisely
+because those rows are the ones most likely to be extraction artefacts rather than market facts.
+
 **A8. No transaction costs, anywhere.** Neither in the hedge backtest nor in the spread comparison.
 The §3 comparison is a *price-uncertainty vs. price-uncertainty* comparison, not a P&L one.
 
