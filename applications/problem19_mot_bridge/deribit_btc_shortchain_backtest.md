@@ -770,6 +770,42 @@ The 2026-10-30 ETH chain, over the 14 OTM quotes with `κ ∈ [0.85, 1.15]`
 > was ever computed**, and this round did not compute one either. The comparison in that row is
 > therefore against a different asset's product and is marked as such.
 
+### 5.4 The ETH walk-forward backtest
+
+138 biweekly dates, 2021-03-24 → 2026-06-24, `n = 96` (§7 A7d explains the biweekly step):
+
+| | ETH | BTC (§4) |
+|---|---|---|
+| dates | 138 | 275 |
+| mean band width | 0.048887 | 0.039770 |
+| mean **width / \|mid\|** | **0.369620** | 0.368883 |
+| … against the **live-chain** value | **0.370** (§5.2) | 0.362 (§2.3) |
+| `corr(width, DVOL)` | +0.9913 (`R² = 0.983`) | +0.9899 (`R² = 0.980`) |
+| width/\|mid\| across DVOL quintiles | 0.368 / 0.370 / 0.378 / 0.364 / 0.367 | 0.364 / 0.379 / 0.362 / 0.377 / 0.363 |
+| mean model-free `sup` | +0.157562 | +0.128501 |
+| mean **realised payoff** | **+0.152684** (NW se 0.019324) | +0.118822 |
+| mean model-free `inf` | +0.108675 | +0.088731 |
+| inside the band? | **yes, 0.25 σ below `sup`** | yes, 0.60 σ |
+| `sup` / realised mean | **1.03×** | 1.08× |
+| continuum superhedge violations | 2/138 | 3/275 |
+| continuum **sub**-hedge violations | 53/138 | 110/275 |
+| mean slack ÷ mean band width | 0.478 | 0.441 |
+
+> **ETH reproduces every structural finding and makes the measure-free test even sharper.** Its
+> historical mean relative width `0.3696` agrees with its own live-chain value `0.370` to **0.1%**
+> (BTC: 2%), through two completely different marginal constructions. Its band is a near-deterministic
+> function of DVOL with the relative width flat across a 4.3× vol range. Its superhedge extends
+> safely to the continuum (2/138) and its sub-hedge does not (53/138), the same curvature asymmetry.
+>
+> And its upper bound is **1.03×** the realised mean payoff, with the five-year average sitting
+> **0.25 σ** below it. **On two assets independently, the sharpest version of the theory's one
+> falsifiable prediction holds — and on ETH it holds by a quarter of a standard error.** That is a
+> genuine pass and a genuinely narrow one; the right reading is that the prediction is now being
+> tested rather than waved through, not that it has been confirmed with margin.
+>
+> The capped/floored control on ETH's own dates sits at 3.33 σ / 3.87 σ, i.e. exactly as slack as
+> round 1's BTC version — confirming that the sharpening comes from the payoff, not from ETH.
+
 *(the `1087×` and `2754×` relative entries printed for the cliquets in
 `shortchain_practical_eth_log.txt` P2 are the near-zero-midpoint artefact of §3.3 and should be
 ignored; the absolute rows are the meaningful ones for those products.)*
@@ -1067,7 +1103,17 @@ actually **rises** at the short end (0.361 → 0.397–0.435); the whole gain co
 relative spread widening from 2.53% to 12.92% on cheap short-dated options. **There is no leg short
 enough on any real calendar to make this structure quotable.**
 
-**On ETH.** *(to be filled)*
+**On ETH — a full second asset, and it says the same thing twice over.** Crypto round 1's A11
+recorded that no ETH bound was ever computed; this round runs ETH end to end. Its 2-leg band is
+**4.347% of notional / 0.370× its midpoint** (BTC 3.335% / 0.362×, SPX 0.322×), which in leg-σ units
+is **0.2586** against SPX's 0.2577 and BTC's 0.2626 — **three markets, 1% apart**. Against ETH's own
+quotes the band is **34.8× the absolute spread and 18.2× the relative one** (BTC 33.4× / 14.3×), so
+the negative conclusion is not a BTC artefact. Its 138-date walk-forward reproduces every structural
+finding — `corr(width, DVOL) = +0.991`, relative width flat across a 4.3× vol range, superhedge
+extends safely (2/138) and sub-hedge does not (53/138) — and its historical mean relative width
+`0.3696` matches its own live-chain value `0.370` to **0.1%**. Its measure-free test is the sharpest
+in the round: `sup` is **1.03×** the realised mean and the five-year average sits **0.25 σ** below
+it. It holds, narrowly, on both assets.
 
 **What this round adds to the four before it.** Three things, and one of them is a correction of
 emphasis rather than a new number.
