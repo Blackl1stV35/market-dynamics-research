@@ -452,7 +452,16 @@ round 1 established is a market-structure fact and not a data-depth one.
 
 ## 8. Verdict
 
-**On the payoff comparison.** *(to be filled)*
+**On the payoff comparison — yes, the 2-leg structure is meaningfully tighter on BTC, and it is
+tighter by exactly the amount SPX predicted.** At the vol-matched strike the BTC forward-start call's
+model-free band is **0.362× its own midpoint**, against SPX's **0.322×** for the identical contract
+in leg-σ units and against **30×** (BTC) / **9.07×** (SPX) for the corresponding 4-leg cliquets
+measured against their own naive point estimates. Normalised by the leg's own standard deviation the
+two markets agree to **2%** (0.2626 vs 0.2577 `σ_leg`). Crypto round 1 reached the same conclusion
+for a cliquet with a different normalisation and landed 4% apart; this round reproduces it for a
+different payoff, on a different leg, with a different normalisation. **The informativeness of a
+model-free band is a property of the payoff's scale relative to the underlying's volatility, not of
+the market.**
 
 **On the practical question.** *(to be filled)*
 
