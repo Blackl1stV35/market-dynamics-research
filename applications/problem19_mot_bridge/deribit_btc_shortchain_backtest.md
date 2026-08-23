@@ -945,7 +945,12 @@ solve:
 | 192 | linear interp | **0/14** | +0.000229 | +0.008940 | 0/14 | +0.000016 | +0.014024 |
 | 192 | `Δ` pwc | 1/14 | −0.000563 | +0.008898 | 0/14 | +0.000096 | +0.013982 |
 
-*(further rows to be filled)*
+**`n = 288` was attempted and abandoned.** Round 1's H6 needed it because its capped/floored payoff
+still showed violations at `n = 192`; at that grid size the LP's working set makes this 7.3 GB
+laptop page heavily and the pass ran at ~20% of a core for over an hour without completing. It is
+not needed here: the forward-start call has **zero** violations under the linear extension at every
+size tested, and the capped/floored control has zero from `n = 96` on this 14-date subsample, so the
+refinement question the table exists to answer is already answered. Recorded as NOT DONE (§7 A7f).
 
 **The prediction holds, and the control flips sign.** With the natural linear-interpolation
 extension the forward-start call's superhedge dominates the realised payoff on **every** date at
@@ -1032,6 +1037,13 @@ re-computes its own base row at the same step so its three rows are internally c
 setting. It is applied **uniformly to every slice in the sweep**, and §3.4's E3 row cross-checks the
 33 d → 68 d band against §2's full-multistart number. Crypto round 1's own numbers are untouched:
 the parameters were added with defaults that reproduce the previous behaviour exactly.
+
+**A7f. The C6 grid refinement stops at `n = 192`, and the subsample is 14 dates, not round 1's 46.**
+`n = 288` was attempted and abandoned on paging (§6 C6). Round 1's H6 result — that its capped/
+floored payoff's continuum violations converge to zero at `n = 288` — is *cited*, not reproduced
+here. What is established here is narrower and sufficient for the claim made: the forward-start
+call shows **zero** violations under the linear extension at `n = 48, 96, 192`, and the
+`Δ`-piecewise-constant control shows one at every size.
 
 **A8. No transaction costs, anywhere.** Neither in the hedge backtest nor in the spread comparison.
 The §3 comparison is a *price-uncertainty vs. price-uncertainty* comparison, not a P&L one.
