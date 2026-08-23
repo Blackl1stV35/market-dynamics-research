@@ -546,7 +546,69 @@ To bring that standard error down to `sd(ν)` itself would take
 
 ## 7. The walk-forward hedge backtest
 
-## 8. Honest audit
+## 8. Honest audit — everything that is wrong, weak, or unverified
+
+**A1. The SVI fit is ten times worse than round 1's in absolute terms.** §2.2's "0.16–0.39
+half-spreads, 95.5–100% inside the market" is flattering only because Deribit's spreads are wide.
+The absolute price error is **$10–12 on a $77k underlying = 13–15 bp of spot**, against SPX's ~1
+index point = 1.4 bp. Every downstream number inherits that. The K2 degenerate check reprices the
+market to 0.22 half-spreads *and* to ~15 bp of spot; the first is the good news and the second is the
+bad news, and they are the same measurement.
+
+**A2. Deribit's chain is 30× smaller than SPX's** — 1,038 contracts across 12 expiries against
+30,320 across 56 — and its put–call parity residuals are **5–30× looser** (1.7–11.3 bp of the index
+against 0.1–0.7 bp). §3.3 argues the *bound* is insensitive to this; that argument is about the band
+width, and it does not license using Deribit quotes where SPX-grade precision is needed.
+
+**A3. The `n = 320` bands are converged to ~2e−4, not to machine precision**, and both endpoints
+are still creeping outward. Same caveat as round 1 A3. The reported band is therefore marginally
+conservative.
+
+**A4. The vol-matching in §3 is one particular choice.** `cap = 5% × (mean BTC fwd vol / mean SPX
+fwd vol)` matches the *average* forward vol, not the per-leg standard deviation (the horizons differ
+slightly, 33/68/124/215 against 27/55/118/209). A per-leg-σ match would put the cap at ~18%. The cap
+sweep in §3.3 is given precisely so the reader can see the whole curve rather than trusting one
+point on it; the conclusion (20.5% vs 19.8% of the ceiling) does move if the matching rule moves, by
+roughly the amount the sweep's neighbouring rows differ.
+
+**A5. Every P-measure test in §5 is subject to the wedge of §4.2 and none of them can be cleaned of
+it.** The mean-matching used in the convex-order comparisons removes the *first* moment of the wedge
+and nothing else. If the variance risk premium is itself state-dependent — which is the standard
+empirical claim — then `law(m)` under P differs from `law(m)` under Q in ways mean-matching does not
+repair, and §5.3's test is measuring a mixture of the two. §6 shows the measurement is too noisy to
+resolve either, which makes this caveat moot in practice but not in principle.
+
+**A6. The overlapping-window inference is Newey–West, not exact.** 1,950 overlapping 30-day windows
+carry ~65 independent observations; the NW lag is set to 60 days (2 horizons) and the block
+bootstrap uses 60-day blocks. Both are conventional choices, and the non-overlapping cross-check in
+T1 agrees with the NW numbers to within a fifth of a standard error, which is the only validation
+offered.
+
+**A7. The historical index is Deribit's own index at 00:00 UTC, taken as the last hourly funding
+record before midnight** — so `S_W` is the ~23:00 print of the prior day against a DVOL candle
+stamped 00:00. A ~1 hour misalignment on a 30-day window. Not corrected, and not believed to matter.
+
+**A8. `ν` is not what the theory means by `ν`, historically, and cannot be.** Round 3's `ν` is the
+*cross-sectional risk-neutral law* of `Y_W` implied by the VIX **option** smile at a single date.
+Deribit publishes no options on DVOL, so no such object exists historically. §5's tests substitute
+the **time series** `{Y_t}` for it. These are different objects: one is a Q-law at an instant, the
+other an empirical distribution across instants. Where §5 writes `sd(ν)` it means the time-series
+standard deviation of `Y`, and every convex-order statement involving `ν` should be read with that
+substitution in mind. §6's conclusion — that the estimator's noise is 5.8× the whole quantity —
+holds for either reading, which is the only reason the substitution is tolerable.
+
+**A9. §7's historical marginals are approximations, itemised in §7.1**, and the level of every
+number in §7.3–7.5 inherits them. The pathwise domination test §7.2 does not.
+
+**A10. What was NOT run.** No ETH bound (the ETH marginals and peacock checks were run; the LP was
+not — it would be a fifth column of §3's table with no new structure). No method-B (SVI-free)
+marginal extraction on BTC, so round 1's §8.1 method-sensitivity check has no crypto analogue. No
+three-index VIX/DVOL-style LP: DVOL has no option market, so round 3's `ν` simply does not exist for
+crypto at any date, historical or live — which is the one structural respect in which crypto is
+*worse* than SPX for this theory, and it is worth stating plainly since the pivot was made for the
+opposite reason. No transaction costs anywhere.
+
+---
 
 ## 9. Verdict
 
