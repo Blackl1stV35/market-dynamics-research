@@ -604,7 +604,35 @@ and the comparison that matters, at `n = 256` on all three markets:
 > three independent confirmations on real quotes, two of them out of sample relative to where the
 > claim was made.
 
-*(remaining ETH results to be filled)*
+### 5.3 ETH's own practical comparison
+
+The 2026-10-30 ETH chain, over the 14 OTM quotes with `κ ∈ [0.85, 1.15]`
+(`shortchain_bound_eth_log.txt` B4, `shortchain_practical_eth_log.txt`):
+
+| | ETH | BTC (§3) |
+|---|---|---|
+| median quoted spread | 0.1250% of spot | 0.1000% |
+| median relative spread | **2.03% of premium** | 2.53% |
+| ATM quote | `K = 2,450 C`, bid 215.4 / ask 219.0, premium 8.98% of spot | `K = 78,000 C`, premium 6.80% |
+| model-free 2-leg band | **4.3472% of notional** | 3.3351% |
+| **band ÷ median quoted spread** | **34.8×** | **33.4×** |
+| **(width/mid) ÷ median relative spread** | **18.2×** | **14.3×** |
+| 1-leg capped/floored `±14.17%` band | 7.390% (26.07% of its ceiling) | *(§2.5)* |
+| … ÷ median quoted spread | 59.1× | *(§2.5)* |
+| 4-leg cliquet ÷ median quoted spread (BTC's number, no ETH 4-leg exists) | 185.7× | 232× |
+
+> **ETH says the same thing BTC says, slightly louder.** The 2-leg band is **34.8×** ETH's quoted
+> vanilla spread and **18.2×** its own relative spread, against BTC's 33.4× and 14.3×. ETH's chain
+> quotes a *tighter* relative market (2.03% against BTC's 2.53%) on a *more* volatile underlying, so
+> the relative multiple is 27% worse there. Neither is close to one.
+>
+> The 4-leg reference row is BTC's — crypto round 1 A11 records that **no ETH 4-leg cliquet bound
+> was ever computed**, and this round did not compute one either. The comparison in that row is
+> therefore against a different asset's product and is marked as such.
+
+*(the `1087×` and `2754×` relative entries printed for the cliquets in
+`shortchain_practical_eth_log.txt` P2 are the near-zero-midpoint artefact of §3.3 and should be
+ignored; the absolute rows are the meaningful ones for those products.)*
 
 ## 6. Sanity checks
 

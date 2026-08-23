@@ -1,0 +1,25 @@
+P1  ETH -- absolute: band width vs. quoted bid-ask, both as % of spot
+                                                           % of spot
+    model-free band, 2-leg fwd-start call (vol-matched)      4.3472%
+    model-free band, 1-leg capped/floored +-14.17%           7.3896%
+    model-free band, 4-leg cliquet (round 1)                23.2150%
+    REAL median quoted vanilla spread, same maturity         0.1250%
+    REAL ATM quoted vanilla spread, same maturity            0.1500%
+    REAL tightest quoted spread in the kappa window          0.1000%
+
+    band / median quoted spread :  2-leg fwd-start     34.8x
+                                     1-leg cap/floor    59.1x
+                                     4-leg cliquet     185.7x
+
+P2  ETH -- relative: band / own midpoint vs. the market's own relative spread
+                                                               ratio
+    model-free band / midpoint, 2-leg (vol-matched)           0.370
+    model-free band / midpoint, 2-leg at SPX raw k=0.98       0.782
+    SPX 2-leg precedent (round 1 8.3)                         0.322
+    REAL median quoted relative spread (ask-bid)/mid          0.020
+    REAL ATM quoted relative spread                           0.017
+
+    THE HEADLINE RATIO -- how many market spreads wide is the model-free price?
+      2-leg fwd-start call, vol-matched :     18.2x the market's own relative spread
+      1-leg capped/floored              :   1087.7x
+      4-leg cliquet (round 1)           :   2753.6x
