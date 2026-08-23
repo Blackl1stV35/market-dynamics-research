@@ -168,7 +168,39 @@ forward vol taken from the **ATM** total-variance term structure — computed he
 (under BS the leg return is independent of `S(T_1)`, so the forward-start call is exactly a Black-76
 call on `F_2/F_1`) rather than by Monte Carlo.
 
-*(table to be filled)*
+| `k` | `z` | `sup` | `inf` | width | midpoint | width/mid | `BS` | width/`BS` |
+|---|---|---|---|---|---|---|---|---|
+| 0.7460 | −2.000 | 0.26918482 | 0.25919688 | 0.00998794 | 0.26419085 | 0.038× | 0.25837524 | 0.04× |
+| 0.8730 | −1.000 | 0.15600909 | 0.13308623 | 0.02292286 | 0.14454766 | 0.159× | 0.13915882 | 0.16× |
+| **0.9341** | **−0.519** | **0.10868658** | **0.07533558** | **0.03335100** | **0.09201108** | **0.362×** | 0.09176126 | **0.36×** |
+| 0.9365 | −0.500 | 0.10698108 | 0.07316679 | 0.03381429 | 0.09007393 | 0.375× | 0.09008244 | 0.38× |
+| 0.9800 | −0.157 | 0.07962039 | 0.03812215 | 0.04149825 | 0.05887127 | 0.705× | 0.06315531 | 0.66× |
+| 1.0000 | +0.000 | 0.06924293 | 0.02534962 | 0.04389330 | 0.04729627 | 0.928× | 0.05277632 | 0.83× |
+| 1.0635 | +0.500 | 0.04569082 | 0.00482736 | 0.04086346 | 0.02525909 | 1.618× | 0.02788207 | 1.47× |
+| 1.1270 | +1.000 | 0.03283300 | 0.00113785 | 0.03169515 | 0.01698542 | 1.866× | 0.01331185 | 2.38× |
+
+(The bold row is the vol-matched, SPX-comparable strike; `k = 0.9800` is SPX's own raw strike, which
+on BTC is only `−0.157 σ`.)
+
+Three readings.
+
+**(i) The absolute width peaks near the money and the relative width does not.** `width` rises from
+1.0% of notional at `z = −2` to 4.4% at the money and then falls again, exactly the non-monotone
+shape round 1 §8.3 found for the cliquet cap — maximum model-free uncertainty sits where the payoff
+is most sensitive to the conditional distribution. But `width/mid` is *monotone increasing* in the
+strike, from 0.038× to 1.87×, because the midpoint collapses faster than the width does. **Which of
+the two you look at decides whether "at the money" is the best or the worst place to price this
+structure model-free, and the relative one is the one a quote lives in.**
+
+**(ii) Using SPX's literal `k = 0.98` on BTC would have roughly doubled the answer** — 0.705× of
+midpoint against 0.362× at the vol-matched strike. The strike normalisation of §1.3 is not
+cosmetic; it is the difference between reporting that the 2-leg structure is twice as loose on BTC
+as on SPX and reporting that it is 12% looser.
+
+**(iii) Deep in the money the band is genuinely tight** — 0.038× of midpoint at `z = −2`, i.e. the
+model-free price is pinned to ±2% of itself. That is not a useful product (it is a forward with a
+small option attached) but it is the right sanity behaviour: as the payoff degenerates toward
+something statically spanned, the band degenerates toward a point, continuously.
 
 **One reading of this table needs stating before anyone treats it as a bug.** At deep strikes the
 naive `BS` value falls **outside** the model-free band. That is not an inconsistency: the benchmark

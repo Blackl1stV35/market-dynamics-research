@@ -78,7 +78,9 @@ conv, prev = [], None
 DISC = {}
 # n = 384 was attempted and abandoned after ~15 minutes without completing --
 # recorded in the audit, exactly as round 1 recorded its own abandoned n = 400.
-for n in (32, 64, 128, 192, 256, 320):
+# `fast` re-runs only the headline grid; the published sweep is the full one.
+SWEEP = (NFINAL,) if "fast" in sys.argv else (32, 64, 128, 192, 256, 320)
+for n in SWEEP:
     DISC[n] = discretise(thetas, n)
     b = two_leg_band(thetas, F, fs_call(F, 2, kVM), n, disc=DISC[n])
     ds = "" if prev is None else f"{b['sup']-prev['sup']:+10.2e}"
@@ -95,8 +97,12 @@ log(f"B2  the band across strikes, n = {NFINAL}.  `z` = (k-1)/sigma_leg, so the 
 log("    comparison point is z = {:+.3f} whatever the underlying's volatility.".format(zSPX))
 log(f"    {'k':>8} {'z':>7} {'sup':>12} {'inf':>12} {'width':>12} {'mid':>12} "
     f"{'w/mid':>9} {'BS':>11} {'w/BS':>8}")
-strikes = sorted(set([round(1.0 + z * sig, 6) for z in (-2.0, -1.0, zSPX, -0.5, 0.0, 0.5, 1.0)]
-                     + [SPX_FS["k"], 1.00]))
+# NOTE: the strikes are NOT rounded.  An earlier version rounded them to 6 dp and
+# then looked the vol-matched row up by exact equality against the unrounded kVM,
+# which silently found nothing; the lookup below is by nearest value instead, and
+# the rounding is gone, so the two cannot drift apart again.
+strikes = sorted([1.0 + z * sig for z in (-2.0, -1.0, zSPX, -0.5, 0.0, 0.5, 1.0)]
+                 + [SPX_FS["k"], 1.00])
 b2 = []
 DF = DISC.get(NFINAL) or discretise(thetas, NFINAL)
 for k in strikes:
@@ -104,9 +110,9 @@ for k in strikes:
     bs = bs76(F[2] / F[1], k, fwd_vol ** 2 * (T[1] - T[0]), 1.0, "C")
     z = (k - 1.0) / sig
     tag = ""
-    if abs(k - kVM) < 1e-9:
+    if abs(k - kVM) < 1e-12:
         tag = "  <- vol-matched (SPX-comparable)"
-    elif abs(k - SPX_FS["k"]) < 1e-9:
+    elif abs(k - SPX_FS["k"]) < 1e-12:
         tag = "  <- SPX's own raw strike"
     log(f"    {k:8.4f} {z:+7.3f} {b['sup']:12.8f} {b['inf']:12.8f} {b['width']:12.8f} "
         f"{b['mid']:12.8f} {b['width_over_mid']:8.3f}x {bs:11.8f} "
@@ -115,8 +121,9 @@ for k in strikes:
                    mid=b["mid"], width_over_mid=b["width_over_mid"], bs=bs,
                    width_over_bs=b["width"] / bs))
 out["B2"] = b2
-kv = [r for r in b2 if abs(r["k"] - kVM) < 1e-9][0]
-kr = [r for r in b2 if abs(r["k"] - SPX_FS["k"]) < 1e-9][0]
+kv = min(b2, key=lambda r: abs(r["k"] - kVM))
+kr = min(b2, key=lambda r: abs(r["k"] - SPX_FS["k"]))
+assert abs(kv["k"] - kVM) < 1e-12 and abs(kr["k"] - SPX_FS["k"]) < 1e-12
 
 # ------------------------------------------------------------------ B3
 log("")
