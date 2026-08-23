@@ -192,7 +192,20 @@ and hardly at all by market structure. For a *cliquet* the natural normalisation
 ceiling `8·cap`. A forward-start call has no such ceiling — it is unbounded above — so the analogous
 normalisation is the **leg's own standard deviation**: how many `σ_leg` wide is the model-free band?
 
-*(to be filled)*
+| | `σ_leg` | band width | width / `σ_leg` | width / midpoint |
+|---|---|---|---|---|
+| **SPX** 2-leg fwd-start, `k = 0.98` (`z = −0.519`) | 3.853% | 0.009927 | **0.2577** | 0.3223× |
+| **BTC** 2-leg fwd-start, `k = 0.9341` (same `z`) | 12.699% | 0.033351 | **0.2626** | 0.3624× |
+| ratio BTC / SPX | 3.296× | 3.360× | **1.019×** | 1.125× |
+
+> **Measured in the only units that make the two contracts the same contract, the BTC model-free
+> band is within 2% of the SPX one.** Crypto round 1 reached exactly this conclusion for the 4-leg
+> cliquet using the vacuous-ceiling normalisation (20.5% BTC vs 19.8% SPX, a 4% difference). The
+> present round reaches it for a completely different payoff, with a completely different
+> normalisation, on a different leg — and lands 2% apart. Whatever governs the informativeness of a
+> model-free band, it is **not** the market: it is the ratio of the payoff's scale to the
+> underlying's volatility, and it transfers across a 30× difference in chain size, a 3.3× difference
+> in volatility, and two entirely different product types.
 
 ## 3. The comparison that this round exists to make: bound width vs. real bid–ask
 
