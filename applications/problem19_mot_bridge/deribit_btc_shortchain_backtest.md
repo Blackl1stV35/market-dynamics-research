@@ -145,7 +145,26 @@ than asserting it.
 
 ## 4. The walk-forward historical backtest
 
-*(to be written)*
+### 4.1 What is real and what is approximated — round 1's itemised list, unchanged
+
+**275 weekly dates, 2021-03-24 → 2026-06-24.** At each date `t`, the 2-leg forward-start call on
+`[W, E] = [t+30 d, t+60 d]` is priced with the LP, hedged with the LP's own dual, and then evaluated
+on what actually happened. Round 1's §7 capped-and-floored leg (cap `±14.17%`) is run **on the
+identical dates, in the same loop, off the same marginals**, so the two structures differ in nothing
+but the payoff.
+
+| input | status |
+|---|---|
+| `DVOL_t` — the 30-day log-contract volatility level | **REAL** (Deribit's published index, 00:00-UTC open) |
+| `S_t`, `S_{t+30}`, `S_{t+60}` | **REAL** (Deribit index, from the funding archive) |
+| the forwards `F_{t,t+30}`, `F_{t,t+60}` | **REAL** carry (perpetual funding observed *at* `t`, ex ante) |
+| the strike `k_t` | **REAL and ex ante** — a function of `DVOL_t` alone |
+| the realised payoff `ξ_t` | **REAL** — a function of the real path only |
+| the *shape* of the historical smile | **APPROXIMATED**: the real 2026-08-23 33-day BTC SVI fit, self-similarly rescaled until its own log-contract vol equals the real `DVOL_t`. Level real at every date, standardised shape frozen at one date. |
+| the *term structure* | **APPROXIMATED**: flat forward vol (60-day total variance = 2× the 30-day) |
+
+The consequence is round 1's and is respected here: the hedge's **cost** inherits the approximation;
+the hedge's **payoff on the realised path** does not.
 
 ## 5. ETH
 
@@ -155,9 +174,56 @@ than asserting it.
 
 *(to be written)*
 
-## 7. Honest audit
+## 7. Honest audit — everything that is wrong, weak, or unverified
 
-*(to be written)*
+**A1. Almost every caveat of crypto round 1 is inherited unchanged, because the data and the
+extraction are the same.** In particular: the SVI fit is **ten times worse than SPX's in absolute
+terms** ($10–12 on a $77k underlying = 13–15 bp of spot, against SPX's 1.4 bp) and looks better only
+because Deribit's spreads are wide (round 1 A1); Deribit's chain is **30× smaller** than SPX's with
+**5–30× looser** put–call parity (A2); and every historical marginal is an approximation itemised in
+round 1 §7.1. None of that is re-litigated here.
+
+**A2. The spread benchmark is a *vanilla* spread, and a forward-start call is not a vanilla.** A
+desk would quote an exotic wider than it quotes a listed option — how much wider is not observable
+in any free data. So §3's ratios are **lower bounds** on the spread the structure would actually
+face. That is the conservative direction for the theory (if the band loses against a vanilla spread
+it loses by less than it would against a real exotic quote), but it means §3 cannot say "the band is
+`N`× a dealer's quote", only "`N`× what the market charges for the nearest listed instrument".
+
+**A3. There is no historical bid–ask at all.** Deribit publishes no free historical option chain, so
+§4's historical band widths are compared against **today's** quoted spreads. Crypto spreads in 2021
+were certainly wider than in 2026. The historical comparison is therefore indicative, and the
+current-date comparison in §3 is the one that is internally consistent.
+
+**A4. The frozen smile *shape* is the one place 2026 information enters a 2021 date.** This is round
+1's main approximation, restated. Round 1's H5 measured it at 7.2% on the upper endpoint and 4.4% on
+the lower across three genuinely different real smile shapes; §4 re-measures it for the
+forward-start structure. It is not negligible and it is not fatal.
+
+**A5. The vol-matched strike is one particular choice.** `z = −0.5192` is inherited from SPX's
+`k = 0.98`, and the leg standard deviation is computed from the **ATM** total-variance term
+structure — not from the log contract, which is 8.3 vol points higher on BTC (round 1 §2.2). A
+log-contract-based `σ_leg` would move `k_VM` toward the money and widen the band in relative terms.
+§2.2's strike sweep is given precisely so the whole curve is visible rather than one point on it.
+
+**A6. The historical leg is 30 days, the current-date leg is 35 days.** DVOL is a 30-day index and
+there is no other historical volatility observable, so the backtest cannot run the 33 d → 68 d
+structure §2 prices. The two are close but not identical, and the §4 numbers should not be read as a
+historical time series *of the §2 number*.
+
+**A7. Convergence is to ~`1e−4`, not machine precision, and the band is still creeping outward.**
+Same as rounds 1 and 4 (A3 in both). The reported band is therefore marginally **conservative** —
+too narrow, not too wide — which is the unsafe direction for a *bound* and the safe direction for
+this round's conclusion, since the conclusion is about the band being too wide to trade.
+
+**A8. No transaction costs, anywhere.** Neither in the hedge backtest nor in the spread comparison.
+The §3 comparison is a *price-uncertainty vs. price-uncertainty* comparison, not a P&L one.
+
+**A9. What was NOT done.** No method-B (SVI-free) marginal extraction, so round 1's §8.1
+method-sensitivity check still has no crypto analogue. No ETH 4-leg cliquet reference (crypto round
+1 A11 records that none was ever computed), so §5's ETH 2-leg-vs-4-leg comparison uses BTC's 4-leg
+number and says so. No joint DVOL constraint — there are still no options on DVOL, which crypto
+round 1 established is a market-structure fact and not a data-depth one.
 
 ## 8. Verdict
 
@@ -165,4 +231,45 @@ than asserting it.
 
 ## 9. Reproducing this
 
-*(to be written)*
+No new data was fetched. Crypto round 1's committed pull (`data_crypto/`, ~1.6 MB, with its
+`PROVENANCE.md`) is reused verbatim; every Deribit endpoint behind it is **public and
+unauthenticated**, and no API key, secret or token appears anywhere in this directory — the whole
+tree was scanned for credential-like patterns before push. Everything runs on `numpy` + `scipy`
+(HiGHS) with no other dependency, no network access, and no random seeds.
+
+```
+cd applications/problem19_mot_bridge
+
+# 1. the current-date band, grid sweep, strike sweep, spread comparison
+python run_shortchain_bound.py btc 256          # -> shortchain_bound_btc_log.txt
+python run_shortchain_bound.py eth 256          # -> shortchain_bound_eth_log.txt
+
+# 2. the walk-forward historical backtest (the long one)
+python run_shortchain_backtest.py btc 96        # -> shortchain_backtest_btc_log.txt
+python run_shortchain_backtest.py eth 96        # -> shortchain_backtest_eth_log.txt
+
+# 3. the practical-usability table (pure post-processing of 1 and 2)
+python run_shortchain_practical.py btc          # -> shortchain_practical_btc_log.txt
+python run_shortchain_practical.py eth          # -> shortchain_practical_eth_log.txt
+
+# 4. the sanity checks, including the grid-refinement of the continuum hedge
+python run_shortchain_checks.py btc             # -> shortchain_checks_btc_log.txt
+```
+
+The first `run_shortchain_bound.py` invocation fits the two SVI slices (a 144-start multistart,
+1–2 minutes each) and caches the fitted `theta` in `results_crypto/shortchain_svi_cache.json`,
+**keyed by the data pull's own timestamp** so that refreshing the data invalidates the cache
+automatically. Later scripts reuse it.
+
+Reused from rounds 1–4, **imported and not copied**: `p19b_svi.py` (Black-76, SVI, Durrleman,
+analytic Breeden–Litzenberger), `p19b_marginals.py` (pooled-quantile grid, barycentric projection,
+exact mean repair), `p19b_chain.py` (the chain-decomposed LP and the two-marginal
+martingale/supermartingale MOT solver), `p19e_deribit.py` (chain loading, parity, convention A),
+`p19e_slices.py` (Deribit slice building + SVI fit), `p19e_backtest.py` (DVOL/index/carry loading,
+Newey–West), `p19e_hedge.py` (self-similar SVI rescaling, DVOL calibration, dual→semi-static-hedge
+extraction). New in this round: `p19f_shortchain.py` and the four `run_shortchain_*.py` drivers.
+
+One structural change was made to round 1's code path, and it is a refactor rather than a
+modification: round 1's per-date walk-forward loop (inline in `run_crypto_hedge.py`) was lifted into
+`p19f_shortchain.walk_forward` so that the backtest (§4) and the grid-refinement check (§6, C6) run
+**the same code** instead of two copies that could drift. Round 1's own scripts are untouched.
