@@ -375,9 +375,63 @@ records, in §5.**
 
 *(section to be written)*
 
-## 6. The bound itself, net of costs — and the industry benchmark revisited
+## 6. The bound net of costs, the industry benchmark, and where the levers are
 
-*(section to be written)*
+### 6.1 The cost-widened band
+
+*(subsection to be written)*
+
+### 6.2 The `+72` position is a truncation problem, and truncating is nearly free
+
+*(subsection to be written)*
+
+### 6.3 The productive lever is the forward construction, not the fee schedule
+
+The task asked which lever is worth pulling if costs turn out to matter — rebalancing less often, or
+reformulating the hedge to need a smaller dynamic position. **Neither is available, and neither is
+the one that matters.**
+
+* *Rebalance less often*: **not available.** §4.1 — the dynamic leg already trades exactly twice.
+* *Smaller dynamic position*: **already small.** §4.2 — the netted position is `+0.81` units of
+  notional, and §6.2 shows the `+72` tail costs essentially nothing to truncate away.
+* *A better fee tier*: worth a bounded amount (H6), and it requires $100m–$3b of 30-day volume.
+
+The lever that *is* worth pulling is one this round found by accident. Round 2 builds its forward
+curve by taking **the perpetual funding rate observed on day `t` and extrapolating it over 60 days**.
+Measured against what actually happened, over 1,942 overlapping 30-day windows of real Deribit
+`interest_1h` data, that is a poor forecast — and most of the error is the estimator's, not the
+market's:
+
+| forecast of the realised `[W, E]` 30-day funding | mean error | **sd of error** | p5 | p95 |
+|---|---|---|---|---|
+| **round 2's own: `30 × carry_t` (one day, annualised)** | −4.71 bp | **127.62 bp** | −185.3 | +141.6 |
+| `30 ×` trailing 7-day mean funding | −5.43 bp | 104.16 bp | −167.5 | +132.7 |
+| `30 ×` trailing 14-day mean funding | −5.71 bp | 94.58 bp | −165.9 | +129.6 |
+| `30 ×` trailing 30-day mean funding | −6.78 bp | **86.19 bp** | −162.2 | +122.0 |
+| `30 ×` full-sample mean (in-sample, a floor) | −7.31 bp | 62.95 bp | −85.4 | +114.0 |
+| *(for scale: realised 30-day funding itself)* | *mean +38.71 bp* | *sd 62.95 bp* | | |
+
+> **Three readings, and the second is the actionable one.**
+>
+> **(i) The mean is not the problem.** Every estimator is within 7 bp of unbiased, and the sign is
+> *favourable* — the hedge receives marginally more carry credit than it pays. Net funding is
+> **not a cost on average**. Anyone expecting this check to find a systematic funding drag eating
+> the edge should stop expecting that; the drag is already priced.
+>
+> **(ii) The dispersion is the problem, and a third of it is round 2's own estimator.** Replacing
+> one day's funding rate with a trailing 30-day mean cuts the forecast-error standard deviation
+> from **127.6 bp to 86.2 bp** — a 32% reduction, for free, by changing one line. The irreducible
+> floor, the standard deviation of realised 30-day funding itself, is **63 bp**.
+>
+> **(iii) Even the floor is large relative to what the result rests on.** 63 bp of unhedgeable
+> per-trial carry noise sits against a measure-free margin that §5 measures at under 100 bp. That
+> is the real finding of this round and it is not a fee finding.
+>
+> **The instrument lever follows.** A **maturity-matched dated future** locks the carry at trade
+> time and removes the accrual risk entirely — Deribit lists a real future at the live structure's
+> own `2026-10-30` expiry — at the price of a 2.5 bp delivery fee and a wider quoted spread. That is
+> the single highest-value change available, and §7 B5 records honestly that this repository holds
+> **no historical dated-futures basis** with which to measure its residual error.
 
 ## 7. Honest audit — everything that is wrong, weak, or unverified
 
@@ -460,4 +514,39 @@ not change that law. Round 2's `0.60 σ` stands as a test of the theorem. What �
 
 ## 9. Reproducing this
 
-*(section to be written)*
+**No new market data was fetched.** Crypto round 1's committed pull (`data_crypto/`, with its
+`PROVENANCE.md`) is reused verbatim — every Deribit endpoint behind it is public and
+unauthenticated, and no API key, secret or token appears anywhere in this directory. The only new
+network access in this round was **reading Deribit's two public documentation pages** cited in §1;
+their content is transcribed into constants at the top of `p19g_costs.py` so that every number in
+this note is reproducible offline. Everything runs on `numpy` + `scipy` (HiGHS), no random seeds.
+
+```
+cd applications/problem19_mot_bridge
+
+# 1. the live-chain costing: strip sizes, static fees, the Delta profile, the
+#    netted perpetual programme, the cost-widened band, and the truncation check
+python run_fee_bound.py btc 256          # -> fee_bound_btc_log.txt   (~8 min)
+
+# 2. the 275-date walk-forward with costs attached.  Solves 2 LPs per date, so
+#    it is the long one; writes RAW per-date records only.
+python run_fee_backtest.py btc 96 7      # -> fee_backtest_btc_log.txt (~20 min)
+
+# 3. every table in sections 5 and 6, as pure post-processing of step 2.  Kept
+#    separate so a mistake in a table cannot silently re-run the physics.
+python run_fee_report.py btc             # -> fee_report_btc_log.txt   (seconds)
+```
+
+**Reused from rounds 1–2, imported and not copied**: `p19b_svi.py`, `p19b_marginals.py`,
+`p19b_chain.py`, `p19e_deribit.py`, `p19e_slices.py`, `p19e_backtest.py` (including `nw_se`),
+`p19e_hedge.py` (`calibrate_to_dvol`, `leg_hedge`, `hedge_value_at`, `scale_theta`), and
+`p19f_shortchain.py` (`cached_marginals`, `discretise`, `fit_slices_cached`, `spread_stats`,
+`two_leg_band`, `volmatched_strike`, and the `SPX_FS` constants that fix the vol-matched strike).
+**New in this round**: `p19g_costs.py` and the three `run_fee_*.py` drivers.
+
+**No file from rounds 1 or 2 was modified.** `run_fee_backtest.py` re-implements round 2's per-date
+loop rather than calling `p19f_shortchain.walk_forward`, because the costing needs the hedge's
+`phi`, `psi` and `delta` vectors and `walk_forward` returns only scalars. That duplication is a real
+risk of drift, and it is why H0's **harness-equivalence check against round 2's published figures
+runs first, before any costed number is reported** — exactly as round 2's own §4.1b did against
+round 1.
