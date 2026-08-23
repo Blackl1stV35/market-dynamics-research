@@ -48,6 +48,12 @@ NGRID = int(sys.argv[1]) if len(sys.argv) > 1 else 96
 STEP = int(sys.argv[2]) if len(sys.argv) > 2 else 7
 VARIANTS = (sys.argv[3].split(",") if len(sys.argv) > 3 else
             ["r2", "last", "trail7", "trail30", "trail60", "fut", "futlock"])
+# Optional contiguous chunking, so the 275-date run fits inside a bounded wall
+# clock on this 7.3 GB laptop rather than living in a background process that
+# can be killed silently (it was, once, and left a zero-byte log).  Chunks are
+# written as `fwd_backtest_btc_part<i>.json` and merged by `run_fwd_merge.py`.
+PART = int(sys.argv[4]) if len(sys.argv) > 4 else 0
+NPARTS = int(sys.argv[5]) if len(sys.argv) > 5 else 1
 SHAPE_EXP = date(2026, 9, 25)
 H1D, H2D = 30, 60
 Z = (SPX_FS["k"] - 1.0) / leg_sigma(SPX_FS["T1"], SPX_FS["T2"], SPX_FS["fwd_vol"])
@@ -77,6 +83,12 @@ log("")
 recs = []
 t_start = time.time()
 todo = dates[::STEP]
+if NPARTS > 1:
+    lo_p = PART * len(todo) // NPARTS
+    hi_p = (PART + 1) * len(todo) // NPARTS
+    todo = todo[lo_p:hi_p]
+    log(f"    PART {PART+1}/{NPARTS}: candidate dates {lo_p}..{hi_p-1} "
+        f"({todo[0]} .. {todo[-1]})")
 for nn, d in enumerate(todo):
     i = pos[d]
     if i == 0 or i + H2D - 1 >= len(ds):
@@ -194,6 +206,18 @@ for nn, d in enumerate(todo):
 log("")
 log(f"    {len(recs)} usable dates, {recs[0]['t']} .. {recs[-1]['t']}, "
     f"{time.time()-t_start:.0f}s")
+
+if NPARTS > 1:
+    p = os.path.join(RES, f"fwd_backtest_{CCY}_part{PART}.json")
+    with open(p, "w") as f:
+        json.dump(dict(ccy=CCY, ngrid=NGRID, step=STEP, variants=VARIANTS,
+                       part=PART, nparts=NPARTS, n=len(recs), records=recs),
+                  f, default=float)
+    log("")
+    log(f"    part {PART+1}/{NPARTS} -> {os.path.basename(p)}  "
+        f"({len(recs)} dates; merge with run_fwd_merge.py)")
+    dump_log(f"fwd_backtest_{CCY}_part{PART}_log.txt")
+    sys.exit(0)
 
 # ---------------------------------------------------------------- L0
 log("")

@@ -416,9 +416,77 @@ RESULTS_C5_PLACEHOLDER
 
 *(to be written)*
 
-## 7. Honest audit
+## 7. Honest audit — everything that is wrong, weak, or unverified
 
-*(to be written)*
+**C1. Every caveat of rounds 1, 2 and 3 is inherited unchanged**, because the data, the extraction,
+the LP and the cost model are all theirs. In particular: the historical smile *shape* is frozen at
+2026-08-23 and only its *level* is real (round 2 A4); the historical leg is 30 days while the live
+leg is 35 (A6); there is no historical bid–ask at all (A3); the strip is priced as if every grid
+node were a listed strike (round 3 B4); execution slippage is modelled, not measured (B3); margin
+and liquidation are not priced (B7, B8). None of that is re-litigated here and **all of it still
+applies to every number in this note.**
+
+**C2. This round changes the FORWARD and nothing else.** It does not touch the payoff, the strike
+rule, the marginals, the LP, the dual-to-hedge extraction, or a single fee constant. That is
+deliberate — it is what makes §4 a controlled comparison — and it is also the reason this round
+cannot answer any question about the *other* levers round 3 identified (the payoff cap of its §6.2,
+the VIP fee tiers, the combo discount).
+
+**C3. The dated-futures history is DAILY CLOSES, not the quote at the trial's own instant.**
+`get_tradingview_chart_data` at `resolution=1D` gives one OHLCV bar per UTC day. The construction
+uses the **close of day `t−1`**, which is the last print strictly before the observation instant and
+is therefore correctly ex ante — but it is a *traded* price, not a mid, and it carries whatever
+last-trade noise a thinly-traded contract had at the end of that day. The weeklies in the archive
+are thin; the monthlies and quarterlies that actually bracket the 30- and 60-day targets are not.
+**No historical bid–ask exists for the futures either**, so §4's `futlock` rows charge execution at
+the *live* chain's median relative futures spread (1.62 bp) applied uniformly to every historical
+date — the same modelling compromise round 3 made for options, with the same warning: read the
+slippage line as an order of magnitude, not a measurement.
+
+**C4. The futures basis is interpolated, and the interpolation is a modelling choice.** Log-basis,
+linear in maturity. It is exact when the carry rate is piecewise constant in maturity and it is not
+exact otherwise. §2.3 records that **all 550 targets (275 dates × 2 horizons) were bracketed** and
+none extrapolated, which is the weakest demand that could have been made of it, but a different
+interpolant (linear in the *rate*, or a spline) would move the numbers by a small amount that is
+not measured here.
+
+**C5. `futlock`'s "carry is locked" claim is exactly true for the two static legs and only
+approximately true for the dynamic one.** The static legs are bought at `t` at the very prices the
+forward curve was read from, so their credit and their cost are literally the same number and
+cancel identically — that is arithmetic, not modelling. The dynamic leg is opened at `W`, and its
+residual is the genuine, measured error between the basis forecast at `t` and the basis quoted at
+`W`. What is **not** modelled is that a real desk holding a future maturing at `W` or `E` when the
+hedge's own window does not align with a listed expiry would have to **roll**, and a roll has its
+own cost and its own basis risk. On the **live** structure this does not arise (§2.3: the listed
+futures expire on exactly the option expiries). On the **historical** `[t+30, t+60]` leg it does,
+and it is not priced. This is the single largest unmodelled item in `futlock` and it moves in the
+direction of *more* cost.
+
+**C6. The one-day look-ahead of §1.4 is reported and removed, not retro-corrected.** Rounds 2 and 3's
+published numbers were computed with it and are reproduced with it here (the `r2` variant), because
+the point of the baseline is to reproduce what was published. The honest baseline is the `last`
+variant, and §3.4 shows the peek was worth about **10 bp of forecast-error dispersion in the
+baseline's favour** on the 275 backtest dates. Any claim of the form "the fix improves on round 2
+by X" should be read against `last`, not against `r2`, and both are carried through every table for
+exactly that reason.
+
+**C7. Round 3's §6.3 numbers are confirmed, and its window count is not.** §3.2 reproduces
+127.62 / 86.19 / 62.95 bp to two decimals on the sample "lookback 30 d, window `[t+30, t+60)`",
+which has **1,912** windows; round 3 reported "1,942 overlapping 30-day windows", which is the count
+of a *different* sample (`[t, t+30)`). A mislabel, not an error in the numbers.
+
+**C8. Newey–West lag 17 is inherited, not re-chosen.** Every `σ` in §4 uses round 2's own lag for
+the 275-date panel, so that before/after is one estimator's comparison and not two procedures'.
+The 60-day windows overlap so heavily that 275 weekly dates carry only ~33 independent observations
+(crypto round 1 A6); that is a property of the sample, not of this round, and it means every `σ`
+here is a soft number.
+
+**C9. What was NOT done.** No ETH (round 3's B11 is unchanged — and ETH's ±1.0%-per-8h funding cap
+means its funding noise would be *larger*). No live-chain re-pricing of the band under the
+dated-futures forward at `n = 256` — the live band is round 2's `3.335%` computed off parity-implied
+forwards, and swapping in `BTC-25SEP26`/`BTC-30OCT26` would move it slightly; not measured. No
+backtest of round 3's §6.2 call-spread reformulation, which is still the obvious next round (its
+B8b). No re-run of the `inf` side's own forward sensitivity beyond what §4's M6 reports.
 
 ## 8. Verdict
 

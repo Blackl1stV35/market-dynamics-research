@@ -186,7 +186,35 @@ for v in VS:
         f"{100*w2.mean():12.3f}% {w2.mean()/w0.mean():15.3f}")
 log("")
 
+log("M7  IS THE PROBLEM THE ESTIMATOR AT ALL?  The tolerance curve of the")
+log("    FRICTIONLESS slack distribution -- how much flat toll can it absorb?")
+log("    This is computed from round 2's own uncosted slack, so no cost model and")
+log("    no forward construction enters it.")
+sl_f = 1e4 * A(VS[0], "slack_up")
+log(f"    frictionless slack: mean {sl_f.mean():.1f} bp, median {np.median(sl_f):.1f}, "
+    f"p5 {np.percentile(sl_f,5):.1f}, p25 {np.percentile(sl_f,25):.1f}, min {sl_f.min():.1f}")
+log(f"    {'flat toll (bp)':>16} {'trials below it':>18} {'%':>8}")
+M7 = {}
+for toll in (0, 5, 10, 11, 20, 29, 40, 60, 100, 150, 175):
+    c = int((sl_f < toll).sum())
+    M7[str(toll)] = c
+    log(f"    {toll:16d} {c:12d}/{n:<3d} {100.0*c/n:7.1f}%")
+log("")
+log(f"    {'target loss rate':>18} {'largest toll that achieves it (bp)':>38}")
+M7b = {}
+for tgt in (0.01, 0.05, 0.10, 0.20):
+    q = float(np.percentile(sl_f, 100.0 * tgt))
+    M7b[str(tgt)] = q
+    log(f"    {100*tgt:17.0f}% {q:38.1f}")
+log("")
+log("    Read together: the toll a variant would have to reach to restore round 2's")
+log("    1.1% loss rate is the 1st percentile of the frictionless slack, and the")
+log("    option-fee bill ALONE (which no forward construction changes) is compared")
+log("    against it in section 6 of the note.")
+log("")
+
 OUT = dict(n=n, variants=VS, M1=M1, M2=M2, M3=M3, M4=M4, M5=M5, M6=M6,
+           M7=M7, M7b=M7b,
            frictionless=dict(mean_slack_bp=float(sl0.mean()),
                              n_neg=int((sl0 < 0).sum()),
                              p5=float(np.percentile(sl0, 5))))
