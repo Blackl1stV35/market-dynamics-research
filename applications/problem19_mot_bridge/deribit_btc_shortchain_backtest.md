@@ -233,7 +233,66 @@ actually face, which is the conservative direction for the theory: a band that l
 vanilla spread loses by less than it would against a real exotic quote, and a band that wins against
 a vanilla spread wins outright.
 
-*(results to be filled)*
+### 3.2 What the market actually charges
+
+The real 2026-10-30 BTC chain, over the 23 OTM quotes with `κ = K/F ∈ [0.85, 1.15]`
+(`shortchain_bound_btc_log.txt`, B4):
+
+| | value |
+|---|---|
+| median quoted spread | **0.1000% of spot** (min 0.1000%, max 0.1500%) |
+| median relative spread `(ask−bid)/mid` | **2.53% of premium** |
+| nearest-ATM quote `K = 78,000 C`, `κ = 1.0035` | bid 5,204.7 / ask 5,281.8 |
+| … its spread | 0.1000% of spot |
+| … its premium | 6.80% of spot |
+| … its relative spread | **1.5% of premium** |
+
+For scale: Deribit's option tick is 0.0001 BTC ≈ \$7.71 at this spot, so a 0.1%-of-spot spread is
+about **ten ticks** — a genuinely wide market by listed-equity-index standards (SPX's median
+relative spread three months out was 0.70%, round 1 §1.2) and a genuinely tight one by crypto
+standards.
+
+### 3.3 The comparison
+
+| | band width (% of notional) | ÷ median quoted spread |
+|---|---|---|
+| **BTC 2-leg forward-start call, vol-matched** | **3.335%** | **33.4×** |
+| BTC 1-leg capped/floored `±14.17%` (round 1 §7 product, current chain) | *(§2.3)* | *(§2.3)* |
+| BTC 4-leg cliquet `±14.17%` (crypto round 1 §3.2) | 23.215% | **232×** |
+
+and in the sharper, relative form:
+
+| | width / own midpoint | ÷ market's own relative spread (2.53%) |
+|---|---|---|
+| **BTC 2-leg forward-start call, vol-matched** | **0.362** | **14.3×** |
+| SPX 2-leg forward-start call (round 1 §8.3) | 0.322 | — (SPX spreads not in this pipeline) |
+| BTC 4-leg cliquet | 56.0 *(near-zero midpoint — see below)* | — |
+
+> ### The answer to the question this round exists to ask
+>
+> **The 2-leg structure is roughly seven times closer to tradeable than the 4-leg cliquet, and it is
+> still off by more than an order of magnitude.** The model-free band on the vol-matched
+> forward-start call is **33× the quoted bid–ask of a listed option at the same maturity**, and
+> **14× the market's own relative spread**. Against the 4-leg cliquet's **232×**, that is a real,
+> large, structural improvement — and it does not reach the target. A price that is "known to within
+> 14 market spreads" is not a quote.
+>
+> Both numbers are **lower bounds** on the gap (§3.1): a desk would quote a forward-start call wider
+> than it quotes a listed vanilla, so the true multiple against a real exotic quote is smaller than
+> 14× — but the honest statement is that nobody knows by how much, because no free data prices a
+> crypto forward-start call.
+>
+> The one thing that *did* become usable is the comparison with the naive model: the band is now
+> **0.36× the naive Black–Scholes point estimate it brackets**, against **9.07×** for the SPX 4-leg
+> cliquet and **30.0×** for the BTC one. As a *model-risk* statement — "the ATM-vol price could be
+> wrong by ±18% of itself and still be consistent with every quoted option" — this is a number a
+> risk desk could act on. As a *price*, it is not.
+
+*(The `width / midpoint = 56.0` entry for the 4-leg cliquet is arithmetically correct and
+economically meaningless: a symmetric capped-and-floored cliquet has a midpoint near zero
+(`+0.41%`), so the ratio measures the midpoint's proximity to zero rather than the band's width.
+This is why §2.4 normalises by `σ_leg` for calls and round 1 normalised by the vacuous ceiling for
+cliquets, and why the absolute row above is the honest one for the cliquet comparison.)*
 
 ## 4. The walk-forward historical backtest
 
