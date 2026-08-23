@@ -1176,8 +1176,15 @@ python run_shortchain_backtest.py eth 96        # -> shortchain_backtest_eth_log
 python run_shortchain_practical.py btc          # -> shortchain_practical_btc_log.txt
 python run_shortchain_practical.py eth          # -> shortchain_practical_eth_log.txt
 
-# 4. the sanity checks, including the grid-refinement of the continuum hedge
+# 4. the calendar-density sweep, 1-day to 35-day legs (section 3.4)
+python run_shortchain_calendar.py btc 192       # -> shortchain_calendar_btc_log.txt
+
+# 5. the frozen-shape sensitivity of the measure-free result (section 4.6)
+python run_shortchain_shape.py btc 28           # -> shortchain_shape_btc_log.txt
+
+# 6. the sanity checks C1-C4 and C6, and C5 separately (see section 6)
 python run_shortchain_checks.py btc             # -> shortchain_checks_btc_log.txt
+python run_shortchain_c5.py btc                 # -> shortchain_c5_btc_log.txt
 ```
 
 The first `run_shortchain_bound.py` invocation fits the two SVI slices (a 144-start multistart,
@@ -1191,7 +1198,14 @@ exact mean repair), `p19b_chain.py` (the chain-decomposed LP and the two-margina
 martingale/supermartingale MOT solver), `p19e_deribit.py` (chain loading, parity, convention A),
 `p19e_slices.py` (Deribit slice building + SVI fit), `p19e_backtest.py` (DVOL/index/carry loading,
 Newey–West), `p19e_hedge.py` (self-similar SVI rescaling, DVOL calibration, dual→semi-static-hedge
-extraction). New in this round: `p19f_shortchain.py` and the four `run_shortchain_*.py` drivers.
+extraction). New in this round: `p19f_shortchain.py` and the seven `run_shortchain_*.py` drivers.
+
+**One round-1 file was modified, and only in a way that cannot change round 1's numbers.**
+`p19e_slices.py`'s SVI multistart grid and `max_nfev` were hard-coded; they are now parameters whose
+**defaults reproduce the previous behaviour exactly** (`_STARTS_FULL`, `max_nfev = 4000`). The
+coarser setting exists solely for §3.4's 1–5-day slices and is opted into explicitly there. The
+harness-equivalence check in §4.1b — round 1's §7 figures reproduced to every published digit — is
+the empirical confirmation that nothing drifted.
 
 One structural change was made to round 1's code path, and it is a refactor rather than a
 modification: round 1's per-date walk-forward loop (inline in `run_crypto_hedge.py`) was lifted into
