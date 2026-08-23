@@ -13,7 +13,82 @@ hedge construction are **imported and not re-implemented**.
 
 ---
 
-> **VERDICT: [pending — filled in at the end of the round]**
+> **VERDICT: the headline result survives real costs and is meaningfully weaker; the claim that
+> does not survive is the one nobody had thought to doubt. Round 2's measure-free result goes from
+> `0.60 σ` to `0.42 σ` on fees alone and `0.24 σ` under the harshest bundle — still inside, no longer
+> comfortable. But the superhedge's *pathwise* guarantee, the whole selling point of the theory,
+> goes from losing money on `3/275` trials to losing money on `64–96/275`. It is a
+> positive-expectation trade with a one-in-three loss rate, not a hedge that dominates every path.**
+>
+> Deribit's real, fetched schedule (§1): options **3.0 bps of the underlying, maker and taker,
+> capped at 12.5% of premium**; delivery **1.5 bps** under the same cap; perpetuals **1.5/3.5 bps**
+> maker/taker; funding quoted as an 8-hour rate but **accrued continuously**, prorated by
+> `period/8h`, cashed at the 08:00 UTC settlement, longs paying shorts, damper `±0.025%`, BTC cap
+> `±0.5%` per 8h — and **no exchange fee on funding at all**.
+>
+> Applied to round 2's own hedge on round 2's own 275 dates, through a harness that reproduces every
+> published uncosted figure **to 7–9 decimal places** before any cost is applied:
+>
+> | | mean | median | sd |
+> |---|---|---|---|
+> | option entry fees (capped) | 22.31 bp | 22.07 | 1.64 |
+> | option delivery fees | 1.34 bp | 1.10 | 0.97 |
+> | perpetual tickets (netted) | 5.75 bp | 5.65 | 2.79 |
+> | **fees, subtotal** | **29.39 bp** | 29.05 | **3.23** |
+> | funding, net of the carry round 2 already credited | **−14.68 bp** | −0.04 | **98.47** |
+> | **total incremental cost** | **+14.71 bp** | **+27.81** | 98.28 |
+>
+> **The fees are a toll and the funding is a lottery ticket.** 29.4 bp with a standard deviation of
+> 3.2 bp across five years and a 3.7× volatility range, three quarters of it the option strips —
+> against a funding line whose **standard deviation (98.5 bp) is 6.7× its own mean and larger than
+> the entire 96.8 bp margin** the measure-free result rests on. Net funding is *not* a drag; round
+> 2's forwards slightly over-credit carry, so it is marginally favourable on average. It is noise,
+> and the noise is the problem.
+>
+> **Three things the task expected to find are not there.** There is **no rebalancing to price** —
+> the dual's `delta` depends on `X_W` alone, so the dynamic leg is opened once at `W`, held 30 days,
+> closed at `E`: three perpetual tickets per trial, **zero** rebalances, already at the structural
+> minimum. Round 2's `Δ = +72` **never trades** — across 275 dates the grid maximum of that same
+> dual averages **714** and reaches **7,096**, while the realised position never exceeded **3.48**
+> and the netted perpetual position never exceeded **2.69**. And the **gross** carry over the whole
+> hedge's life is ~34 bp, not the 76 bp the dynamic leg alone suggests, because `psi`'s short forward
+> leg finances most of it.
+>
+> **Two mechanical findings worth reusing.** Deribit's **12.5%-of-premium cap is what makes the
+> superhedge's cost a well-defined number**: the uncapped fee *diverges* with grid refinement
+> (21.5 → 29.9 bp, still climbing) while the capped fee is flat to ±2%, because a forward-start
+> call's `phi` inherits the payoff's `1/S(T_1)`. And **netting matters by 3–5×** — the three forward
+> legs are one Deribit perpetual position, and pricing them separately (as my own first cut did)
+> overstated the ticket bill from 5.65 to 28.41 bp.
+>
+> **The lever is not the fee schedule and it is not the hedge.** Neither lever the brief proposed is
+> available. What this round found instead is that **round 2's own forward construction** — one day's
+> funding rate extrapolated over 60 days — carries a forecast-error standard deviation of
+> **127.6 bp** per unit of position; a trailing 30-day mean cuts it to **86.2 bp** for one line of
+> code, against an irreducible floor of **63 bp**. A maturity-matched **dated future** removes the
+> accrual risk outright.
+>
+> **And one hypothesis of my own was tested and refuted, in the round's own §6.2.** I expected the
+> `+72` to be a harmless tail that could be truncated. Capping the dual's position saves **exactly
+> zero** basis points until the cap falls below the traded position, and breaks node-level domination
+> by **−288 units of notional** the moment it binds — because the *payoff*, not the hedge, is
+> unbounded as `S(T_1) → 0`. Capping the **payoff** instead (the forward-start call **spread** a desk
+> would write anyway) cuts `Δ_max` **18×, from 71.8 to 3.94**, with domination still exact at
+> `1e−16` and the fee unchanged — at the price of a **26% wider band** (3.323% → 4.180%, 33.2× →
+> 41.8× the quoted spread). **The deployable version of this structure is further from quotable than
+> the undeployable one**; model-free width and hedge boundedness are in direct conflict.
+>
+> **The industry benchmark survives a now-fairer test.** A bank's 1–8%-of-notional charge includes
+> its hedging costs and round 2's 3.335% did not. Cost-widened, the band runs **3.34% → 4.19–5.64%**
+> live and **3.98% → 4.51–5.48%** historically — still inside the range on every bundle, moving from
+> its lower-middle toward its upper-middle, and from **33.4× to 42–56×** the market's own quoted
+> vanilla spread.
+>
+> **What this means before any paper-trading engineering.** The check did its job: it found a real
+> problem, and the problem is not the one it was looking for. Fees are affordable and funding is
+> unbiased. What broke is the *character* of the edge — from "dominates on every path" to "wins on
+> two paths in three" — and anything built on the first sentence would be built on a claim that is
+> true in the model and false on the exchange.
 
 ---
 
@@ -452,6 +527,11 @@ Superhedge, basis points of notional, 275 dates (`fee_report_btc_log.txt`, H2):
 | **not a fee** — slippage, relative half-spread | 15.51 | 3.95 | 14.52 | 22.38 | |
 | **not a fee** — slippage, absolute half-spread | 43.55 | 2.81 | 42.73 | 48.45 | |
 
+*(One reading note for anyone going to the raw log: `fee_report_btc_log.txt`'s H2 has its own
+"% of total" column whose denominator is the **total incremental cost**, which is small and partly
+cancelled by the negative funding line, so that column prints values above 100% and should be
+ignored. The percentages above are of the **fee subtotal**, which is the meaningful denominator.)*
+
 **Four readings, and the fourth is the one to carry forward.**
 
 **(i) The fee bill is small, stable, and dominated by the option strips.** 29.4 bp of notional per
@@ -788,7 +868,14 @@ collateral is a real business cost. Out of scope, and it moves in the direction 
 **B8. Liquidation risk is not priced.** §1's schedule carries a liquidation fee of 1% for futures
 and `MIN(0.01 BTC, 25% of option price)` for options, and fee discounts do **not** apply to it. A
 hedge whose specification is unbounded as `S(T_1) → 0` (§4.2) is exactly the kind that gets
-liquidated in a gap. §6.2's truncation is the mitigation and it is only checked on the live chain.
+liquidated in a gap. §6.2's payoff cap is the mitigation.
+
+**B8b. §6.2's call spread is priced on the live chain only, at `n = 192`, and is not backtested.**
+The 18× reduction in `Δ_max` and the 26% band widening are single-date, single-grid measurements on
+2026-08-23. No historical walk-forward of the spread structure was run, so **its costs, its slack
+distribution and its own measure-free margin are unmeasured**. §6.2 establishes the trade-off
+exists and its rough exchange rate; it does not establish that the spread version is deployable.
+Recorded as the obvious next round.
 
 **B9. Two reductions available to a real desk are deliberately not taken**, so §5's totals are
 conservative in that direction: Deribit's **option-combo fee discount** (zero fees on the cheaper
@@ -936,7 +1023,17 @@ python run_fee_backtest.py btc 96 7      # -> fee_backtest_btc_log.txt (~20 min)
 # 3. every table in sections 5 and 6, as pure post-processing of step 2.  Kept
 #    separate so a mistake in a table cannot silently re-run the physics.
 python run_fee_report.py btc             # -> fee_report_btc_log.txt   (seconds)
+
+# 4. the reformulation lever of section 6.2: the forward-start call SPREAD,
+#    which caps the payoff rather than truncating the hedge.  n = 192, not 256,
+#    purely on runtime (six strike pairs, two LPs each).
+python run_fee_spread.py btc 192         # -> fee_spread_btc_log.txt   (~10 min)
 ```
+
+**A note on this machine, because it cost real time.** The 275-date run pages heavily on a 7.3 GB
+laptop and slows to ~10% of a core if anything else non-trivial is running; it was interrupted once
+by exactly that and had to be re-serialised. Round 2's own A7a/A7f record the same class of problem
+at `n = 288`/`n = 384`. **Run these one at a time.**
 
 **Reused from rounds 1–2, imported and not copied**: `p19b_svi.py`, `p19b_marginals.py`,
 `p19b_chain.py`, `p19e_deribit.py`, `p19e_slices.py`, `p19e_backtest.py` (including `nw_se`),
