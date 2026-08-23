@@ -191,8 +191,19 @@ log("    FRICTIONLESS slack distribution -- how much flat toll can it absorb?")
 log("    This is computed from round 2's own uncosted slack, so no cost model and")
 log("    no forward construction enters it.")
 sl_f = 1e4 * A(VS[0], "slack_up")
-log(f"    frictionless slack: mean {sl_f.mean():.1f} bp, median {np.median(sl_f):.1f}, "
-    f"p5 {np.percentile(sl_f,5):.1f}, p25 {np.percentile(sl_f,25):.1f}, min {sl_f.min():.1f}")
+log(f"    {'variant':46} {'mean':>9} {'median':>9} {'p25':>8} {'p10':>8} "
+    f"{'p5':>8} {'p1':>8} {'min':>8}")
+M7v = {}
+for v in VS:
+    s = 1e4 * A(v, "slack_up")
+    M7v[v] = dict(mean=float(s.mean()), p1=float(np.percentile(s, 1)),
+                  p5=float(np.percentile(s, 5)), min=float(s.min()))
+    log(f"    {LBL[v]:46} {s.mean():9.1f} {np.median(s):9.1f} "
+        f"{np.percentile(s,25):8.1f} {np.percentile(s,10):8.1f} "
+        f"{np.percentile(s,5):8.1f} {np.percentile(s,1):8.1f} {s.min():8.1f}")
+log("    ^ the FRICTIONLESS slack distribution barely moves across forwards: the")
+log("      forward construction is not what puts mass at zero.")
+log("")
 log(f"    {'flat toll (bp)':>16} {'trials below it':>18} {'%':>8}")
 M7 = {}
 for toll in (0, 5, 10, 11, 20, 29, 40, 60, 100, 150, 175):
@@ -214,7 +225,7 @@ log("    against it in section 6 of the note.")
 log("")
 
 OUT = dict(n=n, variants=VS, M1=M1, M2=M2, M3=M3, M4=M4, M5=M5, M6=M6,
-           M7=M7, M7b=M7b,
+           M7=M7, M7b=M7b, M7v=M7v,
            frictionless=dict(mean_slack_bp=float(sl0.mean()),
                              n_neg=int((sl0 < 0).sum()),
                              p5=float(np.percentile(sl0, 5))))
