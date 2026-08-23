@@ -762,7 +762,7 @@ here is a soft number.
 
 **C9. What was NOT done.** No ETH (round 3's B11 is unchanged — and ETH's ±1.0%-per-8h funding cap
 means its funding noise would be *larger*). No live-chain **re-solve** of the band at `n = 256`
-under the dated-futures forward: §2.4 measures the input difference (the leg forward ratio moves by
+under the dated-futures forward: §2.5 measures the input difference (the leg forward ratio moves by
 **0.55 bp**, and 0.55 bp on a 333.5 bp band is ~0.2%), but the LP was not re-run to confirm the
 band moves by the amount that implies. No
 backtest of round 3's §6.2 call-spread reformulation, which is still the obvious next round (its
