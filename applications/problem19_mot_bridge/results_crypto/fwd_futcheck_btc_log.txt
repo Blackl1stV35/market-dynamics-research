@@ -4,6 +4,8 @@ K1  dated-futures coverage.  294/313 instruments fetched, 2251 distinct observat
     275/275 backtest dates have a usable dated-futures curve (100.0%)
     contracts quoted on the observation day: mean 6.8, min 4, max 8
     shortest / longest listed maturity: mean 2.3 d / 312.8 d
+    maturity gap the 30-day target is interpolated ACROSS: mean 28.6 d, median 28.0, p90 35.0, max 84.0
+    maturity gap the 60-day target is interpolated ACROSS: mean 61.8 d, median 63.0, p90 91.0, max 98.0
     mode_W: interp 275
     mode_E: interp 275
 

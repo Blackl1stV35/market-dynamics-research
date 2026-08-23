@@ -54,7 +54,16 @@ for d in dates:
         miss.append(d)
         continue
     real = float(cd[i + H1D:i + H2D].sum())
+    # how wide is the maturity gap the interpolation has to span?  A target
+    # bracketed by contracts 9 and 93 days out is a weaker observation than one
+    # bracketed by contracts 28 and 37 days out, and the note should say which.
+    taus = [r[0] for r in (by_date.get(obs) or [])]
+    def _brk(tt):
+        lo = max([x for x in taus if x <= tt], default=float("nan"))
+        hi = min([x for x in taus if x >= tt], default=float("nan"))
+        return hi - lo
     rows.append(dict(t=d, obs=obs, S_t=S_t, F_W=F_W, F_E=F_E,
+                     brk_W=_brk(float(H1D)), brk_E=_brk(float(H2D)),
                      n_contracts=dg["n_contracts"], mode_W=dg["mode_W"],
                      mode_E=dg["mode_E"], tau_min=dg["tau_min"],
                      tau_max=dg["tau_max"],
@@ -73,6 +82,12 @@ log(f"    contracts quoted on the observation day: mean {A('n_contracts').mean()
     f"min {int(A('n_contracts').min())}, max {int(A('n_contracts').max())}")
 log(f"    shortest / longest listed maturity: mean {A('tau_min').mean():.1f} d "
     f"/ {A('tau_max').mean():.1f} d")
+log(f"    maturity gap the 30-day target is interpolated ACROSS: mean "
+    f"{A('brk_W').mean():.1f} d, median {np.median(A('brk_W')):.1f}, "
+    f"p90 {np.percentile(A('brk_W'),90):.1f}, max {A('brk_W').max():.1f}")
+log(f"    maturity gap the 60-day target is interpolated ACROSS: mean "
+    f"{A('brk_E').mean():.1f} d, median {np.median(A('brk_E')):.1f}, "
+    f"p90 {np.percentile(A('brk_E'),90):.1f}, max {A('brk_E').max():.1f}")
 for key in ("mode_W", "mode_E"):
     c = {}
     for r in rows:

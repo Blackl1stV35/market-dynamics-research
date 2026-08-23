@@ -206,10 +206,19 @@ unauthenticated, like every other pull in this project; committed as
 | shortest / longest listed maturity | mean 2.3 d / **312.8 d** |
 | the 30-day target: interpolated / extrapolated | **275 / 0** |
 | the 60-day target: interpolated / extrapolated | **275 / 0** |
+| maturity gap the 30-day target is interpolated **across** | mean 28.6 d, median 28.0, p90 35.0, max 84.0 |
+| maturity gap the 60-day target is interpolated **across** | mean **61.8 d**, median 63.0, p90 91.0, max 98.0 |
 
 > **Both horizons are bracketed by real listed contracts on every one of the 275 dates.** Not one
-> date needed extrapolation. The construction is an interpolation of two traded prices throughout,
-> which is the weakest thing it could have been asked to be.
+> date needed extrapolation.
+>
+> **The last two rows are the honest qualifier and they are not small.** Deribit's calendar is
+> weeklies-then-quarterlies with a monthly or two in between, so the pair that brackets 30 days is
+> typically ~28 days apart and the pair that brackets 60 days is typically ~62 days apart. The
+> 60-day basis is therefore a genuine interpolation across a wide gap, not a reading of a nearby
+> quote. This is a property of the **historical rolling** `[t+30, t+60]` window, which round 2 was
+> forced into by DVOL being a 30-day index (its A6); on the live structure the two legs are exactly
+> the two listed expiries and no interpolation happens at all.
 
 And on the **live** chain the mismatch disappears entirely (`run_fwd_futcheck.py` K4). The
 structure's own two legs are 2026-09-25 (33 d) and 2026-10-30 (68 d), and Deribit lists a future at
@@ -443,12 +452,15 @@ the *live* chain's median relative futures spread (1.62 bp) applied uniformly to
 date — the same modelling compromise round 3 made for options, with the same warning: read the
 slippage line as an order of magnitude, not a measurement.
 
-**C4. The futures basis is interpolated, and the interpolation is a modelling choice.** Log-basis,
-linear in maturity. It is exact when the carry rate is piecewise constant in maturity and it is not
-exact otherwise. §2.3 records that **all 550 targets (275 dates × 2 horizons) were bracketed** and
-none extrapolated, which is the weakest demand that could have been made of it, but a different
-interpolant (linear in the *rate*, or a spline) would move the numbers by a small amount that is
-not measured here.
+**C4. The futures basis is interpolated, the interpolation is a modelling choice, and the gaps it
+spans are wide.** Log-basis, linear in maturity — exact when the carry rate is piecewise constant in
+maturity, not exact otherwise. All 550 targets (275 dates × 2 horizons) were **bracketed**, none
+extrapolated, which is the weakest demand that could have been made of it. But the bracket is not
+tight: the 30-day target is interpolated across a gap of **28.6 days on average** and the 60-day
+target across **61.8 days** (§2.3), because Deribit's calendar is weeklies, then a monthly or two,
+then quarterlies. A different interpolant (linear in the rate, or a spline) would move the numbers,
+by an amount **not measured here**. On the live structure this caveat vanishes entirely — the two
+legs *are* two listed expiries.
 
 **C5. `futlock`'s "carry is locked" claim is exactly true for the two static legs and only
 approximately true for the dynamic one.** The static legs are bought at `t` at the very prices the
