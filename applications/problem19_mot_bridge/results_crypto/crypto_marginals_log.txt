@@ -1,0 +1,74 @@
+===================== BTC =====================
+  2026-09-25  dte=  33 T=0.0903 F=77,412.2 D=0.99585  nq= 44  k in [-0.660,+0.479]
+      SVI theta = [-0.046108, 0.143628, -0.202541, -0.087757, 0.430947]
+      ATM iv = 40.07%   price RMSE $10.0 = 0.39 half-spreads;  95.5% inside quoted spread;  iv RMSE 30 bp
+      Durrleman min g = 8.574e-02 at k=-0.765 -> butterfly-free True
+  2026-10-30  dte=  68 T=0.1862 F=77,725.3 D=0.99190  nq= 51  k in [-0.664,+0.347]
+      SVI theta = [-0.123768, 0.222445, -0.223344, -0.137585, 0.711653]
+      ATM iv = 40.56%   price RMSE $10.4 = 0.29 half-spreads;  100.0% inside quoted spread;  iv RMSE 23 bp
+      Durrleman min g = 7.528e-02 at k=-1.186 -> butterfly-free True
+  2026-12-25  dte= 124 T=0.3395 F=78,319.9 D=0.98327  nq= 54  k in [-1.365,+0.938]
+      SVI theta = [-0.244346, 0.304196, -0.256157, -0.209908, 1.031274]
+      ATM iv = 41.84%   price RMSE $11.5 = 0.35 half-spreads;  96.3% inside quoted spread;  iv RMSE 40 bp
+      Durrleman min g = 7.300e-02 at k=-1.712 -> butterfly-free True
+  2027-03-26  dte= 215 T=0.5886 F=79,184.5 D=0.97132  nq= 51  k in [-0.816,+0.927]
+      SVI theta = [-0.802553, 0.47565, -0.04683, 0.021994, 1.906837]
+      ATM iv = 42.23%   price RMSE $11.6 = 0.16 half-spreads;  100.0% inside quoted spread;  iv RMSE 12 bp
+      Durrleman min g = 7.591e-02 at k=-2.817 -> butterfly-free True
+
+  M1  density verification on the continuum SVI density
+           expiry      int p        min p       E[x]-1       sd   E|ln x|    E[ln x]
+       2026-09-25   1.000000    9.325e-12   -1.497e-09   0.1369    0.0972   -0.00961
+       2026-10-30   1.000000    2.075e-08   -3.930e-07   0.1987    0.1436   -0.02078
+       2026-12-25   0.999993    1.971e-07   +1.141e-06   0.2757    0.2051   -0.04122
+       2027-03-26   0.999931    4.024e-06   -3.066e-04   0.3765    0.2754   -0.06939
+
+  P1  convex order on the RAW QUOTES, consecutive maturity pairs
+      test: normalised put price  D^-1 P(K)/F  at kappa = K/F must be
+      non-decreasing in T, at mid AND at executable bid/ask.
+      2026-09-25 -> 2026-10-30   kappa in [0.517,1.415]   mid: 0/400 viol (worst +7.809e-04)   exec: 0/400 (worst +4.343e-04)
+      2026-10-30 -> 2026-12-25   kappa in [0.515,1.415]   mid: 0/400 viol (worst +2.411e-03)   exec: 0/400 (worst +1.908e-03)
+      2026-12-25 -> 2027-03-26   kappa in [0.442,2.526]   mid: 0/400 viol (worst +1.722e-03)   exec: 0/400 (worst +8.089e-04)
+
+  P2  convex order on the SVI-smoothed continuum densities
+      2026-09-25 -> 2026-10-30:  0/601 violations, worst +6.503e-05 at kappa=4.482
+      2026-10-30 -> 2026-12-25:  0/601 violations, worst +1.595e-04 at kappa=4.482
+      2026-12-25 -> 2027-03-26:  0/601 violations, worst +2.301e-04 at kappa=0.223
+
+===================== ETH =====================
+  2026-09-25  dte=  33 T=0.0903 F=2,425.8 D=0.99777  nq= 36  k in [-0.704,+0.640]
+      SVI theta = [-0.081271, 0.181062, -0.172034, -0.114737, 0.603273]
+      ATM iv = 54.00%   price RMSE $0.3 = 0.27 half-spreads;  100.0% inside quoted spread;  iv RMSE 34 bp
+      Durrleman min g = 9.198e-02 at k=-1.083 -> butterfly-free True
+  2026-10-30  dte=  68 T=0.1862 F=2,432.1 D=0.99485  nq= 38  k in [-0.706,+0.593]
+      SVI theta = [-0.079605, 0.205529, -0.254362, -0.185122, 0.674592]
+      ATM iv = 54.10%   price RMSE $0.3 = 0.22 half-spreads;  100.0% inside quoted spread;  iv RMSE 21 bp
+      Durrleman min g = 1.220e-01 at k=-1.454 -> butterfly-free True
+  2026-12-25  dte= 124 T=0.3395 F=2,444.6 D=0.98901  nq= 40  k in [-1.117,+1.052]
+      SVI theta = [-0.064821, 0.228664, -0.326928, -0.259443, 0.770283]
+      ATM iv = 54.72%   price RMSE $0.4 = 0.30 half-spreads;  100.0% inside quoted spread;  iv RMSE 37 bp
+      Durrleman min g = 1.519e-01 at k=-1.976 -> butterfly-free True
+  2027-03-26  dte= 215 T=0.5886 F=2,470.8 D=0.98039  nq= 39  k in [-1.128,+0.887]
+      SVI theta = [0.023902, 0.238185, -0.478194, -0.36364, 0.748624]
+      ATM iv = 55.41%   price RMSE $0.4 = 0.12 half-spreads;  100.0% inside quoted spread;  iv RMSE 11 bp
+      Durrleman min g = 1.886e-01 at k=-2.593 -> butterfly-free True
+
+  M1  density verification on the continuum SVI density
+           expiry      int p        min p       E[x]-1       sd   E|ln x|    E[ln x]
+       2026-09-25   1.000000    8.545e-10   -9.915e-08   0.1844    0.1311   -0.01671
+       2026-10-30   1.000000    1.224e-08   -1.997e-07   0.2634    0.1908   -0.03418
+       2026-12-25   1.000000    2.940e-08   -7.016e-08   0.3589    0.2652   -0.06310
+       2027-03-26   0.999994    2.333e-08   +5.348e-06   0.4778    0.3656   -0.11365
+
+  P1  convex order on the RAW QUOTES, consecutive maturity pairs
+      test: normalised put price  D^-1 P(K)/F  at kappa = K/F must be
+      non-decreasing in T, at mid AND at executable bid/ask.
+      2026-09-25 -> 2026-10-30   kappa in [0.495,1.809]   mid: 0/400 viol (worst +1.230e-03)   exec: 0/400 (worst +7.290e-04)
+      2026-10-30 -> 2026-12-25   kappa in [0.493,1.809]   mid: 0/400 viol (worst +3.658e-03)   exec: 0/400 (worst +2.714e-03)
+      2026-12-25 -> 2027-03-26   kappa in [0.327,2.428]   mid: 0/400 viol (worst +2.822e-03)   exec: 0/400 (worst +1.932e-03)
+
+  P2  convex order on the SVI-smoothed continuum densities
+      2026-09-25 -> 2026-10-30:  0/601 violations, worst +6.919e-05 at kappa=4.482
+      2026-10-30 -> 2026-12-25:  0/601 violations, worst +2.169e-04 at kappa=4.482
+      2026-12-25 -> 2027-03-26:  0/601 violations, worst +5.460e-04 at kappa=4.482
+
