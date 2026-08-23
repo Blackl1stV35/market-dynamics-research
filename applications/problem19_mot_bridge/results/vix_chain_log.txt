@@ -1,0 +1,74 @@
+==============================================================================
+C-1  THE CALENDAR REPAIR THE LOG-UNIFORM GRID MAKES NECESSARY
+==============================================================================
+  n=  32  violations before     3 (worst -1.927e-05)  after   0 (worst -6.661e-16)   max put increase 1.927e-05   max TV 1.430e-04
+  n=  48  violations before     5 (worst -1.877e-05)  after   0 (worst +0.000e+00)   max put increase 1.877e-05   max TV 1.812e-04
+  n=  64  violations before     7 (worst -1.947e-05)  after   0 (worst -4.441e-16)   max put increase 1.947e-05   max TV 1.982e-04
+  n=  96  violations before    11 (worst -1.955e-05)  after   0 (worst -2.220e-16)   max put increase 1.955e-05   max TV 2.001e-04
+  n= 128  violations before    15 (worst -1.963e-05)  after   0 (worst -2.220e-16)   max put increase 1.963e-05   max TV 2.365e-04
+==============================================================================
+C1  THE 4-LEG CLIQUET BAND: matched control vs VIX-constrained
+==============================================================================
+      n      ctl inf      ctl sup   ctl width      vix inf      vix sup   vix width   tighten    wall
+     32  +0.01709994  +0.03394289  0.01684295  +0.01759984  +0.03391331  0.01631347    3.144%    1.1s
+     48  -0.00048823  +0.03272568  0.03321391  +0.00039074  +0.03259644  0.03220570    3.036%    1.6s
+     64  -0.00873937  +0.04385042  0.05258979  -0.00792699  +0.04371550  0.05164248    1.801%    4.8s
+     96  -0.00974508  +0.06406411  0.07380919  -0.00851614  +0.06398955  0.07250569    1.766%   14.6s
+    128  -0.01144911  +0.06332555  0.07477466  -0.01047227  +0.06324815  0.07372041    1.410%   34.5s
+
+==============================================================================
+C0  THE TWO DEGENERATE CHECKS THAT BRACKET THE SANDWICH  (n = 96)
+==============================================================================
+  (a) nu = 2 atoms at 50x and 1/50x the mean forward variance (vacuous):
+      inf -0.0097437289 vs control -0.0097450788 (diff +1.35e-06)
+      sup +0.0640641073 vs control +0.0640641091 (diff -1.87e-09)
+  (b) nu = a single atom (forward variance deterministic -- the MOST any
+      VIX quote could ever say):
+      band [-0.00649825, +0.06331864] width 0.06981689  vs control width 0.07380919  -> tighten 5.409%
+      the real VIX nu achieves 1.766% of the 5.409% ceiling.
+
+==============================================================================
+C2  LEG ATTRIBUTION at n = 128
+==============================================================================
+   leg      ctl sup      ctl inf   ctl width      vix sup      vix inf   vix width   tighten
+     1  +0.00385025  +0.00385025  0.00000000  +0.00385025  +0.00385025  0.00000000    0.000%
+     2  +0.01051949  -0.00168262  0.01220211  +0.01044209  -0.00070578  0.01114786    8.640%
+     3  +0.02050064  -0.00492098  0.02542163  +0.02050064  -0.00492098  0.02542163    0.000%
+     4  +0.02845516  -0.00869576  0.03715092  +0.02845516  -0.00869576  0.03715092    0.000%
+
+==============================================================================
+C3  FEASIBILITY OF THE EXACT MARKET-LEVEL CONSTRAINT (no rescaling)
+==============================================================================
+  Attempt 7 Lemma 2.4(i) forces mean(nu) = mu_E(ln) - mu_W(ln) EXACTLY.
+  k_cap (-0.154, 1.233)  VIX supp [ 14.99,   59.44]  VIX-implied fwd vol 18.5067  vs SPX 18.1810  delta -4.911e-05  LP feasible: False
+  k_cap           1.233  VIX supp [ 11.22,   59.31]  VIX-implied fwd vol 17.7760  vs SPX 18.1810  delta +5.985e-05  LP feasible: False
+  k_cap             1.5  VIX supp [ 11.22,   76.39]  VIX-implied fwd vol 17.9554  vs SPX 18.1810  delta +3.350e-05  LP feasible: False
+  k_cap             2.0  VIX supp [ 11.22,  117.42]  VIX-implied fwd vol 18.1905  vs SPX 18.1810  delta -1.419e-06  LP feasible: False
+  k_cap             3.0  VIX supp [ 11.22,  199.00]  VIX-implied fwd vol 18.4009  vs SPX 18.1810  delta -3.306e-05  LP feasible: False
+  k_cap             4.0  VIX supp [ 11.22,  240.59]  VIX-implied fwd vol 18.4490  vs SPX 18.1810  delta -4.034e-05  LP feasible: False
+
+==============================================================================
+C4  SENSITIVITY  (n = 96, rescaled to the SPX log moment throughout)
+==============================================================================
+  (a) number of nu atoms m
+      m=  4  [-0.00863121, +0.06404239]  width 0.07267359  tighten   1.539%
+      m=  8  [-0.00852192, +0.06401739]  width 0.07253931  tighten   1.720%
+      m= 12  [-0.00852898, +0.06400526]  width 0.07253424  tighten   1.727%
+      m= 24  [-0.00851614, +0.06398955]  width 0.07250569  tighten   1.766%
+      m= 40  [-0.00851559, +0.06399048]  width 0.07250607  tighten   1.766%
+      m= 64  [-0.00851576, +0.06398868]  width 0.07250444  tighten   1.768%
+  (b) VIX-smile extrapolation window  (quoted k range is [-0.154, +1.233])
+      k_cap (-0.154, 1.233)  VIX [ 14.99,   59.44]  width 0.07224075  tighten   2.125%
+      k_cap           1.233  VIX [ 11.22,   59.31]  width 0.07223559  tighten   2.132%
+      k_cap             1.5  VIX [ 11.22,   76.39]  width 0.07236691  tighten   1.954%
+      k_cap             2.0  VIX [ 11.22,  117.42]  width 0.07250569  tighten   1.766%
+      k_cap             3.0  VIX [ 11.22,  199.00]  width 0.07261763  tighten   1.614%
+      k_cap             4.0  VIX [ 11.22,  240.59]  width 0.07264099  tighten   1.583%
+  (c) nu tail-quantile cut u_tail  (sets nu's own support endpoints)
+      u_tail 2.0e-04  VIX [ 11.22,  117.42]  width 0.07250569  tighten   1.766%
+      u_tail 1.0e-03  VIX [ 11.72,   95.91]  width 0.07248993  tighten   1.787%
+      u_tail 5.0e-03  VIX [ 12.30,   67.91]  width 0.07242905  tighten   1.870%
+      u_tail 2.0e-02  VIX [ 12.90,   47.08]  width 0.07230366  tighten   2.040%
+  (d) rescaling mode
+       mult  [-0.00851614, +0.06398955]  width 0.07250569  tighten   1.766%
+        add  [-0.00851706, +0.06398974]  width 0.07250681  tighten   1.765%

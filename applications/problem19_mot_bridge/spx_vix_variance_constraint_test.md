@@ -650,11 +650,26 @@ control width of 0.07380919.
 
 **(c) `ν`'s own tail-quantile cut `u_tail`** — which sets `ν`'s support endpoints:
 
-*(filled)*
+| `u_tail` | `ν`'s VIX support | width | tightening |
+|---|---|---|---|
+| `2×10⁻⁴` (base) | `[11.22, 117.42]` | 0.07250569 | 1.766% |
+| `1×10⁻³` | `[11.72, 95.91]` | 0.07248993 | 1.787% |
+| `5×10⁻³` | `[12.30, 67.91]` | 0.07242905 | 1.870% |
+| `2×10⁻²` | `[12.90, 47.08]` | 0.07230366 | 2.040% |
 
-**(d) Rescaling mode:**
+Same direction and same message as (b): trimming `ν`'s tails strengthens the constraint, so the base
+case is the conservative end. Across (b) and (c) together the tightening never leaves
+**1.58% – 2.13%**.
 
-*(filled)*
+**(d) Rescaling mode** (§5.2) — irrelevant, as it should be at a 1.2% level adjustment:
+
+| mode | band | width | tightening |
+|---|---|---|---|
+| `mult` (preserves `ν`'s coefficient of variation) | `[−0.00851614, +0.06398955]` | 0.07250569 | 1.766% |
+| `add` (preserves `ν`'s centred law) | `[−0.00851706, +0.06398974]` | 0.07250681 | 1.765% |
+
+The two differ by `1.1×10⁻⁶` in width — below the LP tolerance floor of A8. **No conclusion in this
+note depends on how the level mismatch of §5.1 is absorbed.**
 
 ## 8. Honest audit — everything that is wrong, weak, or unverified
 
