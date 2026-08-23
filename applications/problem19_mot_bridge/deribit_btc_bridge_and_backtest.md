@@ -546,6 +546,124 @@ To bring that standard error down to `sd(ν)` itself would take
 
 ## 7. The walk-forward hedge backtest
 
+`run_crypto_hedge.py`, `run_crypto_hedge_grid.py` → `results_crypto/crypto_hedge_log.txt`,
+`crypto_hedge_grid_log.txt`.
+
+### 7.1 What is real and what is approximated — the itemised list
+
+**275 weekly dates, 2021-03-24 → 2026-06-24.** At each date `t`, a one-leg vol-matched
+capped-and-floored cliquet on `[W, E] = [t+30d, t+60d]` (cap `±14.17%`, the same product as §3's
+`capVM`), priced and hedged with the LP, then evaluated on what actually happened.
+
+| input | status |
+|---|---|
+| `DVOL_t` — the 30-day log-contract volatility level | **REAL** (Deribit's published index) |
+| `S_t`, `S_{t+30}`, `S_{t+60}` — the underlying path | **REAL** (Deribit index, from the funding archive) |
+| the forwards `F_{t,t+30}`, `F_{t,t+60}` | **REAL** carry (perpetual funding observed *at* `t`, so ex-ante) |
+| the realised payoff `ξ` | **REAL** — a function of the real path only |
+| the *shape* of the historical smile | **APPROXIMATED**: the real 2026-08-23 33-day BTC SVI fit, self-similarly rescaled until its own log-contract vol equals the real `DVOL_t`. Level real at every date, standardised shape frozen at one date. |
+| the *term structure* | **APPROXIMATED**: flat forward vol (60-day total variance = 2× the 30-day). Justified on the real chain, where BTC's 33d and 68d ATM vols differ by **+0.49 vol points**. |
+
+**Consequence, stated once and then respected:** the hedge's **cost** inherits the approximation; the
+hedge's **payoff on the realised path** does not. So §7.3's pathwise test is a real historical test
+of the *hedge*, §7.4's level statement inherits the frozen shape, and §7.5 measures how much that
+matters.
+
+**One reusable finding fell out of building this.** The obvious way to move an SVI slice's level —
+`(a,b) → (c·a, c·b)`, which multiplies total variance by `c` exactly — is **not butterfly-arbitrage
+free**. On the real BTC fit its Durrleman `g` first goes negative at `c ≈ 3.0` (`g_min = −0.011` at
+`c = 3.2`, `−0.18` at `c = 6.4`) and by `c = 10` the "density" integrates to **0.736**. The DVOL
+range needs `c` up to ~3.3, so this would have silently corrupted the high-vol dates — the
+2021 and 2022 crashes, i.e. exactly the interesting ones. The **self-similar** rescaling
+`w̃(k) = c·w(k/√c)`, i.e. `(a,b,ρ,m,s) → (c a, √c b, ρ, √c m, √c s)`, keeps `g_min ∈ [0.051, 0.087]`
+over `c ∈ [0.1, 25]` — the whole realised DVOL range — and is what `p19e_hedge.scale_theta` uses.
+
+### 7.2 The machinery is right (H1)
+
+| | |
+|---|---|
+| LP dual consistency, `max\|cost − value\|` over 275 dates | **`4.65e−16`** |
+| node-level superhedge domination, worst over 275 dates | **`−1.33e−14`** |
+| node-level sub-hedge domination, worst | `−3.62e−14` |
+| realised `(X_W, X_E)` outside the grid | **0 / 275** |
+
+The dual really is a superhedge of the discrete problem, at machine precision, on every one of 275
+historical dates, and the real path never left the state space the LP was solved on.
+
+### 7.3 The measure-free prediction (H3) — the one result the P/Q wedge cannot excuse
+
+A pathwise superhedge dominates under **every** measure. So `E^P[ξ] ≤ cost` for the physical measure
+too, and the historical average realised payoff **must** lie inside the average model-free band. This
+is the only prediction in the whole backtest that is not hostage to §4.2.
+
+| | value | distance from the realised mean |
+|---|---|---|
+| mean model-free **upper** bound | **+0.030278** | **2.24 σ above** |
+| mean **realised** payoff | **+0.003644** (NW se 0.011876) | — |
+| mean model-free **lower** bound | **−0.033610** | **3.14 σ below** |
+
+> **The prediction holds.** Over 5.3 years of real BTC outcomes the average realised payoff of the
+> structure sits strictly inside the model-free band computed from the theory's own LP, at 2.2 and
+> 3.1 standard errors from the two endpoints. This is not a strong test — a band 8.3× the realised
+> mean is not hard to land inside — but it is a *real* one, it could have failed, and it is the only
+> place in this round where a genuinely falsifiable prediction of attempts 1–7 meets realised
+> historical data and survives.
+
+Date-by-date, `ξ_t ≤ sup_t` on 157/275 and `ξ_t ≥ inf_t` on 172/275. **These counts are not a
+prediction of anything** and are reported only to forestall the misreading: the bounds constrain an
+*expectation*, so a single realised payoff may sit outside one, and only the superhedge is pathwise.
+
+### 7.4 The price of robustness (H4)
+
+| | |
+|---|---|
+| mean band width, one leg | **6.389% of notional** |
+| upper bound / realised mean payoff | **8.31×** |
+| superhedge slack on the realised path, mean | **+0.038234** |
+| … as a fraction of the band width | **0.598** |
+
+Read economically: a dealer who sold this structure at the model-free upper bound and ran the
+theory's own semi-static hedge would have banked, on average, **3.8% of notional per 30-day leg** in
+slack — a large number, and precisely the "cost of robustness" that the width of the band in §3
+predicts. Robustness is not free and this quantifies what it costs on real paths rather than in
+principle.
+
+### 7.5 Sensitivity to the frozen shape (H5)
+
+The round's main approximation, re-run end to end with the shape taken from two *other* real slices
+of the same chain (124-day and 215-day, which have visibly different SVI parameters):
+
+| shape source | mean sup | mean inf | mean payoff | mean slack |
+|---|---|---|---|---|
+| 2026-09-25, 33 d (base) | 0.030278 | −0.033610 | 0.003644 | 0.038234 |
+| 2026-12-25, 124 d | 0.031381 | −0.032733 | 0.003644 | 0.037923 |
+| 2027-03-26, 215 d | 0.032472 | −0.034188 | 0.003644 | 0.038085 |
+
+The bound level moves by **7.2% on the upper endpoint and 4.4% on the lower** across three genuinely
+different real smile shapes, all calibrated to the same real DVOL levels. So the frozen-shape
+approximation is worth single-digit percent of the bound, not a factor. It is not negligible and it
+is not fatal; §7.3's conclusion (the realised mean is 2.2 σ inside) survives all three.
+
+### 7.6 The 13 violations, and what they actually are (H2, H6)
+
+Evaluated on the realised `(X_W, X_E)` by **linearly interpolating** `φ`, `ψ` and the dynamic
+position `Δ` between grid nodes, the superhedge fails to dominate the realised payoff on
+**13 / 275** dates, worst `−0.081`. This is reported before it is explained because it is what the
+naive run prints.
+
+It is **not** a failure of the superhedging theorem, and §7.2 already shows why: domination holds at
+every node to `1.3e−14`. The failure is in the *continuum extension* of a discrete dual, and there
+are exactly two candidate mechanisms — the payoff's **concave** region (`min(cap, ·)`: a linear
+interpolant that dominates at two nodes can dip below a concave payoff between them, whereas in
+convex regions it cannot), and the **dynamic leg** (`Δ` is genuinely a step function of the state; a
+linear interpolant of it, multiplied by a lever `(X_E − X_W)` of order 0.3, magnifies a small
+interpolation error). `run_crypto_hedge_grid.py` separates them by re-evaluating the identical
+hedges three ways at four grid sizes.
+
+**H6-RESULTS-PLACEHOLDER**
+
+---
+
 ## 8. Honest audit — everything that is wrong, weak, or unverified
 
 **A1. The SVI fit is ten times worse than round 1's in absolute terms.** §2.2's "0.16–0.39
