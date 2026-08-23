@@ -297,7 +297,184 @@ never derived for.
 
 ## 4. The historical DVOL backtest — design and the P/Q caveat
 
+### 4.1 The objects
+
+Round 3's identity, in this round's notation. Write `V_W := DVOL_W/100`, `τ := 30/365`,
+`E := W + 30 days`, and `X_t := S_t / F(t)` for the forward-normalised index. The CBOE/DVOL
+log-contract identity is
+
+>     (C′)   E^Q[ ln X_E − ln X_W | F_W ]  =  −(1/2) V_W² τ  =:  Y_W ,        R := ln(X_E/X_W).
+
+Round 3's **Lemma 4.2 (the sandwich)**, proven there and cited here:
+
+>     law( m(X_W) )   ≤_cx   ν   ≤_cx   law( R ) ,     m(u) := E[R | X_W = u],   all means equal,
+
+with `ν := law(Y_W)`, and round 3's own finding that the **right** side is exactly vacuous on real
+SPX/VIX data while the **left** side is the one that carries every basis point of tightening.
+
+The historical panel (`p19e_backtest.build_panel`) has one row per UTC date `W` from **2021-03-24 to
+2026-07-25** with a completed 30-day outcome: **1,950 overlapping windows** on each of BTC and ETH.
+`Y_W` comes from the real DVOL candle at 00:00 UTC; `S_W`, `S_E` from the real index; and the
+forward from the **real perpetual carry**, so `R` is genuinely forward-normalised rather than a raw
+spot return. Three carry conventions are carried through every test — ex-post realised carry (uses
+information not available at `W`), ex-ante (the funding rate observed at `W`, annualised), and zero
+— because the correction is ~0.4% and the quantities under test are ~1–2%.
+
+### 4.2 The caveat that governs the whole section, stated before any result
+
+**(C′) is a statement under Q. A historical average estimates a P-expectation.** A measured gap
+between `R` and `Y` is therefore a measurement of the **variance risk premium**, not a refutation of
+anything attempts 1–7 proved. This is not a hedge; it is the actual epistemic situation, and it
+splits the testable content in two:
+
+| what is being tested | status |
+|---|---|
+| the **mean** condition `E[R] = E[Y]` | **not a test of the theory.** Round 3 §1.4 already proves (via attempt 7's Lemma 2.4(i)) that this mean carries *zero* information about the transport plan — it is a hard consistency condition *between two markets under Q*. Historically it measures the VRP, which is exactly the size of the error anyone would make by substituting historical data for an option surface. |
+| the **ordering** statements (both sandwich sides), with means matched | **a genuine test.** Convex order is a statement about dispersion once means agree; it is not automatically broken by a change of measure, and a failure would say something real about whether a Q-consistent DVOL surface can reproduce the state-dependence the market actually realises. |
+| the **peacock** hypothesis across horizons | **a genuine test**, and a new one: rounds 1–3 could only test it on Q-marginals from quotes. Here it is tested on **realised** (P) laws. |
+| the **pathwise superhedge** domination (§7) | **a genuine, measure-free test.** A pathwise inequality holds under every measure, so its P-average consequence is falsifiable with realised data and cannot be excused by the P/Q wedge. |
+
+Everything below is labelled by which row it belongs to.
+
+---
+
 ## 5. The historical DVOL backtest — results
+
+`run_crypto_dvol_backtest.py` → `results_crypto/crypto_dvol_backtest_log.txt`.
+
+### 5.0 The panel
+
+| | BTC | ETH |
+|---|---|---|
+| windows | 1,950 overlapping (65 non-overlapping) | 1,950 |
+| DVOL | mean 60.59, sd 18.70, range [32.38, 156.20] | mean 74.60, sd 22.64, range [30.69, 193.37] |
+| `Y = −½V²τ` | mean −0.01652, sd 0.01074 | mean −0.02498, sd 0.01634 |
+| realised `R` (fwd-normalised) | mean −0.00219, **sd 0.15911** | mean −0.00299, **sd 0.21373** |
+| carry over the window | +0.00413 (ex post), +0.00441 (ex ante) | +0.00244 / +0.00280 |
+
+The single number that determines everything that follows is the last row of the third column:
+**`sd(R)/sd(Y) = 14.8×` for BTC and `13.1×` for ETH.** The realised outcome is an order of magnitude
+noisier than the entire quantity the theory's constraint is about.
+
+### 5.1 T1 — the identity's mean, i.e. the P/Q wedge (row 1 of §4.2: *not* a test of the theory)
+
+| BTC | `E[R] − E[Y]` | NW se | t | non-overlap (n=65) | `P(R > Y)` |
+|---|---|---|---|---|---|
+| ex-post carry | **+0.01433** | 0.01853 | +0.77 | +0.01604 (t=+0.81) | 53.9% |
+| ex-ante carry | +0.01406 | 0.01875 | +0.75 | +0.01725 (t=+0.85) | 53.9% |
+| zero carry | +0.01847 | 0.01889 | +0.98 | +0.02044 (t=+1.02) | 55.5% |
+
+ETH: `+0.02199` (t = +0.91), `P(R>Y) = 53.2%`.
+
+**Reading.** The wedge has the sign the variance risk premium predicts (realised log-return above
+the implied log contract, i.e. implied variance above realised) and a magnitude of **1.4% of
+notional per 30 days on BTC, 2.2% on ETH** — about 17%/yr and 27%/yr of notional in log-contract
+terms. But it is **not statistically significant at 5.4 years**: `t = 0.77` and `t = 0.91`, and the
+non-overlapping check agrees. The carry convention moves it by 0.4 percentage points, which is
+material relative to the estimate and immaterial relative to its standard error.
+
+The regression `R = α + βY + ε` (Newey–West, lag 60):
+
+| | α | (se) | β | (se) | t(β=1) | R² |
+|---|---|---|---|---|---|---|
+| BTC | +0.02354 | (0.02937) | **+1.557** | (1.577) | +0.35 | **0.0111** |
+| ETH | +0.00755 | (0.03985) | **+0.422** | (1.314) | −0.44 | **0.0010** |
+
+Q predicts `(α, β) = (0, 1)`. Both are consistent with that — and equally consistent with almost
+anything else. **`R² = 1.1%` and `0.1%`**; the slope's standard error is 1.3–1.6. §6 makes this
+precise.
+
+### 5.2 T2 — the RIGHT sandwich side, `ν ≤_cx law(R)` (row 2: a genuine test)
+
+| | holds? | violations | sd(Y) | sd(R) | ratio | max slack in the constraint |
+|---|---|---|---|---|---|---|
+| BTC | **True** | **0 / 401** | 0.01074 | 0.15911 | **14.8×** | 0.0568 |
+| ETH | **True** | **0 / 401** | 0.01634 | 0.21373 | **13.1×** | 0.0769 |
+
+and it holds in **every one of the six calendar years** for both assets (T5), with the ratio ranging
+from 14.6× to 96.4×.
+
+> **Round 3's snapshot finding that this side is "exactly vacuous" survives 5.4 years of realised
+> outcomes, on two assets, in every year.** The realised distribution does not merely dominate the
+> DVOL-implied law in convex order — it dominates it by a factor of 13–15 in dispersion, with a slack
+> of 5.7–7.7% of notional in the binding call transform. Round 3 measured this at one instant on
+> SPX/VIX and could not tell whether it was a feature of that afternoon. It is not. This side of the
+> sandwich carries no information about any market, ever, at any horizon this data covers.
+
+It also holds **without** mean-matching (the VRP moves the means in the direction that makes
+domination easier), so the finding is not an artefact of the recentring.
+
+### 5.3 T3 — the LEFT sandwich side, `law(m(X_W)) ≤_cx ν` (row 2: the one with teeth)
+
+Two conditionings.
+
+**(a) On the DVOL level itself.** With a linear conditional mean, `law(m) ≤_cx ν` with equal means is
+*exactly* `|β| ≤ 1`.
+
+| | β | sd(m) | sd(ν) | `law(m) ≤_cx ν` |
+|---|---|---|---|---|
+| BTC | +1.557 | 0.01673 | 0.01074 | **False** (399/401 grid points violated) |
+| ETH | +0.422 | 0.00689 | 0.01634 | **True** (0/401) |
+
+**(b) On the theory's own state variable `X_W`** — trailing 30-day spot move, decile-bucketed,
+`m_i` = mean realised `R` in bucket `i`:
+
+| | cross-decile sd of `m` | sd(ν) | ratio | `law(m(X_W)) ≤_cx ν` |
+|---|---|---|---|---|
+| BTC | 0.02090 | 0.01074 | 1.95× | **False** (250/401) |
+| ETH | 0.02842 | 0.01634 | 1.74× | **False** (173/401) |
+
+Taken at face value this is a **violation of the informative side of Lemma 4.2 on real data** — the
+realised state-dependence of 30-day forward log-variance is about twice as dispersed as the DVOL
+market says it should be, on both assets, under the conditioning the theory actually uses. It is
+also the opposite sign from (a) on ETH, which is the first hint that something is wrong with reading
+these point estimates at all.
+
+**§6 shows this apparent violation is entirely an artefact of estimation noise, and quantifies it.**
+It is reported here at face value first, and then demolished, because that is the order in which the
+analysis was done and because the naive reading is exactly what a less careful backtest would print.
+
+### 5.4 T4 — the peacock hypothesis on REALISED returns (row 3: a genuine, and new, test)
+
+Are the *physical* laws of forward-normalised `h`-day returns increasing in convex order in `h`?
+Rounds 1–3 could only ask this of Q-marginals extracted from quotes.
+
+| BTC `h₁ → h₂` | 7→14 | 14→30 | 30→60 | 60→90 | 90→180 |
+|---|---|---|---|---|---|
+| sd | .0754→.1063 | .1063→.1591 | .1591→.2328 | .2328→.2832 | .2832→.3963 |
+| violations | **0/401** | **0/401** | **0/401** | **0/401** | **0/401** |
+
+ETH: **0/401 on all five pairs** (`.1025 → .1449 → .2137 → .2997 → .3462 → .4535`). The single
+`−2.2e−16` entries are floating-point noise at exact ties.
+
+> The convex-order hypothesis assumed throughout attempts 1–7 holds not only on the risk-neutral
+> marginals of two option chains (round 1, and §2.3 here) but on the **realised physical
+> distributions** of two crypto assets across five horizon pairs spanning 7 to 180 days, without a
+> single violation. This is the strongest positive result in the round.
+
+### 5.5 T5 — walk-forward, per calendar year
+
+BTC (ETH in the log file):
+
+| year | n | mean DVOL | `E[R]−E[Y]` | t | `P(R>Y)` | β | sd(R)/sd(ν) | T2 holds |
+|---|---|---|---|---|---|---|---|---|
+| 2021 | 283 | 91.77 | −0.00677 | −0.10 | 41.0% | −2.28 | 23.5 | ✔ |
+| 2022 | 365 | 73.68 | −0.03588 | −0.93 | 46.6% | −3.00 | 21.7 | ✔ |
+| 2023 | 365 | 49.59 | +0.06815 | **+2.30** | 64.9% | +0.51 | 33.8 | ✔ |
+| 2024 | 366 | 57.71 | +0.07455 | **+2.08** | 66.7% | +11.90 | 33.9 | ✔ |
+| 2025 | 365 | 46.06 | −0.00262 | −0.09 | 49.0% | +0.72 | 34.5 | ✔ |
+| 2026 | 206 | 44.87 | −0.04003 | −0.96 | 51.0% | −22.31 | 48.9 | ✔ |
+
+Two honest readings. **(i)** The VRP is not a stable feature of this sample: two years where it is
+significantly positive (2023, 2024 — the low-DVOL, trending years), two where it is negative, two
+where it is nil. Anyone proposing to substitute historical estimates for a live vol surface in this
+machinery is proposing to use a quantity whose sign flips year to year. **(ii)** The β column is the
+tell. It ranges from **−22.3 to +11.9** across six one-year sub-samples of the same series. A slope
+that the theory says should be exactly `1` is being estimated with year-to-year variation of two
+orders of magnitude. That is not evidence against `β = 1`; it is evidence that the estimator is
+uninformative. §6.
+
+---
 
 ## 6. Power: can 5.4 years resolve the constraint that matters?
 
