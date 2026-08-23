@@ -730,6 +730,82 @@ opposite reason. No transaction costs anywhere.
 
 ## 9. Verdict
 
+**On the pipeline.** Everything rounds 1–3 built for SPX transfers to Deribit BTC without
+modification to the mathematics. The whole of `p19b_svi.py`, `p19b_marginals.py` and `p19b_chain.py`
+is imported unchanged; only the market's conventions (BTC-denominated quotes, tick size, strike
+range) needed new wrappers. The one convention that could have silently poisoned every number — the
+BTC→USD premium conversion — was settled **by data**, not by documentation: the spot/forward
+identity `D·F = S` holds to 1.4–25 bp under `× spot` and misses by 34–365 bp, growing with maturity,
+under `× forward`.
+
+**On the bound.** The 4-leg BTC cliquet's model-free band is `[−9.611%, +12.022%]` of notional at
+the vol-matched cap, `19.4%`–`23.2%` wide against SPX's `7.9%`. Absolutely, 2.4× wider; relative to
+BTC's 2.835× volatility, essentially the same; **relative to the product's own vacuous ceiling,
+20.5% against SPX's 19.8%** — a 4% difference. The informativeness of a model-free band is governed
+by the ratio of the payoff's scale to the underlying's volatility, and **not** by a 30× difference
+in chain size, 5–30× looser parity residuals, or the absence of centralised clearing. All five of
+round 1's sanity checks reproduce, three of them to machine precision.
+
+**On the peacock hypothesis — the strongest positive result.** The convex-order condition assumed
+throughout attempts 1–7 holds with **zero violations** at every one of the tested points: on BTC and
+ETH raw quotes at mid *and* at executable bid/ask, on the SVI-smoothed densities, **and** — new to
+this round — on the **realised physical distributions** of BTC and ETH returns across five horizon
+pairs from 7 to 180 days. Round 1's single violation anywhere was manufactured by SVI extrapolating
+past the last quote; BTC is quoted wide enough (`κ` to 3.19) that the artefact does not arise, which
+is the control confirming round 1's diagnosis.
+
+**On the historical DVOL backtest — the honest answer to the question this pivot was made to ask.**
+It splits cleanly in three.
+
+1. **The vacuous side of the sandwich is vacuous historically too, decisively.** Round 3 found
+   `ν ≤_cx law(R)` exactly non-binding at one SPX/VIX snapshot. Over 1,950 real 30-day windows on
+   two assets it holds with **zero violations in every calendar year**, at a dispersion ratio of
+   **13–15×** and a slack of 5.7–7.7% of notional. That side of the sandwich carries no information
+   about any market, at any date this data covers. **Confirmed, and generalised from an instant to
+   five years.**
+
+2. **The informative side cannot be tested by history at all, and now there is a number for why.**
+   The point estimates come out *nominally violating* (BTC `β = 1.557`, decile dispersion 1.95× `ν`;
+   ETH 1.74×) — and a block-bootstrap null under which the true conditional mean is **constant**
+   reproduces those statistics **71.8% / 73.0%** of the time, with the naive `sd(m) > sd(ν)` reading
+   firing **99.2% / 98.5%** of the time on pure noise. A calibrated test has correct size and
+   essentially no power until the true state-dependence is **four times** the whole dispersion of
+   `ν`. The arithmetic: a conditional mean estimated from realised 30-day outcomes has a standard
+   error of **5.8× `sd(ν)`**, and closing that would need **2,183 independent windows = 179 years**.
+   There are 5.3. **This is a negative result about the data, not about the theory**, and it
+   retro-justifies round 3's design decision: `ν` has to come from an option surface, which prices
+   the cross-sectional law at an instant, because a time series estimates it at signal-to-noise 1:6.
+
+3. **The P/Q wedge is real, economically large, and statistically invisible at this sample size.**
+   `E[R] − E[Y] = +1.4%` per 30 days on BTC (`+2.2%` on ETH) — ~17%/yr and ~27%/yr of notional — with
+   `t = 0.77` and `0.91`, a sign that flips across calendar years, and an `R²` of 1.1% / 0.1% in the
+   regression the identity predicts should have slope exactly 1. Anyone contemplating substituting
+   historical estimates for a live volatility surface in this machinery is contemplating using a
+   quantity whose *sign* is not determined by 5.4 years of data.
+
+**On the hedge backtest.** The dual really is a superhedge of the discretised problem — `4.65e−16`
+dual consistency, `−1.33e−14` worst node-level slack, on all 275 historical dates, with the real
+path never leaving the state space. Its **measure-free** consequence — that the historical average
+realised payoff must lie inside the average model-free band, a prediction the P/Q wedge cannot
+excuse — **holds, at 2.2 σ from the upper endpoint and 3.1 σ from the lower**. That is the one
+genuinely falsifiable meeting of attempts 1–7 with realised history in this round, and it survives.
+The cost is quantified too: the superhedge leaves **3.8% of notional per 30-day leg** of slack on
+real paths, 60% of the band's own width, and the upper bound is **8.3×** the realised mean payoff.
+Robustness works and it is expensive, which is the same sentence rounds 1–3 kept arriving at,
+now with realised P&L attached instead of a snapshot price.
+
+**What the pivot did and did not buy.** It bought the first genuine historical test in the thread,
+and that test returned one clean confirmation (the vacuous side, and the peacock hypothesis on
+physical laws), one clean measure-free confirmation (the superhedge's average-payoff prediction),
+and one sharp, quantified impossibility (the informative side). It did **not** buy a historical
+model-free bound, because no free historical option chain exists; and in one structural respect
+crypto is *worse* than SPX for this theory — **there are no options on DVOL**, so round 3's `ν`, the
+object that carried every basis point of tightening, has no crypto counterpart at any date, live or
+historical. The pivot was made because crypto had more history. The finding is that for this
+particular constraint, **history is the wrong axis to add data along.**
+
+---
+
 ## 10. Reproducing this
 
 Everything is committed: the data (`data_crypto/`, ~1.6 MB, with `PROVENANCE.md`), the code, and the
