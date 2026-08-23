@@ -16,6 +16,30 @@ No API key, secret, token or account credential was used, and none is stored her
 | `btc_perp_daily.json`, `eth_perp_daily.json` | `get_tradingview_chart_data(BTC-PERPETUAL, resolution=1D)` | 2,427 daily OHLC bars from 2020-01-01 |
 | `btc_last_settlements.json` | `get_last_settlements_by_currency(type=settlement, count=100)` | recent settlement sample (index fixings) |
 
+## Addendum — crypto round 4 (`deribit_btc_forward_construction_fix.md`)
+
+One file was added by a **second, later pull**; everything above is untouched.
+
+**Pull timestamp: 2026-08-23T15:43:42Z**, by `../p19h_fetch_futures.py`, from the same
+**public, unauthenticated** base URL. No API key, secret, token or account credential was used,
+and none is stored here.
+
+| file | endpoint | content |
+|---|---|---|
+| `btc_dated_futures_daily.json` | `get_tradingview_chart_data(instrument_name=BTC-<D><MON><YY>, resolution=1D)` | daily OHLCV history of **294** dated BTC futures, 2021–2026, **14,145 bars**, volume > 0 only |
+
+**Why the instrument names are guessed rather than listed.** `get_instruments(currency=BTC,
+kind=future, expired=true)` returns only instruments that expired in the **last day** — probed on
+2026-08-23 it returned exactly one row, `BTC-23AUG26`. But `get_tradingview_chart_data` serves the
+full history of an expired dated future when the instrument is **named explicitly**. Deribit's BTC
+futures are `BTC-<D><MON><YY>` (no leading zero on the day) expiring 08:00 UTC, and every one in
+this period expires on a Friday, so the fetcher tries all 313 Fridays from 2021 to 2027 and keeps
+the 294 that return traded bars.
+
+**Post-expiry bars are dropped.** After its last trading day an instrument's daily bar repeats its
+settlement price forever at **volume 0**; keeping those would manufacture a quoted price on days
+the contract no longer traded, so only `volume > 0` bars are stored.
+
 ## Quoting convention (the thing that must not be got wrong)
 
 Deribit BTC options have contract size 1 BTC and are **quoted in BTC**. The settled payoff of a
