@@ -65,7 +65,7 @@ def evaluate(g, phi, psi, dlt, u, v, mode):
 _LOGROWS = []
 OUT = {}
 log("H6  continuum evaluation of the LP dual hedge: three extensions, four grids")
-log(f"    {len(dates)} dates (4-weekly), cap {100*CAP:.2f}%")
+log(f"    {len(dates)} dates (6-weekly), cap {100*CAP:.2f}%")
 log("")
 log(f"    {'n':>5} {'mode':>12} {'n dates':>8} {'viol':>6} {'min slack':>11} "
     f"{'mean slack':>11} {'node slack':>11}")
