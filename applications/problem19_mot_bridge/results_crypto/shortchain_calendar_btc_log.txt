@@ -1,0 +1,36 @@
+E1  BTC calendar-density sweep, n = 192, moneyness held at z = -0.5192 leg sigmas
+    (chain pulled 2026-08-23T02:09:00.662933+00:00, spot 77,106.89)
+
+             T1          T2  leg d    ATM1    ATM2  fwd vol  sig_leg    k_VM  fit1 hs  fit2 hs
+     2026-08-24  2026-08-25      1  45.47%  46.05%   46.62%    2.44%  0.9873     0.18     0.26
+     2026-08-25  2026-08-26      1  46.05%  45.26%   43.63%    2.28%  0.9881     0.26     0.24
+     2026-08-26  2026-08-28      2  45.26%  44.43%   43.16%    3.19%  0.9834     0.24     0.31
+     2026-09-04  2026-09-11      7  41.50%  40.68%   39.23%    5.43%  0.9718     0.41     0.31
+     2026-09-11  2026-09-25     14  40.68%  40.07%   39.22%    7.68%  0.9601     0.31     0.39
+     2026-09-25  2026-10-30     35  40.07%  40.56%   41.02%   12.70%  0.9341     0.39     0.29
+
+    `fit hs` is the SVI fit's price RMSE in quoted half-spreads -- the short-dated
+    slices are where the extraction is weakest and the column is here to show it.
+
+E2  the band, and the SAME pair's own real quoted bid-ask
+                     T1 -> T2  leg d  sig_leg     width    w/mid   w/sig   mkt spr  mkt rel    w/spr  (w/mid)/rel
+     2026-08-24 -> 2026-08-25      1    2.44%    0.684%    0.397   0.281   0.0400%   12.92%    17.1x         3.1x
+     2026-08-25 -> 2026-08-26      1    2.28%    0.671%    0.424   0.294   0.0500%   13.33%    13.4x         3.2x
+     2026-08-26 -> 2026-08-28      2    3.19%    0.958%    0.435   0.300   0.0400%   11.32%    23.9x         3.8x
+     2026-09-04 -> 2026-09-11      7    5.43%    1.627%    0.429   0.300   0.1000%    8.70%    16.3x         4.9x
+     2026-09-11 -> 2026-09-25     14    7.68%    2.209%    0.400   0.288   0.1000%    4.44%    22.1x         9.0x
+     2026-09-25 -> 2026-10-30     35   12.70%    3.323%    0.361   0.262   0.1000%    2.53%    33.2x        14.3x
+
+    `w/sig` = band width in units of the leg's own standard deviation.  If the
+    2-leg band really is governed by payoff-scale-to-volatility alone, this column
+    should be roughly CONSTANT down the table while everything else moves.
+    `w/spr` = how many quoted vanilla spreads wide the model-free price is.
+    `(w/mid)/rel` = the same question in relative terms, and the sharper one.
+
+E3  CROSS-CHECK of the coarse multistart: the 2026-09-25 -> 2026-10-30 row above
+    against section 2's SAME band computed with the FULL 144-start fit at n = 256.
+    A material disagreement would mean the sweep measures the fitter, not the market.
+    coarse-fit width 3.3228% of notional, w/mid 0.3613
+    section 2 (full fit, n=256): width 3.3351% of notional, w/mid 0.3624
+
+    SPX round 1 8.3 reference: w/mid = 0.322, w/sig = 0.258

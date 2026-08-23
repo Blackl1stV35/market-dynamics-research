@@ -412,7 +412,55 @@ wins:
   spreads are tight in absolute terms (0.040% of spot at 1–5 days against 0.100% at 68 days) and
   much *wider* in relative terms (11–19% of premium against 2.53%).
 
-*(results to be filled)*
+Six real quoted pairs, `n = 192` (`shortchain_calendar_btc_log.txt`, E1–E2):
+
+| `T_1` → `T_2` | leg d | `σ_leg` | band width | width/mid | **width/`σ_leg`** | mkt spread | mkt rel. spread | **band ÷ spread** | **(w/mid) ÷ rel** |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-08-24 → 08-25 | 1 | 2.44% | 0.684% | 0.397 | **0.281** | 0.0400% | 12.92% | **17.1×** | **3.1×** |
+| 2026-08-25 → 08-26 | 1 | 2.28% | 0.671% | 0.424 | **0.294** | 0.0500% | 13.33% | **13.4×** | **3.2×** |
+| 2026-08-26 → 08-28 | 2 | 3.19% | 0.958% | 0.435 | **0.300** | 0.0400% | 11.32% | 23.9× | 3.8× |
+| 2026-09-04 → 09-11 | 7 | 5.43% | 1.627% | 0.429 | **0.300** | 0.1000% | 8.70% | 16.3× | 4.9× |
+| 2026-09-11 → 09-25 | 14 | 7.68% | 2.209% | 0.400 | **0.288** | 0.1000% | 4.44% | 22.1× | 9.0× |
+| 2026-09-25 → 10-30 | 35 | 12.70% | 3.323% | 0.361 | **0.262** | 0.1000% | 2.53% | 33.2× | 14.3× |
+
+**E3, the cross-check that this table is not measuring the fitter:** the last row's band computed
+with the sweep's coarse multistart is `3.3228%` of notional / `w/mid = 0.3613`, against §2's
+full-144-start fit at `n = 256` giving `3.3351%` / `0.3624` — agreement to **0.37% on the width and
+0.30% on the relative width**. The coarse fitter is not driving anything here.
+
+**(i) `width/σ_leg` is constant across a 35× range of leg length**, 0.262 to 0.300, on top of §2.4's
+constancy across three markets and §4.3's constancy across a 3.7× range of volatility. Three
+independent axes, one number.
+
+**(ii) In absolute terms the lever is worth about 2×, and it is not even monotone.** `band ÷ quoted
+spread` runs 33.2× at 35 days down to 13.4–17.1× at one day — a real improvement, and a factor of
+two, not a factor of thirty. It is non-monotone (23.9× at 2 days, 16.3× at 7) because Deribit's
+quoted spread is not a smooth function of maturity: it sits at 0.040–0.050% of spot out to five days
+and steps to 0.100% from twelve days on. The band shrinks like `√T`; the spread schedule is a step
+function; the ratio is the quotient of the two and inherits the step.
+
+**(iii) In relative terms the lever looks much better — and that reading is misleading, which is the
+most important sentence in this section.** `(width/mid) ÷ (market relative spread)` falls from
+**14.3× to 3.1×**, a 4.6× improvement that would suggest the short end is nearly there. But read the
+`width/mid` column: it does **not** fall — it *rises*, from 0.361 at 35 days to 0.397–0.435 at one
+day. **The entire relative-terms improvement comes from the market's own relative spread widening
+(2.53% → 12.92%), not from the model-free band tightening.** Short-dated crypto options are cheap,
+so their spreads are a large fraction of their premium; comparing a model-free band against a
+sloppier benchmark is not the same as the band getting better.
+
+> ### What the calendar-density lever is actually worth
+>
+> **SPX round 1's conjecture is confirmed in direction and refuted in magnitude.** Quoting density
+> along the calendar *is* the lever — the band does shrink like `√(leg length)`, exactly as the
+> `σ_leg` normalisation predicts, and going from a 35-day leg to a 1-day leg on the densest option
+> calendar that exists in crypto shrinks the model-free band from 3.3% of notional to **0.68%**.
+>
+> But round 1's "*close to model-free priceable*" does not survive the measurement. At the shortest
+> leg quotable anywhere — one day, on daily expiries — the band is still **13–17× the quoted bid–ask
+> of a listed option at that maturity**, and the honest relative comparison shows the band itself
+> getting *relatively wider*, not narrower. **There is no leg short enough on any real calendar to
+> make this structure quotable**, because the band falls like `√T` while the market's absolute spread
+> falls slower and then stops falling altogether at the tick.
 
 ## 4. The walk-forward historical backtest
 
