@@ -1,0 +1,66 @@
+
+################ BTC ################   n = 1950 overlapping windows,  n/H = 65.0 non-overlapping
+
+T6a  conditioning on the DVOL level.  Statistic: the OLS slope beta.
+     observed beta = +1.5574  (NW se 1.5770)
+     block-bootstrap null (constant conditional mean): beta has sd 1.5847, 5-95% [-2.579, +2.656]
+     P( |beta_null| >= |beta_obs| ) = 33.1%   -> NOT distinguishable from noise
+     P( |beta_null| > 1 ) = 52.1%  -- i.e. under a
+     CONSTANT true conditional mean the left constraint LOOKS violated this
+     often, purely from sampling noise.
+
+T6b  conditioning on X_W (trailing 30d spot move), decile conditional means.
+     observed cross-decile sd of m = 0.02090   (sd(nu) = 0.01074, ratio 1.95x)
+     block-bootstrap null: median 0.02546, 95th pct 0.04060
+     P( sd_null >= sd_obs ) = 71.8%   -> NOT distinguishable from noise
+     P( sd_null > sd(nu) ) = 99.2%  -- the rate at which a
+     CONSTANT conditional mean spuriously breaches the left constraint.
+
+T7  POWER.  Suppose the TRUE conditional mean really is state-dependent with
+    cross-state sd = c * sd(nu).  With this sample size, how often would the
+    decile test declare a violation, and how often would it under c = 0?
+     residual sd 0.1587, effective independent windows 64, so a decile mean has se ~ 0.0627 = 5.8x sd(nu)
+     naive threshold sd(nu) = 0.01074;  bootstrap-CALIBRATED 5% threshold = 0.04060 (3.8x sd(nu))
+         c   naive test   calibrated test
+       0.0        99.5%              6.0%
+       0.5        99.2%              6.4%
+       1.0        99.3%              9.5%
+       2.0        99.8%             22.6%
+       4.0       100.0%             72.2%
+       8.0       100.0%            100.0%
+     (c = 0 is the FALSE-POSITIVE rate; the naive reading is the one T3b used.)
+     To bring a decile mean's standard error down to sd(nu) itself would take
+     n_eff = 10 * (sd(R)/sd(nu))^2 = 2,183 INDEPENDENT 30-day windows = 179 years of history (have 5.3).
+
+################ ETH ################   n = 1950 overlapping windows,  n/H = 65.0 non-overlapping
+
+T6a  conditioning on the DVOL level.  Statistic: the OLS slope beta.
+     observed beta = +0.4218  (NW se 1.3137)
+     block-bootstrap null (constant conditional mean): beta has sd 1.3420, 5-95% [-2.170, +2.299]
+     P( |beta_null| >= |beta_obs| ) = 74.8%   -> NOT distinguishable from noise
+     P( |beta_null| > 1 ) = 45.5%  -- i.e. under a
+     CONSTANT true conditional mean the left constraint LOOKS violated this
+     often, purely from sampling noise.
+
+T6b  conditioning on X_W (trailing 30d spot move), decile conditional means.
+     observed cross-decile sd of m = 0.02842   (sd(nu) = 0.01634, ratio 1.74x)
+     block-bootstrap null: median 0.03437, 95th pct 0.05515
+     P( sd_null >= sd_obs ) = 73.0%   -> NOT distinguishable from noise
+     P( sd_null > sd(nu) ) = 98.5%  -- the rate at which a
+     CONSTANT conditional mean spuriously breaches the left constraint.
+
+T7  POWER.  Suppose the TRUE conditional mean really is state-dependent with
+    cross-state sd = c * sd(nu).  With this sample size, how often would the
+    decile test declare a violation, and how often would it under c = 0?
+     residual sd 0.2087, effective independent windows 64, so a decile mean has se ~ 0.0825 = 5.0x sd(nu)
+     naive threshold sd(nu) = 0.01634;  bootstrap-CALIBRATED 5% threshold = 0.05515 (3.4x sd(nu))
+         c   naive test   calibrated test
+       0.0        98.3%              4.9%
+       0.5        98.9%              6.6%
+       1.0        98.5%             10.0%
+       2.0        99.7%             29.0%
+       4.0       100.0%             82.2%
+       8.0       100.0%            100.0%
+     (c = 0 is the FALSE-POSITIVE rate; the naive reading is the one T3b used.)
+     To bring a decile mean's standard error down to sd(nu) itself would take
+     n_eff = 10 * (sd(R)/sd(nu))^2 = 1,632 INDEPENDENT 30-day windows = 134 years of history (have 5.3).
