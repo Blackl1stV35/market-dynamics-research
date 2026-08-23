@@ -1,0 +1,76 @@
+G1  BTC 2-leg forward-start call, k = 0.9341, n = 256, leg 2026-09-25 -> 2026-10-30 (35 d)
+    chain pulled 2026-08-23T02:09:00.662933+00:00, spot 77,106.89, F1 77,412.2, F2 77,725.3
+    band  sup 0.10868654  inf 0.07533553  width 0.03335101 (3.335% of notional)
+    dual cost check |primal-dual|  sup 2.78e-17  inf 1.39e-17
+
+                                     superhedge      sub-hedge
+    Delta min                            0.0000        -0.0000
+    Delta max                           71.9781         1.9575
+    Delta at the money (x=1)             1.8930         0.9195
+    E_mu1[ |Delta| ]                     2.0111         0.9427
+    |Delta| at the mu1 95th pct          1.2224         0.7464
+
+G2  the STATIC leg -- Deribit option fees on the replicating strips
+    fee = 3.0 bps of the UNDERLYING per contract, capped at 12.5% of the
+    option's premium; delivery at expiry a further 1.5 bps, same cap.
+    Option prices for the cap come from the LP's OWN discrete marginals.
+
+          side   leg  strikes  contracts  fwd units    fee bp  uncapped bp  capped %  slip(abs) bp  slip(rel) bp
+         super   phi      254      6.263     1.1141     10.29        18.71      6.3%         31.19          5.68
+         super   psi      248      3.742    -1.0799      9.75        11.14      1.2%         18.56          7.72
+         super  both                                    20.04                                49.75         13.39
+           sub   phi      124     15.631    -0.0845     41.82        46.71      6.3%         77.85         13.47
+           sub   psi      109      3.611     0.0845     10.67        10.75      1.2%         17.91          4.60
+           sub  both                                    52.49                                95.76         18.07
+
+    grid robustness of the static fee (superhedge, phi + psi):
+        n   contracts    fee bp  uncapped bp
+       48       7.210     19.75        21.51
+       96       8.260     20.51        24.65
+      192       9.419     20.16        28.10
+      256      10.004     20.04        29.85
+
+G3  the DYNAMIC leg -- perpetual tickets and the carry drag
+    The semi-static hedge trades the dynamic leg TWICE per trial: open at
+    T1, close at T2.  There is no continuous rebalancing.  So the trading
+    cost is two tickets; the HOLDING cost is 35 days of funding.
+    parity-implied carry over the leg: +4.212% annualised (+1.153 bp/day, +40.4 bp over 35 d)
+
+       position (units of fwd)   notional  2 tickets taker bp   maker bp   carry drag bp
+            Delta at the money      1.878               13.15       5.63           75.95
+                E_mu1[|Delta|]      1.995               13.97       5.99           80.68
+       |Delta| 95th pct of mu1      1.213                8.49       3.64           49.04
+       Delta max over the grid     71.405              499.84     214.22         2887.74
+
+    NOTE the carry drag is NOT an incremental cost against round 2's own
+    arithmetic: round 2 normalises by the forwards, so the dynamic term is a
+    fair zero-cost forward trade whose P&L is ALREADY net of exactly this
+    carry.  It is reported here because it is real cash that moves and had
+    never been quantified.  The incremental cost is the carry-FORECAST
+    error, which only history can measure -- see run_fee_backtest.py.
+
+    the static legs' own linear (forward) parts, held from t to expiry:
+                    units   days  2 tickets taker bp   carry drag bp
+           phi     1.1141     33                7.77           42.31
+           psi    -1.0799     68                7.50          -84.34
+
+G4  the COST-WIDENED band.  A superhedge that costs TC to implement is only
+    executable at sup + TC; a sub-hedge only at inf - TC.  So the honest
+    tradeable band is [inf - TC_sub, sup + TC_super] and it is WIDER than
+    the frictionless one -- costs never tighten a model-free band.
+
+    fees only                                   TC_super    48.5 bp   TC_sub    60.0 bp
+                                                band [+6.933%, +11.353%]  width 4.420% (vs 3.335% frictionless, +1.085 pp, x1.325)
+    fees + slippage (relative half-spread)      TC_super    61.8 bp   TC_sub    78.1 bp
+                                                band [+6.752%, +11.487%]  width 4.735% (vs 3.335% frictionless, +1.400 pp, x1.420)
+    fees + slippage (absolute half-spread)      TC_super    98.2 bp   TC_sub   155.8 bp
+                                                band [+5.975%, +11.851%]  width 5.875% (vs 3.335% frictionless, +2.540 pp, x1.762)
+
+G5  against round 2 section 3's MEASURED market, and the industry range
+    median quoted spread at 2026-10-30: 0.1000% of spot, 2.53% of premium (23 OTM quotes)
+
+                                                     width   / spread   in 1-8% band?
+    frictionless (round 2 section 2)                3.335%      33.4x             YES
+    fees only                                       4.420%      44.2x             YES
+    fees + slippage (relative half-spread)          4.735%      47.3x             YES
+    fees + slippage (absolute half-spread)          5.875%      58.8x             YES
