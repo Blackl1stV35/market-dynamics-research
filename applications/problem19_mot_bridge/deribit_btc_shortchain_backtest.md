@@ -392,7 +392,27 @@ leg is a new opportunity for the machinery to be wrong.
 
 **C1 — LP duality gap and pathwise domination.** The chain-decomposed primal against the cost of
 the semi-static hedge read off the LP's *own dual*, with the domination inequality recomputed from
-scratch at every grid node rather than read off the objective. *(to be filled)*
+scratch at every grid node rather than read off the objective.
+
+| | `sup` side | `inf` side |
+|---|---|---|
+| chain-decomposed primal | 0.108686538895 | 0.075335528886 |
+| cost of the semi-static hedge read off the dual | 0.108686538895 | 0.075335528886 |
+| `\|primal − dual\|` | **2.78e−17** | **1.39e−17** |
+| node-level domination, worst over all 256×256 nodes | **−1.72e−15** | −1.89e−14 |
+
+Attempt 2's pathwise semi-static superhedging duality, confirmed to machine precision on a payoff
+and a leg it has not previously met. **PASS.**
+
+**One thing in C1 is a genuine deployment warning and is not a pass.** The dynamic leg runs over
+`Δ ∈ [0, +71.98]` units of the forward, with 255 of 256 nodes carrying a nonzero position — against
+`Δ ∈ [−1.47, +2.60]` for SPX round 1's cliquet (§7 there). The reason is structural, not numerical:
+a forward-start call's payoff depends on `1/S(T_1)`, so at the low end of the `X_1` grid a small
+move in `X_2` is enormously levered, and the superhedge has to carry that. The extreme values sit at
+nodes with essentially no mass, but **anyone deploying this hedge would be running a position that
+is unbounded as `S(T_1) → 0`**, which a capped/floored cliquet's hedge is not. That is a real
+practical difference between the two structures and it cuts *against* the forward-start call, in the
+opposite direction to everything else in this note.
 
 **C2 — degenerate case A: a single quoted vanilla.** If the payoff is one quoted option at `T_2`,
 the LP has nothing to be uncertain about — the payoff is its own static hedge — so `sup` and `inf`
