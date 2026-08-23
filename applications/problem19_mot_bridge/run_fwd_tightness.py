@@ -58,7 +58,7 @@ cd = daily_carry(ix, ds)
 dates = [d for d in sorted(dv) if d in pos][::STEP]
 
 log(f"P1  node-level slack of the OPTIMAL superhedge, n = {NGRID}, "
-    f"{len(dates)} dates (step {STEP} d)")
+    f"{len(dates)} candidate dates (step {STEP} d)")
 log("    mass of the INDEPENDENT coupling qW (x) qE lying at slack below:")
 log(f"    {'date':12} {'dvol':>6} " +
     " ".join(f"{t:>9.1f}bp" for t in THRESH) + f" {'min slack':>11}")
@@ -96,6 +96,8 @@ for d in dates:
 
 M = np.array([r["mass"] for r in recs], float)
 log("")
+log(f"    {len(recs)}/{len(dates)} candidate dates USABLE (the rest hit a grid, "
+    f"calibration or boundary skip) -- the MEAN row below is over these {len(recs)}")
 log(f"    {'MEAN over dates':12} {'':>6} " +
     " ".join(f"{100*M[:, j].mean():9.2f}% " for j in range(len(THRESH))))
 log("")
