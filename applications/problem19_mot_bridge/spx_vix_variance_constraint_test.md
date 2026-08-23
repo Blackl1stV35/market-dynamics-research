@@ -134,10 +134,18 @@ Now take unconditional expectations in (C′). The left side is (2.4i)'s left si
 > It is not a constraint at all — it is a hard *consistency condition between two markets*,
 > `mean(ν) = µ_E(ln) − µ_W(ln)`, which either holds or makes the joint problem infeasible.
 
-This is the precise, theorem-backed version of the intuition that a VIX *future* alone cannot narrow
-an SPX bound. It also tells us in advance where all of VIX's usable information must live: in the
-**dispersion of `Y_W`**, i.e. in the shape of `ν` beyond its first moment — which is reachable only
-through the auxiliary coordinate of §1.3, never through the mean.
+So all of VIX's usable information must live in the **dispersion of `Y_W`** — the shape of `ν`
+beyond its first moment — reachable only through the auxiliary coordinate of §1.3, never through the
+mean.
+
+**A precision worth stating, because it is easy to get backwards.** The quantity (2.4i) pins is
+`E[V_W] = E[(VIX_W/100)²]·τ`, the forward **variance**-swap rate — *not* the VIX **futures** price,
+which is `E[VIX_W]`. Those are different moments, and the futures price is *not* pinned by the SPX
+marginals. Indeed, a VIX future plus the SPX marginals together determine
+`Var(VIX_W) = E[VIX_W²] − (E[VIX_W])²` outright, which is real dispersion information. So the honest
+statement is: **the 30-day forward variance-swap level carries nothing; a VIX future carries a
+little; the VIX option surface carries the rest.** This round uses the whole surface, which subsumes
+the future (and §7.5 checks that the extracted `ν` reprices it to `9×10⁻⁵` relative).
 
 It is worth noting the structural rhyme with round 1 §8.2. There, forward normalisation equalised
 the marginal *means* and the supermartingale drift inequality was forced to bind, collapsing the
@@ -722,12 +730,11 @@ convex-order sandwich, which is implied by it but does not imply it back. The th
 direction that matters — "does VIX information help?" — this is the conservative direction.
 
 **A2. The exact `per_il` conditioning is not delivered.** On the round-1 quantile grid it is
-spuriously infeasible (§4.3), with min-`L1` slack `1.45e−5` against `|m_disc| = 2.3e−3`; on the
-log-uniform grid the same rows are representable in principle but the three-index LP at usable `m`
-and `n` was not solved within this round's budget. The `per_l` (conditioning on `Y_W` alone) rows
-*are* solved and are provably equivalent in value to the vacuous `lo` side, so they add nothing.
-**The gap between "the sandwich" and "the exact conditional law" is the single largest unquantified
-item in this note.**
+spuriously infeasible (§4.3); on the log-uniform grid the same rows are representable in principle
+but the three-index LP at usable `(m, n)` was not solved within this round's budget — its slack
+diagnostic is reported in `vix_leg_log.txt` L4. The `per_l` rows (conditioning on `Y_W` alone) *are*
+solved and add nothing beyond the vacuous `lo` side. **The gap between "the sandwich" and "the exact
+conditional law" is the single largest unquantified item in this note.**
 
 **A3. `ν` depends on extrapolation of the VIX smile — but the dependence runs the CONSERVATIVE way.**
 VIX quotes span `k ∈ [−0.154, +1.233]`, i.e. `VIX ∈ [15.0, 60]`, and the left-hand sandwich
@@ -803,8 +810,10 @@ numerically by legs 3 and 4 coming out bit-identical (§6.4).
 **A theorem-level negative, established before any computation.** By attempt 7's Lemma 2.4(i), the
 log contract's *unconditional* price is a static-book object, so **the mean of the VIX identity
 carries exactly zero information about the transport plan** — it is a hard SPX/VIX consistency
-condition instead. Confirmed on real data to `1.0×10⁻¹⁶` (§7.1). Corollary: a VIX **future** alone
-can never narrow an SPX bound; only the VIX **option surface** can.
+condition instead. Confirmed on real data to `1.0×10⁻¹⁶` (§7.1). The precision of §1.4 matters here:
+what is pinned is the forward **variance-swap** level `E[VIX_W²]`, *not* the VIX **futures** price
+`E[VIX_W]` — the future does carry a little (with the SPX marginals it fixes `Var(VIX_W)`), and the
+option surface carries the rest.
 
 **Genuine tightening, quantified, and not spun.**
 - On the single leg the aligned VIX quote constrains, the model-free band narrows **8.65%**
