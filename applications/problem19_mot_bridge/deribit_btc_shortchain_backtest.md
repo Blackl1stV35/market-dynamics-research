@@ -382,7 +382,17 @@ ETH is therefore run end to end: the same two maturities (Deribit's ETH calendar
 expiry dates), the same vol-matched-strike rule computed from **ETH's own** forward vol, the same
 LP, and the same 275-date walk-forward off **ETH's own** DVOL and index/carry history.
 
-*(results to be filled)*
+### 5.1 The ETH structure
+
+| # | expiry | dte | `T` (yr) | `F` | `D` | ATM iv | quotes used | parity RMS |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2026-09-25 | 33 | 0.0903 | 2,425.8 | 0.99777 | 54.00% | 36 | 2.82 bp |
+| 2 | 2026-10-30 | 68 | 0.1862 | 2,432.1 | 0.99485 | 54.10% | 38 | 4.09 bp |
+
+spot **2,420.32**. Leg forward vol **54.20%**, `σ_leg = ` **16.78%** of notional — `4.355×` SPX's
+and `1.32×` BTC's — so the vol-matched strike at the same `z = −0.5192` is **`k_VM = 0.9129`**.
+
+*(remaining results to be filled)*
 
 ## 6. Sanity checks
 
