@@ -1,0 +1,11 @@
+F1  BTC frozen-shape sensitivity of the forward-start structure (round 1's H5 for this payoff), STEP = 28, n = 96
+
+                  shape source   dte   ATM iv  logK vol   mean sup   mean inf  mean width  mean payoff  sig below sup
+                    2026-09-25    33   40.07%    48.36%   0.129347   0.089143    0.040204     0.120384          0.60
+                    2026-12-25   124   41.84%   100.16%   0.129617   0.089603    0.040015     0.120411          0.62
+                    2027-03-26   215   42.23%   129.94%   0.132814   0.091934    0.040881     0.122020          0.72
+
+    spread of the mean upper bound across three REAL smile shapes: 2.68% of the base value
+    the section-4.4 margin (mean sup - mean payoff)/mean sup on this sample: 6.93%
+    realised mean inside the band under ALL shapes: True
+    smallest margin in sigma across the three shapes: 0.60

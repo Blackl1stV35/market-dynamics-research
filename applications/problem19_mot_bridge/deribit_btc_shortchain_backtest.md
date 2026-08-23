@@ -68,8 +68,10 @@ this bridge (`spx_first_test.md`, `spx_weekly_calendar_test.md`,
 > **had no teeth** because a common multiplicative corruption cancels in a ratio payoff — it reported
 > its own failure and was repaired with a path-varying one. Honest caveats in full at §7; the two
 > that matter most are that a vanilla's bid–ask is not what a desk would charge for a forward-start
-> call (so §3's multiples are lower bounds), and that §4.4's `0.60 σ` margin is the same size as the
-> frozen-shape approximation it inherits (§4.6 measures it rather than assuming it away).
+> call (so §3's multiples are lower bounds), and that §4.4's margin had to be checked against the
+> frozen-shape approximation it inherits — **§4.6 measures that at 2.68% of the bound against a
+> 6.93% margin, less than half round 1's 7.2%, with the realised mean inside the band under all
+> three real smile shapes**, so the caveat was real and does not bite.
 
 ---
 
@@ -690,7 +692,32 @@ with the standardised shape taken from two *other* real slices of the same chain
 215-day, visibly different SVI parameters), everything else identical, at `STEP = 28` including a
 re-run base row so the three are strictly comparable.
 
-*(results to be filled)*
+| shape source | dte | ATM iv | its own log-contract vol | mean `sup` | mean `inf` | mean width | mean payoff | σ below `sup` |
+|---|---|---|---|---|---|---|---|---|
+| 2026-09-25 (base) | 33 | 40.07% | 48.36% | 0.129347 | 0.089143 | 0.040204 | 0.120384 | **0.60** |
+| 2026-12-25 | 124 | 41.84% | 100.16% | 0.129617 | 0.089603 | 0.040015 | 0.120411 | 0.62 |
+| 2027-03-26 | 215 | 42.23% | 129.94% | 0.132814 | 0.091934 | 0.040881 | 0.122020 | 0.72 |
+
+| | value |
+|---|---|
+| spread of the mean upper bound across three real smile shapes | **2.68% of the base value** |
+| the §4.4 margin `(sup − payoff)/sup` on this sample | **6.93%** |
+| realised mean inside the band under **all** shapes | **True** |
+| smallest margin across the three shapes | **0.60 σ** |
+
+> **The caveat does not bite, and that itself is a finding.** Round 1 measured the frozen-shape
+> approximation at **7.2%** on the upper endpoint of its capped/floored cliquet. For the
+> forward-start call it is **2.68%** — less than half — while the margin that had to survive it is
+> **6.93%**. The realised mean stays inside the band under all three real smile shapes, and the
+> tightest of the three margins is the base case's own `0.60 σ`; the *other* two shapes are looser,
+> not tighter. **§4.4's result is not an artefact of the frozen shape.**
+>
+> The reason the forward-start call is less shape-sensitive is worth stating, because it is the same
+> mechanism as everything else in this note: at a vol-matched strike the structure's value is
+> dominated by the *level* of the smile, which the DVOL calibration makes **real** at every date;
+> the capped/floored cliquet's value depends on the distribution's shape inside the cap region,
+> which the calibration does not pin down. The payoff that is cheapest to bound is also the payoff
+> whose bound is least hostage to the round's main approximation.
 
 *(Note: the run is at `STEP = 28`, not §4's weekly step — see §7 A7d. Its base row reproduces §4.4's
 `0.60 σ` on its own smaller sample, which is what makes the three rows comparable to each other.)*
@@ -1099,8 +1126,10 @@ the realised mean is not hard to land inside". The forward-start structure's upp
 **1.08×** the realised mean, so a five-year average 10% higher would have breached a bound that a
 pathwise argument says holds under *every* measure. It did not. That is the sharpest confrontation
 between attempts 1–7 and realised data in five rounds — and `0.60 σ` is close enough that it should
-be read as *"consistent, and no longer trivially so"*, not as confirmation with room to spare (see
-§4.6 for the frozen-shape sensitivity, which is the same size as the margin).
+be read as *"consistent, and no longer trivially so"*, not as confirmation with room to spare. The
+obvious objection — that a `7%` margin cannot survive an approximation round 1 measured at `7.2%` —
+was tested rather than argued: **§4.6 finds the forward-start structure's shape sensitivity is only
+`2.68%`, and the realised mean stays inside the band under all three real smile shapes.**
 
 The backtest also produced two structural results neither round found alone. **(a)** The band's
 absolute width is almost a deterministic function of the implied-vol level (`R² = 0.98` on DVOL),
