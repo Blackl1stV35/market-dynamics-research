@@ -500,11 +500,76 @@ per-date records, produced by a **different script**:
 
 ### 4.2 The forward each variant produces, and the carry-forecast error it leaves
 
-RESULTS_M1_PLACEHOLDER
+`run_fwd_report.py` M1. `fund_net` is round 3's own §5.2 line — the carry-**forecast error**,
+realised funding minus the carry the forward already credited — recomputed per variant on the
+superhedge's own netted position, in bp of notional:
+
+| variant | leg carry (bp/day) | its sd | `fund_net` mean | **`fund_net` sd** | p5 |
+|---|---|---|---|---|---|
+| `r2` — round 2's own (1 day, held flat) | +1.362 | 3.416 | −14.68 | **98.47** | −167.9 |
+| `last` — day `t−1` only (look-ahead removed) | +1.624 | 3.701 | −23.33 | **124.47** | −158.3 |
+| `trail7` | +1.487 | 3.327 | −20.81 | 98.83 | −168.5 |
+| **`trail30`** | +1.558 | 2.539 | −22.04 | **88.13** | −170.6 |
+| `trail60` | +1.615 | 2.292 | −22.94 | 86.77 | −158.2 |
+| **`fut` — dated futures, perp implementation** | +1.928 | **1.501** | −27.39 | **66.52** | −123.9 |
+| **`futlock` — dated futures, futures implementation** | +1.928 | **1.501** | −15.74 | **49.48** | **−86.4** |
+
+> **Three readings, and the third is the one that decides which fix is better.**
+>
+> **(i) Removing the look-ahead makes the baseline worse, exactly as it should.** `last` — round 2's
+> estimator with nothing changed but the peek removed — has a forecast-error dispersion of
+> **124.47 bp against `r2`'s 98.47**. Round 2's published number was flattered by 26 bp of dispersion
+> it obtained by reading a day that had not happened. **Every "improvement" below should be measured
+> against `last`, not `r2`.**
+>
+> **(ii) The trailing means do what §3 predicted and no more.** 124.47 → 88.13 at `N = 30`, with
+> `N = 7` (98.83) and `N = 60` (86.77) bracketing it — a **29% reduction** against the honest
+> baseline, flat in `N` beyond 30, and nowhere near the gap that would matter.
+>
+> **(iii) The dated future wins, and the *futures implementation* wins by more than the futures
+> *forward* does.** Reading the forward off the curve but still running the legs on the perpetual
+> (`fut`) cuts the dispersion to **66.52 bp**. Running the legs on the futures themselves
+> (`futlock`), so that the two static legs' carry cancels *identically* and only the dynamic leg's
+> basis-forecast residual survives, cuts it to **49.48 bp** — **60% below the honest baseline**, and
+> below the 62.4 bp "irreducible floor" of §3.4, which it is entitled to be because it is no longer
+> the same forecasting problem. **This is the number round 3's audit item B5 said could not be
+> measured.** It can, and it is the best of the seven.
 
 ### 4.3 The itemised cost
 
-RESULTS_M2_PLACEHOLDER
+`run_fwd_report.py` M2, superhedge, bp of notional:
+
+| variant | option strips | delivery | forward legs | **FEES** | `fund_net` | **TOTAL** | median |
+|---|---|---|---|---|---|---|---|
+| `r2` | 22.31 | 1.34 | 5.75 | **29.39** | −14.68 | **+14.71** | +27.81 |
+| `last` | 22.27 | 1.34 | 5.77 | 29.38 | −23.33 | +6.05 | +26.62 |
+| `trail7` | 22.30 | 1.35 | 5.75 | 29.40 | −20.81 | +8.59 | +24.54 |
+| `trail30` | 22.30 | 1.35 | 5.77 | **29.42** | −22.04 | +7.37 | +22.03 |
+| `trail60` | 22.30 | 1.35 | 5.77 | 29.42 | −22.94 | +6.48 | +24.14 |
+| `fut` | 22.26 | 1.33 | 5.80 | **29.40** | −27.39 | **+2.01** | +11.18 |
+| `futlock` | 22.26 | 1.33 | **11.75** | **35.35** | −15.74 | +19.61 | +22.27 |
+
+> **The fee bill is the same number for six of the seven, to within 0.15% — 29.38 to 29.42 bp.**
+> That is §6's whole argument appearing as a measurement rather than an argument: the option strips
+> replicate `phi` and `psi`, whose shape is set by the marginals and the payoff, and **the forward
+> construction barely touches them**. §1.2 predicted this would be the outcome; here it is.
+>
+> **`futlock` is the exception and it costs 6 bp more.** Its forward-leg bill doubles, 5.80 → 11.75
+> bp, for the reason §2.2 warned: the future delivering at `W` and the future delivering at `E` are
+> **different instruments**, so `phi`'s long linear part and `psi`'s short one no longer net inside
+> one Deribit perpetual position. Round 3 measured that netting at 3–5×; here it is worth **6 bp of
+> notional**, which is the price `futlock` pays for locking its carry. Deribit's 2.5 bp futures
+> delivery fee (cheaper than the 3.5 bp taker fee of closing early) is included and is what keeps it
+> to 6 rather than more.
+>
+> **The `TOTAL` column should be read with §3.5's bias in mind, not at face value.** `fut`'s total
+> cost of **+2.01 bp** looks almost free, and it is not: −27.39 bp of it is a funding *credit* that
+> arises because the variant credits itself the **futures** basis while paying **perpetual** funding,
+> and the futures basis sits systematically ~19.5 bp above realised funding (§3.5). **That is a
+> genuine carry trade embedded in the accounting, not a hedging improvement** — it earned money over
+> 2021–2026 and it carries the risk of the crypto basis premium. `futlock` does not harvest it (its
+> credit and its cost are the same instrument) and its total is **+19.61 bp**. The honest comparison
+> across variants is the **dispersion** of §4.2, not the mean of this column.
 
 ### 4.4 The measure-free check, round 3's hard version
 

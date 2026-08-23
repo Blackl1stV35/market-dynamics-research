@@ -1,0 +1,21 @@
+L0  BTC forward-construction sweep, n = 96, step 7 d, leg [t+30d, t+60d]
+    variants: fut, futlock
+    costs: round 3's `p19g_costs` imported UNCHANGED (options 3.0 bp capped at 12.5% of premium, delivery 1.5 bp same cap, perps 3.5 bp taker, funding from the real interest_1h archive)
+    dated futures: 294 instruments, 2251 observation dates, pulled 2026-08-23T15:43:42Z
+
+    [0/283] 2021-03-24 dvol=84.8 k=0.8917 sup=0.182783 fees=30.8bp fund_net=-85.5bp [29s]
+    [40/283] 2021-12-29 dvol=76.7 k=0.9018 sup=0.160599 fees=34.8bp fund_net=-103.6bp [168s]
+    [80/283] 2022-10-05 dvol=69.9 k=0.9103 sup=0.142138 fees=29.3bp fund_net=-131.6bp [278s]
+    [120/283] 2023-07-12 dvol=44.0 k=0.9431 sup=0.095142 fees=28.7bp fund_net=-24.8bp [362s]
+    [160/283] 2024-04-17 dvol=70.9 k=0.9090 sup=0.151161 fees=28.6bp fund_net=-16.3bp [440s]
+    [200/283] 2025-01-22 dvol=61.9 k=0.9203 sup=0.134814 fees=30.7bp fund_net=-113.9bp [523s]
+    [240/283] 2025-10-29 dvol=42.4 k=0.9451 sup=0.092352 fees=33.9bp fund_net=-50.4bp [601s]
+
+    275 usable dates, 2021-03-24 .. 2026-06-24, 657s
+
+L0  HARNESS EQUIVALENCE -- variant `r2` must reproduce round 3's committed
+    per-date records, which were produced by a DIFFERENT script
+    (`run_fee_backtest.py`), on every field this round recomputes.
+    round 3's records not found -- equivalence check SKIPPED
+
+    raw records -> results_crypto/fwd_backtest_btc_futfix.json (fold in with run_fwd_vmerge.py)

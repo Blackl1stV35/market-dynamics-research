@@ -1,0 +1,17 @@
+    folding fut, futlock from fwd_backtest_btc_futfix.json into fwd_backtest_btc.json
+    275 dates, matched exactly
+    forward-INDEPENDENT fields must be bit-identical between the two runs:
+      max |diff| payoff   = 0.000e+00
+      max |diff| k        = 0.000e+00
+      max |diff| S_t      = 0.000e+00
+      max |diff| S_W      = 0.000e+00
+      max |diff| S_E      = 0.000e+00
+      max |diff| dvol     = 0.000e+00
+      max |diff| sig      = 0.000e+00
+
+    the folded columns, before and after (sup_fund_net, bp of notional):
+    variant        mean before   sd before   mean after   sd after
+    fut                 -27.65       66.55       -27.39      66.52
+    futlock             -36.15      235.72       -15.74      49.48
+
+    -> fwd_backtest_btc.json updated in place
