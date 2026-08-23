@@ -1,0 +1,49 @@
+==============================================================================
+V1  THE VIX SLICE AT W = 2026-09-16 (the September VIX monthly expiry)
+==============================================================================
+  dte 25  T 0.068446  VIX future F = 17.4904  D = 0.997103
+  parity resid rms 0.01458  npairs 54
+  SVI: quotes 42/45  price rmse 0.0041 (0.16 half-spreads)  inside 97.6%
+       durrleman min 2.469e-01 at k=2.600  butterfly-free True  k range [-0.154,1.233]
+  density mass 0.99999898  min density 0.000e+00
+  E[VIX_W]   = 17.4889   (must equal the future F = 17.4904: diff -1.52e-03)
+  E[VIX_W^2] = 344.1809   sd(VIX_W) = 6.1903
+  sqrt(E[VIX^2]) = 18.5521  (>= F by Jensen: convexity premium +1.0617 vol pts)
+  => E[V_W] = E[(VIX/100)^2]*tau = 0.00282888   m_nu = -E[V_W]/2 = -0.00141444
+
+==============================================================================
+V2  THE SPX SLICES AT W AND E, AND THEIR LOG-CONTRACT MOMENTS
+==============================================================================
+  2026-09-16 SPXW  dte  25  T 0.068446  F 7687.50  E[ln X] = -0.00073264  w_log = -2E[ln X] = 0.00146527  (log-contract vol 14.631%)  mass 1.000000
+  2026-10-16 SPX  dte  55  T 0.150582  F 7712.83  E[ln X] = -0.00209158  w_log = -2E[ln X] = 0.00418315  (log-contract vol 16.667%)  mass 1.000000
+  2026-12-18 SPX  dte 118  T 0.323066  F 7757.11  E[ln X] = -0.00598324  w_log = -2E[ln X] = 0.01196648  (log-contract vol 19.246%)  mass 1.000000
+  2027-03-19 SPX  dte 209  T 0.572211  F 7833.74  E[ln X] = -0.01246426  w_log = -2E[ln X] = 0.02492852  (log-contract vol 20.872%)  mass 1.000000
+
+  SPX-implied 30d forward log-contract variance over [W,E]:
+     m_SPX = E[ln X_E] - E[ln X_W] = -0.00135894
+     -2*m_SPX = 0.00271788   ->  annualised 18.1845 vol pts
+  VIX-implied same object:  E[V_W] = 0.00282888  ->  annualised 18.5521 vol pts  (= sqrt(E[VIX^2]) = 18.5521)
+
+==============================================================================
+V3  THE DISCREPANCY  (feasibility of the exact joint problem hangs on this)
+==============================================================================
+  delta = m_nu - m_SPX = -5.55019345e-05
+  in variance terms: E[V_W] - (-2 m_SPX) = +1.11003869e-04
+  ratio  E[V_W] / (-2 m_SPX) = 1.040842
+  in ANNUALISED VOL POINTS: VIX side 18.5521  vs  SPX side 18.1845   ->  gap +0.3676 vol pts
+
+  Discretised (the numbers the LP will actually see):
+      n      E[ln X_W]      E[ln X_E]    m_SPX(disc)  -2m (vol pts)      vs cont
+     32    -0.00083084    -0.00261234    -0.00178150        20.8206      +2.6361
+     64    -0.00077190    -0.00242344    -0.00165154        20.0468      +1.8623
+    128    -0.00075359    -0.00234928    -0.00159569        19.7049      +1.5205
+    192    -0.00074051    -0.00220376    -0.00146325        18.8695      +0.6850
+    256    -0.00073682    -0.00215307    -0.00141625        18.5639      +0.3795
+
+==============================================================================
+V4  THE OTHER TWO 30-DAY WINDOWS THAT LAND ON ROUND 1'S MARGINAL DATES
+==============================================================================
+  (context only: the VIX expiry itself is not a quoted SPX expiry in this
+   snapshot, so no exactly-aligned SPX marginal at W exists for these.)
+  VIX 2026-11-18 -> SPX 2026-12-18:  F_vix 19.8790  sqrt(E[VIX^2]) 23.7266  E[V] 0.00462698
+  VIX 2027-02-17 -> SPX 2027-03-19:  F_vix 21.7477  sqrt(E[VIX^2]) 26.6664  E[V] 0.00584464
