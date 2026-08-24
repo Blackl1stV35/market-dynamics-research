@@ -150,7 +150,9 @@ generalizes on this metric.
 
 **On the tail, it does not, and `futlock` — the variant that won cleanly for BTC — is actively the
 worst variant in this table for ETH.** BTC's `futlock` had the *best* worst-case of all seven
-variants (−95.9 bp, a 3.5× improvement over its own honest baseline's −226.2 bp). ETH's `futlock`
+variants (−95.9 bp, a 2.36× improvement over its own honest baseline's −226.2 bp; the round's
+separately-reported 3.5× figure pairs a different comparison, `r2`'s −329.1 bp against
+`fut`/`trail30`'s −94.3/−99.3 bp, not `last`→`futlock`). ETH's `futlock`
 has the *worst* worst-case of all seven (−472.7 bp), **75% deeper than its own honest baseline**
 (−269.3 bp) and worse than round 2's frictionless baseline's own worst realisation (−326.2 bp).
 This is not a rounding artifact or a units mistake — it was checked directly against the raw
