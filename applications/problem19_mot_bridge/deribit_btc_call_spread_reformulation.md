@@ -1,6 +1,6 @@
 # Problem 19, applied bridge — the call-spread reformulation: does a wider band with a thicker margin get closer to a price a real market would pay?
 
-**Status: IN PROGRESS — skeleton committed first, sections filled in incrementally.**
+**Status: COMPLETE.**
 
 **Branch:** `applications/problem19-btc-call-spread`, off `applications/problem19-institutional-synthesis`.
 **Round:** 6 of the crypto applied bridge (round 1 crypto cliquet → round 2 short-chain 2-leg →
@@ -783,8 +783,9 @@ variance doubled; there is no historical option chain, hence no intra-life marks
 bid–ask (round 2 A3, round 5 §0.1); and Deribit's 2021–22 spreads were certainly wider than 2026's,
 so the historical side of any spread comparison is indicative only.
 
-**A2. THE BIGGEST ITEM IN THIS AUDIT, and it is not buried: a large part of §3's tail is
-DISCRETISATION, not economics.** §8.1 measures it directly and §3's readings are corrected there.
+**A2. THE BIGGEST ITEM IN THIS AUDIT, and it is not buried: most of §3's tail is DISCRETISATION,
+not economics.** §3.7 measures it directly, §6.1 recomputes the portfolio statistics on the corrected
+series, and both corrections run **against** this round's own negative finding.
 The 275-date walk-forward runs at `n = 96` — round 2's own historical grid, chosen so this round's
 naked column reproduces round 4's committed records bit-for-bit — and at that grid the *capped*
 payoff's continuum extension is not safe. Anyone quoting §3.3's `−1315.5 bp` or §3.5's `−1365.2 bp`
@@ -845,7 +846,7 @@ because both payoffs use the same forward.
 
 **A10. `n = 288` and finer were not attempted on the full panel.** Round 2's own C6 needed `n = 288`
 for its capped/floored cliquet and abandoned it on paging (7.3 GB laptop); the same wall is hit here.
-§8.1 refines only the offending trials, which is enough to answer the question asked but is **not**
+§3.7 refines only the offending trials, which is enough to answer the question asked but is **not**
 a full re-run of the walk-forward at a safe grid. A full `n = 192` 275-date sweep is the obvious
 missing experiment and is recorded as NOT DONE.
 
@@ -870,6 +871,138 @@ requires a model, which is the thing model-free pricing is trying to avoid. This
 limit of the whole applied bridge and it is not a defect of this round.
 
 ## 9. Verdict
+
+**The question this round was set:** *does trading a wider band for a thicker margin get this
+structure's price genuinely closer to something a real market would pay, not just improve its risk
+profile (which diversification already solved completely)?*
+
+**The answer is no, on both halves, and the second half fails for a reason that was provable before
+the data was seen.**
+
+---
+
+**On the price — no, and it moves the wrong way. This is the decisive result.** Measured at one
+instant, against Deribit's own **real listed call spread** `BTC-CS-25SEP26-78000_88000` (bid 0.0342 /
+ask 0.0357, a genuine two-sided market), the naked forward-start call's band is **22.2×** that quote
+and the capped structure's is **28.1×** at round 3's headline `m = 4` — **27% worse**. At the cap
+width the market actually lists (`m ≈ 1.05 σ`) it is **40.0×** — **80% worse**. On ETH, with five
+listed call spreads instead of one, the same comparison gives **48.3× → 64.4×** at `m = 4` and
+**87.4×** at matched cap width. **Two assets, six benchmarks, twelve rows, and not one shows the gap
+closing.**
+
+**The hypothesis that motivated the test was specific, reasonable, and is refuted by the quotes.** It
+was that a two-leg exotic deserves a two-leg benchmark, and that a two-leg benchmark is roughly twice
+as wide. **On real combo books it is not.** Deribit's listed BTC call spread trades at **1.00×** the
+median single vanilla's absolute spread and **0.75×** the cost of legging it; ETH's five trade at
+**0.36–0.60×** the vanilla and **0.10–0.30×** the legged cost. The exchange nets the legs internally
+and quotes the strategy **tighter** than the sum of its parts. There is no benchmark widening to
+harvest, so a 26% wider band is simply 26% further away. **The most generous honest benchmark that
+can be built — legging both vanillas at the structure's own strikes — gives 13.3× → 13.6×, i.e. the
+best available case for this reformulation is that it is *neutral* on price.**
+
+---
+
+**On the margin — no, and the LP's own geometry said so in advance.** Round 4's corollary was that a
+wider bound should have a thicker pathwise margin. Run on the identical dates with the identical
+diagnostic, **the capped structure's neutral-measure mass within 29 bp of the contact set is 23.32%,
+against the naked call's 23.32% — a ratio of 1.000×** — at every threshold from 0.1 bp to 100 bp,
+while the band is 1.32× wider. The naked column reproduces round 4's published table to every
+printed digit, so the instrument is exact.
+
+**And §2.2 explains it, from the bound itself, before any path is walked: the 26% widening is
+entirely on the SUB-hedge side.** `sup` moves **−0.66%** (live chain) / **−1.75%** (275 dates) /
+**−1.81%** (ETH); `inf` moves **−12.6% / −16.9% / −19.6%**. The pathwise margin belongs to the
+**superhedge**, whose cost is `sup`. **Round 4's corollary conflated "the band" with "the
+superhedge", and a widening that lives on the `inf` side has no mechanism by which to thicken the
+`sup` side's margin.** That is a genuine correction to a previous round's reasoning, and it is
+derivable from a two-row table.
+
+---
+
+**On the risk — a wash, and this round corrected its own first answer.** The `n = 96` books said the
+cap destroys round 5's diversification result (quarterly loss 0.0% → 3.8%, max drawdown 335 → 2,746
+bp). **That was mostly a grid artefact and this note says so rather than banking it.** A call spread
+is concave at `k₂`, so linear interpolation of the superhedge need not dominate it between nodes —
+round 2's own C6 argument, applied in the one direction round 2 never had to apply it. Refining the
+offending trials to `n = 256` gives corrected figures of **naked 52/275 (18.9%) vs `m = 4` 48/275
+(17.5%) vs `m = 2` 50/275 (18.2%)**, quarterly loss probability **0.00% for all three**, and
+Newey–West Sharpe **3.93 vs 3.98 vs 2.47**. **Round 5's result survives; the cap neither helps nor
+hurts it materially.**
+
+**What survives as a real cost is narrower and it is a deployment fact, not a P&L number:** at round
+2's own historical grid the naked call's semi-static hedge misses the realised payoff by at most
+**0.01 bp** and the capped one by up to **13% of notional**; it needs at least `n = 192`, and even at
+`n = 256` one trial in 275 is still **−322 bp** and still converging like `1/n`. Round 3 §6.2's
+*"node-level domination stays exact"* is true and measures the wrong thing — **a live hedge lives
+between the nodes.**
+
+---
+
+**What the cap genuinely delivers, stated as strongly as the evidence allows.** Round 3's claim was
+correct and was in fact *understated*. Over 275 BTC dates the dual's maximum dynamic position falls
+from a mean of **717** and a worst date of **7,081** to a mean of **3.77** and a worst date of
+**9.14** — **190× on the mean, 775× on the worst date**, against round 3's live-chain 18×. ETH gives
+272× and 576×. **A position bounded by nine units of notional across five years is something a risk
+system can sign off; one reaching seven thousand is not.** If this structure is ever traded, it will
+be traded capped — that much is settled.
+
+---
+
+### Is it deployable?
+
+**No — and the reason is now isolated to a single number that no reformulation of the payoff can
+touch.**
+
+After six rounds the structure is: **risk-managed** (round 5, and §6.1 confirms the cap does not
+break it), **hedgeable with a bounded position** (§3.6, this round's one real gain),
+**pathwise-sound to machine precision at the nodes** (rounds 2–4), and **priced to within 22–28
+market spreads**. The last item is the whole problem, and this round tested the only remaining lever
+anyone had proposed for it.
+
+**The levers tried, and what each was worth on the price:**
+
+| lever | round | worth on the price |
+|---|---|---|
+| shorten the chain, 4 legs → 2 | 2 | **7×** (232× → 33× vs a vanilla) |
+| shorten the leg, 35 d → 1 d | 2 §3.4 | ~2×, non-monotone, and the relative gain was a mirage |
+| better forward construction | 4 | **0** (the band moves 0.6% across seven forwards) |
+| diversify the book | 5 | **0** on price (it solved the risk instead) |
+| **cap the payoff (this round)** | **6** | **−27% to −80%** — it moves the wrong way |
+
+**And §2.2 says why the list is now exhausted from this direction.** Round 2's C3 established that
+the *entire* band is the price of not knowing `S(T_1)`: move the identical contract one maturity
+earlier, so it starts from a known spot, and the band is **exactly zero**. Every lever above either
+reduces how long `S(T_1)` is unknown for (the calendar lever, worth `√T` and floored by the tick) or
+changes the payoff written on it (this round, worth a widening). **Neither reduces the *quantity* of
+missing information, which is what the band measures.**
+
+### What, if anything, remains
+
+Three things, ranked, and only the first is a genuine lever on the price:
+
+1. **Quote more intermediate maturities — i.e. get the market to price `S(T_1)` better.** This is the
+   only mechanism §2.2 and round 2's C3 leave standing, and round 2 §3.4 already measured what the
+   *existing* calendar is worth: 2×, non-monotone, floored by the exchange's tick schedule. Going
+   further requires an exchange listing denser expiries than any that exists, which is not a research
+   programme this thread can run.
+2. **Stop trying to make it a price and use it as a risk limit.** Round 2 already found the one
+   number that crossed into usefulness — the band is **0.36×** the naive Black–Scholes point
+   estimate, i.e. *"the ATM-vol price could be wrong by ±18% of itself and still be consistent with
+   every quoted option"*. That is deployable **today**, needs none of rounds 3–6's machinery, and is
+   what six rounds of work has actually produced. **This is the honest recommendation.**
+3. **A structure whose model-free band is small relative to its own scale for a different reason** —
+   not a shorter chain and not a capped payoff, but a payoff whose dependence on the unknown
+   `S(T_1)` is weaker. Nothing in this thread has looked for one; but `width/σ_leg ≈ 0.26` has now
+   proved invariant across three markets, two payoff families, a 35× range of leg length, a 3.7×
+   range of volatility **and, as of §4, the payoff's own curvature**. That invariance is the
+   strongest empirical regularity the whole programme has found, and it is precisely what makes
+   candidate 3 look unpromising rather than untried.
+
+### The one-line answer
+
+**Trading a wider band for a thicker margin does not work, because the margin was never on the side
+of the band that widened — and the price it buys is 27–80% further from what a real market quotes,
+measured for the first time against a real market's real quote for a real call spread.**
 
 ## 10. Reproducing this
 
