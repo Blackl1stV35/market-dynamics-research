@@ -170,9 +170,12 @@ OUT["reconcile"] = {
 log("    -> round 3's 127.62 / 86.19 / 62.95 bp reproduce EXACTLY on the first row.")
 log("")
 
-log("J5  the SAME comparison restricted to the 275 dates the backtest actually runs")
+log("J5  the SAME comparison restricted to the dates the backtest actually runs")
 from p19e_backtest import load_dvol                                # noqa: E402
-STEP = 7
+# Currency (round-4-final-cleanup): BTC's backtest is weekly (STEP=7); ETH's is
+# biweekly (STEP=14, round 2's own A7d).  argv[2] overrides the default so J5's
+# "the 275 dates" sample matches whichever currency's actual cadence.
+STEP = int(sys.argv[2]) if len(sys.argv) > 2 else (7 if CCY == "btc" else 14)
 dv = load_dvol(CCY)
 pos = {d: i for i, d in enumerate(ds)}
 bt = [pos[d] for d in sorted(dv) if d in pos][::STEP]
