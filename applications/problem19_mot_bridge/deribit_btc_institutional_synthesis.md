@@ -29,7 +29,9 @@ re-implemented**.
 > 69-date contact-set figures to two decimals (3.48/5.12/8.00/13.96/23.41/42.86% vs
 > 3.48/5.10/7.96/13.91/23.32/42.68%). **Every one leaves the loss rate at 15.7–20.8% against a 19.3%
 > baseline, at every threshold from a 10% to a 70% skip, inside the random-filter band throughout,
-> and not one removes the −95.9 bp worst trial.** They are significant (`ρ ≈ +0.24`, `p < 0.0001`)
+> and seven of the nine never remove the −95.9 bp worst trial at any threshold — the two DVOL-proxy
+> signals (`xa_negdvol`, `xa_negfee`) do exclude it from a 20% skip on, but only by uncovering a
+> comparably sized −86.8 bp loss underneath it [audit 1 correction].** They are significant (`ρ ≈ +0.24`, `p < 0.0001`)
 > and useless, because they are all DVOL in disguise and DVOL scales payoff, hedge, margin **and**
 > cost together. Round 2's *"you cannot wait for a calm market to make the bound usable"* has an
 > exact mirror: **you cannot wait for a volatile one to make the trade safe.** The structural reason
@@ -275,9 +277,16 @@ trials' own mean is in `results_crypto/inst_filter_futlock_fees_funding_log.txt`
 stays between **15.7% and 20.8%** against a **19.3%** baseline. Throwing away 192 of 275 trials —
 seven years of a desk's opportunity set reduced to two — buys **3.6 percentage points**.
 
-**(ii) No ex-ante filter, at any threshold, removes the worst trial.** The `worst bp` column reads
-**−95.9** for every ex-ante signal at every one of the eight thresholds. The trial that defines the
-tail is one the signal cannot see coming.
+**(ii) Almost no ex-ante filter, at almost any threshold, removes the worst trial, and the two
+exceptions do not really contradict that.** [audit 1 correction: the original text claimed this
+held for *every* ex-ante signal, which the underlying data does not support — corrected below.]
+The `worst bp` column reads **−95.9** for **seven of the nine** ex-ante signals at every one of the
+eight thresholds. The other two — `xa_negdvol` and `xa_negfee`, which skip the highest-DVOL /
+highest-fee dates — do exclude the −95.9 bp trial once the skip reaches 20%
+(`inst_filter_futlock_fees_funding.json`, sweeps), because that trial happens to sit on a high-DVOL
+date. But the trial that becomes the new worst is **−86.8 bp** — 90% of the size of the one removed
+— so the substantive claim survives even where the literal one did not: the tail these signals leave
+behind is barely smaller than the one they started with.
 
 **The one column that works is the one that reads the answer.** The oracle takes the loss rate from
 19.3% to **0.0%** at a 60% skip and lifts the mean from 156 to 332 bp. That is the ceiling, and the
@@ -357,8 +366,17 @@ vol-proportional quantity is a **regime** filter, and 2024–2026 is on the wron
 
 Round 2's historical structure runs `t → t+30 → t+60` on a **weekly** entry cadence, so the book
 carries `60/7 = 8.571` units of notional at any instant. Measured directly rather than assumed:
-**8 or 9 positions are simultaneously in flight on every date of the sample** (min 8, median 9, max
+**8 or 9 positions are simultaneously in flight for the steady-state of the sample** (median 9, max
 9), which sits inside the 4–10 range the institutional framing assumes.
+**[audit 1 correction] The reported "min 8" was wrong — the measured minimum is `min 1`,
+not 8.** It is a genuine ramp-up artefact, not a data problem: `run_inst_portfolio.py`'s own
+committed log (`inst_portfolio_futlock_fees_funding_log.txt`) prints
+`"positions simultaneously in flight: min 1, median 9, max 9"`, and concurrency is counted only
+from the 275 trials *in the book itself* — the very first entries of the 5.3-year sample have no
+earlier trial still open to count, so concurrency ramps `1 → 9` over the book's own first ~9 weeks
+(2021-03-24 to 2021-05-19) before settling at the steady-state 8–9 for the remaining ~99% of the
+sample. "On every date of the sample" was overclaimed; the honest statement is "in steady state,
+which is all but the first two months of a 5.3-year sample."
 
 **P&L is recognised at settlement `E_i = t_i + 60 d`, not marked to market.** There are no intra-life
 marks in this repository — round 2's audit item A3 records that Deribit publishes no free historical
@@ -782,9 +800,12 @@ arithmetic: `VIF = 1.93` at `k = 13`, so the 275 trials are worth **142 effectiv
 probability at **27.6%**, not 0%. The block bootstrap's `[0%, 0%]` interval on that row is an
 artefact of resampling a sample with no quarterly loss in it and is **not** independent evidence.
 
-**A5. Five years, one asset, one cycle — and the per-trial P&L is declining monotonically.** 2021:
-`+282 bp`; 2022: `+154`; 2023: `+148`; 2024: `+156`; 2025: `+105`; 2026 H1: `+78`. That is a **3.6×
-decline** from the first year to the last, and it tracks DVOL (§2.2: the P&L is vol-proportional).
+**A5. Five years, one asset, one cycle — and the per-trial P&L is declining overall, not
+monotonically.** [audit 1 correction: the original text said "monotonically", which its own numbers
+contradict.] 2021: `+282 bp`; 2022: `+154`; 2023: `+148`; 2024: `+156`; 2025: `+105`; 2026 H1: `+78`
+— down in four of the five year-over-year steps, with one interior uptick (2023 → 2024, `+148 →
++156`). That is a **3.6× decline** from the first year to the last, and it tracks DVOL (§2.2: the
+P&L is vol-proportional).
 Two readings are available and this round cannot separate them: either it is the vol regime and it
 will revert, or the edge is decaying. **Neither should be asserted.** What can be said is that the
 2026 figure, `+78 bp`, is the one closest to the deployment decision, and it sits **2.7× above** the
