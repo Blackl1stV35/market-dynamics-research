@@ -72,8 +72,6 @@ for nm in names:
     for t in todo:
         r = recs[t]
         v = r["p"][nm][VARIANT]
-        d = date(*[int(x) for x in t.split("-")])
-        i = pos[d]
         S_W, S_E = r["S_W"], r["S_E"]
         F_W, F_E = v["F_W"], v["F_E"]
         R_real = S_E / S_W

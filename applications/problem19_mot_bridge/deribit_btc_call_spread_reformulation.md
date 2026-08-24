@@ -561,3 +561,58 @@ number above should be read inside:
 ## 9. Verdict
 
 ## 10. Reproducing this
+
+One new fetch: Deribit's live **option-combo** book, plus the vanilla chain and index re-pulled at
+the same instant so the combo quotes and the leg quotes are simultaneous. Every endpoint is the same
+**public, unauthenticated** JSON-RPC endpoint under `https://www.deribit.com/api/v2/public/` that
+rounds 1–5 used. **No API key, secret, token or account credential is used, sent or stored**, and
+the whole directory was scanned for credential-like patterns before push. Everything else reuses
+rounds 1–5's committed data verbatim. `numpy` + `scipy` (HiGHS), no other dependency, no random
+seeds except the portfolio bootstrap's fixed `20260824`.
+
+<pre>
+cd applications/problem19_mot_bridge
+
+# 0. the one new fetch (~20 s, network).  Public endpoints only.
+python p19j_fetch_market.py
+
+# 1. the live-chain band + grid sweep, every cap width (~10 min)
+python run_spread_bound.py btc 96,128,192,256 inf,4,3,2,1.5,1
+
+# 2. round 3 section 6.2's own table, reproduced (~1 min) -- the check of
+#    section 2.  This is round 3's committed script, unchanged.
+python run_fee_spread.py btc 192
+
+# 3. THE LONG ONE: the 275-date walk-forward, both payoffs re-solved in the
+#    same pass.  ~45 min.  Run it in four contiguous chunks so a chunk
+#    survives an interruption; the merge REFUSES a duplicate date.
+for p in 0 1 2 3; do
+  python run_spread_backtest.py btc 96 7 inf,4,2 fut,futlock $p 4
+done
+python run_spread_merge.py btc
+
+# 4. every table in sections 3 and 8 (pure post-processing, seconds)
+python run_spread_report.py btc "" fut,futlock
+
+# 5. the complementary-slackness diagnostic of section 4 (~10 min).  Its
+#    `naked` row must reproduce round 4's own run_fwd_tightness.py table.
+python run_spread_tightness.py 96 28 inf,4,2
+
+# 6. THE DECISIVE COMPARISON of section 5 (seconds; needs steps 0 and 1)
+python run_spread_market.py btc inf,4,3,2,1.5,1
+
+# 7. round 5's portfolio machinery on the new books (~2 min)
+python run_spread_portfolio.py btc "" futlock fees_funding
+
+# 8. the two grid checks that decide how section 3 is read (~25 min, ~35 min)
+python run_spread_c6.py 84 48,96,192 inf,4,2
+python run_spread_refine.py btc futlock 192,256 15
+
+# 9. ETH (~20 min) and its report.  ETH has no dated-futures archive, so it
+#    runs on round 2's own perpetual-carry forward `r2`, which is what
+#    round 5's own ETH treatment used -- see section 7's qualifier.
+for p in 0 1; do python run_spread_backtest.py eth 96 14 inf,4,2 r2 $p 2; done
+python run_spread_merge.py eth
+python run_spread_report.py eth "" r2
+python run_spread_portfolio.py eth "" r2 fees_funding
+</pre>
