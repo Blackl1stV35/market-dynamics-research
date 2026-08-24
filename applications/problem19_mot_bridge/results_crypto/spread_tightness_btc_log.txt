@@ -1,0 +1,35 @@
+J7  node-level slack of the OPTIMAL superhedge, n = 96, 71 candidate dates (step 28 d)
+    payoffs: naked, m4, m2;  `naked` must REPRODUCE
+    round 4's own `run_fwd_tightness.py` table (3.48% / 23.32% at 0.1 / 29 bp)
+
+    69/71 candidate dates usable
+
+    mass of qW (x) qE at node-level slack BELOW each threshold, mean over dates
+    payoff       band %      0.1bp      1.0bp      3.0bp     10.0bp     29.0bp    100.0bp   min slack bp
+    naked        4.020%     3.48%      5.10%      7.96%     13.91%     23.32%     42.68%      -2.27e-09
+    m4           5.308%     3.48%      5.11%      7.97%     13.91%     23.32%     42.69%      -2.03e-05
+    m2           6.709%     3.49%      5.08%      7.95%     13.85%     23.19%     42.21%      -5.63e-11
+
+    range across the 69 dates:
+    naked       3.40- 3.57%  4.05- 6.01%  6.18- 9.69% 10.69-17.20% 17.63-28.81% 32.29-52.74%
+    m4          3.39- 3.58%  4.10- 6.04%  6.19- 9.69% 10.65-17.19% 17.58-28.85% 32.22-52.76%
+    m2          3.40- 3.61%  4.07- 5.98%  6.18- 9.62% 10.50-17.06% 17.47-28.58% 31.99-51.93%
+
+J8  THE PREDICTION, stated before it is checked against the backtest
+    Round 4's reading: the mass within `toll` bp of the contact set is a
+    lower bound on -- and empirically a two-percentage-point-accurate
+    predictor of -- the fraction of realised paths on which a toll of that
+    size wipes out the pathwise margin.  Round 3's measured fee bill is
+    ~29 bp of notional, so the 29 bp column is the one to read.
+    naked      band  4.020% (1.000x naked)   predicted loss rate at 29 bp = 23.32%  (1.000x naked)
+    m4         band  5.308% (1.320x naked)   predicted loss rate at 29 bp = 23.32%  (1.000x naked)
+    m2         band  6.709% (1.669x naked)   predicted loss rate at 29 bp = 23.19%  (0.994x naked)
+
+    realised FRICTIONLESS slack on these same dates (a coarse subsample --
+    the authoritative distribution is the 275-date one in run_spread_report):
+    payoff        mean bp     p5 bp    min bp   < 29 bp     < 0
+    naked           157.8       1.4      -0.0     27.5%    1.4%
+    m4              137.5       0.1    -630.8     30.4%    5.8%
+    m2              242.2       0.5    -435.7     29.0%    4.3%
+
+    -> results_crypto/spread_tightness_btc.json

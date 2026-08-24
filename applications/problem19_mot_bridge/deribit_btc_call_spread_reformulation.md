@@ -202,6 +202,79 @@ and the same decomposition on the historical panel is stronger still (275 dates,
 
 ## 4. THE KEY TEST — does the margin actually thicken?
 
+Round 4's mechanism is not a heuristic; it is a theorem about LP optimality plus one measurement.
+Complementary slackness forces the optimal superhedge to **touch** the payoff on the optimal
+coupling's support, so the pathwise margin is structurally thin wherever the physical measure charges
+neighbourhoods of that contact set. Round 4 turned that into a **quantitative prediction** by
+measuring how much mass a neutral, marginal-consistent reference measure (the independent coupling
+`q_W ⊗ q_E`) puts within a given number of basis points of the contact set — and the prediction
+matched the realised loss rate to two percentage points (23.32% predicted vs 25.5% measured).
+
+**That diagnostic is a prediction, not a fit, so it can be run on the capped structure before its
+backtest is read.** `run_spread_tightness.py`, `n = 96`, 69 dates spanning 2021-03-24 → 2026-06-24 —
+the identical dates, grid and forward construction round 4 used, with the naked call re-run as a
+control that must reproduce round 4's published row:
+
+| payoff | mean band | mass at slack < 0.1 bp | < 1 bp | < 3 bp | < 10 bp | **< 29 bp** | < 100 bp |
+|---|---|---|---|---|---|---|---|
+| **naked** *(round 4's control)* | 4.020% | **3.48%** | 5.10% | 7.96% | 13.91% | **23.32%** | 42.68% |
+| **call spread `m = 4`** | 5.308% | **3.48%** | 5.11% | 7.97% | 13.91% | **23.32%** | 42.69% |
+| call spread `m = 2` | 6.709% | 3.49% | 5.08% | 7.95% | 13.85% | 23.19% | 42.21% |
+
+**The naked row reproduces round 4's published table to every digit it printed** (3.48% / 5.10% /
+7.96% / 13.91% / 23.32% / 42.68%), so the control is exact and the capped rows are measured by the
+same instrument.
+
+> ### The prediction is refuted, and refuted with unusual precision
+>
+> **The capped structure's neutral-measure mass near the contact set is *identical* to the naked
+> call's — 23.32% against 23.32% at the 29 bp threshold, a ratio of 1.000×** — while its band is
+> **1.32× wider**. Every threshold from 0.1 bp to 100 bp agrees to the second decimal, and the
+> per-date ranges overlap almost completely (naked 17.63–28.81%, `m = 4` 17.58–28.85%).
+>
+> **So the LP's own geometry predicts no improvement whatever.** Round 4's corollary — *a wider bound
+> should have a thicker margin* — is false here, and §2.2 said in advance why: the widening lives
+> **entirely on the `inf` side**, and the margin under test belongs to the **`sup` side**. Capping
+> the payoff moves `sup` down by 0.7–1.8%, which is not enough to move the contact-set geometry at
+> all.
+>
+> **The invariance itself is the result worth carrying.** The `< 0.1 bp` column is `3.48%` for both
+> payoffs across a 3× DVOL range and five years, and the `< 29 bp` column is `23.32%` for both. Round
+> 4 already found this quantity was invariant to the market regime, the forward and the fee schedule;
+> **it is now also invariant to the payoff's shape.** The size of the contact set is a property of
+> the *constraint structure* — two marginals plus the martingale condition — and essentially nothing
+> else. That is a sharper statement of round 4 §6.2 than round 4 could make.
+
+### 4.1 And the realised margin is *worse*, not merely unchanged — the concavity cost
+
+On the same 69 dates, the realised frictionless slack tells a second story that neither round 3 nor
+round 5 anticipated:
+
+| payoff | mean | p5 | **min** | frac < 29 bp | **frac < 0** |
+|---|---|---|---|---|---|
+| naked | 157.8 bp | +1.4 bp | **−0.0 bp** | 27.5% | **1.4%** |
+| **call spread `m = 4`** | 137.5 bp | +0.1 bp | **−630.8 bp** | 30.4% | **5.8%** |
+| call spread `m = 2` | 242.2 bp | +0.5 bp | −435.7 bp | 29.0% | 4.3% |
+
+**Round 2's own C6 predicted this, in advance, and its argument is worth quoting because it names the
+mechanism exactly:**
+
+> *"if `H ≥ f` at the nodes and `f` is convex in each argument, the linear interpolant of `H`
+> dominates the interpolant of `f`, which dominates `f`. A `min(cap, ·)` breaks that; `(R−k)⁺` does
+> not."*
+
+A forward-start call **spread** *is* a `min(cap, ·)`: convex up to `k₁`, **concave at `k₂`**. So
+capping the payoff **reintroduces exactly the continuum-extension failure the naked forward-start
+call was immune to** — the one structural advantage round 2 found the naked call had over round 1's
+capped/floored cliquet. §8's `C6'` runs round 2's own grid-refinement test to say how much of this
+is the grid and how much is real.
+
+**This is a genuine, previously unrecorded cost of the reformulation**, and it points the opposite
+way to round 3 §6.2's headline. Round 3 sold the cap as buying *hedge boundedness* (`Δ_max` 71.8 →
+3.94). It does buy that, and it does it exactly as advertised. But it pays for it twice: once in
+26% of band width, which round 3 recorded, and once in the loss of pathwise-domination robustness
+under the continuum extension, which round 3 never tested because it never ran a path.
+
 ## 5. THE DECISIVE QUESTION — the band against a real quoted call spread
 
 This is the section the whole applied-bridge program has been converging toward. Round 5 solved the
