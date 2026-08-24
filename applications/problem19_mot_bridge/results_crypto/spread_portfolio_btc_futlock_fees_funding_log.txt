@@ -1,0 +1,52 @@
+Q1  the diversified rolling book, BTC, variant futlock, bundle fees_funding
+    payoffs naked, m4, m2;  entry every 7 d, each trial live 60 d, book notional 8.571 units
+
+    payoff                  mean bp     sd bp  loss rate     p5 bp   worst bp
+    naked    FRICTIONLESS     175.4     196.8       0.4%       4.1       -0.2
+    naked    NET OF COSTS     155.8     205.9      19.3%     -26.0      -95.9
+    m4       FRICTIONLESS     158.3     235.1       2.9%       0.5    -1315.5
+    m4       NET OF COSTS     143.7     243.8      18.5%     -27.6    -1365.2
+    m2       FRICTIONLESS     276.7     553.3       3.3%       0.8     -906.5
+    m2       NET OF COSTS     259.2     555.7      19.6%     -26.4     -953.3
+
+Q2  AGGREGATION over k consecutive settlements.  'iid' reshuffles the SAME
+    trial P&Ls, destroying the overlap structure and nothing else.
+       k   ~calendar    naked P(loss)       m4 P(loss)       m2 P(loss)
+       1      1 week    19.3% (19.3%)    18.5% (18.5%)    19.6% (19.6%)
+       2     2 weeks     9.1% ( 7.0%)    10.6% ( 9.2%)    10.9% ( 8.4%)
+       4     1 month     2.6% ( 1.2%)     4.4% ( 6.7%)     3.7% ( 4.7%)
+       8    2 months     0.4% ( 0.1%)     3.4% ( 4.3%)     1.5% ( 2.1%)
+       9     ~1 book     0.0% ( 0.0%)     3.0% ( 3.6%)     1.5% ( 1.7%)
+      13   1 quarter     0.0% ( 0.0%)     3.8% ( 2.0%)     0.8% ( 0.6%)
+      26    6 months     0.0% ( 0.0%)     0.0% ( 0.1%)     0.0% ( 0.0%)
+      52      1 year     0.0% ( 0.0%)     0.0% ( 0.0%)     0.0% ( 0.0%)
+    (the number in brackets is the iid null for the same k)
+
+Q3  book-level risk statistics
+    payoff       cum bp   maxDD bp   DD/mean  Sharpe iid  Sharpe NW  Sharpe nonov   yrs +
+    naked       42851.8      334.6      2.15        5.47       3.92          3.93    6/6 
+    m4          39526.1     2746.1     19.11        4.26       3.33          3.72    6/6 
+    m2          71276.7     2350.3      9.07        3.37       2.45          2.45    6/6 
+
+Q4  circular block bootstrap, block = 2 position lives, 3000 resamples
+    payoff   quantity                           point      p2.5     p97.5
+    naked    single-trial loss rate %           19.27     14.55     24.00
+    naked    P(loss) over k=13 %                 0.00      0.00      0.00
+    naked    P(loss) over k=52 %                 0.00      0.00      0.00
+    naked    mean trial P&L bp                 155.82    122.98    191.35
+    naked    annualised Sharpe (iid)             5.47      4.78      6.41
+    naked    max drawdown bp                   334.64     66.71    334.64
+    m4       single-trial loss rate %           18.55     13.45     23.64
+    m4       P(loss) over k=13 %                 3.80      0.00     12.93
+    m4       P(loss) over k=52 %                 0.00      0.00      0.00
+    m4       mean trial P&L bp                 143.73    107.53    182.09
+    m4       annualised Sharpe (iid)             4.26      2.82      6.30
+    m4       max drawdown bp                  2746.15     96.33   3220.36
+    m2       single-trial loss rate %           19.64     14.18     25.09
+    m2       P(loss) over k=13 %                 0.76      0.00      5.70
+    m2       P(loss) over k=52 %                 0.00      0.00      0.00
+    m2       mean trial P&L bp                 259.19    176.68    344.51
+    m2       annualised Sharpe (iid)             3.37      2.83      4.23
+    m2       max drawdown bp                  2350.27     58.13   2371.11
+
+    -> results_crypto/spread_portfolio_btc_futlock_fees_funding.json

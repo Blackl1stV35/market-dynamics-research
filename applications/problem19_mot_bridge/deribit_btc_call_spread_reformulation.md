@@ -488,7 +488,71 @@ artefact.)*
 > for the put spreads: the exchange nets the legs internally and quotes the strategy *tighter* than
 > the sum of its parts. There is no benchmark widening to harvest.
 
-## 6. The diversified-portfolio treatment
+## 6. The diversified-portfolio treatment — and the cap breaks the one thing round 5 achieved
+
+Round 5's result was unambiguous and is the reason this round exists: a rolling book of overlapping
+weekly entries takes the naked structure's 19.3% single-trial loss rate to **0.0% at quarterly
+aggregation**, and it does so despite the trials being heavily correlated. Its own caveat was that
+this fixed the *risk* and not the *price*.
+
+`run_spread_portfolio.py` runs round 5's own machinery — its `loss_stats`, `autocorr`, `nw_se`,
+`max_drawdown`, its rolling-window aggregation, its iid permutation null and its circular block
+bootstrap, all imported from `p19i_core` — on the capped books. Variant `futlock`, bundle
+fees + net funding, 275 trials, weekly cadence, 8.571 units of notional in flight:
+
+**Q2 — loss probability by aggregation window** (iid null in brackets):
+
+| `k` | ~calendar | **naked** | **`m = 4`** | `m = 2` |
+|---|---|---|---|---|
+| 1 | 1 week | 19.3% (19.3%) | 18.5% (18.5%) | 19.6% (19.6%) |
+| 2 | 2 weeks | 9.1% (7.0%) | 10.6% (9.2%) | 10.9% (8.4%) |
+| 4 | 1 month | 2.6% (1.2%) | 4.4% (6.7%) | 3.7% (4.7%) |
+| 8 | 2 months | 0.4% (0.1%) | 3.4% (4.3%) | 1.5% (2.1%) |
+| 9 | ~1 book | **0.0%** (0.0%) | **3.0%** (3.6%) | 1.5% (1.7%) |
+| **13** | **1 quarter** | **0.0%** (0.0%) | **3.8%** (2.0%) | 0.8% (0.6%) |
+| 26 | 6 months | 0.0% | 0.0% | 0.0% |
+| 52 | 1 year | 0.0% | 0.0% | 0.0% |
+
+**Q3 — book-level risk:**
+
+| payoff | cumulative (bp) | **max drawdown (bp)** | DD ÷ mean trial | Sharpe (iid) | **Sharpe (NW)** | Sharpe (non-overlap) | years + |
+|---|---|---|---|---|---|---|---|
+| **naked** | 42,851.8 | **334.6** | 2.15 | 5.47 | **3.92** | 3.93 | 6/6 |
+| **`m = 4`** | 39,526.1 | **2,746.1** | **19.11** | 4.26 | **3.33** | 3.72 | 6/6 |
+| `m = 2` | 71,276.7 | 2,350.3 | 9.07 | 3.37 | 2.45 | 2.45 | 6/6 |
+
+**Q4 — circular block bootstrap** (block = 2 position lives, 3,000 resamples), the interval every
+number above should be read inside:
+
+| payoff | quantity | point | p2.5 | p97.5 |
+|---|---|---|---|---|
+| naked | P(loss) over a quarter | **0.00%** | 0.00% | **0.00%** |
+| **`m = 4`** | P(loss) over a quarter | **3.80%** | 0.00% | **12.93%** |
+| naked | max drawdown (bp) | 334.6 | 66.7 | 334.6 |
+| **`m = 4`** | max drawdown (bp) | **2,746.2** | 96.3 | **3,220.4** |
+| naked | mean trial P&L (bp) | 155.8 | 123.0 | 191.4 |
+| `m = 4` | mean trial P&L (bp) | 143.7 | 107.5 | 182.1 |
+
+> ### Diversification stops working
+>
+> **Round 5's headline result does not survive the reformulation.** The naked structure's quarterly
+> loss probability is **0.0%, with a bootstrap 97.5th percentile of 0.0%** — the law of large numbers
+> genuinely absorbs a 19.3% single-trial loss rate. The capped structure's is **3.8%, with a
+> bootstrap upper bound of 12.9%**, and it is *above* its own iid null (2.0%), which the naked
+> structure's never is at that horizon.
+>
+> **The mechanism is the same one as §3.3 and it is not subtle: aggregation cannot diversify away a
+> −1365 bp tail on a book whose mean trial is +144 bp.** One bad trial is worth **nine and a half**
+> average trials, so a quarter (13 trials) containing one of them is a losing quarter no matter what
+> the other twelve did. The naked structure's worst trial is −95.9 bp — **0.6** average trials — and
+> that is precisely why round 5's law-of-large-numbers argument worked for it.
+>
+> **Max drawdown says the same thing in the currency a risk committee reads:** 334.6 bp → **2,746.1
+> bp**, from 2.15× the mean trial to **19.11×**. And the Sharpe falls on every estimator
+> (3.92 → 3.33 Newey–West, 3.93 → 3.72 on strictly non-overlapping blocks).
+>
+> **So the reformulation does not merely fail to improve the price. It destroys the one result the
+> previous round established.**
 
 ## 7. ETH and the joint book
 
