@@ -164,6 +164,23 @@ new fetch this round."
 - `grep -rniE "TODO|FIXME|XXX|placeholder|lorem ipsum|<insert|\bTBD\b"` over the notes and every
   new log file: **zero matches.**
 
+## 9a. Cross-check with auditor #2 (`bd7a13e`, landed after my main pass)
+
+Auditor #2's independent audit reached the same **CONFIRMED** verdict via a materially different
+method (their own from-scratch coverage re-derivation and their own 3 fresh reruns, not shared
+with mine) and flagged one additional, non-headline defect: `final_cleanup_notes.md` §2.4's "a
+3.5× improvement over its own honest baseline's −226.2 bp" (line 153) misattributes the BTC
+round's genuine 3.5× figure. I independently checked this myself against
+`deribit_btc_forward_construction_fix.md`: −226.2 bp (`last`) and −95.9 bp (`futlock`) are both
+real, correctly-cited numbers from that round's own M4 table (line 706, 717) — but
+226.2/95.9 = **2.36×**, not 3.5×. The real "3.5×" in that file (lines 732, 1193) describes a
+different pairing entirely: **−329 bp → −94 bp** (`fut`, not `futlock`, against what reads as a
+different baseline than the −226.2 bp `last` row). So the notes' arithmetic/citation is wrong as
+written, independently confirmed. It affects only a rhetorical comparison to BTC in §2.4's prose —
+it does not touch any of this round's own ETH M4/M1/M6 numbers (all independently re-verified
+above) or the verdict that ETH's `futlock` tail is worse than its own baseline. Worth a follow-up
+correction to `final_cleanup_notes.md`, not worth reopening the round.
+
 ## 9. What I did not do
 
 I did not rerun all 138 LP solves (would cost roughly the same ~55 minutes / RAM load the build
