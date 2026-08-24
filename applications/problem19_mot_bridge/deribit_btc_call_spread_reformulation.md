@@ -458,11 +458,18 @@ call was immune to** — the one structural advantage round 2 found the naked ca
 capped/floored cliquet. §8's `C6'` runs round 2's own grid-refinement test to say how much of this
 is the grid and how much is real.
 
-**This is a genuine, previously unrecorded cost of the reformulation**, and it points the opposite
-way to round 3 §6.2's headline. Round 3 sold the cap as buying *hedge boundedness* (`Δ_max` 71.8 →
-3.94). It does buy that, and it does it exactly as advertised. But it pays for it twice: once in
-26% of band width, which round 3 recorded, and once in the loss of pathwise-domination robustness
-under the continuum extension, which round 3 never tested because it never ran a path.
+**This is a genuine, previously unrecorded cost of the reformulation** — but §3.7 measures how much
+of it is economics and how much is the grid, and the answer is *mostly the grid*. The corrected
+statement is the narrow one: **the capped payoff needs a grid at least twice as fine before its
+hedge dominates between nodes, and even at `n = 256` one trial in 275 is still 322 bp short.** That
+is a real numerical requirement on anyone who would trade it and it is invisible to round 3's own
+node-level check, because the failure is *between* nodes. It is **not** a −1365 bp P&L tail, and
+§3.7 is the version of this paragraph that should be quoted.
+
+Round 3 sold the cap as buying *hedge boundedness* (`Δ_max` 71.8 → 3.94). It does buy that, and it
+does it exactly as advertised (§3.6: 190× on the historical mean). It pays for it in 26–40% of band
+width, which round 3 recorded, and in a finer grid requirement, which round 3 never tested because it
+never ran a path.
 
 ## 5. THE DECISIVE QUESTION — the band against a real quoted call spread
 
@@ -603,26 +610,58 @@ number above should be read inside:
 | naked | mean trial P&L (bp) | 155.8 | 123.0 | 191.4 |
 | `m = 4` | mean trial P&L (bp) | 143.7 | 107.5 | 182.1 |
 
-> ### Diversification stops working
+> ### At `n = 96` diversification appears to stop working — and §6.1 shows it does not
 >
-> **Round 5's headline result does not survive the reformulation.** The naked structure's quarterly
-> loss probability is **0.0%, with a bootstrap 97.5th percentile of 0.0%** — the law of large numbers
-> genuinely absorbs a 19.3% single-trial loss rate. The capped structure's is **3.8%, with a
-> bootstrap upper bound of 12.9%**, and it is *above* its own iid null (2.0%), which the naked
-> structure's never is at that horizon.
+> On the books as run, the naked structure's quarterly loss probability is **0.0% (bootstrap CI
+> 0.0–0.0%)** while the capped one's is **3.8% (CI 0.0–12.9%)**, and the max drawdown goes
+> **334.6 → 2,746.1 bp**. Read alone, that says the cap destroys round 5's result.
 >
-> **The mechanism is the same one as §3.3 and it is not subtle: aggregation cannot diversify away a
-> −1365 bp tail on a book whose mean trial is +144 bp.** One bad trial is worth **nine and a half**
-> average trials, so a quarter (13 trials) containing one of them is a losing quarter no matter what
-> the other twelve did. The naked structure's worst trial is −95.9 bp — **0.6** average trials — and
-> that is precisely why round 5's law-of-large-numbers argument worked for it.
+> **It does not, and §3.7 already says why: the input to those numbers contains a −1365 bp trial that
+> is mostly a grid artefact.** Aggregation genuinely cannot diversify away a tail worth nine and a
+> half average trials — but that tail is not real. §6.1 recomputes everything on the corrected
+> series, and it is §6.1's table that this note's verdict rests on.
+
+### 6.1 The same statistics on the grid-corrected series
+
+`run_spread_corr.py` re-runs round 5's machinery on §3.7's corrected P&L, with C7's re-solved trials
+substituted in and everything else untouched:
+
+| `k` | ~calendar | naked | **`m = 4`** | `m = 2` |
+|---|---|---|---|---|
+| 1 | 1 week | 18.91% | **17.45%** | 18.18% |
+| 4 | 1 month | 2.21% | 2.21% | 1.10% |
+| 8 | 2 months | 0.00% | 0.75% | 0.00% |
+| 9 | ~1 book | 0.00% | **0.00%** | 0.00% |
+| **13** | **1 quarter** | **0.00%** | **0.00%** | **0.00%** |
+| 26 / 52 | 6 months / 1 year | 0.00% | 0.00% | 0.00% |
+
+| payoff | cumulative (bp) | **max drawdown** | DD ÷ mean | Sharpe (iid) | **Sharpe (NW)** | Sharpe (non-overlap) |
+|---|---|---|---|---|---|---|
+| **naked** | 42,921.3 | **280.6 bp** | 1.80 | 5.48 | **3.93** | 3.93 |
+| **`m = 4`** | 43,349.4 | **520.2 bp** | 3.30 | 5.49 | **3.98** | 4.00 |
+| `m = 2` | 75,136.3 | **109.2 bp** | 0.40 | 3.64 | 2.47 | 2.32 |
+
+Bootstrap (3,000 resamples, block = 2 position lives): quarterly loss probability **0.00%** for all
+three, with 97.5th percentiles of **0.00% / 1.14% / 0.00%**; max drawdown 280.6 (CI 66.7–280.6),
+520.2 (CI 51.2–526.2), 109.2 (CI 54.8–117.4).
+
+> ### The corrected portfolio verdict — and it is a correction *against* this round's own negative finding
 >
-> **Max drawdown says the same thing in the currency a risk committee reads:** 334.6 bp → **2,746.1
-> bp**, from 2.15× the mean trial to **19.11×**. And the Sharpe falls on every estimator
-> (3.92 → 3.33 Newey–West, 3.93 → 3.72 on strictly non-overlapping blocks).
+> **Round 5's result survives the reformulation intact.** Quarterly aggregation drives the loss
+> probability to **0.00% for the capped structure too**, with a bootstrap upper bound of 1.14%
+> against the naked call's 0.00%. The single-trial loss rate is **17.45% against 18.91%** —
+> marginally *better*, and within noise. The Newey–West Sharpe is **3.98 against 3.93** — a dead
+> heat. Only the max drawdown is meaningfully worse (**520 bp against 281 bp**, 1.85×), and that is
+> the residue of the one trial (2023-10-11) whose extension error had not converged at `n = 256`.
 >
-> **So the reformulation does not merely fail to improve the price. It destroys the one result the
-> previous round established.**
+> **So the reformulation is a WASH on risk, not a disaster.** §6's original box was wrong and is
+> corrected here rather than quietly softened. Diversification solved the risk problem for the naked
+> structure and it solves it for the capped one; the cap neither helps nor hurts materially once the
+> discretisation is taken out.
+>
+> **Which leaves the price. That is the whole question, it is what §5 measures, and §5's numbers do
+> not move at all under this correction** — they are live-chain `n = 256` bands against live quotes,
+> with no historical panel and no continuum extension anywhere in them.
 
 ## 7. ETH — a second asset, and it says the same thing
 
