@@ -1,0 +1,11 @@
+L0  ETH forward-construction sweep, n = 96, step 14 d, leg [t+30d, t+60d]
+    variants: r2, last, trail7, trail30, trail60, fut, futlock
+    costs: round 3's `p19g_costs` imported UNCHANGED (options 3.0 bp capped at 12.5% of premium, delivery 1.5 bp same cap, perps 3.5 bp taker, funding from the real interest_1h archive)
+    dated futures: 291 instruments, 2251 observation dates, pulled 2026-08-24T05:10:47Z
+
+    PART 1/4: candidate dates 0..34 (2021-03-24 .. 2022-07-13)
+    [0/35] 2021-03-24 dvol=94.2 k=0.8764 sup=0.224852 fees=26.3bp fund_net=-52.9bp [72s]
+
+    35 usable dates, 2021-03-24 .. 2022-07-13, 2412s
+
+    part 1/4 -> fwd_backtest_eth_part0.json  (35 dates; merge with run_fwd_merge.py)
