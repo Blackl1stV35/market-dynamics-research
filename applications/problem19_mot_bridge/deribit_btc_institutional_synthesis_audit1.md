@@ -69,7 +69,7 @@ not committed). Findings:
   (−13.6% relative), consistent with round 4's own finding that this construction is a real source of
   noise in high-funding regimes, not just a directional bias.
 * But the actual filter signal, `xa_nu_mean` (`E_ν[slack]`, the *difference* H − f under the neutral
-  measure), is far more robust: mean absolute change **0.42% relative to its own ~175 bp scale**
+  measure), is far more robust: mean absolute change **0.42% relative to its own ~506 bp scale**
   (max single-date change 30.7 bp), because the carry shift moves the hedge value and the payoff
   together in the same normalised coordinates and largely cancels in the difference.
 * Rerunning the full threshold sweep on the fixed signal: Spearman `ρ` moves **0.2446 → 0.2437**; the
