@@ -620,3 +620,51 @@ not per unit of *equity*.
 ## 7. Verdict
 
 ## 8. Reproducing this
+
+**No new data was fetched.** Rounds 1–4's committed pulls (`data_crypto/`, with their own
+`PROVENANCE.md`) and their committed per-trial results (`results_crypto/`) are reused verbatim; every
+Deribit endpoint behind them is public and unauthenticated, and no API key, secret or token appears
+anywhere in this directory — the whole tree was scanned for credential-like patterns before push.
+Everything runs on `numpy` + `scipy` (HiGHS) with no other dependency and no network access. The one
+random seed used (`20260824`, for the permutation nulls and the block bootstrap) is a module constant,
+not a search parameter.
+
+```
+cd applications/problem19_mot_bridge
+
+# 1. the look-ahead audit + the ex-ante neutral-coupling signal panel (~7 min)
+python run_inst_signals.py 96 7            # -> inst_signals_btc_log.txt
+
+# 2. the rolling book, one run per cost bundle (seconds each)
+python run_inst_portfolio.py futlock fees_funding   # the headline
+python run_inst_portfolio.py futlock fees_only
+python run_inst_portfolio.py futlock harshest
+
+# 3. the filter sweep + the combined calendar book (needs step 1)
+python run_inst_filter.py futlock fees_funding      # -> inst_filter_*_log.txt
+
+# 4. the ETH extension.  The FIRST line is round 3's own cost model run on ETH
+#    -- it takes a currency argument and already carries round 2's published
+#    ETH reference values for its own equivalence check.  It is the long one
+#    (~10 min); the second line is post-processing.
+python run_fee_backtest.py eth 96 14       # -> fee_backtest_eth.json
+python run_inst_eth.py fees_funding        # -> inst_eth_fees_funding_log.txt
+
+# 5. fold everything into one labelled payload for the chart
+python run_inst_viz.py                     # -> inst_viz.json
+```
+
+**New in this round:** `p19i_core.py` (the trade-book loader and its statistics) and the five
+`run_inst_*.py` drivers. **Reused, imported and not copied:** `p19b_chain.py` (the chain-decomposed
+LP), `p19e_hedge.py` (DVOL calibration, dual → semi-static hedge), `p19e_backtest.py`,
+`p19e_deribit.py`, `p19f_shortchain.py` (round 2's marginals and `SPX_FS` constants),
+`p19g_costs.py` (round 3's fee model), `p19h_forward.py` (round 4's carry estimators).
+**No file belonging to rounds 1–4 was modified.** `run_fee_backtest.py` is invoked with its existing
+`eth` code path, which round 3 wrote and never ran.
+
+`results_crypto/inst_viz.json` (~160 KB) is the single labelled payload for the results chart: the
+per-period portfolio P&L series, the single-trial vs filtered vs portfolio loss-rate comparison, the
+full threshold sweep with every signal tagged `EX ANTE` or `ORACLE`, the aggregation curve against
+its iid null, the realised correlation profile, the bootstrap intervals and the ETH/joint block. Its
+`meta.governing_caveat` field carries §6 A1 as a string, and `threshold_sweep_note` carries the
+instruction that oracle rows must be labelled in any chart that plots them.
