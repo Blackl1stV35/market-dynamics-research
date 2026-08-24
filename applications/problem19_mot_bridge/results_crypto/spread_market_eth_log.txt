@@ -1,0 +1,96 @@
+N1  ETH -- the real listed OPTION-COMBO book, pulled 2026-08-24T02:44:43Z, spot index 2,445.99
+    10 listed option combos; the verticals (CS = call spread, PS = put spread) are the ones with a real two-leg market
+
+    instrument                               bid       ask       mid  spr/spot   spr/mid  legged spr/spot  combo/legged
+    ETH-CS-28AUG26-2150_2350              0.0704    0.0713    0.0708   0.0900%     1.27%          0.9000%         0.10x
+    ETH-CS-26AUG26-2340_2400              0.0167    0.0175    0.0171   0.0800%     4.68%          0.7500%         0.11x
+    ETH-CS-25AUG26-2460_2500              0.0048    0.0054    0.0051   0.0600%    11.76%          0.2000%         0.30x
+    ETH-CS-25DEC26-2500_2600              0.0153    0.0161    0.0157   0.0800%     5.10%          0.4500%         0.18x
+    ETH-CS-25JUN27-800_2500               0.4781    0.4877    0.4829   0.9600%     1.99%          1.1500%         0.83x
+    ETH-PS-25SEP26-2500_2300              0.0393    0.0404    0.0398   0.1100%     2.76%          0.3500%         0.31x
+
+    NOTE ON UNITS.  Deribit quotes options in BTC with contract size 1 BTC,
+    and round 1's convention S1 established `price_USD = price_BTC x spot`.
+    So a combo spread of 0.0014 BTC is 0.0014 x spot USD on 1 BTC of
+    notional, i.e. exactly 0.14% OF SPOT -- the BTC-denominated quote IS
+    the fraction-of-notional number, with no conversion.
+
+N2  what a two-leg vertical costs against a single vanilla, on the SAME chain
+    instrument                          days  combo spr  median vanilla  combo/vanilla  legged/vanilla
+    ETH-CS-28AUG26-2150_2350               4    0.0900%         0.1500%          0.60x           6.00x
+    ETH-CS-26AUG26-2340_2400               2    0.0800%         0.1500%          0.53x           5.00x
+    ETH-CS-25AUG26-2460_2500               1    0.0600%         0.1000%          0.60x           2.00x
+    ETH-CS-25DEC26-2500_2600             123    0.0800%         0.2250%          0.36x           2.00x
+    ETH-CS-25JUN27-800_2500              305    0.9600%         0.4250%          2.26x           2.71x
+    ETH-PS-25SEP26-2500_2300              32    0.1100%         0.1500%          0.73x           2.33x
+
+N3  WHICH `m` IS A LISTED CALL SPREAD?  -- the cap width of each listed
+    vertical in units of ITS OWN leg standard deviation, so the comparison
+    can be made at matched cap width and not only at round 3's m = 4.
+    instrument                                  F    K1/F    K2/F   atm iv   sigma_T  (K2-K1)/K1  = m sigma
+    ETH-CS-28AUG26-2150_2350               2448.2  0.8782  0.9599    69.3%     7.25%       9.30%       1.28
+    ETH-CS-26AUG26-2340_2400               2446.8  0.9564  0.9809    72.9%     5.40%       2.56%       0.47
+    ETH-CS-25AUG26-2460_2500               2446.4  1.0056  1.0219    75.9%     3.97%       1.63%       0.41
+    ETH-CS-25DEC26-2500_2600               2469.9  1.0122  1.0527    55.8%    32.40%       4.00%       0.12
+    ETH-CS-25JUN27-800_2500                2524.9  0.3168  0.9901    56.3%    51.48%     212.50%       4.13
+    ETH-PS-25SEP26-2500_2300               2452.5  1.0194  0.9378    57.0%    16.88%      -8.00%      -0.47
+
+N4  THE LEGGED BENCHMARK, at the structure's OWN strikes, out of the real
+    2026-10-30 chain (round 2's own T_2 expiry) at the SAME instant as the
+    combo quotes.  A forward-start call spread is not listed anywhere; the
+    honest legged proxy is the two vanilla calls at k1 x F(T_1) and
+    k2 x F(T_1), which is the strike ladder a desk would warehouse.
+    2026-10-30 chain: 39 two-sided call quotes, strikes 1,000 .. 4,400, F = 2,458.2
+    its own median quoted vanilla spread today = 0.1500% of spot / 2.08% of premium (30 OTM quotes in kappa in [0.85, 1.15])
+
+    ** A BENCHMARK-DRIFT WARNING, AND IT IS LARGE. ** Round 2 measured the
+    median spread on this SAME expiry at 0.1000% of spot / 2.53% of premium
+    on 2026-08-23.  One day later it is 0.1500% / 2.08%.
+    So a ratio computed against round 2's frozen 0.1000% is NOT comparable
+    with one computed against today's book: the denominator moved by
+    1.50x overnight, which is larger than the entire effect this
+    round is trying to measure.  EVERY comparison in N5 that is used to
+    draw a conclusion is therefore made at ONE instant, with the naked call
+    and the call spread sharing the same denominator.
+
+         m   K1 target    K1 used      spr1   K2 target    K2 used      spr2    legged  /vanilla
+       inf       2,214      2,200   0.2500%           -          -         -   0.2500%     1.67x
+       4.0       2,214      2,200   0.2500%       3,842      3,800   0.0500%   0.3000%     2.00x
+       3.0       2,214      2,200   0.2500%       3,435      3,400   0.1000%   0.3500%     2.33x
+       2.0       2,214      2,200   0.2500%       3,028      3,000   0.1500%   0.4000%     2.67x
+       1.5       2,214      2,200   0.2500%       2,825      2,800   0.1500%   0.4000%     2.67x
+       1.0       2,214      2,200   0.2500%       2,621      2,600   0.1000%   0.3500%     2.33x
+
+    A WARNING THIS TABLE CARRIES.  At m = 4 the upper strike lands near
+    3,842, far out of the money.  Deep-OTM crypto calls
+    are quoted at the exchange's minimum tick, so their ABSOLUTE spread is
+    small while their relative spread is enormous.  The legged benchmark is
+    therefore FLATTERING to wide caps in absolute terms and punishing in
+    relative terms; both columns are reported in N5 for that reason.
+
+N5  THE DECISIVE COMPARISON -- the model-free band as a multiple of what a
+    real market charges, in three benchmarks, all real quotes, none chosen
+    after the fact.
+
+    All FOUR right-hand columns are same-instant (2026-08-24 book).  The
+    `r2 vanilla` column, against round 2's frozen 2026-08-23 quote, is
+    printed FIRST and for continuity ONLY -- it is not comparable and is
+    not used in any conclusion.
+
+    structure                   band   w/mid |  [r2 van] |  /vanilla   /legged  /listed CS |  rel/vanilla   rel/CS
+    naked call               4.3472%   0.370 |     34.8x |     29.0x     17.4x       48.3x |        17.8x    29.1x
+    call spread m = 4        5.7924%   0.528 |     46.3x |     38.6x     19.3x       64.4x |        25.4x    41.6x
+    call spread m = 3        6.4209%   0.604 |     51.4x |     42.8x     18.3x       71.3x |        29.1x    47.5x
+    call spread m = 2        7.2985%   0.720 |     58.4x |     48.7x     18.2x       81.1x |        34.7x    56.7x
+    call spread m = 1.5      7.8662%   0.819 |     62.9x |     52.4x     19.7x       87.4x |        39.4x    64.4x
+    call spread m = 1        7.9858%   0.962 |     63.9x |     53.2x     22.8x       88.7x |        46.3x    75.7x
+
+    benchmarks used:  vanilla median (round 2's, 2026-08-23 2026-10-30 chain) = 0.1250% of spot / 2.03% of premium
+                      listed call spread ETH-CS-28AUG26-2150_2350 = 0.0900% of spot / 1.27% of premium, cap width m = 1.28 sigma
+
+    THE MATCHED-CAP ROW.  The listed spread's cap is 1.28 sigma wide, so the like-for-like model-free
+    row is m = 1.5, NOT round 3's headline m = 4:
+      band 7.8662% of notional  = 87.4x the listed spread's own quoted bid-ask
+      w/mid 0.819                    = 64.4x its own relative spread
+
+    -> results_crypto/spread_market_eth.json

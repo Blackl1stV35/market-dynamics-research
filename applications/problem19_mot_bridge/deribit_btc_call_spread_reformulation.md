@@ -630,19 +630,39 @@ Bootstrap: naked quarterly loss probability **0.00%** (CI 0.00–2.27%); `m = 4`
 The single weakest point in §5 is that the BTC combo book contains exactly **one** listed call spread
 (§8 A5). **ETH's contains five**, and they corroborate the finding that decides §5:
 
-| instrument | bid | ask | spread / spot | spread / mid | volume |
-|---|---|---|---|---|---|
-| `ETH-CS-28AUG26-2150_2350` | 0.0704 | 0.0713 | 0.0900% | 1.27% | 1.0 |
-| `ETH-CS-26AUG26-2340_2400` | 0.0167 | 0.0175 | 0.0800% | 4.68% | **68.0** |
-| `ETH-CS-25AUG26-2460_2500` | 0.0048 | 0.0054 | 0.0600% | 11.76% | 2.0 |
-| `ETH-CS-25DEC26-2500_2600` | 0.0153 | 0.0161 | 0.0800% | 5.10% | 0.0 |
-| `ETH-CS-25JUN27-800_2500` | 0.4781 | 0.4877 | 0.9600% | 1.99% | 0.0 |
+| instrument | bid | ask | spread / spot | spread / mid | legged / spot | **combo ÷ legged** | **combo ÷ vanilla** | `m_equiv` | volume |
+|---|---|---|---|---|---|---|---|---|---|
+| `ETH-CS-28AUG26-2150_2350` | 0.0704 | 0.0713 | 0.0900% | 1.27% | 0.9000% | **0.10×** | **0.60×** | 1.28 | 1.0 |
+| `ETH-CS-26AUG26-2340_2400` | 0.0167 | 0.0175 | 0.0800% | 4.68% | 0.7500% | **0.11×** | **0.53×** | 0.47 | **68.0** |
+| `ETH-CS-25AUG26-2460_2500` | 0.0048 | 0.0054 | 0.0600% | 11.76% | 0.2000% | 0.30× | 0.60× | 0.41 | 2.0 |
+| `ETH-CS-25DEC26-2500_2600` | 0.0153 | 0.0161 | 0.0800% | 5.10% | 0.4500% | 0.18× | **0.36×** | 0.12 | 0.0 |
+| `ETH-CS-25JUN27-800_2500` | 0.4781 | 0.4877 | 0.9600% | 1.99% | 1.1500% | 0.83× | 2.26× | 4.13 | 0.0 |
 
-**A listed ETH call spread trades at 0.06–0.09% of spot** (excluding the 10-month, 1,700-wide
-`25JUN27` structure, which is a near-forward and not a comparable). ETH's own vanillas at these
-maturities quote wider than that in relative terms — so on ETH too, **the exchange's strategy book is
-not two vanilla spreads wide**, and there is no benchmark widening for a two-leg exotic to harvest.
-§5's central premise is corroborated on a second asset with five instruments instead of one.
+**A listed ETH call spread trades at 0.06–0.09% of spot, which is 0.36–0.60× the median single
+vanilla's spread at the same maturity, and 0.10–0.30× the cost of legging it.** So on ETH the
+exchange's strategy book is not merely "not two vanillas wide" — it is **half of one vanilla wide**.
+There is no benchmark widening for a two-leg exotic to harvest anywhere in this data. §5's central
+premise is corroborated on a second asset, with five instruments instead of one, and more strongly.
+
+*(The `25JUN27` row is a 305-day, 212%-wide structure — `K₁/F = 0.317`, effectively a synthetic
+forward — and is the one row where the combo trades wider than a vanilla. It is not a comparable and
+is excluded from the reading above; it is printed because excluding it silently would be the kind of
+selection this note exists to avoid.)*
+
+### 7.4 ETH's own decisive comparison — worse than BTC's, in the same direction
+
+`run_spread_market.py eth`, band at `n = 256`, all denominators same-instant:
+
+| structure | band | `w/mid` | **÷ vanilla (today)** | ÷ legged | **÷ listed CS** | rel ÷ vanilla | **rel ÷ listed CS** |
+|---|---|---|---|---|---|---|---|
+| **naked call** | 4.3472% | 0.370 | **29.0×** | 17.4× | **48.3×** | 17.8× | **29.1×** |
+| **call spread `m = 4`** | 5.7924% | 0.528 | **38.6×** | 19.3× | **64.4×** | 25.4× | **41.6×** |
+| **`m = 1.5`** *(matched cap, 1.28 σ)* | 7.8662% | 0.819 | **52.4×** | 19.7× | **87.4×** | 39.4× | **64.4×** |
+
+> **On ETH the reformulation costs 33% against the listed-spread benchmark at `m = 4`
+> (48.3× → 64.4×) and 81% at matched cap width (48.3× → 87.4×).** Both worse than BTC's 27% and 80%,
+> in the same direction, on an asset whose combo market is *tighter* relative to its vanillas. **Two
+> assets, six benchmarks, twelve rows: not one of them shows the price gap closing.**
 
 ## 8. Honest audit — everything that is wrong, weak, or unverified
 
