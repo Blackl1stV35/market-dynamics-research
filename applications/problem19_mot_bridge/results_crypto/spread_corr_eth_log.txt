@@ -1,0 +1,38 @@
+C8  ETH portfolio statistics on the GRID-CORRECTED series
+    base grid n = 96, tail trials re-solved at n = 256
+    138 trials, cadence 14 d, overlap lag 4
+
+    payoff    refined   mean bp  loss rate     p1 bp   worst bp
+    naked          12     215.8      18.1%    -109.1     -271.9
+    m4             12     216.2      18.1%    -109.5     -270.9
+    m2             12     412.9      18.8%    -110.6     -270.8
+
+    aggregation, corrected (iid null in brackets)
+       k             naked                m4                m2
+       1   18.12% (18.12%)   18.12% (18.12%)   18.84% (18.84%)
+       2    8.03% ( 7.39%)    8.76% ( 7.74%)    8.03% ( 8.21%)
+       3    3.68% ( 3.51%)    3.68% ( 3.73%)    2.21% ( 3.71%)
+       4    2.96% ( 1.64%)    2.96% ( 1.81%)    2.22% ( 1.78%)
+       5    1.49% ( 0.85%)    1.49% ( 0.94%)    1.49% ( 0.88%)
+       7    0.00% ( 0.20%)    0.00% ( 0.21%)    0.00% ( 0.21%)
+      13    0.00% ( 0.00%)    0.00% ( 0.00%)    0.00% ( 0.00%)
+      26    0.00% ( 0.00%)    0.00% ( 0.00%)    0.00% ( 0.00%)
+
+    payoff       cum bp   maxDD bp   DD/mean  Sharpe iid  Sharpe NW  Sharpe nonov
+    naked       29779.3      358.9      1.66        3.84       3.29          3.50
+    m4          29835.6      358.8      1.66        3.81       3.23          3.46
+    m2          56976.1      358.8      0.87        2.39       2.07          2.09
+
+    circular block bootstrap on the corrected series, 3000 resamples
+    payoff   quantity                         point      p2.5     p97.5
+    naked    single-trial loss rate %         18.12     12.32     25.36
+    naked    P(loss) over k=7 (quarter) %      0.00      0.00      2.27
+    naked    max drawdown bp                 358.94     74.46    403.43
+    m4       single-trial loss rate %         18.12     11.59     25.36
+    m4       P(loss) over k=7 (quarter) %      0.00      0.00      2.27
+    m4       max drawdown bp                 358.78     85.74    403.71
+    m2       single-trial loss rate %         18.84     13.04     24.64
+    m2       P(loss) over k=7 (quarter) %      0.00      0.00      2.27
+    m2       max drawdown bp                 358.81     67.91    419.73
+
+    -> results_crypto/spread_corr_eth.json

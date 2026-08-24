@@ -773,6 +773,32 @@ selection this note exists to avoid.)*
 > in the same direction, on an asset whose combo market is *tighter* relative to its vanillas. **Two
 > assets, six benchmarks, twelve rows: not one of them shows the price gap closing.**
 
+### 7.5 ETH's grid correction — and here the wash is exact
+
+§3.7's correction applies to ETH's `n = 96` books too, and `run_spread_refine.py eth` /
+`run_spread_corr.py eth` run it. **ETH's *naked* structure turns out to carry a grid artefact of its
+own** — trial 2024-02-07 has a frictionless slack of **−326.16 bp at `n = 96`** which corrects to
+**+160.18 at `n = 192`** and **+331.17 at `n = 256`**. So the −326 bp figure in §7.1's naked column,
+inherited from round 2's own historical grid, is itself mostly discretisation. Recording that
+matters: it is a defect in **this round's control**, not only in the structure under test.
+
+Corrected, 138 trials, variant `r2`, fees + net funding:
+
+| payoff | net loss | net worst | single-trial loss rate | quarterly P(loss) | max drawdown | Sharpe (NW) |
+|---|---|---|---|---|---|---|
+| **naked** | **25/138** | **−271.9 bp** | **18.12%** | **0.00%** (CI 0–2.27%) | **358.9 bp** | **3.29** |
+| **`m = 4`** | **25/138** | **−270.9 bp** | **18.12%** | **0.00%** (CI 0–2.27%) | **358.8 bp** | **3.23** |
+| `m = 2` | 26/138 | −270.8 bp | 18.84% | 0.00% (CI 0–2.27%) | 358.8 bp | 2.07 |
+
+> **On ETH, after the grid correction, the capped and naked structures are the same risk object to
+> three significant figures** — identical loss counts (25/138 each), worst cases within 1 bp
+> (−270.9 vs −271.9), drawdowns within 0.1 bp (358.8 vs 358.9), identical quarterly loss
+> probabilities (0.00%), Sharpe 3.23 against 3.29. **The cap is a wash on risk, exactly as §6.1
+> concluded on BTC, and here the wash is exact rather than approximate.**
+>
+> Which leaves ETH's §7.4 price table as the only thing separating the two structures — and it
+> separates them **against** the capped one, by 33–81%.
+
 ## 8. Honest audit — everything that is wrong, weak, or unverified
 
 **A1. Every caveat of rounds 1–5 is inherited unchanged**, because the data, the extraction, the LP,
@@ -864,7 +890,16 @@ drawdown. Round 5 §4 says what that costs; nothing here improves it. The quarte
 probabilities in §6 are settlement-window probabilities, not the probability a risk manager sees on
 a screen.
 
-**A13. Nothing in this round re-examines whether `sup` is the right price to sell at.** The entire
+**A13. A committed log carries a hard-coded denominator that is wrong for ETH.**
+`results_crypto/spread_refine_eth_log.txt`'s C7b block prints its counts as `x/275` where the true
+ETH sample is **138**. The counts themselves are correct (they are computed from the ETH record set,
+and the JSON `spread_refine_eth.json` carries them unlabelled and right); only the printed
+denominator is a leftover from the BTC run. The script was fixed after the fact and the ETH pass was
+**not** re-run for a cosmetic label — 25 minutes of LP solving for a printed constant — so the
+committed log retains the defect and this item is the record of it. §7.5's table states the correct
+denominator.
+
+**A14. Nothing in this round re-examines whether `sup` is the right price to sell at.** The entire
 programme measures "the P&L of a desk selling at `sup`" (round 5 §0.1), and §5 measures how far
 `sup − inf` is from a quotable width. Neither says what a desk should actually charge, because that
 requires a model, which is the thing model-free pricing is trying to avoid. This is the structural

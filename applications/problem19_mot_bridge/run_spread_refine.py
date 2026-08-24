@@ -108,8 +108,8 @@ for nm in names:
     OUT[nm] = res
     log("")
 
-log("C7b THE CORRECTED TAIL.  The full 275-trial distribution with the re-solved")
-log("    trials substituted at the finest grid, everything else left at n = 96.")
+log(f"C7b THE CORRECTED TAIL.  The full {len(recs)}-trial distribution with the")
+log("    re-solved trials substituted at the finest grid, everything else at the base grid.")
 log("    Costs are the n = 96 ones (a ~30 bp quantity against a ~1,300 bp effect).")
 log("")
 NF = str(NS[-1])
@@ -132,8 +132,8 @@ for nm in names:
     for lab, x in (("n = 96 (as run)", base), (f"n = {NF} on the tail", fixed)):
         net = x - cost
         log(f"    {nm:8} {lab:14} {1e4*np.percentile(x, 1):10.2f} "
-            f"{1e4*x.min():11.2f} {int((x < 0).sum()):5d}/275 "
-            f"{int((net < 0).sum()):6d}/275 {1e4*net.min():13.2f}")
+            f"{1e4*x.min():11.2f} {int((x < 0).sum()):4d}/{len(recs):<4d}"
+            f"{int((net < 0).sum()):6d}/{len(recs):<4d}{1e4*net.min():13.2f}")
     CORR[nm] = dict(n_refined=nch,
                     base_p1_bp=1e4 * float(np.percentile(base, 1)),
                     base_min_bp=1e4 * float(base.min()),
