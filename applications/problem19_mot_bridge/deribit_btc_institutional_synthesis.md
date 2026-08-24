@@ -283,7 +283,186 @@ vol-proportional quantity is a **regime** filter, and 2024–2026 is on the wron
 > of picking a better signal**: round 4 §6.2's contact set is `3.40–3.57%` of neutral mass on *every*
 > date across a 3× DVOL range. There is no cross-sectional variation in toxicity to trade on.
 
-## 3. The diversified rolling portfolio
+## 3. The diversified rolling portfolio — this one works, and the correlation cost is real
+
+### 3.1 The book, and the accounting that has to be stated first
+
+Round 2's historical structure runs `t → t+30 → t+60` on a **weekly** entry cadence, so the book
+carries `60/7 = 8.571` units of notional at any instant. Measured directly rather than assumed:
+**8 or 9 positions are simultaneously in flight on every date of the sample** (min 8, median 9, max
+9), which sits inside the 4–10 range the institutional framing assumes.
+
+**P&L is recognised at settlement `E_i = t_i + 60 d`, not marked to market.** There are no intra-life
+marks in this repository — round 2's audit item A3 records that Deribit publishes no free historical
+option chain at all — so a mark-to-market equity curve cannot be built without inventing the marks.
+Two consequences, both stated here rather than discovered later:
+
+* Under settlement accounting with a weekly cadence, **exactly one trial settles per week**, so a
+  "losing week" is definitionally a losing trial and diversification cannot show up at that
+  frequency. It shows up in the aggregate over a window, which is what §3.2 measures.
+* A real desk's *reported* monthly P&L would move with the marks, not the settlements, and would be
+  **lumpier** than anything below. §6 A3 says what that costs.
+
+### 3.2 Aggregation: does the law of large numbers do the work?
+
+`run_inst_portfolio.py` P2. The book's P&L over `k` consecutive settlements, against an **iid null**
+that reshuffles the same 275 trial P&Ls into random order — destroying the overlap structure and
+nothing else, so the gap between the two columns is exactly the price of correlation:
+
+| `k` | ≈ calendar | windows | mean (bp) | sd (bp) | **P(loss)** | **iid null** | VIF | `N_eff` | worst (bp) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 week | 275 | 155.8 | 205.9 | **19.3%** | 19.3% | 1.00 | 1.00 | −95.9 |
+| 2 | 2 weeks | 274 | 312.7 | 347.7 | 9.1% | 7.0% | 1.43 | 1.40 | −140.7 |
+| **4** | **1 month** | 272 | 628.5 | 536.0 | **2.6%** | **1.2%** | 1.69 | 2.36 | **−231.9** |
+| 8 | 2 months | 268 | 1254.5 | 804.5 | 0.4% | 0.1% | 1.91 | 4.19 | −41.0 |
+| 9 | ≈1 book turn | 267 | 1406.9 | 854.0 | 0.0% | 0.0% | 1.91 | 4.71 | +83.8 |
+| **13** | **1 quarter** | 263 | 2014.6 | 1030.1 | **0.0%** | 0.0% | 1.93 | 6.75 | **+523.8** |
+| 26 | 6 months | 250 | 3960.6 | 1446.5 | 0.0% | 0.0% | 1.90 | 13.69 | +1792.9 |
+| 52 | 1 year | 224 | 7738.3 | 1751.9 | 0.0% | 0.0% | 1.39 | 37.34 | +4587.4 |
+
+> **Diversification does what the institutional principle says it should, and it does it fast.** A
+> **19.3%** single-trade loss rate becomes **2.6%** over a month of settlements and **0/263** over a
+> quarter — and by `k = 9`, one full turn of the book, the *worst* window in five years is
+> **positive**. The structure has to be held in overlapping size for about two months before its
+> aggregate stops going negative at all in-sample.
+>
+> **And the correlation cost is real and is roughly a factor of two.** At the monthly horizon the
+> realised loss probability is **2.6%** against **1.2%** under independence — the overlap
+> approximately **doubles** the residual loss rate. The variance inflation factor settles at
+> `VIF ≈ 1.9`, so `k` overlapping trials carry the risk-reduction of about `k/1.9` independent ones:
+> **a naive `√N` benefit overstates the real one by about `√1.9 = 1.38×`, and `N_eff` is roughly half
+> of `N`.** A quarter of trades (13) is worth **6.75** independent bets, not 13.
+
+### 3.3 The correlation structure, measured rather than assumed — and it is not where it should be
+
+Trials entered 7 days apart have `[t+30, t+60]` windows overlapping by **53 of 60 days**; lag 8 still
+overlaps by 4 days; lag 9 and beyond do not overlap at all. So the naive expectation is a correlation
+profile that decays roughly linearly from ~0.9 at lag 1 to 0 at lag 9. It is not what happens
+(P3, `futlock` / fees + net funding, with round 2's frictionless slack alongside):
+
+| lag | overlap (d) | ρ, net of costs | ρ, frictionless |
+|---|---|---|---|
+| 1 | 53 | **+0.424** | +0.401 |
+| 2 | 46 | +0.074 | +0.063 |
+| 3 | 39 | −0.050 | −0.060 |
+| 4 | 32 | +0.015 | +0.041 |
+| 5 | 25 | +0.101 | +0.141 |
+| 6 | 18 | +0.062 | +0.094 |
+| 7 | 11 | +0.009 | +0.016 |
+| 8 | 4 | −0.014 | −0.029 |
+| 9–20 | **0** | −0.079 … +0.138 | −0.074 … +0.114 |
+
+| | value |
+|---|---|
+| Σρ over **overlapping** lags 1–8 | **+0.621** |
+| Σρ over **non-overlapping** lags 9–20 | **+0.417** |
+| implied variance inflation `1 + 2Σρ(1..8)` | **2.241** |
+| measured VIF at `k = 8` (P2) | 1.91 |
+
+> **The dependence is real, it is worth a 1.9–2.2× variance inflation, and it is almost entirely at
+> lag 1.** ρ = +0.42 at one week and then it collapses: lags 2 through 8 sum to **+0.20** between
+> them despite overlapping by 46, 39, 32, 25, 18, 11 and 4 days. Two trials sharing 46 of 60 days of
+> the same BTC path are essentially uncorrelated in P&L.
+>
+> **That is a finding, not a curiosity, and it is round 4 §6.2's mechanism again.** The trial P&L is
+> not the path's return — it is `H(X_W, X_E) − ξ`, the *distance from the realised point to the
+> contact set where the superhedge touches the payoff*. Two overlapping windows can share most of
+> their path and land on opposite sides of that set, because what determines the P&L is where the
+> pair `(X_W, X_E)` falls relative to a fixed geometric object, not how the underlying moved. **The
+> positions are exposed to the same price path and are nevertheless close to independent in the
+> quantity that matters.** This is the single most favourable structural fact this round found, and
+> it is the reason §3.2's numbers are as good as they are.
+>
+> **The honest qualifier is the last row.** The non-overlapping lags 9–20 sum to **+0.417**, which is
+> the same order as the overlapping ones and has no mechanical explanation — it is slow common
+> variation (regime), and it is why the realised `VIF` (1.91) sits below the lag-1-implied 2.24 at
+> `k = 8` but the aggregation benefit stops improving past `k ≈ 13`.
+
+### 3.4 Book-level risk statistics
+
+| | value |
+|---|---|
+| cumulative P&L over 275 trials | **+42,852 bp** of notional |
+| mean per trial | +155.8 bp |
+| **max drawdown of the settled-P&L curve** | **334.6 bp** (trough at trial 136, 2023-11-01) |
+| … as a multiple of the mean trial P&L | **2.15×** |
+| … as a fraction of the 8.57 units in flight | **0.39%** |
+| annualised Sharpe, iid formula | 5.47 *(not usable — see §3.3)* |
+| **annualised Sharpe, Newey–West at the overlap lag 8** | **3.92** |
+| annualised Sharpe, Newey–West at round 2's own lag 17 | 3.66 |
+| **annualised Sharpe from 30 disjoint 63-day blocks** | **3.93** |
+| calendar years with positive total | **6/6** (2021: +11,566 bp … 2026 H1: +1,952 bp) |
+
+> **The overlap-corrected Sharpe and the disjoint-block Sharpe agree to two decimals — 3.92 against
+> 3.93 — by two constructions that share no correction.** One deflates the weekly series by a
+> Newey–West long-run variance at the structural overlap lag; the other never touches an overlapping
+> observation. That is a genuine cross-check on the number, and it also confirms §3.3's variance
+> inflation independently: the iid formula gives 5.47, and `5.47/3.92 = 1.40 = √1.95`.
+>
+> **The drawdown is the number a risk desk would actually look at, and it is small.** 335 bp of
+> notional against a book carrying 8.57 units — **0.39% of the position in flight** — and 2.15× the
+> mean trial P&L, i.e. a bad patch costs the book about two trades' worth of expectation. Every
+> calendar year in the sample is positive, with a monotone decline in per-trial P&L from +282 bp
+> (2021) to +78 bp (2026 H1) that is worth flagging in its own right (§6 A5).
+
+### 3.5 How much of this is 5.3 years of one asset? — the block bootstrap
+
+Crypto round 1's A6 records that 60-day windows sampled weekly carry only **~33 independent
+observations** across 275 dates. A circular block bootstrap with an 18-trial block (126 days, more
+than two position lives), 3,000 resamples:
+
+| quantity | point | boot 2.5% | boot 97.5% |
+|---|---|---|---|
+| single-trial loss rate | 19.27% | 14.91% | 24.36% |
+| **P(loss) over `k = 4`** | **2.57%** | 0.00% | **5.51%** |
+| P(loss) over `k = 13` | 0.00% | 0.00% | 0.00% |
+| mean trial P&L | 155.8 bp | 122.9 bp | 191.8 bp |
+| annualised Sharpe (iid formula) | 5.47 | 4.78 | 6.38 |
+| **annualised Sharpe (NW lag 8)** | **3.92** | **3.31** | **5.37** |
+| max drawdown | 334.6 bp | 66.7 bp | 335.8 bp |
+
+> **The interval on the monthly loss rate is `[0.0%, 5.5%]` and the interval on the overlap-corrected
+> Sharpe is `[3.3, 5.4]`.** Those are the intervals every headline in §3.2–3.4 should be read inside.
+>
+> **The `0/263` quarterly count needs the sharper caveat and it is given here rather than buried.**
+> The effective independent sample is `n/VIF = 142` trials, i.e. **10.9 independent quarters**, not
+> 263. The rule of three on the effective count puts the upper bound on a zero at
+> `3/10.9 = ` **27.6%**. **A zero here is not evidence of a zero probability**, and the bootstrap's
+> own `[0%, 0%]` interval is an artefact of a block bootstrap resampling a sample that contains no
+> quarterly loss — it is not independent evidence.
+
+### 3.6 Parameter sensitivity — every variant, every bundle
+
+The whole of §3 rests on one variant and one cost bundle, so P5 re-runs the aggregation across round
+4's five forward constructions and round 3's three bundles (loss rate at each `k`, iid null in
+brackets):
+
+| variant | bundle | `k=1` | **`k=4` (month)** | `k=13` (quarter) | `k=52` (year) |
+|---|---|---|---|---|---|
+| `r2` | fees only | 26.2% | 5.1% *(1.6%)* | 0.0% | 0.0% |
+| `r2` | fees + funding | 23.3% | 7.7% *(2.9%)* | 0.0% | 0.0% |
+| `r2` | **+ abs. slippage** | 33.8% | **18.8%** *(10.7%)* | **3.4%** | 0.0% |
+| `last` | fees + funding | 23.6% | 8.5% *(2.7%)* | 0.0% | 0.0% |
+| `last` | + abs. slippage | 33.5% | 19.5% *(10.2%)* | 3.8% | 0.0% |
+| `trail30` | fees + funding | 20.0% | 5.5% *(1.4%)* | 0.0% | 0.0% |
+| `trail30` | + abs. slippage | 31.3% | 18.0% *(8.3%)* | 4.2% | 0.0% |
+| `fut` | fees + funding | 13.8% | 2.6% *(0.6%)* | 0.0% | 0.0% |
+| `fut` | + abs. slippage | 29.8% | 14.0% *(5.6%)* | 0.0% | 0.0% |
+| **`futlock`** | fees only | 28.7% | 7.4% *(2.6%)* | 0.0% | 0.0% |
+| **`futlock`** | **fees + funding** | **19.3%** | **2.6%** *(1.2%)* | **0.0%** | 0.0% |
+| **`futlock`** | **+ abs. slippage** | **35.3%** | **18.4%** *(10.3%)* | **0.4%** | 0.0% |
+
+> **The qualitative result is robust across all fifteen rows and the quantitative one is not.** The
+> monthly loss rate is **2.6%–8.5%** on the fees-and-funding bundles and **14.0%–19.5%** once round
+> 3's *absolute*-half-spread slippage is charged. The ordering — single trial ≫ month ≫ quarter — and
+> the correlation penalty (realised ≈ 2–3× the iid null at `k = 4`) hold everywhere.
+>
+> **The slippage bundle is the one that should govern a deployment decision and it is the weakest
+> measurement in the chain.** Round 3's B3 records that execution slippage is **modelled, not
+> measured** — bracketed between the two spread conventions of round 2 §3.2 and floored at half a
+> Deribit tick — and round 3's own §5.2 shows the two conventions differ by **2.8×** (15.5 vs
+> 43.6 bp). On the harsher of the two, a **quarter** of settlements is still losing money 0.4%–4.2%
+> of the time. §7 states the verdict against both.
 
 ## 4. Filter + portfolio combined
 
