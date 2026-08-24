@@ -535,7 +535,139 @@ directly:
 | annualised Sharpe | — | — | 4.48 | 3.69 |
 | filter + diversification (monthly) | — | — | **8.0%–11.9%** *(worse)* | 5.3%–6.2% *(worse)* |
 
-## 5. ETH and the joint book
+## 5. ETH, and the joint BTC+ETH book
+
+### 5.1 ETH gets a cost model for the first time
+
+Rounds 3 and 4 are **BTC-only**. Round 2 ran a full 138-date biweekly ETH walk-forward and published
+its frictionless numbers (§5.4 there), but no ETH trial has ever carried a fee. Round 3's own
+`run_fee_backtest.py` already takes a currency argument and already carries round 2's published ETH
+reference values for its equivalence check — **it was written and never run on ETH**. Running it
+closes that gap with round 3's cost model rather than a BTC toll transplanted onto ETH:
+
+| | this round | round 2 §5.4 published |
+|---|---|---|
+| dates | 138 | 138 |
+| mean model-free `sup` | **0.157562** | 0.157562 |
+| mean model-free `inf` | **0.108675** | 0.108675 |
+| mean realised payoff | **0.152684** | 0.152684 |
+
+**Every uncosted ETH figure reproduces round 2's published value to six decimal places**, so ETH's
+costed numbers are a difference of costs, not of pipeline. §6 A8 records the qualifier that matters:
+ETH inherits round 2's one-day-look-ahead forward, so the like-for-like BTC comparison row throughout
+§5 is round 3's `r2`, **not** round 4's corrected `futlock`, and both sides are mildly optimistic.
+
+| | n | mean (bp) | sd (bp) | losers | rate | p5 (bp) | worst (bp) |
+|---|---|---|---|---|---|---|---|
+| ETH, frictionless | 138 | 233.8 | 290.6 | 2 | **1.4%** | +1.6 | **−326.2** |
+| **ETH, fees + net funding** | 138 | **210.5** | 290.0 | 26 | **18.8%** | −52.2 | **−292.8** |
+| BTC `r2`, frictionless | 275 | 175.3 | 197.1 | 3 | 1.1% | +3.1 | −0.8 |
+| BTC `r2`, fees + net funding | 275 | 160.6 | 210.0 | 64 | 23.3% | −59.7 | −329.1 |
+| BTC `futlock`, fees + net funding | 275 | 155.8 | 205.9 | 53 | 19.3% | −26.0 | −95.9 |
+
+> **ETH reproduces the whole shape of the BTC result on a second asset.** A frictionless loss rate of
+> **1.4%** (BTC 1.1%) becomes **18.8%** once real costs are charged (BTC 23.3% on the same forward).
+> Round 4's central finding — that the pathwise character is destroyed by an order-30-bp toll against
+> a margin whose lowest percentiles are single-digit basis points — is not a BTC artefact.
+>
+> **One ETH number is genuinely worse than BTC's and it is worth flagging.** ETH's *frictionless*
+> worst trial is **−326 bp** against BTC's **−0.8 bp**. That is round 2 §5.4's 2/138 continuum
+> superhedge violations, and it means **ETH's pathwise guarantee was already broken before any cost
+> was charged**, on a grid where BTC's essentially was not. §5.4's tolerance curve shows the same
+> thing from the other end: ETH's frictionless slack has `p1 = −1.9 bp` against BTC's `+0.1 bp`.
+
+### 5.2 ETH's own book diversifies — with *less* correlation penalty, for a structural reason
+
+ETH's cadence is **biweekly** (round 2's A7d, a runtime decision), so its book carries `60/14 = 4.29`
+positions in flight against BTC's 8.57 — a genuinely different book, used as such rather than hidden:
+
+| `k` | ≈ days | windows | mean (bp) | **P(loss)** | **iid null** | VIF | worst (bp) |
+|---|---|---|---|---|---|---|---|
+| 1 | 14 | 138 | 210.5 | **18.8%** | 18.8% | 1.00 | −292.8 |
+| 2 | 28 | 137 | 420.1 | 8.8% | 8.6% | 1.11 | −288.6 |
+| 3 | 42 | 136 | 632.3 | 3.7% | 4.5% | 1.18 | −317.5 |
+| 4 | 56 | 135 | 843.9 | 3.0% | 2.4% | 1.25 | −359.0 |
+| 6 | 84 | 133 | 1266.0 | **0.8%** | 0.7% | 1.33 | −63.2 |
+| 13 | 182 | 126 | 2731.8 | **0.0%** | 0.0% | 1.18 | +1270.5 |
+
+ETH autocorrelation, lags 0–8 (overlap ends at lag 4): `+1.00 +0.10 +0.05 +0.05 −0.04 +0.14 −0.03 −0.13 −0.07`.
+
+> **ETH's correlation penalty is much smaller than BTC's — `VIF ≈ 1.1–1.3` against `1.9` — and its
+> lag-1 autocorrelation is `+0.10` against BTC's `+0.42`.** The cause is visible in the cadences: BTC
+> entries are 7 days apart and ETH's are 14, so BTC's lag-1 pair shares **53 of 60** days and ETH's
+> shares **46 of 60**. Halving the entry frequency removes most of the dependence and costs almost
+> none of the aggregation benefit — **ETH reaches a `0.8%` loss rate in 84 days where BTC needs 63,
+> with 4.3 positions instead of 8.6.**
+>
+> This is the practical corollary of §3.3's mechanism. What drives the P&L is where `(X_W, X_E)` lands
+> relative to the contact set, not how far the underlying moved, so **the marginal diversification
+> value of a *denser* entry schedule is low**. A desk running this would gain little from going from
+> biweekly to weekly and would pay for it in tickets.
+
+### 5.3 The joint book — a second asset is worth more than a denser schedule
+
+`run_inst_eth.py` E3–E4, on the **138 shared entry dates**, half a unit of notional in each leg:
+
+| | corr with the other leg | n | mean (bp) | sd (bp) | losers | **rate** | worst (bp) |
+|---|---|---|---|---|---|---|---|
+| BTC leg alone (`r2`) | — | 138 | 156.0 | 210.8 | 33 | **23.9%** | −198.5 |
+| ETH leg alone | — | 138 | 210.5 | 290.0 | 26 | **18.8%** | −292.8 |
+| **50/50 joint book** | `ρ = +0.409` | 138 | **183.3** | **211.2** | 21 | **15.2%** | **−140.6** |
+
+| | value |
+|---|---|
+| `corr(ETH P&L, BTC P&L)`, fees + net funding | **+0.409** |
+| `corr(ETH slack, BTC slack)`, frictionless | +0.405 |
+| `corr(ETH P&L, BTC futlock P&L)` | +0.431 |
+| joint sd **if the legs were independent** | 179.2 bp |
+| joint sd **actually realised** | **211.2 bp** — **1.18×** the independent figure |
+
+and aggregated:
+
+| book | `k=1` | `k=2` (28 d) | `k=3` (42 d) | `k=6` (84 d) | worst at `k=6` |
+|---|---|---|---|---|---|
+| BTC alone | 23.9% | 10.2% | 6.6% | 1.5% | −59.7 bp |
+| ETH alone | 18.8% | 8.8% | 3.7% | 0.8% | −63.2 bp |
+| **50/50 joint** | **15.2%** | **4.4%** | 2.9% | **0.0%** | **+4.0 bp** |
+
+> **The joint book is the single most effective de-risking step in this note, and it costs nothing.**
+> A 50/50 BTC+ETH book cuts the single-trial loss rate from **23.9%/18.8%** to **15.2%**, cuts the
+> worst single settlement from −198/−293 bp to **−141 bp**, and by `k = 6` (84 days) has a **0/133**
+> record with a **positive** worst window — which neither single-asset book achieves.
+>
+> **And the diversification is 18% worse than independence would give, which is the honest number.**
+> The two legs correlate at `ρ = +0.41` — not the near-zero the within-asset lag structure of §3.3
+> might have led one to expect, and not the ~0.8 that BTC/ETH *spot returns* run at either. The
+> realised joint sd is **1.18×** what independence predicts. Two assets are worth about **1.4
+> independent bets**, not 2.
+>
+> **Cross-asset correlation (`+0.41`) is materially higher than within-asset overlap correlation past
+> lag 1 (`+0.05` to `+0.10`).** So the binding constraint on this book's diversification is *how many
+> assets*, not *how many overlapping positions per asset* — the opposite of what the "many
+> overlapping, staggered positions" framing assumes. §7 draws the consequence.
+
+### 5.4 The tolerance curve on a second asset
+
+Round 4 §6.1's own test — how large a flat toll the frictionless pathwise margin can absorb — run on
+ETH's own 138 trials next to BTC's 275:
+
+| flat toll (bp) | 0 | 5 | 10 | 20 | **29** | 40 | 60 | 100 |
+|---|---|---|---|---|---|---|---|---|
+| **ETH loss rate** | **1.4%** | 9.4% | 10.9% | 14.5% | **19.6%** | 21.7% | 27.5% | 35.5% |
+| BTC loss rate | 1.1% | 6.2% | 9.5% | 17.5% | **25.5%** | 29.5% | 34.5% | 47.3% |
+
+| | `p1` | `p5` | `p25` |
+|---|---|---|---|
+| ETH frictionless slack | **−1.9 bp** | +1.6 bp | **+53.1 bp** |
+| BTC frictionless slack | +0.1 bp | +3.1 bp | +28.9 bp |
+
+> **ETH is slightly more tolerant in the body and slightly less at the extreme tail, and both halves
+> matter.** At round 3's measured 29 bp fee bill ETH loses on **19.6%** of trials against BTC's
+> **25.5%**, because ETH's 25th percentile margin is `+53 bp` against BTC's `+29 bp` — a more
+> volatile underlying buys a proportionally larger absolute margin. But ETH's *1st* percentile is
+> **negative before any cost**, so the very tail is worse. **Round 4's decisive number survives on
+> both assets: the margin that would have to survive the toll is measured in single basis points at
+> the bottom of the distribution, and the toll is 29.**
 
 ## 6. Honest audit — everything that is wrong, weak, or unverified
 

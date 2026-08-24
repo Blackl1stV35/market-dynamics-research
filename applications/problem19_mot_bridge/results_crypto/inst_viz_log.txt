@@ -1,4 +1,3 @@
-    MISSING (skipped): inst_eth_fees_funding.json
 V1  visualization payload assembled
     meta                     dict, 7 keys
     per_trial                dict, 5 keys
@@ -14,4 +13,5 @@ V1  visualization payload assembled
     variant_sweep            list, 15 entries
     bundle_books             dict, 3 keys
     ex_ante_signal           dict, 9 keys
-    -> results_crypto/inst_viz.json  (159 KB)
+    eth                      dict, 10 keys
+    -> results_crypto/inst_viz.json  (189 KB)

@@ -1,0 +1,19 @@
+H0  ETH fee-aware walk-forward, n = 96, step 14 d, leg [t+30d, t+60d]
+    Deribit STANDARD tier, fetched 2026-08-23: options 3.0 bp of underlying capped at 12.5% of premium, delivery 1.5 bp same cap,
+    perpetuals 1.5 bp maker / 3.5 bp taker; funding = the real per-day sum of Deribit's own interest_1h, longs pay when > 0.
+    [0/142] 2021-03-24 dvol=94.2 k=0.8764 delta=+0.120 fees=26.3bp fund_net=-52.9bp
+    [40/142] 2022-10-05 dvol=89.3 k=0.8827 delta=+0.385 fees=28.2bp fund_net=-25.7bp
+    [80/142] 2024-04-17 dvol=78.1 k=0.8971 delta=+0.863 fees=31.1bp fund_net=+120.7bp
+    [120/142] 2025-10-29 dvol=69.8 k=0.9078 delta=+1.730 fees=34.4bp fund_net=+1.9bp
+
+    138 usable dates, 2021-03-24 .. 2026-06-24
+
+    harness equivalence -- the UNCOSTED numbers must reproduce round 2 exactly
+                                    this round    round 2 published
+    dates                           138.000000           138.000000
+    mean sup                          0.157562             0.157562
+    mean inf                          0.108675             0.108675
+    mean realised payoff              0.152684             0.152684
+    mean superhedge slack             0.023381                  nan
+
+    raw records -> results_crypto/fee_backtest_eth.json  (reporting is in run_fee_report.py)
