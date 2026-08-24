@@ -57,10 +57,11 @@ re-implemented**.
 > superhedge touches the payoff, so two positions can share most of a price path and land on opposite
 > sides of it.** ETH corroborates independently: biweekly cadence, lag-1 `ρ = +0.10`, `VIF = 1.1–1.3`.
 >
-> **Combined, the two principles are in direct competition and diversification wins outright.** Every
-> ex-ante filter makes the *book* worse: monthly loss probability **3.1% → 6.0–11.9%**, quarterly
-> **0.0% → 5.3–6.2%**, annual Sharpe **2.89 → 1.30** — because the filter does not lower the
-> per-trade loss rate while halving the number of settlements the LLN has to work with. **A desk
+> **Combined, the two principles are in direct competition and diversification wins outright.** All
+> twelve ex-ante filter × threshold × bucket combinations make the *monthly* book worse — **3.1% →
+> 4.1–11.9%** — and for the theory's own signal the quarterly figure goes **0.0% → 5.3–6.2%** with
+> the annual Sharpe falling **2.89 → 1.30**, because the filter does not lower the per-trade loss
+> rate while halving the number of settlements the LLN has to work with. **A desk
 > wanting a smaller tail here should size down uniformly, not select.**
 >
 > **ETH gets a cost model for the first time in the thread, and the joint book is the best single
@@ -567,10 +568,19 @@ directly:
 
 > ### The combined answer, and it is the opposite of what the synthesis expected
 >
-> **At the book level the adaptive filter is not neutral — it is harmful.** Every ex-ante filter
-> makes the **monthly** loss probability *worse*: **3.1% unfiltered → 6.0%–11.9% filtered**, and the
-> **quarterly** loss probability goes from **0.0% → 5.3%–6.2%**. At the annual bucket a 50% filter
-> turns a 0/6 record into **1/6**.
+> **At the book level the adaptive filter is not neutral — it is harmful.** **Every one of the twelve
+> ex-ante filter × threshold × bucket combinations makes the monthly loss probability worse than the
+> unfiltered book's 3.1%**, ranging from **4.1%** (`xa_negdvol`, skip 30%) to **11.9%**
+> (`xa_nu_p25`, skip 50%). For the neutral-margin family — the theory's own signal — the **quarterly**
+> loss probability goes from **0.0% → 5.3%–6.2%**, and at the annual bucket a 50% filter turns a 0/6
+> record into **1/6** with the Sharpe falling from **2.89 to 1.30**.
+>
+> **One row does not fit that sentence and is stated rather than dropped.** `xa_negdvol` — skip the
+> *highest*-vol dates — keeps the quarterly record at **0/15** and prints an annual Sharpe of 3.88.
+> It does so by giving up **49% of the mean quarterly P&L** (986.6 bp against 1947.8), it still makes
+> the *monthly* figure worse (4.1–5.0% against 3.1%), it leaves the worst month **unchanged** at
+> −247.8 bp, and its annual figure rests on **4 buckets**. That is a smaller book with the same tail,
+> not a better one.
 >
 > **The mechanism is arithmetic and it is the point of the section.** §2 established that the filter
 > does not lower the loss *rate* — it stays at ~18–19% however many trades are skipped. §3 established
@@ -600,7 +610,7 @@ directly:
 | worst outcome | −95.9 bp | −95.9 bp | −247.8 bp | **+234.9 bp** |
 | mean | +155.8 bp | +204.5 bp | +669.6 bp / month | +1947.8 bp / quarter |
 | annualised Sharpe | — | — | 4.48 | 3.69 |
-| filter + diversification (monthly) | — | — | **8.0%–11.9%** *(worse)* | 5.3%–6.2% *(worse)* |
+| filter + diversification (monthly) | — | — | **4.1%–11.9%** *(worse)* | 5.3%–6.2% *(worse)* |
 
 ## 5. ETH, and the joint BTC+ETH book
 
@@ -858,9 +868,11 @@ independently corroborates it — at a biweekly cadence its lag-1 `ρ` is `+0.10
 `1.1–1.3`.
 
 **On the combination — the two institutional principles are in direct competition here, and
-diversification wins outright.** At the book level every ex-ante filter makes things **worse**:
-monthly loss probability **3.1% → 6.0–11.9%**, quarterly **0.0% → 5.3–6.2%**, annual Sharpe
-**2.89 → 1.30**. The arithmetic is not subtle — the filter does not lower the per-trade loss rate
+diversification wins outright.** At the book level every one of the twelve ex-ante filter × threshold
+× bucket combinations makes the **monthly** figure worse — **3.1% → 4.1–11.9%** — and for the
+theory's own signal the **quarterly** figure goes **0.0% → 5.3–6.2%** with the annual Sharpe falling
+**2.89 → 1.30**. The one row that keeps a 0/15 quarterly record (`xa_negdvol`) does it by giving up
+49% of the mean and leaves the worst month unchanged (§4.2). The arithmetic is not subtle — the filter does not lower the per-trade loss rate
 (§2) and the book's protection comes entirely from the number of settlements in the window (§3), so
 skipping trades halves the diversification and buys nothing back. The oracle row is the control that
 proves the diagnosis rather than the machinery: a filter that *does* remove losers reaches a 0.0%
