@@ -690,15 +690,18 @@ produced by a different script.
 
 ### 7.1 Every BTC finding reproduces on ETH
 
+**All figures in this table are at `n = 96`, as run. The four tail rows (marked †) are corrected in
+§7.5 and are mostly discretisation on ETH too — including in the naked control.**
+
 | | naked | **`m = 4`** | change |
 |---|---|---|---|
 | mean band | 4.8887% | **6.7316%** | **+37.7%** |
 | mean `sup` | 0.157562 | 0.154709 | **−1.81%** |
 | mean `inf` | 0.108675 | 0.087393 | **−19.58%** |
-| frictionless p1 | −1.9 bp | **−304.9 bp** | 160× |
-| frictionless min | −326.2 bp | **−1064.2 bp** | 3.3× |
-| net loss rate (fees + funding) | **18.8%** (26/138) | **20.3%** (28/138) | **worse** |
-| net worst case | **−292.8 bp** | **−1085.3 bp** | **3.7× worse** |
+| frictionless p1 † | −1.9 bp | −304.9 bp | *see §7.5* |
+| frictionless min † | −326.2 bp | −1064.2 bp | *see §7.5* |
+| net loss rate (fees + funding) † | 18.8% (26/138) | 20.3% (28/138) | *see §7.5* |
+| net worst case † | −292.8 bp | −1085.3 bp | *see §7.5* |
 | mean `Δ_max` | 1173.01 | **4.31** | **272× better** |
 | worst-date `Δ_max` | 7311.59 | **12.69** | 576× better |
 
