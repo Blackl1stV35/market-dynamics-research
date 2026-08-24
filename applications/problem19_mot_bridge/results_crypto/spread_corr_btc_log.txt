@@ -1,0 +1,38 @@
+C8  BTC portfolio statistics on the GRID-CORRECTED series
+    base grid n = 96, tail trials re-solved at n = 256
+    275 trials, cadence 7 d, overlap lag 8
+
+    payoff    refined   mean bp  loss rate     p1 bp   worst bp
+    naked          15     156.1      18.9%     -67.9      -97.6
+    m4             15     157.6      17.5%     -49.9     -371.3
+    m2             15     273.2      18.2%     -43.3      -95.9
+
+    aggregation, corrected (iid null in brackets)
+       k             naked                m4                m2
+       1   18.91% (18.91%)   17.45% (17.45%)   18.18% (18.18%)
+       2    9.12% ( 6.86%)    9.49% ( 6.17%)    9.12% ( 5.42%)
+       4    2.21% ( 1.15%)    2.21% ( 1.43%)    1.10% ( 0.70%)
+       8    0.00% ( 0.05%)    0.75% ( 0.15%)    0.00% ( 0.01%)
+       9    0.00% ( 0.02%)    0.00% ( 0.08%)    0.00% ( 0.01%)
+      13    0.00% ( 0.00%)    0.00% ( 0.01%)    0.00% ( 0.00%)
+      26    0.00% ( 0.00%)    0.00% ( 0.00%)    0.00% ( 0.00%)
+      52    0.00% ( 0.00%)    0.00% ( 0.00%)    0.00% ( 0.00%)
+
+    payoff       cum bp   maxDD bp   DD/mean  Sharpe iid  Sharpe NW  Sharpe nonov
+    naked       42921.3      280.6      1.80        5.48       3.93          3.93
+    m4          43349.4      520.2      3.30        5.49       3.98          4.00
+    m2          75136.3      109.2      0.40        3.64       2.47          2.32
+
+    circular block bootstrap on the corrected series, 3000 resamples
+    payoff   quantity                         point      p2.5     p97.5
+    naked    single-trial loss rate %         18.91     14.18     23.64
+    naked    P(loss) over k=13 (quarter) %      0.00      0.00      0.00
+    naked    max drawdown bp                 280.62     66.71    280.62
+    m4       single-trial loss rate %         17.45     12.73     22.18
+    m4       P(loss) over k=13 (quarter) %      0.00      0.00      1.14
+    m4       max drawdown bp                 520.21     51.23    526.20
+    m2       single-trial loss rate %         18.18     13.45     22.91
+    m2       P(loss) over k=13 (quarter) %      0.00      0.00      0.00
+    m2       max drawdown bp                 109.16     54.81    117.40
+
+    -> results_crypto/spread_corr_btc.json
