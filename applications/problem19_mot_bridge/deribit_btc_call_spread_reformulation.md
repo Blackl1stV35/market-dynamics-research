@@ -144,6 +144,60 @@ committed chain, by the same committed script (`run_fee_spread.py btc 192`):
 `1e−15`. The machinery is the same machinery and the starting point is confirmed before anything is
 built on it.
 
+### 2.1 The grid-convergence sweep round 3 §6.2 never ran
+
+Round 3 priced this at `n = 192` only. Round 2's headline naked band is quoted at `n = 256`, so that
+is the grid the comparison has to be made on, and convergence has to be shown rather than assumed
+(`run_spread_bound.py`):
+
+| `m` | `n = 96` | `n = 128` | `n = 192` | `n = 256` | `w/σ_leg` at 256 | `Δ` max at 256 | node slack |
+|---|---|---|---|---|---|---|---|
+| **∞** *(naked)* | 3.2882% | 3.3032% | 3.3228% | **3.3351%** | 0.2626 | 71.978 | −1.7e−15 |
+| **4.0** | 4.0863% | 4.1330% | 4.1796% | **4.2101%** | 0.3315 | **4.102** | −3.9e−15 |
+| 3.0 | 4.5795% | 4.6256% | 4.6760% | 4.6900% | 0.3693 | 3.770 | −5.6e−15 |
+| 2.0 | 5.3515% | 5.3676% | 5.3834% | 5.4028% | 0.4255 | 3.006 | −2.7e−15 |
+| 1.5 | 5.8218% | 5.8511% | 5.8785% | 5.8884% | 0.4637 | 2.331 | −5.3e−16 |
+| 1.0 | 5.9720% | 5.9851% | 5.9983% | 6.0031% | 0.4727 | 1.259 | −4.4e−14 |
+
+The `n = 256` naked width **3.3351%** is round 2 §2's own published number to six decimals, so the
+sweep is tied to the previous round exactly. Successive-grid changes are **+0.08% to +0.73%** at the
+last refinement for every `m`, i.e. the numbers below are the converged numbers and not the grid.
+On round 2's grid the capping cost is **+26.2%** of band width (3.3351% → 4.2101%) — the same 26% at
+a different resolution.
+
+### 2.2 Where the 26% actually comes from — and this is new, and it decides §4 before §4 is run
+
+Round 3 reported the widening as a single number. Split it:
+
+| | `sup` | `inf` | width |
+|---|---|---|---|
+| naked call, `n = 256` | 0.1086865 | 0.0753355 | 0.0333510 |
+| call spread `m = 4`, `n = 256` | 0.1079655 | 0.0658643 | 0.0421012 |
+| **change** | **−0.66%** | **−12.57%** | **+26.24%** |
+| contribution to the widening | **−8.2%** | **+108.2%** | 100% |
+
+and the same decomposition on the historical panel is stronger still (275 dates, §3):
+
+| | mean `sup` | mean `inf` | mean width |
+|---|---|---|---|
+| naked call | 0.177879 | 0.124446 | 0.053433 |
+| call spread `m = 4` | 0.174613 | 0.099792 | 0.074820 |
+| change | **−1.84%** | **−19.81%** | **+40.0%** |
+
+> **The band does not widen symmetrically. It widens almost entirely on the SUB-hedge side.**
+> Capping the payoff barely moves `sup` — it moves it *down* by 0.7% on the live chain and 1.8%
+> historically — and moves `inf` down by 12–20%. On the live chain the `sup` side contributes
+> **−8%** of the widening: capping makes the *upper* bound marginally **tighter**, and every basis
+> point of the extra width comes from the lower bound falling away.
+>
+> **This is decisive for §4, and it is worth stating before §4's numbers are seen.** Round 4's
+> corollary — *a wider bound should have a thicker pathwise margin* — is a statement about the
+> **superhedge**, because the pathwise margin under test is `H(X_W, X_E) − ξ`, where `H` is the
+> **superhedge** read off the dual and its cost is **`sup`**. The sub-hedge does not enter it at all.
+> A widening that lives entirely on the `inf` side therefore has **no mechanism** by which to thicken
+> the superhedge's margin. Round 4's corollary conflated "the band" with "the superhedge"; the
+> decomposition above says it should fail, and §4 measures whether it does.
+
 ## 3. The full cost-adjusted walk-forward, side by side with the naked call
 
 ## 4. THE KEY TEST — does the margin actually thicken?

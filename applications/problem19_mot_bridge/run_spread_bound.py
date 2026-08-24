@@ -99,10 +99,11 @@ for m in MS:
     r = ref.get(m)
     if r is None:
         continue
-    K1u = kVM * F[1] * F[2] / F[1]        # strike in USD terms on the E leg
-    K2u = r["k2"] * F[1] * F[2] / F[1] if np.isfinite(r["k2"]) else float("inf")
-    log(f"    {m:6.1f} {r['k2']:9.4f} {K1u:11,.0f} "
-        f"{(('%11,.0f' % K2u) if np.isfinite(K2u) else '        n/a')} "
+    # the strike a desk would warehouse ex ante: k x F(T_1), the forward the
+    # market quotes today for the date the strike is actually SET on.
+    K1u = kVM * F[1]
+    K2s = f"{r['k2'] * F[1]:11,.0f}" if np.isfinite(r["k2"]) else f"{'n/a':>11}"
+    log(f"    {m:6.1f} {r['k2']:9.4f} {K1u:11,.0f} {K2s} "
         f"{100*r['width']:9.4f}% "
         f"{(r['width']/base['width'] if base else float('nan')):8.3f}x "
         f"{r['wom']:8.4f} {r['delta_max']:9.3f} "

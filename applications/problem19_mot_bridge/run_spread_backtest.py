@@ -78,8 +78,17 @@ ix = load_index(CCY)
 ds = sorted(ix)
 pos = {d: i for i, d in enumerate(ds)}
 cd = daily_carry(ix, ds)
-by_date, fmeta = load_futures()
-perp = load_perp_closes()
+# The dated-futures archive exists for BTC only (round 4 pulled BTC futures and
+# nothing else), so the `fut`/`futlock` forwards are BTC-only.  For any other
+# currency the futures machinery is not loaded and not called -- silently
+# feeding BTC futures into an ETH trial would be a real, invisible defect.
+HAS_FUT = CCY == "btc"
+if not HAS_FUT and any(v in ("fut", "futlock") for v in VARIANTS):
+    raise SystemExit(f"variants {VARIANTS} need dated futures, which exist for "
+                     f"BTC only; use a perpetual-carry variant for {CCY.upper()}")
+by_date, fmeta = load_futures() if HAS_FUT else ({}, {})
+perp = load_perp_closes() if HAS_FUT else {}
+LAG = BAR_LAG_DAYS if HAS_FUT else 1
 dates = [d for d in sorted(dv) if d in pos]
 
 log(f"J1  {CCY.upper()} CALL-SPREAD walk-forward, n = {NGRID}, step {STEP} d, "
@@ -100,7 +109,7 @@ if NPARTS > 1:
 
 for nn, d in enumerate(todo):
     i = pos[d]
-    if i < BAR_LAG_DAYS or i + H2D - 1 >= len(ds):
+    if i < LAG or i + H2D - 1 >= len(ds):
         continue
     obs = ds[i - 1]
     S_t = ix[obs][0]
@@ -118,9 +127,12 @@ for nn, d in enumerate(todo):
     R_real = S_E / S_W
     idx = np.array([ix[ds[j]][0] for j in range(i, i + H2D)], float)
     fnd = np.array([ix[ds[j]][1] for j in range(i, i + H2D)], float)
-    barW = ds[i + H1D - 1 - (BAR_LAG_DAYS - 1)]
-    fW2, _, dgW = forwards_from_futures(by_date, perp, barW, S_W, H1D, H2D)
-    bar = ds[i - BAR_LAG_DAYS]
+    if HAS_FUT:
+        barW = ds[i + H1D - 1 - (BAR_LAG_DAYS - 1)]
+        fW2, _, dgW = forwards_from_futures(by_date, perp, barW, S_W, H1D, H2D)
+    else:
+        fW2 = None
+    bar = ds[i - LAG]
     ctx = dict(cd=cd, i=i, S_t=S_t, obs=obs, bar=bar, perp=perp,
                by_date=by_date, h1=H1D, h2=H2D)
 

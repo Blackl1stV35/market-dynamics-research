@@ -207,8 +207,153 @@ for r in VERT:
         f"{r['K2']/r['F']:7.4f} {100*iv:7.1f}% {100*sT:8.2f}% "
         f"{100*(r['K2']-r['K1'])/r['K1']:10.2f}% {m_eq:10.2f}")
 
+# --------------------------------------------------------------- N4
+BPATH = os.path.join(RES, f"spread_bound_{CCY}.json")
+if not os.path.exists(BPATH):
+    log("")
+    log(f"    (run_spread_bound.py has not been run for {CCY}; N4/N5 skipped)")
+    with open(os.path.join(RES, f"spread_market_{CCY}.json"), "w") as f:
+        json.dump(dict(ccy=CCY, spot=S6, pulled=cstamp, verticals=VERT), f,
+                  indent=1, default=float)
+    dump_log(f"spread_market_{CCY}_log.txt")
+    raise SystemExit(0)
+
+with open(BPATH) as f:
+    BD = json.load(f)
+NREF = max(r["n"] for r in BD["rows"])
+band = {r["m"]: r for r in BD["rows"] if r["n"] == NREF}
+k1, sig_leg, FW, FE = BD["k1"], BD["sigma_leg"], BD["F"][1], BD["F"][2]
+E1 = SELE = None
+SEL = BTC_SEL2 if CCY == "btc" else ETH_SEL2
+E2 = SEL[1]
+
+log("")
+log("N4  THE LEGGED BENCHMARK, at the structure's OWN strikes, out of the real")
+log(f"    {E2} chain (round 2's own T_2 expiry) at the SAME instant as the")
+log("    combo quotes.  A forward-start call spread is not listed anywhere; the")
+log("    honest legged proxy is the two vanilla calls at k1 x F(T_1) and")
+log("    k2 x F(T_1), which is the strike ladder a desk would warehouse.")
+
+chain2 = [r for r in rows_r6 if r["expiry"] == E2 and r["cp"] == "C"
+          and r["bid"] is not None and r["ask"] is not None and r["bid"] > 0]
+F2_live = fut_of.get(E2, FE)
+allK = sorted({r["K"] for r in chain2})
+byK = {r["K"]: r for r in chain2}
+med2 = float(np.median([r["ask"] - r["bid"] for r in rows_r6
+                        if r["expiry"] == E2 and r["bid"] and r["ask"]
+                        and 0.85 <= r["K"] / F2_live <= 1.15]))
+log(f"    {E2} chain: {len(chain2)} two-sided call quotes, strikes "
+    f"{min(allK):,.0f} .. {max(allK):,.0f}, F = {F2_live:,.1f}")
+log(f"    its own median quoted vanilla spread today = {100*med2:.4f}% of spot "
+    f"(round 2 measured {100*0.001:.4f}% on the same expiry on 2026-08-23)")
+log("")
+
+
+def nearest(K):
+    if not allK:
+        return None
+    return byK[min(allK, key=lambda x: abs(x - K))]
+
+
+log(f"    {'m':>6} {'K1 target':>11} {'K1 used':>10} {'spr1':>9} "
+    f"{'K2 target':>11} {'K2 used':>10} {'spr2':>9} {'legged':>9} {'/vanilla':>9}")
+LEG = {}
+K1t = k1 * FW
+q1 = nearest(K1t)
+for m in MS:
+    if not np.isfinite(m):
+        LEG[m] = dict(legged=q1["ask"] - q1["bid"] if q1 else None,
+                      note="naked call: ONE leg only")
+        log(f"    {'inf':>6} {K1t:11,.0f} {q1['K']:10,.0f} "
+            f"{100*(q1['ask']-q1['bid']):8.4f}% {'-':>11} {'-':>10} {'-':>9} "
+            f"{100*(q1['ask']-q1['bid']):8.4f}% "
+            f"{(q1['ask']-q1['bid'])/med2:8.2f}x")
+        continue
+    K2t = (k1 + m * sig_leg) * FW
+    q2 = nearest(K2t)
+    if q1 is None or q2 is None:
+        LEG[m] = dict(legged=None)
+        continue
+    lg = (q1["ask"] - q1["bid"]) + (q2["ask"] - q2["bid"])
+    LEG[m] = dict(K1_target=K1t, K1_used=q1["K"], spr1=q1["ask"] - q1["bid"],
+                  K2_target=K2t, K2_used=q2["K"], spr2=q2["ask"] - q2["bid"],
+                  legged=lg)
+    log(f"    {m:6.1f} {K1t:11,.0f} {q1['K']:10,.0f} "
+        f"{100*(q1['ask']-q1['bid']):8.4f}% {K2t:11,.0f} {q2['K']:10,.0f} "
+        f"{100*(q2['ask']-q2['bid']):8.4f}% {100*lg:8.4f}% {lg/med2:8.2f}x")
+
+log("")
+log("    A WARNING THIS TABLE CARRIES.  At m = 4 the upper strike lands near")
+log(f"    {(k1+4*sig_leg)*FW:,.0f}, far out of the money.  Deep-OTM crypto calls")
+log("    are quoted at the exchange's minimum tick, so their ABSOLUTE spread is")
+log("    small while their relative spread is enormous.  The legged benchmark is")
+log("    therefore FLATTERING to wide caps in absolute terms and punishing in")
+log("    relative terms; both columns are reported in N5 for that reason.")
+
+# --------------------------------------------------------------- N5
+CSrow = None
+for r in VERT:
+    if r["kind"] == "CS" and "m_equiv" in r:
+        CSrow = r
+        break
+
+log("")
+log("N5  THE DECISIVE COMPARISON -- the model-free band as a multiple of what a")
+log("    real market charges, in three benchmarks, all real quotes, none chosen")
+log("    after the fact.")
+log("")
+log(f"    {'structure':22} {'band':>9} {'w/mid':>7} | {'/vanilla':>9} "
+    f"{'/legged':>9} {'/listed CS':>11} | {'rel /vanilla':>13} {'rel /CS':>9}")
+med_r2 = BD["vanilla"]["median_spread_frac_spot"]
+rel_r2 = BD["vanilla"]["median_rel_spread"]
+N5 = {}
+for m in MS:
+    r = band.get(m)
+    if r is None:
+        continue
+    lg = LEG.get(m, {}).get("legged")
+    nm = "naked call" if not np.isfinite(m) else f"call spread m = {m:g}"
+    row = dict(m=m, width=r["width"], wom=r["wom"],
+               over_vanilla=r["width"] / med_r2,
+               over_legged=(r["width"] / lg) if lg else None,
+               over_listed_cs=(r["width"] / CSrow["spread_frac_spot"]
+                               if CSrow else None),
+               rel_over_vanilla=r["wom"] / rel_r2,
+               rel_over_listed_cs=(r["wom"] / CSrow["rel_spread"]
+                                   if CSrow else None))
+    N5[str(m)] = row
+    log(f"    {nm:22} {100*r['width']:8.4f}% {r['wom']:7.3f} | "
+        f"{row['over_vanilla']:8.1f}x "
+        f"{(('%8.1fx' % row['over_legged']) if lg else '     n/a'):>9} "
+        f"{(('%10.1fx' % row['over_listed_cs']) if CSrow else '       n/a'):>11} | "
+        f"{row['rel_over_vanilla']:12.1f}x {row['rel_over_listed_cs']:8.1f}x")
+
+if CSrow:
+    log("")
+    log(f"    benchmarks used:  vanilla median (round 2's, 2026-08-23 {E2} chain) "
+        f"= {100*med_r2:.4f}% of spot / {100*rel_r2:.2f}% of premium")
+    log(f"                      listed call spread {CSrow['name']} "
+        f"= {100*CSrow['spread_frac_spot']:.4f}% of spot / "
+        f"{100*CSrow['rel_spread']:.2f}% of premium, cap width "
+        f"m = {CSrow['m_equiv']:.2f} sigma")
+    mm = min((m for m in MS if np.isfinite(m)),
+             key=lambda m: abs(m - CSrow["m_equiv"]))
+    r = band.get(mm)
+    if r:
+        log("")
+        log(f"    THE MATCHED-CAP ROW.  The listed spread's cap is "
+            f"{CSrow['m_equiv']:.2f} sigma wide, so the like-for-like model-free")
+        log(f"    row is m = {mm:g}, NOT round 3's headline m = 4:")
+        log(f"      band {100*r['width']:.4f}% of notional  = "
+            f"{r['width']/CSrow['spread_frac_spot']:.1f}x the listed spread's own "
+            f"quoted bid-ask")
+        log(f"      w/mid {r['wom']:.3f}                    = "
+            f"{r['wom']/CSrow['rel_spread']:.1f}x its own relative spread")
+
 with open(os.path.join(RES, f"spread_market_{CCY}.json"), "w") as f:
-    json.dump(dict(ccy=CCY, spot=S6, pulled=cstamp, verticals=VERT), f,
+    json.dump(dict(ccy=CCY, spot=S6, pulled=cstamp, verticals=VERT,
+                   legged=LEG, decisive=N5, n_bound=NREF,
+                   listed_cs=CSrow, chain2_median_spread=med2), f,
               indent=1, default=float)
 log("")
 log(f"    -> results_crypto/spread_market_{CCY}.json")

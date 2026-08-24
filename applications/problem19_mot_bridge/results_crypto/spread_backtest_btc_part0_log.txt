@@ -1,0 +1,11 @@
+J1  BTC CALL-SPREAD walk-forward, n = 96, step 7 d, leg [t+30d, t+60d]
+    payoffs: naked, m4, m2   (k2 = k1 + m * sigma_leg)
+    forward variants: fut, futlock
+    costs: round 3's `p19g_costs` imported UNCHANGED
+
+    PART 1/4: 2021-03-24 .. 2022-07-20
+    [0/70] 2021-03-24 dvol=84.8 k=0.8917 sup=0.182783 fees=30.7bp [30s]
+    [40/70] 2021-12-29 dvol=76.7 k=0.9018 sup=0.160599 fees=34.1bp [461s]
+
+    70 usable dates, 2021-03-24 .. 2022-07-20, 662s
+    part 1/4 -> spread_backtest_btc_part0.json
