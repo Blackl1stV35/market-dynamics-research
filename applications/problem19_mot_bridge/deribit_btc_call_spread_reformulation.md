@@ -176,13 +176,14 @@ Round 3 reported the widening as a single number. Split it:
 | **change** | **−0.66%** | **−12.57%** | **+26.24%** |
 | contribution to the widening | **−8.2%** | **+108.2%** | 100% |
 
-and the same decomposition on the historical panel is stronger still (275 dates, §3):
+and the same decomposition on the full historical panel is stronger still (all 275 dates, §3, R1):
 
 | | mean `sup` | mean `inf` | mean width |
 |---|---|---|---|
-| naked call | 0.177879 | 0.124446 | 0.053433 |
-| call spread `m = 4` | 0.174613 | 0.099792 | 0.074820 |
-| change | **−1.84%** | **−19.81%** | **+40.0%** |
+| naked call | 0.129720 | 0.090183 | 0.039537 |
+| call spread `m = 4` | 0.127445 | 0.074969 | 0.052476 |
+| change | **−1.75%** | **−16.87%** | **+32.7%** |
+| contribution to the widening | **−17.6%** | **+117.6%** | 100% |
 
 > **The band does not widen symmetrically. It widens almost entirely on the SUB-hedge side.**
 > Capping the payoff barely moves `sup` — it moves it *down* by 0.7% on the live chain and 1.8%
@@ -199,6 +200,124 @@ and the same decomposition on the historical panel is stronger still (275 dates,
 > decomposition above says it should fail, and §4 measures whether it does.
 
 ## 3. The full cost-adjusted walk-forward, side by side with the naked call
+
+### 3.1 Harness equivalence, before any result
+
+`run_spread_backtest.py` re-solves the naked call **in the same pass** as the capped ones, on the
+same marginals, the same grid and the same forwards, so the two payoffs cannot differ through the
+harness. That claim is checked rather than asserted: the `naked` column must reproduce **round 4's
+committed 275-date records**, which were produced by a different script (`run_fwd_backtest.py`).
+
+| field | max abs. difference over 275 dates |
+|---|---|
+| `sup`, `inf`, `slack_up`, `XW`, `XE`, `payoff` (both variants) | **0.000e+00** |
+| `sup_fees`, `sup_fund_net`, `sup_delta`, `sup_delta_max` (both variants) | **0.000e+00** |
+
+**Bit-identical on every field, on all 275 dates, both forward variants.** Every difference reported
+below is the cap and nothing else.
+
+### 3.2 The band, historically
+
+`run_spread_report.py` R1, 275 weekly dates, 2021-03-24 → 2026-06-24, `n = 96`, variant `futlock`:
+
+| payoff | mean width | × naked | mean `w/mid` | p5 width | p95 width | mean `sup` | mean `inf` |
+|---|---|---|---|---|---|---|---|
+| **naked** | 3.9537% | 1.000× | 0.3614 | 2.5381% | 5.7441% | 0.129720 | 0.090183 |
+| **`m = 4`** | 5.2476% | **1.327×** | 0.5126 | 3.1304% | 8.2508% | 0.127445 | 0.074969 |
+| `m = 2` | 6.6530% | 1.683× | 0.7055 | 4.0598% | 10.2534% | 0.126892 | 0.060362 |
+
+The historical widening (**+32.7%**) is larger than the live chain's (+26.2%), because the historical
+DVOL sample is more volatile than August 2026 and a wider `σ_t` pushes `k₂` further out relative to
+the payoff's own scale. The naked row reproduces round 2's published historical mean band (3.977% at
+`r2`; 3.954% at `fut`/`futlock` — round 4 §4.6) exactly.
+
+### 3.3 The frictionless margin — the distribution the whole guarantee lives in
+
+`run_spread_report.py` R2, bp of notional:
+
+| payoff | mean | median | p25 | p10 | p5 | **p1** | **min** |
+|---|---|---|---|---|---|---|---|
+| **naked** *(round 4 §6.1's own row)* | 175.4 | 119.5 | 28.3 | 7.5 | 4.1 | **+0.2** | **−0.2** |
+| **`m = 4`** | 158.3 | 115.0 | 24.3 | 5.9 | **0.5** | **−470.2** | **−1315.5** |
+| `m = 2` | 276.7 | 127.0 | 28.3 | 6.6 | 0.8 | −417.9 | −906.5 |
+
+> **The capped structure's margin is not thicker. Its centre is the same and its left tail is
+> catastrophically worse.** Median 115.0 against 119.5 bp; p10 5.9 against 7.5; p5 **0.5 against
+> 4.1**. And below the 5th percentile the naked call's distribution stops at **−0.2 bp** — that is
+> round 2's celebrated pathwise record, a superhedge that essentially never fails before costs —
+> while the capped one runs to **−1315.5 bp**, i.e. **13% of notional lost on a frictionless trade
+> the theory says cannot lose**.
+
+### 3.4 The tolerance curve
+
+R3 — how many of the 275 trials a flat toll of `t` bp pushes below zero:
+
+| toll (bp) | 0 | 5 | 10 | 20 | **29** | 40 | 60 | 100 | 150 | 200 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **naked** | **1** (0.4%) | 19 (6.9%) | 31 (11.3%) | 53 (19.3%) | **71** (25.8%) | 81 | 95 | 128 | 152 | 181 |
+| **`m = 4`** | **8** (2.9%) | 26 (9.5%) | 37 (13.5%) | 58 (21.1%) | **77** (28.0%) | 86 | 98 | 130 | 155 | 185 |
+| `m = 2` | 9 (3.3%) | 24 (8.7%) | 35 (12.7%) | 54 (19.6%) | **70** (25.5%) | 83 | 94 | 124 | 149 | 181 |
+
+**At a zero toll the capped structure already loses on 8 trials against the naked call's 1**, and at
+round 3's measured 29 bp fee bill it is 77 against 71 — *worse*, not better, at every toll below
+100 bp. Round 4's decisive framing — *"to restore round 2's record the entire cost would have to be
+under 0.1 bp"* — becomes, for the capped structure, **"no toll restores it, because it fails at zero
+toll."**
+
+### 3.5 THE HEADLINE — slack net of real costs
+
+R4, round 3's cost model unchanged, round 4's forwards, directly comparable to round 4 §4.5:
+
+| payoff | variant | bundle | mean (bp) | **trials < 0** | % | p5 (bp) | p1 (bp) | **worst (bp)** |
+|---|---|---|---|---|---|---|---|---|
+| **naked** | `fut` | fees + funding | 173.4 | **38/275** | 13.8% | −26.2 | −65.8 | **−94.3** |
+| **naked** | **`futlock`** | **fees + funding** | 155.8 | **53/275** | **19.3%** | −26.0 | −72.6 | **−95.9** |
+| naked | `futlock` | fees only | 140.1 | 79/275 | 28.7% | −31.7 | −38.7 | −46.6 |
+| naked | `futlock` | harshest | 110.5 | 97/275 | 35.3% | −71.0 | −116.6 | −142.2 |
+| **`m = 4`** | `fut` | fees + funding | 155.5 | **46/275** | 16.7% | −45.2 | −487.5 | **−1331.7** |
+| **`m = 4`** | **`futlock`** | **fees + funding** | 143.7 | **51/275** | **18.5%** | −27.6 | −526.4 | **−1365.2** |
+| `m = 4` | `futlock` | fees only | 126.4 | 82/275 | 29.8% | −31.3 | −501.6 | −1348.3 |
+| `m = 4` | `futlock` | harshest | 98.8 | 96/275 | 34.9% | −74.1 | −569.1 | −1407.4 |
+| `m = 2` | `futlock` | fees + funding | 259.2 | 54/275 | 19.6% | −26.4 | −465.5 | −953.3 |
+| `m = 2` | `futlock` | harshest | 210.9 | 100/275 | 36.4% | −73.9 | −513.0 | −1001.2 |
+
+*(the naked `futlock` fees+funding row, 53/275 = 19.3%, is round 4's own published headline, reproduced
+here bit-for-bit — see §3.1.)*
+
+> ### The trade the cap actually makes
+>
+> **The loss RATE barely moves and the loss TAIL explodes.**
+>
+> * **Count:** 53/275 (19.3%) → **51/275 (18.5%)** on the defensible `futlock` row. Two trials. On
+>   a 275-trial sample that is **noise**, not a result — a binomial standard error on 19% of 275 is
+>   ±2.4 percentage points, so an 0.8-point move is a third of one standard error.
+> * **Tail:** worst case **−95.9 bp → −1365.2 bp**, a **14.2× deterioration**; 1st percentile
+>   **−72.6 bp → −526.4 bp**, **7.2×**.
+> * **Mean:** 155.8 → 143.7 bp, **−7.8%** — you also give up mean P&L.
+>
+> **This inverts the one thing round 4 said was worth taking into a risk limit.** Round 4's verdict
+> singled out the tail as the part of the dated-futures fix worth having: *"the worst-case loss falls
+> from −329 bp to −94 bp … a −94 bp worst case on a structure whose mean slack is +173 bp is a
+> materially more survivable distribution … if anything is worth taking from this round into a risk
+> limit, it is this line."* **The call spread throws that away and more: it puts the worst case at
+> −1365 bp, four times worse than the −329 bp round 4 was fixing.**
+
+### 3.6 The one thing the cap genuinely delivers, and it delivers it spectacularly
+
+R6, the dual's maximum dynamic position over all 275 dates:
+
+| payoff | mean `Δ_max` | median | p95 | **worst date** | mean contracts |
+|---|---|---|---|---|---|
+| **naked** | 717.12 | 98.05 | 3560.73 | **7081.11** | 8.758 |
+| **`m = 4`** | **3.77** | 3.50 | 5.15 | **9.14** | 8.817 |
+| `m = 2` | 2.81 | 2.74 | 3.42 | 5.58 | 9.514 |
+
+Round 3 measured a live-chain 18× reduction and a historical grid maximum *averaging 714*. Both
+reproduce (717.12 here), and **historically the cap is worth 190× on the mean and 775× on the worst
+date, not 18×.** A position bounded by 9.14 units of notional across five years is a position a risk
+system can sign off; one reaching 7,081 is not. **This is a real, large, correctly-claimed benefit
+and it is the only one in this note.** It is also the benefit round 3 already knew about — nothing in
+§§3–5 adds to it, and §§3.3–3.5 say what it costs.
 
 ## 4. THE KEY TEST — does the margin actually thicken?
 

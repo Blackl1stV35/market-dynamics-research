@@ -1,0 +1,74 @@
+R0  BTC call-spread walk-forward, 275 dates, n = 96, step 7 d
+    payoffs naked, m4, m2;  forwards fut, futlock
+
+R1  the model-free band, historical distribution (identical across cost
+    bundles -- the band is frictionless by construction)
+    payoff    mean width  x naked  mean w/mid   p5 width  p95 width   mean sup   mean inf
+    naked        3.9537%   1.000x      0.3614    2.5381%    5.7441%   0.129720   0.090183
+    m4           5.2476%   1.327x      0.5126    3.1304%    8.2508%   0.127445   0.074969
+    m2           6.6530%   1.683x      0.7055    4.0598%   10.2534%   0.126892   0.060362
+
+R2  the FRICTIONLESS superhedge slack -- the pathwise margin itself, with
+    no cost model in it at all.  This is the quantity round 4 section 6.1
+    showed has a 1st percentile of +0.1 bp for the naked call.
+    payoff        mean    median       p25       p10        p5        p1       min  (bp of notional)
+    naked        175.4     119.5      28.3       7.5       4.1       0.2      -0.2
+    m4           158.3     115.0      24.3       5.9       0.5    -470.2   -1315.5
+    m2           276.7     127.0      28.3       6.6       0.8    -417.9    -906.5
+
+R3  the TOLERANCE CURVE: trials pushed below zero by a flat toll of size t.
+    Round 4's decisive number was that the naked call needs total costs
+    under 0.1 bp to keep its 3/275 record.  The capped structure's own
+    number is in the same row of this table.
+     toll bp        naked           m4           m2
+           0     1 ( 0.4%)     8 ( 2.9%)     9 ( 3.3%)
+           5    19 ( 6.9%)    26 ( 9.5%)    24 ( 8.7%)
+          10    31 (11.3%)    37 (13.5%)    35 (12.7%)
+          20    53 (19.3%)    58 (21.1%)    54 (19.6%)
+          29    71 (25.8%)    77 (28.0%)    70 (25.5%)
+          40    81 (29.5%)    86 (31.3%)    83 (30.2%)
+          60    95 (34.5%)    98 (35.6%)    94 (34.2%)
+         100   128 (46.5%)   130 (47.3%)   124 (45.1%)
+         150   152 (55.3%)   155 (56.4%)   149 (54.2%)
+         200   181 (65.8%)   185 (67.3%)   181 (65.8%)
+
+R4  THE HEADLINE -- superhedge slack NET OF COSTS, round 3's cost model
+    unchanged, round 4's dated-futures forwards.  Compare directly with
+    round 4 section 4.5, whose `futlock` fees+funding row is 53/275 (19.3%).
+    payoff   variant  bundle           mean bp       loss       %     p5 bp     p1 bp   worst bp
+    naked    fut      fees_only          146.0   72/275     26.2%     -26.1     -31.3      -35.6
+    naked    fut      fees_funding       173.4   38/275     13.8%     -26.2     -65.8      -94.3
+    naked    fut      harshest           129.9   82/275     29.8%     -68.4    -112.4     -136.4
+    naked    futlock  fees_only          140.1   79/275     28.7%     -31.7     -38.7      -46.6
+    naked    futlock  fees_funding       155.8   53/275     19.3%     -26.0     -72.6      -95.9
+    naked    futlock  harshest           110.5   97/275     35.3%     -71.0    -116.6     -142.2
+
+    m4       fut      fees_only          128.5   79/275     28.7%     -29.1    -496.6    -1344.9
+    m4       fut      fees_funding       155.5   46/275     16.7%     -45.2    -487.5    -1331.7
+    m4       fut      harshest           111.7   90/275     32.7%     -91.8    -529.2    -1373.0
+    m4       futlock  fees_only          126.4   82/275     29.8%     -31.3    -501.6    -1348.3
+    m4       futlock  fees_funding       143.7   51/275     18.5%     -27.6    -526.4    -1365.2
+    m4       futlock  harshest            98.8   96/275     34.9%     -74.1    -569.1    -1407.4
+
+    m2       fut      fees_only          243.7   76/275     27.6%     -32.0    -451.2     -943.0
+    m2       fut      fees_funding       270.3   44/275     16.0%     -44.3    -444.2     -937.1
+    m2       fut      harshest           223.1   91/275     33.1%     -91.7    -491.1     -984.4
+    m2       futlock  fees_only          242.3   77/275     28.0%     -33.7    -454.1     -944.9
+    m2       futlock  fees_funding       259.2   54/275     19.6%     -26.4    -465.5     -953.3
+    m2       futlock  harshest           210.9  100/275     36.4%     -73.9    -513.0    -1001.2
+
+R5  the measure-free check -- the realised mean payoff must sit inside the
+    mean model-free band, under EVERY measure, for every payoff.
+    payoff      mean inf  mean payoff    mean sup  inside?  sup/mean  sigma below sup
+    naked       0.090183     0.118822    0.129720      YES     1.092            1.32
+    m4          0.074969     0.118816    0.127445      YES     1.073            1.04
+    m2          0.060362     0.107036    0.126892      YES     1.186            2.92
+
+R6  the dual's dynamic position, over the 275 dates -- round 3's live-chain
+    18x reduction, checked historically.
+    payoff     mean D max     median        p95   worst date  mean D(atm)  mean contracts
+    naked          717.12      98.05    3560.73      7081.11                        8.758
+    m4               3.77       3.50       5.15         9.14                        8.817
+    m2               2.81       2.74       3.42         5.58                        9.514
+
+    -> results_crypto/spread_report_btc.json
