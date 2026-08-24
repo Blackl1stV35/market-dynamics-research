@@ -21,7 +21,10 @@ import numpy as np
 from p19e_backtest import nw_se
 from p19e_deribit import RES, dump_log, log
 
-CCY = "btc"
+# Currency (round-4-final-cleanup): argv[1] extends the identical reporting
+# to ETH's `fwd_backtest_eth.json`; default preserves the original BTC-only
+# invocation.
+CCY = sys.argv[1] if len(sys.argv) > 1 else "btc"
 LAG = 17                       # round 2's own Newey-West lag for 275 dates
 
 with open(os.path.join(RES, f"fwd_backtest_{CCY}.json")) as f:

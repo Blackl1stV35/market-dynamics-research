@@ -44,7 +44,6 @@ from p19h_futcurve import (BAR_LAG_DAYS, forwards_from_futures, load_futures,
 from p19h_variants import (MKT_PERP_REL_SPREAD, forwards, futures_programme,
                            leg_rates, perp_programme)
 
-CCY = "btc"
 NGRID = int(sys.argv[1]) if len(sys.argv) > 1 else 96
 STEP = int(sys.argv[2]) if len(sys.argv) > 2 else 7
 VARIANTS = (sys.argv[3].split(",") if len(sys.argv) > 3 else
@@ -59,6 +58,12 @@ NPARTS = int(sys.argv[5]) if len(sys.argv) > 5 else 1
 # clobbering a completed sweep; `run_fwd_vmerge.py` folds the tagged file's
 # variant columns back into the main record set, date by date.
 OUTTAG = sys.argv[6] if len(sys.argv) > 6 else ""
+# Currency (round-4-final-cleanup): originally hard-coded to "btc".  ETH
+# inherited round 2's one-day-look-ahead forward (never re-solved with this
+# script); argv[7] extends the identical sweep to it, reading
+# `data_crypto/eth_dated_futures_daily.json` / `eth_perp_daily.json` instead
+# of the btc files.  Default preserves every pre-existing invocation verbatim.
+CCY = sys.argv[7] if len(sys.argv) > 7 else "btc"
 SHAPE_EXP = date(2026, 9, 25)
 H1D, H2D = 30, 60
 Z = (SPX_FS["k"] - 1.0) / leg_sigma(SPX_FS["T1"], SPX_FS["T2"], SPX_FS["fwd_vol"])
@@ -72,8 +77,9 @@ ix = load_index(CCY)
 ds = sorted(ix)
 pos = {d: i for i, d in enumerate(ds)}
 cd = daily_carry(ix, ds)
-by_date, fmeta = load_futures()
-perp = load_perp_closes()
+DATA_CRYPTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data_crypto")
+by_date, fmeta = load_futures(os.path.join(DATA_CRYPTO, f"{CCY}_dated_futures_daily.json"))
+perp = load_perp_closes(os.path.join(DATA_CRYPTO, f"{CCY}_perp_daily.json"))
 dates = [d for d in sorted(dv) if d in pos]
 
 log(f"L0  {CCY.upper()} forward-construction sweep, n = {NGRID}, step {STEP} d, "
@@ -237,7 +243,7 @@ log("")
 log("L0  HARNESS EQUIVALENCE -- variant `r2` must reproduce round 3's committed")
 log("    per-date records, which were produced by a DIFFERENT script")
 log("    (`run_fee_backtest.py`), on every field this round recomputes.")
-ref_path = os.path.join(RES, "fee_backtest_btc.json")
+ref_path = os.path.join(RES, f"fee_backtest_{CCY}.json")
 if "r2" in VARIANTS and os.path.exists(ref_path):
     with open(ref_path) as f:
         ref = {r["t"]: r for r in json.load(f)["records"]}

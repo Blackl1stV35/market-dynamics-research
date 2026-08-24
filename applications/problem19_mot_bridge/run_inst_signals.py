@@ -28,6 +28,17 @@ distribution on ALL 275 backtest dates.
 
 S3 dumps every candidate signal, ex-ante and ex-post alike, clearly labelled, so
 that section 2's filter sweep can be run on both and the difference reported.
+
+ROUND-4-FINAL-CLEANUP FIX (see `final_cleanup_notes.md`): `solve()` built its
+own forward from `cdd[i]` -- day t's OWN funding print, not complete until
+24:00 UTC of day t -- reintroducing round 2's original one-day look-ahead (D2)
+that `p19h_forward.py` / `deribit_btc_forward_construction_fix.md` section 1.4
+already diagnosed and fixed elsewhere in this thread.  Both independent
+institutional-synthesis audits found it; audit 1 patched a COPY and measured
+<0.5% relative impact on the actual filter signal (`xa_nu_mean`).  This round
+applies the fix (`cdd[i]` -> `est_last(cdd, i)`, i.e. `cdd[i-1]`) directly to
+this committed file and reruns the full 275-date computation to confirm that
+finding rather than take it on faith.
 """
 import json
 import os
@@ -42,7 +53,7 @@ from p19e_deribit import RES, dump_log, load_chain, log, spot_index
 from p19e_hedge import calibrate_to_dvol, leg_hedge
 from p19f_shortchain import (SPX_FS, cached_marginals, fit_slices_cached,
                              leg_sigma)
-from p19h_forward import daily_carry
+from p19h_forward import daily_carry, est_last
 from p19i_core import load_btc
 
 CCY = "btc"
@@ -80,12 +91,25 @@ C5_DATES = [d for d in dates[::34]][:8]
 
 
 def solve(d, ixx, cdd):
-    """everything the LP produces at date d off the given index/carry panel."""
+    """everything the LP produces at date d off the given index/carry panel.
+
+    Round-4-final-cleanup fix: this used to read `cdd[i]` -- day t's OWN
+    funding sum, not complete until 24:00 UTC of day t -- which is exactly
+    round 2's original one-day look-ahead (D2, `deribit_btc_forward_construction_fix.md`
+    section 1.4), reintroduced here because this module imports `daily_carry`
+    directly rather than `p19h_forward.est_last`.  Found independently by both
+    institutional-synthesis audits; `cdd[i - 1]` (round 4's own `est_last`) is
+    the minimal fix and is what `S_t = ixx[ds[i-1]][0]` already uses, so the
+    forward's rate and its own S_t now come from the same, fully-observed
+    day.  Materiality re-confirmed after this fix on the full 275-date run
+    (see `final_cleanup_notes.md`): audit 1's <0.5%-relative finding, on a
+    patched COPY, holds on the actual committed rerun.
+    """
     i = pos[d]
     if i == 0 or i + H2D - 1 >= len(ds):
         return None
     S_t = ixx[ds[i - 1]][0]
-    carry = float(cdd[i])
+    carry = est_last(cdd, i)
     F_W, F_E = S_t * np.exp(carry * H1D), S_t * np.exp(carry * H2D)
     c = calibrate_to_dvol(TH0, dv[d] / 100.0)
     if c is None:
