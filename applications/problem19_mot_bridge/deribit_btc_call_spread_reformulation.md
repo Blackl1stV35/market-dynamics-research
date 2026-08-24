@@ -556,7 +556,101 @@ number above should be read inside:
 
 ## 7. ETH and the joint book
 
-## 8. Honest audit
+## 8. Honest audit — everything that is wrong, weak, or unverified
+
+**A1. Every caveat of rounds 1–5 is inherited unchanged**, because the data, the extraction, the LP,
+the cost model, the forward construction and the 275 dates are all theirs. In particular: the
+historical smile *shape* is frozen at 2026-08-23 and only its *level* is real (round 2 A4); the
+historical leg is 30 days while the live one is 35; the 60-day slice is the 30-day one with total
+variance doubled; there is no historical option chain, hence no intra-life marks and no historical
+bid–ask (round 2 A3, round 5 §0.1); and Deribit's 2021–22 spreads were certainly wider than 2026's,
+so the historical side of any spread comparison is indicative only.
+
+**A2. THE BIGGEST ITEM IN THIS AUDIT, and it is not buried: a large part of §3's tail is
+DISCRETISATION, not economics.** §8.1 measures it directly and §3's readings are corrected there.
+The 275-date walk-forward runs at `n = 96` — round 2's own historical grid, chosen so this round's
+naked column reproduces round 4's committed records bit-for-bit — and at that grid the *capped*
+payoff's continuum extension is not safe. Anyone quoting §3.3's `−1315.5 bp` or §3.5's `−1365.2 bp`
+without §8.1 attached is quoting a grid artefact.
+
+**A3. The market benchmark moved 1.5× overnight, which is larger than the effect being measured.**
+Round 2's 2026-08-23 median 30OCT26 spread was 0.1000% of spot; the same expiry on 2026-08-24 is
+0.1500%. §5.2 handles this by making every conclusion at a single instant with a shared denominator,
+and by printing round 2's frozen ratio in italics as "not used". But it is a warning about the whole
+programme: **a "33×" and a "22×" measured a day apart on the same instrument are the same
+measurement**, and rounds 2–5's spread multiples all carry that sensitivity.
+
+**A4. The listed call spread is a fixed-strike vertical at one expiry; this round's structure is a
+forward-start vertical across two.** They are not the same instrument and the comparison is round 2
+§3.1's kind of comparison — the closest real market for the closest real product family, and a
+**lower bound** on what the exotic would face. It is a *tighter* lower bound than round 2's, because
+the family now matches (two legs against two legs); it is not the exotic's own quote, and no free
+data contains one.
+
+**A5. There is exactly ONE listed call spread in the entire BTC combo book.** `n = 1`. The four
+other verticals are put spreads, and three of those are 0.5–3-day near-ATM structures whose relative
+spreads (59–77% of premium) are useless as benchmarks. So §5's decisive denominator rests on a single
+instrument, `BTC-CS-25SEP26-78000_88000`, with a quoted volume of 0.1 BTC. Its *absolute* spread
+(0.1500% of spot) coincides with the median vanilla's, which is corroborating; its *relative* spread
+(4.29%) rests on its own mid alone.
+
+**A6. The `m`-matched row is `m = 1` because that is what the market lists, and this is the one
+place where the choice of comparison changes the sign of nothing but the size of a lot.** At the cap
+width round 3 headlined (`m = 4`) the deterioration is 22.2× → 28.1×; at the cap width the market
+actually quotes (`m ≈ 1.05`) it is 22.2× → 40.0×. Both are reported. Neither is an improvement, so
+the choice does not affect the verdict — but a reader taking one number away should take the one that
+matches the instrument, which is the worse one.
+
+**A7. The historical `m` grid is coarser than the live one.** The live chain is priced at
+`m ∈ {4, 3, 2, 1.5, 1}`; the 275-date walk-forward runs only `m ∈ {4, 2}` plus the naked control,
+because each extra cap costs two LP solves per date (≈ 12 minutes of the ≈ 45-minute run). `m = 1`,
+which is the market-matched width, is therefore **priced but never backtested**. Since `m = 1` is
+strictly worse than `m = 2` on every live-chain metric and `m = 2` is already no better than naked
+historically, this is unlikely to hide a favourable case — but it is not measured, and it is recorded
+as NOT DONE.
+
+**A8. The LP dual is measurably less clean under the capped payoff.** `run_spread_tightness.py`
+records a worst node-level slack of **−2.03e−05** for `m = 4` at `n = 96`, against **−2.27e−09** for
+the naked call on the identical dates. That is 10,000× larger and it is not machine precision: the
+call-spread payoff is flat above `k₂`, which makes the LP's optimal face higher-dimensional and its
+dual correspondingly less determined. It clears at `n = 192` (`−5.8e−11`, `run_spread_c6.py`), so it
+is a conditioning symptom of the same grid problem as A2, not an independent defect — but round 3
+§6.2's claim that *"node-level domination stays exact at 1e−16"* was measured on the **live chain
+only** and does not hold uniformly over the historical panel at `n = 96`.
+
+**A9. ETH runs on round 2's `r2` forward, which carries round 4's one-day look-ahead.** The dated-
+futures archive was pulled for BTC only, so `fut`/`futlock` do not exist for ETH; `run_spread_backtest.py`
+now **refuses** to run them for a non-BTC currency rather than silently feeding BTC futures into an
+ETH trial. Round 5's own ETH treatment made the same choice for the same reason, and round 4 measured
+the peek as worth ~26 bp of funding-forecast dispersion **in the flattering direction**. ETH's
+absolute numbers are therefore mildly optimistic. The *comparison* between payoffs is unaffected,
+because both payoffs use the same forward.
+
+**A10. `n = 288` and finer were not attempted on the full panel.** Round 2's own C6 needed `n = 288`
+for its capped/floored cliquet and abandoned it on paging (7.3 GB laptop); the same wall is hit here.
+§8.1 refines only the offending trials, which is enough to answer the question asked but is **not**
+a full re-run of the walk-forward at a safe grid. A full `n = 192` 275-date sweep is the obvious
+missing experiment and is recorded as NOT DONE.
+
+**A11. The naked control shows 1/23 continuum violations in `C6'` at `n = 96` and `n = 192`, where
+round 2 reported 0/14 at `n = 48`–`192`.** This is not a contradiction: `C6'` runs a *different*
+subsample (23 twelve-weekly dates against round 2's 14) and the violation is **−0.019 bp and
+−0.013 bp**, i.e. two hundredths of a basis point — round 2's own worst *positive* slack was
+`+0.000229`, the same order. The honest statement is that the naked call's extension error is
+**O(0.01 bp)** and the capped one's is **O(100 bp)** at the same grid, which is the comparison the
+table exists to make.
+
+**A12. The portfolio treatment inherits round 5's settlement accounting.** P&L is recognised at
+settlement, there are no intra-life marks, and the book therefore cannot show a mark-to-market
+drawdown. Round 5 §4 says what that costs; nothing here improves it. The quarterly loss
+probabilities in §6 are settlement-window probabilities, not the probability a risk manager sees on
+a screen.
+
+**A13. Nothing in this round re-examines whether `sup` is the right price to sell at.** The entire
+programme measures "the P&L of a desk selling at `sup`" (round 5 §0.1), and §5 measures how far
+`sup − inf` is from a quotable width. Neither says what a desk should actually charge, because that
+requires a model, which is the thing model-free pricing is trying to avoid. This is the structural
+limit of the whole applied bridge and it is not a defect of this round.
 
 ## 9. Verdict
 
