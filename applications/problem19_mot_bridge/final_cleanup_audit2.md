@@ -4,7 +4,7 @@
 item 2 of the round's task (the `run_inst_signals.py` look-ahead fix) is
 complete and independently re-derived here from raw data — CONFIRMED. Item 1
 (the ETH forward-construction fix) is well started but **not finished**: its
-own required before/after backtest comparison is only 36% computed and sits
+own required before/after backtest comparison is only ~25% computed and sits
 uncommitted, and `final_cleanup_notes.md` — the file the round's task asked
 for and the file its own commit messages repeatedly point to — **does not
 exist anywhere in the repository**. This round should not be treated as
@@ -16,7 +16,7 @@ Independent re-derivation, not a re-read of the build agent's tables (there
 were none to re-read — see §2). Everything below with a number in it was
 computed fresh in this session, either as a full re-run (item 2, full
 275-date panel, two ways) or an explicitly-labelled partial subsample (item
-1's backtest, 35/96 dates, all inherited from the build agent's own
+1's backtest, 35/142 dates, all inherited from the build agent's own
 uncommitted intermediate file — used as raw input, independently
 re-aggregated, not taken on faith). No result below was copied from a
 document written by the build agent.
@@ -181,7 +181,11 @@ All of §4.1's numbers check out exactly against the commit message.
 
 The round's task explicitly asked for "*the full cost-adjusted walk-forward
 that follows*" — i.e. `run_fwd_backtest.py`'s r2-vs-`futlock` sweep, merged
-across all 96 candidate ETH dates and reported the same way round 3 reported
+across all 142 candidate ETH dates (independently recomputed candidate-date
+count below -- not the `ngrid=96` LP grid-resolution parameter, which is a
+different number that appears in the same JSON and is easy to mistake for a
+date count; an earlier draft of this note made exactly that mistake and is
+corrected here) and reported the same way round 3 reported
 it for BTC (§4's M4 headline table: mean net bp, loss-date count, p5,
 worst). **This was not completed.**
 
@@ -192,7 +196,9 @@ $ git status --porcelain
 ```
 
 Both files are **untracked** (never committed, never pushed) and contain
-only **part 1 of 4** — candidate dates 0..34 of 96, i.e. **35/96 (36%)** of
+only **part 1 of 4** — candidate dates 0..34 of **142** (verified directly:
+`len([d for d in sorted(dv) if d in pos][::14])` on ETH's own dvol/index
+panel = 142, matching auditor 1's independent count), i.e. **35/142 (25%)** of
 the sweep, covering only 2021-03-24 .. 2022-07-13 (the earliest ~16 months
 of the panel). The log's own last line: `part 1/4 -> fwd_backtest_eth_
 part0.json (35 dates; merge with run_fwd_merge.py)` — `run_fwd_merge.py` was
@@ -204,8 +210,8 @@ connection issues), mid-way through part 1 of a planned 4-part sweep.
 
 ### 4.3 My own partial check (clearly not a substitute for §4.2)
 
-Given the full sweep already cost ~2412s (~40 min) for 35/96 dates
-(≈69s/date), completing the remaining 61 dates plus merge/report would run
+Given the full sweep already cost ~2412s (~40 min) for 35/142 dates
+(≈69s/date), completing the remaining 107 dates plus merge/report would run
 well past 90–120 minutes of LP-heavy compute on this 7.3GB machine. Per this
 session's own stated discipline, I am **declining to complete it** — that is
 build work finishing an unfinished round, not audit work, and the time/RAM
@@ -222,13 +228,13 @@ net funding" bundle):
 
 **This is not a full-panel result and I am not treating it as one.** These
 35 dates are the earliest, most volatile slice of the panel (2021 DeFi/NFT
-boom era, wide DVOL), not a representative draw of the eventual 96-date
+boom era, wide DVOL), not a representative draw of the eventual 142-date
 sample — mean net bp here (~280-300bp) is roughly double BTC's full-panel
 275-date headline (~156-161bp), which by itself shows this subsample is not
 comparable to a finished panel. For what it's worth, on this slice
 `futlock` does not look worse than `r2` (opposite in direction to one line
 of BTC's decomposition, where `futlock` paid ~6bp more in unnetted futures
-fees) — but I draw no conclusion from that about the missing 61/96 dates,
+fees) — but I draw no conclusion from that about the missing 107/142 dates,
 and neither should anyone reading this.
 
 ### 4.4 Item 1 conclusion
@@ -237,7 +243,7 @@ and neither should anyone reading this.
 diagnostics) is done correctly and independently verified. The
 economically load-bearing deliverable — a full-panel before/after
 cost-adjusted comparison for ETH, analogous to round 3's BTC table — is
-**not done**, sits as an uncommitted 36%-complete fragment, and was never
+**not done**, sits as an uncommitted ~25%-complete fragment, and was never
 written up.
 
 ## 5. Does either fix change a previously reported conclusion?
@@ -271,7 +277,7 @@ added by this branch.
 ## 7. Recommendation
 
 Do not close this thread yet. To actually finish the round as specified:
-1. Run the remaining 61/96 ETH `run_fwd_backtest.py` dates (parts 2-4),
+1. Run the remaining 107/142 ETH `run_fwd_backtest.py` dates (parts 2-4),
    `run_fwd_merge.py` them with `part0`, and `run_fwd_report.py` for a real
    ETH M4 headline table.
 2. Write `final_cleanup_notes.md` with both items' verified before/after
