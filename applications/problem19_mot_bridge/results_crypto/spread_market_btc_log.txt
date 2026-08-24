@@ -1,0 +1,35 @@
+N1  BTC -- the real listed OPTION-COMBO book, pulled 2026-08-24T02:44:43Z, spot index 77,444.25
+    11 listed option combos; the verticals (CS = call spread, PS = put spread) are the ones with a real two-leg market
+
+    instrument                               bid       ask       mid  spr/spot   spr/mid  legged spr/spot  combo/legged
+    BTC-PS-25SEP26-80000_75000            0.0322    0.0334    0.0328   0.1200%     3.66%          0.3500%         0.34x
+    BTC-CS-25SEP26-78000_88000            0.0342    0.0357    0.0350   0.1500%     4.29%          0.2000%         0.75x
+    BTC-PS-25AUG26-75000_74500            0.0004    0.0009    0.0006   0.0500%    76.92%          0.0800%         0.62x
+    BTC-PS-27AUG26-74000_73500            0.0006    0.0011    0.0009   0.0500%    58.82%          0.0800%         0.63x
+    BTC-PS-27AUG26-73500_73000            0.0004    0.0009    0.0006   0.0500%    76.92%          0.0800%         0.63x
+
+    NOTE ON UNITS.  Deribit quotes options in BTC with contract size 1 BTC,
+    and round 1's convention S1 established `price_USD = price_BTC x spot`.
+    So a combo spread of 0.0014 BTC is 0.0014 x spot USD on 1 BTC of
+    notional, i.e. exactly 0.14% OF SPOT -- the BTC-denominated quote IS
+    the fraction-of-notional number, with no conversion.
+
+N2  what a two-leg vertical costs against a single vanilla, on the SAME chain
+    instrument                          days  combo spr  median vanilla  combo/vanilla  legged/vanilla
+    BTC-PS-25SEP26-80000_75000            32    0.1200%         0.1500%          0.80x           2.33x
+    BTC-CS-25SEP26-78000_88000            32    0.1500%         0.1500%          1.00x           1.33x
+    BTC-PS-25AUG26-75000_74500             1    0.0500%         0.1500%          0.33x           0.53x
+    BTC-PS-27AUG26-74000_73500             3    0.0500%         0.1000%          0.50x           0.80x
+    BTC-PS-27AUG26-73500_73000             3    0.0500%         0.1000%          0.50x           0.80x
+
+N3  WHICH `m` IS A LISTED CALL SPREAD?  -- the cap width of each listed
+    vertical in units of ITS OWN leg standard deviation, so the comparison
+    can be made at matched cap width and not only at round 3's m = 4.
+    instrument                                  F    K1/F    K2/F   atm iv   sigma_T  (K2-K1)/K1  = m sigma
+    BTC-PS-25SEP26-80000_75000            77839.9  1.0278  0.9635    41.4%    12.24%      -6.25%      -0.51
+    BTC-CS-25SEP26-78000_88000            77839.9  1.0021  1.1305    41.4%    12.24%      12.82%       1.05
+    BTC-PS-25AUG26-75000_74500            77457.1  0.9683  0.9618    52.8%     2.76%      -0.67%      -0.24
+    BTC-PS-27AUG26-74000_73500            77507.1  0.9548  0.9483    49.3%     4.47%      -0.68%      -0.15
+    BTC-PS-27AUG26-73500_73000            77507.1  0.9483  0.9418    49.3%     4.47%      -0.68%      -0.15
+
+    -> results_crypto/spread_market_btc.json

@@ -1,0 +1,24 @@
+J1  BTC CALL-SPREAD walk-forward, n = 96, step 70 d, leg [t+30d, t+60d]
+    payoffs: naked, m4   (k2 = k1 + m * sigma_leg)
+    forward variants: fut, futlock
+    costs: round 3's `p19g_costs` imported UNCHANGED
+
+    [0/29] 2021-03-24 dvol=84.8 k=0.8917 sup=0.182783 fees=30.7bp [39s]
+
+    28 usable dates, 2021-03-24 .. 2026-05-27, 152s
+
+J1  HARNESS EQUIVALENCE -- the `naked` payoff under `futlock` must reproduce
+    round 4's committed per-date records, produced by a DIFFERENT script
+    (`run_fwd_backtest.py`) on the identical inputs.
+    28 dates matched against round 4's own records
+    field                        max |diff|    this round mean    round 4 mean
+    fut.sup                       0.000e+00        0.130910219     0.130910219
+    fut.inf                       0.000e+00        0.090979609     0.090979609
+    fut.slack_up                  0.000e+00        0.012859059     0.012859059
+    fut.sup_fees                  0.000e+00        0.002975580     0.002975580
+    fut.sup_fund_net              0.000e+00       -0.002891502    -0.002891502
+    fut.sup_delta                 0.000e+00        1.335521468     1.335521468
+    fut.sup_delta_max             0.000e+00      876.982108767   876.982108767
+    payoff                        0.000e+00        0.104454906     0.104454906
+
+    raw records -> results_crypto/spread_backtest_btc_smoke.json
