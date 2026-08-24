@@ -346,7 +346,8 @@ for m in MS:
         f"{row['over_vanilla_r2']:8.1f}x | {row['over_vanilla_today']:8.1f}x "
         f"{(('%8.1fx' % row['over_legged']) if lg else '     n/a'):>9} "
         f"{(('%10.1fx' % row['over_listed_cs']) if CSrow else '       n/a'):>11} | "
-        f"{row['rel_over_vanilla_today']:11.1f}x {row['rel_over_listed_cs']:7.1f}x")
+        f"{row['rel_over_vanilla_today']:11.1f}x "
+        f"{(('%6.1fx' % row['rel_over_listed_cs']) if CSrow else '    n/a'):>7}")
 
 if CSrow:
     log("")
