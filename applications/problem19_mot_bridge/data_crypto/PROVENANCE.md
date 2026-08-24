@@ -50,3 +50,23 @@ USD vanilla. The premium, however, is paid in BTC **today**, so
 
 `p19e_deribit.py` does not take this on faith: it fits put–call parity under both conversions and
 reports which one is consistent (S1 of the note).
+
+## Addendum — crypto round 6 (`deribit_btc_call_spread_reformulation.md`)
+
+Six files were added by a **third pull**; everything above is untouched.
+
+**Pull timestamp: 2026-08-24T02:44:43Z**, by `../p19j_fetch_market.py`, from the same
+**public, unauthenticated** base URL `https://www.deribit.com/api/v2/public/`. No API key,
+secret, token or account credential was used, and none is stored here.
+
+| file | endpoint | content |
+|---|---|---|
+| `btc_book_summary_option_combos.json`, `eth_book_summary_option_combos.json` | `get_book_summary_by_currency(currency=BTC/ETH, kind=option_combo)` | Deribit's live **listed option-combo** book — multi-leg strategy instruments (`CS` call spread, `PS` put spread, `STRG` strangle, `ICOND` iron condor, `CDIAG`/`CCAL`/`PCAL` diagonals and calendars) with their **own order books and their own quoted bid/ask**. 11 BTC combos, 10 ETH. This is what makes round 6's benchmark apples-to-apples: a model-free call-spread band can be compared against a **real call spread's real quoted spread** rather than against a single vanilla's. |
+| `btc_book_summary_options_r6.json`, `eth_book_summary_options_r6.json` | `get_book_summary_by_currency(kind=option)` | the vanilla chains **re-pulled at the same instant** as the combos, so a combo quote and its own legs' quotes are simultaneous. 998 BTC and 888 ETH instruments. |
+| `btc_index_r6.json`, `eth_index_r6.json` | `get_index_price` | spot index at that instant (BTC 77,444.25, ETH 2,445.99) |
+
+**Why the chain was re-pulled rather than reused.** The round-1 chain is dated 2026-08-23T02:09:00Z
+and the combos are 2026-08-24T02:44:43Z. Round 6 §5.2 measures the median quoted spread on the
+2026-10-30 expiry moving **0.1000% → 0.1500% of spot in that one day** — a 1.5× move, larger than
+the effect the round is measuring — so mixing the two pulls in one ratio would have been a real
+defect. Every conclusion in round 6 §5 uses one pull for both numerator's benchmark and denominator.
