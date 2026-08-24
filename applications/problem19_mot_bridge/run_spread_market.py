@@ -239,13 +239,26 @@ chain2 = [r for r in rows_r6 if r["expiry"] == E2 and r["cp"] == "C"
 F2_live = fut_of.get(E2, FE)
 allK = sorted({r["K"] for r in chain2})
 byK = {r["K"]: r for r in chain2}
-med2 = float(np.median([r["ask"] - r["bid"] for r in rows_r6
-                        if r["expiry"] == E2 and r["bid"] and r["ask"]
-                        and 0.85 <= r["K"] / F2_live <= 1.15]))
+_w2 = [r for r in rows_r6 if r["expiry"] == E2 and r["bid"] and r["ask"]
+       and 0.85 <= r["K"] / F2_live <= 1.15]
+med2 = float(np.median([r["ask"] - r["bid"] for r in _w2]))
+med2_rel = float(np.median([(r["ask"] - r["bid"]) / (0.5 * (r["ask"] + r["bid"]))
+                            for r in _w2]))
 log(f"    {E2} chain: {len(chain2)} two-sided call quotes, strikes "
     f"{min(allK):,.0f} .. {max(allK):,.0f}, F = {F2_live:,.1f}")
 log(f"    its own median quoted vanilla spread today = {100*med2:.4f}% of spot "
-    f"(round 2 measured {100*0.001:.4f}% on the same expiry on 2026-08-23)")
+    f"/ {100*med2_rel:.2f}% of premium ({len(_w2)} OTM quotes in "
+    f"kappa in [0.85, 1.15])")
+log("")
+log("    ** A BENCHMARK-DRIFT WARNING, AND IT IS LARGE. ** Round 2 measured the")
+log(f"    median spread on this SAME expiry at 0.1000% of spot / 2.53% of premium")
+log(f"    on 2026-08-23.  One day later it is {100*med2:.4f}% / {100*med2_rel:.2f}%.")
+log("    So a ratio computed against round 2's frozen 0.1000% is NOT comparable")
+log("    with one computed against today's book: the denominator moved by")
+log(f"    {med2/0.001:.2f}x overnight, which is larger than the entire effect this")
+log("    round is trying to measure.  EVERY comparison in N5 that is used to")
+log("    draw a conclusion is therefore made at ONE instant, with the naked call")
+log("    and the call spread sharing the same denominator.")
 log("")
 
 
@@ -302,8 +315,14 @@ log("N5  THE DECISIVE COMPARISON -- the model-free band as a multiple of what a"
 log("    real market charges, in three benchmarks, all real quotes, none chosen")
 log("    after the fact.")
 log("")
-log(f"    {'structure':22} {'band':>9} {'w/mid':>7} | {'/vanilla':>9} "
-    f"{'/legged':>9} {'/listed CS':>11} | {'rel /vanilla':>13} {'rel /CS':>9}")
+log("    All FOUR right-hand columns are same-instant (2026-08-24 book).  The")
+log("    `r2 vanilla` column, against round 2's frozen 2026-08-23 quote, is")
+log("    printed FIRST and for continuity ONLY -- it is not comparable and is")
+log("    not used in any conclusion.")
+log("")
+log(f"    {'structure':22} {'band':>9} {'w/mid':>7} | {'[r2 van]':>9} | "
+    f"{'/vanilla':>9} {'/legged':>9} {'/listed CS':>11} | {'rel/vanilla':>12} "
+    f"{'rel/CS':>8}")
 med_r2 = BD["vanilla"]["median_spread_frac_spot"]
 rel_r2 = BD["vanilla"]["median_rel_spread"]
 N5 = {}
@@ -314,19 +333,20 @@ for m in MS:
     lg = LEG.get(m, {}).get("legged")
     nm = "naked call" if not np.isfinite(m) else f"call spread m = {m:g}"
     row = dict(m=m, width=r["width"], wom=r["wom"],
-               over_vanilla=r["width"] / med_r2,
+               over_vanilla_r2=r["width"] / med_r2,
+               over_vanilla_today=r["width"] / med2,
                over_legged=(r["width"] / lg) if lg else None,
                over_listed_cs=(r["width"] / CSrow["spread_frac_spot"]
                                if CSrow else None),
-               rel_over_vanilla=r["wom"] / rel_r2,
+               rel_over_vanilla_today=r["wom"] / med2_rel,
                rel_over_listed_cs=(r["wom"] / CSrow["rel_spread"]
                                    if CSrow else None))
     N5[str(m)] = row
     log(f"    {nm:22} {100*r['width']:8.4f}% {r['wom']:7.3f} | "
-        f"{row['over_vanilla']:8.1f}x "
+        f"{row['over_vanilla_r2']:8.1f}x | {row['over_vanilla_today']:8.1f}x "
         f"{(('%8.1fx' % row['over_legged']) if lg else '     n/a'):>9} "
         f"{(('%10.1fx' % row['over_listed_cs']) if CSrow else '       n/a'):>11} | "
-        f"{row['rel_over_vanilla']:12.1f}x {row['rel_over_listed_cs']:8.1f}x")
+        f"{row['rel_over_vanilla_today']:11.1f}x {row['rel_over_listed_cs']:7.1f}x")
 
 if CSrow:
     log("")
@@ -353,7 +373,9 @@ if CSrow:
 with open(os.path.join(RES, f"spread_market_{CCY}.json"), "w") as f:
     json.dump(dict(ccy=CCY, spot=S6, pulled=cstamp, verticals=VERT,
                    legged=LEG, decisive=N5, n_bound=NREF,
-                   listed_cs=CSrow, chain2_median_spread=med2), f,
+                   listed_cs=CSrow, chain2_median_spread=med2,
+                   chain2_median_rel_spread=med2_rel,
+                   r2_median_spread=med_r2, r2_median_rel_spread=rel_r2), f,
               indent=1, default=float)
 log("")
 log(f"    -> results_crypto/spread_market_{CCY}.json")

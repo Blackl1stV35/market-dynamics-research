@@ -32,4 +32,62 @@ N3  WHICH `m` IS A LISTED CALL SPREAD?  -- the cap width of each listed
     BTC-PS-27AUG26-74000_73500            77507.1  0.9548  0.9483    49.3%     4.47%      -0.68%      -0.15
     BTC-PS-27AUG26-73500_73000            77507.1  0.9483  0.9418    49.3%     4.47%      -0.68%      -0.15
 
+N4  THE LEGGED BENCHMARK, at the structure's OWN strikes, out of the real
+    2026-10-30 chain (round 2's own T_2 expiry) at the SAME instant as the
+    combo quotes.  A forward-start call spread is not listed anywhere; the
+    honest legged proxy is the two vanilla calls at k1 x F(T_1) and
+    k2 x F(T_1), which is the strike ladder a desk would warehouse.
+    2026-10-30 chain: 51 two-sided call quotes, strikes 40,000 .. 110,000, F = 78,097.8
+    its own median quoted vanilla spread today = 0.1500% of spot / 2.50% of premium (46 OTM quotes in kappa in [0.85, 1.15])
+
+    ** A BENCHMARK-DRIFT WARNING, AND IT IS LARGE. ** Round 2 measured the
+    median spread on this SAME expiry at 0.1000% of spot / 2.53% of premium
+    on 2026-08-23.  One day later it is 0.1500% / 2.50%.
+    So a ratio computed against round 2's frozen 0.1000% is NOT comparable
+    with one computed against today's book: the denominator moved by
+    1.50x overnight, which is larger than the entire effect this
+    round is trying to measure.  EVERY comparison in N5 that is used to
+    draw a conclusion is therefore made at ONE instant, with the naked call
+    and the call spread sharing the same denominator.
+
+         m   K1 target    K1 used      spr1   K2 target    K2 used      spr2    legged  /vanilla
+       inf      72,309     72,000   0.2500%           -          -         -   0.2500%     1.67x
+       4.0      72,309     72,000   0.2500%     111,630    110,000   0.0600%   0.3100%     2.07x
+       3.0      72,309     72,000   0.2500%     101,800    102,000   0.1000%   0.3500%     2.33x
+       2.0      72,309     72,000   0.2500%      91,969     92,000   0.1000%   0.3500%     2.33x
+       1.5      72,309     72,000   0.2500%      87,054     87,000   0.1500%   0.4000%     2.67x
+       1.0      72,309     72,000   0.2500%      82,139     82,000   0.1000%   0.3500%     2.33x
+
+    A WARNING THIS TABLE CARRIES.  At m = 4 the upper strike lands near
+    111,630, far out of the money.  Deep-OTM crypto calls
+    are quoted at the exchange's minimum tick, so their ABSOLUTE spread is
+    small while their relative spread is enormous.  The legged benchmark is
+    therefore FLATTERING to wide caps in absolute terms and punishing in
+    relative terms; both columns are reported in N5 for that reason.
+
+N5  THE DECISIVE COMPARISON -- the model-free band as a multiple of what a
+    real market charges, in three benchmarks, all real quotes, none chosen
+    after the fact.
+
+    All FOUR right-hand columns are same-instant (2026-08-24 book).  The
+    `r2 vanilla` column, against round 2's frozen 2026-08-23 quote, is
+    printed FIRST and for continuity ONLY -- it is not comparable and is
+    not used in any conclusion.
+
+    structure                   band   w/mid |  [r2 van] |  /vanilla   /legged  /listed CS |  rel/vanilla   rel/CS
+    naked call               3.3351%   0.362 |     33.4x |     22.2x     13.3x       22.2x |        14.5x     8.4x
+    call spread m = 4        4.2101%   0.484 |     42.1x |     28.1x     13.6x       28.1x |        19.4x    11.3x
+    call spread m = 3        4.6900%   0.556 |     46.9x |     31.3x     13.4x       31.3x |        22.2x    13.0x
+    call spread m = 2        5.4028%   0.673 |     54.0x |     36.0x     15.4x       36.0x |        26.9x    15.7x
+    call spread m = 1.5      5.8884%   0.772 |     58.9x |     39.3x     14.7x       39.3x |        30.9x    18.0x
+    call spread m = 1        6.0031%   0.913 |     60.0x |     40.0x     17.2x       40.0x |        36.5x    21.3x
+
+    benchmarks used:  vanilla median (round 2's, 2026-08-23 2026-10-30 chain) = 0.1000% of spot / 2.53% of premium
+                      listed call spread BTC-CS-25SEP26-78000_88000 = 0.1500% of spot / 4.29% of premium, cap width m = 1.05 sigma
+
+    THE MATCHED-CAP ROW.  The listed spread's cap is 1.05 sigma wide, so the like-for-like model-free
+    row is m = 1, NOT round 3's headline m = 4:
+      band 6.0031% of notional  = 40.0x the listed spread's own quoted bid-ask
+      w/mid 0.913                    = 21.3x its own relative spread
+
     -> results_crypto/spread_market_btc.json
