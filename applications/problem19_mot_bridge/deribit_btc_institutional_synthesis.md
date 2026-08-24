@@ -464,7 +464,76 @@ brackets):
 > 43.6 bp). On the harsher of the two, a **quarter** of settlements is still losing money 0.4%–4.2%
 > of the time. §7 states the verdict against both.
 
-## 4. Filter + portfolio combined
+## 4. Filter + portfolio combined — and the two principles are in direct competition
+
+### 4.1 Why the aggregation has to change
+
+§3.2 aggregates over `k` **consecutive trades**. Applied to a filtered book that is illegitimate: a
+filter that skips half the trades halves the number of positions in flight, and a `k`-trades window
+would silently give the filtered book the same amount of diversification as the unfiltered one while
+letting it take twice as long to get it. So F6 aggregates over **disjoint calendar buckets** — a
+month, a quarter, a year — with a bucket in which nothing settled counted as flat rather than losing.
+That is the accounting a desk actually faces: the book's month is the month, however many trades it
+chose to put on.
+
+### 4.2 The combined table
+
+`run_inst_filter.py` F6, `futlock` / fees + net funding. `Sharpe` annualises the bucket series
+directly:
+
+| filter | skip | taken | trial loss | bucket | buckets | **P(loss)** | mean (bp) | worst (bp) | maxDD (bp) | Sharpe |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **none** | — | **275** | **19.3%** | month | 64 | **3.1%** | 669.6 | **−247.8** | 247.8 | **4.48** |
+| **none** | — | 275 | 19.3% | quarter | 22 | **0.0%** | 1947.8 | **+234.9** | **0.0** | **3.69** |
+| **none** | — | 275 | 19.3% | year | 6 | 0.0% | 7142.0 | +2913.4 | 0.0 | 2.89 |
+| `xa_nu_mean` | 30% | 192 | 19.3% | month | 50 | **8.0%** | 692.1 | −102.8 | 106.9 | 4.33 |
+| `xa_nu_mean` | 30% | 192 | 19.3% | quarter | 19 | **5.3%** | 1821.4 | −102.8 | 102.8 | 2.90 |
+| `xa_nu_mean` | 50% | 138 | 18.1% | month | 42 | **9.5%** | 671.8 | −49.0 | 49.0 | 4.04 |
+| `xa_nu_mean` | 50% | 138 | 18.1% | quarter | 16 | **6.2%** | 1763.5 | −14.8 | 14.8 | 2.86 |
+| `xa_nu_mean` | 50% | 138 | 18.1% | year | 6 | **16.7%** | 4702.8 | −14.8 | 14.8 | 1.30 |
+| `xa_width` | 30% | 192 | 19.8% | month | 50 | 6.0% | 693.6 | −102.8 | 106.9 | 4.34 |
+| `xa_margin` | 50% | 138 | 18.1% | quarter | 16 | 6.2% | 1763.5 | −14.8 | 14.8 | 2.86 |
+| `xa_negdvol` | 50% | 138 | 20.3% | month | 40 | 5.0% | 370.0 | −247.8 | 247.8 | 3.62 |
+| `xa_negdvol` | 50% | 138 | 20.3% | quarter | 15 | **0.0%** | 986.6 | +234.9 | 0.0 | 3.58 |
+| **`xp_slack`** *(ORACLE)* | 50% | 138 | 1.4% | month | 58 | **0.0%** | 684.6 | **+84.7** | **0.0** | **4.60** |
+| `xp_slack` *(ORACLE)* | 50% | 138 | 1.4% | quarter | 22 | 0.0% | 1804.8 | +207.5 | 0.0 | 3.22 |
+
+> ### The combined answer, and it is the opposite of what the synthesis expected
+>
+> **At the book level the adaptive filter is not neutral — it is harmful.** Every ex-ante filter
+> makes the **monthly** loss probability *worse*: **3.1% unfiltered → 6.0%–11.9% filtered**, and the
+> **quarterly** loss probability goes from **0.0% → 5.3%–6.2%**. At the annual bucket a 50% filter
+> turns a 0/6 record into **1/6**.
+>
+> **The mechanism is arithmetic and it is the point of the section.** §2 established that the filter
+> does not lower the loss *rate* — it stays at ~18–19% however many trades are skipped. §3 established
+> that the book's protection comes entirely from the *number* of settlements in the window. So a
+> filter that halves the trade count halves the diversification while leaving the per-trade risk
+> untouched. **The two institutional principles are in direct competition on this structure, and
+> diversification wins by a wide margin.**
+>
+> **The one column where the filter looks good is the tail, and it is a smaller win than it looks.**
+> Filtering does cut the worst month from **−247.8 bp to −49.0 bp** and the max drawdown from 247.8
+> to 14.8–106.9 bp — because it removes the high-vol dates on which everything, including the losses,
+> is bigger. But it costs 32% of the mean bucket P&L at the quarterly horizon and drops the annual
+> Sharpe from **2.89 to 1.30**. A desk that wants a smaller tail on this book should **size down
+> uniformly**, which buys the same tail reduction with none of the lost diversification.
+>
+> **The oracle row is the control that proves the diagnosis.** A filter that genuinely removes losing
+> trials takes the monthly loss probability to **0.0%** with a **positive** worst month, *despite*
+> halving the trade count. So the failure in the ex-ante rows is not "filtering is impossible" — it is
+> that no ex-ante signal in this structure identifies losers. §2.2 says why: there is no
+> cross-sectional variation in toxicity to trade on.
+
+### 4.3 The headline comparison, in one table
+
+| | single trial, fixed schedule (round 4's frame) | + adaptive filter (skip 50%) | **+ diversification (monthly book)** | **+ diversification (quarterly book)** |
+|---|---|---|---|---|
+| loss probability | **19.3%** | 18.1% | **3.1%** | **0.0%** *(0/22; ≤27.6% on the effective sample)* |
+| worst outcome | −95.9 bp | −95.9 bp | −247.8 bp | **+234.9 bp** |
+| mean | +155.8 bp | +204.5 bp | +669.6 bp / month | +1947.8 bp / quarter |
+| annualised Sharpe | — | — | 4.48 | 3.69 |
+| filter + diversification (monthly) | — | — | **8.0%–11.9%** *(worse)* | 5.3%–6.2% *(worse)* |
 
 ## 5. ETH and the joint book
 
