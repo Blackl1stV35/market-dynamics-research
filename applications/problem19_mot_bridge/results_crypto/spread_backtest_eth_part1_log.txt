@@ -1,0 +1,11 @@
+J1  ETH CALL-SPREAD walk-forward, n = 96, step 14 d, leg [t+30d, t+60d]
+    payoffs: naked, m4, m2   (k2 = k1 + m * sigma_leg)
+    forward variants: r2
+    costs: round 3's `p19g_costs` imported UNCHANGED
+
+    PART 2/2: 2023-12-13 .. 2026-08-19
+    [0/71] 2023-12-13 dvol=57.1 k=0.9244 sup=0.131420 fees=24.6bp [37s]
+    [40/71] 2025-06-25 dvol=70.2 k=0.9074 sup=0.145764 fees=29.2bp [243s]
+
+    67 usable dates, 2023-12-13 .. 2026-06-24, 407s
+    part 2/2 -> spread_backtest_eth_part1.json

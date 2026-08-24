@@ -1,5 +1,5 @@
 Q1  the diversified rolling book, BTC, variant futlock, bundle fees_funding
-    payoffs naked, m4, m2;  entry every 7 d, each trial live 60 d, book notional 8.571 units
+    payoffs naked, m4, m2;  entry every 7 d, each trial live 60 d, book notional 8.571 units, overlap lag 8
 
     payoff                  mean bp     sd bp  loss rate     p5 bp   worst bp
     naked    FRICTIONLESS     175.4     196.8       0.4%       4.1       -0.2
@@ -31,20 +31,20 @@ Q3  book-level risk statistics
 Q4  circular block bootstrap, block = 2 position lives, 3000 resamples
     payoff   quantity                           point      p2.5     p97.5
     naked    single-trial loss rate %           19.27     14.55     24.00
-    naked    P(loss) over k=13 %                 0.00      0.00      0.00
-    naked    P(loss) over k=52 %                 0.00      0.00      0.00
+    naked    P(loss) over k=13 (quarter) %       0.00      0.00      0.00
+    naked    P(loss) over k=52 (year) %          0.00      0.00      0.00
     naked    mean trial P&L bp                 155.82    122.98    191.35
     naked    annualised Sharpe (iid)             5.47      4.78      6.41
     naked    max drawdown bp                   334.64     66.71    334.64
     m4       single-trial loss rate %           18.55     13.45     23.64
-    m4       P(loss) over k=13 %                 3.80      0.00     12.93
-    m4       P(loss) over k=52 %                 0.00      0.00      0.00
+    m4       P(loss) over k=13 (quarter) %       3.80      0.00     12.93
+    m4       P(loss) over k=52 (year) %          0.00      0.00      0.00
     m4       mean trial P&L bp                 143.73    107.53    182.09
     m4       annualised Sharpe (iid)             4.26      2.82      6.30
     m4       max drawdown bp                  2746.15     96.33   3220.36
     m2       single-trial loss rate %           19.64     14.18     25.09
-    m2       P(loss) over k=13 %                 0.76      0.00      5.70
-    m2       P(loss) over k=52 %                 0.00      0.00      0.00
+    m2       P(loss) over k=13 (quarter) %       0.76      0.00      5.70
+    m2       P(loss) over k=52 (year) %          0.00      0.00      0.00
     m2       mean trial P&L bp                 259.19    176.68    344.51
     m2       annualised Sharpe (iid)             3.37      2.83      4.23
     m2       max drawdown bp                  2350.27     58.13   2371.11

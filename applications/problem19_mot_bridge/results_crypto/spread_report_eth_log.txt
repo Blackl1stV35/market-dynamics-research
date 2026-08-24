@@ -1,0 +1,65 @@
+R0  ETH call-spread walk-forward, 138 dates, n = 96, step 14 d
+    payoffs naked, m4, m2;  forwards r2
+
+R1  the model-free band, historical distribution (identical across cost
+    bundles -- the band is frictionless by construction)
+    payoff    mean width  x naked  mean w/mid   p5 width  p95 width   mean sup   mean inf
+    naked        4.8887%   1.000x      0.3696    2.8829%    6.9289%   0.157562   0.108675
+    m4           6.7316%   1.377x      0.5496    3.6616%   10.1972%   0.154709   0.087393
+    m2           8.4055%   1.719x      0.7450    4.7558%   12.4265%   0.154071   0.070016
+
+R2  the FRICTIONLESS superhedge slack -- the pathwise margin itself, with
+    no cost model in it at all.  This is the quantity round 4 section 6.1
+    showed has a 1st percentile of +0.1 bp for the naked call.
+    payoff        mean    median       p25       p10        p5        p1       min  (bp of notional)
+    naked        233.8     144.7      53.1       8.2       1.6      -1.9    -326.2
+    m4           228.2     145.5      48.9       5.1       1.2    -304.9   -1064.2
+    m2           428.8     160.9      54.5       6.9       1.6    -352.6    -998.5
+
+R3  the TOLERANCE CURVE: trials pushed below zero by a flat toll of size t.
+    Round 4's decisive number was that the naked call needs total costs
+    under 0.1 bp to keep its 3/275 record.  The capped structure's own
+    number is in the same row of this table.
+     toll bp        naked           m4           m2
+           0     2 ( 1.4%)     3 ( 2.2%)     2 ( 1.4%)
+           5    13 ( 9.4%)    14 (10.1%)    13 ( 9.4%)
+          10    15 (10.9%)    16 (11.6%)    15 (10.9%)
+          20    20 (14.5%)    21 (15.2%)    20 (14.5%)
+          29    27 (19.6%)    27 (19.6%)    26 (18.8%)
+          40    30 (21.7%)    31 (22.5%)    30 (21.7%)
+          60    38 (27.5%)    38 (27.5%)    35 (25.4%)
+         100    49 (35.5%)    49 (35.5%)    48 (34.8%)
+         150    71 (51.4%)    70 (50.7%)    68 (49.3%)
+         200    80 (58.0%)    79 (57.2%)    73 (52.9%)
+
+R4  THE HEADLINE -- superhedge slack NET OF COSTS, round 3's cost model
+    unchanged, round 4's dated-futures forwards.  Compare directly with
+    round 4 section 4.5, whose `futlock` fees+funding row is 53/275 (19.3%).
+    payoff   variant  bundle           mean bp       loss       %     p5 bp     p1 bp   worst bp
+    naked    r2       fees_only          203.9   27/138     19.6%     -26.9     -39.7     -356.4
+    naked    r2       fees_funding       210.5   26/138     18.8%     -52.2    -212.4     -292.8
+    naked    r2       harshest           164.8   41/138     29.7%     -95.3    -263.3     -334.7
+
+    m4       r2       fees_only          197.9   28/138     20.3%     -28.1    -336.1    -1094.3
+    m4       r2       fees_funding       204.1   28/138     20.3%     -63.2    -389.6    -1085.3
+    m4       r2       harshest           157.9   43/138     31.2%    -104.4    -436.3    -1130.0
+
+    m2       r2       fees_only          396.0   28/138     20.3%     -31.2    -385.7    -1031.7
+    m2       r2       fees_funding       401.7   27/138     19.6%     -70.8    -448.2    -1025.4
+    m2       r2       harshest           353.4   43/138     31.2%    -119.0    -496.9    -1071.9
+
+R5  the measure-free check -- the realised mean payoff must sit inside the
+    mean model-free band, under EVERY measure, for every payoff.
+    payoff      mean inf  mean payoff    mean sup  inside?  sup/mean  sigma below sup
+    naked       0.108675     0.152684    0.157562      YES     1.032            0.30
+    m4          0.087393     0.152684    0.154709      YES     1.013            0.13
+    m2          0.070016     0.133290    0.154071      YES     1.156            1.66
+
+R6  the dual's dynamic position, over the 275 dates -- round 3's live-chain
+    18x reduction, checked historically.
+    payoff     mean D max     median        p95   worst date  mean D(atm)  mean contracts
+    naked         1173.01     237.17    4790.64      7311.59                        9.156
+    m4               4.31       3.82       6.04        12.69                        9.258
+    m2               3.17       2.97       3.86         7.44                        9.681
+
+    -> results_crypto/spread_report_eth.json

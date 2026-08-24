@@ -23,8 +23,7 @@ import sys
 import numpy as np
 
 from p19e_deribit import RES, dump_log, log
-from p19i_core import (BOOK_NOTIONAL, CADENCE_D, H2D, autocorr, max_drawdown,
-                       nw_se)
+from p19i_core import H2D, autocorr, max_drawdown, nw_se
 from p19j_book import load_spread, loss_stats, payoff_names
 
 CCY = sys.argv[1] if len(sys.argv) > 1 else "btc"
@@ -32,9 +31,6 @@ TAG = sys.argv[2] if len(sys.argv) > 2 else ""
 VARIANT = sys.argv[3] if len(sys.argv) > 3 else "futlock"
 BUNDLE = sys.argv[4] if len(sys.argv) > 4 else "fees_funding"
 SEED = 20260824
-WINDOWS = [1, 2, 4, 8, 9, 13, 26, 52]
-PER_YEAR = 365.25 / CADENCE_D
-OVL = int(np.ceil(H2D / CADENCE_D)) - 1
 NPERM = 4000
 rng = np.random.default_rng(SEED)
 
@@ -47,10 +43,23 @@ def roll_sums(x, k):
 
 
 names, meta = payoff_names(ccy=CCY, tag=TAG)
+# The entry cadence is a property of the walk-forward that was actually run, not
+# a constant: BTC is weekly (step 7) and ETH is BIWEEKLY (step 14, round 2's own
+# A7d runtime decision).  Reading it from the record file rather than importing
+# round 5's BTC constant is what keeps the book notional, the overlap lag and the
+# Sharpe annualisation right on both assets.
+CAD = int(meta["step"])
+PER_YEAR = 365.25 / CAD
+OVL = int(np.ceil(H2D / CAD)) - 1
+NOTIONAL = H2D / CAD
+WINDOWS = ([1, 2, 4, 8, 9, 13, 26, 52] if CAD == 7 else
+           [1, 2, 3, 4, 5, 7, 13, 26])
+KQ = max(1, int(round(91.3 / CAD)))      # trials in one calendar quarter
+KY = max(1, int(round(365.25 / CAD)))    # trials in one calendar year
 log(f"Q1  the diversified rolling book, {CCY.upper()}, variant {VARIANT}, "
     f"bundle {BUNDLE}")
-log(f"    payoffs {', '.join(names)};  entry every {CADENCE_D} d, each trial "
-    f"live {H2D} d, book notional {BOOK_NOTIONAL:.3f} units")
+log(f"    payoffs {', '.join(names)};  entry every {CAD} d, each trial "
+    f"live {H2D} d, book notional {NOTIONAL:.3f} units, overlap lag {OVL}")
 log("")
 
 BK = {nm: load_spread(nm, VARIANT, BUNDLE, ccy=CCY, tag=TAG)[0] for nm in names}
@@ -75,8 +84,10 @@ log("Q2  AGGREGATION over k consecutive settlements.  'iid' reshuffles the SAME"
 log("    trial P&Ls, destroying the overlap structure and nothing else.")
 log(f"    {'k':>4} {'~calendar':>11} " + " ".join(
     f"{nm+' P(loss)':>16}" for nm in names))
-LAB = {1: "1 week", 2: "2 weeks", 4: "1 month", 8: "2 months", 9: "~1 book",
-       13: "1 quarter", 26: "6 months", 52: "1 year"}
+LAB = ({1: "1 week", 2: "2 weeks", 4: "1 month", 8: "2 months", 9: "~1 book",
+        13: "1 quarter", 26: "6 months", 52: "1 year"} if CAD == 7 else
+       {1: "2 weeks", 2: "1 month", 3: "6 weeks", 4: "~1 book", 5: "10 weeks",
+        7: "1 quarter", 13: "6 months", 26: "1 year"})
 Q2 = {nm: [] for nm in names}
 for k in WINDOWS:
     if k > n // 2:
@@ -160,9 +171,9 @@ for nm in names:
 
     bs(lambda x: 100 * float((x < 0).mean()), "single-trial loss rate %",
        100 * float((p < 0).mean()))
-    for k in (13, 52):
+    for k in (KQ, KY):
         bs(lambda x, k=k: 100 * float((roll_sums(x, k) < 0).mean()),
-           f"P(loss) over k={k} %",
+           f"P(loss) over k={k} ({'quarter' if k == KQ else 'year'}) %",
            100 * float((roll_sums(p, k) < 0).mean()))
     bs(lambda x: 1e4 * float(x.mean()), "mean trial P&L bp", 1e4 * p.mean())
     bs(lambda x: float(x.mean() / x.std(ddof=1) * np.sqrt(PER_YEAR)),
@@ -172,8 +183,8 @@ for nm in names:
        1e4 * max_drawdown(np.cumsum(p))[0])
 
 out = dict(ccy=CCY, variant=VARIANT, bundle=BUNDLE, n=n, names=names,
-           cadence_d=CADENCE_D, life_d=H2D, overlap_lag=OVL,
-           book_notional=BOOK_NOTIONAL, single_trial=S1, aggregation=Q2,
+           cadence_d=CAD, life_d=H2D, overlap_lag=OVL,
+           book_notional=NOTIONAL, single_trial=S1, aggregation=Q2,
            risk=Q3, bootstrap=Q4, bootstrap_block=BLOCK)
 p = os.path.join(RES, f"spread_portfolio_{CCY}_{VARIANT}_{BUNDLE}.json")
 with open(p, "w") as f:

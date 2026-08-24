@@ -2908,12 +2908,12 @@
     "lo": 14.545454545454545,
     "hi": 24.0
    },
-   "P(loss) over k=13 %": {
+   "P(loss) over k=13 (quarter) %": {
     "point": 0.0,
     "lo": 0.0,
     "hi": 0.0
    },
-   "P(loss) over k=52 %": {
+   "P(loss) over k=52 (year) %": {
     "point": 0.0,
     "lo": 0.0,
     "hi": 0.0
@@ -2940,12 +2940,12 @@
     "lo": 13.454545454545455,
     "hi": 23.636363636363637
    },
-   "P(loss) over k=13 %": {
+   "P(loss) over k=13 (quarter) %": {
     "point": 3.802281368821293,
     "lo": 0.0,
     "hi": 12.927756653992395
    },
-   "P(loss) over k=52 %": {
+   "P(loss) over k=52 (year) %": {
     "point": 0.0,
     "lo": 0.0,
     "hi": 0.0
@@ -2972,12 +2972,12 @@
     "lo": 14.181818181818182,
     "hi": 25.09090909090909
    },
-   "P(loss) over k=13 %": {
+   "P(loss) over k=13 (quarter) %": {
     "point": 0.7604562737642585,
     "lo": 0.0,
     "hi": 5.7034220532319395
    },
-   "P(loss) over k=52 %": {
+   "P(loss) over k=52 (year) %": {
     "point": 0.0,
     "lo": 0.0,
     "hi": 0.0
