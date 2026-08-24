@@ -284,23 +284,93 @@ R4, round 3's cost model unchanged, round 4's forwards, directly comparable to r
 *(the naked `futlock` fees+funding row, 53/275 = 19.3%, is round 4's own published headline, reproduced
 here bit-for-bit — see §3.1.)*
 
-> ### The trade the cap actually makes
+> ### The trade the cap appears to make at this grid — and §3.7 is REQUIRED reading before this is quoted
 >
-> **The loss RATE barely moves and the loss TAIL explodes.**
+> **At `n = 96` the loss RATE barely moves and the loss TAIL explodes.**
 >
 > * **Count:** 53/275 (19.3%) → **51/275 (18.5%)** on the defensible `futlock` row. Two trials. On
 >   a 275-trial sample that is **noise**, not a result — a binomial standard error on 19% of 275 is
 >   ±2.4 percentage points, so an 0.8-point move is a third of one standard error.
 > * **Tail:** worst case **−95.9 bp → −1365.2 bp**, a **14.2× deterioration**; 1st percentile
 >   **−72.6 bp → −526.4 bp**, **7.2×**.
-> * **Mean:** 155.8 → 143.7 bp, **−7.8%** — you also give up mean P&L.
+> * **Mean:** 155.8 → 143.7 bp, **−7.8%**.
 >
-> **This inverts the one thing round 4 said was worth taking into a risk limit.** Round 4's verdict
-> singled out the tail as the part of the dated-futures fix worth having: *"the worst-case loss falls
-> from −329 bp to −94 bp … a −94 bp worst case on a structure whose mean slack is +173 bp is a
-> materially more survivable distribution … if anything is worth taking from this round into a risk
-> limit, it is this line."* **The call spread throws that away and more: it puts the worst case at
-> −1365 bp, four times worse than the −329 bp round 4 was fixing.**
+> **The tail number is largely a grid artefact and §3.7 measures it out.** Writing this round up on
+> the strength of a −1365 bp headline would have been the mirror image of the over-claiming this
+> thread has spent five rounds refusing, so the offending trials were re-solved at finer grids before
+> anything was concluded from them. **The corrected worst case is −371.3 bp**, and the corrected loss
+> count is **48/275**. The honest version of this box is §3.7's, not this one.
+
+### 3.7 THE GRID CORRECTION — most of §3.3–§3.6's tail is discretisation, not economics
+
+**This subsection exists because §3.5's headline, taken at face value, would have been the most
+striking negative result in six rounds — and it is mostly wrong.**
+
+Round 2's C6 established that the safe continuum extension of a discrete MOT dual is
+**curvature-dependent**: linear interpolation of the superhedge dominates a **convex** payoff between
+nodes and need not dominate a **concave** one. A call spread is concave at `k₂`. `run_spread_c6.py`
+re-runs round 2's own refinement test on 23 twelve-weekly dates:
+
+| `n` | payoff | violations | worst realised slack | worst **node** slack |
+|---|---|---|---|---|
+| 48 | naked | **0/23** | +0.498 bp | −2.3e−09 bp |
+| 48 | `m = 4` | 1/23 | **−749.30 bp** | −4.0e−11 bp |
+| 48 | `m = 2` | 1/23 | −867.28 bp | −4.4e−11 bp |
+| 96 | naked | 1/23 | **−0.019 bp** | −2.3e−09 bp |
+| 96 | `m = 4` | 2/23 | **−378.14 bp** | −2.0e−05 bp |
+| 96 | `m = 2` | 2/23 | −435.70 bp | −5.6e−11 bp |
+| **192** | naked | 1/23 | **−0.013 bp** | −2.0e−04 bp |
+| **192** | **`m = 4`** | 1/23 | **−0.013 bp** | −5.8e−11 bp |
+| **192** | `m = 2` | 1/23 | **−0.013 bp** | −3.9e−10 bp |
+
+**At `n = 192` the capped payoffs' extension error is identical to the naked call's own control
+(−0.013 bp).** The catastrophes at `n = 48`–`96` are the interpolant dipping below the concave cap
+between nodes, exactly as round 2's argument said they would be — and they refine away.
+
+`run_spread_refine.py` then re-solves **every** trial in the 275-date panel whose `n = 96`
+frictionless slack is negative, plus the worst 15, at `n = 192` and `n = 256`:
+
+| date | `n = 96` | `n = 192` | `n = 256` |
+|---|---|---|---|
+| 2023-09-27 | −405.20 | **+42.06** | **+57.84** |
+| 2023-10-04 | −350.47 | **+17.59** | **+18.16** |
+| **2023-10-11** | **−1315.49** | **−600.07** | **−321.59** |
+| 2023-10-18 | −415.14 | +10.31 | −0.10 |
+| 2024-01-24 | −626.71 | −3.19 | **+14.89** |
+| 2024-01-31 | −710.67 | −24.90 | **+47.07** |
+| 2024-10-09 | −63.79 | +93.94 | +98.16 |
+
+and the corrected 275-trial distribution (`run_spread_refine.py` C7b, `futlock`, fees + funding):
+
+| payoff | | p1 (bp) | **min (bp)** | frictionless < 0 | **net loss** | **net worst (bp)** |
+|---|---|---|---|---|---|---|
+| naked | `n = 96` as run | +0.16 | −0.24 | 1/275 | 53/275 | −95.87 |
+| **naked** | **corrected** | +0.17 | **−0.00** | **1/275** | **52/275** | **−97.59** |
+| `m = 4` | `n = 96` as run | −470.15 | −1315.49 | 8/275 | 51/275 | −1365.25 |
+| **`m = 4`** | **corrected** | **+0.05** | **−321.59** | **3/275** | **48/275** | **−371.35** |
+| `m = 2` | `n = 96` as run | −417.94 | −906.45 | 9/275 | 54/275 | −953.34 |
+| **`m = 2`** | **corrected** | **+0.19** | **−0.00** | **1/275** | **50/275** | **−95.91** |
+
+> ### The corrected reading, which supersedes §3.5's box
+>
+> **Most of the capped structure's tail was the grid.** `m = 2`'s corrects away **completely** —
+> worst case −95.91 bp against the naked call's −97.59 bp, i.e. **identical**. `m = 4`'s corrects
+> from −1365 bp to **−371 bp**, driven by a *single* trial (2023-10-11) whose error is still falling
+> roughly like `1/n` (−1315 → −600 → −322 across `n = 96, 192, 256`) and has not converged even at
+> `n = 256`.
+>
+> **So the honest comparison, net of costs, is:** naked **52/275 (18.9%)**, `m = 4` **48/275
+> (17.5%)**, `m = 2` **50/275 (18.2%)** — **all three the same to within noise** — with worst cases
+> **−97.6 / −371.4 / −95.9 bp**.
+>
+> **What survives as a real cost of the cap is not a P&L tail. It is a NUMERICAL requirement, and it
+> is a deployment fact rather than an artefact to be waved away.** At round 2's own historical grid
+> the naked call's semi-static hedge dominates the realised payoff to within **0.01 bp** and the
+> capped one misses by up to **13% of notional**. **The hedge a desk can actually trade is the
+> interpolated one**, so "it converges at `n = 192`" means "you must solve, and hedge on, a grid at
+> least twice as fine, and even then one trial in 275 is still hundreds of basis points out". Round 3
+> §6.2's *"node-level domination stays exact"* is true and is measuring the wrong thing — the failure
+> is **between** nodes, where a live hedge lives.
 
 ### 3.6 The one thing the cap genuinely delivers, and it delivers it spectacularly
 
