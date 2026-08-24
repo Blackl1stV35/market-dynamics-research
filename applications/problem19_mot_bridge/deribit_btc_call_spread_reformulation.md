@@ -204,6 +204,98 @@ and the same decomposition on the historical panel is stronger still (275 dates,
 
 ## 5. THE DECISIVE QUESTION — the band against a real quoted call spread
 
+This is the section the whole applied-bridge program has been converging toward. Round 5 solved the
+risk problem and explicitly did not touch the price problem; §3 and §4 above say the reformulation
+does not improve the margin. The remaining possibility — the one the task was set to test — is that
+it improves the **price**: that the right benchmark for a call spread is a *call spread's* market,
+that the exotic's band should be measured against a two-leg quote rather than a one-leg quote, and
+that on that fairer comparison the gap closes.
+
+**It is a real possibility, and it is testable, because Deribit lists real call spreads.**
+
+### 5.1 The real listed market for a real call spread
+
+`p19j_fetch_market.py` pulls Deribit's live **option-combo** book — multi-leg strategy instruments
+with their own order books and their own quoted bid–ask (`run_spread_market.py` N1, pulled
+**2026-08-24T02:44:43Z**, spot index 77,444.25):
+
+| instrument | bid | ask | mid | spread / spot | spread / mid | legged / spot | combo ÷ legged |
+|---|---|---|---|---|---|---|---|
+| `BTC-PS-25SEP26-80000_75000` | 0.0322 | 0.0334 | 0.0328 | 0.1200% | 3.66% | 0.3500% | 0.34× |
+| **`BTC-CS-25SEP26-78000_88000`** | **0.0342** | **0.0357** | **0.0350** | **0.1500%** | **4.29%** | 0.2000% | **0.75×** |
+| `BTC-PS-25AUG26-75000_74500` | 0.0004 | 0.0009 | 0.0006 | 0.0500% | 76.92% | 0.0800% | 0.62× |
+| `BTC-PS-27AUG26-74000_73500` | 0.0006 | 0.0011 | 0.0009 | 0.0500% | 58.82% | 0.0800% | 0.63× |
+| `BTC-PS-27AUG26-73500_73000` | 0.0004 | 0.0009 | 0.0006 | 0.0500% | 76.92% | 0.0800% | 0.63× |
+
+**`BTC-CS-25SEP26-78000_88000` is a genuine vertical call spread with a genuine two-sided market**,
+32 days to expiry, struck at `K/F = 1.0021` and `1.1305`. Its quoted spread is **0.1500% of spot /
+4.29% of its own premium**. Deribit quotes options in BTC on a 1-BTC contract, and round 1's
+convention S1 established `price_USD = price_BTC × spot`, so the BTC-denominated quote **is** the
+fraction-of-notional number with no conversion — the same units the model-free band is in.
+
+Two facts from this table matter for the comparison and both cut against convenient readings:
+
+* **The combo market is not two vanilla spreads wide.** `combo ÷ legged` is **0.34–0.75×**: the
+  exchange's own strategy book is *tighter* than crossing both legs, and for the call spread it is
+  **1.00× the median single vanilla's absolute spread** (N2). So the "a spread should be benchmarked
+  against a wider quote" argument — the argument that would help this round's structure most — is
+  **false on the real data**. A listed BTC call spread trades at the same absolute spread as a
+  listed BTC vanilla.
+* **The listed spread's cap is 1.05 σ wide, not 4 σ.** With the 25SEP26 ATM mark-IV at 41.4% and
+  32 days to run, `σ_T = 12.24%` and `(K₂−K₁)/K₁ = 12.82%`, so `m_equiv = 1.05` (N3). **The
+  like-for-like model-free row against this instrument is `m = 1`, not round 3's headline `m = 4`.**
+
+### 5.2 A benchmark-drift warning, and it is larger than the effect being measured
+
+Round 2 measured the 2026-10-30 chain's median quoted spread at **0.1000% of spot / 2.53% of
+premium** on 2026-08-23. **One day later the same expiry's median is 0.1500% / 2.50%** (N4). The
+denominator moved **1.50×** overnight — more than the entire effect this round is trying to detect.
+
+**So a ratio computed against round 2's frozen 0.1000% is not comparable with one computed against
+today's book, and every comparison used to draw a conclusion below is made at one instant, with the
+naked call and the call spread sharing the same denominator.** Round 2's own 33.4× is reprinted for
+continuity and is not used in any conclusion; the naked call's *same-instant* number is **22.2×**.
+
+### 5.3 The decisive table
+
+`run_spread_market.py` N5, band at `n = 256`, all denominators from the 2026-08-24 book:
+
+| structure | band | `w/mid` | *(r2's frozen vanilla)* | **÷ vanilla (today)** | **÷ legged at own strikes** | **÷ listed call spread** | rel ÷ vanilla | **rel ÷ listed CS** |
+|---|---|---|---|---|---|---|---|---|
+| **naked call** *(round 2's)* | 3.3351% | 0.362 | *33.4×* | **22.2×** | **13.3×** | **22.2×** | 14.5× | **8.4×** |
+| **call spread `m = 4`** | 4.2101% | 0.484 | *42.1×* | **28.1×** | **13.6×** | **28.1×** | 19.4× | **11.3×** |
+| call spread `m = 3` | 4.6900% | 0.556 | *46.9×* | 31.3× | 13.4× | 31.3× | 22.2× | 13.0× |
+| call spread `m = 2` | 5.4028% | 0.673 | *54.0×* | 36.0× | 15.4× | 36.0× | 26.9× | 15.7× |
+| call spread `m = 1.5` | 5.8884% | 0.772 | *58.9×* | 39.3× | 14.7× | 39.3× | 30.9× | 18.0× |
+| **call spread `m = 1`** *(matched cap)* | 6.0031% | 0.913 | *60.0×* | **40.0×** | **17.2×** | **40.0×** | 36.5× | **21.3×** |
+
+*(`÷ vanilla (today)` and `÷ listed call spread` coincide because the listed spread's absolute
+quoted spread equals the median vanilla's, 0.1500% of spot — §5.1's first bullet, not a rounding
+artefact.)*
+
+> ### The answer to the question this round exists to ask
+>
+> **No. The price gap does not close, and on the fairest available comparison it gets wider.**
+>
+> * **At round 3's headline cap `m = 4`:** the band goes from **22.2× to 28.1×** the same-instant
+>   quoted spread of a real listed BTC call spread, and from **8.4× to 11.3×** its relative spread.
+>   That is **26–35% worse**, not better — the band widened 26% and the benchmark did not move at
+>   all, because a listed call spread trades at the same absolute spread as a listed vanilla.
+> * **At the matched cap width the real market actually lists (`m ≈ 1`):** **40.0×** absolute and
+>   **21.3×** relative — **1.8× and 2.5× worse** than the naked call it replaces, and worse than
+>   round 2's own headline in every reading.
+> * **On the single most generous benchmark that can be honestly constructed** — legging the two
+>   vanillas at the structure's own strikes, which charges the exotic two crossings — the answer is
+>   **13.3× → 13.6×**, i.e. **no change to within 2%**. The extra leg's quoted spread (6 bp of spot
+>   at the `m = 4` upper strike) almost exactly pays for the 26% of extra band width. **The best case
+>   for this reformulation is that it is neutral on price.**
+>
+> **The "a call spread deserves a call spread's benchmark" hypothesis was worth testing and it is
+> refuted by the quotes.** It assumed a two-leg instrument's market is roughly twice a one-leg
+> instrument's. On Deribit's real combo book it is **1.00×** for the call spread and **0.33–0.80×**
+> for the put spreads: the exchange nets the legs internally and quotes the strategy *tighter* than
+> the sum of its parts. There is no benchmark widening to harvest.
+
 ## 6. The diversified-portfolio treatment
 
 ## 7. ETH and the joint book
