@@ -62,7 +62,12 @@ round tests it, and then asks the only question that matters afterwards:
    order books** — `BTC-CS-25SEP26-78000_88000` was quoted **0.0342 / 0.0357** at the pull instant.
    That is a real quoted market for a real call spread, and it is the benchmark the verdict is
    written against.
-4. **The `m`-matching problem, found and reported rather than avoided.** The listed spread's cap is
+4. **A grid correction run against this round's own negative finding.** The `n = 96` walk-forward
+   produced a spectacular −1365 bp tail for the capped structure. §3.7 refines the offending trials
+   and shows it is **mostly discretisation** — a call spread is concave at `k₂`, which is exactly the
+   case round 2's own C6 said the linear continuum extension does not cover. The corrected numbers
+   are the ones this note concludes from, and they are far less flattering to this round's headline.
+5. **The `m`-matching problem, found and reported rather than avoided.** The listed spread's cap is
    **1.05 leg standard deviations** wide, not four — so the like-for-like row is *not* round 3's
    headline `m = 4`, and both are reported. This is the single biggest thing that could have been
    quietly used to flatter the result.
@@ -301,6 +306,23 @@ here bit-for-bit — see §3.1.)*
 > anything was concluded from them. **The corrected worst case is −371.3 bp**, and the corrected loss
 > count is **48/275**. The honest version of this box is §3.7's, not this one.
 
+### 3.6 The one thing the cap genuinely delivers, and it delivers it spectacularly
+
+R6, the dual's maximum dynamic position over all 275 dates:
+
+| payoff | mean `Δ_max` | median | p95 | **worst date** | mean contracts |
+|---|---|---|---|---|---|
+| **naked** | 717.12 | 98.05 | 3560.73 | **7081.11** | 8.758 |
+| **`m = 4`** | **3.77** | 3.50 | 5.15 | **9.14** | 8.817 |
+| `m = 2` | 2.81 | 2.74 | 3.42 | 5.58 | 9.514 |
+
+Round 3 measured a live-chain 18× reduction and a historical grid maximum *averaging 714*. Both
+reproduce (717.12 here), and **historically the cap is worth 190× on the mean and 775× on the worst
+date, not 18×.** A position bounded by 9.14 units of notional across five years is a position a risk
+system can sign off; one reaching 7,081 is not. **This is a real, large, correctly-claimed benefit
+and it is the only one in this note.** It is also the benefit round 3 already knew about — nothing in
+§§3–5 adds to it, and §§3.3–3.5 say what it costs.
+
 ### 3.7 THE GRID CORRECTION — most of §3.3–§3.6's tail is discretisation, not economics
 
 **This subsection exists because §3.5's headline, taken at face value, would have been the most
@@ -371,23 +393,6 @@ and the corrected 275-trial distribution (`run_spread_refine.py` C7b, `futlock`,
 > least twice as fine, and even then one trial in 275 is still hundreds of basis points out". Round 3
 > §6.2's *"node-level domination stays exact"* is true and is measuring the wrong thing — the failure
 > is **between** nodes, where a live hedge lives.
-
-### 3.6 The one thing the cap genuinely delivers, and it delivers it spectacularly
-
-R6, the dual's maximum dynamic position over all 275 dates:
-
-| payoff | mean `Δ_max` | median | p95 | **worst date** | mean contracts |
-|---|---|---|---|---|---|
-| **naked** | 717.12 | 98.05 | 3560.73 | **7081.11** | 8.758 |
-| **`m = 4`** | **3.77** | 3.50 | 5.15 | **9.14** | 8.817 |
-| `m = 2` | 2.81 | 2.74 | 3.42 | 5.58 | 9.514 |
-
-Round 3 measured a live-chain 18× reduction and a historical grid maximum *averaging 714*. Both
-reproduce (717.12 here), and **historically the cap is worth 190× on the mean and 775× on the worst
-date, not 18×.** A position bounded by 9.14 units of notional across five years is a position a risk
-system can sign off; one reaching 7,081 is not. **This is a real, large, correctly-claimed benefit
-and it is the only one in this note.** It is also the benefit round 3 already knew about — nothing in
-§§3–5 adds to it, and §§3.3–3.5 say what it costs.
 
 ## 4. THE KEY TEST — does the margin actually thicken?
 
@@ -565,7 +570,7 @@ artefact.)*
 > for the put spreads: the exchange nets the legs internally and quotes the strategy *tighter* than
 > the sum of its parts. There is no benchmark widening to harvest.
 
-## 6. The diversified-portfolio treatment — and the cap breaks the one thing round 5 achieved
+## 6. The diversified-portfolio treatment
 
 Round 5's result was unambiguous and is the reason this round exists: a rolling book of overlapping
 weekly entries takes the naked structure's 19.3% single-trial loss rate to **0.0% at quarterly
@@ -1086,6 +1091,7 @@ python run_spread_portfolio.py btc "" futlock fees_funding
 # 8. the two grid checks that decide how section 3 is read (~25 min, ~35 min)
 python run_spread_c6.py 84 48,96,192 inf,4,2
 python run_spread_refine.py btc futlock 192,256 15
+python run_spread_corr.py btc
 
 # 9. ETH (~20 min) and its report.  ETH has no dated-futures archive, so it
 #    runs on round 2's own perpetual-carry forward `r2`, which is what
@@ -1094,4 +1100,8 @@ for p in 0 1; do python run_spread_backtest.py eth 96 14 inf,4,2 r2 $p 2; done
 python run_spread_merge.py eth
 python run_spread_report.py eth "" r2
 python run_spread_portfolio.py eth "" r2 fees_funding
+python run_spread_market.py eth inf,4,3,2,1.5,1
+python run_spread_bound.py eth 96,128,192,256 inf,4,3,2,1.5,1
+python run_spread_refine.py eth r2 192,256 12
+python run_spread_corr.py eth
 </pre>
