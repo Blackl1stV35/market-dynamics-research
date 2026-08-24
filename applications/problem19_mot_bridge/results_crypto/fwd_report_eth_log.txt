@@ -1,0 +1,174 @@
+M0  138 dates, 2021-03-24 .. 2026-06-24, n = 96, step 14 d
+    variants: r2, last, trail7, trail30, trail60, fut, futlock
+
+    harness equivalence vs round 3's own committed records: worst |diff| over 11 fields = 8.266e-16
+    non-finite cost/slack entries across every variant and column: NONE
+
+M1  the forward, and the carry-forecast error it leaves behind
+    variant                                         leg carry bp/d       sd   fund_net bp       sd        p5
+    round 2's own (1 day, held flat)                        +0.795    3.763         -6.68    92.73   -187.70
+    day t-1 only (look-ahead removed)                       +1.181    3.582        -18.87   104.23   -200.43
+    trailing 7-day mean funding                             +0.949    4.049        -13.76    94.25   -155.74
+    trailing 30-day mean funding                            +1.053    3.308        -18.00    92.91   -178.77
+    trailing 60-day mean funding                            +1.108    3.033        -18.85   100.11   -140.96
+    dated-futures curve, perp implementation                +1.763    1.539        -32.61    74.86   -157.03
+    dated-futures curve, FUTURES implementation             +1.763    1.539        -13.28    46.75    -70.12
+
+    `fund_net` is the carry-FORECAST ERROR (realised funding minus the carry
+    the forward already credited), in bp of notional, on the superhedge's own
+    netted position -- round 3's section 5.2 line, recomputed per variant.
+    For `futlock` it is not a funding error at all: the two static legs cancel
+    EXACTLY and the only residual is the error in forecasting, at t, the
+    forward basis the market would quote at W.
+
+M2  the itemised cost of the superhedge, bp of notional
+    variant                                            opt   deliv     fwd     FEES  fund_net    TOTAL   median
+    round 2's own (1 day, held flat)                 22.78    1.32    5.85    29.95     -6.68   +23.27   +26.94
+    day t-1 only (look-ahead removed)                22.70    1.32    5.86    29.89    -18.87   +11.02   +26.64
+    trailing 7-day mean funding                      22.75    1.32    5.84    29.90    -13.76   +16.14   +26.24
+    trailing 30-day mean funding                     22.74    1.33    5.84    29.91    -18.00   +11.91   +27.75
+    trailing 60-day mean funding                     22.73    1.32    5.83    29.88    -18.85   +11.03   +22.42
+    dated-futures curve, perp implementation         22.67    1.31    5.87    29.85    -32.61    -2.76   +10.22
+    dated-futures curve, FUTURES implementation      22.67    1.31    8.30    32.28    -13.28   +19.00   +21.26
+
+M3  the measure-free check, round 3's HARD version:  E[xi] + E[TC] <= sup ?
+    (cost-loading the PAYOFF side, not the bound side -- round 3 section 5.3
+     argues for this because the easier reading re-tests nothing)
+    variant                                          mean sup  E[xi]+E[TC]  sigma below  inside?
+    (no costs -- round 2 own test of the theorem)    0.157562     0.152684         0.33      YES
+    round 2's own (1 day, held fla | fees only       0.157562     0.155679         0.13      YES
+    round 2's own (1 day, held fla | fees + net funding   0.157562     0.155011         0.17      YES
+    round 2's own (1 day, held fla | fees + net funding + rel slippage   0.157562     0.156883         0.05      YES
+    round 2's own (1 day, held fla | fees + net funding + ABS slippage   0.157562     0.159581        -0.14       NO
+    day t-1 only (look-ahead remov | fees only       0.158460     0.155673         0.19      YES
+    day t-1 only (look-ahead remov | fees + net funding   0.158460     0.153786         0.32      YES
+    day t-1 only (look-ahead remov | fees + net funding + rel slippage   0.158460     0.155652         0.19      YES
+    day t-1 only (look-ahead remov | fees + net funding + ABS slippage   0.158460     0.158341         0.01      YES
+    trailing 7-day mean funding | fees only          0.157949     0.155674         0.15      YES
+    trailing 7-day mean funding | fees + net funding   0.157949     0.154298         0.25      YES
+    trailing 7-day mean funding | fees + net funding + rel slippage   0.157949     0.156167         0.12      YES
+    trailing 7-day mean funding | fees + net funding + ABS slippage   0.157949     0.158861        -0.06       NO
+    trailing 30-day mean funding | fees only         0.158151     0.155675         0.17      YES
+    trailing 30-day mean funding | fees + net funding   0.158151     0.153875         0.30      YES
+    trailing 30-day mean funding | fees + net funding + rel slippage   0.158151     0.155744         0.17      YES
+    trailing 30-day mean funding | fees + net funding + ABS slippage   0.158151     0.158438        -0.02       NO
+    trailing 60-day mean funding | fees only         0.158271     0.155672         0.18      YES
+    trailing 60-day mean funding | fees + net funding   0.158271     0.153787         0.31      YES
+    trailing 60-day mean funding | fees + net funding + rel slippage   0.158271     0.155655         0.18      YES
+    trailing 60-day mean funding | fees + net funding + ABS slippage   0.158271     0.158347        -0.01       NO
+    dated-futures curve, perp impl | fees only       0.159737     0.155669         0.28      YES
+    dated-futures curve, perp impl | fees + net funding   0.159737     0.152408         0.51      YES
+    dated-futures curve, perp impl | fees + net funding + rel slippage   0.159737     0.154266         0.38      YES
+    dated-futures curve, perp impl | fees + net funding + ABS slippage   0.159737     0.156956         0.19      YES
+    dated-futures curve, FUTURES i | fees only       0.159737     0.155912         0.26      YES
+    dated-futures curve, FUTURES i | fees + net funding   0.159737     0.154584         0.35      YES
+    dated-futures curve, FUTURES i | fees + net funding + rel slippage   0.159737     0.156560         0.22      YES
+    dated-futures curve, FUTURES i | fees + net funding + ABS slippage   0.159737     0.159250         0.03      YES
+
+M4  THE HEADLINE.  The superhedge's realised slack NET OF COSTS.
+    Round 2 frictionless: 3/275 loss-making.  Round 3 with real costs: 64-96/275.
+    variant                                        bundle                               mean bp   DATES<0      %     p5 bp   worst bp
+    round 2's own (1 day, held flat)               fees only                              203.9    27/138  19.6%     -26.9     -356.4
+    round 2's own (1 day, held flat)               fees + net funding                     210.5    26/138  18.8%     -52.2     -292.8
+    round 2's own (1 day, held flat)               fees + net fund + rel slippage         191.8    33/138  23.9%     -67.5     -305.0
+    round 2's own (1 day, held flat)               fees + net fund + ABS slippage         164.8    41/138  29.7%     -95.3     -334.7
+
+    day t-1 only (look-ahead removed)              fees only                              204.8    25/138  18.1%     -26.6     -327.2
+    day t-1 only (look-ahead removed)              fees + net funding                     223.7    26/138  18.8%     -80.0     -269.3
+    day t-1 only (look-ahead removed)              fees + net fund + rel slippage         205.0    30/138  21.7%     -97.0     -281.3
+    day t-1 only (look-ahead removed)              fees + net fund + ABS slippage         178.1    42/138  30.4%    -124.0     -310.5
+
+    trailing 7-day mean funding                    fees only                              204.3    26/138  18.8%     -26.4     -331.7
+    trailing 7-day mean funding                    fees + net funding                     218.0    29/138  21.0%     -64.4     -333.8
+    trailing 7-day mean funding                    fees + net fund + rel slippage         199.3    31/138  22.5%     -79.9     -361.7
+    trailing 7-day mean funding                    fees + net fund + ABS slippage         172.4    41/138  29.7%    -107.8     -389.0
+
+    trailing 30-day mean funding                   fees only                              204.0    26/138  18.8%     -27.3     -311.8
+    trailing 30-day mean funding                   fees + net funding                     222.0    23/138  16.7%     -63.4     -250.9
+    trailing 30-day mean funding                   fees + net fund + rel slippage         203.3    31/138  22.5%     -80.6     -262.8
+    trailing 30-day mean funding                   fees + net fund + ABS slippage         176.4    40/138  29.0%    -107.3     -292.0
+
+    trailing 60-day mean funding                   fees only                              203.9    26/138  18.8%     -27.5     -261.7
+    trailing 60-day mean funding                   fees + net funding                     222.7    27/138  19.6%     -86.3     -194.1
+    trailing 60-day mean funding                   fees + net fund + rel slippage         204.1    28/138  20.3%    -102.6     -205.7
+    trailing 60-day mean funding                   fees + net fund + ABS slippage         177.1    37/138  26.8%    -129.4     -234.2
+
+    dated-futures curve, perp implementation       fees only                              203.3    28/138  20.3%     -26.3     -332.6
+    dated-futures curve, perp implementation       fees + net funding                     235.9    20/138  14.5%     -35.6     -274.9
+    dated-futures curve, perp implementation       fees + net fund + rel slippage         217.3    25/138  18.1%     -57.5     -286.9
+    dated-futures curve, perp implementation       fees + net fund + ABS slippage         190.4    32/138  23.2%     -86.9     -316.3
+
+    dated-futures curve, FUTURES implementation    fees only                              200.8    27/138  19.6%     -27.7     -344.8
+    dated-futures curve, FUTURES implementation    fees + net funding                     214.1    21/138  15.2%     -32.9     -472.7
+    dated-futures curve, FUTURES implementation    fees + net fund + rel slippage         194.4    25/138  18.1%     -50.4     -487.2
+    dated-futures curve, FUTURES implementation    fees + net fund + ABS slippage         167.5    36/138  26.1%     -78.0     -516.5
+
+    (frictionless, round 2)                        none                                   233.8     2/138   1.4%       1.6     -326.2
+
+M5  DECOMPOSITION -- what would each variant have to achieve to matter?
+    The counterfactual: set the funding line to EXACTLY ZERO (a perfect
+    carry forecast, unattainable by any estimator) and re-count.  Whatever
+    survives that is not a forward-construction problem at all.
+    variant                                           fees only    fees+fund   fees, fund=0
+    round 2's own (1 day, held flat)                      27/138        26/138          27/138
+    day t-1 only (look-ahead removed)                     25/138        26/138          25/138
+    trailing 7-day mean funding                           26/138        29/138          26/138
+    trailing 30-day mean funding                          26/138        23/138          26/138
+    trailing 60-day mean funding                          26/138        27/138          26/138
+    dated-futures curve, perp implementation              28/138        20/138          28/138
+    dated-futures curve, FUTURES implementation           27/138        21/138          27/138
+    (the third column is identical to the first BY CONSTRUCTION: with the
+     funding line zeroed, the only cost left IS the fee bill.  It is printed
+     to make the point unmissable -- a perfect carry forecast still leaves
+     the fees-only count untouched.)
+
+M6  the cost-widened executable band  [inf - TC_sub, sup + TC_super]
+    variant                                         frictionless   fees only  fees+funding  x frictionless
+    round 2's own (1 day, held flat)                      4.889%      5.599%        5.547%           1.135
+    day t-1 only (look-ahead removed)                     4.872%      5.575%        5.283%           1.084
+    trailing 7-day mean funding                           4.881%      5.582%        5.409%           1.108
+    trailing 30-day mean funding                          4.879%      5.579%        5.328%           1.092
+    trailing 60-day mean funding                          4.877%      5.583%        5.309%           1.088
+    dated-futures curve, perp implementation              4.851%      5.544%        4.946%           1.019
+    dated-futures curve, FUTURES implementation           4.851%      5.573%        5.339%           1.101
+
+M7  IS THE PROBLEM THE ESTIMATOR AT ALL?  The tolerance curve of the
+    FRICTIONLESS slack distribution -- how much flat toll can it absorb?
+    This is computed from round 2's own uncosted slack, so no cost model and
+    no forward construction enters it.
+    variant                                             mean    median      p25      p10       p5       p1      min
+    round 2's own (1 day, held flat)                   233.8     144.7     53.1      8.2      1.6     -1.9   -326.2
+    day t-1 only (look-ahead removed)                  234.7     148.1     52.8     10.2      1.6     -1.4   -297.8
+    trailing 7-day mean funding                        234.2     145.7     52.8      9.3      1.7      0.0   -302.0
+    trailing 30-day mean funding                       233.9     144.5     52.7      8.2      1.6     -0.9   -282.6
+    trailing 60-day mean funding                       233.8     145.8     53.0      9.2      1.3     -1.8   -233.9
+    dated-futures curve, perp implementation           233.1     142.4     53.7      9.7      2.4     -1.3   -303.1
+    dated-futures curve, FUTURES implementation        233.1     142.4     53.7      9.7      2.4     -1.3   -303.1
+    ^ the FRICTIONLESS slack distribution barely moves across forwards: the
+      forward construction is not what puts mass at zero.
+
+      flat toll (bp)    trials below it        %
+                   0            2/138     1.4%
+                   5           13/138     9.4%
+                  10           15/138    10.9%
+                  11           15/138    10.9%
+                  20           20/138    14.5%
+                  29           27/138    19.6%
+                  40           30/138    21.7%
+                  60           38/138    27.5%
+                 100           49/138    35.5%
+                 150           71/138    51.4%
+                 175           77/138    55.8%
+
+      target loss rate     largest toll that achieves it (bp)
+                    1%                                   -1.9
+                    5%                                    1.6
+                   10%                                    8.2
+                   20%                                   31.9
+
+    Read together: the toll a variant would have to reach to restore round 2's
+    1.1% loss rate is the 1st percentile of the frictionless slack, and the
+    option-fee bill ALONE (which no forward construction changes) is compared
+    against it in section 6 of the note.
+
+    -> results_crypto/fwd_report_eth.json

@@ -1,0 +1,23 @@
+    merged 4 parts -> 138 dates, 2021-03-24 .. 2026-06-24
+    variants: r2, last, trail7, trail30, trail60, fut, futlock   n = 96   step = 14 d
+
+L0  HARNESS EQUIVALENCE -- variant `r2` must reproduce round 3's committed
+    per-date records, which were produced by a DIFFERENT script
+    (`run_fee_backtest.py`), on every field this round recomputes.
+    138 of 138 dates matched against round 3's records
+    field                          max |diff|    this round mean    round 3 mean
+    sup                             0.000e+00        0.157562197     0.157562197
+    inf                             0.000e+00        0.108674831     0.108674831
+    payoff                          0.000e+00        0.152684024     0.152684024
+    slack_up                        0.000e+00        0.023380589     0.023380589
+    sup_fee_opt                     0.000e+00        0.002277643     0.002277643
+    sup_fee_deliv                   0.000e+00        0.000132219     0.000132219
+    sup_fund_gross                  1.735e-18        0.001074277     0.001074277
+    sup_carry_credit                8.257e-16        0.001742417     0.001742417
+    sup_fund_net                    8.266e-16       -0.000668140    -0.000668140
+    sup_delta                       0.000e+00        0.891853395     0.891853395
+    sup_fee_fwd                     0.000e+00        0.000584873     0.000584873
+
+    worst |diff| over all 11 fields: 8.266e-16   PASS
+
+    -> results_crypto/fwd_backtest_eth.json
