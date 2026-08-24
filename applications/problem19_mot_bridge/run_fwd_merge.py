@@ -18,7 +18,9 @@ import numpy as np
 
 from p19e_deribit import RES, dump_log, log
 
-CCY = "btc"
+# Currency (round-4-final-cleanup): argv[1] extends the merge to ETH's chunked
+# parts; default preserves the original BTC-only invocation.
+CCY = sys.argv[1] if len(sys.argv) > 1 else "btc"
 parts = sorted(glob.glob(os.path.join(RES, f"fwd_backtest_{CCY}_part*.json")))
 if not parts:
     raise SystemExit("no part files found")
@@ -47,7 +49,7 @@ log("")
 log("L0  HARNESS EQUIVALENCE -- variant `r2` must reproduce round 3's committed")
 log("    per-date records, which were produced by a DIFFERENT script")
 log("    (`run_fee_backtest.py`), on every field this round recomputes.")
-ref_path = os.path.join(RES, "fee_backtest_btc.json")
+ref_path = os.path.join(RES, f"fee_backtest_{CCY}.json")
 eq = {}
 if "r2" in VS and os.path.exists(ref_path):
     with open(ref_path) as f:
