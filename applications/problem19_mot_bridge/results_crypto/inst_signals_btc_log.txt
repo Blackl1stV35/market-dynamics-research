@@ -1,0 +1,36 @@
+S1  IS THE PROPOSED SIGNAL EX ANTE?  round-2-C5-style corrupted-future test
+    each date's own index path AFTER its observation instant is corrupted
+    by a PATH-VARYING factor (a common factor cancels in a ratio payoff --
+    round 2's own first C5 failed exactly that teeth check).  An ex-ante
+    quantity must come back BIT-IDENTICAL; the proposed signal must not.
+
+    date                d sup        d inf      d width  d E_nu[slack]   d slack_up     d payoff
+    2021-03-24      0.000e+00    0.000e+00    0.000e+00      0.000e+00    5.707e-03    4.372e-01
+
+    max |d sup|           = 0.000e+00   (required exactly 0)
+    max |d E_nu[slack]|   = 0.000e+00   (required exactly 0)
+    max |d slack_up|      = 5.707e-03   (the PROPOSED signal)
+    max |d payoff|        = 4.372e-01   (teeth check, must be > 0)
+
+    READING: the LP's own ex-ante quantities -- the bound and the neutral-
+    measure slack distribution -- are bit-identical under a corrupted
+    future.  The frictionless REALISED slack is not: it moves by up to the
+    size of the payoff itself.  A filter keyed on realised slack is an
+    ORACLE, not a signal.  Section 2 reports it as such and separately.
+
+S2  ex-ante neutral-coupling slack distribution, n = 96, step 60 d
+    qW (x) qE is marginal-consistent and is NOT the optimiser's own measure;
+    everything below is computable at 00:00 UTC of the trial's own day t.
+
+    date           dvol       sup  E_nu slack     nu p5    nu p25    nu p50  mass<29bp     nu min
+    2021-03-24     84.8   0.20267       677.4      1.31     47.89    198.76     19.57%  -1.14e-09
+    2024-07-06     49.0   0.10217       407.2      0.76     28.69    118.09     25.09%  -3.33e-12
+
+    32 usable dates of 33 candidates, 77s
+    mean mass below      0.1bp     1.0bp     3.0bp    10.0bp    29.0bp   100.0bp
+                        3.48%     5.06%     7.91%    13.78%    23.08%    42.27% 
+    round 4 P1 (69 dates, step 28):    3.48%     5.10%     7.96%    13.91%    23.32%    42.68% 
+    worst node-level min slack over all dates: -2.274e-09 bp  (complementary slackness: = 0)
+
+S3  merged panel: 5 dates with both an ex-ante signal and a costed trial P&L
+    -> results_crypto/inst_signals_btc.json
