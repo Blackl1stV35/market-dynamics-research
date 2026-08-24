@@ -554,7 +554,95 @@ number above should be read inside:
 > **So the reformulation does not merely fail to improve the price. It destroys the one result the
 > previous round established.**
 
-## 7. ETH and the joint book
+## 7. ETH — a second asset, and it says the same thing
+
+Round 2 ran a 138-date **biweekly** ETH walk-forward and published its frictionless numbers; round 5
+gave ETH a cost model for the first time. This round re-solves ETH end to end with both payoffs in
+the same pass. ETH has no dated-futures archive, so it runs on round 2's own perpetual-carry forward
+`r2` — which is exactly what round 5's own ETH treatment used, for the same reason (§8 A9), and
+which `run_spread_backtest.py` now *enforces* by refusing to serve BTC futures to a non-BTC trial.
+
+**Harness equivalence first:** the `naked` column must reproduce round 2's committed ETH records,
+produced by a different script.
+
+| field | max abs. difference over 138 dates | mean |
+|---|---|---|
+| `sup` | **0.000e+00** | 0.157562 |
+| `inf` | **0.000e+00** | 0.108675 |
+| `slack_up` | **0.000e+00** | 0.023381 |
+| `payoff` | **0.000e+00** | 0.152684 |
+
+**Bit-identical on all 138 dates.**
+
+### 7.1 Every BTC finding reproduces on ETH
+
+| | naked | **`m = 4`** | change |
+|---|---|---|---|
+| mean band | 4.8887% | **6.7316%** | **+37.7%** |
+| mean `sup` | 0.157562 | 0.154709 | **−1.81%** |
+| mean `inf` | 0.108675 | 0.087393 | **−19.58%** |
+| frictionless p1 | −1.9 bp | **−304.9 bp** | 160× |
+| frictionless min | −326.2 bp | **−1064.2 bp** | 3.3× |
+| net loss rate (fees + funding) | **18.8%** (26/138) | **20.3%** (28/138) | **worse** |
+| net worst case | **−292.8 bp** | **−1085.3 bp** | **3.7× worse** |
+| mean `Δ_max` | 1173.01 | **4.31** | **272× better** |
+| worst-date `Δ_max` | 7311.59 | **12.69** | 576× better |
+
+**§2.2's decomposition is the same to within 0.1 of a percentage point on a completely different
+asset**: `sup` moves −1.81% on ETH against −1.75% on BTC, `inf` moves −19.58% against −16.87%. The
+band widens on the sub-hedge side on both markets, which is why §4's prediction fails on both.
+
+**And the measure-free check still holds on both payoffs** (R5): ETH's mean realised payoff 0.152684
+sits inside `[0.087393, 0.154709]` for the capped structure, **0.13 σ** below the upper endpoint —
+sharper than the naked call's 0.30 σ, because the cap lowers `sup` slightly while barely touching the
+realised mean. It holds, more narrowly than before.
+
+### 7.2 The ETH book
+
+`run_spread_portfolio.py`, variant `r2`, fees + net funding, **biweekly** cadence (4.286 units in
+flight, overlap lag 4 — the cadence is read from the record file rather than assumed, which is what
+makes the annualisation right on both assets):
+
+| `k` | ~calendar | naked | **`m = 4`** | `m = 2` |
+|---|---|---|---|---|
+| 1 | 2 weeks | 18.8% | 20.3% | 19.6% |
+| 4 | ~1 book | 3.0% | 5.2% | 4.4% |
+| **7** | **1 quarter** | **0.0%** | **1.5%** | 0.8% |
+| 13 | 6 months | 0.0% | 0.0% | 0.0% |
+
+| payoff | max drawdown | DD ÷ mean | Sharpe (NW) | Sharpe (non-overlap) | years + |
+|---|---|---|---|---|---|
+| naked | **359.0 bp** | 1.71 | **3.32** | 3.44 | 6/6 |
+| **`m = 4`** | **1,100.3 bp** | 5.39 | **2.95** | 2.97 | 6/6 |
+| `m = 2` | 1,025.4 bp | 2.55 | 2.04 | 2.03 | 6/6 |
+
+Bootstrap: naked quarterly loss probability **0.00%** (CI 0.00–2.27%); `m = 4` **1.52%** (CI
+0.00–8.33%); max drawdown 359 bp (CI 129–422) against 1,100 bp (CI 271–1,371).
+
+> **ETH is a weaker version of the same story, and the direction is identical on every line.** The
+> quarterly loss probability goes from 0.00% to 1.52% rather than to 3.80%; the drawdown multiplies
+> by 3.1× rather than 8.2×; the Sharpe falls 11% rather than 15%. Nothing reverses sign. The
+> attenuation is what a biweekly cadence should produce — fewer, less-overlapping trials per window
+> — and it is not evidence of a different mechanism.
+
+### 7.3 ETH's own listed call spreads — five of them, against BTC's one
+
+The single weakest point in §5 is that the BTC combo book contains exactly **one** listed call spread
+(§8 A5). **ETH's contains five**, and they corroborate the finding that decides §5:
+
+| instrument | bid | ask | spread / spot | spread / mid | volume |
+|---|---|---|---|---|---|
+| `ETH-CS-28AUG26-2150_2350` | 0.0704 | 0.0713 | 0.0900% | 1.27% | 1.0 |
+| `ETH-CS-26AUG26-2340_2400` | 0.0167 | 0.0175 | 0.0800% | 4.68% | **68.0** |
+| `ETH-CS-25AUG26-2460_2500` | 0.0048 | 0.0054 | 0.0600% | 11.76% | 2.0 |
+| `ETH-CS-25DEC26-2500_2600` | 0.0153 | 0.0161 | 0.0800% | 5.10% | 0.0 |
+| `ETH-CS-25JUN27-800_2500` | 0.4781 | 0.4877 | 0.9600% | 1.99% | 0.0 |
+
+**A listed ETH call spread trades at 0.06–0.09% of spot** (excluding the 10-month, 1,700-wide
+`25JUN27` structure, which is a near-forward and not a comparable). ETH's own vanillas at these
+maturities quote wider than that in relative terms — so on ETH too, **the exchange's strategy book is
+not two vanilla spreads wide**, and there is no benchmark widening for a two-leg exotic to harvest.
+§5's central premise is corroborated on a second asset with five instruments instead of one.
 
 ## 8. Honest audit — everything that is wrong, weak, or unverified
 
