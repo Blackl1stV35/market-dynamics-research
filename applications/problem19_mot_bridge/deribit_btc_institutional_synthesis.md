@@ -13,7 +13,74 @@ re-implemented**.
 
 ---
 
-*(verdict block — written last)*
+> **VERDICT: the diversification half of the institutional method works, works better than the
+> single-trade arithmetic predicts, and works for a reason that comes straight out of round 4's own
+> geometry. The signal-driven half does not work at all, and at book level it is actively harmful.
+> Neither touches the thing that actually blocks deployment.**
+>
+> **The filter fails, and the first finding is that the proposed signal is not a signal.** The task
+> named the frictionless slack margin as the entry-time toxicity indicator. A round-2-C5-style
+> corrupted-future test moves it by **1,879 bp of notional** while moving `sup`, `inf` and the
+> neutral-coupling slack distribution by **exactly 0.00e+00** — against a signal whose own
+> distribution has `p5 = 3.1 bp`. **It is 600× more sensitive to the future than the scale it would
+> discriminate over: an oracle, not a signal**, and it is reported throughout as the ceiling rather
+> than as a rule. Nine honest ex-ante replacements were built, led by the theory's own — round 4
+> §6.2's neutral-measure margin, computed here on all **275** dates and reproducing round 4's
+> 69-date contact-set figures to two decimals (3.48/5.12/8.00/13.96/23.41/42.86% vs
+> 3.48/5.10/7.96/13.91/23.32/42.68%). **Every one leaves the loss rate at 15.7–20.8% against a 19.3%
+> baseline, at every threshold from a 10% to a 70% skip, inside the random-filter band throughout,
+> and not one removes the −95.9 bp worst trial.** They are significant (`ρ ≈ +0.24`, `p < 0.0001`)
+> and useless, because they are all DVOL in disguise and DVOL scales payoff, hedge, margin **and**
+> cost together. Round 2's *"you cannot wait for a calm market to make the bound usable"* has an
+> exact mirror: **you cannot wait for a volatile one to make the trade safe.** The structural reason
+> is round 4's own: the contact set is **3.40–3.57%** of neutral mass on *every* date across a 3×
+> DVOL range — **there is no cross-sectional variation in toxicity to trade on.**
+>
+> **Diversification works, and the correlation caveat is real and is worth about half.**
+>
+> | | single trial | 1 month (k=4) | 1 quarter (k=13) |
+> |---|---|---|---|
+> | **loss probability** | **19.3%** | **2.6%** *(iid null 1.2%)* | **0.0%** *(0/263)* |
+> | worst outcome | −95.9 bp | −231.9 bp | **+523.8 bp** |
+>
+> `VIF ≈ 1.9`, so `N_eff ≈ k/1.9` and a quarter of trades is worth **6.75** independent bets, not 13;
+> the overlap roughly **doubles** the residual monthly loss rate; a naive `√N` overstates the benefit
+> by **1.38×**. Overlap-corrected annualised Sharpe **3.92**, independently confirmed at **3.93** by
+> 30 disjoint 63-day blocks. Max drawdown **335 bp = 0.39%** of the 8.57 units in flight, 6/6 calendar
+> years positive. Block-bootstrap intervals and a rule-of-three bound on the `0/263` (**≤27.6%** on
+> the effective sample of 10.9 quarters) are given rather than the zeros.
+>
+> **The shape of the correlation is the round's best finding and it is favourable.** The dependence is
+> almost entirely at **lag 1** (`ρ = +0.42`); lags 2–8 sum to **+0.20** between them *despite
+> overlapping by 46, 39, 32, 25, 18, 11 and 4 days of the same BTC path*. **The trial P&L is not the
+> path's return — it is the distance from the realised `(X_W, X_E)` to the contact set where the
+> superhedge touches the payoff, so two positions can share most of a price path and land on opposite
+> sides of it.** ETH corroborates independently: biweekly cadence, lag-1 `ρ = +0.10`, `VIF = 1.1–1.3`.
+>
+> **Combined, the two principles are in direct competition and diversification wins outright.** Every
+> ex-ante filter makes the *book* worse: monthly loss probability **3.1% → 6.0–11.9%**, quarterly
+> **0.0% → 5.3–6.2%**, annual Sharpe **2.89 → 1.30** — because the filter does not lower the
+> per-trade loss rate while halving the number of settlements the LLN has to work with. **A desk
+> wanting a smaller tail here should size down uniformly, not select.**
+>
+> **ETH gets a cost model for the first time in the thread, and the joint book is the best single
+> de-risking step.** Round 3's `run_fee_backtest.py` had an ETH code path it never ran; it
+> reproduces round 2's published ETH figures to 6 dp and gives **1.4% frictionless → 18.8% costed**.
+> A 50/50 BTC+ETH book takes the single-trial loss rate from **23.9%/18.8% to 15.2%**, the worst
+> settlement from −198/−293 bp to **−141 bp**, and reaches **0/133 with a positive worst window** at
+> 84 days — which neither single-asset book does. Cross-asset `ρ = +0.409`, realised joint sd
+> **1.18×** the independent figure: two assets are worth ~**1.4** independent bets. **And `+0.41`
+> cross-asset against `+0.05`–`+0.10` within-asset past lag 1 says the binding constraint is how many
+> ASSETS, not how many overlapping positions per asset** — the reverse of the framing this round
+> started from.
+>
+> **None of it closes the actual gap, and the governing caveat has to be read with every number
+> above.** This is the P&L of a desk **selling at the frictionless model-free upper bound `sup`**,
+> which round 2 measured at **33× the quoted bid–ask of a listed BTC option at the same maturity**.
+> **There is no counterparty at `sup`.** Diversification repaired the risk profile of the object
+> rounds 2–4 studied; it did nothing whatever to the price. Round 4's advice — build the call-spread
+> reformulation before the bot — stands unchanged, but the remaining obstacle is now sharper: **the
+> single-trade loss rate was never the binding constraint, and `sup` is.**
 
 ---
 
@@ -750,6 +817,131 @@ capital or margin model, so no return-on-capital anywhere — every "Sharpe" is 
 not per unit of *equity*.
 
 ## 7. Verdict
+
+**On the adaptive filter — it does not work, the negative is clean, and the reason is a theorem this
+thread already proved.** The signal the task proposed — the frictionless slack margin — is not an
+entry-time quantity: §1.2's corrupted-future test moves it by **1,879 bp** while moving `sup`, `inf`
+and the neutral-coupling slack distribution by **exactly zero**, and its own distribution's 5th
+percentile is 3.1 bp. It is an oracle. Nine genuinely ex-ante replacements were built, including the
+theory's own — the neutral-measure margin from round 4 §6.2's complementary-slackness mechanism,
+computed here on all 275 dates and reproducing round 4's 69-date figures to two decimals. **Every one
+of them leaves the loss rate between 15.7% and 20.8% against a 19.3% baseline, at every threshold
+from a 10% to a 70% skip, inside the random-filter band throughout, and none of them removes the
+`−95.9 bp` worst trial.** The walk-forward and split-sample versions say the same. The signals *are*
+statistically informative (`ρ ≈ +0.24`, `p < 0.0001`) — about the **size** of the P&L, not its
+**sign**, because they are all DVOL in disguise and DVOL scales payoff, hedge, margin and cost
+together. **Round 2's "you cannot wait for a calm market to make the bound usable" has an exact
+mirror: you cannot wait for a volatile one to make the trade safe.** The deeper reason is round 4's
+own measurement: the contact set is `3.40–3.57%` of neutral mass on *every* date across a 3× DVOL
+range. **There is no cross-sectional variation in toxicity to trade on.**
+
+**On diversification — it works, and it works better than the single-trade arithmetic predicts.**
+The **19.3%** single-trade loss rate becomes **2.6%** over a month of settlements and **0/263** over
+a quarter; by one full turn of the book (`k = 9`) the *worst* window in five years is positive. The
+overlap-corrected annualised Sharpe is **3.92**, confirmed independently at **3.93** by 30 disjoint
+63-day blocks, and the max drawdown is **335 bp — 0.39% of the 8.57 units in flight**, 2.15× the mean
+trial P&L, with 6/6 calendar years positive.
+
+**And the correlation caveat is real, measured, and about half of the naive benefit.** These
+positions are *not* independent: `VIF ≈ 1.9`, so `N_eff ≈ k/1.9` and a quarter of trades is worth
+**6.75** independent bets rather than 13; the realised monthly loss rate is **2.6%** against **1.2%**
+under an iid reshuffle, i.e. **the overlap roughly doubles the residual loss probability**, and a
+naive `√N` benefit overstates the real one by `√1.9 = 1.38×`.
+
+**But the shape of that correlation is the most interesting thing this round found, and it is
+favourable.** The dependence is almost entirely at **lag 1** (`ρ = +0.42`); lags 2–8 sum to `+0.20`
+between them **despite overlapping by 46, 39, 32, 25, 18, 11 and 4 days of the same BTC path**. The
+reason is round 4 §6.2's geometry read forwards: the trial P&L is not the path's return, it is the
+distance from the realised `(X_W, X_E)` to the contact set where the superhedge touches the payoff.
+**Two positions can share most of a price path and land on opposite sides of that set.** ETH
+independently corroborates it — at a biweekly cadence its lag-1 `ρ` is `+0.10` and its `VIF` is
+`1.1–1.3`.
+
+**On the combination — the two institutional principles are in direct competition here, and
+diversification wins outright.** At the book level every ex-ante filter makes things **worse**:
+monthly loss probability **3.1% → 6.0–11.9%**, quarterly **0.0% → 5.3–6.2%**, annual Sharpe
+**2.89 → 1.30**. The arithmetic is not subtle — the filter does not lower the per-trade loss rate
+(§2) and the book's protection comes entirely from the number of settlements in the window (§3), so
+skipping trades halves the diversification and buys nothing back. The oracle row is the control that
+proves the diagnosis rather than the machinery: a filter that *does* remove losers reaches a 0.0%
+monthly loss rate with a positive worst month **despite** halving the trade count. **A desk wanting a
+smaller tail on this book should size down uniformly, not select.**
+
+**On the second asset — the best single de-risking step in the round, and it reverses the framing.**
+A 50/50 BTC+ETH book takes the single-trial loss rate from **23.9%/18.8%** to **15.2%**, the worst
+settlement from −198/−293 bp to **−141 bp**, and reaches **0/133 with a positive worst window** at
+84 days, which neither single-asset book does. Cross-asset `ρ = +0.409`, so the realised joint sd is
+**1.18×** the independent figure and two assets are worth about **1.4** independent bets. **The
+number that matters is the comparison: cross-asset correlation (+0.41) is four to eight times the
+within-asset overlap correlation past lag 1 (+0.05 to +0.10).** So the binding constraint on this
+book is **how many assets, not how many overlapping positions per asset** — the opposite of what the
+"many overlapping, staggered positions" framing assumes, and it points at exactly the direction round
+2 already established was available (three markets agreeing to 1% in `σ_leg` units).
+
+### Does this close the gap toward something deployable?
+
+**On risk, substantially. On deployability, no — and the blocker is not the one this round could
+address.**
+
+**What genuinely closed.** Round 4's verdict was *"a positive-expectation trade with a real loss rate,
+not a pathwise-guaranteed hedge"*, and its recommendation against a paper-trading bot rested on that
+loss rate. **Run as a book instead of as a trade, that objection is largely answered**: 19.3% → 2.6%
+monthly → 0/263 quarterly, Sharpe 3.9, drawdown 0.39% of notional in flight, and the mechanism
+(§3.3's near-independence past lag 1) is understood rather than fitted. A 50/50 two-asset book does
+better still. **That is a real result and it is the right way to have asked round 4's question.**
+
+**What did not close, in descending order of severity.**
+
+1. **§6 A1, and it dominates everything else: this book sells at `sup`, and round 2 measured `sup`
+   at 33× the quoted bid–ask of a listed BTC option at the same maturity.** No counterparty pays
+   that. Every statistic in §3–§5 is conditional on a trade that does not exist. **Diversification
+   repaired the risk profile of the object rounds 2–4 studied; it did nothing whatever to the
+   price.** Round 2's own conclusion — *"the width is not a payoff-selection problem, it is what one
+   unknown intermediate price costs"* — is untouched, and it is the actual blocker.
+2. **The slippage bundle.** On round 3's *absolute*-half-spread convention the monthly loss rate is
+   **14.0%–19.5%** and a **quarter** still loses 0.4%–4.2% of the time. Round 3's B3 records that
+   slippage is **modelled, not measured**, and its two conventions differ by 2.8×. **A deployment
+   decision has to be made against the harsher one, and against it the book is not comfortable.**
+3. **There are no marks (§6 A3).** Every loss probability here is a *settlement cash-flow* statistic.
+   A risk committee sees marks, which are lumpier, so §3's figures are lower bounds on what it would
+   see — by an amount that cannot be estimated without a historical option chain that does not exist.
+4. **The sample.** 10.9 effective independent quarters; the honest upper bound on the `0/263`
+   quarterly record is **27.6%**, not 0%. And the per-trial P&L declines monotonically from
+   `+282 bp` (2021) to `+78 bp` (2026 H1) — **2.7×** the fee floor in the most recent year against
+   9.7× in the first.
+
+### Should the paper-trading bot be built now?
+
+**No, and for a sharper reason than round 4 had.** Round 4 said *"not yet — a wider band is a thicker
+pathwise margin, so run the call-spread reformulation first"*. That recommendation stands and is
+untouched. But this round changes what the remaining obstacle **is**. The single-trade loss rate was
+never the binding constraint: **run as a diversified two-asset book it falls by an order of magnitude
+without any new mathematics, any new data, or any signal.** What is binding is `sup` itself — the
+price at which the whole P&L series is booked — and no amount of portfolio construction touches it.
+
+**The three things worth doing next, in order, and the first is not a modelling task.**
+
+1. **Find out what a desk would actually pay for this structure.** Every number in rounds 2–5 that
+   bears on deployability is a comparison against a *listed vanilla's* spread, which round 2's A2
+   flags as a lower bound on the real gap. Nobody in five rounds has an exotic quote. Without one,
+   "33×" is the most precisely-measured unusable number in the thread.
+2. **Run the call-spread reformulation (round 3 §6.2, still untested).** It costs 26% of band width
+   and buys an 18× smaller `Δ_max`; §6.1's tolerance curve says what a thicker margin is worth in
+   loss rate, and the book framing of §3 says what that in turn is worth at the portfolio level. This
+   is the one lever that could move the fee floor, and it is one script.
+3. **Add assets before adding entry dates.** §5.3's `+0.41` cross-asset against `+0.05`–`+0.10`
+   within-asset says the marginal diversification is in breadth, not frequency. Round 2 already
+   established that the structure's behaviour is a property of the payoff and not the market — three
+   markets agreeing to 1% in `σ_leg` units — so the extension is available and cheap. **A denser
+   entry schedule is not; BTC at weekly already carries `VIF = 1.9`.**
+
+**The one sentence to carry out of this round.** Round 4 proved that the tightness which makes this
+bound interesting is what makes its single-trade guarantee fragile. This round adds the complement:
+**that fragility is a property of a trade, not of a book — the losses are near-independent across
+overlapping positions because the P&L measures distance to a fixed geometric object rather than
+market direction, so the law of large numbers works here even though the positions share a price
+path. What the law of large numbers cannot do is create a counterparty at the model-free upper
+bound.**
 
 ## 8. Reproducing this
 
