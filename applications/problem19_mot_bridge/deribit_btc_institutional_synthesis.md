@@ -537,7 +537,85 @@ directly:
 
 ## 5. ETH and the joint book
 
-## 6. Honest audit
+## 6. Honest audit — everything that is wrong, weak, or unverified
+
+**A1. THE GOVERNING CAVEAT: this book sells at a price nobody would pay.** Every P&L series in this
+note is `slack_up − cost`, the P&L of a desk that **sold the structure at the frictionless model-free
+upper bound `sup`**. Round 2 §3 measured that bound at **33.4× the quoted bid–ask of a listed BTC
+option at the same maturity and 14.3× the market's own relative spread**, and round 2's own verdict
+is that *"a price that is known to within fourteen market spreads is not a quote"*. **There is no
+counterparty at `sup`.** So §3's Sharpe of 3.9, its 0.39%-of-notional drawdown and its 6/6 positive
+years are answers to *"does diversification repair the risk profile of the object rounds 2–4
+studied"*, and are **not** answers to *"is there money here"*. Any use of these numbers that drops
+this sentence is a misuse of them. Round 4's structural finding — that the tightness which makes the
+bound interesting is what makes the guarantee fragile — is untouched by anything here.
+
+**A2. Every caveat of rounds 1–4 is inherited unchanged**, because the data, the extraction, the LP
+and the cost model are all theirs. In particular: the historical smile *shape* is frozen at
+2026-08-23 and only its *level* is real (round 2 A4); the historical leg is 30 days while the live
+leg is 35 (A6); there is no historical bid–ask at all (A3); the strip is priced as if every grid node
+were a listed strike (round 3 B4); execution slippage is **modelled, not measured** (round 3 B3); and
+margin, liquidation and the opportunity cost of collateral are not priced at all (round 3 B7, B8).
+None of that is re-litigated here and **all of it applies to every number in this note.**
+
+**A3. There are no marks, so "P(losing month)" is a settlement statistic, not a P&L statement.** §3.1
+states this and it is the largest methodological weakness of the round. A real desk reports the
+month it *marks*, and a book of eight forward-start superhedges would revalue every week as BTC
+moved. That series would be **lumpier** than §3.2's, so **§3's monthly and quarterly loss
+probabilities are lower bounds on what a risk committee would see.** The direction of the bias is
+knowable; the size is not, and cannot be, without a historical option chain that does not exist.
+What §3.2 measures honestly is the *cash* the book banks over a window, which is the quantity a
+capital allocator ultimately cares about and the only one this repository can reach.
+
+**A4. `0/263` quarters and `0/6` years are small effective samples, not zeros.** §3.5 gives the
+arithmetic: `VIF = 1.93` at `k = 13`, so the 275 trials are worth **142 effective observations** and
+**10.9 effective quarters**. The rule of three puts the honest upper bound on the quarterly loss
+probability at **27.6%**, not 0%. The block bootstrap's `[0%, 0%]` interval on that row is an
+artefact of resampling a sample with no quarterly loss in it and is **not** independent evidence.
+
+**A5. Five years, one asset, one cycle — and the per-trial P&L is declining monotonically.** 2021:
+`+282 bp`; 2022: `+154`; 2023: `+148`; 2024: `+156`; 2025: `+105`; 2026 H1: `+78`. That is a **3.6×
+decline** from the first year to the last, and it tracks DVOL (§2.2: the P&L is vol-proportional).
+Two readings are available and this round cannot separate them: either it is the vol regime and it
+will revert, or the edge is decaying. **Neither should be asserted.** What can be said is that the
+2026 figure, `+78 bp`, is the one closest to the deployment decision, and it sits **2.7× above** the
+`29 bp` fee floor rather than 9.7× above it as 2021 did.
+
+**A6. The signal search was not exhaustive and could not be.** Nine ex-ante signals were tested. They
+are all, as §2.2 shows, close to monotone functions of DVOL, which is not an accident — round 2 §4.3
+established that the *level* of everything in this structure is a near-deterministic function of DVOL
+(`R² = 0.98`) while every *relative* quantity is flat across a 3.7× vol range. A genuinely different
+signal would have to be something the LP does not see: realised-vs-implied vol spread, funding-rate
+regime, order-flow imbalance, on-chain flow. **None of those is in this repository, none was tested,
+and the negative result in §2 is therefore a result about *this* family of signals**, not a proof
+that no ex-ante filter can work. It is a strong result about the family the theory itself supplies.
+
+**A7. The filter thresholds are quantiles, which is a choice.** Sweeping quantiles makes "how many
+trades are skipped" the sweep variable and removes any unit advantage, and F5 shows why a *level*
+threshold would have been worse (it becomes a regime filter). But a desk would more likely use a
+level, and §2.3's F5 rows are the honest picture of what that does: **1 to 5 surviving trades out of
+138** when the level is calibrated on a higher-vol history.
+
+**A8. ETH inherits round 2's one-day look-ahead.** `run_fee_backtest.py` hard-codes round 2's
+`carry_d` forward construction, which round 4 §1.4 proved reads 24 hours that have not happened, and
+round 4's seven corrected variants were built for BTC only. Round 4 measured the peek as worth 26 bp
+of funding-forecast dispersion **in the flattering direction**. §5 therefore compares ETH against
+round 3's `r2` BTC row rather than round 4's `futlock`, so that like is compared with like — but
+**both** sides of that comparison are mildly optimistic, and neither is round 4's best number.
+
+**A9. The joint BTC+ETH book is 138 shared dates at ETH's biweekly cadence**, not 275, and its two
+legs are equal-notional by assumption rather than by any optimisation. No attempt was made to find a
+risk-minimising weight, because with `n = 138` and one realised correlation that would be a fitting
+exercise rather than a measurement.
+
+**A10. What was NOT done.** No mark-to-market book curve (A3 — impossible with this data). No dynamic
+*sizing* rule, only a binary skip: the task's "reduce size on" variant was not implemented, and
+because §2 shows the signal does not separate winners from losers, a continuous sizing rule built on
+the same signal would inherit the same failure — but that is an inference, not a measurement. No
+cross-asset filter. No ETH ex-ante signal panel (`run_inst_signals.py` is BTC-only; extending it is a
+2-line change and ~4 minutes, and was not run because §2's BTC result made it uninformative). No
+capital or margin model, so no return-on-capital anywhere — every "Sharpe" is per unit of *notional*,
+not per unit of *equity*.
 
 ## 7. Verdict
 
