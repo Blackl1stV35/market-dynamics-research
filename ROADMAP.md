@@ -698,6 +698,10 @@ still estimated `β₀`, and `Θ` large enough that exact Model M passes the anc
 
 ### Problem 7 — consolidated state of the **applied** programme after three rounds (2026-08-11)
 
+*(Superseded by a fourth round — see "Hedge-ratio real-pair test" / "Round 4 (pinned beta)" immediately above,
+2026-08-11/12: same real conclusion, live edge still none is supported. This section's own tables/numbers are
+still accurate for rounds 1-3 specifically; only the "after three rounds" framing is stale.)*
+
 The theory side is settled and is not at issue below: attempt 1 (OP1, the directly-observed OU
 spread) and attempt 2 (the hedge-ratio extension) are both proven and both adversarially verified,
 attempt 2 with one DOWNGRADE (the `χ ≠ 0` rate theorem omits a channel linear in `β̂`'s error).
