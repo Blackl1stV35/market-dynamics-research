@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-07T06:30:00Z",
-  "cycles_run": 1,
+  "last_updated": "2026-09-08T00:00:00Z",
+  "cycles_run": 2,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
     "Statistical arbitrage / cointegration among crypto assets",
@@ -24,9 +24,28 @@
     "Order-Book Depth Imbalance Directional Signal",
     "Time-Series Momentum (28-day lookback / 5-day hold)",
     "Whale-Transfer Intensity to Volatility-Spike Overlay",
-    "Intraday Time-Series Momentum on a Volume Clock"
+    "Intraday Time-Series Momentum on a Volume Clock",
+    "Cross-Protocol Stablecoin Lending-Rate Rotation (Aave v3 vs Compound v3)"
   ],
-  "confirmed_candidates": [],
+  "confirmed_candidates": [
+    {
+      "name": "Cross-Protocol Stablecoin Lending-Rate Rotation (Aave v3 vs Compound v3, USDC, Ethereum mainnet)",
+      "script": "applications/crypto_prop_trading/paper_candidate_defi_cross_protocol_stablecoin_rate_rotation.py",
+      "pf": [
+        1.983,
+        1.438,
+        2.783
+      ],
+      "sharpe": [
+        3.068,
+        1.537,
+        5.248
+      ],
+      "verified": "2x CONFIRMED (on-chain-cross-checked independently by both reviewers)",
+      "major_caveat": "Headline is a timing-skill metric (excess over venue NOT held), not a deployable Sharpe. Deployable edge over always-parking-in-best-static-venue is only +0.142pct p.a. (~USD355/yr on USD250k); vanishes at 3x gas; turns NEGATIVE once COMP rewards credited; fails fluke check at USD50k capital. Both verifiers flagged this mechanism is likely already commoditized by existing DeFi yield-aggregators (yearn/Curve) at scale.",
+      "status": "CONFIRMED per pre-registered statistical bar; NOT yet judged deployable/worth pursuing further -- awaiting user decision given thinness/fragility/likely-commoditization."
+    }
+  ],
   "model_policy": {
     "survey": "sonnet",
     "triage": "opus",
@@ -36,7 +55,7 @@
     "note": "Opus default, Fable for triage-flagged tough candidates only. Cycle 1 ran fully on the pre-escalation policy (all opus, no tiering) since both revisions landed after it launched."
   },
   "cycle_1_summary": "38 agents, 5.3M tokens, ~9.8h. 8 angles, 3 sub-rounds (fresh literature each), 72 papers surveyed, 11 candidates tested, 0 confirmed (0 even reached Verify -- none cleared the initial CI gate). Highest-quality near-misses: (1) BTC/ETH DVOL variance risk premium -- portfolio Sharpe 0.733 CI[0.113,1.58] PF 1.902 CI[1.102,3.954] failed the fluke check (2021-concentrated); BTC-alone would have cleared but was correctly refused as ex-post asset selection after ETH failed. (2) Order-book depth imbalance (Gould-Bonart queue imbalance) -- the true-tick effect is REAL (OOS AUC 0.858) but economically unreachable: the only affordable historical proxy (Binance's public bookDepth archive, 1% band) retains only -4% to 8% of the true signal's power, and even the true signal's ~0.8bp edge is far below the 12.5-14.7bp real round-trip cost. (3) Funding-rate carry -- the harvestable premium structurally disappeared after 2021 (BTC funding prints >3bp/yr: 329 in 2021 vs 0-73 in 2022-2026). Real bugs caught and fixed during testing: a broken AUC implementation (would have reported zero predictive power for a signal that has real power), an off-by-one in funding-settlement timing, a same-bar stop/re-entry bug, a funding-carry construction artifact (BNB's zero-funding tie-break choice flipping a placebo's sign).",
-  "next_cycle_notes": "Cycle 2 launching with 4 genuinely NEW angles (not re-covering the already-thorough original 8): DeFi lending/yield-rate arbitrage, stablecoin depeg mean-reversion, cross-chain/bridge price arbitrage, and a PROPERLY pre-registered BTC-specific vol-risk-premium replication check (designed to avoid cycle 1's ex-post-selection trap -- must be a fresh, fair test, not a re-run of the same already-seen result). If cycle 2 also finds 0 confirmed, next candidates for cycle 3: DeFi liquidation-cascade/cascade-timing strategies, MEV-adjacent searcher-observable strategies (building on the project's own LVR/AMM auction-theory work, problem14), and a deeper look at whether the order-book microstructure edge is reachable via a DIFFERENT (paid or exchange-native) data source than the public bookDepth archive that proved too coarse here.",
+  "next_cycle_notes": "STOPPED for user input after first confirmation. Per the loop policy (deepen a confirmed lead before broadening), the natural next autonomous step would be hardening/extending this DeFi rotation result -- BUT given how thin (+0.142pct p.a. deployable edge) and likely-already-commoditized (yearn/Curve) this specific lead is, that is a real judgment call about whether it is worth further compute, not a mechanical next step. Do not auto-resume broadening to cycle 3 or deepening this lead without the user weighing in on which they want.",
   "cycle_2_workflow_id": "wf_493d359a-351",
-  "cycle_2_status": "running"
+  "cycle_2_status": "complete"
 }
