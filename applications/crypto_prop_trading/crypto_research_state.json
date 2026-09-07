@@ -1,18 +1,36 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-07T06:00:00Z",
-  "cycles_run": 0,
-  "angles_tried_names": [],
+  "last_updated": "2026-09-07T06:22:00Z",
+  "cycles_run": 1,
+  "angles_tried_names": [
+    "Perpetual funding-rate / cash-and-carry basis trade",
+    "Statistical arbitrage / cointegration among crypto assets",
+    "Systematic volatility risk premium harvesting via options",
+    "Cross-exchange price/basis arbitrage",
+    "On-chain / network-activity-derived signals",
+    "Crypto-specific momentum/trend-following",
+    "Options skew / term-structure relative-value trades",
+    "Order-book-depth / short-horizon microstructure strategies"
+  ],
+  "candidates_tried_names": [
+    "Delta-Neutral Perpetual Funding Carry",
+    "BTC/ETH Short-Variance Premium on Deribit DVOL",
+    "On-Chain Exchange Netflow Reversal",
+    "Rolling-Refit BTC-Anchored Cointegration Pairs",
+    "One-Day Abnormal-Return Momentum Continuation",
+    "Cross-Sectional Funding-Rate Momentum (Presto alpha)",
+    "MVRV/NVRV Valuation Oscillator",
+    "Order-Book Depth Imbalance Directional Signal",
+    "Time-Series Momentum (28-day lookback / 5-day hold)",
+    "Whale-Transfer Intensity to Volatility-Spike Overlay",
+    "Intraday Time-Series Momentum on a Volume Clock"
+  ],
   "confirmed_candidates": [],
   "model_policy": {
-    "survey": "sonnet",
-    "triage": "opus",
-    "test": "opus",
-    "verify": "opus",
-    "tough_override": "fable",
-    "tough_override_rule": "Triage tags each candidate difficulty: 'standard' or 'tough' (with a reason). A 'tough' candidate's Test AND Verify stages both escalate to Fable together, not independently. 'standard' candidates stay on Opus throughout. Survey always stays Sonnet.",
-    "note": "Refined twice 2026-09-07: first escalated to Fable everywhere ('freely to escalate now'), then narrowed same day ('bring back opus model policy, set fable for specific tough tasks') to this per-candidate difficulty tier. Round 1 (wf_3ff9b554-189) already ran on the original pre-escalation policy (opus, no Fable, no difficulty tiering) before either revision landed; not retroactive. Round 2+ must use this tiered policy -- if resuming/editing the workflow script, confirm its MODEL constant and modelForCandidate() logic match this before launching."
+    "survey": "sonnet", "triage": "opus", "test": "opus", "verify": "opus", "tough_override": "fable",
+    "note": "Opus default, Fable for triage-flagged tough candidates only. Cycle 1 ran fully on the pre-escalation policy (all opus, no tiering) since both revisions landed after it launched."
   },
-  "next_cycle_notes": "Round 1 in progress under the ORIGINAL model policy (opus, no difficulty tiering). On next wake: read crypto_research_kpi_log.csv for round 1's outcome. Regardless of outcome, round 2+ must use the opus-default + fable-for-tough-tasks policy above (edit the workflow script's MODEL constant / modelForCandidate() if launching from a stale copy). If 0 confirmed and confirmation_rate stays 0 after 2+ cycles, consider widening angle set (more exchanges, more assets) as the next lever -- model tier is already appropriately escalated for genuinely tough candidates, so don't just blanket-escalate everything to Fable as a first response. If >=1 confirmed, shift to deepening/verifying that lead further before broadening."
+  "cycle_1_summary": "38 agents, 5.3M tokens, ~9.8h. 8 angles, 3 sub-rounds (fresh literature each), 72 papers surveyed, 11 candidates tested, 0 confirmed (0 even reached Verify -- none cleared the initial CI gate). Highest-quality near-misses: (1) BTC/ETH DVOL variance risk premium -- portfolio Sharpe 0.733 CI[0.113,1.58] PF 1.902 CI[1.102,3.954] failed the fluke check (2021-concentrated); BTC-alone would have cleared but was correctly refused as ex-post asset selection after ETH failed. (2) Order-book depth imbalance (Gould-Bonart queue imbalance) -- the true-tick effect is REAL (OOS AUC 0.858) but economically unreachable: the only affordable historical proxy (Binance's public bookDepth archive, 1% band) retains only -4% to 8% of the true signal's power, and even the true signal's ~0.8bp edge is far below the 12.5-14.7bp real round-trip cost. (3) Funding-rate carry -- the harvestable premium structurally disappeared after 2021 (BTC funding prints >3bp/yr: 329 in 2021 vs 0-73 in 2022-2026). Real bugs caught and fixed during testing: a broken AUC implementation (would have reported zero predictive power for a signal that has real power), an off-by-one in funding-settlement timing, a same-bar stop/re-entry bug, a funding-carry construction artifact (BNB's zero-funding tie-break choice flipping a placebo's sign).",
+  "next_cycle_notes": "Cycle 2 launching with 4 genuinely NEW angles (not re-covering the already-thorough original 8): DeFi lending/yield-rate arbitrage, stablecoin depeg mean-reversion, cross-chain/bridge price arbitrage, and a PROPERLY pre-registered BTC-specific vol-risk-premium replication check (designed to avoid cycle 1's ex-post-selection trap -- must be a fresh, fair test, not a re-run of the same already-seen result). If cycle 2 also finds 0 confirmed, next candidates for cycle 3: DeFi liquidation-cascade/cascade-timing strategies, MEV-adjacent searcher-observable strategies (building on the project's own LVR/AMM auction-theory work, problem14), and a deeper look at whether the order-book microstructure edge is reachable via a DIFFERENT (paid or exchange-native) data source than the public bookDepth archive that proved too coarse here."
 }
