@@ -1,0 +1,235 @@
+====================================================================================================
+CANDIDATE: Stablecoin Depeg Mean-Reversion on Binance Spot
+Sources : Mohanty & Krishnamachari (2026) arXiv:2601.18991 [half-life prior];
+          Hui, Wong & Lo (2025) JIMF 152 [secondary conditioning arm, form only]
+Run     : 2026-09-07T17:07:16+00:00
+====================================================================================================
+
+[1] DATA (real Binance spot 1h klines, api.binance.com/api/v3/klines)
+  USDCUSDT   TRADING  n= 63687  2018-12-16..2026-09-07  tick=1e-05  d(bp): p1=   -72.0 med=  -1.0 p99=  103.0 min=   -872.0 max=   500.0  untradeable_bars=3
+  TUSDUSDT   TRADING  n= 68405  2018-06-01..2026-09-07  tick=0.0001  d(bp): p1=  -136.0 med=  -5.0 p99=  253.0 min=   -468.0 max=  1800.0  untradeable_bars=63
+  FDUSDUSDT  TRADING  n= 27317  2023-07-27..2026-09-07  tick=0.0001  d(bp): p1=   -32.0 med=  -9.0 p99=   35.0 min=   -350.0 max=   100.0  untradeable_bars=0
+  USDPUSDT   TRADING  n= 39743  2021-09-11..2026-09-07  tick=0.0001  d(bp): p1=   -16.0 med=   0.0 p99=   25.0 min=   -327.0 max=   293.0  untradeable_bars=1540
+  BUSDUSDT   BREAK    n= 37065  2019-09-21..2023-12-15  tick=0.0001  d(bp): p1=   -27.0 med=  -2.0 p99=   25.0 min=    -97.0 max=   392.0  untradeable_bars=36
+  USTUSDT    BREAK    n=  3329  2021-12-25..2022-05-13  tick=1e-06  d(bp): p1= -3508.2 med=   5.0 p99=   45.0 min=  -7542.2 max=    59.0  untradeable_bars=0
+  DAIUSDT    BREAK    n=   446  2020-07-24..2020-08-12  tick=0.0001  d(bp): p1=    40.4 med= 160.0 p99=  351.7 min=     18.0 max=   380.0  untradeable_bars=0
+  primary span  2018-06-01 .. 2026-09-07  (8.27 years)
+  full span (incl. delisted controls) 2018-06-01 .. 2026-09-07
+
+[2] COST MODEL (documented fees + MEASURED Roll(1984) half-spreads)
+  fees: Binance published VIP-0 spot maker=taker=0.100%% (0.075%% with BNB 25%% discount) -- binance.com/en/fee/schedule, read 2026-09-07
+  half-spreads: Roll(1984) on real 1m klines from data.binance.vision, median over a stratified per-symbol day sample, floored at half a tick
+  USDCUSDT   half_tick= 0.05bp  roll_all=  0.47bp (n=29/30)  roll_signal_days=  1.75bp (n=30/30)  [quoted today= 0.05bp, cross-check only]
+  TUSDUSDT   half_tick= 0.50bp  roll_all=  0.50bp (n=29/30)  roll_signal_days=  1.39bp (n=29/30)  [quoted today= 0.50bp, cross-check only]
+  FDUSDUSDT  half_tick= 0.50bp  roll_all=  0.50bp (n=29/30)  roll_signal_days=  0.50bp (n=27/30)  [quoted today= 0.50bp, cross-check only]
+  USDPUSDT   half_tick= 0.50bp  roll_all=  0.50bp (n=26/30)  roll_signal_days=  1.35bp (n=27/30)  [quoted today= 0.50bp, cross-check only]
+  BUSDUSDT   half_tick= 0.50bp  roll_all=  0.50bp (n=30/30)  roll_signal_days=  0.50bp (n=27/30)
+  USTUSDT    half_tick= 0.01bp  roll_all=  0.52bp (n=29/30)  roll_signal_days=  0.52bp (n=27/30)
+  DAIUSDT    half_tick= 0.50bp  roll_all=  1.94bp (n=20/20)  roll_signal_days=  1.94bp (n=20/20)
+  scenario optimistic   fee=0.0750%/side hs=halftick   slip=0tick -> round-trip cost (bp): USDC= 15.10  TUSD= 16.00  FDUS= 16.00  USDP= 16.00
+  scenario typical      fee=0.1000%/side hs=roll_sig   slip=0tick -> round-trip cost (bp): USDC= 23.50  TUSD= 22.78  FDUS= 21.00  USDP= 22.70
+  scenario pessimistic  fee=0.1000%/side hs=roll_sig2  slip=1tick -> round-trip cost (bp): USDC= 27.20  TUSD= 27.55  FDUS= 24.00  USDP= 27.40
+  scenario fee_only     fee=0.1000%/side hs=zero       slip=0tick -> round-trip cost (bp): USDC= 20.00  TUSD= 20.00  FDUS= 20.00  USDP= 20.00
+  scenario zero_fee     fee=0.0000%/side hs=roll_sig   slip=0tick -> round-trip cost (bp): USDC=  3.50  TUSD=  2.78  FDUS=  1.00  USDP=  2.70
+  scenario gross        fee=0.0000%/side hs=zero       slip=0tick -> round-trip cost (bp): USDC=  0.00  TUSD=  0.00  FDUS=  0.00  USDP=  0.00
+  NOTE: entry at 30bp and exit at 5bp gives a GROSS reversion of only 25bp -- the typical round-trip cost above is the binding constraint, exactly as pre-registered.
+
+[3] HEADLINE -- PRIMARY universe (still-trading pairs only), pre-registered theta=30bp  H=48h  exit=5bp  stop=500bp
+  optimistic   Sh  +0.422 CI[ -0.256, +1.090]  PF  1.219 CI[ 0.886, 1.690]  n=  674  tot $    +2,123  gate4=FAIL  win= 50.9%  mean= +3.15bp
+  typical      Sh  -0.665 CI[ -1.401, +0.018]  PF  0.738 CI[ 0.529, 1.008]  n=  674  tot $    -3,303  gate4=FAIL  win= 42.4%  mean= -4.90bp  <- HEADLINE
+  pessimistic  Sh  -1.185 CI[ -1.981, -0.478]  PF  0.584 CI[ 0.410, 0.798]  n=  674  tot $    -5,894  gate4=FAIL  win= 35.2%  mean= -8.74bp
+  fee_only     Sh  -0.155 CI[ -0.851, +0.512]  PF  0.931 CI[ 0.676, 1.277]  n=  674  tot $      -770  gate4=FAIL  win= 46.7%  mean= -1.14bp  <- diagnostic only
+  zero_fee     Sh  +1.922 CI[ +1.228, +2.604]  PF  2.591 CI[ 1.808, 3.967]  n=  674  tot $   +10,191  gate4=PASS  win= 68.2%  mean=+15.12bp  <- diagnostic only
+  gross        Sh  +2.344 CI[ +1.643, +3.054]  PF  3.241 CI[ 2.215, 5.204]  n=  674  tot $   +12,729  gate4=PASS  win= 74.0%  mean=+18.89bp  <- diagnostic only
+  THE CENTRAL ECONOMIC FACT, stated as a per-trade decomposition:
+    gross edge per trade (no fee, no spread)  = +18.89 bp of notional
+    measured spread + adverse tick rounding   =  -3.76 bp
+    published VIP-0 fee, both legs            = -20.02 bp
+    NET per trade at the documented retail rate=  -4.90 bp
+    i.e. the gross reversion edge is REAL and significant (see the `gross` row:
+    its CIs clear the gate comfortably) but it is smaller than the 20bp round-trip
+    fee alone.  The `fee_only` row proves this is not a spread-measurement
+    artefact: even with the half-spread set to EXACTLY ZERO, the published
+    0.100%/side fee on its own is enough to make the strategy lose money.
+
+[4] TRAP 1 -- SURVIVORSHIP (the headline risk for this candidate)
+  The delisted/halted pairs are fetched from the SAME public endpoint and are
+  included here; a still-trading-only universe would omit exactly the
+  stablecoins that failed to revert.
+  primary only (still trading)      Sh  -0.665 CI[ -1.401, +0.018]  PF  0.738 CI[ 0.529, 1.008]  n=  674  tot $    -3,303  gate4=FAIL
+  primary + delisted controls       Sh  -0.363 CI[ -1.260, -0.136]  PF  0.653 CI[ 0.500, 0.937]  n=  762  tot $   -10,866  gate4=FAIL
+    control BUSDUSDT   n=  40  total $        -0  worst $      -96  stops=0  trunc=0
+    control USTUSDT    n=  39  total $    -7,511  worst $   -3,465  stops=20  trunc=0
+    control DAIUSDT    n=   9  total $       -52  worst $     -109  stops=0  trunc=1
+  UST (Terra) discount-leg trades: n=21 total $-7,229 -- a genuine-collapse control; a POSITIVE total here would be a red flag, not a feature.
+
+[5] TRAP 2 -- NUMERAIRE (is this silently short USDT?)
+  Pre-registered classification: at a signal bar, take the cross-sectional
+  MEDIAN d of the OTHER universe members with a tradeable bar (>=2 required).
+  SYSTEMIC if that median has the SAME sign as the signal and |median| >= 15bp; otherwise IDIOSYNCRATIC.
+  idiosyncratic   Sh  -1.129 CI[ -2.574, -0.373]  PF  0.438 CI[ 0.202, 0.735]  n=  225  tot $    -2,396  gate4=FAIL
+  systemic        Sh  +0.204 CI[ -0.395, +0.737]  PF  1.597 CI[ 0.273, 8.244]  n=   32  tot $      +463  gate4=FAIL
+  unclassified    Sh  -0.353 CI[ -0.995, +0.321]  PF  0.820 CI[ 0.567, 1.208]  n=  417  tot $    -1,369  gate4=FAIL
+  (headline keeps ALL trades, as the rule is written; the idiosyncratic-only
+   line is the disclosure -- if the headline lived only on 'systemic' episodes
+   the strategy would be a disguised short-USDT position.)
+  COVERAGE DISCLOSURE: 417/674 trades are UNCLASSIFIABLE because fewer than 2 other universe members had a tradeable bar at the
+   signal time.  By year: {2018:111, 2019:252, 2020:42, 2021:12}.  USDC starts 2018-12-15 and USDP 2021-09-10, so the whole 2018 TUSD window is single-symbol by construction.
+   The single largest early episode (TUSD at up to +18% in Oct-2018) is in fact
+   the October-2018 USDT dislocation seen through the TUSD cross -- i.e. it is
+   a numeraire event that this classifier CANNOT label, and it is left in the
+   headline.  That is a disclosed limitation, not a silent one.
+
+[6] OOS BY CALENDAR YEAR (headline scenario; span is 8.3y so years, not quarters)
+  2018: days  214  n_trades  111  Sharpe  -1.365  PF  0.730  total $    -1,040
+  2019: days  365  n_trades  250  Sharpe  -0.672  PF  0.829  total $      -591
+  2020: days  366  n_trades   44  Sharpe  +0.646  PF  1.554  total $      +146
+  2021: days  365  n_trades   12  Sharpe  +1.758  PF 10.969  total $      +115
+  2022: days  365  n_trades    4  Sharpe  -0.561  PF  0.398  total $      -272
+  2023: days  365  n_trades   38  Sharpe  +1.240  PF  3.044  total $      +774
+  2024: days  366  n_trades  107  Sharpe  -1.533  PF  0.568  total $      -950
+  2025: days  365  n_trades   92  Sharpe  -3.432  PF  0.257  total $    -1,282
+  2026: days  250  n_trades   16  Sharpe  -2.340  PF  0.281  total $      -204
+  positive years: 3/9
+
+[7] FLUKE-WINDOW CHECKS (gate 5)
+  (a) drop best calendar year (2023, $+774): Sh  -0.881 CI[ -1.584, -0.222]  PF  0.667 CI[ 0.482, 0.897]  n=  636  tot $    -4,077  gate4=FAIL
+  (b) drop SVB week 2023-03-10..2023-03-17 (dropped 11 trades): Sh  -0.885 CI[ -1.585, -0.234]  PF  0.670 CI[ 0.486, 0.900]  n=  663  tot $    -4,104  gate4=FAIL
+  fluke_check_passed = False
+
+[8] BOOTSTRAP BLOCK-LENGTH SENSITIVITY (headline)
+  L=  5d  Sharpe CI[ -1.430, +0.015]  PF CI[ 0.523, 1.007]  gate4=FAIL
+  L= 20d  Sharpe CI[ -1.401, +0.018]  PF CI[ 0.529, 1.008]  gate4=FAIL
+  L= 60d  Sharpe CI[ -1.489, +0.106]  PF CI[ 0.508, 1.054]  gate4=FAIL
+
+[9] PRE-REGISTERED SENSITIVITY GRID (theta x H, headline cost scenario)
+      H=                                  24                        48                        96
+  theta=  20bp   Sh -5.23 PF 0.24 n1874 $ -29,063  Sh -2.67 PF 0.39 n1239 $ -13,723  Sh -1.25 PF 0.58 n 910 $  -5,836
+  theta=  30bp   Sh -2.30 PF 0.45 n1025 $ -11,676  Sh -0.67 PF 0.74 n 674 $  -3,303  Sh +0.27 PF 1.16 n 474 $  +1,215
+  theta=  50bp   Sh -0.71 PF 0.67 n 531 $  -4,363  Sh +0.37 PF 1.22 n 339 $  +1,680  Sh +0.96 PF 1.82 n 232 $  +4,005
+  grid cells with Sharpe > 0: 3/9
+    20bp/24h   Sh -5.234 CI[-6.884,-3.943]  PF  0.241 CI[ 0.159, 0.332]  gate4=FAIL
+    20bp/48h   Sh -2.668 CI[-3.827,-1.730]  PF  0.388 CI[ 0.265, 0.531]  gate4=FAIL
+    20bp/96h   Sh -1.252 CI[-2.306,-0.436]  PF  0.579 CI[ 0.375, 0.823]  gate4=FAIL
+    30bp/24h   Sh -2.296 CI[-3.344,-1.371]  PF  0.454 CI[ 0.322, 0.611]  gate4=FAIL
+    30bp/48h   Sh -0.665 CI[-1.401,+0.018]  PF  0.738 CI[ 0.529, 1.008]  gate4=FAIL  <- PRE-REGISTERED HEADLINE
+    30bp/96h   Sh +0.272 CI[-0.475,+0.938]  PF  1.161 CI[ 0.776, 1.738]  gate4=FAIL
+    50bp/24h   Sh -0.708 CI[-1.375,+0.067]  PF  0.671 CI[ 0.452, 1.033]  gate4=FAIL
+    50bp/48h   Sh +0.371 CI[-0.330,+1.055]  PF  1.223 CI[ 0.835, 1.870]  gate4=FAIL
+    50bp/96h   Sh +0.957 CI[+0.218,+1.665]  PF  1.815 CI[ 1.135, 3.282]  gate4=PASS
+
+  EX-POST SELECTION GUARD (this thread's cycle-1 lesson, applied again)
+  Grid cells that clear gate 4 on their own nominal 95% CI: ['50bp/96h']
+  best passing cell = 50bp/96h  Sh +0.957 CI[+0.218,+1.665]  PF 1.815 CI[1.135,3.282]  n=232
+    (1) it is NOT the pre-registered cell -- the pre-registered 30bp/48h cell FAILS.  Selecting it after seeing the grid is exactly the ex-post asset/parameter selection this thread refused in cycle 1.
+    (2) it sits ON THE GRID BOUNDARY (theta or H at the extreme of the pre-registered range): True -- the implied optimum is OUTSIDE the pre-registered range, i.e. the range was not chosen with this cell in mind.
+    (3) multiple-testing: Bonferroni over the 9 pre-registered cells (alpha=0.0056) gives Sharpe low -0.042 and PF low 0.971 -> gate4 under correction = FAIL
+    (4) fluke check on that cell: drop best year (2019) -> Sh +0.583 CI[-0.059,+1.222] PF 1.543 CI[0.958,3.073] gate4=FAIL;  drop SVB week -> Sh +0.845 CI[+0.105,+1.649] PF 1.665 CI[1.065,3.033] gate4=PASS
+    VERDICT ON THE GRID CELL: it does NOT promote this candidate.  It is
+    recorded as a hypothesis that would need its own fresh pre-registration
+    with a wider theta/H range, on data not used to find it.
+
+  additional pre-registered variants (headline theta/H, headline costs):
+    S1 discount leg only         Sh  -0.505 CI[ -1.624, +0.221]  PF  0.733 CI[ 0.420, 1.162]  n=  363  tot $    -1,581  gate4=FAIL
+    S2 premium leg only          Sh  -0.473 CI[ -1.021, +0.154]  PF  0.743 CI[ 0.519, 1.103]  n=  311  tot $    -1,722  gate4=FAIL
+    S3 no break-stop             Sh  -0.485 CI[ -1.551, +0.199]  PF  0.769 CI[ 0.506, 1.136]  n=  656  tot $    -2,515  gate4=FAIL
+    S5 literal |d|<=5bp exit     Sh  -0.691 CI[ -1.442, -0.031]  PF  0.721 CI[ 0.512, 0.984]  n=  668  tot $    -3,528  gate4=FAIL
+    S6 no entry past the stop    Sh  -0.881 CI[ -1.610, -0.216]  PF  0.658 CI[ 0.468, 0.902]  n=  665  tot $    -4,405  gate4=FAIL
+      S6 exists because a real inspection of the 22 stop-exits showed the literal
+      rule OPENS positions whose deviation is ALREADY past the 500bp break-stop
+      (e.g. USDC at -871bp on 2023-03-11, TUSD at +1265bp on 2018-10-15), so the
+      stop fires on the very next bar.  S6 is the faithful reading of 'a stop to
+      bound the genuine-collapse case': do not open inside collapse territory.
+    S4 trailing-median par (DIAG) Sh  -0.565 CI[ -1.331, +0.135]  PF  0.768 CI[ 0.538, 1.070]  n=  559  tot $    -2,437  gate4=FAIL
+      S4 is a DIAGNOSTIC: several of these pairs sit at a persistent small
+      discount to USDT, so 1.0 is not their empirical centre.  It is NOT the
+      pre-registered rule and cannot change the verdict.
+
+[10] SECONDARY, PRE-DECLARED ARM (Hui/Wong/Lo 2025 -- functional form only)
+  Gate: own trailing-30d quote-volume percentile within its trailing 365d
+  distribution >= 50th (high liquidity) AND BTC trailing-30d realised-vol
+  percentile within its trailing 365d distribution <= 50th (low BTC vol).
+  Both windows are strictly backward-looking and end at the signal bar's close.
+  USDCUSDT   gate open on  39.8% of bars
+  TUSDUSDT   gate open on  19.2% of bars
+  FDUSDUSDT  gate open on   5.7% of bars
+  USDPUSDT   gate open on  18.7% of bars
+  conditioned  Sh  +0.572 CI[ -0.105, +1.038]  PF  2.165 CI[ 0.887, 3.825]  n=   77  tot $    +1,081  gate4=FAIL
+  POLICY: secondary. Reported unconditionally; NOT eligible to rescue a failing
+  primary.  The verdict is taken from the primary unconditional rule only.
+
+[10b] FEE-LEVEL BREAKEVEN LADDER (ACCESS diagnostic -- NOT verdict-eligible)
+  The pre-registered cost basis is the published Binance VIP-0 retail rate and
+  the verdict is taken there.  This ladder answers only 'how far off is it?', by
+  re-running the identical rule at lower per-side fees while keeping the MEASURED
+  signal-day spread and adverse tick rounding.  Rates below 0.100%/side require a
+  VIP volume tier or a market-maker agreement that a retail account does not have.
+  fee  0.100%/side  Sh  -0.665 CI[ -1.401, +0.018]  PF  0.738 CI[ 0.529, 1.008]  n=  674  tot $    -3,303  gate4=FAIL  mean= -4.90bp
+  fee  0.075%/side  Sh  +0.014 CI[ -0.672, +0.670]  PF  1.006 CI[ 0.734, 1.382]  n=  674  tot $       +70  gate4=FAIL  mean= +0.10bp
+  fee  0.050%/side  Sh  +0.681 CI[ +0.005, +1.343]  PF  1.379 CI[ 1.002, 1.925]  n=  674  tot $    +3,443  gate4=PASS  mean= +5.11bp
+  fee  0.030%/side  Sh  +1.196 CI[ +0.514, +1.862]  PF  1.779 CI[ 1.277, 2.545]  n=  674  tot $    +6,142  gate4=PASS  mean= +9.11bp
+  fee  0.020%/side  Sh  +1.445 CI[ +0.765, +2.108]  PF  2.020 CI[ 1.443, 2.952]  n=  674  tot $    +7,491  gate4=PASS  mean=+11.11bp
+  fee  0.010%/side  Sh  +1.687 CI[ +1.003, +2.360]  PF  2.291 CI[ 1.619, 3.412]  n=  674  tot $    +8,841  gate4=PASS  mean=+13.12bp
+  fee  0.000%/side  Sh  +1.922 CI[ +1.228, +2.604]  PF  2.591 CI[ 1.808, 3.967]  n=  674  tot $   +10,191  gate4=PASS  mean=+15.12bp
+  lowest ladder rung that clears gate 4: 0.050%   (VIP-0 retail = 0.100%/side, the pre-registered and reported basis)
+
+[11] BUG-CLASS CHECKS (what was specifically checked, with the finding)
+  (A) look-ahead injection: -200bp shock planted at bar 20000 (2021-03-30 11:00:00+00:00); triggered=True, fill bar index = 20001 (expected 20001) -> OK
+  (B1) decision lag 0: Sharpe  -2.809  PF  0.267  total $   -15,788  n=705  <- NOT a valid peek here, see the note
+  (B1) decision lag 1: Sharpe  -0.665  PF  0.738  total $    -3,303  n=674  <- the pre-registered rule
+  (B1) decision lag 2: Sharpe  -1.464  PF  0.481  total $    -7,219  n=647
+       WHY lag 0 is NOT a valid peek for this candidate, and what it does prove:
+       lag 0 fills at the SIGNAL BAR'S OWN OPEN.  The dislocation these trades
+       chase develops INSIDE the signal bar, so that open is a PRE-dislocation
+       price, i.e. ~par.  Buying at par and exiting at par earns nothing and still
+       pays the full round trip, so lag 0 must LOSE roughly one round-trip cost per
+       trade by construction.  It does, and that is a clean independent audit of
+       the cost wiring: lag-0 P&L = -22.39 bp/trade vs a measured
+       mean round-trip cost of 22.49 bp -- they agree to 0.10 bp.
+       (B1) cost-wiring audit via lag 0 -> OK
+  (B2) VALID peek -- oracle ENTRY price (best open in the next 6 bars): $+4,931 vs realised $-3,303 -> peek better: True OK
+  (B2d) DIAGNOSTIC -- entries whose dislocation PERSISTS into the fill bar's close: mean -6.03bp vs all-entries -4.90bp (n=580/674).  Persistence predicts WORSE, not
+        better, outcomes: the routine 30bp dislocations that snap back inside the
+        hour are the profitable ones, and the ones that survive an hour tend to
+        keep going.  This is why the persistence-conditioned peek is not a valid
+        pass/fail look-ahead probe here, and B2 uses oracle pricing instead.
+  (B3) VALID peek -- oracle exit (best open in the hold window): $+17,925 vs realised $-3,303 -> oracle better: True OK  (the realised engine captures -18.4% of the oracle)
+  (C) cost monotonicity: gross $+12,729 >= zero_fee $+10,191 >= typical $-3,303 >= pessimistic $-5,894 -> True
+      optimistic $+2,123 >= typical >= pessimistic -> True
+      gross >= fee_only $-770 >= typical (adding fee, then spread, each strictly hurts) -> True
+      cost drag gross->typical = $+16,031 over 674 trades = 23.79bp/trade (expected ~= round-trip cost)
+  (D) fee charged on BOTH legs incl. the exit-at-par leg: independent re-derivation of trade 1 gives $+39.692325 vs engine $+39.692325 -> OK  (two (1-fee) factors present)
+      charging the fee never increases a trade's P&L (first 50 trades): True
+  (E) off-by-one: every entry fill is exactly signal_bar+1h -> True; every exit strictly after entry -> True
+  (F) TRAP 4 tick rounding: all 674 fill prices lie exactly on their symbol's tick grid -> True  (adverse rounding: buy up, sell down)
+  (G) stale bars: no entry or exit fill lands on a zero-volume / zero-trade bar -> True  (USDPUSDT alone has 1540 such bars)
+  (H) cherry-picked window: the FULL available history of every symbol is used (2018-06-01..2026-09-07 primary), the 9-cell theta x H grid is reported in full, and both fluke drops are reported. No window was selected.
+  (I) exit reasons: {'par': 217, 'time': 435, 'stop': 22};  holding hours median=49 mean=38.0 max=49 (paper half-lives 3h/12h/31h -> H=48h is the right order)
+      par        n= 217  net mean  +21.33bp   gross mean  +45.17bp
+      time       n= 435  net mean  -14.92bp   gross mean   +8.84bp
+      stop       n=  22  net mean  -65.43bp   gross mean  -41.82bp
+      sanity on the 'par' row: gross is ABOVE the naive 25bp ceiling because the fill can be much deeper than theta -- discount-leg par-exit fill deviations (bp): p10=-52 med=-34 p90=-27, min=-416.
+      The naive ceiling applies only to a fill exactly at theta; deeper fills earn
+      more, which is why the gross arm is strongly positive and the net one is not.
+  (J) genuine-collapse control: UST discount-leg total $-7,229 -> loses money as it must: True
+  (L) independent re-implementation (USDCUSDT discount leg, written from the rule text, not sharing the engine's helpers): n=95 total $+239.97 vs engine n=95 total $+239.97 -> EXACT MATCH
+  (K) portfolio identity: sum(daily P&L) == sum(trade P&L) -> True
+
+[12] VERDICT
+  headline (typical, primary universe, theta=30bp, H=48h):
+    Sharpe -0.665 CI[-1.401,+0.018]   PF 0.738 CI[0.529,1.008]   n_trades=674  total $-3,303
+    gate4 (both CI lows exclude breakeven) = False
+    gate5 (fluke: drop best year AND drop SVB week)  = False
+  CLEARS BAR = False
+  -> NOT promoted.  Reported as tested-and-failed, per the rigor gate.
+  WHY IT FAILS (the informative part -- this is NOT a 'no signal' result):
+    * the reversion mechanism is REAL: the cost-free arm is Sharpe +2.344 CI[+1.643,+3.054], PF 3.241 CI[2.215,5.204] -- it clears the gate cost-free.
+    * it is killed by the fee alone.  Gross edge is +18.89bp per trade against a 20.0bp published
+      VIP-0 round-trip fee, before any spread at all.  A 30bp entry that exits at
+      5bp can capture at most 25bp gross, and does not capture all of it because
+      435/674 trades hit the time stop rather than reverting -- the paper's 3-31h half-lives do not transfer to these
+      small, routine 30bp Binance dislocations, only to the headline episodes.
+    * survivorship makes it WORSE, not better (adding the delisted controls takes
+      the total from $-3,303 to $-10,866, driven by UST), so the failure is not a survivorship artefact in either direction.
+
+run finished in 39s

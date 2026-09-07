@@ -1,0 +1,139 @@
+====================================================================================================
+Cross-Protocol Stablecoin Lending-Rate Rotation -- Aave v3 vs Compound v3 USDC (Ethereum)
+run started 2026-09-07 17:50:02 UTC   argv=[]
+PRE-REGISTERED: K_MEAN=7  H_MIN_DAYS=30  BOOT_L=30  BOOT_B=5000  SEED=20260907  headline scenario=typical  decision lag = 1 full day
+====================================================================================================
+
+[1] Rates (DeFiLlama apyBase, cached JSON in data/defi_lending)
+  Aave v3 USDC: 1310 snapshots from 2023-02-06; Compound v3 USDC: 1429 from 2022-10-06
+  overlap 2023-02-06 .. 2026-09-07  = 1310 calendar days; Compound days forward-filled: 4 (limit 3), Aave: 0
+  snapshot hour median 23.02 UTC -> align on UTC date, lag 1 day (TRAP 3)
+  TRAP 2 (apy vs apyBase): Compound apy != apyBase on 1141 days (apyReward mean 0.363pp, max 1.859pp); Aave differs on 0 days.  Using apyBase ONLY.
+  spread s = comp - aave (pp): mean +0.068 median +0.087 sd 2.693 min -53.56 max +17.54; days comp>aave 699 vs aave>comp 611; sign flips 306
+  spread ACF: lag1=+0.279  lag2=+0.163  lag3=+0.172  lag5=+0.088  lag7=+0.116  lag14=+0.092  lag30=+0.023
+
+[2] ETH price at 23:00 UTC (Binance ETHUSDT 1h on disk; daily-close for the 2026-08 gap)
+  ETH: first $1633  last $2472  min $1424  max $4812
+
+[3] Gas base fee (real baseFeePerGas, publicnode eth_getBlockByNumber)
+  1310 days sampled; block-time lands within 120s of 23:00 UTC on 99.9% of days; 1 day(s) further (the run day itself: 23:00 UTC not yet mined, chain head used); 2 blocks/day ~5 min apart, median |fee0-fee1|/fee = 0.081
+  base fee gwei: p10 0.07  p50 3.14  p90 31.21; by year median: 2023=22.22, 2024=8.47, 2025=0.42, 2026=0.09
+
+[4] Gas units: measured from REAL receipts of REAL direct calls (USDC asset only)
+  measuring REAL gasUsed from real direct-call receipts via publicnode ...
+  aave_supply          pooled n=  68  p25   160385  p50   172314  p75   190363  |  by year (n, p50): 2023=(7, 178049)*, 2024=(8, 204158)*, 2025=(14, 172326)*, 2026=(39, 160388)*
+  aave_withdraw        pooled n= 131  p25   166210  p50   183126  p75   259384  |  by year (n, p50): 2023=(13, 302172)*, 2024=(3, 206905), 2025=(7, 194738)*, 2026=(108, 177389)*
+  comet_supply         pooled n=  16  p25    94370  p50    99532  p75   111314  |  by year (n, p50): 2023=(4, 93469), 2024=(1, 94560), 2025=(1, 111311), 2026=(10, 100419)*
+  comet_withdraw       pooled n=  21  p25   106516  p50   150498  p75   174096  |  by year (n, p50): 2023=(6, 150498)*, 2024=(2, 162868), 2025=(4, 155773), 2026=(9, 109319)*
+  usdc_approve         pooled n= 170  p25    55534  p50    55534  p75    55567  |  by year (n, p50): 2023=(14, 59975)*, 2024=(8, 55744)*, 2025=(114, 55534)*, 2026=(34, 55558)*
+  usdc_approve_other   pooled n= 896  p25    55531  p50    55570  p75    55906  |  by year (n, p50): 2023=(197, 59975)*, 2024=(199, 55570)*, 2025=(200, 55570)*, 2026=(300, 55570)*
+  (* = that year's own sample is used for that year; otherwise pooled)
+  reverted txs excluded: 7;  scanned block ranges: [[17485137, 17485537], [20097054, 20097454], [22709798, 22710198], [25918165, 25918565], [17485136, 17486336], [20097052, 20098252], [22710198, 22710598], [25910987, 25911787], [25903814, 25904614]]
+
+[5] Cost scenarios (HFM_COST_SCENARIOS pattern)
+  optimistic   C=$1,000,000  basefee=day +0.0gwei  gamma=0.0  units A->C / C->A by year: 2023=396362/328541, 2024=260580/304340, 2025=278253/275251, 2026=262119/261738  (+approve 55558 once/venue)
+    rotation gas USD: median $2.43  p90 $24.08  max $142.63;  tau (pp): median 0.0030  p90 0.0293  max 0.1735
+  typical      C=$250,000  basefee=day +1.0gwei  gamma=0.0  units A->C / C->A by year: 2023=401704/328547, 2024=282658/354656, 2025=294270/322824, 2026=277808/269707  (+approve 55558 once/venue)
+    rotation gas USD: median $3.57  p90 $25.63  max $151.80;  tau (pp): median 0.0174  p90 0.1247  max 0.7388
+  pessimistic  C=$50,000  basefee=p90_30d +2.0gwei  gamma=2.0  units A->C / C->A by year: 2023=413486/380704, 2024=370698/391194, 2025=306403/375986, 2026=294716/327456  (+approve 55570 once/venue)
+    rotation gas USD: median $10.01  p90 $46.69  max $117.39;  tau (pp): median 0.2437  p90 1.1362  max 2.8566
+    self-impact haircut mean: Aave 0.37%  Compound 0.38%  (max Compound 77.5%)
+
+[6] Strategy runs -- GRADED SERIES = excess over the venue NOT held, minus gas
+
+  --- optimistic (C=$1,000,000) : 1303 live days, 96 rotations, mean hold 13.6 d, days in Compound 54.8%, total gas $893.81, gross excess $16,696.55
+  optimistic: rotation NET excess (graded)             Sh  +3.172 CI[ +1.584, +5.503]  PF  2.051 CI[1.457, 2.929]  ann $     +4427  total $    +15803  gate4=PASS
+  optimistic: rotation GROSS excess (no gas, diag only) Sh  +3.361 CI[ +1.800, +5.693]  PF  2.152 CI[1.545, 3.050]  ann $     +4677  total $    +16697  gate4=PASS
+  optimistic: always-Aave excess                       Sh  -0.452 CI[ -2.735, +1.537]  PF  0.905 CI[0.588, 1.426]  ann $      -639  total $     -2281  gate4=FAIL
+  optimistic: always-Compound excess                   Sh  +0.452 CI[ -1.537, +2.735]  PF  1.105 CI[0.701, 1.699]  ann $      +639  total $     +2281  gate4=FAIL
+  optimistic: strategy MINUS always-Compound (abs, diag) Sh  +2.245 CI[ +0.427, +4.085]  PF  1.939 CI[1.145, 3.229]  ann $     +1769  total $     +6314  gate4=PASS
+  optimistic: strategy MINUS always-Aave (abs, diag)   Sh  +2.063 CI[ +0.374, +4.716]  PF  1.934 CI[1.163, 3.143]  ann $     +2408  total $     +8595  gate4=PASS
+  absolute return, annualised on C: strategy +4.999%  always-Aave +4.759%  always-Compound +4.823%  50/50 +4.791%   -> strategy minus best static = +0.177% p.a. (best-static chosen ex post: diagnostic only)
+  OOS by calendar year (net excess):
+    2023: days  322  Sh  +2.057  PF  1.766  total $ +3385.39  rot  18  gas $  302.12
+    2024: days  366  Sh  +2.152  PF  1.482  total $ +3688.07  rot  33  gas $  566.51
+    2025: days  365  Sh  +8.453  PF  3.517  total $ +5391.18  rot  23  gas $   23.93
+    2026: days  250  Sh  +5.488  PF  5.100  total $ +3338.10  rot  22  gas $    1.25
+  fluke (drop best year 2025): Sh +2.539 CI[+0.826,+4.803]  PF 1.808 CI[1.224,2.729]  gate4_after_drop=PASS
+  bootstrap L=10: Sh CI[+1.657,+5.413]  PF CI[1.527,2.846]  gate4=PASS
+  bootstrap L=60: Sh CI[+1.592,+5.468]  PF CI[1.440,3.018]  gate4=PASS
+
+  --- typical (C=$250,000) : 1303 live days, 84 rotations, mean hold 15.5 d, days in Compound 54.7%, total gas $733.11, gross excess $4,571.79
+  typical: rotation NET excess (graded)                Sh  +3.068 CI[ +1.537, +5.248]  PF  1.983 CI[1.438, 2.783]  ann $     +1075  total $     +3839  gate4=PASS
+  typical: rotation GROSS excess (no gas, diag only)   Sh  +3.693 CI[ +2.162, +5.978]  PF  2.335 CI[1.715, 3.224]  ann $     +1281  total $     +4572  gate4=PASS
+  typical: always-Aave excess                          Sh  -0.452 CI[ -2.735, +1.537]  PF  0.905 CI[0.588, 1.426]  ann $      -160  total $      -570  gate4=FAIL
+  typical: always-Compound excess                      Sh  +0.452 CI[ -1.537, +2.735]  PF  1.105 CI[0.701, 1.699]  ann $      +160  total $      +570  gate4=FAIL
+  typical: strategy MINUS always-Compound (abs, diag)  Sh  +1.846 CI[ +0.176, +3.593]  PF  1.650 CI[1.049, 2.671]  ann $      +355  total $     +1268  gate4=PASS
+  typical: strategy MINUS always-Aave (abs, diag)      Sh  +1.694 CI[ +0.020, +4.150]  PF  1.685 CI[1.008, 2.717]  ann $      +515  total $     +1838  gate4=PASS
+  absolute return, annualised on C: strategy +4.965%  always-Aave +4.759%  always-Compound +4.823%  50/50 +4.791%   -> strategy minus best static = +0.142% p.a. (best-static chosen ex post: diagnostic only)
+  OOS by calendar year (net excess):
+    2023: days  322  Sh  +1.437  PF  1.464  total $  +603.22  rot  18  gas $  314.94
+    2024: days  366  Sh  +2.612  PF  1.601  total $ +1106.21  rot  23  gas $  353.77
+    2025: days  365  Sh  +8.128  PF  3.344  total $ +1302.88  rot  23  gas $   50.90
+    2026: days  250  Sh  +5.441  PF  4.973  total $  +826.38  rot  20  gas $   13.49
+  fluke (drop best year 2025): Sh +2.462 CI[+0.842,+4.624]  PF 1.757 CI[1.213,2.584]  gate4_after_drop=PASS
+  bootstrap L=10: Sh CI[+1.545,+5.259]  PF CI[1.475,2.731]  gate4=PASS
+  bootstrap L=60: Sh CI[+1.583,+5.202]  PF CI[1.443,2.856]  gate4=PASS
+
+  --- pessimistic (C=$50,000) : 1303 live days, 48 rotations, mean hold 27.1 d, days in Compound 54.8%, total gas $457.17, gross excess $936.72
+  pessimistic: rotation NET excess (graded)            Sh  +1.709 CI[ +0.116, +3.571]  PF  1.463 CI[1.027, 2.081]  ann $      +134  total $      +480  gate4=PASS
+  pessimistic: rotation GROSS excess (no gas, diag only) Sh  +4.338 CI[ +2.831, +6.242]  PF  2.476 CI[1.854, 3.339]  ann $      +262  total $      +937  gate4=PASS
+  pessimistic: always-Aave excess                      Sh  -0.723 CI[ -2.831, +1.335]  PF  0.865 CI[0.583, 1.319]  ann $       -45  total $      -160  gate4=FAIL
+  pessimistic: always-Compound excess                  Sh  +0.723 CI[ -1.335, +2.831]  PF  1.156 CI[0.758, 1.715]  ann $       +45  total $      +160  gate4=FAIL
+  pessimistic: strategy MINUS always-Compound (abs, diag) Sh  -0.307 CI[ -1.459, +1.135]  PF  0.902 CI[0.571, 1.385]  ann $       -19  total $       -69  gate4=FAIL
+  pessimistic: strategy MINUS always-Aave (abs, diag)  Sh  +0.352 CI[ -1.233, +2.224]  PF  1.115 CI[0.645, 1.811]  ann $       +26  total $       +91  gate4=FAIL
+  absolute return, annualised on C: strategy +4.761%  always-Aave +4.710%  always-Compound +4.800%  50/50 +4.755%   -> strategy minus best static = -0.039% p.a. (best-static chosen ex post: diagnostic only)
+  OOS by calendar year (net excess):
+    2023: days  322  Sh  +3.686  PF  2.290  total $  +229.83  rot   3  gas $   54.55
+    2024: days  366  Sh  -0.676  PF  0.871  total $   -83.34  rot  14  gas $  314.35
+    2025: days  365  Sh  +5.330  PF  2.273  total $  +203.77  rot  15  gas $   65.40
+    2026: days  250  Sh  +5.322  PF  3.600  total $  +129.30  rot  16  gas $   22.88
+  fluke (drop best year 2025): Sh +1.199 CI[-0.594,+3.204]  PF 1.315 CI[0.868,1.984]  gate4_after_drop=FAIL
+  bootstrap L=10: Sh CI[+0.235,+3.492]  PF CI[1.056,2.053]  gate4=PASS
+  bootstrap L=60: Sh CI[+0.162,+3.473]  PF CI[1.038,2.064]  gate4=PASS
+
+[7] Diagnostics (typical scenario)
+  oracle upper bound: total $7,693 with 306 switches; strategy captures 49.9% of it
+  placebo (300 random rotation schedules, same count): Sharpe median -0.621  p95 +0.860; strategy Sharpe +3.068 is at percentile 100.0
+  TRAP 5: top-1% |spread| days (|s| >= 9.60pp, n=14): net $-153 of total $+3,839 = -4.0%;  excluding them: Sh +4.785 PF 2.285
+  winsorised (25% cap): Sh +4.061 CI[+2.389,+5.692]  PF 2.158 CI[1.568,2.944]  rotations 84
+  trapezoid accrual proxy: Sh +3.445 CI[+1.542,+6.007]  PF 2.003 CI[1.389,2.936]
+  economic robustness variants (graded series | strategy MINUS always-Compound):
+    typical, self-impact gamma=1                 Sh +3.72 CI[+2.09,+5.48] PF 2.07 CI[1.51,2.83] rot  84 | vs comp: Sh +1.82 CI[+0.27,+3.50] +0.135% p.a.
+    typical, self-impact gamma=2                 Sh +3.92 CI[+2.23,+5.79] PF 2.11 CI[1.54,2.91] rot  84 | vs comp: Sh +1.96 CI[+0.42,+3.63] +0.145% p.a.
+    optimistic $1M, self-impact gamma=2          Sh +4.21 CI[+2.45,+6.30] PF 2.24 CI[1.60,3.20] rot  96 | vs comp: Sh +3.26 CI[+1.52,+5.02] +0.234% p.a.
+    typical, gas x3                              Sh +1.98 CI[+0.47,+3.91] PF 1.56 CI[1.12,2.24] rot  76 | vs comp: Sh +0.15 CI[-1.32,+1.96] +0.015% p.a.
+    typical, gas x10                             Sh +0.91 CI[-0.39,+2.72] PF 1.29 CI[0.89,1.90] rot  52 | vs comp: Sh -0.57 CI[-1.52,+0.80] -0.103% p.a.
+    typical, COMP rewards INCLUDED in Compound   Sh +3.63 CI[+1.80,+6.06] PF 2.22 CI[1.51,3.35] rot  78 | vs comp: Sh -0.20 CI[-1.99,+1.58] -0.013% p.a.
+    typical, COMP rewards incl + gamma=2         Sh +4.43 CI[+2.50,+6.49] PF 2.32 CI[1.60,3.42] rot  78 | vs comp: Sh -0.25 CI[-1.81,+1.26] -0.015% p.a.
+
+[8] Sensitivity grid (typical scenario; headline fixed at K=7, H_min=30 -- reported only)
+  K \ H_min                           7                    14                    30                    60                    90
+  K= 1           Sh +1.55 PF 1.41 n272 Sh +1.06 PF 1.26 n294 Sh +1.04 PF 1.25 n296 Sh +0.91 PF 1.22 n302 Sh +0.91 PF 1.22 n302
+  K= 3           Sh +1.77 PF 1.48 n140 Sh +1.60 PF 1.42 n154 Sh +1.61 PF 1.43 n162 Sh +1.68 PF 1.45 n168 Sh +1.73 PF 1.46 n168
+  K= 7           Sh +3.25 PF 2.08 n 70 Sh +3.16 PF 2.03 n 80 Sh +3.07 PF 1.98 n 84 Sh +2.80 PF 1.87 n 90 Sh +2.41 PF 1.71 n 96
+  K=14           Sh +3.30 PF 2.12 n 38 Sh +3.11 PF 2.02 n 46 Sh +3.07 PF 2.00 n 50 Sh +3.09 PF 2.01 n 50 Sh +3.06 PF 1.99 n 52
+  K=30           Sh +3.12 PF 2.02 n 20 Sh +3.29 PF 2.10 n 22 Sh +3.30 PF 2.11 n 24 Sh +3.31 PF 2.11 n 24 Sh +3.31 PF 2.11 n 24
+  grid cells with Sharpe > 0: 25/25
+
+[9] BUG-CLASS CHECKS
+  (a) look-ahead injection: +10pp spread from day 400; position flips to Compound on day 401 (expected 401), position ON day 400 = Aave -> OK
+  (b) decision lag 0: Sh +6.108  PF 4.473  total $+7,043  rot 84   <- PEEK (uses same-day snapshot; bug-check only)
+  (b) decision lag 1: Sh +3.068  PF 1.983  total $+3,839  rot 84
+  (b) decision lag 2: Sh +2.521  PF 1.758  total $+3,189  rot 84
+      peek > causal: True (if the peek were NOT better, the lag would be suspect)
+  (c) cost sign: gas min 0.0000, only on rotation days True, >0 on every rotation True, costed<=cost-free every day True; mean gas/rotation $8.73
+  (d) excess/absolute identities vs static series: True / True
+  (e) TRAP 1+2: graded series independently rebuilt from raw JSON apyBase (no margin term, no apy/apyReward): max |diff| $0.00e+00 -> OK
+  (i) live on-chain vs DeFiLlama latest apyBase: Aave 3.599% vs 3.587%;  Compound 5.425% vs 5.692% (utilization 0.907)  [same-day drift expected; scaling/side must match]
+  (f) full window used: 2023-02-06 .. 2026-09-07 (1310 days), first live day index 7
+  (g) real effectiveGasPrice paid by measured txs (median, gwei) vs our 23:00 base fee: 2023-06: real 21.76 vs base 14.11; 2024-06: real 5.37 vs base 3.08; 2025-06: real 0.57 vs base 0.33; 2026-09: real 0.21 vs base 0.05
+  (h) s_hat trailing-window recomputation matches: True
+
+[10] VERDICT
+  headline (typical): Sharpe +3.068 CI[+1.537,+5.248]  PF 1.983 CI[1.438,2.783]  gate4=PASS  fluke=PASS
+  pessimistic: Sharpe +1.709 CI[+0.116,+3.571]  PF 1.463 CI[1.027,2.081]  fluke=FAIL
+  ECONOMICS (headline): strategy +4.965% p.a. vs always-Compound +4.823% vs always-Aave +4.759%; strategy MINUS always-Compound Sharpe +1.846 CI[+0.176,+3.593] PF 1.650 CI[1.049,2.671]
+  CLEARS BAR (gate 4 AND fluke on the pre-registered graded series, headline scenario): True
+
+run finished in 13s
