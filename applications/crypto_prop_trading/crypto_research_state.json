@@ -1,16 +1,18 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-07T05:52:00Z",
+  "last_updated": "2026-09-07T06:00:00Z",
   "cycles_run": 0,
   "angles_tried_names": [],
   "confirmed_candidates": [],
   "model_policy": {
     "survey": "sonnet",
-    "triage": "fable",
-    "test": "fable",
-    "verify": "fable",
-    "note": "Escalated 2026-09-07 -- Fable capacity constraint resolved, user said 'freely to escalate now'. Round 1 (wf_3ff9b554-189) already ran on the prior policy (opus for triage/test/verify) before this landed; not retroactive. All future rounds should use this policy -- if resuming/editing the workflow script, confirm its MODEL constant matches this before launching."
+    "triage": "opus",
+    "test": "opus",
+    "verify": "opus",
+    "tough_override": "fable",
+    "tough_override_rule": "Triage tags each candidate difficulty: 'standard' or 'tough' (with a reason). A 'tough' candidate's Test AND Verify stages both escalate to Fable together, not independently. 'standard' candidates stay on Opus throughout. Survey always stays Sonnet.",
+    "note": "Refined twice 2026-09-07: first escalated to Fable everywhere ('freely to escalate now'), then narrowed same day ('bring back opus model policy, set fable for specific tough tasks') to this per-candidate difficulty tier. Round 1 (wf_3ff9b554-189) already ran on the original pre-escalation policy (opus, no Fable, no difficulty tiering) before either revision landed; not retroactive. Round 2+ must use this tiered policy -- if resuming/editing the workflow script, confirm its MODEL constant and modelForCandidate() logic match this before launching."
   },
-  "next_cycle_notes": "Round 1 in progress under the OLD model policy (opus). On next wake: read crypto_research_kpi_log.csv for round 1's outcome. Regardless of outcome, round 2+ must use the escalated Fable policy above (edit the workflow script's MODEL constant if launching from a stale copy). If 0 confirmed and confirmation_rate stays 0 after 2+ cycles, consider widening angle set (more exchanges, more assets) in addition to already being on the highest model tier. If >=1 confirmed, shift to deepening/verifying that lead further before broadening."
+  "next_cycle_notes": "Round 1 in progress under the ORIGINAL model policy (opus, no difficulty tiering). On next wake: read crypto_research_kpi_log.csv for round 1's outcome. Regardless of outcome, round 2+ must use the opus-default + fable-for-tough-tasks policy above (edit the workflow script's MODEL constant / modelForCandidate() if launching from a stale copy). If 0 confirmed and confirmation_rate stays 0 after 2+ cycles, consider widening angle set (more exchanges, more assets) as the next lever -- model tier is already appropriately escalated for genuinely tough candidates, so don't just blanket-escalate everything to Fable as a first response. If >=1 confirmed, shift to deepening/verifying that lead further before broadening."
 }

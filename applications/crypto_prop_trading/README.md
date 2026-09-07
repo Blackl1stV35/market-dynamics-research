@@ -31,15 +31,23 @@ twice; check problem7's own results before treating a stat-arb candidate as unte
 
 ## Model-assignment policy ("corpus sizing")
 
-**Escalated 2026-09-07** ("the limits on fable corpus has been resolved already, freely to
-escalate now") -- policy is now tiered by task size/stakes, not uniform:
+**Refined twice on 2026-09-07.** First escalated to Fable across the board after Fable's capacity
+constraint was confirmed resolved, then narrowed the same day ("bring back opus model policy, set
+fable for specific tough tasks") to a per-candidate difficulty tier instead of a uniform one:
 
-- **Sonnet**: survey/literature-search agents (high-volume, lower-complexity scanning).
-- **Fable**: triage/synthesis, strategy implementation+backtest, and ALL adversarial verification
-  (higher-stakes, higher-complexity work) -- the tier Fable held before an earlier capacity
-  crunch forced a substitution to Opus. Opus is no longer the default anywhere in this policy.
-- Round 1 (`wf_3ff9b554-189`) already ran on the prior policy (Opus for triage/test/verify) before
-  this escalation landed -- not retroactively changed, only future rounds use Fable.
+- **Sonnet**: survey/literature-search agents (high-volume, lower-complexity scanning) -- unchanged
+  throughout both revisions.
+- **Opus**: the default for triage/synthesis, strategy implementation+backtest, and adversarial
+  verification.
+- **Fable**: reserved for candidates the triage step itself explicitly tags `difficulty: "tough"`
+  (novel/non-standard statistical methodology, multi-asset or multi-venue cost/notional
+  accounting, a mechanism this project hasn't implemented before, delta-hedging/options-Greeks
+  bookkeeping) -- both that candidate's Test and Verify stages escalate to Fable together, not
+  independently. "Standard" candidates (single-asset/same-quote-currency mechanisms this project's
+  existing patterns already cover) stay on Opus.
+- Round 1 (`wf_3ff9b554-189`) already ran on the pre-escalation policy (Opus for
+  triage/test/verify, no Fable, no difficulty tiering) before either revision landed -- not
+  retroactively changed, only round 2 onward uses this tiered policy.
 
 ## Autonomous loop
 
