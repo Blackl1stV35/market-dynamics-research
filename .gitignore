@@ -20,6 +20,9 @@ data/problem8/
 # (whale-alert transfer archive, 54 MB)
 data/crypto_bookdepth/
 data/crypto_whalealert/
+# cross-sectional factor candidates' raw Binance klines (151 MB); regenerate with
+# applications/crypto_prop_trading/fetch_vision_xsec.py
+data/crypto_xsec_vision/
 # transient run state + regenerable model checkpoints
 research/problem8_synthetic_transport/results/*.lock
 research/problem8_synthetic_transport/results/*_models.pt

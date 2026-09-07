@@ -1,0 +1,48 @@
+{
+ "pulled_utc": "2026-09-07T18:47:37.004554+00:00",
+ "rpc": "https://ethereum-rpc.publicnode.com",
+ "block_number": 25927363,
+ "block_time_utc": "2026-09-07T18:47:23+00:00",
+ "pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+ "addresses_provider": "0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e",
+ "pool_data_provider": "0x0a16f2fcc0d44fae41cc54e079281d84a363becd",
+ "selectors": {
+  "getConfiguration(address)": "0xc44b11f7",
+  "getPoolDataProvider()": "0xe860accb",
+  "getReserveConfigurationData(address)": "0x3e150141"
+ },
+ "assets": {
+  "WETH": {
+   "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+   "config_bitmap_hex": "0x100000000000000000000103e80002932e0000249f0005dc85122904206c1f72",
+   "ltv_bps": 8050,
+   "liq_threshold_bps": 8300,
+   "liq_bonus_bps": 10500,
+   "decimals": 18,
+   "active": true,
+   "frozen": false,
+   "borrowing_enabled": true,
+   "paused": false,
+   "ltv": 0.805,
+   "liq_threshold": 0.83,
+   "liq_bonus": 1.05,
+   "cross_check": "Pool.getConfiguration bitmap == PoolDataProvider.getReserveConfigurationData (both read this block)"
+  },
+  "WBTC": {
+   "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+   "config_bitmap_hex": "0x100000000000000000000003e8000009538000000fa01388850829041e781c84",
+   "ltv_bps": 7300,
+   "liq_threshold_bps": 7800,
+   "liq_bonus_bps": 10500,
+   "decimals": 8,
+   "active": true,
+   "frozen": false,
+   "borrowing_enabled": true,
+   "paused": false,
+   "ltv": 0.73,
+   "liq_threshold": 0.78,
+   "liq_bonus": 1.05,
+   "cross_check": "Pool.getConfiguration bitmap == PoolDataProvider.getReserveConfigurationData (both read this block)"
+  }
+ }
+}

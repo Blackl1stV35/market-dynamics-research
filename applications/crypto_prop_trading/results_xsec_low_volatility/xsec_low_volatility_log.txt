@@ -1,0 +1,243 @@
+================================================================================================================
+CROSS-SECTIONAL LOW-VOLATILITY ANOMALY IN CRYPTO (long low-RVOL / short high-RVOL)
+  Burggraf & Rudolf (2021) FRL 40:101683 = NULL 2013-2019  vs  Pyo & Jang (2026) FRL 97:109851 = POSITIVE post-2017
+run_utc = 2026-09-07T20:43:24.318225+00:00
+================================================================================================================
+
+[citation check -- the survey asked the implementer to verify the 2026 paper's authors before citing it]
+   VERIFIED 2026-09-08 by web search: authors are Sujin Pyo AND Huisu Jang.  The survey's bibliographic
+   detail is CORRECTED: the article is Finance Research Letters vol. 97 (May 2026), art. 109851, DOI
+   10.1016/j.frl.2026.109851 -- not 'in press / March 2026'.  ScienceDirect and ResearchGate both return
+   HTTP 403 unauthenticated, so I have NOT read the full text: the extracted rule below is the survey's
+   reading plus the public abstract, and is pre-registered as such.
+
+[fees] REUSED VERBATIM WITH ATTRIBUTION from paper_candidate_xsec_size_momentum_volume_factors.FEE_SOURCES (no rate re-invented):
+   checked_utc: 2026-09-08
+   spot_vip0_maker_taker: 0.100% / 0.100%
+   spot_vip0_source: https://www.binance.com/en/fee/schedule fetched 2026-09-08 (WebFetch): Regular User (VIP 0) Spot Maker/Taker = 0.100% / 0.100%; BNB 25% off -> 0.07500% / 0.07500%.  Charged on the LONG (spot) leg and on the margin-borrow short variant.
+   usdm_futures_vip0_maker_taker: 0.0200% / 0.0500%
+   usdm_futures_vip0_source: https://www.binance.com/en/support/faq/detail/360033544231 fetched 2026-09-08 (WebFetch): 'Maker fee 0.02%, Taker fee 0.05%' with the worked example '10,104 * 0.05% = 5.052 USDT' (taker) and '11,104 * 0.02% = 2.2208 USDT' (maker); BNB pays 10% off.  Consistent with this repo's frozen constants of 2026-08-06 and the 2026-09-07 re-verification.  DISCLOSED DISCREPANCY: the fee/schedule page's futures block rendered an ambiguous row 'Standard / 0.095%' (and 0.07125% with BNB) whose product could not be identified from the scrape; the PESSIMISTIC arm therefore uses a 0.095% perp taker fee so that reading is bracketed rather than ignored.
+   bnb_discount: 25% spot / 10% USDM futures
+   halfspread_source: data/crypto_xsec_vision/roll_halfspread_cache.json -- Roll (1984) effective half-spread on real 1-minute spot klines from data.binance.vision, 3 days sampled per SYMBOL-YEAR, median per symbol-year, fallback symbol-all-years median, then the global 75th percentile; floored at 1 bp.  Measured 2026-09-08 by fetch_vision_xsec.py stage 'roll'.  The perp leg uses the SPOT Roll half-spread as a (conservative) proxy -- perps on the same coin are typically tighter.
+   funding_source: data/crypto_xsec_vision/um_funding/<SYM>.csv -- real Binance USDT-M funding settlement history from the Vision futures/um/monthly/fundingRate archive (every perp incl. delisted), credited per holding week from the actual settlement timestamps (a SHORT RECEIVES when the rate is positive).  Cross-checked row-exact against the thread's earlier /fapi/v1/fundingRate pull for BTCUSDT.
+   borrow_source: https://www.binance.com/bapi/margin/v1/public/margin/vip/spec/list-all (public, unauthenticated), pulled 2026-09-08, vipLevel '0' dailyInterestRate for 470 assets.  TODAY's floating rates applied to a 2018-2026 backtest -- anachronistic, disclosed, used ONLY in the margin-borrow short variant, never in a gate arm.
+   paper_assumption_for_contrast: Liu, Tsyvinski & Wu (2022) report GROSS returns with no transaction cost, on CoinMarketCap prices (not a single venue), value-weighted by market cap.
+   cost scenarios:
+     OPTIMISTIC   [GRADEABLE      ] fee=0.0450% spot_fee=0.0750% hs_mult=0.5  VIP-0 taker with the BNB discount, half the measured Roll half-spread (Roll on 1m bars is an UPPER bound on the quoted spread).
+     TYPICAL      [GRADEABLE      ] fee=0.0500% spot_fee=0.1000% hs_mult=1.0  VIP-0 USDT-M taker 0.050% (spot 0.100%) + the measured Roll half-spread. PRIMARY / GATE arm.
+     PESSIMISTIC  [GRADEABLE      ] fee=0.0950% spot_fee=0.1000% hs_mult=2.0  0.095% perp taker (the ambiguous fee/schedule row) + 2x Roll half-spread standing in for market impact at the assumed size.
+     MAKER_FLOOR  [DIAGNOSTIC-ONLY] fee=0.0200% spot_fee=0.1000% hs_mult=0.0  VIP-0 MAKER, zero spread paid. NOT gate-eligible: assumes a 100% passive fill of a weekly rebalance in thin alts.
+     ZERO_COST    [DIAGNOSTIC-ONLY] fee=0.0000% spot_fee=0.0000% hs_mult=0.0  DIAGNOSTIC ONLY, never a headline: zero transaction cost (real funding still credited).  Separates 'raw edge that costs eat' from 'no raw edge', and is the paper-comparable GROSS number.
+
+[data] loading the survivorship-bias-free Vision panel (reused loader, zero new fetches)
+   symbols 663  days 3311  (2017-08-13 .. 2026-09-05)  weeks 473  delisted/suspended in panel 191
+   perps mapped 476; funding settlements 2072107; borrow rates 454; Roll half-spread median 4.1 bp
+
+[universe] eligible coins per ranking week at the USD 1M floor (mean/min/max, weeks formed):
+   2017:    2.0 /    0 /    5   formed 0/21
+   2018:   11.5 /    5 /   18   formed 27/52
+   2019:   23.1 /   16 /   33   formed 52/52
+   2020:   55.2 /   28 /   99   formed 52/52
+   2021:  214.5 /  111 /  270   formed 52/52
+   2022:  237.1 /  134 /  293   formed 52/52
+   2023:  206.9 /  114 /  306   formed 53/53
+   2024:  316.4 /  249 /  370   formed 52/52
+   2025:  289.5 /  190 /  358   formed 52/52
+   2026:  155.1 /    0 /  221   formed 34/35
+   RVOL14 defined for 76092/76092 eligible symbol-weeks (100.00%)
+   RVOL28 defined for 76092/76092 eligible symbol-weeks (100.00%)
+   RVOL56 defined for 74612/76092 eligible symbol-weeks (98.05%)
+
+================================================================================================================
+BUG-CLASS CHECKS (each reported individually; a strong result is a reason to check HARDER, not to stop)
+================================================================================================================
+[A] survivorship: BCCUSDT (delisted 2018-11) is in the panel, RANKED with a defined RVOL in 48 weeks; 191 delisted names retained overall
+[B] listing-date look-ahead: eligible symbol-weeks with < 28 d of prior history: 0 (must be 0)
+[I] RVOL causality: tripled every price/volume AFTER week T=443; max |RVOL(w<=T) change| = 0.000e+00, max |Amihud(w<=T) change| = 0.000e+00 (both must be 0)
+    off-by-one: perturbing ONLY holding-week w+1 moves RVOL(w<=T) by 0.000e+00 (must be 0); perturbing ranking week w's OWN Saturday close moves RVOL(w) for 425 symbols (must be > 0 -- the window really ends on the ranking week's last day, it is not lagged an extra week)
+[H] RVOL engine: 400 random eligible (week, symbol) cells recomputed naively with pandas pct_change().std(ddof=1): max relative error 0.000e+00 (must be ~0)
+[J] copied engine: run_sort_k(K=1, phase=0) reproduces the sibling's run_sort on MOM1/DV/perp bit-for-bit: True
+    the added 1/99 winsorisation of RVOL is rank-neutral (quintile membership identical): True -- so it cannot be the source of any result either way
+[K] cross-run reproducibility: recomputed MOM1/DV/perp/TYPICAL vs the SAVED GATE-CMOM series in results_xsec_factors/: 425 weeks, max |diff| = 0.00e+00
+[K] cross-run reproducibility: recomputed PRC/DV/perp/TYPICAL vs the SAVED GATE-CSMB series in results_xsec_factors/: 425 weeks, max |diff| = 0.00e+00
+[C] week boundaries: every panel row block is Sunday..Saturday UTC (asserted)
+[D] rebalance-day double count: 579 coins chained, max |chained/direct - 1| = 4.55e-14 (must be ~0)
+[E] delisting: 191 terminal delisting exits at the last available close, mean terminal-week return -20.8% -- none dropped
+[F] funding sign: BTCUSDT Jan-Apr 2021 funding sum +20.67% (known strongly positive) -> a SHORT is CREDITED; sign asserted > 0
+[F2] cost sign/monotonicity on the gate cell: ZERO +1.0599% >= OPTIMISTIC +0.9856% >= TYPICAL +0.9558% >= PESSIMISTIC +0.8941% per week: True
+     funding contribution to the gate cell: -0.1927%/week (= mean weekly funding received by the short leg -0.1927%)
+
+================================================================================================================
+THE CHARACTERISTIC: what low-RVOL and high-RVOL quintiles actually contain
+================================================================================================================
+   median daily RVOL: LOW quintile 3.89%/day, HIGH quintile 8.87%/day  (spread 2.3x)
+   median weekly dollar volume: LOW quintile USD 64.4M, HIGH quintile USD 88.1M
+   median coin price: LOW quintile USD 1.170, HIGH quintile USD 0.425
+
+================================================================================================================
+MANDATORY OVERLAP DIAGNOSTICS -- two adjacent characteristic sorts already FAILED in this thread
+================================================================================================================
+   cross-sectional Spearman(RVOL28, AMIHUD14      ) within the eligible set: mean +0.136  median +0.091  [p10 -0.171, p90 +0.514]  over 425 weeks
+   cross-sectional Spearman(RVOL28, AMIHUD28      ) within the eligible set: mean +0.183  median +0.149  [p10 -0.134, p90 +0.555]  over 425 weeks
+   cross-sectional Spearman(RVOL28, INV_DV        ) within the eligible set: mean -0.084  median -0.138  [p10 -0.365, p90 +0.260]  over 425 weeks
+   cross-sectional Spearman(RVOL28, VOLSTD        ) within the eligible set: mean +0.248  median +0.316  [p10 -0.087, p90 +0.509]  over 425 weeks
+   cross-sectional Spearman(RVOL28, PRC           ) within the eligible set: mean -0.166  median -0.152  [p10 -0.440, p90 +0.065]  over 425 weeks
+   cross-sectional Spearman(RVOL28, ABS_MOM1      ) within the eligible set: mean +0.331  median +0.335  [p10 +0.135, p90 +0.529]  over 425 weeks
+   cross-sectional Spearman(RVOL28, MOM1          ) within the eligible set: mean +0.012  median +0.012  [p10 -0.325, p90 +0.360]  over 425 weeks
+   cross-sectional Spearman(RVOL28, RVOL_PARKINSON) within the eligible set: mean +0.884  median +0.892  [p10 +0.806, p90 +0.958]  over 425 weeks
+   (the double-sort harness's own reference number: Spearman(Amihud, 1/dollar-volume) mean +0.937, min +0.861)
+
+================================================================================================================
+PAPER-COMPARABLE GROSS SPREAD (ZERO_COST, unrestricted short, no funding) -- Q_low - Q_high, NW(4) t
+================================================================================================================
+   F=14d K=1wk  mean +1.134% per 1-week period (+1.134%/wk)  t_NW  +2.06  periods 425  mean cross-section 178
+   F=14d K=2wk  mean +2.233% per 2-week period (+1.117%/wk)  t_NW  +2.56  periods 212  mean cross-section 178
+   F=14d K=4wk  mean +4.618% per 4-week period (+1.154%/wk)  t_NW  +2.70  periods 105  mean cross-section 179
+   F=28d K=1wk  mean +1.708% per 1-week period (+1.708%/wk)  t_NW  +3.29  periods 425  mean cross-section 178
+   F=28d K=2wk  mean +3.027% per 2-week period (+1.514%/wk)  t_NW  +3.35  periods 212  mean cross-section 178
+   F=28d K=4wk  mean +4.654% per 4-week period (+1.164%/wk)  t_NW  +2.87  periods 105  mean cross-section 179
+   F=56d K=1wk  mean +1.494% per 1-week period (+1.494%/wk)  t_NW  +3.16  periods 422  mean cross-section 176
+   F=56d K=2wk  mean +2.767% per 2-week period (+1.384%/wk)  t_NW  +3.24  periods 210  mean cross-section 177
+   F=56d K=4wk  mean +4.248% per 4-week period (+1.062%/wk)  t_NW  +2.57  periods 104  mean cross-section 178
+   F=28 K=1 EQUAL-weighted gross: mean -0.075%/wk  t_NW  -0.09
+
+================================================================================================================
+VALIDATION ARM (Pyo & Jang's own second test): weekly Fama-MacBeth cross-sectional regressions, NW(4)
+================================================================================================================
+   [primary      ] 425 weekly cross-sections, mean N 178:
+      RVOL     mean slope -0.09390  t_NW  -1.18
+      logPRC   mean slope -0.00080  t_NW  -0.98
+      MOM1     mean slope +0.02490  t_NW  +1.22
+      logDV    mean slope -0.00184  t_NW  -1.98
+   [standardised ] 425 weekly cross-sections, mean N 178:
+      RVOL     mean slope -0.00159  t_NW  -0.75
+      logPRC   mean slope -0.00229  t_NW  -0.93
+      MOM1     mean slope +0.00062  t_NW  +0.29
+      logDV    mean slope -0.00270  t_NW  -2.11
+   [winsorised_y ] 425 weekly cross-sections, mean N 178:
+      RVOL     mean slope -0.14545  t_NW  -2.27
+      logPRC   mean slope -0.00016  t_NW  -0.38
+      MOM1     mean slope +0.02894  t_NW  +1.62
+      logDV    mean slope -0.00088  t_NW  -1.36
+   [univariate  ] RVOL alone: mean slope -0.13287  t_NW  -1.82  (425 weeks)
+   [univar. z   ] RVOL z-scored: mean slope -0.2363%/wk per 1 sd  t_NW  -1.10
+   sign reading: the anomaly predicts a NEGATIVE slope on RVOL (low vol -> higher subsequent return).
+
+================================================================================================================
+NET, TRADEABLE ARMS -- real costs, real funding.  PRE-REGISTERED GATE ARM = RVOL28 / K=1wk / DV / perp short / TYPICAL / USD 1M floor
+================================================================================================================
+  RVOL14/K1/DV/perp/TYPICAL                                Sharpe  +0.303 CI[-0.319,+1.044]  PF  1.135 CI[0.869,1.502]  wks  425  win  56.2%  annR  +25.83%  gate=FAIL
+      -> gate5(fluke, drop 2022) FAIL;  Bonferroni(alpha=0.05/9) Sharpe CI[-0.526,+1.358] PF CI[0.785,1.676] -> does not clear
+  RVOL14/K2/DV/perp/TYPICAL                                Sharpe  +0.430 CI[-0.251,+1.260]  PF  1.286 CI[0.857,1.990]  wks  212  win  61.8%  annR  +33.60%  gate=FAIL
+      -> gate5(fluke, drop 2022) FAIL;  Bonferroni(alpha=0.05/9) Sharpe CI[-0.506,+1.599] PF CI[0.738,2.353] -> does not clear
+  RVOL14/K4/DV/perp/TYPICAL                                Sharpe  +0.559 CI[-0.158,+1.320]  PF  1.588 CI[0.880,3.093]  wks  105  win  64.8%  annR  +44.43%  gate=FAIL
+      -> gate5(fluke, drop 2024) FAIL;  Bonferroni(alpha=0.05/9) Sharpe CI[-0.380,+1.642] PF CI[0.729,4.041] -> does not clear
+  RVOL28/K1/DV/perp/TYPICAL                                Sharpe  +0.601 CI[-0.065,+1.332]  PF  1.267 CI[0.974,1.677]  wks  425  win  57.4%  annR  +49.70%  gate=FAIL
+      -> gate5(fluke, drop 2020) FAIL;  Bonferroni(alpha=0.05/9) Sharpe CI[-0.286,+1.647] PF CI[0.894,1.860] -> does not clear
+  RVOL28/K2/DV/perp/TYPICAL                                Sharpe  +0.742 CI[+0.013,+1.534]  PF  1.536 CI[1.007,2.384]  wks  212  win  63.2%  annR  +59.66%  gate=PASS
+      -> gate5(fluke, drop 2020) FAIL;  Bonferroni(alpha=0.05/9) Sharpe CI[-0.242,+1.881] PF CI[0.870,2.947] -> does not clear
+  RVOL28/K4/DV/perp/TYPICAL                                Sharpe  +0.800 CI[+0.113,+1.553]  PF  1.874 CI[1.091,3.469]  wks  105  win  67.6%  annR  +59.72%  gate=PASS
+      -> gate5(fluke, drop 2020) FAIL;  Bonferroni(alpha=0.05/9) Sharpe CI[-0.150,+1.888] PF CI[0.894,4.642] -> does not clear
+  RVOL56/K1/DV/perp/TYPICAL                                Sharpe  +0.574 CI[-0.080,+1.353]  PF  1.252 CI[0.969,1.669]  wks  422  win  59.5%  annR  +45.75%  gate=FAIL
+      -> gate5(fluke, drop 2020) FAIL;  Bonferroni(alpha=0.05/9) Sharpe CI[-0.322,+1.683] PF CI[0.878,1.898] -> does not clear
+  RVOL56/K2/DV/perp/TYPICAL                                Sharpe  +0.612 CI[-0.128,+1.487]  PF  1.426 CI[0.926,2.259]  wks  210  win  64.8%  annR  +51.44%  gate=FAIL
+      -> gate5(fluke, drop 2020) FAIL;  Bonferroni(alpha=0.05/9) Sharpe CI[-0.369,+1.852] PF CI[0.799,2.687] -> does not clear
+  RVOL56/K4/DV/perp/TYPICAL                                Sharpe  +0.675 CI[-0.022,+1.569]  PF  1.723 CI[0.982,3.441]  wks  104  win  70.2%  annR  +54.35%  gate=FAIL
+      -> gate5(fluke, drop 2020) FAIL;  Bonferroni(alpha=0.05/9) Sharpe CI[-0.325,+2.014] PF CI[0.764,4.616] -> does not clear
+   pre-registered secondary-arm family (3 formation x 3 holding = 9 cells; the (28d, 1wk) cell is THE gate arm):
+   cells clearing gate4 AND gate5 at the NOMINAL 5% level: 0/9
+   cells clearing gate4 AND gate5 at the BONFERRONI 5%/9 level: 0/9
+   (a family of 9 at a nominal 5% two-sided rate would produce ~0.45 spurious clears by chance, so a single nominally-clearing cell is NOT evidence; the candidate's own verdict is decided by the PRE-REGISTERED (28d, 1wk) cell.)
+
+----------------------------------------------------------------------------------------------------------------
+GATE ARM IN FULL
+----------------------------------------------------------------------------------------------------------------
+  GATE = RVOL28/K1/DV/perp/TYPICAL                         Sharpe  +0.601 CI[-0.065,+1.332]  PF  1.267 CI[0.974,1.677]  wks  425  win  57.4%  annR  +49.70%  gate=FAIL
+  fluke[GATE]: drop best year 2020 (+156.7% of +406.2% total P&L) -> Sharpe +0.467 CI[-0.197,+1.224]  PF 1.197 CI[0.925,1.583]  FAIL
+  by year: 2018:-58.8%/26w  2019:+33.1%/52w  2020:+156.7%/52w  2021:-56.4%/52w  2022:+128.7%/52w  2023:+1.2%/53w  2024:+10.9%/52w  2025:+112.8%/52w  2026:+78.0%/34w
+  mean weekly: long-leg net +0.767%  short-leg net +0.188%  (funding -0.193%, cost L 0.049% S 0.055%)  turnover L 0.39 S 0.62
+  breadth: mean eligible 178.2, long names 36.1, short names 24.3 of 24.3 perp-feasible; weeks with a feasible short 80%
+  delisted-during-hold: long 4 short 38; unenterable: long 0 short 0
+  Hill tail index (5%/10%): alpha 2.53 / 2.41
+  alt block lengths: 14d: Sh[-0.11,+1.35] PF[0.96,1.68]  56d: Sh[-0.03,+1.30] PF[0.99,1.65]  91d: Sh[-0.04,+1.26] PF[0.99,1.63]
+     GATE OPTIMISTIC                                       Sharpe  +0.619 CI[-0.047,+1.351]  PF  1.276 CI[0.981,1.690]  wks  425  win  57.6%  annR  +51.25%  gate=FAIL
+     GATE TYPICAL                                          Sharpe  +0.601 CI[-0.065,+1.332]  PF  1.267 CI[0.974,1.677]  wks  425  win  57.4%  annR  +49.70%  gate=FAIL
+     GATE PESSIMISTIC                                      Sharpe  +0.562 CI[-0.102,+1.293]  PF  1.248 CI[0.960,1.651]  wks  425  win  57.2%  annR  +46.49%  gate=FAIL
+     GATE MAKER_FLOOR                                      Sharpe  +0.634 CI[-0.033,+1.366]  PF  1.283 CI[0.987,1.699]  wks  425  win  57.6%  annR  +52.42%  gate=FAIL
+     GATE ZERO_COST                                        Sharpe  +0.666 CI[-0.001,+1.402]  PF  1.299 CI[1.000,1.721]  wks  425  win  58.1%  annR  +55.11%  gate=FAIL
+     GATE LONG-ONLY (low-vol spot basket)                  Sharpe  +0.590 CI[-0.147,+1.261]  PF  1.258 CI[0.945,1.630]  wks  425  win  51.8%  annR  +39.90%  gate=FAIL
+     GATE SHORT-ONLY (high-vol perp basket)                Sharpe  +0.098 CI[-0.522,+0.831]  PF  1.043 CI[0.801,1.409]  wks  425  win  44.2%  annR   +9.80%  gate=FAIL
+     GATE UNRESTRICTED short (DIAGNOSTIC, not tradeable)   Sharpe  +1.073 CI[+0.359,+1.827]  PF  1.501 CI[1.147,1.985]  wks  425  win  59.3%  annR  +82.29%  gate=PASS
+     GATE SPOT-SHORT at VIP-0 borrow (secondary construction) Sharpe  +0.332 CI[-0.363,+1.068]  PF  1.140 CI[0.866,1.507]  wks  425  win  56.9%  annR  +28.48%  gate=FAIL
+     GATE EQUAL-weighted (secondary)                       Sharpe  +0.154 CI[-0.485,+0.871]  PF  1.065 CI[0.817,1.420]  wks  425  win  56.0%  annR  +10.06%  gate=FAIL
+     GATE SKIP-1-DAY (Mon open -> Mon open)                Sharpe  +0.631 CI[-0.046,+1.380]  PF  1.298 CI[0.981,1.731]  wks  425  win  58.1%  annR  +52.19%  gate=FAIL
+   gross mean weekly: lag0 +1.708%  skip-1-day +1.301% -- a collapse here would mean bid-ask bounce / stale prices, not a risk premium
+     GATE PARKINSON high-low vol (bounce-robust twin of the characteristic) Sharpe  +0.394 CI[-0.258,+1.163]  PF  1.182 CI[0.891,1.599]  wks  425  win  58.8%  annR  +37.81%  gate=FAIL
+     GATE strictly-causal perp filter (alive at decision, may die mid-week) Sharpe  +0.602 CI[-0.064,+1.333]  PF  1.268 CI[0.975,1.678]  wks  425  win  57.4%  annR  +49.83%  gate=FAIL
+     inherited-filter delta: 481 symbol-weeks differ from the whole-week filter (0.154% of the grid); mean short names 24.3 vs 24.3
+     GATE terminal set to 0 (delisting P&L NOT capturable) Sharpe  +0.573 CI[-0.089,+1.301]  PF  1.254 CI[0.965,1.657]  wks  425  win  57.2%  annR  +47.38%  gate=FAIL
+     GATE terminal set to -100% (position cannot be exited at all) Sharpe  +0.664 CI[-0.004,+1.405]  PF  1.298 CI[0.999,1.718]  wks  425  win  57.6%  annR  +55.26%  gate=FAIL
+     terminal returns actually realised: long leg n=4 mean +4.4%; short leg n=38 mean -23.8% (a SHORT profits from a negative terminal return, so this is the windfall channel)
+
+   [concentration] top LONG (low-RVOL) names by summed weight: BTCUSDT 37.9%, ETHUSDT 16.0%, BNBUSDT 9.8%, XRPUSDT 8.2%, SOLUSDT 3.0%, TRXUSDT 2.7%, ADAUSDT 2.0%, LTCUSDT 1.9%, DOGEUSDT 1.8%, LINKUSDT 0.9%
+   [concentration] top SHORT (high-RVOL) names by summed weight: XRPUSDT 3.3%, ZECUSDT 2.7%, DOGEUSDT 2.5%, PEPEUSDT 2.4%, WIFUSDT 1.5%, FTMUSDT 1.5%, SHIBUSDT 1.5%, ETCUSDT 1.4%, MATICUSDT 1.3%, WLDUSDT 1.3%
+   mean largest single weight: long 40.0%, short 29.0%  (DV weighting with 1/99 winsorised dollar volume)
+     GATE with BTCUSDT+ETHUSDT REMOVED from the universe   Sharpe  +0.373 CI[-0.269,+1.128]  PF  1.164 CI[0.892,1.558]  wks  425  win  57.4%  annR  +31.43%  gate=FAIL
+     gross mean weekly without BTC/ETH: +1.271% (with them: +1.708%)
+     GATE floor USD 1M/day                                 Sharpe  +0.601 CI[-0.065,+1.332]  PF  1.267 CI[0.974,1.677]  wks  425  win  57.4%  annR  +49.70%  gate=FAIL
+     GATE floor USD 5M/day                                 Sharpe  +0.765 CI[+0.037,+1.450]  PF  1.333 CI[1.014,1.717]  wks  411  win  58.6%  annR  +64.63%  gate=PASS
+     GATE floor USD 25M/day                                Sharpe  +0.960 CI[+0.182,+1.810]  PF  1.437 CI[1.070,1.986]  wks  302  win  62.9%  annR  +93.98%  gate=PASS
+
+================================================================================================================
+MANDATORY SPANNING TEST -- is the RVOL leg anything the ALREADY-REJECTED characteristics did not already give us?
+================================================================================================================
+   RVOL28 gross L/S on [CMKT only               ]: alpha +1.871%/wk (t +3.89)  R2 0.130   b_CMKT=-0.35(-5.4)
+   RVOL28 gross L/S on [CMKT+CSMB+CMOM          ]: alpha +2.027%/wk (t +4.75)  R2 0.266   b_CMKT=-0.22(-3.5)  b_CSMB=-0.38(-5.0)  b_CMOM=-0.19(-2.5)
+   RVOL28 gross L/S on [all 7 prior legs + CMKT ]: alpha +2.183%/wk (t +5.28)  R2 0.336   b_CMKT=-0.26(-4.5)  b_PRC=-0.28(-4.7)  b_MOM1=-0.05(-0.8)  b_MOM2=+0.04(+0.5)  b_MOM3=+0.03(+0.3)  b_MOM4=-0.39(-3.8)  b_VOL=-0.18(-1.1)  b_VOLSTD=+0.10(+0.7)
+   correlation of the RVOL leg with each prior leg: PRC -0.41  MOM1 -0.21  MOM2 -0.25  MOM3 -0.29  MOM4 -0.37  VOL -0.10  VOLSTD -0.06  CMKT -0.36
+   NET (TYPICAL, perp) RVOL leg on CMKT + the 7 net prior legs: alpha +0.855%/wk (t +1.72)  R2 0.138
+
+================================================================================================================
+NEGATIVE CONTROL AND LABEL-PERMUTATION PLACEBO
+================================================================================================================
+     CONTROL MOM8 (paper says NOT priced)                  Sharpe  +0.022 CI[-0.635,+0.665]  PF  1.009 CI[0.779,1.308]  wks  422  win  51.4%  annR   +1.76%  gate=FAIL
+     CONTROL MOM16 (paper says NOT priced)                 Sharpe  -0.041 CI[-0.683,+0.585]  PF  0.984 CI[0.764,1.251]  wks  414  win  52.4%  annR   -2.91%  gate=FAIL
+     CONTROL MOM50 (paper says NOT priced)                 Sharpe  +0.546 CI[-0.167,+1.270]  PF  1.269 CI[0.927,1.707]  wks  380  win  59.5%  annR  +37.29%  gate=FAIL
+     CONTROL MOM100 (paper says NOT priced)                Sharpe  -0.135 CI[-0.817,+0.727]  PF  0.940 CI[0.673,1.368]  wks  330  win  55.5%  annR   -9.42%  gate=FAIL
+   placebo (200 draws, RVOL labels permuted across the eligible set each week -- same breadth, same costs, same funding):
+     net gate Sharpe : actual +0.601; null mean -0.299 5th/95th [-0.738,+0.113]; actual at percentile 100
+     gross mean/week : actual +1.708%; null mean -0.033% 5th/95th [-0.629%,+0.503%]; actual at percentile 100
+
+================================================================================================================
+[BUG-CLASS G] cherry-picked window: rebalance-phase sweep (K>1), sub-period splits, and the two papers' own windows
+================================================================================================================
+   K=2 phase 0: 212 periods  Sharpe +0.742  PF 1.536  gate4=PASS
+   K=2 phase 1: 212 periods  Sharpe +0.875  PF 1.585  gate4=PASS
+   K=4 phase 0: 105 periods  Sharpe +0.800  PF 1.874  gate4=PASS
+   K=4 phase 1: 105 periods  Sharpe +0.709  PF 1.731  gate4=PASS
+   K=4 phase 2: 106 periods  Sharpe +0.955  PF 2.206  gate4=PASS
+   K=4 phase 3: 106 periods  Sharpe +0.988  PF 2.025  gate4=PASS
+   Burggraf-Rudolf window (..2019-11-01)        :  69 wks  Sharpe -0.064 CI[-1.872,+1.591]  PF 0.976 CI[0.481,1.798]  gate4=FAIL
+   post-2019-11-01 (Pyo-Jang 'later period')    : 356 wks  Sharpe +0.712 CI[+0.003,+1.533]  PF 1.326 CI[1.001,1.814]  gate4=PASS
+   first half of the local sample               : 212 wks  Sharpe +0.280 CI[-0.618,+1.362]  PF 1.119 CI[0.773,1.712]  gate4=FAIL
+   second half of the local sample              : 213 wks  Sharpe +1.133 CI[+0.234,+2.210]  PF 1.504 CI[1.089,2.179]  gate4=PASS
+
+================================================================================================================
+VERDICT
+================================================================================================================
+  GATE ARM  RVOL28 / K=1wk / DV / perp short / TYPICAL / USD 1M floor / 425 weeks 2018-2026
+    Sharpe +0.6007  95% CI [-0.0649, +1.3315]   -> gate4 Sharpe leg FAIL
+    PF     1.2667  95% CI [0.9740, 1.6770]        -> gate4 PF leg     FAIL
+    gate 4 (BOTH CIs exclude breakeven): FAIL
+    gate 5 (drop best year 2020):      FAIL
+    CLEARS BAR: False
+  OOS by calendar year (net, gate arm): 2018:PF 0.57/26w  2019:PF 1.23/52w  2020:PF 1.62/52w  2021:PF 0.83/52w  2022:PF 2.47/52w  2023:PF 1.01/53w  2024:PF 1.06/52w  2025:PF 1.88/52w  2026:PF 1.92/34w
+    positive years 7/9
+  secondary-arm family: 0/9 (F,K) cells clear both gates at the nominal 5%; 0/9 survive the Bonferroni 5%/9 family correction
+  delisting-capture sensitivity: terminal set to 0 (delisting P&L NOT capturable) -> Sharpe +0.573 PF 1.254 gate4=FAIL; terminal set to -100% (position cannot be exited at all) -> Sharpe +0.664 PF 1.298 gate4=FAIL
+  Fama-MacBeth validation arm: RVOL slope t_NW -1.18 (multivariate), -1.82 (univariate) -- the anomaly needs a NEGATIVE, significant slope
+  spanning: alpha of the RVOL leg vs all 7 prior legs + CMKT = +2.183%/wk (t +5.28), R2 0.336
+  weighting split (the decisive cross-sectional test): DV-weighted gross +1.708%/wk (t +3.29) vs EQUAL-weighted gross -0.075%/wk (t -0.09); without BTC/ETH +1.271%/wk
+  strictly-causal perp filter: Sharpe +0.602 PF 1.268 gate4=FAIL (481 symbol-weeks differ)
+  overlap: Spearman(RVOL, Amihud14) mean +0.136; vs 1/dollar-volume -0.084; vs VOLSTD +0.248
+  placebo: actual net Sharpe at percentile 100 of the permuted-label null

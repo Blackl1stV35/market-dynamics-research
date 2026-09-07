@@ -1,0 +1,9 @@
+{
+ "symbol": "XMRUSDT",
+ "adjustedFundingRateCap": "0.0075",
+ "adjustedFundingRateFloor": "-0.0075",
+ "fundingIntervalHours": 8,
+ "disclaimer": true,
+ "updateTime": null,
+ "fetched_utc": "2026-09-07T20:54:38.616347+00:00"
+}

@@ -1,0 +1,386 @@
+==============================================================================================================
+REACTIVE LIQUIDATION-CASCADE FADE -- full-rigor test
+source: Garcia Seuma (2026), arXiv:2608.03616 (abstract fetched 2026-09-07)
+run_utc = 2026-09-07T21:34:29.859225+00:00
+==============================================================================================================
+PRE-REGISTERED: Q_RET=0.005, Q_CORR=0.99, Q_TAKER=0.01, MIN_BARS={'1h': 2000, '15m': 8000, '5m': 24000, '1m': 120000}, H_PRIMARY=4, H_SECONDARY=[1, 2, 8, 24], H_15M=[2, 4, 8] bars, H_1M=[30, 60] bars, family K=11 (Bonferroni alpha=0.0045), gate scenario=TYPICAL, episode link=24h, block L=4 weeks, B=5000
+[G] fee-sign assertion passed: no negative fee or slippage multiplier; every gradeable arm charges a strictly positive taker fee and >= 1x Roll on entry; entry multiplier >= exit multiplier in every scenario (liquidity is worst at entry by construction).
+
+DATA 1h: 48912 bars/symbol, 2021-01-01 00:00:00+00:00 .. 2026-07-31 23:00:00+00:00, 10 symbols, identical gapless grids, 292 UTC weeks
+  funding settlements on grid: {'BTCUSDT': 6114, 'ETHUSDT': 6114, 'BNBUSDT': 6114, 'DOGEUSDT': 6114, 'XRPUSDT': 6114, 'SOLUSDT': 6189, 'FILUSDT': 6114, 'KNCUSDT': 6114, 'THETAUSDT': 6114, 'LTCUSDT': 6114}
+  Roll half-spreads (perp, bp): {'BTCUSDT': 1.25, 'ETHUSDT': 2.34, 'BNBUSDT': 1.4, 'DOGEUSDT': 2.09, 'XRPUSDT': 1.45, 'SOLUSDT': 2.87, 'FILUSDT': 2.83, 'KNCUSDT': 3.71, 'THETAUSDT': 2.06, 'LTCUSDT': 2.83}  (LTCUSDT proxied at the 75th percentile of the nine measured -- DISCLOSED)
+  cost per round trip at TYPICAL (bp): {'BTCUSDT': 15.0, 'ETHUSDT': 19.4, 'BNBUSDT': 15.6, 'DOGEUSDT': 18.4, 'XRPUSDT': 15.8, 'SOLUSDT': 21.5, 'FILUSDT': 21.3, 'KNCUSDT': 24.8, 'THETAUSDT': 18.3, 'LTCUSDT': 21.3}
+[A] look-ahead assertions passed: at 4 spot-checked bars the expanding thresholds equal np.percentile of bars [0, t) EXACTLY (bar t excluded); the first finite RETURN threshold sits at bar 2001 (2000 finite returns strictly before it; bar 0 has no return) and the first finite volume threshold at bar 2000; and halving every close / 100x-ing every volume AFTER bar 30000 leaves every threshold up to bar 30000 bit-identical.
+
+[1h] TRIGGER COUNTS (warm-up 2000 bars, 48912 bars/symbol):
+  symbol         ret-only  cascade  pass%  upside  med trig ret%  med qv/med
+  BTCUSDT              97       64  66.0%      43          -3.63        1.53
+  ETHUSDT             117       93  79.5%      51          -4.46        1.67
+  BNBUSDT              62       16  25.8%      10          -6.33        1.56
+  DOGEUSDT             55       18  32.7%      21          -7.39        1.75
+  XRPUSDT              91       46  50.5%      49          -5.34        1.58
+  SOLUSDT              83       42  50.6%      43          -7.17        1.70
+  FILUSDT             172       41  23.8%      35          -6.37        1.33
+  KNCUSDT             113       17  15.0%      33          -6.75        1.57
+  THETAUSDT           118       11   9.3%      12          -7.77        1.77
+  LTCUSDT             121       35  28.9%      38          -6.86        1.39
+  per-period (all symbols): 2021: 87/217 (40%), 2022: 42/188 (22%), 2023: 38/124 (31%), 2024: 109/239 (46%), 2025: 95/195 (49%), 2026: 12/66 (18%)
+  [A3][B][V] per-event audit passed on every arm: entry == trigger+1, hold == H bars, no overlapping position within a symbol, exit < N; episode link 24 bars >= max H.
+
+[1h] EPISODE STRUCTURE of the primary arm: 347 trades, 205 distinct trigger hours, 134 episodes at 24h linkage, 106 at 72h, 76 at 168h
+  largest episodes (trades, first trigger UTC, symbols):
+     21  2021-05-16 18:00  BNB,BTC,ETH,LTC,SOL,XRP
+     13  2024-04-12 17:00  BTC,DOGE,ETH,FIL,LTC,SOL,THETA,XRP
+     13  2022-11-08 17:00  BNB,BTC,ETH,SOL
+     10  2025-03-03 14:00  BTC,ETH,SOL,XRP
+      9  2021-09-07 08:00  BTC,ETH,FIL,KNC,LTC,SOL,THETA
+      9  2025-02-02 17:00  BNB,BTC,DOGE,ETH,LTC,SOL,XRP
+      8  2024-03-05 15:00  BTC,DOGE,ETH,FIL,LTC,SOL,THETA
+      7  2024-12-18 19:00  DOGE,ETH,SOL,XRP
+      7  2021-04-18 00:00  BNB,BTC,ETH,KNC,LTC,THETA,XRP
+      7  2024-12-02 08:00  FIL,LTC,XRP
+      7  2025-10-10 15:00  BNB,DOGE,ETH,FIL,LTC,XRP
+      6  2024-12-09 00:00  DOGE,FIL,LTC,XRP
+
+==============================================================================================================
+1h MAIN ARMS -- all cost scenarios (gate = TYPICAL; CIs: blk = weekly block bootstrap L=4, ep = episode-cluster bootstrap; gate needs BOTH)
+==============================================================================================================
+
+FADE_H4_cascade   [cascade-conditioned fade, H=4. PRIMARY.]
+  OPTIMISTIC                             Sharpe  +0.942 blk[+0.524,+1.314] ep[+0.541,+1.307]  PF  1.995 blk[1.441,2.635] ep[1.437,2.724]  n= 347 ep=134 hrs=205 Neff= 243.5  win  59.1%  mean  +111.2bp  gate=PASS
+  TYPICAL                                Sharpe  +0.897 blk[+0.470,+1.269] ep[+0.490,+1.263]  PF  1.928 blk[1.387,2.551] ep[1.388,2.632]  n= 347 ep=134 hrs=205 Neff= 243.5  win  58.8%  mean  +105.8bp  gate=PASS
+      exposure 1.59% of calendar hours; ACCOUNT-level Sharpe above (idle capital counted); active-hours-only Sharpe +7.137; funding P&L +0.00724 (portfolio-weighted); same-hour cross-symbol ICC 0.613, design-effect N_eff 243.5 on 205 trigger hours
+  PESSIMISTIC                            Sharpe  +0.750 blk[+0.304,+1.124] ep[+0.311,+1.121]  PF  1.727 blk[1.235,2.278] ep[1.232,2.356]  n= 347 ep=134 hrs=205 Neff= 243.5  win  55.6%  mean   +88.3bp  gate=PASS
+  ZERO_COST  [diagnostic only]           Sharpe  +1.053 blk[+0.650,+1.433] ep[+0.671,+1.419]  PF  2.170 blk[1.577,2.869] ep[1.571,2.969]  n= 347 ep=134 hrs=205 Neff= 243.6  win  61.4%  mean  +124.5bp  gate=PASS
+
+FADE_H4_control_ret_only   [return-quantile-only fade, H=4. NESTED CONTROL.]
+  OPTIMISTIC                             Sharpe  +0.746 blk[+0.285,+1.273] ep[+0.202,+1.241]  PF  1.575 blk[1.183,2.087] ep[1.121,2.187]  n= 921 ep=211 hrs=375 Neff= 440.3  win  59.7%  mean   +74.9bp  gate=PASS
+  TYPICAL                                Sharpe  +0.689 blk[+0.225,+1.209] ep[+0.139,+1.181]  PF  1.522 blk[1.144,2.007] ep[1.084,2.112]  n= 921 ep=211 hrs=375 Neff= 440.2  win  59.4%  mean   +69.1bp  gate=PASS
+      exposure 2.88% of calendar hours; ACCOUNT-level Sharpe above (idle capital counted); active-hours-only Sharpe +4.061; funding P&L +0.01814 (portfolio-weighted); same-hour cross-symbol ICC 0.750, design-effect N_eff 440.2 on 375 trigger hours
+  PESSIMISTIC                            Sharpe  +0.499 blk[+0.029,+0.988] ep[-0.066,+0.980]  PF  1.356 blk[1.020,1.775] ep[0.961,1.871]  n= 921 ep=211 hrs=375 Neff= 440.0  win  55.8%  mean   +50.0bp  gate=FAIL
+  ZERO_COST  [diagnostic only]           Sharpe  +0.883 blk[+0.423,+1.437] ep[+0.350,+1.395]  PF  1.710 blk[1.289,2.280] ep[1.224,2.379]  n= 921 ep=211 hrs=375 Neff= 440.4  win  62.1%  mean   +88.7bp  gate=PASS
+
+==============================================================================================================
+1h SECONDARY ARMS -- family of 11 (with the 15m and 1m arms below); each shown with nominal 95% CIs AND Bonferroni 99.55% CIs; TYPICAL costs
+==============================================================================================================
+  FADE_H1_cascade  (95%)                 Sharpe  +0.304 blk[-0.223,+0.765] ep[-0.176,+0.916]  PF  1.212 blk[0.887,1.568] ep[0.902,1.694]  n= 383 ep=134 hrs=220 Neff= 264.2  win  56.7%  mean   +23.0bp  gate=FAIL
+      family-adjusted: Sharpe blk[-0.489,+1.014] PF blk[0.750,1.785]  family-gate=FAIL
+     control ret-only H1                 Sharpe  +0.114 blk[-0.463,+0.835] ep[-0.498,+0.840]  PF  1.067 blk[0.769,1.567] ep[0.765,1.580]  n=1029 ep=211 hrs=402 Neff= 491.6  win  57.3%  mean    +8.0bp  gate=FAIL
+  FADE_H2_cascade  (95%)                 Sharpe  +0.825 blk[+0.240,+1.308] ep[+0.314,+1.407]  PF  1.746 blk[1.155,2.490] ep[1.219,2.567]  n= 360 ep=134 hrs=215 Neff= 264.7  win  58.6%  mean   +79.8bp  gate=PASS
+      family-adjusted: Sharpe blk[-0.122,+1.531] PF blk[0.930,2.911]  family-gate=FAIL
+     control ret-only H2                 Sharpe  +0.502 blk[-0.132,+1.192] ep[-0.130,+1.240]  PF  1.337 blk[0.928,1.936] ep[0.927,1.937]  n= 963 ep=211 hrs=395 Neff= 469.1  win  56.0%  mean   +41.4bp  gate=FAIL
+  FADE_H8_cascade  (95%)                 Sharpe  +0.444 blk[+0.059,+1.005] ep[-0.010,+1.081]  PF  1.378 blk[1.044,1.937] ep[0.993,2.045]  n= 333 ep=134 hrs=197 Neff= 213.7  win  55.9%  mean   +73.2bp  gate=FAIL
+      family-adjusted: Sharpe blk[-0.118,+1.291] PF blk[0.909,2.292]  family-gate=FAIL
+     control ret-only H8                 Sharpe  +0.503 blk[+0.053,+1.053] ep[+0.038,+1.069]  PF  1.355 blk[1.035,1.804] ep[1.021,1.844]  n= 869 ep=211 hrs=355 Neff= 406.5  win  57.1%  mean   +65.1bp  gate=PASS
+  FADE_H24_cascade  (95%)                Sharpe  +0.791 blk[+0.248,+1.498] ep[+0.235,+1.543]  PF  1.838 blk[1.209,3.010] ep[1.203,3.049]  n= 296 ep=138 hrs=175 Neff= 196.2  win  58.1%  mean  +193.4bp  gate=PASS
+      family-adjusted: Sharpe blk[+0.035,+1.860] PF blk[1.011,3.880]  family-gate=PASS
+     control ret-only H24                Sharpe  +0.741 blk[+0.235,+1.418] ep[+0.174,+1.463]  PF  1.581 blk[1.166,2.292] ep[1.116,2.386]  n= 755 ep=218 hrs=317 Neff= 365.2  win  60.5%  mean  +141.8bp  gate=PASS
+  CONTINUATION_H4_cascade  (95%)         Sharpe  -1.209 blk[-1.595,-0.825] ep[-1.574,-0.853]  PF  0.410 blk[0.311,0.559] ep[0.299,0.563]  n= 347 ep=134 hrs=205 Neff= 243.6  win  36.9%  mean  -143.3bp  gate=FAIL
+      family-adjusted: Sharpe blk[-1.743,-0.612] PF blk[0.266,0.663]  family-gate=FAIL
+  UPSIDE_FADE_short_H4_cascade  (95%)    Sharpe  -0.952 blk[-1.828,-0.056] ep[-1.825,-0.029]  PF  0.628 blk[0.398,0.973] ep[0.398,0.986]  n= 301 ep=179 hrs=259 Neff= 272.8  win  41.9%  mean   -81.6bp  gate=FAIL
+      family-adjusted: Sharpe blk[-2.139,+0.306] PF blk[0.348,1.168]  family-gate=FAIL
+
+==============================================================================================================
+NESTED-CONTROL TEST (trigger level, H=4, TYPICAL costs): outcome of EVERY return-quantile trigger, split by whether the corroboration (volume AND trade count) also fired
+==============================================================================================================
+  cascade-corroborated triggers: 383  mean +133.0 bp
+  NOT corroborated triggers    : 646  mean +102.7 bp
+  difference (cascade - other) : +30.2 bp, episode-cluster 95% CI [-33.9, +96.2] bp over 211 episodes; P(diff <= 0) = 0.184; naive Welch t = +0.83 (ignores clustering, reference only)
+  same at ZERO_COST: cascade +151.8 bp vs other +122.7 bp, diff +29.1 CI [-35.2,+95.0] bp
+  arm level: cascade Sharpe +0.897 / PF 1.928 vs control Sharpe +0.689 / PF 1.522
+  => cascade arm BEATS the nested control: False
+
+==============================================================================================================
+BUG-CLASS DIAGNOSTICS (1h panel)
+==============================================================================================================
+  [A2] NON-CAUSAL full-sample thresholds Sharpe  +0.772 blk[+0.376,+1.113] ep[+0.367,+1.188]  PF  1.661 blk[1.254,2.118] ep[1.238,2.206]  n= 469 ep=165 hrs=277 Neff= 320.7  win  59.5%  mean   +87.7bp  gate=PASS
+  [S] LOW-FILL TRAP (entry at trigger-bar low) Sharpe  +1.820 blk[+1.355,+2.781] ep[+1.417,+2.714]  PF  9.893 blk[5.965,16.536] ep[6.091,16.183]  n= 347 ep=134 hrs=205 Neff= 263.4  win  78.1%  mean  +578.1bp  gate=PASS
+     (that is what filling at the trigger bar's low would manufacture; the real arm fills at the NEXT bar's open)
+
+[N] EXECUTION LATENCY: |open[t+1]-close[t]|/close[t] -- all bars vs. at trigger bars (bp):
+     BTCUSDT    all-bars mean  0.04  at-trigger mean   0.28 p90   0.37
+     ETHUSDT    all-bars mean  0.07  at-trigger mean   0.38 p90   1.43
+     BNBUSDT    all-bars mean  0.25  at-trigger mean   1.24 p90   3.01
+     DOGEUSDT   all-bars mean  0.61  at-trigger mean   1.11 p90   2.95
+     XRPUSDT    all-bars mean  0.74  at-trigger mean   0.50 p90   1.12
+     SOLUSDT    all-bars mean  0.66  at-trigger mean   2.25 p90   6.12
+     FILUSDT    all-bars mean  1.64  at-trigger mean   1.41 p90   3.49
+     KNCUSDT    all-bars mean  2.26  at-trigger mean   6.02 p90   8.24
+     THETAUSDT  all-bars mean  1.70  at-trigger mean  12.92 p90  12.00
+     LTCUSDT    all-bars mean  0.71  at-trigger mean   1.98 p90   3.87
+     => 'next bar open' is effectively an instant fill at the detection price. The arm below adds a FULL EXTRA HOUR (enter at open of t+2, same H) -- strictly conservative.
+  [N] +1h EXTRA LATENCY / TYPICAL        Sharpe  +0.754 blk[+0.038,+1.392] ep[+0.003,+1.466]  PF  1.642 blk[1.024,2.422] ep[1.002,2.574]  n= 347 ep=134 hrs=205 Neff= 227.0  win  56.5%  mean   +73.5bp  gate=PASS
+  [N] +1h EXTRA LATENCY / PESSIMISTIC    Sharpe  +0.578 blk[-0.153,+1.217] ep[-0.188,+1.302]  PF  1.457 blk[0.903,2.148] ep[0.884,2.265]  n= 347 ep=134 hrs=205 Neff= 227.0  win  52.2%  mean   +56.0bp  gate=FAIL
+  [N] +1h EXTRA LATENCY / ZERO_COST      Sharpe  +0.941 blk[+0.231,+1.582] ep[+0.203,+1.645]  PF  1.865 blk[1.175,2.765] ep[1.143,2.915]  n= 347 ep=134 hrs=205 Neff= 226.9  win  59.7%  mean   +92.2bp  gate=PASS
+     [N2] the PESSIMISTIC + 1h-latency line above is the WORST-CASE execution combination (10x Roll on entry, 2x on exit, a full hour late).
+
+[W] P&L BY HOLD HOUR (gross, mean bp per trade, hours 1..4 after entry): [36.0, 52.2, 4.6, 29.6]  (sum +122.5 bp; TYPICAL round trip ~19 bp)
+
+[C] FUNDING-SIGN CHECKS
+     [C1] unit tests PASSED: flat-price 3-bar symbol, +10bp settlement on bar 1: LONG net -10.00 bp, SHORT +10.00 bp; a settlement on the ENTRY instant is not charged while one on the exit bar's open is (-10 bp, not -20); entry cost 30 bp + exit cost 10 bp are applied once each.
+     median settlement rate (bp): {'BTCUSDT': 0.779, 'ETHUSDT': 0.773, 'BNBUSDT': -0.114, 'DOGEUSDT': 1.0, 'XRPUSDT': 1.0, 'SOLUSDT': 0.799, 'FILUSDT': 1.0, 'KNCUSDT': 1.0, 'THETAUSDT': 1.0, 'LTCUSDT': 1.0}
+     primary-arm events: funding summed over the hold, median +0.000 bp, mean -2.086 bp, fraction of events crossing >=1 settlement 36.0% (H=4 over an 8h cycle -> ~37.5% expected: 3 chargeable bars / 8)
+     fraction of settlement-crossing events where the LONG RECEIVES (negative rate): 33.6% -- post-crash funding is often negative; sign-correct.
+  [C4] DELIBERATELY FLIPPED funding sign Sharpe  +0.864 blk[+0.426,+1.247] ep[+0.446,+1.231]  PF  1.894 blk[1.354,2.521] ep[1.353,2.608]  n= 347 ep=134 hrs=205 Neff= 244.6  win  58.8%  mean  +101.6bp  gate=PASS
+  [C5] funding also on the ENTRY bar     Sharpe  +0.903 blk[+0.477,+1.276] ep[+0.496,+1.270]  PF  1.938 blk[1.397,2.562] ep[1.392,2.637]  n= 347 ep=134 hrs=205 Neff= 243.1  win  58.8%  mean  +106.6bp  gate=PASS
+  [C6] 49 settlements |rate|>0.5% zeroed Sharpe  +0.881 blk[+0.452,+1.256] ep[+0.469,+1.251]  PF  1.911 blk[1.372,2.536] ep[1.368,2.618]  n= 347 ep=134 hrs=205 Neff= 243.9  win  58.8%  mean  +103.9bp  gate=PASS
+
+[E] PLACEBOS (TYPICAL costs)
+     [E1] RANDOM-SIGN placebo (200 reps, same trades/timing/costs): Sharpe mean -0.236 sd 0.420, PF mean 0.916; real Sharpe +0.897 -> percentile 99.5, real PF 1.928 -> percentile 100.0
+     [E2] RANDOM-TRIGGER-HOUR placebo (200 reps, same trigger count per symbol, same H/costs/no-re-entry): Sharpe mean -0.787 sd 0.408, PF mean 0.741, mean net -17.7 bp/trade; real Sharpe +0.897 -> percentile 100.0, real mean net +105.8 bp -> percentile 100.0
+
+[P] ENGINE NEUTRALITY (random-sign placebo at ZERO_COST): Sharpe mean +0.0165 (sd 0.393), PF mean 1.0226 (sd 0.185)
+     PASSED: the simulator neither manufactures profit nor loss.
+
+[Q] ARITHMETIC vs GEOMETRIC per-trade P&L: gap median 2.71 bp, p99 208.2 bp, max 469 bp. GEOMETRIC PF 1.867 CI[1.353,2.446] vs arithmetic 1.928 CI[1.387,2.551]
+
+[H] BOOTSTRAP SENSITIVITY (primary arm, TYPICAL)
+     block L= 2 weeks: Sharpe CI [+0.495,+1.250]  PF CI [1.409,2.514]
+     block L= 4 weeks: Sharpe CI [+0.470,+1.269]  PF CI [1.387,2.551]
+     block L= 8 weeks: Sharpe CI [+0.425,+1.310]  PF CI [1.339,2.596]
+     episode link  24h (134 episodes): Sharpe CI [+0.490,+1.263]  PF CI [1.388,2.632]
+     episode link  72h (106 episodes): Sharpe CI [+0.509,+1.246]  PF CI [1.433,2.509]
+     episode link 168h ( 76 episodes): Sharpe CI [+0.458,+1.275]  PF CI [1.372,2.576]
+
+[T] PARAMETER FAN (reported only; PRIMARY is q_ret=0.005, q_corr=0.99): TYPICAL, H=4
+     q_ret=0.0025 q_corr=0.95            Sharpe  +0.894 blk[+0.596,+1.252] ep[+0.539,+1.248]  PF  2.427 blk[1.710,3.375] ep[1.572,3.654]  n= 339 ep=114 hrs=172 Neff= 196.5  win  63.1%  mean  +165.9bp  gate=PASS
+     q_ret=0.0025 q_corr=0.99            Sharpe  +1.042 blk[+0.564,+1.453] ep[+0.570,+1.436]  PF  2.842 blk[1.725,4.382] ep[1.680,4.636]  n= 210 ep= 95 hrs=123 Neff= 149.5  win  63.8%  mean  +182.3bp  gate=PASS
+     q_ret=0.005 q_corr=0.95             Sharpe  +0.859 blk[+0.484,+1.283] ep[+0.410,+1.276]  PF  1.788 blk[1.346,2.294] ep[1.268,2.442]  n= 644 ep=190 hrs=316 Neff= 369.9  win  59.3%  mean   +96.3bp  gate=PASS
+     q_ret=0.005 q_corr=0.99             Sharpe  +0.897 blk[+0.470,+1.269] ep[+0.490,+1.263]  PF  1.928 blk[1.387,2.551] ep[1.388,2.632]  n= 347 ep=134 hrs=205 Neff= 243.5  win  58.8%  mean  +105.8bp  gate=PASS
+     q_ret=0.01 q_corr=0.95              Sharpe  +0.530 blk[+0.031,+1.027] ep[+0.052,+1.012]  PF  1.293 blk[1.014,1.593] ep[1.024,1.621]  n=1153 ep=306 hrs=591 Neff= 694.3  win  55.1%  mean   +37.9bp  gate=PASS
+     q_ret=0.01 q_corr=0.99              Sharpe  +0.634 blk[+0.195,+1.071] ep[+0.245,+1.028]  PF  1.472 blk[1.121,1.881] ep[1.146,1.881]  n= 525 ep=180 hrs=314 Neff= 377.2  win  56.2%  mean   +56.6bp  gate=PASS
+
+==============================================================================================================
+GATE 3 -- OOS BY CALENDAR YEAR (1h panel, 2021-01-01..2026-07-31 = 5.6 y; 2026 is Jan-Jul only)
+==============================================================================================================
+
+FADE_H4_cascade / TYPICAL:
+  period    weeks  trades    win%       PF    Sharpe     annR%        P&L
+  2021         53      82   61.0%    3.514    +1.618   +19.99%   +0.20103
+  2022         52      37   54.1%    1.501    +0.609    +2.92%   +0.02915
+  2023         52      37   75.7%    2.949    +1.379    +3.95%   +0.03939
+  2024         53      94   58.5%    1.583    +0.841    +6.76%   +0.06871
+  2025         52      86   52.3%    1.381    +0.542    +3.71%   +0.03699
+  2026         30      11   54.5%    0.630    -0.649    -1.44%   -0.00818
+  periods with PF > 1.0: 5/6
+
+FADE_H4_control_ret_only / TYPICAL:
+  period    weeks  trades    win%       PF    Sharpe     annR%        P&L
+  2021         53     189   61.9%    1.934    +1.100   +29.12%   +0.29283
+  2022         52     169   57.4%    1.668    +0.976   +16.82%   +0.16779
+  2023         52     122   75.4%    5.429    +2.582   +16.15%   +0.16109
+  2024         53     202   53.5%    0.982    -0.044    -0.70%   -0.00708
+  2025         52     177   53.7%    0.951    -0.084    -1.23%   -0.01224
+  2026         30      62   61.3%    1.511    +0.978    +6.01%   +0.03424
+  periods with PF > 1.0: 4/6
+
+FADE_H4_cascade / ZERO_COST [diagnostic]:
+  period    weeks  trades    win%       PF    Sharpe     annR%        P&L
+  2021         53      82   62.2%    3.928    +1.740   +21.55%   +0.21667
+  2022         52      37   56.8%    1.661    +0.762    +3.65%   +0.03641
+  2023         52      37   78.4%    3.484    +1.604    +4.64%   +0.04628
+  2024         53      94   60.6%    1.776    +1.050    +8.46%   +0.08595
+  2025         52      86   57.0%    1.590    +0.773    +5.32%   +0.05305
+  2026         30      11   54.5%    0.708    -0.491    -1.08%   -0.00617
+  periods with PF > 1.0: 5/6
+
+==============================================================================================================
+GATE 5 -- FLUKE-WINDOW CHECK (drop the best calendar year, re-run gate 4 with BOTH bootstraps)
+==============================================================================================================
+  FADE_H4_cascade                        best 2021 (P&L +0.20103, 82 trades) dropped -> Sharpe +0.641 blk[+0.176,+1.142] ep[+0.122,+1.133]  PF 1.526 blk[1.121,2.127] ep[1.084,2.127]  gate=PASS
+  FADE_H4_control_ret_only               best 2021 (P&L +0.29283, 189 trades) dropped -> Sharpe +0.560 blk[-0.025,+1.241] ep[-0.041,+1.212]  PF 1.379 blk[0.985,2.007] ep[0.976,1.997]  gate=FAIL
+
+[D2] RECENT-WINDOW / DECAY CHECK (not a pre-registered gate; reported because the headline is strongly positive): gate 4 on 2024-2026 alone and on 2021-2023 alone
+  FADE_H4_cascade                        periods 2024..2026 -> Sharpe +0.565 blk[-0.079,+1.272] ep[-0.139,+1.233]  PF 1.411 blk[0.952,2.113] ep[0.919,2.127]  trades 191  gate=FAIL
+  FADE_H4_cascade                        periods 2021..2023 -> Sharpe +1.145 blk[+0.692,+1.610] ep[+0.751,+1.570]  PF 2.703 blk[1.731,3.828] ep[1.745,4.221]  trades 156  gate=PASS
+  FADE_H4_control_ret_only               periods 2024..2026 -> Sharpe +0.042 blk[-0.689,+1.033] ep[-0.723,+0.998]  PF 1.027 blk[0.647,1.705] ep[0.641,1.676]  trades 441  gate=FAIL
+  FADE_H4_control_ret_only               periods 2021..2023 -> Sharpe +1.113 blk[+0.705,+1.831] ep[+0.506,+1.756]  PF 2.032 blk[1.543,2.972] ep[1.317,3.115]  trades 480  gate=PASS
+     primary arm mean portfolio P&L per trade by year (bp, weighted 1/10): 2021: +24.5, 2022: +7.9, 2023: +10.6, 2024: +7.3, 2025: +4.3, 2026: -7.4
+
+PER-SYMBOL (TYPICAL, H=4): cascade arm | control arm
+  symbol     |    n   win%  mean bp   med bp |    n   win%  mean bp
+  BTCUSDT    |   62  51.6%    +34.7     +7.5 |   89  52.8%    +23.8
+  ETHUSDT    |   86  52.3%    +23.2     +7.9 |  108  51.9%    +12.9
+  BNBUSDT    |   15  73.3%   +135.1    +81.8 |   56  69.6%   +102.5
+  DOGEUSDT   |   17  64.7%   +230.1   +151.3 |   49  65.3%   +156.0
+  XRPUSDT    |   39  61.5%   +109.0   +124.6 |   79  58.2%    +72.4
+  SOLUSDT    |   37  78.4%   +377.5   +269.0 |   74  78.4%   +363.6
+  FILUSDT    |   35  54.3%    +53.6    +58.8 |  153  59.5%    +26.1
+  KNCUSDT    |   14  64.3%   +196.6   +185.4 |  102  56.9%    +45.1
+  THETAUSDT  |   11  72.7%   +354.3   +394.5 |  106  56.6%    +40.5
+  LTCUSDT    |   31  51.6%     -3.9     +1.7 |  105  57.1%    +12.0
+
+==============================================================================================================
+15-MINUTE ARM (BNB/DOGE/FIL/KNC/THETA; H = 30/60/120 min; the resolution that straddles the paper's 30-minute clearing window). Family-controlled secondary arms; TYPICAL costs.
+==============================================================================================================
+DATA 15m: 195648 bars/symbol, 292 weeks, funding on grid {'BNBUSDT': 6114, 'DOGEUSDT': 6114, 'FILUSDT': 6114, 'KNCUSDT': 6114, 'THETAUSDT': 6114}
+
+[15m] TRIGGER COUNTS (warm-up 8000 bars, 195648 bars/symbol):
+  symbol         ret-only  cascade  pass%  upside  med trig ret%  med qv/med
+  BNBUSDT             225       88  39.1%      74          -2.86        1.63
+  DOGEUSDT            207      105  50.7%      85          -4.35        2.03
+  FILUSDT             622      182  29.3%     127          -3.64        1.56
+  KNCUSDT             406       84  20.7%     118          -3.65        1.88
+  THETAUSDT           413       69  16.7%      80          -4.83        1.67
+  per-period (all symbols): 2021: 121/357 (34%), 2022: 68/337 (20%), 2023: 53/225 (24%), 2024: 162/416 (39%), 2025: 113/361 (31%), 2026: 11/177 (6%)
+  [A3][B][V] per-event audit passed on every arm: entry == trigger+1, hold == H bars, no overlapping position within a symbol, exit < N; episode link 96 bars >= max H.
+  FADE_15m_H30min_cascade  (95%)         Sharpe  -0.104 blk[-0.688,+0.650] ep[-0.681,+0.642]  PF  0.949 blk[0.679,1.341] ep[0.697,1.339]  n= 487 ep=167 hrs=381 Neff= 413.7  win  53.8%  mean    -6.8bp  gate=FAIL
+      family-adjusted: Sharpe blk[-0.905,+1.032] PF blk[0.583,1.551]  family-gate=FAIL
+     control ret-only 15m H30min         Sharpe  +0.033 blk[-0.408,+0.660] ep[-0.423,+0.648]  PF  1.011 blk[0.871,1.215] ep[0.868,1.217]  n=1769 ep=360 hrs=1017 Neff=1163.2  win  53.3%  mean    +1.1bp  gate=FAIL
+  FADE_15m_H60min_cascade  (95%)         Sharpe  +0.486 blk[-0.120,+1.125] ep[-0.095,+1.147]  PF  1.319 blk[0.928,1.797] ep[0.944,1.868]  n= 443 ep=168 hrs=347 Neff= 366.5  win  55.3%  mean   +40.8bp  gate=FAIL
+      family-adjusted: Sharpe blk[-0.423,+1.412] PF blk[0.775,2.036]  family-gate=FAIL
+     control ret-only 15m H60min         Sharpe  +0.435 blk[-0.056,+1.001] ep[-0.061,+1.045]  PF  1.168 blk[0.979,1.378] ep[0.977,1.400]  n=1639 ep=361 hrs=953 Neff=1075.1  win  53.8%  mean   +18.2bp  gate=FAIL
+  FADE_15m_H120min_cascade  (95%)        Sharpe  +0.566 blk[-0.143,+1.267] ep[+0.019,+1.171]  PF  1.410 blk[0.907,2.035] ep[1.012,1.961]  n= 407 ep=168 hrs=319 Neff= 337.6  win  54.5%  mean   +59.4bp  gate=FAIL
+      family-adjusted: Sharpe blk[-0.397,+1.570] PF blk[0.767,2.402]  family-gate=FAIL
+     control ret-only 15m H120min        Sharpe  +0.169 blk[-0.441,+0.887] ep[-0.395,+0.871]  PF  1.065 blk[0.842,1.352] ep[0.858,1.351]  n=1520 ep=362 hrs=885 Neff= 961.7  win  53.8%  mean    +8.6bp  gate=FAIL
+  nested control, trigger level, H=60min: cascade +58.7 bp (n=528) vs other +44.6 bp (n=1345); diff +14.1 CI [-45.2,+74.5] bp
+     15m H60min ZERO_COST [diagnostic]   Sharpe  +0.721 blk[+0.111,+1.387] ep[+0.135,+1.407]  PF  1.508 blk[1.074,2.051] ep[1.088,2.140]  n= 443 ep=168 hrs=347 Neff= 366.5  win  57.3%  mean   +60.6bp  gate=PASS
+
+  15m by-year (H=60min cascade):
+
+FADE_15m_H60min_cascade / TYPICAL:
+  period    weeks  trades    win%       PF    Sharpe     annR%        P&L
+  2021         53     100   63.0%    2.139    +1.241   +28.42%   +0.28574
+  2022         52      60   48.3%    1.021    +0.047    +0.36%   +0.00361
+  2023         52      48   56.2%    1.027    +0.069    +0.31%   +0.00309
+  2024         53     139   59.0%    1.511    +1.191   +14.03%   +0.14260
+  2025         52      85   42.4%    0.740    -0.498    -7.76%   -0.07736
+  2026         30      11   72.7%    1.225    +0.285    +0.74%   +0.00420
+  periods with PF > 1.0: 5/6
+
+  15m fluke check:
+  FADE_15m_H30min_cascade                best 2024 (P&L +0.07398, 150 trades) dropped -> Sharpe -0.262 blk[-0.816,+0.520] ep[-0.781,+0.477]  PF 0.866 blk[0.607,1.278] ep[0.633,1.265]  gate=FAIL
+  FADE_15m_H60min_cascade                best 2021 (P&L +0.28574, 100 trades) dropped -> Sharpe +0.165 blk[-0.420,+0.928] ep[-0.432,+0.941]  PF 1.086 blk[0.774,1.462] ep[0.785,1.512]  gate=FAIL
+  FADE_15m_H120min_cascade               best 2021 (P&L +0.43823, 94 trades) dropped -> Sharpe +0.085 blk[-0.622,+1.007] ep[-0.532,+0.898]  PF 1.047 blk[0.680,1.590] ep[0.726,1.551]  gate=FAIL
+
+[supplementary] DOGEUSDT 5-minute (single symbol, OUTSIDE the family, diagnostic only)
+
+[5m] TRIGGER COUNTS (warm-up 24000 bars, 586945 bars/symbol):
+  symbol         ret-only  cascade  pass%  upside  med trig ret%  med qv/med
+  DOGEUSDT            610      379  62.1%     308          -2.60        2.08
+  per-period (all symbols): 2021: 61/95 (64%), 2022: 42/102 (41%), 2023: 24/57 (42%), 2024: 162/216 (75%), 2025: 76/111 (68%), 2026: 14/29 (48%)
+  [A3][B][V] per-event audit passed on every arm: entry == trigger+1, hold == H bars, no overlapping position within a symbol, exit < N; episode link 288 bars >= max H.
+     DOGE 5m H30min cascade              Sharpe  +0.899 blk[+0.313,+1.518] ep[+0.359,+1.521]  PF  1.840 blk[1.272,2.810] ep[1.301,2.708]  n= 300 ep=124 hrs=300 Neff= 300.0  win  57.0%  mean   +71.7bp  gate=PASS
+     DOGE 5m H30min control              Sharpe  +0.871 blk[+0.309,+1.495] ep[+0.406,+1.427]  PF  1.572 blk[1.175,2.138] ep[1.245,2.081]  n= 488 ep=206 hrs=488 Neff= 488.0  win  59.2%  mean   +49.9bp  gate=PASS
+     DOGE 5m H60min cascade              Sharpe  +1.034 blk[+0.543,+1.605] ep[+0.594,+1.558]  PF  2.076 blk[1.464,3.371] ep[1.538,3.052]  n= 265 ep=124 hrs=265 Neff= 265.0  win  57.4%  mean  +102.8bp  gate=PASS
+     DOGE 5m H60min control              Sharpe  +0.975 blk[+0.546,+1.402] ep[+0.617,+1.407]  PF  1.757 blk[1.345,2.441] ep[1.412,2.346]  n= 437 ep=206 hrs=437 Neff= 437.0  win  60.4%  mean   +67.9bp  gate=PASS
+     DOGE 5m H120min cascade             Sharpe  +1.150 blk[+0.398,+1.838] ep[+0.533,+1.724]  PF  2.278 blk[1.323,3.944] ep[1.486,3.715]  n= 230 ep=125 hrs=230 Neff= 230.0  win  60.4%  mean  +144.3bp  gate=PASS
+     DOGE 5m H120min control             Sharpe  +1.016 blk[+0.442,+1.550] ep[+0.551,+1.510]  PF  1.843 blk[1.288,2.699] ep[1.393,2.585]  n= 386 ep=207 hrs=386 Neff= 386.0  win  60.6%  mean   +87.2bp  gate=PASS
+
+==============================================================================================================
+1-MINUTE MECHANISM ARM (BTC/ETH/LINK/NEAR/ARB/1000PEPE/XMR, 2024-08-01..2026-07-31): trigger = return < expanding 0.5th pct AND base volume > expanding 99th pct AND taker imbalance (taker_buy/volume - 0.5) < its expanding 1st pct. H = 30 / 60 min. Graded by QUARTER (2-year span). Mechanism check, never the headline.
+  DISCLOSED: the npz has no open (open[t] := close[t-1]), no quote_volume (base volume used) and no n_trades (that half of the corroboration is unavailable at 1m).
+==============================================================================================================
+DATA 1m: 1051200 bars/symbol, 105 weeks; funding on grid {'BTCUSDT': 2190, 'ETHUSDT': 2190, 'LINKUSDT': 2190, 'NEARUSDT': 2190, 'ARBUSDT': 2190, '1000PEPEUSDT': 2190, 'XMRUSDT': 2190} (sources: {'BTCUSDT': 'data\\crypto_perpbasis\\BTCUSDT_funding.csv', 'ETHUSDT': 'data\\crypto_perpbasis\\ETHUSDT_funding.csv', 'LINKUSDT': 'data\\crypto_lowcap\\LINKUSDT_funding.csv', 'NEARUSDT': 'data\\crypto_lowcap\\NEARUSDT_funding.csv', 'ARBUSDT': 'data\\crypto_lowcap\\ARBUSDT_funding.csv', '1000PEPEUSDT': 'data\\crypto_lowcap\\1000PEPEUSDT_funding.csv', 'XMRUSDT': 'data\\crypto_lowcap\\XMRUSDT_funding.csv'})
+  half-spreads (bp): BTCUSDT 1.25 [measured; local Roll gives 1.05], ETHUSDT 2.34 [measured; local Roll gives 1.58], LINKUSDT 1.78 [local Roll, 437 days], NEARUSDT 3.22 [local Roll, 549 days], ARBUSDT 2.87 [local Roll, 512 days], 1000PEPEUSDT 2.48 [local Roll, 426 days], XMRUSDT 2.04 [local Roll, 539 days]
+
+[1m] TRIGGER COUNTS (warm-up 120000 bars, 1051200 bars/symbol):
+  symbol         ret-only  cascade  pass%  upside  med trig ret%  med qv/med  ret+vol(no taker)
+  BTCUSDT            3693        1   0.0%       0          -0.47        1.10    1186
+  ETHUSDT            4514        1   0.0%       0          -0.40        1.05    2348
+  LINKUSDT           3795        3   0.1%       0          -0.95        1.23    1611
+  NEARUSDT           4889        3   0.1%       0          -0.55        1.23    2379
+  ARBUSDT            4509        1   0.0%       0          -1.08        1.18    2170
+  1000PEPEUSDT       2954       12   0.4%       0          -0.76        1.66    1365
+  XMRUSDT            6245        0   0.0%       0            nan         nan    2063
+  per-period (all symbols): 2024Q3: 0/0 (nan%), 2024Q4: 3/6580 (0%), 2025Q1: 1/4569 (0%), 2025Q2: 4/3258 (0%), 2025Q3: 2/2119 (0%), 2025Q4: 3/4802 (0%), 2026Q1: 4/5111 (0%), 2026Q2: 3/3706 (0%), 2026Q3: 1/454 (0%)
+  [A3][B][V] per-event audit passed on every arm: entry == trigger+1, hold == H bars, no overlapping position within a symbol, exit < N; episode link 1440 bars >= max H.
+  FADE_1m_H30min_cascade_taker  (95%)    Sharpe  -0.035 blk[-0.962,+0.903] ep[-1.298,+1.251]  PF  0.965 blk[0.198,2.266] ep[0.179,3.271]  n=  20 ep= 19 hrs= 20 Neff=  20.0  win  35.0%  mean    -1.4bp  gate=FAIL
+      family-adjusted: Sharpe blk[-1.353,+1.306] PF blk[0.023,4.051]  family-gate=FAIL
+     control ret-only 1m H30min          Sharpe  -5.062 blk[-6.707,-3.765] ep[-7.451,-2.873]  PF  0.696 blk[0.646,0.743] ep[0.646,0.742]  n=16216 ep= 22 hrs=11246 Neff=13694.3  win  44.4%  mean   -15.8bp  gate=FAIL
+  FADE_1m_H60min_cascade_taker  (95%)    Sharpe  -0.481 blk[-1.474,+0.422] ep[-1.950,+0.975]  PF  0.644 blk[0.148,1.451] ep[0.096,2.338]  n=  20 ep= 19 hrs= 20 Neff=  20.0  win  40.0%  mean   -23.7bp  gate=FAIL
+      family-adjusted: Sharpe blk[-1.884,+0.837] PF blk[0.051,2.312]  family-gate=FAIL
+     control ret-only 1m H60min          Sharpe  -3.373 blk[-4.610,-2.397] ep[-5.167,-1.908]  PF  0.758 blk[0.702,0.813] ep[0.700,0.817]  n=12986 ep= 22 hrs=9217 Neff=9769.1  win  45.4%  mean   -14.7bp  gate=FAIL
+     ret+volume WITHOUT taker filter, H30min Sharpe  -2.207 blk[-3.633,-1.368] ep[-3.490,-1.290]  PF  0.781 blk[0.697,0.856] ep[0.699,0.847]  n=7650 ep= 61 hrs=5636 Neff=6813.3  win  46.8%  mean   -12.4bp  gate=FAIL
+
+  [X] TAKER-FILTER DIAGNOSIS: taker imbalance of the ret+volume trigger bars vs the pre-registered bottom-1% threshold (expanding, at those same bars)
+     BTCUSDT       n= 1186  trigger-bar imb median -0.174 p10 -0.271 | bottom-1% thr -0.409 (pass 0.1%) | bottom-10% thr -0.261 (pass 13.2%)
+     ETHUSDT       n= 2348  trigger-bar imb median -0.159 p10 -0.252 | bottom-1% thr -0.376 (pass 0.0%) | bottom-10% thr -0.239 (pass 12.7%)
+     LINKUSDT      n= 1611  trigger-bar imb median -0.149 p10 -0.267 | bottom-1% thr -0.409 (pass 0.2%) | bottom-10% thr -0.245 (pass 12.6%)
+     NEARUSDT      n= 2379  trigger-bar imb median -0.175 p10 -0.306 | bottom-1% thr -0.454 (pass 0.1%) | bottom-10% thr -0.293 (pass 12.1%)
+     ARBUSDT       n= 2170  trigger-bar imb median -0.163 p10 -0.296 | bottom-1% thr -0.450 (pass 0.0%) | bottom-10% thr -0.290 (pass 10.0%)
+     1000PEPEUSDT  n= 1365  trigger-bar imb median -0.158 p10 -0.258 | bottom-1% thr -0.343 (pass 0.9%) | bottom-10% thr -0.209 (pass 26.2%)
+     XMRUSDT       n= 2063  trigger-bar imb median -0.193 p10 -0.333 | bottom-1% thr -0.493 (pass 0.0%) | bottom-10% thr -0.370 (pass 3.1%)
+     => the bottom-1% imbalance population is a DIFFERENT set of bars (thin, near-empty minutes with almost no taker buys), not the high-volume crash bars; a crash minute has taker-sell share ~60-70%, not ~90%. The pre-registered filter is therefore mis-specified and the arm is VACUOUS -- a design failure of the filter, NOT a finding about the mechanism.
+     [X] POST-HOC taker bottom-10%, H30min Sharpe  -1.664 blk[-3.067,-0.714] ep[-2.803,-0.909]  PF  0.692 blk[0.565,0.853] ep[0.578,0.819]  n=1492 ep=193 hrs=1316 Neff=1338.7  win  44.4%  mean   -14.5bp  gate=FAIL
+     [X] POST-HOC taker bottom-10%, H30min ZERO_COST Sharpe  +0.587 blk[-0.283,+1.859] ep[-0.190,+1.758]  PF  1.138 blk[0.935,1.404] ep[0.954,1.362]  n=1492 ep=193 hrs=1316 Neff=1338.7  win  55.2%  mean    +5.1bp  gate=FAIL
+     H30min cascade+taker ZERO_COST [diagnostic] Sharpe  +0.451 blk[-0.464,+1.382] ep[-0.749,+1.705]  PF  1.648 blk[0.445,4.439] ep[0.364,6.569]  n=  20 ep= 19 hrs= 20 Neff=  20.0  win  50.0%  mean   +18.3bp  gate=FAIL
+  nested control, trigger level, H=30min: cascade+taker -5.6 bp (n=21) vs other -9.5 bp (n=30578); diff +3.9 CI [-35.5,+42.4] bp over 22 episodes
+     [N] +1min EXTRA LATENCY H30min cascade+taker Sharpe  -0.400 blk[-1.206,+0.375] ep[-1.545,+0.736]  PF  0.641 blk[0.148,1.535] ep[0.113,2.175]  n=  20 ep= 19 hrs= 20 Neff=  20.0  win  35.0%  mean   -15.9bp  gate=FAIL
+
+  1m by-quarter (H=30min cascade+taker):
+
+FADE_1m_H30min_cascade_taker / TYPICAL:
+  period    weeks  trades    win%       PF    Sharpe     annR%        P&L
+  2024Q3       10       0    nan%      nan      +nan    +0.00%   +0.00000
+  2024Q4       13       2    0.0%    0.000    -1.750    -0.90%   -0.00226
+  2025Q1       13       1  100.0%      inf    +0.961    +0.37%   +0.00092
+  2025Q2       13       4   25.0%    0.240    -0.941    -0.92%   -0.00229
+  2025Q3       13       2    0.0%    0.000    -0.952    -0.33%   -0.00083
+  2025Q4       13       3   33.3%    1.714    +1.151    +1.00%   +0.00248
+  2026Q1       13       4   50.0%    2.043    +1.092    +0.37%   +0.00093
+  2026Q2       13       4   50.0%    1.692    +0.430    +0.25%   +0.00063
+  2026Q3        4       0    nan%      nan      +nan    +0.00%   +0.00000
+  periods with PF > 1.0: 3/9
+
+  1m fluke check (drop best QUARTER):
+  FADE_1m_H30min_cascade_taker           best 2025Q4 (P&L +0.00248, 3 trades) dropped -> Sharpe -0.313 blk[-1.017,+0.476] ep[-1.023,+0.451]  PF 0.635 blk[0.147,1.801] ep[0.186,1.861]  gate=FAIL
+  FADE_1m_H60min_cascade_taker           best 2026Q2 (P&L +0.00158, 4 trades) dropped -> Sharpe -0.693 blk[-1.758,+0.327] ep[-2.236,+1.054]  PF 0.540 blk[0.067,1.300] ep[0.059,2.429]  gate=FAIL
+
+==============================================================================================================
+BUG-CLASS CHECK REGISTER (what was specifically checked, and what was found)
+==============================================================================================================
+[A]  LOOK-AHEAD in the expanding thresholds: asserted equal to np.percentile of bars [0,t) at 4 spot bars, first finite threshold at the warm-up bar, and a future-perturbation test left every threshold up to the perturbation bar bit-identical. PASSED.
+[A2] NON-CAUSAL TRAP measured, not assumed: full-sample thresholds give Sharpe +0.772 / PF 1.661 (469 trades) vs causal +0.897 / 1.928.
+[A3] EXECUTION LAG: asserted per event on every arm that entry == trigger + 1.
+[B]  OFF-BY-ONE on the hold: asserted per event that exit - entry + 1 == H; exit is the close of bar t+H, i.e. the open of bar t+1+H on a continuous series.
+[V]  NO-RE-ENTRY: asserted per symbol that no two positions overlap.
+[S]  LOW-FILL TRAP measured: filling at the trigger bar's LOW would give Sharpe +1.820 / PF 9.893 / mean +578.1 bp vs the honest +105.8 bp.
+[C]  FUNDING SIGN: (C1) three deterministic unit tests -- long pays / short receives a positive settlement; the entry-instant settlement is not charged while the exit-bar one is; entry and exit costs applied once each. (C4) flipped-sign arm, (C5) entry-bar convention, (C6) windfall settlements zeroed -- all reported. Post-crash funding is often NEGATIVE so the long fade frequently RECEIVES; that is sign-correct and disclosed, not asserted away.
+[G]  FEE / SLIPPAGE SIGN: asserted no negative constant; entry multiplier >= exit multiplier.
+[D]  CHERRY-PICKED WINDOW: full span used, by-year OOS, best year dropped; every parameter pre-registered; the q_ret x q_corr fan is reported and not used to select.
+[E]  PLACEBOS: random-sign and random-trigger-hour, both at TYPICAL costs.
+[P]  ENGINE NEUTRALITY: random-sign placebo at ZERO_COST asserted to centre on PF 1 / Sharpe 0.
+[N]  EXECUTION LATENCY: bar-boundary gap measured at trigger bars; a strictly more conservative +1-bar-latency arm run at 1h and 1m.
+[H]  BOOTSTRAP: block length 2/4/8 weeks; episode linkage 24/72/168 h; both bootstraps must agree.
+[K]  CLUSTERING: trades chain-linked into cross-symbol episodes; ICC and design-effect N_eff reported; the episode-cluster bootstrap is a gate requirement, not a footnote.
+[M]  MULTIPLICITY: 11 secondary arms in one Bonferroni family; nominal CIs shown alongside.
+[Q]  ARITHMETIC vs GEOMETRIC: gap measured; geometric PF re-scored.
+[I]  SURVIVORSHIP: the universe is coins still trading on Binance today; delisted coins are absent. That bias runs in the strategy's favour. Disclosed, not corrected.
+[J]  PARTIAL FINAL YEAR: 2026 is Jan-Jul; flagged.
+[O]  PROXIED INPUTS: LTCUSDT half-spread (75th pct of nine measured); LINK/NEAR/ARB/1000PEPE/XMR half-spreads from the same Roll estimator run on local 1m closes, calibrated on BTC/ETH; 1m open := previous close. All disclosed.
+[R]  REGIME / VOLUME TREND: the corroboration thresholds are expanding-window, so the pass rate drifts with secular volume; the per-year pass rate is tabulated above so the reader can see how the trigger's selectivity moved.
+[K2] ICC BUG FOUND AND FIXED in this file's own first run: the ICC was first computed on 24h episodes and printed 0.00 / N_eff == n, while a direct pairwise check of SAME-HOUR cross-symbol trades gave corr 0.6. Different hours inside an episode are ~uncorrelated and diluted it. N_eff is now the design effect on same-trigger-bar clusters; the episode bootstrap never used the ICC.
+[D2] DECAY / RECENT WINDOW: gate 4 re-run on 2024-2026 alone and 2021-2023 alone (not a pre-registered gate; added because the headline is strongly positive).
+[N2] WORST-CASE EXECUTION: PESSIMISTIC costs AND +1h latency combined.
+[W]  HOLD DECOMPOSITION: gross P&L by hold hour, to see whether the edge is a first-hour bounce.
+[X]  VACUOUS-ARM DIAGNOSIS: the 1m taker filter's near-empty trigger set was traced to a population mismatch (bottom-1% imbalance bars are thin minutes, not crash minutes); a relaxed variant is reported as POST-HOC, never gate-eligible.
+
+==============================================================================================================
+VERDICT: CLEARS THE BAR
+==============================================================================================================
+  PRIMARY FADE_H4_cascade / TYPICAL (10 symbols, 1h, H=4)
+    gate 4 (both 95% CI lows exclude breakeven, block AND episode): PASS  [block PASS, episode PASS]
+    gate 5 (best calendar year dropped): PASS
+    Sharpe +0.897  95% CI block [+0.470, +1.269]  episode [+0.490, +1.263]
+    PF     1.928  95% CI block [1.387, 2.551]  episode [1.388, 2.632]
+    trades 347, episodes 134, N_eff 243.5, win 58.8%, mean net +105.8 bp, active 1.59% of hours, active-only Sharpe +7.137
+  NESTED CONTROL FADE_H4_control_ret_only: Sharpe +0.689 CI[+0.225,+1.209], PF 1.522 CI[1.144,2.007], trades 921, mean net +69.1 bp
+  cascade beats control (trigger-level diff CI > 0 AND higher Sharpe): False
+     FADE_H4_cascade            OPTIMISTIC   gate PASS  Sharpe +0.942 PF 1.995 mean +111.2 bp
+     FADE_H4_cascade            TYPICAL      gate PASS  Sharpe +0.897 PF 1.928 mean +105.8 bp
+     FADE_H4_cascade            PESSIMISTIC  gate PASS  Sharpe +0.750 PF 1.727 mean +88.3 bp
+     FADE_H4_cascade            ZERO_COST    gate PASS  Sharpe +1.053 PF 2.170 mean +124.5 bp  [diagnostic only]
+  secondary arms passing the Bonferroni family gate: ['FADE_H24_cascade']
+
+  CAVEATS THAT DO NOT CHANGE THE PRE-REGISTERED VERDICT BUT MUST TRAVEL WITH IT:
+    (1) MECHANISM: cascade arm beats the nested return-only control = False. If False, the pre-registered reading is 'plain extreme-hourly-move fade; nothing cascade-specific is demonstrated' (trigger-level diff +30.2 bp, CI [-33.9,+96.2]). The control itself: gate 4 PASS, gate 5 FAIL.
+    (2) DECAY: 2024-2026 alone -> gate 4 FAIL (Sharpe +0.565 CI[-0.079,+1.272], PF 1.411 CI[0.952,2.113], 191 trades); per-trade mean by year: 2021: +25, 2022: +8, 2023: +11, 2024: +7, 2025: +4, 2026: -7 bp (portfolio-weighted).
+    (3) EXECUTION: +1h latency at TYPICAL -> gate PASS (episode PF CI low 1.002); +1h latency at PESSIMISTIC (worst case) -> gate FAIL (Sharpe +0.578 CI[-0.153,+1.217], PF 1.457 CI[0.903,2.148]).
+    (4) RESOLUTION: every 15m arm fails (costs eat a real-looking zero-cost edge); the 1m mechanism arm is VACUOUS (mis-specified taker filter, 20 trades) and its return-only control is deeply negative at 1m.
+    (5) CLUSTERING: 347 trades = 205 trigger hours = 134 24h-episodes; same-hour cross-symbol ICC 0.61, design-effect N_eff 244.
+
+  WHICH FAILURE MODE? ZERO_COST diagnostic (funding still charged): Sharpe +1.053 CI[+0.650,+1.433], PF 2.170 CI[1.577,2.869], mean +124.5 bp/trade; TYPICAL round-trip cost is ~19.1 bp.
+  -> a raw pre-cost edge IS distinguishable from zero, and it SURVIVES the gate-scenario costs (mean +124.5 -> +105.8 bp/trade after TYPICAL costs).
+
+elapsed 176s

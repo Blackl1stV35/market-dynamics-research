@@ -1,0 +1,206 @@
+====================================================================================================
+DeFi LIQUIDATION-BARRIER PROBABILITY as a FORCED-SELLING DOWNSIDE SIGNAL
+Belenko & Vosorov (2025), arXiv:2505.08100 -- directional-short OVERLAY (survey's
+extension; the paper itself proposes no trading rule and is validated only against
+its own Monte Carlo, NOT against real liquidation data).
+run started 2026-09-07T19:00:39.432012+00:00
+====================================================================================================
+
+[1] PROTOCOL CONSTANTS -- real, on-chain, cross-checked
+  source data\aave_v3_params\aave_v3_ethereum_reserve_config.json
+  RPC https://ethereum-rpc.publicnode.com  block 25927363 @ 2026-09-07T18:47:23+00:00
+  Pool 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2  PoolDataProvider 0x0a16f2fcc0d44fae41cc54e079281d84a363becd (resolved from AddressesProvider, not hard-coded)
+  BTCUSDT   <- Aave WBTC  LTV_max 0.7300  LT 0.7800  bonus 1.050  -> barrier ratio LTV/LT = 0.935897 (barrier sits 6.41% below the open price)
+            bitmap 0x100000000000000000000003e8000009538000000fa01388850829041e781c84  cross-check: Pool.getConfiguration bitmap == PoolDataProvider.getReserveConfigurationData (both read this block)
+  ETHUSDT   <- Aave WETH  LTV_max 0.8050  LT 0.8300  bonus 1.050  -> barrier ratio LTV/LT = 0.969880 (barrier sits 3.01% below the open price)
+            bitmap 0x100000000000000000000103e80002932e0000249f0005dc85122904206c1f72  cross-check: Pool.getConfiguration bitmap == PoolDataProvider.getReserveConfigurationData (both read this block)
+  CAVEAT (disclosed, not hidden): Aave LTV/LT are governance-set and have CHANGED
+  over 2021-2026; only CURRENT values are publicly queryable without an archive
+  node, so current constants are applied to the whole history.  This is exactly why
+  the LT sensitivity band {0.75, 0.80, 0.825} below is mandatory.
+
+[2] COSTS -- real published schedules + measured spreads, no invented numbers
+  checked_utc: 2026-09-07
+  spot_vip0_maker_taker: 0.100% / 0.100%
+  spot_vip0_source: https://www.binance.com/en/fee/schedule fetched 2026-09-07 by this thread's funding-carry candidate: Regular User (VIP 0) spot Maker/Taker = 0.100% / 0.100%, 'BNB 25% off' -> 0.075%/0.075%. NOT USED in this candidate -- execution is perp-only; spot is the SIGNAL source only and is never traded.
+  usdm_futures_vip0_maker_taker: 0.0200% / 0.0500%
+  usdm_futures_vip0_source: https://www.binance.com/en/fee/futureFee is login-gated (empty table on 2026-09-07). VIP-0 USDT-M rates 0.0200% maker / 0.0500% taker confirmed via Binance's own fee FAQ (support/faq/detail/360033544231) worked examples and via this repo's problem7_statarb_perpbasis/cost_model.py constants frozen 2026-08-06, re-verified by this thread's funding-carry and cointegration candidates on 2026-09-07. DISCLOSED as secondary-source confirmation, not a direct scrape of the gated table.
+  bnb_discount: 25% spot / 10% USDM futures
+  halfspread_source: applications/problem7_statarb_perpbasis/results/cost_model.json -- Roll (1984) effective half-spread per leg per venue, measured on 1-minute klines from 14 days spanning 2021-01..2023-03, floored at half a tick. Built 2026-08-06, reused here as DATA. BTCUSDT and ETHUSDT are both in the measured set: perp half-spreads 1.254 bp and 2.339 bp respectively. Nothing is proxied.
+  funding_source: data/crypto_perpbasis/<SYM>_funding.csv -- real Binance funding settlement history, 6210 rows/symbol, charged bar-by-bar from the actual settlement timestamps, never modelled or annualised.
+  aave_params_source: data/aave_v3_params/aave_v3_ethereum_reserve_config.json -- real on-chain Aave v3 Ethereum Pool.getConfiguration bitmap at block 25927363 (2026-09-07T18:47:23Z), cross-checked against AaveProtocolDataProvider.getReserveConfigurationData.
+  size_assumption: Assumed traded size 100 000 USDT gross across 2 symbols => 50 000 USDT per position, single-venue perp. At that size on BTC/ETH USDT-M perps (the two deepest crypto perp books in existence) the measured Roll half-spreads are conservative; the PESSIMISTIC arm's 2x multiplier brackets any residual impact.
+  BTCUSDT OPTIMISTIC   one-way  5.127 bp -> round trip 10.254 bp (hs 1.254 bp x 0.5)
+  BTCUSDT TYPICAL      one-way  6.254 bp -> round trip 12.508 bp (hs 1.254 bp x 1.0)
+  BTCUSDT PESSIMISTIC  one-way  7.508 bp -> round trip 15.017 bp (hs 1.254 bp x 2.0)
+  ETHUSDT OPTIMISTIC   one-way  5.669 bp -> round trip 11.339 bp (hs 2.339 bp x 0.5)
+  ETHUSDT TYPICAL      one-way  7.339 bp -> round trip 14.678 bp (hs 2.339 bp x 1.0)
+  ETHUSDT PESSIMISTIC  one-way  9.678 bp -> round trip 19.355 bp (hs 2.339 bp x 2.0)
+
+[3] DATA
+  BTCUSDT: 2038 daily bars 2021-01-01 .. 2026-07-31 (5.58 y); spot days missing 0; hourly spot returns valid 48890 (dropped 7 gap-spanning); funding settlements 6114/6210 inside the kline span
+        mean funding/settlement +0.9952 bp; mean daily funding +2.9856 bp (positive => a SHORT is PAID)
+  ETHUSDT: 2038 daily bars 2021-01-01 .. 2026-07-31 (5.58 y); spot days missing 0; hourly spot returns valid 48890 (dropped 7 gap-spanning); funding settlements 6114/6210 inside the kline span
+        mean funding/settlement +1.0643 bp; mean daily funding +3.1929 bp (positive => a SHORT is PAID)
+  common daily grid: 2038 bars, 292 calendar weeks
+
+[4] SIGNAL CONSTRUCTION (strictly causal)
+  BTCUSDT: sigma valid from bar 30 (2021-01-31), median 51.2% ann, range [22.2%, 134.9%]
+       Pbar(t=7d) valid from bar 89 (2021-03-31), n=1949, mean 0.4461 median 0.4215 p80 0.8266 max 0.9961; days at Pbar>0.10: 1457
+  ETHUSDT: sigma valid from bar 30 (2021-01-31), median 67.2% ann, range [21.8%, 192.8%]
+       Pbar(t=7d) valid from bar 89 (2021-03-31), n=1949, mean 0.5583 median 0.5654 p80 0.9376 max 0.9983; days at Pbar>0.10: 1745
+
+[5] BUG-CLASS CHECKS on the signal machinery
+  [C] BTCUSDT: expanding q80 recomputed from scratch on 40 random days -- OK, 0 mismatches; differs from the (illegal) full-sample q80=0.8266 on 1581/1585 days -> the expanding series is genuinely not the full-sample one
+  [C] ETHUSDT: expanding q80 recomputed from scratch on 40 random days -- OK, 0 mismatches; differs from the (illegal) full-sample q80=0.9376 on 1580/1585 days -> the expanding series is genuinely not the full-sample one
+  [D] BTCUSDT: sigma[T=1000] (2023-09-28) uses 720 hourly returns, last ending bar opens 2023-09-28 23:00:00+00:00 (< 00:00 of day T+1) -- closed bars only, OK
+  [D] ETHUSDT: sigma[T=1000] (2023-09-28) uses 720 hourly returns, last ending bar opens 2023-09-28 23:00:00+00:00 (< 00:00 of day T+1) -- closed bars only, OK
+
+  [B] one-bar execution lag -- runtime assertion src[j] <= j - 1 passed for every
+      occupied interval in every arm built below (an occupied interval j is entered
+      at open(j) using only data through the close of day j-1).
+      BTCUSDT: 280 occupied intervals, decision->execution gap min 1 max 7 days (min must be >= 1)
+      ETHUSDT: 399 occupied intervals, decision->execution gap min 1 max 7 days (min must be >= 1)
+
+  [A] FUNDING SIGN on a SHORT leg -- the single most dangerous sign error here.
+      BTCUSDT: mean funding on HELD days +0.7139 bp/day (280 days, 215 positive); engine funding P&L for the SHORT book +1.9988% of notional -> a positive mean rate must give a POSITIVE (credit) P&L for a short: OK
+           hand-check trade 1 (2022-05-06..2022-05-12): short receives -0.066 bp, engine -0.066 bp -- identical
+      ETHUSDT: mean funding on HELD days +0.4478 bp/day (399 days, 276 positive); engine funding P&L for the SHORT book +1.7866% of notional -> a positive mean rate must give a POSITIVE (credit) P&L for a short: OK
+           hand-check trade 1 (2022-05-08..2022-05-14): short receives -2.352 bp, engine -2.352 bp -- identical
+
+[5b] POSITIVE CONTROL -- can this harness detect an edge at all?
+     (deliberately NON-CAUSAL oracle; labelled, never gradeable, never a headline)
+  [POS-CTL] ORACLE short (LOOK-AHEAD ON PURPOSE) TYPICAL Sharpe  +2.985 CI[+2.593,+3.457]  PF 289.581 CI[150.539,837.928]  trades   358  win  95.3%  annR +137.55%  gate=PASS
+      -> the harness DOES return gate_pass=True on a genuine edge, so a FAIL below
+         is a statement about the signal, not about the machinery.
+  [POS-CTL] always-SHORT ZERO_COST [diag]        Sharpe  -0.514 CI[-1.166,+0.298]  PF  0.811 CI[0.616,1.131]  trades   510  win  48.4%  annR  -31.32%  gate=FAIL
+  [POS-CTL] always-LONG ZERO_COST [diag]         Sharpe  +0.514 CI[-0.298,+1.166]  PF  1.233 CI[0.884,1.624]  trades   510  win  51.6%  annR  +31.32%  gate=FAIL
+
+[6] RAW PREDICTIVE CONTENT (cost-free diagnostic, never a headline)
+  BTCUSDT: Spearman(Pbar_T, fwd 7d return) = -0.0198 (p=0.383, n=1941) -- for the SHORT thesis this must be NEGATIVE
+        Spearman(sigma_T, fwd 7d return) = -0.0095 (p=0.677)
+        top-decile Pbar mean fwd 7d return +0.791% (n=194) vs bottom decile +1.030% (n=195); unconditional +0.320%
+  ETHUSDT: Spearman(Pbar_T, fwd 7d return) = -0.0411 (p=0.070, n=1941) -- for the SHORT thesis this must be NEGATIVE
+        Spearman(sigma_T, fwd 7d return) = +0.0027 (p=0.905)
+        top-decile Pbar mean fwd 7d return -0.446% (n=194) vs bottom decile +1.887% (n=195); unconditional +0.492%
+
+[6b] MECHANISM TEST (Newey-West, overlapping windows; DIAGNOSTIC ONLY)
+     H0: forward return does not depend on Pbar.  A real forced-selling effect
+     should show a NEGATIVE slope / NEGATIVE trigger-state mean at some horizon.
+  BTCUSDT h= 1d: rank slope  -0.198% (NW t=-0.83, p=0.407)   trigger mean  -0.01% vs flat  +0.06% -> diff  -0.07% (NW t=-0.30)
+  BTCUSDT h= 2d: rank slope  -0.423% (NW t=-1.05, p=0.294)   trigger mean  +0.03% vs flat  +0.12% -> diff  -0.09% (NW t=-0.26)
+  BTCUSDT h= 3d: rank slope  -0.612% (NW t=-1.07, p=0.284)   trigger mean  +0.14% vs flat  +0.17% -> diff  -0.02% (NW t=-0.04)
+  BTCUSDT h= 5d: rank slope  -0.881% (NW t=-0.98, p=0.327)   trigger mean  +0.24% vs flat  +0.28% -> diff  -0.04% (NW t=-0.06)
+  BTCUSDT h= 7d: rank slope  -1.029% (NW t=-0.85, p=0.395)   trigger mean  +0.35% vs flat  +0.39% -> diff  -0.04% (NW t=-0.05)
+  BTCUSDT h=10d: rank slope  -1.284% (NW t=-0.77, p=0.440)   trigger mean  +0.44% vs flat  +0.60% -> diff  -0.16% (NW t=-0.14)
+  BTCUSDT h=14d: rank slope  -1.781% (NW t=-0.79, p=0.432)   trigger mean  +0.55% vs flat  +0.89% -> diff  -0.33% (NW t=-0.23)
+  BTCUSDT h=21d: rank slope  -2.334% (NW t=-0.70, p=0.482)   trigger mean  +0.83% vs flat  +1.41% -> diff  -0.58% (NW t=-0.27)
+  BTCUSDT h=30d: rank slope  -2.578% (NW t=-0.55, p=0.582)   trigger mean  +0.04% vs flat  +2.30% -> diff  -2.26% (NW t=-0.75)
+  ETHUSDT h= 1d: rank slope  -0.308% (NW t=-0.98, p=0.328)   trigger mean  -0.24% vs flat  +0.10% -> diff  -0.34% (NW t=-1.41)
+  ETHUSDT h= 2d: rank slope  -0.614% (NW t=-1.15, p=0.249)   trigger mean  -0.44% vs flat  +0.19% -> diff  -0.63% (NW t=-1.59)
+  ETHUSDT h= 3d: rank slope  -0.909% (NW t=-1.18, p=0.237)   trigger mean  -0.56% vs flat  +0.26% -> diff  -0.82% (NW t=-1.48)
+  ETHUSDT h= 5d: rank slope  -1.298% (NW t=-1.02, p=0.306)   trigger mean  -0.69% vs flat  +0.36% -> diff  -1.06% (NW t=-1.21)
+  ETHUSDT h= 7d: rank slope  -1.657% (NW t=-0.93, p=0.351)   trigger mean  -0.79% vs flat  +0.46% -> diff  -1.25% (NW t=-1.00)
+  ETHUSDT h=10d: rank slope  -2.142% (NW t=-0.86, p=0.391)   trigger mean  -0.91% vs flat  +0.61% -> diff  -1.52% (NW t=-0.87)
+  ETHUSDT h=14d: rank slope  -2.407% (NW t=-0.70, p=0.484)   trigger mean  -1.33% vs flat  +0.91% -> diff  -2.24% (NW t=-0.93)
+  ETHUSDT h=21d: rank slope  -2.344% (NW t=-0.46, p=0.647)   trigger mean  -1.42% vs flat  +1.30% -> diff  -2.71% (NW t=-0.75)
+  ETHUSDT h=30d: rank slope  -1.032% (NW t=-0.15, p=0.883)   trigger mean  -0.75% vs flat  +1.67% -> diff  -2.42% (NW t=-0.47)
+  -> negative AND p<0.05 in 0/18 (symbol, horizon) cells; 0-ish would be expected by chance alone at a one-sided 2.5%.
+
+[7] PRIMARY ARM and COST SCENARIOS (BARRIER_short_t7_expq80_nonoverlap; gate = TYPICAL, equal-weight 2-asset portfolio)
+  PRIMARY short t=7d ZERO_COST  [NOT GATE-ELIGIBLE] Sharpe  +0.047 CI[-0.817,+0.785]  PF  1.046 CI[0.438,2.205]  trades    97  win  44.3%  annR   +1.34%  gate=FAIL
+  PRIMARY short t=7d MAKER_FLOOR  [NOT GATE-ELIGIBLE] Sharpe  +0.035 CI[-0.828,+0.773]  PF  1.034 CI[0.433,2.178]  trades    97  win  44.3%  annR   +0.99%  gate=FAIL
+  PRIMARY short t=7d OPTIMISTIC                  Sharpe  +0.014 CI[-0.847,+0.752]  PF  1.013 CI[0.424,2.128]  trades    97  win  44.3%  annR   +0.39%  gate=FAIL
+  PRIMARY short t=7d TYPICAL                     Sharpe  +0.005 CI[-0.855,+0.743]  PF  1.005 CI[0.420,2.107]  trades    97  win  43.3%  annR   +0.14%  gate=FAIL
+  PRIMARY short t=7d PESSIMISTIC                 Sharpe  -0.007 CI[-0.867,+0.732]  PF  0.994 CI[0.415,2.081]  trades    97  win  43.3%  annR   -0.19%  gate=FAIL
+
+  cost/funding decomposition at TYPICAL: total cost paid +6.685% of notional, funding P&L +1.893% (credit if positive), net total P&L +0.770%
+    BTCUSDT: 40 trades, mean net -57.61 bp, win 42.5%, mean hold 7.00 d, time in market 13.7%, funding P&L +1.999%
+    ETHUSDT: 57 trades, mean net +43.13 bp, win 43.9%, mean hold 7.00 d, time in market 19.6%, funding P&L +1.787%
+
+  OOS BY CALENDAR YEAR (gate scenario):
+    2021:  367 bars    0 trades  PnL   +0.000%  Sharpe    +nan  PF    nan  win   nan%
+    2022:  364 bars   25 trades  PnL   -9.460%  Sharpe  -0.223  PF  0.861  win  40.0%
+    2023:  364 bars    8 trades  PnL  -12.816%  Sharpe  -1.493  PF  0.078  win  25.0%
+    2024:  371 bars   15 trades  PnL  -13.788%  Sharpe  -0.607  PF  0.431  win  26.7%
+    2025:  364 bars   30 trades  PnL  +28.312%  Sharpe  +0.837  PF  1.991  win  53.3%
+    2026:  208 bars   19 trades  PnL   +8.522%  Sharpe  +0.376  PF  1.286  win  52.6%
+
+[8] FLUKE-WINDOW CHECK (best single calendar year excluded)
+  best year by PnL = 2025 (+28.312%); excluding it: Sharpe -0.224 CI[-1.291,+0.637]  PF 0.798 CI[0.234,2.027]  -> fluke check FAIL
+    leave-out 2021: Sharpe +0.005 CI[-0.955,+0.827] PF 1.005 CI[0.424,2.105] gate=FAIL
+    leave-out 2022: Sharpe +0.093 CI[-0.713,+0.786] PF 1.106 CI[0.458,2.390] gate=FAIL
+    leave-out 2023: Sharpe +0.096 CI[-0.839,+0.907] PF 1.090 CI[0.462,2.327] gate=FAIL
+    leave-out 2024: Sharpe +0.109 CI[-0.883,+0.974] PF 1.104 CI[0.442,2.520] gate=FAIL
+    leave-out 2025: Sharpe -0.224 CI[-1.291,+0.637] PF 0.798 CI[0.234,2.027] gate=FAIL
+    leave-out 2026: Sharpe -0.058 CI[-1.010,+0.752] PF 0.943 CI[0.311,2.216] gate=FAIL
+
+[9] MANDATORY CONTROL ARMS
+  (a) SIGN-FLIPPED (long on the same trigger):
+  (a) LONG on the same trigger TYPICAL           Sharpe  -0.090 CI[-0.827,+0.774]  PF  0.917 CI[0.435,2.189]  trades    97  win  55.7%  annR   -2.53%  gate=FAIL
+  (a) LONG on the same trigger ZERO_COST [diag]  Sharpe  -0.047 CI[-0.785,+0.817]  PF  0.956 CI[0.454,2.282]  trades    97  win  55.7%  annR   -1.34%  gate=FAIL
+  (b) DEGENERACY ARM -- sigma_T alone replaces Pbar_T (identical machinery):
+  (b) SHORT on sigma_T q80 TYPICAL               Sharpe  -0.644 CI[-1.114,+0.003]  PF  0.225 CI[0.021,0.619]  trades    10  win  50.0%  annR   -6.13%  gate=FAIL
+  (b) SHORT on sigma_T q80 ZERO_COST [diag]      Sharpe  -0.631 CI[-1.098,+0.010]  PF  0.235 CI[0.022,0.692]  trades    10  win  50.0%  annR   -6.00%  gate=FAIL
+      BTCUSDT: Spearman(Pbar, sigma) = +0.4129; trigger days barrier 223 vs sigma 9, overlap 3 (Jaccard 0.013)
+      ETHUSDT: Spearman(Pbar, sigma) = +0.2717; trigger days barrier 348 vs sigma 41, overlap 29 (Jaccard 0.081)
+      [9b] FAIR degeneracy re-run: an EXPANDING quantile is biased against an input
+      with a secular trend, and realised vol HAS one over 2021-2026 while Pbar does
+      not -- which is why the sigma arm above fired only 10 times.  Re-run BOTH
+      signals against a causal ROLLING 365-day q80 so the machinery is identical:
+  (b-fair) SHORT on Pbar ROLLING-365d q80 TYPICAL Sharpe  -0.137 CI[-0.988,+0.653]  PF  0.883 CI[0.368,1.831]  trades   109  win  49.5%  annR   -4.09%  gate=FAIL
+  (b-fair) SHORT on sigma ROLLING-365d q80 TYPICAL Sharpe  +0.080 CI[-0.582,+0.694]  PF  1.091 CI[0.527,2.241]  trades    82  win  54.9%  annR   +1.89%  gate=FAIL
+      -> if the sigma arm matches or beats Pbar under identical machinery, the
+         candidate is a plain vol-timing rule and must be reported as one.
+  (c) RANDOM-TIMING PLACEBO (matched on trade count AND holding duration, 500 reps):
+      matched trade counts per symbol: {'BTCUSDT': 40, 'ETHUSDT': 57}
+      placebo Sharpe: mean -0.148 sd 0.344 p5 -0.693 p95 +0.424; real +0.005 sits at the 67.0th percentile
+      placebo PF    : mean  0.925 sd 0.248 p5 0.602 p95 1.364; real 1.005 sits at the 67.0th percentile
+  (d) LT SENSITIVITY BAND (LT in {0.75, 0.80, 0.825}, LTV_max held at Aave's real current value):
+  (d) LT=0.750 ratios 0.9733/1.0733              Sharpe  +0.042 CI[-0.900,+0.898]  PF  1.034 CI[0.457,2.067]  trades   111  win  44.1%  annR   +1.24%  gate=FAIL
+  (d) LT=0.800 ratios 0.9125/1.0063              Sharpe  +0.163 CI[-0.725,+0.953]  PF  1.163 CI[0.484,2.540]  trades    98  win  45.9%  annR   +4.56%  gate=FAIL
+  (d) LT=0.825 ratios 0.8848/0.9758              Sharpe  +0.093 CI[-0.689,+0.779]  PF  1.098 CI[0.475,2.318]  trades    91  win  48.4%  annR   +2.57%  gate=FAIL
+      (real on-chain LT values for reference: WBTC LT=0.780 ratio=0.9359, WETH LT=0.830 ratio=0.9699)
+
+[10] PRE-REGISTERED SECONDARY VARIANTS (all reported, none is the headline)
+  horizons (t = 14d, 30d), same expanding-q80 rule:
+  t = 14d short expanding-q80                    Sharpe  +0.202 CI[-0.588,+0.877]  PF  1.260 CI[0.485,2.900]  trades    61  win  49.2%  annR   +6.19%  gate=FAIL
+  t = 30d short expanding-q80                    Sharpe  +0.168 CI[-0.597,+0.848]  PF  1.265 CI[0.417,3.754]  trades    37  win  48.6%  annR   +5.38%  gate=FAIL
+  fixed threshold q = 0.10 (second pre-registered variant), all three horizons:
+  t = 7d short FIXED q=0.10                      Sharpe  -0.217 CI[-0.969,+0.529]  PF  0.909 CI[0.662,1.247]  trades   429  win  47.6%  annR  -11.45%  gate=FAIL
+  t = 14d short FIXED q=0.10                     Sharpe  -0.184 CI[-0.933,+0.581]  PF  0.900 CI[0.600,1.392]  trades   246  win  47.2%  annR  -10.52%  gate=FAIL
+  t = 30d short FIXED q=0.10                     Sharpe  -0.165 CI[-0.937,+0.627]  PF  0.874 CI[0.507,1.602]  trades   126  win  52.4%  annR   -9.83%  gate=FAIL
+  overlapping construction (SECONDARY, BUG-CLASS [E]):
+  t = 7d short OVERLAPPING sub-books             Sharpe  +0.077 CI[-0.628,+0.614]  PF  1.147 CI[0.386,2.318]  trades   203  win  38.4%  annR   +1.79%  gate=FAIL
+  MIN_Q_HIST fan (primary 365; disclosed sensitivity, never a headline):
+  t = 7d short MIN_Q_HIST=90                     Sharpe  +0.098 CI[-0.737,+0.844]  PF  1.085 CI[0.530,2.055]  trades   117  win  44.4%  annR   +2.98%  gate=FAIL
+  t = 7d short MIN_Q_HIST=180                    Sharpe  +0.092 CI[-0.767,+0.850]  PF  1.082 CI[0.511,2.122]  trades   113  win  45.1%  annR   +2.77%  gate=FAIL
+  t = 7d short MIN_Q_HIST=252                    Sharpe  +0.092 CI[-0.767,+0.850]  PF  1.082 CI[0.511,2.122]  trades   113  win  45.1%  annR   +2.77%  gate=FAIL
+  per-asset (SECONDARY -- reported to avoid hiding dispersion, NOT a selection menu):
+  t = 7d short BTCUSDT ALONE                     Sharpe  -0.166 CI[-0.989,+0.569]  PF  0.811 CI[0.248,2.215]  trades    40  win  42.5%  annR   -4.13%  gate=FAIL
+  t = 7d short ETHUSDT ALONE                     Sharpe  +0.122 CI[-0.750,+0.905]  PF  1.119 CI[0.485,2.378]  trades    57  win  43.9%  annR   +4.40%  gate=FAIL
+  re-entry-timing sensitivity (PRIMARY leaves one flat day between blocks; this
+  variant re-evaluates at the close of the last held day, so blocks are contiguous):
+  t = 7d short CONTIGUOUS re-entry               Sharpe  +0.048 CI[-0.805,+0.758]  PF  1.074 CI[0.268,3.026]  trades    45  win  37.8%  annR   +1.43%  gate=FAIL
+  [J] funding-boundary sensitivity (entry-bar 00:00 settlement excluded):
+  t = 7d short, 00:00 settlements excluded       Sharpe  +0.001 CI[-0.860,+0.739]  PF  1.001 CI[0.418,2.096]  trades    97  win  43.3%  annR   +0.02%  gate=FAIL
+  bootstrap block-length sensitivity on the PRIMARY arm:
+    block L= 2 weeks: Sharpe CI[-0.818,+0.713]  PF CI[0.441,2.049]
+    block L= 8 weeks: Sharpe CI[-0.860,+0.770]  PF CI[0.394,2.155]
+    block L=13 weeks: Sharpe CI[-0.814,+0.717]  PF CI[0.395,2.026]
+
+[11] DIAGNOSTICS
+  Hill tail index (top 5%): alpha 2.238 +/- 0.448 (k=25, n=512) -- alpha<=2 would make the Sharpe ill-defined
+  Hill tail index (top 10%): alpha 2.240 +/- 0.314 (k=51, n=512) -- alpha<=2 would make the Sharpe ill-defined
+  buy-and-hold BTCUSDT: annualised +30.98%, Sharpe +0.538 (context only, not a benchmark the gate uses)
+  buy-and-hold ETHUSDT: annualised +47.34%, Sharpe +0.608 (context only, not a benchmark the gate uses)
+
+====================================================================================================
+VERDICT
+  PRIMARY ARM  BARRIER_short_t7_expq80_nonoverlap  @ TYPICAL costs, equal-weight BTC+ETH
+    Sharpe +0.0049  95% CI [-0.8552, +0.7433]
+    PF     1.0047  95% CI [0.4202, 2.1073]
+    gate 4 (BOTH CI lows exclude breakeven): FAIL
+    gate 5 (fluke: best year 2025 excluded): FAIL
+  CLEARS BAR: False
+====================================================================================================

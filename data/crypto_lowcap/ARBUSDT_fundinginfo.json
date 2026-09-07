@@ -1,0 +1,9 @@
+{
+ "symbol": "ARBUSDT",
+ "adjustedFundingRateCap": "0.02000000",
+ "adjustedFundingRateFloor": "-0.02000000",
+ "fundingIntervalHours": 8,
+ "disclaimer": false,
+ "updateTime": 1760928049894,
+ "fetched_utc": "2026-09-07T20:54:38.616347+00:00"
+}

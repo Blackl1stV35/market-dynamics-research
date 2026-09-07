@@ -1,0 +1,205 @@
+============================================================================================================
+AMIHUD-ILLIQUIDITY x MOMENTUM DOUBLE SORT (Begusic & Kostanjcar 2019, arXiv:1904.00890) -- full-rigor test
+run_utc = 2026-09-07T20:02:16.874502+00:00
+============================================================================================================
+
+[fees] spot VIP-0 0.100%/0.100% (BNB 0.075%) on the long-only headline arms; USDT-M 0.02%/0.05% touches only the analytic short legs.  Re-checked live today:
+   rechecked_utc: 2026-09-08
+   spot: https://www.binance.com/en/fee/schedule fetched 2026-09-08 (WebFetch, this run): Regular User Spot Maker/Taker '0.100% / 0.100%', with BNB '0.07500% / 0.07500%' ('BNB 25% off').  Identical to the sibling's same-day reading.
+   usdm: https://www.binance.com/en/support/faq/detail/360033544231 fetched 2026-09-08 (WebFetch, this run): worked example 'Taker fee is paid: 10,104 * 0.05% = 5.052 USDT' / 'Maker fee is paid: 11,104 * 0.02% = 2.2208 USDT'; 'Users will receive a 10% discount ... when they use BNB'.  Perp fees touch ONLY the analytic short legs, never a gate arm (the headline arms are long-only spot).
+   paper_comparator: flat 0 / 10 / 50 / 100 bp per unit turnover, zero impact -- SANITY ONLY
+   (sibling FEE_SOURCES block reused for the Roll half-spread / funding / borrow provenance)
+   scenario OPTIMISTIC  spot_fee   7.5 bp  perp_fee   4.5 bp  hs_mult 0.5
+   scenario TYPICAL     spot_fee  10.0 bp  perp_fee   5.0 bp  hs_mult 1.0
+   scenario PESSIMISTIC spot_fee  10.0 bp  perp_fee   9.5 bp  hs_mult 2.0
+   scenario MAKER_FLOOR spot_fee  10.0 bp  perp_fee   2.0 bp  hs_mult 0.0
+   scenario ZERO_COST   spot_fee   0.0 bp  perp_fee   0.0 bp  hs_mult 0.0
+
+[data] REUSING the sibling's survivorship-bias-free Vision panel (import) ...
+   symbols 663  days 3311  (2017-08-13 .. 2026-09-05)  delisted/suspended archives 191
+   rebalance dates (phase 0, lag 1): 222  first decision 2018-02-25 (entry 2018-02-26)  last decision 2026-08-16 (exit 2026-08-31)
+   Roll half-spreads: {'n_symbol_years': 6630, 'direct': 2683, 'symbol_fallback': 3937, 'global_p75_fallback': 10, 'global_p75_bp': 6.644002275273933, 'n_valid_days': 6376, 'n_days': 8184, 'median_bp': 4.136697719692016}
+   perps mapped 476; funding settlements loaded 2072107
+
+[universe] eligible names per rebalance and BREADTH-GUARD coverage (all 9 cells >= 5), floor 'never7' USD 1M, by year:
+   2018: rebalances  23  eligible mean    5.2 min    1 max   11  formed   0  smallest-cell median 0
+   2019: rebalances  26  eligible mean   11.2 min   10 max   13  formed   0  smallest-cell median 0
+   2020: rebalances  26  eligible mean   21.1 min   12 max   31  formed   0  smallest-cell median 0
+   2021: rebalances  26  eligible mean  108.2 min   37 max  177  formed  15  smallest-cell median 5
+   2022: rebalances  26  eligible mean  142.3 min   74 max  175  formed  23  smallest-cell median 9
+   2023: rebalances  26  eligible mean   78.8 min   69 max   94  formed  11  smallest-cell median 4
+   2024: rebalances  26  eligible mean  141.1 min   88 max  180  formed  22  smallest-cell median 8
+   2025: rebalances  26  eligible mean  151.5 min  115 max  173  formed  24  smallest-cell median 8
+   2026: rebalances  17  eligible mean   74.9 min   58 max   90  formed   3  smallest-cell median 4
+   coverage: 98/222 rebalances formed = 44.1% overall; first formed 2021-06-13; 72.1% of rebalances since then.  Mean cell size over formed periods: 15.5 (corner cells LW 15.3, IL 13.4)
+   floor variant never7    USD 1M: formed 98/222, mean eligible 82.9
+   floor variant median182 USD 1M: formed 143/222, mean eligible 159.4
+   floor variant never7    USD 5M: formed 7/222, mean eligible 30.2
+
+[BUG-CLASS A] survivorship: delisted symbols must be in the panel and reach the cells
+   delisted/suspended symbols in panel: 191; distinct delisted names that entered LW: 21, IL: 100, any cell: 120
+   e.g. delisted names in IL: ['ACAUSDT', 'AKROUSDT', 'ALPACAUSDT', 'ALPHAUSDT', 'ANTUSDT', 'ATAUSDT', 'BADGERUSDT', 'BAKEUSDT']
+
+[BUG-CLASS B] look-ahead / causality by future perturbation
+   tripling every price/volume AFTER decision row T=2366 (2024-02-04): max |char(<=T) change| 0.00e+00 (must be 0); cell memberships at every rebalance <= T identical: True; max |period return change| for periods exiting <= T: 0.00e+00 (must be 0)
+   formation window [t-14, t] and holding window [t+1, t+15] asserted disjoint at every rebalance
+
+[BUG-CLASS C] off-by-one / execution timing
+   entry = OPEN of row t+1 vs decision CLOSE of row t; BTCUSDT |O[t+1]/C[t]-1|: median 0.00 bp, max 9.9 bp over 222 rebalances (continuous market: the open of the next UTC bar IS the post-decision price; a skip-1-day arm follows)
+   raw-CSV recomputation for FLOWUSDT at row 2366: momentum engine -0.098734 raw -0.098734; Amihud engine 7.739e-09 raw 7.739e-09
+
+[BUG-CLASS D] 14-day return accounting: non-overlapping periods chain; daily path = period return
+   576 coins with a contiguous span: max |prod(1+r_k) / (exit/entry) - 1| = 6.13e-14 (must be ~0)
+   IL cell: |prod(1+daily) - (1+period)| max over 98 formed periods = 6.66e-16 (must be ~0); daily obs 1372 = 98 x 14
+
+[BUG-CLASS E] delisting / terminal-return handling
+   coin-periods with a terminal exit: delisting 189 (mean terminal return -22.8%, median -16.1%), data-gap 8; none dropped (each is closed at its last available close and the forced liquidation is COSTED)
+
+[BUG-CLASS F] cost and funding sign conventions
+   BTCUSDT funding Jan-Apr 2021 (known strongly positive): +20.85% -> a SHORT is CREDITED (+fund); asserted > 0
+   BNBUSDT period 2021-06-14->2021-06-28: engine funding -0.005557 vs raw settlements in (entry, exit] -0.005557
+   every gradeable scenario: cost >= 0 and net <= gross in every period (asserted); costs charged on |target - drifted previous| at BOTH entry and exit
+
+[BUG-CLASS H] Amihud ratio exploding on near-zero-volume days
+   eligible coin-rebalance observations 13647: with >= 1 day below USD 10k volume: 0; with < 14 valid days: 0  (the USD 1M 'never' floor removes them by construction -- so the live risk is single-day DOMINANCE, tested next)
+   share of a coin's 14-day Amihud sum from its single largest day: median 17%, 90th pct 24%, > 50% in 0.0% of observations
+   looser floor (26-week median): 0 of 33561 eligible observations have a near-zero day
+
+[overlap] Spearman(Amihud, 1/dollar-volume) within the eligible set: mean +0.937 (min +0.861) -> the liquidity sort is largely the sibling's low-volume (VOL) characteristic; the NEW content is the conditioning on momentum
+
+============================================================================================================
+PAPER-COMPARABLE GROSS TABLE (ZERO cost, EW cells, formed rebalances only) -- mean return per 14-day period and per day, NW(2) t-stats on the six conditional legs
+============================================================================================================
+                   liquid     neutral    illiquid            IML (illiq - liq)
+   loser          -0.084%     -0.056%     -0.005%     +0.078%/day t +1.57
+   neutral        -0.040%     -0.052%     +0.021%     +0.061%/day t +1.08
+   winner         -0.050%     -0.100%     -0.084%     -0.034%/day t -0.43
+   UMD (win-los)  +0.034%/t+0.5  -0.044%/t-1.0  -0.078%/t-1.2
+   benchmark (DV-weighted eligible universe): -0.002%/day; paper: LW 0.71 IL 1.07 %/day, UMD|liquid +0.26*, IML|losers +0.52*
+   six conditional legs, gross:
+     IML|loser       +0.078%/day  ( +1.10%/period)  t_NW +1.57  n 98
+     IML|neutral     +0.061%/day  ( +0.85%/period)  t_NW +1.08  n 98
+     IML|winner      -0.034%/day  ( -0.47%/period)  t_NW -0.43  n 98
+     UMD|liquid      +0.034%/day  ( +0.47%/period)  t_NW +0.49  n 98
+     UMD|neutral     -0.044%/day  ( -0.62%/period)  t_NW -1.01  n 98
+     UMD|illiquid    -0.078%/day  ( -1.10%/period)  t_NW -1.23  n 98
+   conditioning tests: UMD|liquid - UMD|illiquid = +0.112%/day (t +1.35); IML|losers - IML|winners = +0.112%/day (t +1.35)
+
+   Amihud variants (IML|losers gross; IL cell gross vs benchmark):
+     mean of 14 daily ratios (primary)      IML|losers +0.078%/day t +1.57  |  IL - bench -0.004%/day  formed 98
+     days < USD 100k dropped                IML|losers +0.078%/day t +1.57  |  IL - bench -0.004%/day  formed 98
+     MEDIAN of 14 daily ratios              IML|losers +0.094%/day t +1.73  |  IL - bench -0.015%/day  formed 97
+
+============================================================================================================
+NET CONDITIONAL LEGS (long cell: spot; short cell: perp-restricted with REAL funding; TYPICAL) -- scoreboard only
+============================================================================================================
+  IML|loser L/S net (perp short, TYPICAL)                      Sharpe  +0.571 CI[-0.433,+1.417]  PF  1.364 CI[0.796,2.189]  n   98  win  48.0%  annR  +23.08%  gate=FAIL
+  IML|neutral L/S net (perp short, TYPICAL)                    Sharpe  +0.406 CI[-0.655,+1.320]  PF  1.252 CI[0.708,2.120]  n   98  win  49.0%  annR  +16.61%  gate=FAIL
+  IML|winner L/S net (perp short, TYPICAL)                     Sharpe  -0.328 CI[-1.900,+0.513]  PF  0.809 CI[0.389,1.460]  n   98  win  40.8%  annR  -18.30%  gate=FAIL
+  UMD|liquid L/S net (perp short, TYPICAL)                     Sharpe  +0.191 CI[-0.818,+1.341]  PF  1.105 CI[0.643,1.958]  n   98  win  54.1%  annR   +8.20%  gate=FAIL
+  UMD|neutral L/S net (perp short, TYPICAL)                    Sharpe  -0.557 CI[-1.514,+0.363]  PF  0.747 CI[0.451,1.205]  n   98  win  45.9%  annR  -20.15%  gate=FAIL
+  UMD|illiquid L/S net (perp short, TYPICAL)                   Sharpe  -0.962 CI[-2.053,+0.043]  PF  0.568 CI[0.293,1.025]  n   98  win  38.8%  annR  -50.31%  gate=FAIL
+   (short-cell perp feasibility: mean share of the short cell that had a perp for the whole period = 0.93)
+
+============================================================================================================
+HEADLINE LONG-ONLY ARMS: 'liquid winners' (LW) and 'illiquid losers' (IL) vs the DV-weighted benchmark on the same dates.  GATE = ACTIVE (arm net - benchmark net), TYPICAL, 14-day-period unit
+============================================================================================================
+   benchmark DV: gross -0.023%/period, TYPICAL net -0.088%/period, turnover 0.53/period; EW benchmark gross -0.648%/period
+  BENCHMARK DV net TYPICAL (absolute, beta)                    Sharpe  -0.032 CI[-1.105,+1.065]  PF  0.985 CI[0.582,1.692]  n   98  win  43.9%  annR   -2.31%  gate=FAIL
+
+--- LW = winner/liquid cell, EW, 98 formed periods, mean names 15.3, turnover 1.50/period, delisted-during-hold 1, unenterable 0
+  LW-active OPTIMISTIC                                         Sharpe  -0.875 CI[-1.860,+0.170]  PF  0.637 CI[0.375,1.094]  n   98  win  43.9%  annR  -19.98%  gate=FAIL
+  LW-active TYPICAL                                            Sharpe  -0.921 CI[-1.908,+0.123]  PF  0.622 CI[0.366,1.066]  n   98  win  43.9%  annR  -21.03%  gate=FAIL
+  LW-active PESSIMISTIC                                        Sharpe  -0.956 CI[-1.946,+0.087]  PF  0.610 CI[0.359,1.045]  n   98  win  42.9%  annR  -21.85%  gate=FAIL
+  fluke[LW-active]: drop best year 2025 (-2.8% of -79.0% total P&L) -> Sharpe -1.148 CI[-2.260,+0.077]  PF 0.555 CI[0.301,1.039]  FAIL
+  by year (active): 2021:-24.8%/15p  2022:-15.9%/23p  2023:-4.3%/11p  2024:-25.5%/22p  2025:-2.8%/24p  2026:-5.6%/3p
+  alt block lengths (periods): L=1: Sh[-1.93,+0.09] PF[0.36,1.05]  L=4: Sh[-1.94,+0.25] PF[0.36,1.14]  L=7: Sh[-1.87,+0.40] PF[0.37,1.23]
+    LW-absolute TYPICAL (beta-inclusive, NOT the claim)        Sharpe  -0.298 CI[-1.363,+0.781]  PF  0.859 CI[0.497,1.493]  n   98  win  41.8%  annR  -23.33%  gate=FAIL
+    LW-active ZERO_COST (gross, paper-comparable)              Sharpe  -0.774 CI[-1.753,+0.280]  PF  0.671 CI[0.398,1.154]  n   98  win  44.9%  annR  -17.66%  gate=FAIL
+  Hill tail index of the active series (5%/10%): nan / nan
+  paper-style flat-cost comparator (SANITY ONLY, never the gate): 0bp: -0.050%/day IR -0.77  10bp: -0.061%/day IR -0.94  50bp: -0.104%/day IR -1.61  100bp: -0.157%/day IR -2.43   [paper: 0.71%/day IR 1.59 at 0 bp]
+    LW-active TYPICAL, USD 10k, 1% ADV participation cap       Sharpe  -0.921 CI[-1.908,+0.123]  PF  0.622 CI[0.366,1.066]  n   98  win  43.9%  annR  -21.03%  gate=FAIL
+     capped names/period 0.0 of 15.3; mean cash residual -0.0%; active mean/period uncapped -0.806% -> capped -0.806%  (cap moves the active mean by +0.000%/period; with a NEGATIVE uncapped edge the cap can only push toward zero via the cash residual)
+    LW-active TYPICAL, USD 100k, 1% ADV participation cap      Sharpe  -0.921 CI[-1.908,+0.123]  PF  0.622 CI[0.366,1.066]  n   98  win  43.9%  annR  -21.03%  gate=FAIL
+     capped names/period 0.0 of 15.3; mean cash residual -0.0%; active mean/period uncapped -0.806% -> capped -0.806%  (cap moves the active mean by +0.000%/period; with a NEGATIVE uncapped edge the cap can only push toward zero via the cash residual)
+    LW-active TYPICAL, USD 1000k, 1% ADV participation cap     Sharpe  -0.857 CI[-1.836,+0.192]  PF  0.642 CI[0.379,1.106]  n   98  win  42.9%  annR  -19.48%  gate=FAIL
+     capped names/period 0.4 of 15.3; mean cash residual 1.0%; active mean/period uncapped -0.806% -> capped -0.746%  (cap moves the active mean by +0.059%/period; with a NEGATIVE uncapped edge the cap can only push toward zero via the cash residual)
+    LW-active TYPICAL, terminal at last close (primary)        Sharpe  -0.921 CI[-1.908,+0.123]  PF  0.622 CI[0.366,1.066]  n   98  win  43.9%  annR  -21.03%  gate=FAIL
+    LW-active TYPICAL, terminal set to 0 (the HIDING error)    Sharpe  -0.929 CI[-1.919,+0.114]  PF  0.619 CI[0.364,1.060]  n   98  win  43.9%  annR  -21.22%  gate=FAIL
+    LW-active TYPICAL, terminal set to -100% (cannot exit)     Sharpe  -0.911 CI[-1.901,+0.149]  PF  0.625 CI[0.369,1.080]  n   98  win  42.9%  annR  -20.69%  gate=FAIL
+    LW-active TYPICAL, DAILY unit (block 28 d)                 Sharpe  -0.889 CI[-1.874,+0.127]  PF  0.879 CI[0.765,1.019]  n 1372  win  46.6%  annR  -21.51%  gate=FAIL
+    LW-active TYPICAL, SKIP-1-DAY (t+2 -> t+16)                Sharpe  -0.703 CI[-1.831,+0.426]  PF  0.705 CI[0.402,1.238]  n   98  win  42.9%  annR  -15.84%  gate=FAIL
+    LW-active TYPICAL, floor never7 USD 1M                     Sharpe  -0.921 CI[-1.908,+0.123]  PF  0.622 CI[0.366,1.066]  n   98  win  43.9%  annR  -21.03%  gate=FAIL
+    LW-active TYPICAL, floor median182 USD 1M                  Sharpe  -0.644 CI[-1.588,+0.149]  PF  0.703 CI[0.436,1.089]  n  143  win  38.5%  annR  -16.74%  gate=FAIL
+  LW-active TYPICAL, floor never7 USD 5M: only 7 formed periods -- not gradeable
+
+--- IL = loser/illiquid cell, EW, 98 formed periods, mean names 13.4, turnover 1.71/period, delisted-during-hold 2, unenterable 0
+  IL-active OPTIMISTIC                                         Sharpe  -0.099 CI[-1.184,+0.806]  PF  0.948 CI[0.536,1.535]  n   98  win  42.9%  annR   -4.52%  gate=FAIL
+  IL-active TYPICAL                                            Sharpe  -0.135 CI[-1.223,+0.776]  PF  0.931 CI[0.525,1.510]  n   98  win  42.9%  annR   -6.15%  gate=FAIL
+  IL-active PESSIMISTIC                                        Sharpe  -0.172 CI[-1.263,+0.736]  PF  0.912 CI[0.513,1.481]  n   98  win  42.9%  annR   -7.86%  gate=FAIL
+  fluke[IL-active]: drop best year 2021 (+59.0% of -23.1% total P&L) -> Sharpe -0.620 CI[-1.820,+0.396]  PF 0.727 CI[0.393,1.231]  FAIL
+  by year (active): 2021:+59.0%/15p  2022:+41.3%/23p  2023:-2.5%/11p  2024:-35.4%/22p  2025:-100.6%/24p  2026:+15.1%/3p
+  alt block lengths (periods): L=1: Sh[-1.27,+0.79] PF[0.52,1.55]  L=4: Sh[-1.28,+0.63] PF[0.51,1.41]  L=7: Sh[-1.48,+0.60] PF[0.46,1.38]
+    IL-absolute TYPICAL (beta-inclusive, NOT the claim)        Sharpe  -0.088 CI[-1.090,+0.944]  PF  0.959 CI[0.595,1.579]  n   98  win  46.9%  annR   -8.46%  gate=FAIL
+    IL-active ZERO_COST (gross, paper-comparable)              Sharpe  -0.030 CI[-1.108,+0.870]  PF  0.984 CI[0.558,1.595]  n   98  win  43.9%  annR   -1.35%  gate=FAIL
+  Hill tail index of the active series (5%/10%): nan / nan
+  paper-style flat-cost comparator (SANITY ONLY, never the gate): 0bp: -0.005%/day IR -0.03  10bp: -0.018%/day IR -0.13  50bp: -0.066%/day IR -0.51  100bp: -0.128%/day IR -0.99   [paper: 1.07%/day IR 2.49 at 0 bp]
+    IL-active TYPICAL, USD 10k, 1% ADV participation cap       Sharpe  -0.135 CI[-1.223,+0.776]  PF  0.931 CI[0.525,1.510]  n   98  win  42.9%  annR   -6.15%  gate=FAIL
+     capped names/period 0.0 of 13.4; mean cash residual -0.0%; active mean/period uncapped -0.236% -> capped -0.236%  (cap moves the active mean by +0.000%/period; with a NEGATIVE uncapped edge the cap can only push toward zero via the cash residual)
+    IL-active TYPICAL, USD 100k, 1% ADV participation cap      Sharpe  -0.119 CI[-1.206,+0.792]  PF  0.938 CI[0.529,1.529]  n   98  win  42.9%  annR   -5.42%  gate=FAIL
+     capped names/period 0.1 of 13.4; mean cash residual 0.2%; active mean/period uncapped -0.236% -> capped -0.208%  (cap moves the active mean by +0.028%/period; with a NEGATIVE uncapped edge the cap can only push toward zero via the cash residual)
+    IL-active TYPICAL, USD 1000k, 1% ADV participation cap     Sharpe  +0.012 CI[-0.983,+1.040]  PF  1.006 CI[0.607,1.703]  n   98  win  55.1%  annR   +0.56%  gate=FAIL
+     capped names/period 12.4 of 13.4; mean cash residual 57.2%; active mean/period uncapped -0.236% -> capped +0.022%  (cap moves the active mean by +0.257%/period; with a NEGATIVE uncapped edge the cap can only push toward zero via the cash residual)
+    IL-active TYPICAL, terminal at last close (primary)        Sharpe  -0.135 CI[-1.223,+0.776]  PF  0.931 CI[0.525,1.510]  n   98  win  42.9%  annR   -6.15%  gate=FAIL
+    IL-active TYPICAL, terminal set to 0 (the HIDING error)    Sharpe  -0.134 CI[-1.237,+0.766]  PF  0.931 CI[0.524,1.517]  n   98  win  42.9%  annR   -6.09%  gate=FAIL
+    IL-active TYPICAL, terminal set to -100% (cannot exit)     Sharpe  -0.253 CI[-1.374,+0.639]  PF  0.874 CI[0.490,1.405]  n   98  win  42.9%  annR  -11.76%  gate=FAIL
+    IL-active TYPICAL, DAILY unit (block 28 d)                 Sharpe  -0.226 CI[-1.292,+0.661]  PF  0.966 CI[0.821,1.109]  n 1372  win  47.7%  annR   -9.76%  gate=FAIL
+    IL-active TYPICAL, SKIP-1-DAY (t+2 -> t+16)                Sharpe  -0.496 CI[-1.611,+0.412]  PF  0.773 CI[0.445,1.243]  n   98  win  39.8%  annR  -20.68%  gate=FAIL
+    IL-active TYPICAL, floor never7 USD 1M                     Sharpe  -0.135 CI[-1.223,+0.776]  PF  0.931 CI[0.525,1.510]  n   98  win  42.9%  annR   -6.15%  gate=FAIL
+    IL-active TYPICAL, floor median182 USD 1M                  Sharpe  -0.000 CI[-0.790,+0.756]  PF  1.000 CI[0.660,1.505]  n  143  win  47.6%  annR   -0.01%  gate=FAIL
+  IL-active TYPICAL, floor never7 USD 5M: only 7 formed periods -- not gradeable
+
+[post-hoc] arms vs the EQUAL-weighted eligible universe (isolates cell selection from the weighting scheme; added after the first run, reported not promoted)
+   EW benchmark by year (gross): 2021:+53.3%  2022:-94.5%  2023:+29.2%  2024:+93.5%  2025:-131.5%  2026:-13.5%   |  DV benchmark: 2021:+37.5%  2022:-97.4%  2023:+34.7%  2024:+103.5%  2025:-65.1%  2026:-15.5%
+   mean BTCUSDT weight in the DV benchmark 0.173 (winsorised DV weights clip BTC/ETH; a true cap-weighted index would be BTC-heavier, i.e. the DV benchmark is the EASIER one to beat)
+    LW vs EW-benchmark ZERO_COST                               Sharpe  -0.052 CI[-1.015,+1.040]  PF  0.974 CI[0.596,1.656]  n   98  win  48.0%  annR   -1.37%  gate=FAIL
+  fluke[LW vs EW-bench ZERO_COST]: drop best year 2025 (+67.0% of -5.1% total P&L) -> Sharpe -0.970 CI[-2.079,+0.173]  PF 0.618 CI[0.342,1.086]  FAIL
+    LW vs EW-benchmark TYPICAL                                 Sharpe  -0.184 CI[-1.141,+0.898]  PF  0.913 CI[0.559,1.545]  n   98  win  46.9%  annR   -4.82%  gate=FAIL
+  fluke[LW vs EW-bench TYPICAL]: drop best year 2025 (+63.6% of -18.1% total P&L) -> Sharpe -1.098 CI[-2.207,+0.039]  PF 0.581 CI[0.321,1.019]  FAIL
+    IL vs EW-benchmark ZERO_COST                               Sharpe  +0.510 CI[-0.477,+1.378]  PF  1.348 CI[0.760,2.283]  n   98  win  49.0%  annR  +14.94%  gate=FAIL
+  fluke[IL vs EW-bench ZERO_COST]: drop best year 2021 (+46.7% of +56.1% total P&L) -> Sharpe +0.109 CI[-1.014,+1.053]  PF 1.065 CI[0.566,1.870]  FAIL
+    IL vs EW-benchmark TYPICAL                                 Sharpe  +0.343 CI[-0.667,+1.213]  PF  1.221 CI[0.684,2.048]  n   98  win  46.9%  annR  +10.06%  gate=FAIL
+  fluke[IL vs EW-bench TYPICAL]: drop best year 2021 (+43.0% of +37.8% total P&L) -> Sharpe -0.060 CI[-1.213,+0.877]  PF 0.966 CI[0.508,1.676]  FAIL
+
+============================================================================================================
+[BUG-CLASS G] cherry-picked window: all 14 rebalance phases (phase 0 = pre-registered)
+============================================================================================================
+   phase  0: formed  98  IML|losers +0.078%/d (t +1.57)  UMD|liquid +0.034%/d (t +0.49)  LW-active Sh -0.92 PF 0.62  IL-active Sh -0.13 PF 0.93
+   phase  1: formed 102  IML|losers +0.051%/d (t +1.03)  UMD|liquid -0.010%/d (t -0.18)  LW-active Sh -0.92 PF 0.63  IL-active Sh +0.02 PF 1.01
+   phase  2: formed 107  IML|losers +0.040%/d (t +0.82)  UMD|liquid +0.024%/d (t +0.44)  LW-active Sh -0.60 PF 0.73  IL-active Sh -0.24 PF 0.89
+   phase  3: formed  99  IML|losers +0.112%/d (t +2.21)  UMD|liquid +0.105%/d (t +2.38)  LW-active Sh -0.25 PF 0.88  IL-active Sh -0.10 PF 0.95
+   phase  4: formed  99  IML|losers +0.110%/d (t +2.33)  UMD|liquid +0.103%/d (t +2.16)  LW-active Sh -0.17 PF 0.91  IL-active Sh -0.05 PF 0.97
+   phase  5: formed 101  IML|losers +0.136%/d (t +2.62)  UMD|liquid +0.103%/d (t +2.02)  LW-active Sh -0.45 PF 0.79  IL-active Sh -0.00 PF 1.00
+   phase  6: formed  95  IML|losers +0.140%/d (t +3.03)  UMD|liquid +0.169%/d (t +2.66)  LW-active Sh +0.22 PF 1.19  IL-active Sh -0.11 PF 0.95
+   phase  7: formed  98  IML|losers +0.064%/d (t +1.18)  UMD|liquid +0.138%/d (t +2.89)  LW-active Sh +0.14 PF 1.08  IL-active Sh -0.62 PF 0.73
+   phase  8: formed  98  IML|losers +0.086%/d (t +1.99)  UMD|liquid +0.126%/d (t +2.31)  LW-active Sh -0.70 PF 0.69  IL-active Sh -0.79 PF 0.68
+   phase  9: formed  99  IML|losers +0.057%/d (t +1.17)  UMD|liquid +0.087%/d (t +1.45)  LW-active Sh -0.26 PF 0.87  IL-active Sh -0.47 PF 0.78
+   phase 10: formed 105  IML|losers -0.007%/d (t -0.17)  UMD|liquid +0.045%/d (t +0.87)  LW-active Sh -0.06 PF 0.97  IL-active Sh -0.46 PF 0.76
+   phase 11: formed  96  IML|losers +0.014%/d (t +0.29)  UMD|liquid +0.165%/d (t +2.35)  LW-active Sh +0.62 PF 1.51  IL-active Sh -0.68 PF 0.67
+   phase 12: formed 100  IML|losers +0.010%/d (t +0.21)  UMD|liquid +0.110%/d (t +1.90)  LW-active Sh +0.25 PF 1.14  IL-active Sh -0.81 PF 0.63
+   phase 13: formed 105  IML|losers +0.060%/d (t +1.11)  UMD|liquid -0.000%/d (t -0.01)  LW-active Sh -0.78 PF 0.67  IL-active Sh +0.05 PF 1.03
+   across phases: LW-active Sharpe median -0.25 range [-0.92,+0.62]; IL-active Sharpe median -0.18 range [-0.81,+0.05]; phases clearing gate 4: LW 0, IL 0 of 14
+
+[placebo] 200 draws: momentum and Amihud labels independently permuted across the eligible set at every rebalance (same breadth guard); null distribution of the gross legs and gross active arms
+   iml_losers        actual +0.078 %/day; null mean +0.003 5th/95th [-0.078,+0.082]; actual at percentile 94
+   umd_liquid        actual +0.034 %/day; null mean +0.006 5th/95th [-0.071,+0.085]; actual at percentile 73
+   LW_active_sharpe  actual -0.774 Sharpe; null mean -0.450 5th/95th [-1.118,+0.151]; actual at percentile 18
+   IL_active_sharpe  actual -0.030 Sharpe; null mean -0.484 5th/95th [-1.040,+0.108]; actual at percentile 92
+
+============================================================================================================
+VERDICT
+============================================================================================================
+  LW-active TYPICAL: Sharpe -0.921 CI[-1.908,+0.123]  PF 0.622 CI[0.366,1.066]  gate4=FAIL  gate5=FAIL  placebo-beaten=False  -> does NOT clear
+  IL-active TYPICAL: Sharpe -0.135 CI[-1.223,+0.776]  PF 0.931 CI[0.525,1.510]  gate4=FAIL  gate5=FAIL  placebo-beaten=False  -> does NOT clear
+  six conditional legs (gross, %/day, t): IML|loser +0.078 (t +1.57); IML|neutral +0.061 (t +1.08); IML|winner -0.034 (t -0.43); UMD|liquid +0.034 (t +0.49); UMD|neutral -0.044 (t -1.01); UMD|illiquid -0.078 (t -1.23)
+  CLEARS BAR      : False   (headline arm reported: LW-active)

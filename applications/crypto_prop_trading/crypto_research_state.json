@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-08T00:10:00Z",
-  "cycles_run": 2,
+  "last_updated": "2026-09-08T01:56:00Z",
+  "cycles_run": 3,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
     "Statistical arbitrage / cointegration among crypto assets",
@@ -25,7 +25,12 @@
     "Time-Series Momentum (28-day lookback / 5-day hold)",
     "Whale-Transfer Intensity to Volatility-Spike Overlay",
     "Intraday Time-Series Momentum on a Volume Clock",
-    "Cross-Protocol Stablecoin Lending-Rate Rotation (Aave v3 vs Compound v3)"
+    "Cross-Protocol Stablecoin Lending-Rate Rotation (Aave v3 vs Compound v3)",
+    "DeFi Liquidation-Barrier Probability as a Forced-Selling Downside Signal",
+    "Cross-Sectional Crypto Size / Momentum / Volume Factor Premia",
+    "Amihud-Illiquidity x Momentum Double Sort",
+    "Cross-Sectional Low-Volatility Anomaly",
+    "Reactive Liquidation-Cascade Fade (post-forced-flow liquidity-provision premium) -- CONFIRMED but no demonstrated mechanism + decaying, see state file"
   ],
   "confirmed_candidates": [
     {
@@ -44,6 +49,23 @@
       "verified": "2x CONFIRMED (on-chain-cross-checked independently by both reviewers)",
       "major_caveat": "Headline is a timing-skill metric (excess over venue NOT held), not a deployable Sharpe. Deployable edge over always-parking-in-best-static-venue is only +0.142pct p.a. (~USD355/yr on USD250k); vanishes at 3x gas; turns NEGATIVE once COMP rewards credited; fails fluke check at USD50k capital. Both verifiers flagged this mechanism is likely already commoditized by existing DeFi yield-aggregators (yearn/Curve) at scale.",
       "status": "CONFIRMED per pre-registered statistical bar; NOT yet judged deployable/worth pursuing further -- awaiting user decision given thinness/fragility/likely-commoditization."
+    },
+    {
+      "name": "Reactive Liquidation-Cascade Fade (post-forced-flow liquidity-provision premium)",
+      "script": "applications/crypto_prop_trading/paper_candidate_liquidation_cascade_reactive_fade.py",
+      "pf": [
+        1.928,
+        1.387,
+        2.551
+      ],
+      "sharpe": [
+        0.897,
+        0.47,
+        1.269
+      ],
+      "verified": "2x CONFIRMED (both independently re-implemented the full pipeline from spec)",
+      "major_caveat": "SEVERE: hypothesized cascade-specific mechanism does NOT beat a plain generic extreme-move-fade control (diff CI crosses zero); 2024-2026 alone FAILS the same gate (edge has decayed to insignificance in the most recent 2+ years); fails under pessimistic-cost+1h-latency execution; heavily concentrated (top 10 trades = 49% of net, one trade during a documented exchange outage = ~12% of total). Both verifiers explicit own words: what is confirmed is a decaying generic reversal, not a cascade-specific edge.",
+      "status": "CONFIRMED per pre-registered statistical protocol; explicitly NOT recommended for promotion by the test agent and BOTH verifiers. Weaker than the cycle-2 DeFi result -- no demonstrated mechanism at all, and actively decaying rather than merely thin."
     }
   ],
   "model_policy": {
@@ -55,11 +77,11 @@
     "note": "Opus default, Fable for triage-flagged tough candidates only. Cycle 1 ran fully on the pre-escalation policy (all opus, no tiering) since both revisions landed after it launched."
   },
   "cycle_1_summary": "38 agents, 5.3M tokens, ~9.8h. 8 angles, 3 sub-rounds (fresh literature each), 72 papers surveyed, 11 candidates tested, 0 confirmed (0 even reached Verify -- none cleared the initial CI gate). Highest-quality near-misses: (1) BTC/ETH DVOL variance risk premium -- portfolio Sharpe 0.733 CI[0.113,1.58] PF 1.902 CI[1.102,3.954] failed the fluke check (2021-concentrated); BTC-alone would have cleared but was correctly refused as ex-post asset selection after ETH failed. (2) Order-book depth imbalance (Gould-Bonart queue imbalance) -- the true-tick effect is REAL (OOS AUC 0.858) but economically unreachable: the only affordable historical proxy (Binance's public bookDepth archive, 1% band) retains only -4% to 8% of the true signal's power, and even the true signal's ~0.8bp edge is far below the 12.5-14.7bp real round-trip cost. (3) Funding-rate carry -- the harvestable premium structurally disappeared after 2021 (BTC funding prints >3bp/yr: 329 in 2021 vs 0-73 in 2022-2026). Real bugs caught and fixed during testing: a broken AUC implementation (would have reported zero predictive power for a signal that has real power), an off-by-one in funding-settlement timing, a same-bar stop/re-entry bug, a funding-carry construction artifact (BNB's zero-funding tie-break choice flipping a placebo's sign).",
-  "next_cycle_notes": "User said continue the loop -- resumed with cycle 3 broadening (not deepening cycle 2's thin DeFi lead), per the recommendation already given. Angles: DeFi liquidation cascades, MEV-adjacent searcher strategies (building on problem14 LVR math), cross-sectional crypto factors (distinct from already-tested time-series momentum), and a check on whether richer order-book data exists anywhere before re-touching that angle.",
+  "next_cycle_notes": "Two cycles in a row have each produced one technically-confirmed-but-substantively-weak candidate (thin/fragile DeFi rotation; decaying/no-mechanism liquidation fade) against 15 clean rejections. Per user instruction (continue the loop), proceeding autonomously to cycle 4 with fresh angles rather than pausing again -- this pattern itself (rigor catching weak confirmations) is the expected, healthy outcome of the methodology, not a reason to stop. Cycle 4 angles: crypto closed-end-fund/ETF premium-discount arbitrage (e.g. GBTC-style vehicles), futures term-structure/calendar-spread trades (distinct from funding-rate carry), crypto-vs-traditional-market lead-lag (BTC vs Nasdaq/gold/DXY), and crypto-specific weekend/session-time seasonality.",
   "cycle_2_workflow_id": "wf_493d359a-351",
   "cycle_2_status": "complete",
   "cycle_3_workflow_id": "wf_56bc98a9-bff",
-  "cycle_3_status": "running",
+  "cycle_3_status": "complete",
   "cycle_3_angles": [
     "DeFi liquidation-cascade / cascade-timing",
     "MEV-adjacent searcher-observable strategies",
