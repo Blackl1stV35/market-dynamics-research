@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-07T06:22:00Z",
+  "last_updated": "2026-09-07T06:30:00Z",
   "cycles_run": 1,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -28,9 +28,15 @@
   ],
   "confirmed_candidates": [],
   "model_policy": {
-    "survey": "sonnet", "triage": "opus", "test": "opus", "verify": "opus", "tough_override": "fable",
+    "survey": "sonnet",
+    "triage": "opus",
+    "test": "opus",
+    "verify": "opus",
+    "tough_override": "fable",
     "note": "Opus default, Fable for triage-flagged tough candidates only. Cycle 1 ran fully on the pre-escalation policy (all opus, no tiering) since both revisions landed after it launched."
   },
   "cycle_1_summary": "38 agents, 5.3M tokens, ~9.8h. 8 angles, 3 sub-rounds (fresh literature each), 72 papers surveyed, 11 candidates tested, 0 confirmed (0 even reached Verify -- none cleared the initial CI gate). Highest-quality near-misses: (1) BTC/ETH DVOL variance risk premium -- portfolio Sharpe 0.733 CI[0.113,1.58] PF 1.902 CI[1.102,3.954] failed the fluke check (2021-concentrated); BTC-alone would have cleared but was correctly refused as ex-post asset selection after ETH failed. (2) Order-book depth imbalance (Gould-Bonart queue imbalance) -- the true-tick effect is REAL (OOS AUC 0.858) but economically unreachable: the only affordable historical proxy (Binance's public bookDepth archive, 1% band) retains only -4% to 8% of the true signal's power, and even the true signal's ~0.8bp edge is far below the 12.5-14.7bp real round-trip cost. (3) Funding-rate carry -- the harvestable premium structurally disappeared after 2021 (BTC funding prints >3bp/yr: 329 in 2021 vs 0-73 in 2022-2026). Real bugs caught and fixed during testing: a broken AUC implementation (would have reported zero predictive power for a signal that has real power), an off-by-one in funding-settlement timing, a same-bar stop/re-entry bug, a funding-carry construction artifact (BNB's zero-funding tie-break choice flipping a placebo's sign).",
-  "next_cycle_notes": "Cycle 2 launching with 4 genuinely NEW angles (not re-covering the already-thorough original 8): DeFi lending/yield-rate arbitrage, stablecoin depeg mean-reversion, cross-chain/bridge price arbitrage, and a PROPERLY pre-registered BTC-specific vol-risk-premium replication check (designed to avoid cycle 1's ex-post-selection trap -- must be a fresh, fair test, not a re-run of the same already-seen result). If cycle 2 also finds 0 confirmed, next candidates for cycle 3: DeFi liquidation-cascade/cascade-timing strategies, MEV-adjacent searcher-observable strategies (building on the project's own LVR/AMM auction-theory work, problem14), and a deeper look at whether the order-book microstructure edge is reachable via a DIFFERENT (paid or exchange-native) data source than the public bookDepth archive that proved too coarse here."
+  "next_cycle_notes": "Cycle 2 launching with 4 genuinely NEW angles (not re-covering the already-thorough original 8): DeFi lending/yield-rate arbitrage, stablecoin depeg mean-reversion, cross-chain/bridge price arbitrage, and a PROPERLY pre-registered BTC-specific vol-risk-premium replication check (designed to avoid cycle 1's ex-post-selection trap -- must be a fresh, fair test, not a re-run of the same already-seen result). If cycle 2 also finds 0 confirmed, next candidates for cycle 3: DeFi liquidation-cascade/cascade-timing strategies, MEV-adjacent searcher-observable strategies (building on the project's own LVR/AMM auction-theory work, problem14), and a deeper look at whether the order-book microstructure edge is reachable via a DIFFERENT (paid or exchange-native) data source than the public bookDepth archive that proved too coarse here.",
+  "cycle_2_workflow_id": "wf_493d359a-351",
+  "cycle_2_status": "running"
 }
