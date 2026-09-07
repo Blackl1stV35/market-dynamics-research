@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "created": "2026-09-07T05:36:09Z",
+  "last_updated": "2026-09-07T05:36:09Z",
+  "cycles_run": 0,
+  "angles_tried_names": [],
+  "confirmed_candidates": [],
+  "next_cycle_notes": "First cycle in progress (Workflow wf_3ff9b554-189, all 8 angles). On next wake: read crypto_research_kpi_log.csv, if 0 confirmed and confirmation_rate stays 0 after 2+ cycles consider widening angle set (more exchanges, more assets) or escalating triage/test model tier; if >=1 confirmed, shift to deepening/verifying that lead further before broadening."
+}
