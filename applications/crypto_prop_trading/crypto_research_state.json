@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-08T00:00:00Z",
+  "last_updated": "2026-09-08T00:10:00Z",
   "cycles_run": 2,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -55,7 +55,15 @@
     "note": "Opus default, Fable for triage-flagged tough candidates only. Cycle 1 ran fully on the pre-escalation policy (all opus, no tiering) since both revisions landed after it launched."
   },
   "cycle_1_summary": "38 agents, 5.3M tokens, ~9.8h. 8 angles, 3 sub-rounds (fresh literature each), 72 papers surveyed, 11 candidates tested, 0 confirmed (0 even reached Verify -- none cleared the initial CI gate). Highest-quality near-misses: (1) BTC/ETH DVOL variance risk premium -- portfolio Sharpe 0.733 CI[0.113,1.58] PF 1.902 CI[1.102,3.954] failed the fluke check (2021-concentrated); BTC-alone would have cleared but was correctly refused as ex-post asset selection after ETH failed. (2) Order-book depth imbalance (Gould-Bonart queue imbalance) -- the true-tick effect is REAL (OOS AUC 0.858) but economically unreachable: the only affordable historical proxy (Binance's public bookDepth archive, 1% band) retains only -4% to 8% of the true signal's power, and even the true signal's ~0.8bp edge is far below the 12.5-14.7bp real round-trip cost. (3) Funding-rate carry -- the harvestable premium structurally disappeared after 2021 (BTC funding prints >3bp/yr: 329 in 2021 vs 0-73 in 2022-2026). Real bugs caught and fixed during testing: a broken AUC implementation (would have reported zero predictive power for a signal that has real power), an off-by-one in funding-settlement timing, a same-bar stop/re-entry bug, a funding-carry construction artifact (BNB's zero-funding tie-break choice flipping a placebo's sign).",
-  "next_cycle_notes": "STOPPED for user input after first confirmation. Per the loop policy (deepen a confirmed lead before broadening), the natural next autonomous step would be hardening/extending this DeFi rotation result -- BUT given how thin (+0.142pct p.a. deployable edge) and likely-already-commoditized (yearn/Curve) this specific lead is, that is a real judgment call about whether it is worth further compute, not a mechanical next step. Do not auto-resume broadening to cycle 3 or deepening this lead without the user weighing in on which they want.",
+  "next_cycle_notes": "User said continue the loop -- resumed with cycle 3 broadening (not deepening cycle 2's thin DeFi lead), per the recommendation already given. Angles: DeFi liquidation cascades, MEV-adjacent searcher strategies (building on problem14 LVR math), cross-sectional crypto factors (distinct from already-tested time-series momentum), and a check on whether richer order-book data exists anywhere before re-touching that angle.",
   "cycle_2_workflow_id": "wf_493d359a-351",
-  "cycle_2_status": "complete"
+  "cycle_2_status": "complete",
+  "cycle_3_workflow_id": "wf_56bc98a9-bff",
+  "cycle_3_status": "running",
+  "cycle_3_angles": [
+    "DeFi liquidation-cascade / cascade-timing",
+    "MEV-adjacent searcher-observable strategies",
+    "Cross-sectional crypto factor strategies",
+    "Order-book microstructure -- richer data source check"
+  ]
 }
