@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-08T01:56:00Z",
+  "last_updated": "2026-09-08T02:05:00Z",
   "cycles_run": 3,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -87,5 +87,7 @@
     "MEV-adjacent searcher-observable strategies",
     "Cross-sectional crypto factor strategies",
     "Order-book microstructure -- richer data source check"
-  ]
+  ],
+  "cycle_4_workflow_id": "wf_63366cb5-592",
+  "cycle_4_status": "running"
 }
