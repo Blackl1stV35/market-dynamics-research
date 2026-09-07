@@ -31,12 +31,15 @@ twice; check problem7's own results before treating a stat-arb candidate as unte
 
 ## Model-assignment policy ("corpus sizing")
 
+**Escalated 2026-09-07** ("the limits on fable corpus has been resolved already, freely to
+escalate now") -- policy is now tiered by task size/stakes, not uniform:
+
 - **Sonnet**: survey/literature-search agents (high-volume, lower-complexity scanning).
-- **Opus**: triage/synthesis, strategy implementation+backtest, and ALL adversarial verification
-  (higher-stakes, higher-complexity work).
-- **Fable**: not currently used -- per this project's own standing note, Fable-5 hit usage limits
-  in an earlier session and "crack-phase" agents were substituted to Opus until told capacity is
-  back. That hasn't been confirmed, so Fable stays unused here too until it is.
+- **Fable**: triage/synthesis, strategy implementation+backtest, and ALL adversarial verification
+  (higher-stakes, higher-complexity work) -- the tier Fable held before an earlier capacity
+  crunch forced a substitution to Opus. Opus is no longer the default anywhere in this policy.
+- Round 1 (`wf_3ff9b554-189`) already ran on the prior policy (Opus for triage/test/verify) before
+  this escalation landed -- not retroactively changed, only future rounds use Fable.
 
 ## Autonomous loop
 

@@ -1,9 +1,16 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-07T05:36:09Z",
+  "last_updated": "2026-09-07T05:52:00Z",
   "cycles_run": 0,
   "angles_tried_names": [],
   "confirmed_candidates": [],
-  "next_cycle_notes": "First cycle in progress (Workflow wf_3ff9b554-189, all 8 angles). On next wake: read crypto_research_kpi_log.csv, if 0 confirmed and confirmation_rate stays 0 after 2+ cycles consider widening angle set (more exchanges, more assets) or escalating triage/test model tier; if >=1 confirmed, shift to deepening/verifying that lead further before broadening."
+  "model_policy": {
+    "survey": "sonnet",
+    "triage": "fable",
+    "test": "fable",
+    "verify": "fable",
+    "note": "Escalated 2026-09-07 -- Fable capacity constraint resolved, user said 'freely to escalate now'. Round 1 (wf_3ff9b554-189) already ran on the prior policy (opus for triage/test/verify) before this landed; not retroactive. All future rounds should use this policy -- if resuming/editing the workflow script, confirm its MODEL constant matches this before launching."
+  },
+  "next_cycle_notes": "Round 1 in progress under the OLD model policy (opus). On next wake: read crypto_research_kpi_log.csv for round 1's outcome. Regardless of outcome, round 2+ must use the escalated Fable policy above (edit the workflow script's MODEL constant if launching from a stale copy). If 0 confirmed and confirmation_rate stays 0 after 2+ cycles, consider widening angle set (more exchanges, more assets) in addition to already being on the highest model tier. If >=1 confirmed, shift to deepening/verifying that lead further before broadening."
 }
