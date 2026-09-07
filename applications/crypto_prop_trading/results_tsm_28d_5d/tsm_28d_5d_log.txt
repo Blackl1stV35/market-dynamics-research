@@ -1,0 +1,270 @@
+========================================================================================================
+TIME-SERIES MOMENTUM  L=28d / H=5d  (Han, Kang & Ryu 2023, SSRN 4675565) -- full-rigor test
+run_utc = 2026-09-07T13:41:57.199694+00:00
+========================================================================================================
+
+[fees] VIP-0 USDT-M 0.0200% maker / 0.0500% taker; spot 0.100%/0.100%; BNB 10% (perp) / 25% (spot).  Source block:
+   checked_utc: 2026-09-07
+   spot_vip0_maker_taker: 0.100% / 0.100%
+   spot_vip0_source: https://www.binance.com/en/fee/schedule fetched 2026-09-07 by this thread's funding-carry candidate: Regular User (VIP 0) spot Maker/Taker = 0.100% / 0.100%, 'BNB 25% off' -> 0.075%/0.075%. Used ONLY in the SECONDARY spot arms.
+   usdm_futures_vip0_maker_taker: 0.0200% / 0.0500%
+   usdm_futures_vip0_source: https://www.binance.com/en/fee/futureFee is login-gated (empty table on 2026-09-07). VIP-0 USDT-M rates 0.0200% maker / 0.0500% taker confirmed via Binance's own fee FAQ (support/faq/detail/360033544231) worked examples and via this repo's problem7_statarb_perpbasis/cost_model.py constants frozen 2026-08-06, re-verified by this thread's funding-carry and cointegration candidates on 2026-09-07. DISCLOSED as secondary-source confirmation, not a direct scrape of the gated table.
+   bnb_discount: 25% spot / 10% USDM futures
+   halfspread_source: applications/problem7_statarb_perpbasis/results/cost_model.json -- Roll (1984) effective half-spread per leg per venue, measured on 1-minute klines from 14 days spanning 2021-01..2023-03, floored at half a tick. Built 2026-08-06, reused here as DATA.
+   funding_source: data/crypto_perpbasis/<SYM>_funding.csv -- real Binance funding settlement history, 6117-6236 rows/symbol, charged bar-by-bar from the actual settlement timestamps, never modelled or annualised.
+   borrow_source: https://www.binance.com/bapi/margin/v1/public/margin/vip/spec/list-all (public, unauthenticated), pulled 2026-09-07 by paper_candidate_funding_carry_delta_neutral.py, vipLevel '0' dailyInterestRate. Charged on the SHORT SPOT leg only.
+   paper_assumption_for_contrast: Han, Kang & Ryu (2023) assume a flat 15 bp per trade. This file's TYPICAL perp round trip is ~12-17 bp depending on symbol, i.e. broadly comparable, but it is charged on REAL measured per-symbol spreads and REAL funding rather than on a flat assumption.
+
+[data] loading daily panels from the on-disk hourly bars ...
+   daily bars      : 2038  (2021-01-01 .. 2026-07-31, 5.58 y)
+   calendar weeks  : 292
+   symbols (gate)  : ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'DOGEUSDT', 'XRPUSDT', 'SOLUSDT', 'FILUSDT', 'KNCUSDT', 'THETAUSDT']
+   symbols (robust): +LTCUSDT (perp only, proxied half-spread)
+   BTCUSDT    funding settlements used  6114 /  6210 in file   spot_missing_days=0 min_bars_in_day=20
+   ETHUSDT    funding settlements used  6114 /  6210 in file   spot_missing_days=0 min_bars_in_day=20
+   BNBUSDT    funding settlements used  6114 /  6117 in file   spot_missing_days=0 min_bars_in_day=20
+   DOGEUSDT   funding settlements used  6114 /  6117 in file   spot_missing_days=0 min_bars_in_day=20
+   XRPUSDT    funding settlements used  6114 /  6117 in file   spot_missing_days=0 min_bars_in_day=20
+   SOLUSDT    funding settlements used  6189 /  6192 in file   spot_missing_days=0 min_bars_in_day=20
+   FILUSDT    funding settlements used  6114 /  6117 in file   spot_missing_days=0 min_bars_in_day=20
+   KNCUSDT    funding settlements used  6114 /  6117 in file   spot_missing_days=0 min_bars_in_day=20
+   THETAUSDT  funding settlements used  6114 /  6117 in file   spot_missing_days=0 min_bars_in_day=20
+   LTCUSDT    funding settlements used  6114 /  6236 in file   spot: N/A
+
+[costs] perp ROUND-TRIP cost in bp of notional, per symbol:
+   OPTIMISTIC   min 10.25  mean 11.22  max 12.71 bp   BTC=10.25 ETH=11.34 BNB=10.40 DOGE=11.09 XRP=10.45 SOL=11.87 FIL=11.83 KNC=12.71 THETA=11.06
+   TYPICAL      min 12.51  mean 14.45  max 17.42 bp   BTC=12.51 ETH=14.68 BNB=12.79 DOGE=14.18 XRP=12.90 SOL=15.73 FIL=15.66 KNC=17.42 THETA=14.13
+   PESSIMISTIC  min 15.02  mean 18.89  max 24.85 bp   BTC=15.02 ETH=19.36 BNB=15.59 DOGE=18.36 XRP=15.80 SOL=21.46 FIL=21.32 KNC=24.85 THETA=18.26
+   MAKER_FLOOR  min  4.00  mean  4.00  max  4.00 bp   BTC=4.00 ETH=4.00 BNB=4.00 DOGE=4.00 XRP=4.00 SOL=4.00 FIL=4.00 KNC=4.00 THETA=4.00
+
+[signal] building the FROZEN (L=28, H=5) trend sign, all phases ...
+
+[bug-check A] runtime no-look-ahead assertion on every position path ...
+   violations (src_day >= position_day) : 0
+   minimum realised lag (position_day - signal_day) : 2 days (spec requires >= 2)
+
+[bug-check B] engine off-by-one + accounting on an ANALYTIC synthetic series ...
+   first live day       : 30  (expected 30)
+   trades               : 1  (expected 1 -- sign never flips)
+   gross sum(ret)       : 0.1700850283   engine gross: 0.1700850283
+   cost charged         : 0.0010000000  (expected 0.0010000000)
+   flip test            : 3 trades, cost 0.0030000000 (expected 3 trades, 0.0030000000)
+
+[bug-check C] funding sign convention ...
+   realised funding paid by a PERMANENT 1x LONG perp, annualised, per symbol:
+     BTCUSDT     +10.90 %/yr  (positive = the long PAYS)
+     ETHUSDT     +11.65 %/yr  (positive = the long PAYS)
+     BNBUSDT      -0.59 %/yr  (positive = the long PAYS)
+     DOGEUSDT    +12.78 %/yr  (positive = the long PAYS)
+     XRPUSDT     +13.11 %/yr  (positive = the long PAYS)
+     SOLUSDT      +0.79 %/yr  (positive = the long PAYS)
+     FILUSDT     +12.64 %/yr  (positive = the long PAYS)
+     KNCUSDT      +5.77 %/yr  (positive = the long PAYS)
+     THETAUSDT   +12.53 %/yr  (positive = the long PAYS)
+
+========================================================================================================
+PRIMARY ARM  TSM_L28_H5_nonoverlap_phase0   venue=perp   universe=9 symbols   gate scenario = TYPICAL
+========================================================================================================
+  perp/OPTIMISTIC                              Sharpe  +0.801 CI[-0.031,+1.645]  PF  1.578 CI[1.026,2.299]  trades   666  win  41.4%  annR  +45.57%  gate=FAIL
+  perp/TYPICAL                                 Sharpe  +0.793 CI[-0.040,+1.639]  PF  1.571 CI[1.021,2.288]  trades   666  win  41.4%  annR  +45.15%  gate=FAIL
+  perp/PESSIMISTIC                             Sharpe  +0.783 CI[-0.051,+1.631]  PF  1.561 CI[1.015,2.273]  trades   666  win  41.3%  annR  +44.58%  gate=FAIL
+  perp/MAKER_FLOOR                             Sharpe  +0.817 CI[-0.013,+1.660]  PF  1.594 CI[1.036,2.324]  trades   666  win  41.6%  annR  +46.51%  gate=FAIL
+  perp/ZERO_COST                               Sharpe  +0.827 CI[-0.004,+1.669]  PF  1.603 CI[1.042,2.337]  trades   666  win  41.7%  annR  +47.04%  gate=FAIL
+
+   cost drag  (TYPICAL): +1.897 %/yr of gross notional
+   funding drag(TYPICAL): +5.261 %/yr (positive = the book PAID funding)
+   mean gross exposure  : 0.9853   mean NET exposure: -0.0942
+
+   per-symbol (TYPICAL):
+   symbol      trades   rt/yr   win%  meanNet_bp  holdD  longDayFrac   netSum%
+   BTCUSDT         79    14.1   36.7        26.0   25.4        0.500    +20.51
+   ETHUSDT         77    13.8   35.1        89.5   26.1        0.495    +68.94
+   BNBUSDT         95    17.0   41.1       226.0   21.1        0.517   +214.71
+   DOGEUSDT        70    12.5   41.4       683.7   28.7        0.424   +478.58
+   XRPUSDT         79    14.1   39.2       167.8   25.4        0.438   +132.53
+   SOLUSDT         64    11.5   48.4       909.8   31.4        0.478   +582.30
+   FILUSDT         72    12.9   37.5       396.9   27.9        0.373   +285.76
+   KNCUSDT         66    11.8   48.5        67.6   30.4        0.415    +44.60
+   THETAUSDT       64    11.5   48.4       688.8   31.4        0.370   +440.84
+
+[gate 3] OOS by calendar year -- PRIMARY / perp / TYPICAL
+   year    weeks   days  trades      PnL%   Sharpe      PF    annR%   win%
+   2021       53    367      77   +225.10   +3.176   6.534  +223.87   63.6
+   2022       52    364     136     -5.17   -0.082   1.068    -5.19   30.9
+   2023       52    364     113    +11.02   +0.277   0.606   +11.05   35.4
+   2024       53    371     138    +16.46   +0.301   1.849   +16.20   42.8
+   2025       52    364     122    +15.85   +0.279   0.933   +15.90   40.2
+   2026       30    208      80    -11.18   -0.425   1.020   -19.63   46.2
+   years with PF > 1.0 : 4 / 6
+
+[gate 5] fluke-window check -- drop the single BEST calendar year and re-clear
+   best year by PnL     : 2021 (PnL +225.10%)
+   ex-2021            : Sharpe +0.111 CI[-0.752,+0.874]  PF 1.112 CI[0.706,1.637]  gate=FAIL
+   best year by Sharpe  : 2021 -> ex-2021: Sharpe +0.111 (CIlo -0.752)  PF 1.112 (CIlo 0.706)
+
+[bug-check D2] concentration -- is the whole result a handful of observations?
+   share of total P&L by year: 2021:+89.3%  2022:-2.1%  2023:+4.4%  2024:+6.5%  2025:+6.3%  2026:-4.4%   (total +252.1%)
+   top  1 trades =   11.0% of NET P&L,    4.0% of GROSS winnings
+   top  3 trades =   30.2% of NET P&L,   11.0% of GROSS winnings
+   top  5 trades =   44.3% of NET P&L,   16.1% of GROSS winnings
+   top 10 trades =   73.7% of NET P&L,   26.8% of GROSS winnings
+   top 20 trades =  108.4% of NET P&L,   39.4% of GROSS winnings
+   the 5 single largest trades: DOGE +249% (exit 2021-05-30), FIL +224% (exit 2021-04-30), BNB +212% (exit 2021-03-26), SOL +166% (exit 2021-10-07), THETA +155% (exit 2021-04-25)
+   rolling 12-month Sharpe: min -1.61  median +0.33  max +3.54   fraction of days with rolling Sharpe > 0: 64.6%
+
+[bug-check F2] profit-factor definition cross-check
+   trade-level PF (GATE definition) : 1.5708
+   daily-bar-level PF (cross-check) : 1.1297
+   by-year daily-level PF (immune to the exit-week bucketing artifact):
+     2021: daily PF  1.620   (trade-level PF was  6.534)
+     2022: daily PF  0.979   (trade-level PF was  1.068)
+     2023: daily PF  1.038   (trade-level PF was  0.606)
+     2024: daily PF  1.082   (trade-level PF was  1.849)
+     2025: daily PF  1.031   (trade-level PF was  0.933)
+     2026: daily PF  0.894   (trade-level PF was  1.020)
+
+[economics] funding decomposition -- which side of the carry is the trend on?
+   long  days   8172 (45.2%): funding PAID +6.73 %/yr of book notional
+   short days   9900 (54.8%): funding PAID -1.47 %/yr of book notional
+   total funding drag +5.26 %/yr vs transaction-cost drag +1.90 %/yr -- funding, not commission, is this strategy's dominant friction.
+
+[post-fluke arm] the FROZEN rule re-run with the fluke year 2021 removed, all cost scenarios -- this is the honest 'would it have worked since then' number
+   ex-2021 perp/OPTIMISTIC   Sharpe  +0.119 CI[-0.744,+0.881]  PF  1.118 CI[0.709,1.645]  annR   +6.34%  gate=FAIL
+   ex-2021 perp/TYPICAL      Sharpe  +0.111 CI[-0.752,+0.874]  PF  1.112 CI[0.706,1.637]  annR   +5.89%  gate=FAIL
+   ex-2021 perp/PESSIMISTIC  Sharpe  +0.099 CI[-0.764,+0.864]  PF  1.105 CI[0.700,1.627]  annR   +5.29%  gate=FAIL
+   ex-2021 perp/MAKER_FLOOR  Sharpe  +0.138 CI[-0.724,+0.897]  PF  1.130 CI[0.717,1.662]  annR   +7.35%  gate=FAIL
+   ex-2021 perp/ZERO_COST    Sharpe  +0.149 CI[-0.712,+0.906]  PF  1.137 CI[0.722,1.671]  annR   +7.92%  gate=FAIL
+
+[gate 4b] moving-block length sensitivity (primary / TYPICAL)
+   block  4 w  Sharpe CI[-0.040,+1.639]  PF CI[1.021,2.288]  FAIL
+   block  2 w  Sharpe CI[-0.021,+1.642]  PF CI[1.082,2.222]  FAIL
+   block  8 w  Sharpe CI[-0.129,+1.647]  PF CI[0.997,2.346]  FAIL
+   block 13 w  Sharpe CI[-0.186,+1.631]  PF CI[0.968,2.390]  FAIL
+
+[MANDATORY DIAGNOSTIC -- Grobys & Shahzad 2026] Hill tail index on the realised strategy return series
+   portfolio daily net, top 5% tail: k= 100  alpha=3.302 +/- 0.330  CI[2.655,3.949]   variance-undefined NOT excluded: False
+   portfolio daily net, top 10% tail: k= 200  alpha=2.880 +/- 0.204  CI[2.481,3.279]   variance-undefined NOT excluded: False
+   per-symbol trend-return alpha (top 5% tail): BTC=3.12  ETH=3.39  BNB=2.51  DOGE=2.21  XRP=2.28  SOL=3.14  FIL=2.53  KNC=2.60  THETA=3.26
+   => portfolio variance-undefined not excluded: False
+   => per-symbol series that cannot exclude infinite variance: ['DOGEUSDT', 'XRPUSDT']
+   => PORTFOLIO series: alpha CI EXCLUDES 2 in both tail fractions, so the variance -- hence the Sharpe ratio -- IS a well-defined population quantity for the series the gate is computed on.  Per-SYMBOL series that cannot exclude infinite variance: ['DOGEUSDT', 'XRPUSDT']. Diversification across 9 symbols is what lifts the portfolio tail index above 2; the single-name Sharpes in this file are therefore the unreliable ones, not the portfolio Sharpe.
+
+[benchmark] equal-weighted LONG-ONLY buy-and-hold on the same 9 perps (real funding paid, one round trip, TYPICAL costs)
+  BUY&HOLD perp/TYPICAL                        Sharpe  +0.675 CI[-0.258,+1.591]  PF 30.208 CI[30.208,30.208]  trades     9  win  77.8%  annR  +52.42%  gate=FAIL
+   OLS  strat_daily = alpha + beta * bh_daily :  beta -0.1144   alpha +51.15 %/yr (t=+2.15)   R2 0.024
+   beta-neutralised (rp - beta*rb) Sharpe: +0.910
+
+[structural break -- Detzel et al. 2021 decay claim] per-year statistic vs year
+   sharpe      slope/yr -0.4829  r=-0.695  p=0.125  decaying=True
+   pf          slope/yr -0.7637  r=-0.633  p=0.178  decaying=True
+   ann_return  slope/yr -0.3283  r=-0.675  p=0.141  decaying=True
+   half 2021-2023  Sharpe +1.291 (CIlo +0.131)  PF 1.810 (CIlo 1.057)  annR +76.98%
+   half 2024-2026  Sharpe +0.153 (CIlo -0.978)  PF 1.318 (CIlo 0.659)  annR +8.18%
+
+[secondary] phase fan -- the 5 non-overlapping formation offsets (perp/TYPICAL)
+  phase 0 (PRIMARY)                            Sharpe  +0.793 CI[-0.040,+1.639]  PF  1.571 CI[1.021,2.288]  trades   666  win  41.4%  annR  +45.15%  gate=FAIL
+        -> gate5 ex-2021: Sharpe +0.111 CI[-0.752,+0.874]  PF 1.112 CI[0.706,1.637]  gate5=FAIL  BOTH GATES=FAIL
+  phase 1                                      Sharpe  +1.006 CI[+0.236,+1.796]  PF  1.711 CI[1.176,2.427]  trades   675  win  43.4%  annR  +54.68%  gate=PASS
+        -> gate5 ex-2021: Sharpe +0.416 CI[-0.402,+1.082]  PF 1.315 CI[0.873,1.872]  gate5=FAIL  BOTH GATES=FAIL
+  phase 2                                      Sharpe  +1.103 CI[+0.264,+1.945]  PF  1.821 CI[1.226,2.588]  trades   677  win  43.4%  annR  +61.82%  gate=PASS
+        -> gate5 ex-2021: Sharpe +0.510 CI[-0.370,+1.309]  PF 1.373 CI[0.896,2.018]  gate5=FAIL  BOTH GATES=FAIL
+  phase 3                                      Sharpe  +0.968 CI[+0.142,+1.823]  PF  1.723 CI[1.135,2.505]  trades   648  win  43.4%  annR  +54.74%  gate=PASS
+        -> gate5 ex-2021: Sharpe +0.681 CI[-0.116,+1.432]  PF 1.553 CI[0.956,2.405]  gate5=FAIL  BOTH GATES=FAIL
+  phase 4                                      Sharpe  +0.977 CI[+0.204,+1.756]  PF  1.805 CI[1.206,2.594]  trades   651  win  45.3%  annR  +55.70%  gate=PASS
+        -> gate5 ex-2021: Sharpe +0.693 CI[-0.107,+1.416]  PF 1.592 CI[0.978,2.417]  gate5=FAIL  BOTH GATES=FAIL
+   phase dispersion: Sharpe +0.793..+1.103 (mean +0.969)   PF 1.571..1.821 (mean 1.726)
+   phases passing gate 4 only: 4/5;  passing gate 4 AND gate 5: 0/5
+   READ THIS CAREFULLY: the formation PHASE is a pure nuisance parameter -- it carries no economic content, only which of 5 equivalent day-offsets the 5-day grid starts on.  The gate-4 outcome nevertheless FLIPS across it (4/5 pass, and the pre-registered phase 0 is the WORST of the five).  A Sharpe spread of 0.309 from a parameter with no economic content is LARGER than the distance from the gate boundary, which is itself decisive evidence that the gate-4 result here is noise-dominated, whichever side of the line it lands on.
+
+[secondary] Jegadeesh-Titman OVERLAPPING construction (5 sub-books of 1/5 capital)
+  JT-overlap perp/OPTIMISTIC                   Sharpe  +1.028 CI[+0.243,+1.851]  PF  1.731 CI[1.202,2.418]  trades  3317  win  43.4%  annR  +54.83%  gate=PASS
+        -> gate5 ex-2021: Sharpe +0.517 CI[-0.302,+1.241]  PF 1.380 CI[0.918,1.985]  gate5=FAIL  BOTH GATES=FAIL
+  JT-overlap perp/TYPICAL                      Sharpe  +1.020 CI[+0.235,+1.844]  PF  1.723 CI[1.197,2.407]  trades  3317  win  43.4%  annR  +54.42%  gate=PASS
+        -> gate5 ex-2021: Sharpe +0.508 CI[-0.313,+1.233]  PF 1.373 CI[0.913,1.975]  gate5=FAIL  BOTH GATES=FAIL
+   cost drag: non-netted +1.893 %/yr vs netted +1.887 %/yr (the reported arm is the conservative non-netted one)
+  JT-overlap perp/PESSIMISTIC                  Sharpe  +1.009 CI[+0.224,+1.835]  PF  1.713 CI[1.189,2.393]  trades  3317  win  43.3%  annR  +53.84%  gate=PASS
+        -> gate5 ex-2021: Sharpe +0.496 CI[-0.327,+1.221]  PF 1.364 CI[0.908,1.962]  gate5=FAIL  BOTH GATES=FAIL
+  JT-overlap perp/ZERO_COST                    Sharpe  +1.055 CI[+0.273,+1.878]  PF  1.759 CI[1.221,2.456]  trades  3317  win  43.7%  annR  +56.31%  gate=PASS
+        -> gate5 ex-2021: Sharpe +0.548 CI[-0.268,+1.268]  PF 1.404 CI[0.934,2.021]  gate5=FAIL  BOTH GATES=FAIL
+
+[secondary] 10-symbol universe (+LTCUSDT, perp only, PROXIED half-spread)
+  10-symbol perp/TYPICAL                       Sharpe  +0.708 CI[-0.109,+1.550]  PF  1.492 CI[0.980,2.159]  trades   757  win  41.0%  annR  +39.75%  gate=FAIL
+
+[secondary] SPOT venue
+  spot LONG-ONLY+cash /TYPICAL                 Sharpe  +1.096 CI[-0.006,+2.200]  PF  2.261 CI[1.087,4.275]  trades   335  win  42.4%  annR  +46.81%  gate=FAIL
+  spot LONG/SHORT (VIP-0 borrow) /TYPICAL      Sharpe  +0.756 CI[-0.133,+1.657]  PF  1.518 CI[0.960,2.252]  trades   666  win  40.4%  annR  +42.95%  gate=FAIL
+
+[secondary] alternative trend definition -- Detzel et al. (2021) P_t / MA_k(t), pre-registered k=28
+  MA-ratio k=28 perp/TYPICAL                   Sharpe  +0.864 CI[+0.053,+1.691]  PF  1.583 CI[1.112,2.169]  trades   787  win  38.8%  annR  +52.23%  gate=PASS
+    MA k=  5 (sensitivity, never a headline)   Sharpe  +0.221 CI[-0.628,+1.125]  PF  1.078 CI[0.800,1.457]  trades  1788  win  40.9%  annR  +13.95%  gate=FAIL
+    MA k= 10 (sensitivity, never a headline)   Sharpe  +0.466 CI[-0.387,+1.341]  PF  1.198 CI[0.857,1.659]  trades  1481  win  38.7%  annR  +29.11%  gate=FAIL
+    MA k= 20 (sensitivity, never a headline)   Sharpe  +0.393 CI[-0.484,+1.268]  PF  1.190 CI[0.816,1.694]  trades  1006  win  35.8%  annR  +23.81%  gate=FAIL
+    MA k= 28 (sensitivity, never a headline)   Sharpe  +0.864 CI[+0.053,+1.691]  PF  1.583 CI[1.112,2.169]  trades   787  win  38.8%  annR  +52.23%  gate=PASS
+    MA k= 50 (sensitivity, never a headline)   Sharpe  +0.518 CI[-0.339,+1.336]  PF  1.394 CI[0.907,1.952]  trades   550  win  34.2%  annR  +29.44%  gate=FAIL
+    MA k=100 (sensitivity, never a headline)   Sharpe  +0.121 CI[-0.694,+0.919]  PF  1.106 CI[0.623,1.716]  trades   364  win  32.1%  annR   +6.86%  gate=FAIL
+   MA arm gate-5 fluke check: best year 2021 (PnL +198.3%) -> ex-2021 Sharpe +0.362 CI[-0.521,+1.157]  PF 1.227 CI[0.843,1.768]  gate=FAIL
+   NOTE: the pre-registered k=28 is also the ARGMAX of the k fan {5: 0.22089983865744944, 10: 0.4664911438979291, 20: 0.3929382835637096, 28: 0.864072691910508, 50: 0.517780200656341, 100: 0.12137252082291616} -- a pre-registered value landing on the fan maximum is exactly the pattern a selection-luck 'PASS' produces, so this arm's gate-4 PASS is NOT treated as evidence of an edge.
+
+[secondary] WALK-FORWARD (L,H) -- re-selected each Jan 1 on STRICTLY PRIOR data only, L in 1..56, H in 1..10
+   grid built: 560 (L,H) combinations
+   2022: selected L=27 H= 9 (prior-only Sharpe +3.317 on 307 days)
+   2023: selected L=26 H= 7 (prior-only Sharpe +1.825 on 672 days)
+   2024: selected L=26 H= 7 (prior-only Sharpe +1.470 on 1037 days)
+   2025: selected L=32 H= 2 (prior-only Sharpe +1.352 on 1403 days)
+   2026: selected L=30 H= 4 (prior-only Sharpe +1.198 on 1768 days)
+  WALK-FWD (L,H) perp/TYPICAL 2022+            Sharpe  +0.243 CI[-0.625,+1.098]  PF  1.145 CI[0.741,1.660]  trades   602  win  41.5%  annR  +12.84%  gate=FAIL
+  FROZEN (28,5) same era 2022+ (like-for-like) Sharpe  +0.121 CI[-0.757,+0.931]  PF  1.108 CI[0.711,1.628]  trades   590  win  38.5%  annR   +6.43%  gate=FAIL
+
+[negative control] placebo: random +/-1 signs on the SAME formation schedule (500 reps, so turnover geometry is held fixed)
+   placebo Sharpe: mean -0.141  p5 -0.824  p95 +0.493   REAL +0.793 = 99.2th pctile
+   placebo PF    : mean 0.978   p5 0.867  p95 1.091    REAL 1.571 = 100.0th pctile
+   -- and the SAME placebo test with the fluke year 2021 REMOVED (this is the question the fluke check actually poses):
+   placebo Sharpe ex-2021: mean -0.164  p5 -0.918  p95 +0.567   REAL +0.111 = 71.6th pctile
+   placebo PF     ex-2021: mean 0.975   p5 0.853  p95 1.101    REAL 1.112 = 96.8th pctile
+
+[negative control] deliberate LOOK-AHEAD TRAP: the same rule but the position for day j uses sign(r_L(j)) itself (knows day j's own close).
+  LOOK-AHEAD TRAP (cheating, must be far better) Sharpe  +1.318 CI[+0.488,+2.158]  PF  2.183 CI[1.405,3.301]  trades   666  win  46.1%  annR  +78.34%  gate=PASS
+   trap beats the causal arm by +0.525 Sharpe. As expected -- the causal pipeline is NOT leaking.
+
+[negative control] wrong-sign funding arm (funding_sign = -1) -- must move the P&L in the opposite direction by ~2x the funding drag
+  WRONG-SIGN funding (diagnostic)              Sharpe  +0.973 CI[+0.067,+1.901]  PF  1.690 CI[1.067,2.521]  trades   666  win  41.4%  annR  +55.67%  gate=PASS
+   PnL delta +58.74%  vs 2x funding drag +58.74%  (these must match; they are the same quantity computed two ways)
+
+[negative control] cost monotonicity across scenarios (must be strictly decreasing in cost)
+   ZERO_COST    total PnL  +262.68%   Sharpe +0.827   PF 1.603
+   MAKER_FLOOR  total PnL  +259.72%   Sharpe +0.817   PF 1.594
+   OPTIMISTIC   total PnL  +254.42%   Sharpe +0.801   PF 1.578
+   TYPICAL      total PnL  +252.08%   Sharpe +0.793   PF 1.571
+   PESSIMISTIC  total PnL  +248.89%   Sharpe +0.783   PF 1.561
+   strictly monotone decreasing in cost: True
+
+[bug-check E] universe construction and survivorship -- DISCLOSED, not cured
+   The 9 gate symbols were fixed by the candidate spec, and every one of them was already listed on Binance USDT-M before 2021-01-01 (all have a complete 2038-day history from the first day of the sample), so there is no in-sample selection on returns and no backfill.  BUT the list is a 2026 SURVIVOR set: perps that were listed in 2021 and later delisted are absent from this desktop entirely.  For a LONG/SHORT trend rule the sign of that bias is not obvious a priori -- a delisted coin usually trends DOWN hard, which a short-side trend rule would have PROFITED from -- so survivorship here plausibly makes the reported result CONSERVATIVE rather than flattering.  It is disclosed either way; it cannot be fixed without a delisted-symbol archive that does not exist locally.
+   Ex-ante-ness of (L,H): FROZEN at the source paper's published (28,5) before any number in this file existed.  No full-sample (L,H) scan was run; the only (L,H) search is the walk-forward arm, which uses strictly prior data and is labelled SECONDARY.
+
+========================================================================================================
+VERDICT
+========================================================================================================
+  GATE ARM        : TSM_L28_H5_nonoverlap_phase0 / perp / TYPICAL / 9 symbols
+  Sharpe          : +0.7933  95% CI [-0.0402, +1.6388]
+  Profit factor   : 1.5708  95% CI [1.0214, 2.2880]
+  Annualised ret  : +45.15 %/yr   trades 666  (13.3 round trips / symbol / yr)
+  gate 4 (both CI exclude breakeven) : FAIL   [Sharpe CI low -0.0402 must be > 0; PF CI low 1.0214 must be > 1]
+  gate 5 (fluke: drop best year)     : FAIL   [ex-2021: Sharpe +0.111 CI low -0.752; PF 1.112 CI low 0.706]
+  CLEARS BAR      : False
+
+  WHY IT FAILS, in one line: the cost geometry argument was CORRECT -- transaction cost is only 1.90 %/yr and ZERO_COST barely improves the Sharpe (+0.827 vs +0.793) -- so unlike this thread's two earlier momentum candidates this one did NOT die on turnover. It dies because 2021 contributes 89% of the entire P&L and the remaining 5 years are indistinguishable from zero (ex-2021 Sharpe +0.111, PF 1.112, both CIs straddling breakeven).
+
+  TWO-GATE SCOREBOARD (an arm counts only if it clears gate 4 AND gate 5):
+    PRIMARY TSM_L28_H5_nonoverlap_phase0 perp/TYPICAL gate4=FAIL  gate5=FAIL  ->  does NOT clear
+    phase 0 (nuisance offset)                        gate4=FAIL  gate5=FAIL  ->  does NOT clear
+    phase 1 (nuisance offset)                        gate4=PASS  gate5=FAIL  ->  does NOT clear
+    phase 2 (nuisance offset)                        gate4=PASS  gate5=FAIL  ->  does NOT clear
+    phase 3 (nuisance offset)                        gate4=PASS  gate5=FAIL  ->  does NOT clear
+    phase 4 (nuisance offset)                        gate4=PASS  gate5=FAIL  ->  does NOT clear
+    SECONDARY JT-overlap perp/OPTIMISTIC             gate4=PASS  gate5=FAIL  ->  does NOT clear
+    SECONDARY JT-overlap perp/TYPICAL                gate4=PASS  gate5=FAIL  ->  does NOT clear
+    SECONDARY JT-overlap perp/PESSIMISTIC            gate4=PASS  gate5=FAIL  ->  does NOT clear
+    SECONDARY MA-ratio k=28 perp/TYPICAL             gate4=PASS  gate5=FAIL  ->  does NOT clear
+    arms clearing BOTH gates: 0 / 10   (gate 4 alone: 8 / 10)
+    Every arm that clears gate 4 fails gate 5 on the SAME year, 2021. The gate-4 passes are not independent evidence -- they are the same 2021 P&L re-sliced.

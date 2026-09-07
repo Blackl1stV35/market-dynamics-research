@@ -1,0 +1,380 @@
+====================================================================================================
+BTC/ETH SHORT-VARIANCE PREMIUM ON DERIBIT DVOL -- full-rigor empirical test
+====================================================================================================
+MANDATORY DISCLOSURE: this is a VARIANCE-SWAP-EQUIVALENT, not the literal
+delta-hedged straddle the Deribit article backtests.  No historical Deribit
+option chain exists locally and expired-instrument quotes are not retrievable
+from the API, so the replicating portfolio (ladder, prices, spreads) is
+reconstructed from ONE real chain snapshot (2026-08-23) rescaled to each date's
+real DVOL.  The discretisation gap between a delta-hedged straddle and a true
+variance swap is a MODELLING APPROXIMATION.  ARM 2 below measures it directly.
+
+COST BASIS: https://support.deribit.com/hc/en-us/articles/25944746248989-Fees -- page 'Updated August 17, 2026', retrieved 2026-08-23, STANDARD (non-VIP) tier; transcribed verbatim in p19g_costs.py and imported here unmodified.  Re-affirmed as the cost basis for this run on 2026-09-07 (today).  options maker = taker = 3.0 bp of the UNDERLYING, capped at 12.5 % of the option's value; delivery 1.5 bp with the same cap; futures/perp maker 1.5 bp, taker 3.5 bp; option tick 0.0001 BTC.  Measured median relative option spread on the live 2026-08-23 chain: 2.53 %.
+
+----------------------------------------------------------------------------------------------------
+[S] SETUP -- real chain snapshot, smile calibration, and trade-size realism
+----------------------------------------------------------------------------------------------------
+  BTC: expiry 25SEP26 (33d), F=77386.76, 65 OTM strikes, moneyness 0.388..4.135, ATM IV 39.94, chain OI 128,686 contracts
+      normalised smile shape: z in [-7.9,+11.8], wing lift 3.51x ATM;  quoted rel-spread median 0.196  (p19g measured 2.53 % chain-wide: 0.0253)
+  ETH: expiry 25SEP26 (33d), F=2425.39, 64 OTM strikes, moneyness 0.412..6.597, ATM IV 53.87, chain OI 573,729 contracts
+      normalised smile shape: z in [-5.5,+11.6], wing lift 3.06x ATM;  quoted rel-spread median 0.348  (p19g measured 2.53 % chain-wide: 0.0253)
+
+  smile-model validation (calibrate lambda to the DVOL of the chain's own date):
+      BTC: DVOL(2026-08-23) = 42.27 -> calibrated ATM lambda = 36.93  vs quoted ATM IV 39.94  (-7.5 % error)
+      ETH: DVOL(2026-08-23) = 57.01 -> calibrated ATM lambda = 51.42  vs quoted ATM IV 53.87  (-4.6 % error)
+
+----------------------------------------------------------------------------------------------------
+[D] DATA PANEL
+----------------------------------------------------------------------------------------------------
+  BTC: 1956 aligned daily obs 2021-03-24 .. 2026-07-31; 1926 usable entries (last 2026-07-01); DVOL mean 60.51 sd 18.72 range [32.38,156.20]
+      carry (real Binance funding, trailing-30d, causal): mean +8.54 %/yr, range [-3.9,+65.9]
+  ETH: 1956 aligned daily obs 2021-03-24 .. 2026-07-31; 1926 usable entries (last 2026-07-01); DVOL mean 74.53 sd 22.64 range [30.69,193.37]
+      carry (real Binance funding, trailing-30d, causal): mean +8.54 %/yr, range [-21.6,+81.6]
+  NOTE gate 2: DVOL runs to 2026-08-23 but the local spot history stops
+       2026-07-31, so the panel is bounded by the UNDERLYING, not by DVOL.
+       No data was fetched for this run; the span is the full local overlap.
+
+----------------------------------------------------------------------------------------------------
+[W] RAW WEDGE (no costs, no sizing) -- what the mechanism actually looks like
+----------------------------------------------------------------------------------------------------
+  BTC: n=1926 overlapping windows, IV>RV on 72.5 % of days, mean VRP +8.74 vol points
+      2021: n= 283  mean VRP +17.89  IV>RV  88.3 %
+      2022: n= 365  mean VRP +12.30  IV>RV  66.6 %
+      2023: n= 365  mean VRP  +6.48  IV>RV  71.2 %
+      2024: n= 366  mean VRP  +6.97  IV>RV  72.1 %
+      2025: n= 365  mean VRP  +6.60  IV>RV  71.8 %
+      2026: n= 182  mean VRP  -0.27  IV>RV  64.8 %
+  ETH: n=1926 overlapping windows, IV>RV on 64.2 % of days, mean VRP +4.63 vol points
+      2021: n= 283  mean VRP +11.50  IV>RV  80.2 %
+      2022: n= 365  mean VRP  +8.79  IV>RV  62.2 %
+      2023: n= 365  mean VRP  +5.59  IV>RV  72.3 %
+      2024: n= 366  mean VRP  +3.26  IV>RV  59.8 %
+      2025: n= 365  mean VRP  -2.77  IV>RV  52.1 %
+      2026: n= 182  mean VRP  +1.23  IV>RV  59.9 %
+  (2026's NEGATIVE mean with a still-~65 % hit rate is the classic short-vol
+   asymmetry -- win often, lose big.  It is NOT dropped; gates 4 and 5 price it.)
+
+====================================================================================================
+[1] PRIMARY -- non-overlapping 30-day rolls, flat variance notional, phase 0,
+    idealised variance-swap payoff (the extracted rule verbatim), real costs.
+====================================================================================================
+    trade size: N_var = $50,000 per unit annualised variance (vega ~ $600 per vol point at a 60-vol strike);
+    capital base for the % figures = 5.25 x N_var x mean K_var = $105,323 (BTC) / $159,278 (ETH)  -- a CONSTANT, so it
+    leaves Sharpe and PF unchanged; it exists only to make the level readable.
+    PORTFOLIO = equal RISK CAPITAL in each name (each leg's P&L is divided by
+    its own capital base first, then averaged 50/50), not equal variance notional.
+
+  cost arm: OPTIMISTIC
+    BTC                                n=  65  Sharpe  +1.41 [ +0.77, +2.14]   PF  3.586 [ 1.950, 7.552]   PASS
+    ETH                                n=  65  Sharpe  +0.47 [ -0.11, +1.45]   PF  1.531 [ 0.901, 3.451]   FAIL
+    PORTFOLIO (50/50 BTC+ETH)          n=  65  Sharpe  +0.95 [ +0.35, +1.81]   PF  2.305 [ 1.351, 4.961]   PASS
+
+  cost arm: TYPICAL  <-- HEADLINE
+    BTC                                n=  65  Sharpe  +1.17 [ +0.50, +1.90]   PF  2.824 [ 1.535, 5.689]   PASS
+    ETH                                n=  65  Sharpe  +0.30 [ -0.31, +1.25]   PF  1.316 [ 0.763, 2.921]   FAIL
+    PORTFOLIO (50/50 BTC+ETH)          n=  65  Sharpe  +0.73 [ +0.11, +1.58]   PF  1.902 [ 1.102, 3.954]   PASS
+
+  cost arm: PESSIMISTIC
+    BTC                                n=  65  Sharpe  +0.37 [ -0.42, +1.10]   PF  1.366 [ 0.703, 2.554]   FAIL
+    ETH                                n=  65  Sharpe  -0.28 [ -1.00, +0.57]   PF  0.766 [ 0.403, 1.643]   FAIL
+    PORTFOLIO (50/50 BTC+ETH)          n=  65  Sharpe  +0.02 [ -0.71, +0.82]   PF  1.013 [ 0.545, 1.994]   FAIL
+
+  cost arm: ZERO-COST (diagnostic, NOT gate-eligible)
+    BTC                                n=  65  Sharpe  +1.53 [ +0.91, +2.27]   PF  4.064 [ 2.211, 8.902]   PASS
+    ETH                                n=  65  Sharpe  +0.57 [ -0.00, +1.57]   PF  1.673 [ 0.997, 3.833]   FAIL
+    PORTFOLIO (50/50 BTC+ETH)          n=  65  Sharpe  +1.06 [ +0.48, +1.94]   PF  2.557 [ 1.514, 5.594]   PASS
+
+  cost decomposition, headline arm, per unit variance notional (mean per trade):
+    BTC: gross +0.12776   fee 0.00956   spread 0.01712   delivery 0.00046   futures 0.00592   TOTAL 0.03306   (25.9 % of gross)
+        strip: 63 strikes, 52.0 contracts at N_var=$50,000 (vs 128,686 OI on the real 33d chain = 0.040 %); fee capped at 12.5 %-of-premium on 40 % of strikes
+        premium actually received by the TRUNCATED tradeable strip: 0.41079 vs idealised K_var 0.43451 (-5.5 %)
+    ETH: gross +0.08201   fee 0.01049   spread 0.02046   delivery 0.00058   futures 0.00805   TOTAL 0.03958   (48.3 % of gross)
+        strip: 62 strikes, 50.0 contracts at N_var=$50,000 (vs 573,729 OI on the real 33d chain = 0.009 %); fee capped at 12.5 %-of-premium on 49 % of strikes
+        premium actually received by the TRUNCATED tradeable strip: 0.62551 vs idealised K_var 0.64748 (-3.4 %)
+
+====================================================================================================
+[3] OOS BY CALENDAR YEAR -- headline arm, non-overlapping monthly, flat-N
+====================================================================================================
+  BTC:
+        year    n    total%    mean%   Sharpe       PF    win%
+        2021   10    155.01    15.50     3.17    7.489    90.0
+        2022   12    106.42     8.87     1.45    3.228    50.0
+        2023   12     10.19     0.85     0.61    1.560    66.7
+        2024   12     23.60     1.97     0.98    1.967    58.3
+        2025   13     13.56     1.04     1.00    1.955    61.5
+        2026    6    -16.55    -2.76    -0.76    0.479    66.7
+  ETH:
+        year    n    total%    mean%   Sharpe       PF    win%
+        2021   10     71.88     7.19     0.85    2.005    90.0
+        2022   12     61.49     5.12     0.87    1.902    58.3
+        2023   12     13.60     1.13     1.60    3.650    75.0
+        2024   12      0.71     0.06     0.04    1.027    58.3
+        2025   13    -49.01    -3.77    -1.71    0.286    38.5
+        2026    6    -12.10    -2.02    -0.52    0.647    66.7
+  PORT:
+        year    n    total%    mean%   Sharpe       PF    win%
+        2021   10    113.44    11.34     1.73    3.378    90.0
+        2022   12     83.95     7.00     1.20    2.507    58.3
+        2023   12     11.90     0.99     1.15    2.252    66.7
+        2024   12     12.16     1.01     0.60    1.504    50.0
+        2025   13    -17.73    -1.36    -0.92    0.555    46.2
+        2026    6    -14.33    -2.39    -0.64    0.567    66.7
+
+====================================================================================================
+[4/5] RIGOR GATE 4 (both CIs exclude breakeven) and GATE 5 (fluke window)
+====================================================================================================
+  BTC  FULL SAMPLE
+    gate 4                             n=  65  Sharpe  +1.17 [ +0.50, +1.90]   PF  2.824 [ 1.535, 5.689]   PASS
+    gate 5: drop BEST year (2021)      n=  55  Sharpe  +0.74 [ +0.04, +1.40]   PF  2.006 [ 1.033, 4.153]   PASS
+    gate 5: drop 2021                  n=  55  Sharpe  +0.74 [ +0.04, +1.40]   PF  2.006 [ 1.033, 4.153]   PASS
+  ETH  FULL SAMPLE
+    gate 4                             n=  65  Sharpe  +0.30 [ -0.31, +1.25]   PF  1.316 [ 0.763, 2.921]   FAIL
+    gate 5: drop BEST year (2021)      n=  55  Sharpe  +0.08 [ -0.82, +0.86]   PF  1.072 [ 0.525, 2.196]   FAIL
+    gate 5: drop 2021                  n=  55  Sharpe  +0.08 [ -0.82, +0.86]   PF  1.072 [ 0.525, 2.196]   FAIL
+  PORT  FULL SAMPLE
+    gate 4                             n=  65  Sharpe  +0.73 [ +0.11, +1.58]   PF  1.902 [ 1.102, 3.954]   PASS
+    gate 5: drop BEST year (2021)      n=  55  Sharpe  +0.43 [ -0.35, +1.13]   PF  1.468 [ 0.760, 2.925]   FAIL
+    gate 5: drop 2021                  n=  55  Sharpe  +0.43 [ -0.35, +1.13]   PF  1.468 [ 0.760, 2.925]   FAIL
+
+====================================================================================================
+[6] PRE-DECLARED VARIANTS (headline cost arm) -- reported, not selected from
+====================================================================================================
+  (a) ARM 2: FULL REPLICATED P&L instead of the idealised payoff.
+      Short the real discrete OTM ladder at the DVOL-pinned smile, hold to
+      settlement, netted daily futures hedge.  Truncation, discretisation and
+      the third-order Ito term are all inside this number.
+    BTC replicated                     n=  65  Sharpe  +0.97 [ +0.29, +1.72]   PF  2.258 [ 1.271, 4.423]   PASS
+        idealised vs replicated GROSS: mean +0.12776 vs +0.10326  (approximation gap -0.02450, -19.2 % of the idealised edge)
+    ETH replicated                     n=  65  Sharpe  +0.14 [ -0.48, +1.11]   PF  1.140 [ 0.652, 2.503]   FAIL
+        idealised vs replicated GROSS: mean +0.08201 vs +0.05844  (approximation gap -0.02358, -28.7 % of the idealised edge)
+
+  (b) sizing variants.  Any variant that clears gate 4 is immediately put
+      through gate 5 as well -- a variant is not allowed to be quoted as a
+      'pass' on the strength of gate 4 alone.
+    BTC sizing=strikenorm (active 65/65) n=  65  Sharpe  +0.29 [ -0.37, +1.48]   PF  1.270 [ 0.702, 2.640]   FAIL
+    ETH sizing=strikenorm (active 65/65) n=  65  Sharpe  -0.39 [ -0.97, +0.49]   PF  0.721 [ 0.434, 1.431]   FAIL
+    BTC sizing=spread (active 47/65)   n=  65  Sharpe  +0.87 [ +0.32, +1.41]   PF  3.899 [ 1.506, 9.468]   PASS
+        gate 5: drop best year (2022)  n=  53  Sharpe  +0.92 [ -0.01, +1.72]   PF  3.170 [ 0.987,11.376]   FAIL
+        gate 5: drop 2021              n=  55  Sharpe  +0.74 [ +0.02, +1.26]   PF  3.203 [ 1.025, 8.119]   PASS
+    ETH sizing=spread (active 40/65)   n=  65  Sharpe  +0.68 [ -0.06, +1.30]   PF  2.349 [ 0.929, 5.159]   FAIL
+
+====================================================================================================
+[7] SECONDARY ARM -- OVERLAPPING daily entries (explicitly acknowledged)
+====================================================================================================
+    Adjacent entries share 29/30 of their RV window, so these observations are
+    ~30x redundant.  CI uses block length 60 (= 2 tau) and the mean carries a
+    Newey-West t at lag 60.  This arm is REPORTED, NOT the gate.
+    BTC overlapping (ann. as daily)    n=1926  Sharpe  +5.45 [ +2.08,+10.14]   PF  2.209 [ 1.357, 4.332]   PASS
+        mean net per trade +0.06509, NW t (lag 60) = +2.82, win rate 68.8 %
+    ETH overlapping (ann. as daily)    n=1926  Sharpe  +0.27 [ -2.57, +5.73]   PF  1.048 [ 0.638, 2.294]   FAIL
+        mean net per trade +0.00667, NW t (lag 60) = +0.14, win rate 59.6 %
+
+====================================================================================================
+[8] STRESS TEST OF THE ONE CONFIGURATION THAT CLEARS BOTH GATES
+====================================================================================================
+    BTC alone, flat-N, TYPICAL costs clears gate 4 AND gate 5.  Note first that
+    isolating BTC is itself an EX-POST asset selection -- the candidate names
+    BTC and ETH, and picking the winner after seeing the loser is precisely the
+    move gate 5 exists to block.  It is stressed here anyway, on the principle
+    that a strongly positive result is a reason to check harder:
+    BTC PESSIMISTIC costs full         n=  65  Sharpe  +0.37 [ -0.42, +1.10]   PF  1.366 [ 0.703, 2.554]   FAIL
+    BTC PESSIMISTIC costs drop-2021    n=  55  Sharpe  -0.08 [ -1.03, +0.67]   PF  0.929 [ 0.417, 1.876]   FAIL
+    BTC OPTIMISTIC costs full          n=  65  Sharpe  +1.41 [ +0.77, +2.14]   PF  3.586 [ 1.950, 7.552]   PASS
+    BTC OPTIMISTIC costs drop-2021     n=  55  Sharpe  +0.99 [ +0.34, +1.64]   PF  2.584 [ 1.333, 5.583]   PASS
+    BTC ARM 2 (full replication) full  n=  65  Sharpe  +0.97 [ +0.29, +1.72]   PF  2.258 [ 1.271, 4.423]   PASS
+    BTC ARM 2 (full replication) drop-2021 n=  55  Sharpe  +0.60 [ -0.12, +1.29]   PF  1.695 [ 0.908, 3.401]   FAIL
+    roll phases clearing gate 4 AND gate 5 together: 17/30 (gate 4 alone was 27/30)
+    BTC sub-window 2021-2023           n=  34  Sharpe  +1.68 [ +0.88, +2.77]   PF  4.023 [ 2.063,10.601]   PASS
+    BTC sub-window 2024-2026           n=  31  Sharpe  +0.32 [ -0.61, +1.85]   PF  1.293 [ 0.573, 3.431]   FAIL
+
+====================================================================================================
+[B] BUG-CLASS CHECKS -- what was specifically checked, and what it found
+====================================================================================================
+  [B1] LOOK-AHEAD via the DVOL timestamp.  The DVOL file holds 12h candles
+       stamped at their OPEN.  Reading the CLOSE of the 00:00-stamped candle
+       is the 12:00 level -- pairing that with an RV window starting at 00:00
+       is a 12-HOUR LOOK-AHEAD.  Primary uses the OPEN (= the 00:00 level).
+       BTC: causal (00:00 open) Sharpe +1.17 PF 2.824   |   contaminated (12:00 close) Sharpe +1.22 PF 2.846   (inflation +0.05 Sharpe)
+       ETH: causal (00:00 open) Sharpe +0.30 PF 1.316   |   contaminated (12:00 close) Sharpe +0.26 PF 1.269   (inflation -0.04 Sharpe)
+  [B2] RV WINDOW STRICTLY FORWARD.  Assert the first log return entering RV is
+       r[i+1] = log(px[i+1]/px[i]) -- i.e. it begins AT the decision instant and
+       contains no move that happened before it.
+       PASS: rv2_fwd[500] = 0.283118 reproduced to 1e-14 from px[500..530] only.  The one-day-peeking version would give 0.293272 (+3.59 %).
+  [B3] ANNUALISATION MATCH.  DVOL is annualised in vol POINTS; RV uses the same
+       day-count (365) and the same sqrt convention.  A mismatched 252-day RV
+       would manufacture premium out of nothing:
+       BTC: mean VRP with matched 365 = +8.74 vol pts;  with a WRONG 252 day-count = +17.55  (spurious +8.82 pts of fake premium)
+       ETH: mean VRP with matched 365 = +4.63 vol pts;  with a WRONG 252 day-count = +16.51  (spurious +11.88 pts of fake premium)
+  [B4] TENOR MATCH.  DVOL is a 30-day index.  Pairing it with a 7-day RV is the
+       classic way to manufacture a premium (short-horizon RV is a downward-
+       biased estimate of the 30-day expectation in a mean-reverting vol world):
+       BTC:  7d RV vs 30d DVOL -> mean wedge +11.61 vol pts   <-- MISMATCHED (not used)
+       BTC: 30d RV vs 30d DVOL -> mean wedge  +8.74 vol pts   <-- MATCHED (used)
+       BTC: 60d RV vs 30d DVOL -> mean wedge  +8.10 vol pts   <-- MISMATCHED (not used)
+       ETH:  7d RV vs 30d DVOL -> mean wedge  +8.65 vol pts   <-- MISMATCHED (not used)
+       ETH: 30d RV vs 30d DVOL -> mean wedge  +4.63 vol pts   <-- MATCHED (used)
+       ETH: 60d RV vs 30d DVOL -> mean wedge  +3.82 vol pts   <-- MISMATCHED (not used)
+  [B5] OVERLAPPING WINDOWS UNDERSTATE CI WIDTH.  Same headline construction,
+       overlapping vs non-overlapping, with a naive iid bootstrap on the
+       overlapping series to show how badly it lies:
+       BTC: overlapping+iid-boot Sharpe CI [+4.56,+6.37] (width 1.81)  |  overlapping+block-60 [+2.08,+10.14] (width 8.06)  |  NON-OVERLAPPING (the gate) [+0.50,+1.90] (width 1.39)
+       ETH: overlapping+iid-boot Sharpe CI [-0.55,+1.18] (width 1.73)  |  overlapping+block-60 [-2.57,+5.73] (width 8.30)  |  NON-OVERLAPPING (the gate) [-0.31,+1.25] (width 1.56)
+  [B6] COST SIGN.  Every cost component must be >= 0 and must strictly reduce
+       P&L; a sign flip on any of them is the classic way a losing strategy
+       reads as a winner.
+       BTC: PASS -- all components >= 0, net <= gross on 65/65 trades.  Zero-cost Sharpe +1.53 -> costed +1.17 (costs remove 0.36 Sharpe)
+       ETH: PASS -- all components >= 0, net <= gross on 65/65 trades.  Zero-cost Sharpe +0.57 -> costed +0.30 (costs remove 0.27 Sharpe)
+  [B7] CARRY / FUNDING SIGN.  The claim being audited is that the replicated
+       variance is invariant to a deterministic carry -- it cancels between the
+       futures hedge and the log contract -- so a carry sign error cannot
+       flatter the strategy through the payoff.  Tested, not asserted, by
+       re-running ARM 2 with the causal carry zeroed and with it NEGATED:
+       BTC     zero carry: mean gross shift +4.116e-04 (0.399 % of the edge)
+       BTC  negated carry: mean gross shift +4.191e-04 (0.406 % of the edge)
+       BTC: PERP-hedge variant -- funding RECEIVED +0.16817 per unit variance notional per roll (short 24.3x notional), but the perp
+           hedge's own P&L gives back almost all of it: perp-vs-futures net difference +0.00189 (sd 0.21877) = the funding
+           FORECAST ERROR, 1.8 % of the edge.  Primary uses DATED FUTURES (no funding), the conservative side.
+       ETH     zero carry: mean gross shift +2.208e-04 (0.378 % of the edge)
+       ETH  negated carry: mean gross shift +1.049e-04 (0.180 % of the edge)
+       ETH: PERP-hedge variant -- funding RECEIVED +0.16714 per unit variance notional per roll (short 24.3x notional), but the perp
+           hedge's own P&L gives back almost all of it: perp-vs-futures net difference +0.00066 (sd 0.26159) = the funding
+           FORECAST ERROR, 1.1 % of the edge.  Primary uses DATED FUTURES (no funding), the conservative side.
+  [B13] REPLICATION ALGEBRA VALIDATION.  ARM 2's P&L is built from three moving
+        parts (strip premium, interpolant settlement, dynamic hedge) and a sign
+        error in any one of them is invisible in the headline (which uses the
+        idealised payoff).  Re-run ARM 2's algebra on the WIDE FINE reference
+        ladder, where the strip is worth exactly K_var by construction: it must
+        then collapse onto the idealised payoff up to exactly one known term --
+        the difference between the variance a DAILY-rebalanced hedge delivers,
+        (1/tau) sum 2(dF/F - dlogF), and the contractual (1/tau) sum r^2.  That
+        term is computed exactly (no Taylor truncation) and subtracted; whatever
+        is left is strip discretisation alone and must be ~0 on a fine ladder.
+        BTC: mean idealised +0.12776  vs fine-ladder replication +0.12805   gap +0.00029 (+0.2 % of the edge)
+            exact discrete-hedging + carry prediction +0.00034; residual (= strip discretisation only) -5.25e-05, max |residual| 7.23e-05  -> algebra VALIDATED
+        ETH: mean idealised +0.08201  vs fine-ladder replication +0.08335   gap +0.00134 (+1.6 % of the edge)
+            exact discrete-hedging + carry prediction +0.00139; residual (= strip discretisation only) -5.07e-05, max |residual| 7.23e-05  -> algebra VALIDATED
+  [B8] CHERRY-PICKED WINDOW / ROLL PHASE.  Non-overlapping monthly rolls have
+       30 possible start phases.  Primary is phase 0 (pre-declared).  All 30:
+       BTC: Sharpe across 30 phases  min +0.64  med +1.05  max +1.26   |  PF  min 1.665  med 2.326  max 3.206   |  phases clearing gate 4: 27/30   (phase 0 = +1.17 / 2.824)
+       ETH: Sharpe across 30 phases  min -0.17  med +0.05  max +0.34   |  PF  min 0.865  med 1.051  max 1.385   |  phases clearing gate 4: 0/30   (phase 0 = +0.30 / 1.316)
+  [B9] RV-ESTIMATOR BIAS.  The contract's RV is daily-close-to-close by
+       definition, but if the daily estimator were downward biased (it is a
+       30-observation estimate) the premium could be an artefact.  Cross-checked
+       against a 1-MINUTE realised-variance estimator on the real local 1m data
+       (2024-08-01 onward), scaled to the same 30-day annualised basis:
+       BTC: n=700 overlapping windows in the 1m overlap.  In VOL points: daily-close RV 42.89 vs 1-minute RV 46.80 (bias -3.91), corr 0.8679
+           In VARIANCE (the units the payoff is linear in): daily 0.20178 vs 1-minute 0.23080  (bias -0.02902 = -12.6 %)
+           PAYOFF sensitivity on the 24 non-overlapping rolls in that window (strip fee+spread charged, delivery/hedge omitted for both):
+           mean net with CONTRACTUAL daily RV +0.01004 (PF 1.216)  vs with 1-minute RV -0.01400 (PF 0.678)
+           volatility signature plot (annualised variance by sampling interval, same window):
+           1m=0.23699  5m=0.22711  15m=0.22023  1h=0.21538  4h=0.21180  1d=0.20178
+       ETH: n=700 overlapping windows in the 1m overlap.  In VOL points: daily-close RV 67.47 vs 1-minute RV 69.30 (bias -1.83), corr 0.7743
+           In VARIANCE (the units the payoff is linear in): daily 0.48560 vs 1-minute 0.50280  (bias -0.01721 = -3.4 %)
+           PAYOFF sensitivity on the 24 non-overlapping rolls in that window (strip fee+spread charged, delivery/hedge omitted for both):
+           mean net with CONTRACTUAL daily RV -0.07926 (PF 0.485)  vs with 1-minute RV -0.08826 (PF 0.374)
+           volatility signature plot (annualised variance by sampling interval, same window):
+           1m=0.51085  5m=0.49033  15m=0.46137  1h=0.45505  4h=0.46526  1d=0.48560
+       CONSEQUENCE, stated plainly: the CONTRACTUAL variance-swap fixing is
+       daily closes, and both P&L arms above are internally consistent with a
+       DAILY-rebalanced hedge, which delivers exactly that daily-sampled
+       variance.  A desk hedging more often than daily -- which is what risk
+       control actually demands -- is short the HIGHER, more continuous
+       variance instead.  The daily-rebalance choice is therefore FAVOURABLE to
+       this strategy, and the size of the favour is the gap measured here.
+  [B10] MIRROR CONTROL.  A LONG-variance book must be the exact negative of the
+        short book GROSS, and must lose by MORE than the short wins net of
+        costs (costs are paid by both sides).  If the long side also 'made
+        money' the accounting would be broken:
+        BTC: short gross +8.3044 / long gross -8.3044 (exact mirror, PASS).  short NET +6.1556, long NET -10.4532; sum = -4.2976 = -2 x total costs, PASS
+        ETH: short gross +5.3307 / long gross -5.3307 (exact mirror, PASS).  short NET +2.7579, long NET -7.9036; sum = -5.1457 = -2 x total costs, PASS
+  [B11] BOOTSTRAP BLOCK-LENGTH SENSITIVITY on the monthly gate arm:
+        BTC: L=3: Sh[+0.50,+1.90] PF[1.53,5.69] P   L=1: Sh[+0.40,+1.94] PF[1.40,6.41] P   L=2: Sh[+0.43,+1.87] PF[1.44,5.68] P   L=6: Sh[+0.42,+1.90] PF[1.45,5.24] P
+        ETH: L=3: Sh[-0.31,+1.25] PF[0.76,2.92] F   L=1: Sh[-0.51,+1.30] PF[0.61,3.15] F   L=2: Sh[-0.45,+1.22] PF[0.65,2.86] F   L=6: Sh[-0.55,+1.25] PF[0.64,2.93] F
+        PORT: L=3: Sh[+0.11,+1.58] PF[1.10,3.95] P   L=1: Sh[-0.11,+1.63] PF[0.91,4.37] F   L=2: Sh[-0.03,+1.55] PF[0.97,3.90] F   L=6: Sh[-0.01,+1.58] PF[1.00,3.79] F
+  [B14] UNDERLYING SOURCE.  DVOL is computed off the DERIBIT index; RV here is
+        computed off BINANCE spot.  If the two disagreed materially the whole
+        wedge could be an index-construction artefact.  Cross-checked against
+        the real local Deribit BTC/ETH-PERPETUAL daily history (2,427 bars,
+        stamped 08:00 UTC), using the 08:00 fixing on BOTH sides:
+        BTC: n=2007 windows.  30d RV^2 from DERIBIT perp 0.32155 vs from BINANCE spot 0.31537 (diff +0.00617 = +1.96 %), corr 0.99938;  price level max |rel diff| 1.66 %
+        ETH: n=2007 windows.  30d RV^2 from DERIBIT perp 0.55755 vs from BINANCE spot 0.54958 (diff +0.00797 = +1.45 %), corr 0.99954;  price level max |rel diff| 1.45 %
+
+  [C] COST-MODEL CONSERVATISM AUDIT -- which modelling choices favour the
+      strategy and which penalise it.  A negative verdict is not allowed to
+      rest on an unexamined pile of conservatism, so both directions are
+      listed with magnitudes:
+      FAVOURS the strategy (i.e. the true result is likely WORSE):
+        * daily hedge rebalancing delivers the daily-sampled variance, which
+          [B9] measures at 12.6 % (BTC) / 3.4 % (ETH) BELOW the continuous
+          variance a real risk-managed hedge would be short.
+        * the smile level solves to 7.5 % (BTC) / 4.6 % (ETH) below the chain's
+          own quoted ATM IV, so modelled option prices -- and hence the spread
+          cost, which is the single largest cost line -- are understated by
+          roughly that much.
+        * the strike ladder, smile shape and quoted spreads come from ONE 2026
+          snapshot; 2021-22 crypto option liquidity was materially worse.
+        * RV is measured on BINANCE spot while DVOL is a DERIBIT-index quantity;
+          [B14] measures the real Deribit 30d RV^2 at +1.96 % (BTC) / +1.45 %
+          (ETH) ABOVE the Binance figure, i.e. ~5 % of the measured BTC edge is
+          an underlying-source artefact in the strategy's favour.
+        * DVOL is assumed transactable as a 30d constant-maturity variance
+          strike.  Only the PESSIMISTIC arm charges the two-expiry roll.
+      PENALISES the strategy (i.e. the true result is likely BETTER):
+        * the whole 3 bp-of-underlying option fee is charged as TAKER on every
+          strike, with no block-trade or RFQ treatment at a size that is
+          0.04 % (BTC) / 0.009 % (ETH) of the real chain's open interest.
+        * DVOL^2 understates the true variance-swap strike when jumps are
+          present, so the modelled premium received is too small.
+        * the futures hedge is charged a TAKER ticket on every daily rebalance.
+      The OPTIMISTIC arm bounds the second list; it is reported above and BTC
+      clears both gates there.  The first list has no arm that bounds it, which
+      is why the verdict does not lean on the optimistic arm.
+  [B12] SELECTION / IN-SAMPLE-DISCOVERY DISCLOSURE.  The VRP direction was NOT
+        discovered in this sample: Alexander & Imeraj (2021) and the Deribit
+        2023 piece both report IV > RV on 2019-2022 data, i.e. ex ante and
+        largely out of this window.  What IS in-sample here: the 2021-2026 hit
+        rate and mean wedge quoted in the brief were measured on exactly this
+        data before the backtest was written.  No parameter was tuned on it --
+        tau, the day-count, the roll phase, the sizing rules, the cost arms and
+        the bootstrap block length were all fixed before any P&L was computed.
+
+====================================================================================================
+[V] VERDICT
+====================================================================================================
+  HEADLINE (pre-declared): 50/50 BTC+ETH portfolio, non-overlapping 30-day
+  rolls, flat variance notional, phase 0, idealised variance-swap payoff,
+  TYPICAL cost arm, 65 independent trades 2021-03-24 .. 2026-07-01.
+      Sharpe +0.733  95 % CI [+0.113, +1.580]
+      PF     1.902  95 % CI [1.102, 3.954]
+      GATE 4 (both CI lower bounds exclude breakeven): PASS
+      GATE 5 (fluke: drop best year 2021, and drop 2021): FAIL
+      => CLEARS BAR: False
+
+  WHAT SURVIVED AND WHAT DID NOT (the honest summary):
+   * The MECHANISM is real and large.  IV > RV on 72.5 % (BTC) / 64.2 % (ETH) of
+     1,926 causal 30-day windows, mean wedge +8.74 / +4.63 vol points.  The
+     wedge is not a look-ahead, an annualisation slip or a tenor mismatch --
+     [B1]-[B4] price each of those and none of them account for it.
+   * It does not survive as a TRADEABLE EDGE at this project's bar:
+       - ETH fails gate 4 outright, at every one of the 30 roll phases, at every
+         cost arm including zero-cost.  2025 alone is -49 % on the capital base.
+       - The pre-declared 50/50 portfolio clears gate 4 but FAILS gate 5: drop
+         2021 and the PF CI low falls to 0.760 and the Sharpe CI low to -0.349.
+       - It also fails gate 4 at bootstrap block lengths 1, 2 and 6, passing
+         only at the pre-declared L=3.  That is not a robust pass.
+       - BTC ALONE clears gates 4 and 5 at typical costs, but (a) isolating it
+         after seeing ETH fail is an ex-post asset pick, (b) it fails under the
+         PESSIMISTIC cost arm, (c) it fails under ARM 2's full replication once
+         2021 is dropped, (d) only 17/30 roll phases clear both gates, and
+         (e) the 2024-2026 half of the sample fails on its own.
+   * Two measured effects push the true result BELOW even these numbers: the
+     daily-sampled variance the contract fixes on is 12.6 % below the continuous
+     variance a more frequently hedged book is actually short [B9], and the
+     Deribit-index RV is ~2 % above the Binance-spot RV used here [B14].
+     Substituting the 1-minute variance estimator turns the 2024-08..2026-07
+     BTC window from +0.010 (PF 1.22) to -0.014 (PF 0.68).
+   * VERDICT: NOT CONFIRMED.  The variance risk premium in crypto is real and
+     measurable; what this test rejects is the claim that harvesting it through
+     a DVOL-referenced short-variance position clears a 95 %-CI-both-sides bar
+     on 5.3 years of real data once real Deribit replication costs are paid and
+     the 2021 vol-crush year is removed.

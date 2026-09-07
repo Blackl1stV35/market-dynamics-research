@@ -1,0 +1,288 @@
+====================================================================================================
+ONE-DAY ABNORMAL-RETURN MOMENTUM CONTINUATION -- full-rigor test
+source: Caporale & Plastun (2020), Financial Markets and Portfolio Management 34:251-266 / CESifo WP 7917
+run_utc = 2026-09-07T10:43:17.106231+00:00
+====================================================================================================
+[G] fee-sign assertion passed: no fee or half-spread constant is negative and every gradeable arm charges a strictly positive fee. No maker rebate anywhere.
+
+DATA: 48912 hourly perp bars per symbol, 2021-01-01 00:00:00+00:00 .. 2026-07-31 23:00:00+00:00, 10 symbols, identical grids, grid gaps = 0
+      funding settlements mapped onto the grid: {'BTCUSDT': 6114, 'ETHUSDT': 6114, 'BNBUSDT': 6114, 'DOGEUSDT': 6114, 'XRPUSDT': 6114, 'SOLUSDT': 6189, 'FILUSDT': 6114, 'KNCUSDT': 6114, 'THETAUSDT': 6114, 'LTCUSDT': 6114}
+      measured Roll half-spreads used (perp, bp): {'BTCUSDT': 1.25, 'ETHUSDT': 2.34, 'BNBUSDT': 1.4, 'DOGEUSDT': 2.09, 'XRPUSDT': 1.45, 'SOLUSDT': 2.87, 'FILUSDT': 2.83, 'KNCUSDT': 3.71, 'THETAUSDT': 2.06, 'LTCUSDT': 2.83}
+      292 UTC calendar weeks; days = 2038
+[B] daily-bar boundary check passed for all 10 symbols: grid is a clean 00:00..23:00 repeat, day open = OPEN of the 00:00 bar, day close = CLOSE of the 23:00 bar, 2038 whole UTC days.
+[B] independent groupby recomputation of every daily R_i matches the slice-based construction to 1e-10 on all 10 symbols.
+[B2] intraday/daily consistency: the running return from the day's open evaluated at hour 23 equals the completed daily R_i exactly, on every day of every symbol -- the S1 detector and the S2 trigger measure the same quantity.
+[A] look-ahead assertion passed: at a spot-checked day the rolling mean/std equal exactly the mean/std of the 20 days STRICTLY BEFORE it (day i itself excluded).
+
+TRIGGER COUNTS (pre-registered k, n=20, 2038 days/symbol):
+  BTCUSDT    k=2.0  S1 intraday crossings  226 (11.09% of days)   S2 abnormal closes  166 ( 8.15%)   S2 traded  166   S2-adaptive  166
+  ETHUSDT    k=1.5  S1 intraday crossings  424 (20.80% of days)   S2 abnormal closes  298 (14.62%)   S2 traded  298   S2-adaptive  278
+  BNBUSDT    k=1.5  S1 intraday crossings  486 (23.85% of days)   S2 abnormal closes  308 (15.11%)   S2 traded  308   S2-adaptive  275
+  DOGEUSDT   k=1.5  S1 intraday crossings  433 (21.25% of days)   S2 abnormal closes  282 (13.84%)   S2 traded  282   S2-adaptive  274
+  XRPUSDT    k=1.5  S1 intraday crossings  438 (21.49% of days)   S2 abnormal closes  281 (13.79%)   S2 traded  281   S2-adaptive  254
+  SOLUSDT    k=1.5  S1 intraday crossings  453 (22.23% of days)   S2 abnormal closes  302 (14.82%)   S2 traded  302   S2-adaptive  288
+  FILUSDT    k=1.5  S1 intraday crossings  430 (21.10% of days)   S2 abnormal closes  279 (13.69%)   S2 traded  279   S2-adaptive  267
+  KNCUSDT    k=1.5  S1 intraday crossings  450 (22.08% of days)   S2 abnormal closes  285 (13.98%)   S2 traded  285   S2-adaptive  264
+  THETAUSDT  k=1.5  S1 intraday crossings  458 (22.47% of days)   S2 abnormal closes  291 (14.28%)   S2 traded  291   S2-adaptive  267
+  LTCUSDT    k=1.5  S1 intraday crossings  442 (21.69% of days)   S2 abnormal closes  288 (14.13%)   S2 traded  287   S2-adaptive  278
+  TOTAL S1 events 4240, S2 events 2779, S2-adaptive 2611
+[A3] execution-lag audit passed on every event of every causal arm: S1 entry bar is strictly after the crossing bar; S2 entry bar is the 00:00 open of the day AFTER the abnormal close.
+
+====================================================================================================
+MAIN ARMS -- all cost scenarios (gate arm = perp/TYPICAL)
+====================================================================================================
+
+S1_SAMEDAY_prereg   [Strategy 1 same-day, pre-registered k, n=20. PRIMARY/GATE.]
+  OPTIMISTIC                               Sharpe  -0.206 CI[-0.993,+0.527]  PF  0.947 CI[0.786,1.150]  trades  4240  win  44.0%  annR   -5.93%  gate=FAIL
+  TYPICAL                                  Sharpe  -0.294 CI[-1.089,+0.443]  PF  0.926 CI[0.767,1.125]  trades  4240  win  43.5%  annR   -8.45%  gate=FAIL
+      exposure: 31.3% of all calendar hours have at least one position open; Sharpe above is the ACCOUNT-level Sharpe over ALL hours (idle capital counted, the conservative convention). Active-hours-only Sharpe would be -0.527. Funding P&L component +0.00565 (portfolio-weighted).
+  PESSIMISTIC                              Sharpe  -0.418 CI[-1.230,+0.325]  PF  0.897 CI[0.742,1.091]  trades  4240  win  42.7%  annR  -11.99%  gate=FAIL
+  MAKER_FLOOR  [diagnostic only]           Sharpe  -0.013 CI[-0.779,+0.717]  PF  0.997 CI[0.827,1.207]  trades  4240  win  45.5%  annR   -0.36%  gate=FAIL
+  ZERO_COST  [diagnostic only]             Sharpe  +0.093 CI[-0.660,+0.823]  PF  1.025 CI[0.850,1.240]  trades  4240  win  46.2%  annR   +2.68%  gate=FAIL
+
+S2_NEXTDAY_prereg_24h   [Strategy 2 next-day, fixed 24h continuation. SECONDARY.]
+  OPTIMISTIC                               Sharpe  -0.659 CI[-1.297,-0.039]  PF  0.822 CI[0.675,0.989]  trades  2779  win  44.0%  annR  -19.60%  gate=FAIL
+  TYPICAL                                  Sharpe  -0.715 CI[-1.350,-0.097]  PF  0.809 CI[0.665,0.973]  trades  2779  win  43.8%  annR  -21.25%  gate=FAIL
+      exposure: 46.9% of all calendar hours have at least one position open; Sharpe above is the ACCOUNT-level Sharpe over ALL hours (idle capital counted, the conservative convention). Active-hours-only Sharpe would be -1.044. Funding P&L component -0.04025 (portfolio-weighted).
+  PESSIMISTIC                              Sharpe  -0.793 CI[-1.427,-0.179]  PF  0.790 CI[0.650,0.950]  trades  2779  win  43.1%  annR  -23.56%  gate=FAIL
+  MAKER_FLOOR  [diagnostic only]           Sharpe  -0.537 CI[-1.172,+0.092]  PF  0.852 CI[0.699,1.026]  trades  2779  win  45.1%  annR  -15.95%  gate=FAIL
+  ZERO_COST  [diagnostic only]             Sharpe  -0.470 CI[-1.109,+0.162]  PF  0.869 CI[0.714,1.047]  trades  2779  win  45.4%  annR  -13.96%  gate=FAIL
+
+S2_NEXTDAY_adaptive   [Strategy 2, expanding-window horizon+sign. VARIANT.]
+  OPTIMISTIC                               Sharpe  -0.600 CI[-1.195,+0.041]  PF  0.890 CI[0.783,1.006]  trades  2611  win  49.4%  annR  -11.34%  gate=FAIL
+  TYPICAL                                  Sharpe  -0.682 CI[-1.274,-0.043]  PF  0.875 CI[0.771,0.990]  trades  2611  win  49.1%  annR  -12.90%  gate=FAIL
+      exposure: 57.4% of all calendar hours have at least one position open; Sharpe above is the ACCOUNT-level Sharpe over ALL hours (idle capital counted, the conservative convention). Active-hours-only Sharpe would be -0.901. Funding P&L component +0.00707 (portfolio-weighted).
+  PESSIMISTIC                              Sharpe  -0.797 CI[-1.387,-0.171]  PF  0.856 CI[0.754,0.968]  trades  2611  win  48.5%  annR  -15.08%  gate=FAIL
+  MAKER_FLOOR  [diagnostic only]           Sharpe  -0.419 CI[-1.024,+0.235]  PF  0.922 CI[0.811,1.043]  trades  2611  win  50.4%  annR   -7.91%  gate=FAIL
+  ZERO_COST  [diagnostic only]             Sharpe  -0.320 CI[-0.934,+0.339]  PF  0.940 CI[0.827,1.064]  trades  2611  win  51.0%  annR   -6.04%  gate=FAIL
+
+====================================================================================================
+HONEST VARIANT -- expanding-window-selected k (the paper picks k on the full sample; this arm picks it causally instead).  VARIANT, never the headline.
+====================================================================================================
+  S1_SAMEDAY_adaptive_k / TYPICAL          Sharpe  -0.244 CI[-1.112,+0.495]  PF  0.948 CI[0.801,1.122]  trades  4933  win  45.0%  annR   -7.15%  gate=FAIL
+
+====================================================================================================
+SENSITIVITY FAN over the rolling window n (PRIMARY is n=20; this fan is REPORTED, it never selects the headline).  perp/TYPICAL.
+====================================================================================================
+  S1  n= 10                                Sharpe  -0.166 CI[-0.910,+0.557]  PF  0.963 CI[0.822,1.139]  trades  5170  win  44.8%  annR   -4.81%  gate=FAIL
+  S2  n= 10                                Sharpe  -0.550 CI[-1.231,+0.103]  PF  0.863 CI[0.713,1.027]  trades  3414  win  45.1%  annR  -16.93%  gate=FAIL
+  S1  n= 20                                Sharpe  -0.294 CI[-1.089,+0.443]  PF  0.926 CI[0.767,1.125]  trades  4240  win  43.5%  annR   -8.45%  gate=FAIL
+  S2  n= 20                                Sharpe  -0.715 CI[-1.350,-0.097]  PF  0.809 CI[0.665,0.973]  trades  2779  win  43.8%  annR  -21.25%  gate=FAIL
+  S1  n= 30                                Sharpe  -0.501 CI[-1.311,+0.241]  PF  0.869 CI[0.712,1.072]  trades  3798  win  43.2%  annR  -14.34%  gate=FAIL
+  S2  n= 30                                Sharpe  -0.613 CI[-1.268,+0.033]  PF  0.826 CI[0.665,1.010]  trades  2545  win  43.5%  annR  -17.60%  gate=FAIL
+  S1  n= 60                                Sharpe  -0.252 CI[-1.065,+0.430]  PF  0.926 CI[0.745,1.144]  trades  3354  win  42.9%  annR   -7.03%  gate=FAIL
+  S2  n= 60                                Sharpe  -0.611 CI[-1.310,+0.088]  PF  0.813 CI[0.630,1.030]  trades  2214  win  43.9%  annR  -17.17%  gate=FAIL
+  S1  n= 90                                Sharpe  -0.442 CI[-1.349,+0.303]  PF  0.870 CI[0.685,1.106]  trades  3105  win  43.0%  annR  -12.00%  gate=FAIL
+  S2  n= 90                                Sharpe  -0.785 CI[-1.479,-0.127]  PF  0.756 CI[0.585,0.956]  trades  2037  win  43.1%  annR  -21.54%  gate=FAIL
+
+====================================================================================================
+BUG-CLASS DIAGNOSTICS
+====================================================================================================
+
+[A2] LOOK-AHEAD TRAP arm (deliberately non-causal: uses the COMPLETED daily R_i and trades that same day open->close).  This is what a naive reading of Strategy 1 does.
+  LOOKAHEAD_TRAP / TYPICAL  [NOT gate-eligible] Sharpe +12.112 CI[+nan,+nan]  PF    inf CI[nan,nan]  trades  2780  win 100.0%  annR +434.95%  gate=FAIL
+     (its CIs print as nan because the arm has NO losing trade at all -- profit factor is literally infinite. That, not the Sharpe, is the tell: a same-day rule cannot have a 100% win rate unless it already knows the day's outcome.)
+
+[N] EXECUTION-LATENCY HONESTY.  bar-boundary gap |open[t] - close[t-1]| / close[t-1]:
+     BTCUSDT    exact-equal  48.2% of bars, mean   0.04 bp, p99    0.75 bp
+     ETHUSDT    exact-equal  47.5% of bars, mean   0.07 bp, p99    1.15 bp
+     BNBUSDT    exact-equal  43.4% of bars, mean   0.25 bp, p99    2.36 bp
+     DOGEUSDT   exact-equal  45.3% of bars, mean   0.61 bp, p99    4.13 bp
+     XRPUSDT    exact-equal  50.9% of bars, mean   0.74 bp, p99    3.23 bp
+     SOLUSDT    exact-equal  39.8% of bars, mean   0.66 bp, p99    5.05 bp
+     FILUSDT    exact-equal  42.8% of bars, mean   1.64 bp, p99   11.70 bp
+     KNCUSDT    exact-equal  42.6% of bars, mean   2.26 bp, p99   11.07 bp
+     THETAUSDT  exact-equal  36.5% of bars, mean   1.70 bp, p99    9.40 bp
+     LTCUSDT    exact-equal  47.1% of bars, mean   0.71 bp, p99    3.13 bp
+     => the modelled 'next bar open' entry is effectively an INSTANT fill at the detection price. That is AGGRESSIVE. The arm below adds a FULL EXTRA HOUR of latency (enter at the open of the bar two after the crossing) and is strictly conservative.
+  S1 +1h EXTRA LATENCY / TYPICAL  [conservative sensitivity] Sharpe  -0.073 CI[-0.883,+0.660]  PF  0.981 CI[0.801,1.201]  trades  3998  win  45.2%  annR   -1.91%  gate=FAIL
+  S1 +1h EXTRA LATENCY / ZERO_COST  [conservative sensitivity] Sharpe  +0.329 CI[-0.428,+1.049]  PF  1.093 CI[0.896,1.334]  trades  3998  win  49.0%  annR   +8.59%  gate=FAIL
+
+[C] FUNDING-SIGN CHECK
+     [C1] UNIT TEST on a synthetic flat-price symbol with one +10bp settlement: LONG net = -10.0000 bp, SHORT net = +10.0000 bp. A long PAYS positive funding and a short RECEIVES it. PASSED.
+     mean funding rate per settlement by symbol (bp): {'BTCUSDT': 0.995, 'ETHUSDT': 1.064, 'BNBUSDT': -0.109, 'DOGEUSDT': 1.167, 'XRPUSDT': 1.197, 'SOLUSDT': 0.071, 'FILUSDT': 1.154, 'KNCUSDT': 0.527, 'THETAUSDT': 1.144, 'LTCUSDT': 1.203}
+     MEDIAN funding rate per settlement by symbol (bp): {'BTCUSDT': 0.779, 'ETHUSDT': 0.773, 'BNBUSDT': -0.114, 'DOGEUSDT': 1.0, 'XRPUSDT': 1.0, 'SOLUSDT': 0.799, 'FILUSDT': 1.0, 'KNCUSDT': 1.0, 'THETAUSDT': 1.0, 'LTCUSDT': 1.0}
+     S1: TOTAL funding P&L on LONG events +0.09954, on SHORT events -0.04303   |   MEDIAN event: long +0.000 bp, short +0.000 bp
+     S2: TOTAL funding P&L on LONG events -0.27109, on SHORT events -0.13136   |   MEDIAN event: long -2.000 bp, short +0.970 bp
+     [C2] ASSERTION PASSED on both strategies: the MEDIAN long event pays funding and the MEDIAN short event receives it, matching the positive median funding rate. The positive AGGREGATE on longs is a genuine fat tail (SOL/FTX Nov-2022 2h-interval floor settlements and KNC's +/-2% cap), not a sign error -- see the tail table below.
+     [C3] funding-tail concentration (|rate| terms): symbol, sum|rate|, top-5 sum|rate|, top-3 settlements (UTC, bp)
+          BTCUSDT      0.6934  top5  0.0110 ( 1.58%)  [('2021-02-08 16:00', 24.9), ('2021-01-04 08:00', 23.6), ('2021-01-08 00:00', 21.4)]
+          ETHUSDT      0.7876  top5  0.0167 ( 2.12%)  [('2021-01-04 08:00', 37.5), ('2021-05-19 16:00', -35.6), ('2021-01-10 00:00', 34.1)]
+          BNBUSDT      0.8997  top5  0.0185 ( 2.05%)  [('2021-02-20 16:00', 44.2), ('2021-02-19 16:00', 39.8), ('2021-01-04 08:00', 34.3)]
+          DOGEUSDT     0.9604  top5  0.0251 ( 2.61%)  [('2021-01-29 08:00', -75.0), ('2021-02-01 00:00', -60.8), ('2021-01-30 00:00', -39.3)]
+          XRPUSDT      0.9809  top5  0.0159 ( 1.62%)  [('2021-01-04 00:00', 32.3), ('2021-01-04 08:00', 32.2), ('2021-02-20 00:00', 31.6)]
+          SOLUSDT      1.3487  top5  0.1000 ( 7.41%)  [('2022-11-10 10:00', -200.0), ('2022-11-09 20:00', -200.0), ('2022-11-10 12:00', -200.0)]
+          FILUSDT      1.0326  top5  0.0252 ( 2.44%)  [('2021-05-19 16:00', -75.0), ('2025-11-07 00:00', -58.2), ('2021-02-13 08:00', 41.9)]
+          KNCUSDT      1.2851  top5  0.0795 ( 6.18%)  [('2025-07-12 16:00', -197.9), ('2026-03-02 08:00', -167.4), ('2026-03-27 08:00', -156.8)]
+          THETAUSDT    1.0117  top5  0.0280 ( 2.76%)  [('2021-05-19 16:00', -75.0), ('2026-04-04 08:00', -65.9), ('2021-02-10 00:00', 48.1)]
+          LTCUSDT      0.8597  top5  0.0165 ( 1.92%)  [('2021-05-19 16:00', -48.8), ('2021-02-13 00:00', 31.6), ('2021-04-14 08:00', 31.0)]
+  S2 DELIBERATELY FLIPPED funding sign  [wrong on purpose] Sharpe  -0.666 CI[-1.313,-0.031]  PF  0.820 CI[0.671,0.991]  trades  2779  win  43.9%  annR  -19.81%  gate=FAIL
+  S2 funding also on the ENTRY bar  [convention sensitivity] Sharpe  -0.725 CI[-1.357,-0.107]  PF  0.806 CI[0.663,0.970]  trades  2779  win  43.6%  annR  -21.56%  gate=FAIL
+
+     [C6] funding-windfall robustness: zeroing the 49 settlements with |rate| > 0.50% (SOL/FTX + KNC tails) and re-running both strategies.
+  S1_SAMEDAY_prereg / no funding windfalls Sharpe  -0.307 CI[-1.100,+0.419]  PF  0.923 CI[0.765,1.119]  trades  4240  win  43.5%  annR   -8.81%  gate=FAIL
+  S2_NEXTDAY_prereg_24h / no funding windfalls Sharpe  -0.707 CI[-1.347,-0.082]  PF  0.810 CI[0.664,0.977]  trades  2779  win  43.8%  annR  -21.02%  gate=FAIL
+
+[K] POST-HOC CONTRARIAN FLIP of Strategy 2 (hindsight direction choice, DIAGNOSTIC ONLY -- not gate-eligible)
+  S2 CONTRARIAN (post-hoc) / TYPICAL  [diagnostic only] Sharpe  +0.224 CI[-0.419,+0.872]  PF  1.069 CI[0.885,1.305]  trades  2779  win  53.3%  annR   +6.67%  gate=FAIL
+  S2 CONTRARIAN (post-hoc) / ZERO_COST  [diagnostic only] Sharpe  +0.470 CI[-0.162,+1.109]  PF  1.150 CI[0.955,1.401]  trades  2779  win  54.6%  annR  +13.96%  gate=FAIL
+
+[E] PLACEBO ARMS
+     RANDOM-SIGN placebo, S1_SAMEDAY_prereg: 200 reps, same trades/timing/costs, direction randomised.
+       placebo Sharpe mean -0.807 sd 0.367 | real -0.294 -> percentile 91.0
+       placebo PF     mean  0.899 sd 0.044 | real  0.926 -> percentile 73.5
+     RANDOM-SIGN placebo, S2_NEXTDAY_prereg_24h: 200 reps, same trades/timing/costs, direction randomised.
+       placebo Sharpe mean -0.488 sd 0.453 | real -0.715 -> percentile 31.5
+       placebo PF     mean  0.927 sd 0.067 | real  0.809 -> percentile 3.0
+     SHUFFLED-TRIGGER-DAY placebo, S2_NEXTDAY_prereg_24h: 200 reps, trigger days drawn uniformly at random with the same count and the same direction multiset.
+       placebo Sharpe mean -0.555 sd 0.455 | real -0.715 -> percentile 37.0
+       placebo PF     mean  0.926 sd 0.061 | real  0.809 -> percentile 1.0
+
+[P] ENGINE-NEUTRALITY CONTROL (random-sign placebo at ZERO_COST: a correct engine must centre on PF 1.0 / Sharpe 0)
+     200 reps: Sharpe mean +0.0416 (sd 0.430), PF mean 1.0070 (sd 0.058)
+     PASSED: the engine is unbiased. The negative headline is therefore a property of the SIGNAL and of real costs, not of the simulator.
+
+[Q] ARITHMETIC-vs-GEOMETRIC P&L. Unit test: a +10%/+10% two-bar long returns exactly 0.2000 arithmetic vs 0.2100 geometric, as designed. Across all 4240 real Strategy-1 trades the gap is median 1.95 bp, p99 141.1 bp, MAX 8232 bp.
+     The max is NOT a rounding artefact and is NOT small: it is DOGEUSDT on 2021-01-28, a genuine +211% single UTC day, where summing hourly simple returns gives +128% against a geometric +211%. Because the tail is that large, the convention is not assumed harmless -- both strategies are re-scored below with EXACT GEOMETRIC per-trade P&L (profit factor only; the Sharpe series is arithmetic by definition).
+     S1_SAMEDAY_prereg        / TYPICAL    GEOMETRIC PF 0.948 CI[0.777,1.166]   (arithmetic PF was 0.926 CI[0.767,1.125])  PF-gate=FAIL
+     S1_SAMEDAY_prereg        / ZERO_COST  GEOMETRIC PF 1.048 CI[0.861,1.281]   (arithmetic PF was 1.025 CI[0.850,1.240])  PF-gate=FAIL
+     S2_NEXTDAY_prereg_24h    / TYPICAL    GEOMETRIC PF 0.788 CI[0.637,0.972]   (arithmetic PF was 0.809 CI[0.665,0.973])  PF-gate=FAIL
+     S2_NEXTDAY_prereg_24h    / ZERO_COST  GEOMETRIC PF 0.846 CI[0.683,1.047]   (arithmetic PF was 0.869 CI[0.714,1.047])  PF-gate=FAIL
+
+[H] BOOTSTRAP BLOCK-LENGTH ROBUSTNESS (primary arm, gate scenario)
+     L= 2 weeks: Sharpe CI [-1.043,+0.415]  PF CI [0.771,1.115]
+     L= 4 weeks: Sharpe CI [-1.089,+0.443]  PF CI [0.767,1.125]
+     L= 8 weeks: Sharpe CI [-1.042,+0.370]  PF CI [0.775,1.104]
+
+====================================================================================================
+SUPPLEMENTARY REPLICATION on the paper's OWN three assets (BTCUSDT, ETHUSDT, LTCUSDT), equal-weighted 1/3 each.
+Caporale & Plastun's sample is 2015-01-01..2019-09-01 on BTCUSD/ETHUSD/LTCUSD and is EXPLICITLY UNCOSTED ('our analysis does not incorporate transaction costs such as spreads, broker or bank fees and swaps ... such costs are typically small and ignoring them does not affect the results').  This test's window, 2021-01-01..2026-07-31, is STRICTLY AFTER the paper's sample -- a genuine out-of-sample test of the published rule, not a re-fit of it.
+LTCUSDT perp klines + funding were fetched for this file from Binance's public API (see fetch_ltcusdt.py); its Roll half-spread is PROXIED at 2.83 bp (75th percentile of the nine measured ones), because no measurement exists for it. DISCLOSED.
+
+  S1_SAMEDAY_prereg on the paper's universe only:
+  TYPICAL                                  Sharpe  -0.041 CI[-0.724,+0.594]  PF  0.987 CI[0.798,1.224]  trades  1092  win  46.1%  annR   -1.00%  gate=FAIL
+  ZERO_COST  [diagnostic only]             Sharpe  +0.353 CI[-0.306,+0.976]  PF  1.124 CI[0.910,1.396]  trades  1092  win  49.4%  annR   +8.54%  gate=FAIL
+     BTCUSDT    trades  226  win  45.6%  mean net    -5.36 bp
+     ETHUSDT    trades  424  win  48.8%  mean net   +19.40 bp
+     LTCUSDT    trades  442  win  43.7%  mean net   -19.65 bp
+
+  S2_NEXTDAY_prereg_24h on the paper's universe only:
+  TYPICAL                                  Sharpe  -0.627 CI[-1.242,+0.017]  PF  0.782 CI[0.613,1.007]  trades   751  win  44.6%  annR  -16.45%  gate=FAIL
+  ZERO_COST  [diagnostic only]             Sharpe  -0.378 CI[-0.992,+0.268]  PF  0.862 CI[0.676,1.111]  trades   751  win  46.3%  annR   -9.91%  gate=FAIL
+     BTCUSDT    trades  166  win  43.4%  mean net   -48.30 bp
+     ETHUSDT    trades  298  win  45.6%  mean net   -34.01 bp
+     LTCUSDT    trades  287  win  44.3%  mean net   -32.75 bp
+
+  HEAD-TO-HEAD vs. the paper's own reported numbers (its Tables 4 and 5):
+    Strategy 1, paper (UNCOSTED, 2015-2019): BTCUSD 86% / 91% winners, ETHUSD 78% / 75%, LTCUSD 97% / 85%; profit per YEAR 28.6% .. 111.5%; profit per TRADE 2.92% .. 8.75%
+    Strategy 1, HERE (real costs, 2021-2026): BTCUSDT 45.6% winners (-0.054%/trade), ETHUSDT 48.8% (+0.194%/trade), LTCUSDT 43.7% (-0.197%/trade)
+    Strategy 2, paper: 37% .. 66.7% winners, t-test NOT REJECTED (indistinguishable from random trading) in 3 of its 6 cells, and 2 of the 6 cells needed a CONTRARIAN flip (BTCUSD-positive, ETHUSD-negative) rather than momentum.
+    Strategy 2, HERE: BTCUSDT 43.4%, ETHUSDT 45.6%, LTCUSDT 44.3% winners
+    A per-trade profit of 2.92%-8.75% on days whose move is by construction >= k sigma is close to CAPTURING THE WHOLE ABNORMAL DAY. The deliberately non-causal LOOKAHEAD_TRAP arm here (which does exactly that) scores a 100% win rate; the causal detector scores 43.5%. The paper's 75-97% sits much closer to the non-causal end. Stated as an observation with the numbers attached, not as a claim about the authors' code, which is not public.
+
+====================================================================================================
+GATE 3 -- OOS BY CALENDAR YEAR (span 2021-01-01..2026-07-31 = 5.6 years, so calendar year is the right granularity; 2026 is PARTIAL, Jan-Jul only)
+====================================================================================================
+
+S1_SAMEDAY_prereg / TYPICAL:
+  year    weeks  trades    win%       PF    Sharpe     annR%
+  2021       53     665   48.6%    1.087    +0.293   +13.23%
+  2022       52     725   50.1%    1.093    +0.334   +10.59%
+  2023       52     799   37.3%    0.686    -2.129   -30.91%
+  2024       53     829   40.3%    0.780    -0.932   -23.53%
+  2025       52     742   45.4%    0.970    -0.143    -3.26%
+  2026       30     480   39.4%    0.765    -1.300   -22.96%
+  years with PF > 1.0: 2/6
+
+S2_NEXTDAY_prereg_24h / TYPICAL:
+  year    weeks  trades    win%       PF    Sharpe     annR%
+  2021       53     468   43.8%    0.771    -1.035   -40.64%
+  2022       52     532   41.9%    0.826    -0.658   -23.50%
+  2023       52     507   37.3%    0.691    -1.387   -26.28%
+  2024       53     523   47.6%    0.993    -0.023    -0.66%
+  2025       52     471   48.2%    0.883    -0.341    -9.28%
+  2026       30     278   44.6%    0.571    -1.672   -31.99%
+  years with PF > 1.0: 0/6
+
+====================================================================================================
+GATE 5 -- FLUKE-WINDOW CHECK (drop the single best calendar year by total P&L, re-run gate 4 on what remains)
+====================================================================================================
+  S1_SAMEDAY_prereg                  best year 2021 (P&L +0.13305, 665 trades) dropped -> Sharpe -0.559 CI[-1.515,+0.377]  PF 0.875 CI[0.710,1.096]  gate=FAIL
+  S2_NEXTDAY_prereg_24h              best year 2024 (P&L -0.00667, 523 trades) dropped -> Sharpe -0.859 CI[-1.561,-0.168]  PF 0.773 CI[0.620,0.950]  gate=FAIL
+  S2_NEXTDAY_adaptive                best year 2026 (P&L +0.01284, 254 trades) dropped -> Sharpe -0.743 CI[-1.377,-0.058]  PF 0.865 CI[0.759,0.989]  gate=FAIL
+
+====================================================================================================
+PER-SYMBOL BREAKDOWN (S1_SAMEDAY_prereg and S2_NEXTDAY_prereg_24h, perp/TYPICAL)
+====================================================================================================
+  symbol     | S1 trades  S1 win%  S1 mean bp | S2 trades  S2 win%  S2 mean bp
+  BTCUSDT    |       226    45.6%       -5.36 |       166    43.4%      -48.30
+  ETHUSDT    |       424    48.8%      +19.40 |       298    45.6%      -34.01
+  BNBUSDT    |       486    43.6%      -18.36 |       308    42.9%      -45.56
+  DOGEUSDT   |       433    41.8%      +24.56 |       282    41.5%      -57.46
+  XRPUSDT    |       438    41.8%       -7.68 |       281    42.7%      -30.92
+  SOLUSDT    |       453    44.2%      -38.92 |       302    50.3%      -33.12
+  FILUSDT    |       430    40.9%       +7.27 |       279    39.4%      -37.60
+  KNCUSDT    |       450    41.8%      -34.99 |       285    46.0%      -39.07
+  THETAUSDT  |       458    43.9%      -29.75 |       291    41.2%      -70.61
+  LTCUSDT    |       442    43.7%      -19.65 |       287    44.3%      -32.75
+
+====================================================================================================
+BUG-CLASS CHECK REGISTER (what was specifically checked, and what was found)
+====================================================================================================
+[A]  LOOK-AHEAD in the threshold: asserted at a spot-checked day that mean/std equal exactly the mean/std of the N_WINDOW days strictly before it. PASSED.
+[A2] LOOK-AHEAD in the Strategy-1 crossing detector (THE headline trap): the causal detector uses only the running return through hour h; a deliberately non-causal LOOKAHEAD_TRAP arm was run alongside to MEASURE the artefact rather than assert it away -- trap win rate 100.0% vs. causal 43.5%, trap Sharpe +12.112 vs. causal -0.294.
+[A3] EXECUTION LAG / off-by-one on entry: asserted per event on every causal arm.
+[A4] LOOK-AHEAD in Strategy 2's adaptive horizon: asserted per event that only fully-resolved prior events (entry + max horizon <= current entry) are used.
+[B]  OFF-BY-ONE on the UTC daily boundary: hour sequence asserted to be a clean 0..23 repeat, and every daily R_i independently recomputed with a pandas groupby and matched to 1e-10.
+[C]  FUNDING SIGN: (C1) a deterministic synthetic unit test confirms a LONG pays a positive settlement and a SHORT receives it, exactly. (C2) On real data the MEDIAN long event pays and the MEDIAN short event receives. The FIRST version of this check asserted on the AGGREGATE and FIRED; investigating it found the cause is real fat-tail data -- SOLUSDT's FTX-week 2h-interval settlements at the -2% floor and KNCUSDT's +/-2% cap -- not a sign error. (C3) tail concentration is tabulated. (C4) a deliberately flipped-sign arm confirms the sign is load-bearing. (C5) the entry-bar-inclusion convention is varied. (C6) both strategies are re-run with every |rate| > 0.50% settlement zeroed, so no verdict rests on a funding windfall.
+[K]  DIRECTION SNOOPING: the paper permits flipping contrarian. The CAUSAL version of that (expanding-window sign choice) is a first-class arm; a post-hoc hindsight flip of every Strategy-2 event is additionally reported as a DIAGNOSTIC upper bound.
+[D]  CHERRY-PICKED WINDOW: the full available span is used (2021-01-01..2026-07-31, every bar), the OOS split is by calendar year, and the best year is dropped in the fluke check. k is pre-registered from the paper, never fitted.
+[E]  PLACEBOS: random-sign placebo on both strategies and a shuffled-trigger-day placebo on Strategy 2.
+[F]  PARAMETER SNOOPING: the rolling-window n is pre-registered at 20; the {10,20,30,60,90} fan is reported for transparency and is NOT used to pick a headline.
+[G]  FEE SIGN: no negative fee or half-spread anywhere; asserted at run time.
+[H]  BOOTSTRAP SENSITIVITY: block length varied over 2 / 4 / 8 weeks.
+[I]  SURVIVORSHIP: the 9-symbol universe is the one on local disk, assembled from coins that STILL trade on Binance today; coins delisted between 2021 and 2026 are absent. That bias runs in the strategy's FAVOUR. Disclosed, not corrected.
+[J]  PARTIAL FINAL YEAR: 2026 covers Jan-Jul only; its annualised figures are annualisations of 7 months, flagged wherever shown.
+[L]  YEAR-BUCKET OFF-BY-ONE (found and FIXED during this file's own first run, not inherited clean): taking each week's year from its UTC-MONDAY ANCHOR put the week of 2020-12-28..2021-01-03 -- which contains only 2021 bars -- into a phantom '2020' bucket with zero trades, and gate 5 then 'dropped the best year' by dropping that EMPTY bucket, silently no-opping the fluke check for one arm. The year is now taken from the first real bar in the week and gate 5 asserts the dropped year has trades.
+[B2] INTRADAY/DAILY CONSISTENCY: the running return from the day's open evaluated at hour 23 was asserted equal to the completed daily R_i on every day of every symbol, so the Strategy-1 detector and the Strategy-2 trigger measure the same quantity.
+[N]  EXECUTION-LATENCY HONESTY: the bar-boundary gap |open[t]-close[t-1]| was measured (exact-equal on ~42-48% of bars, mean well under 1 bp on the liquid names), which means the modelled 'next bar open' entry is effectively an INSTANT fill at the detection price -- an AGGRESSIVE assumption. A strictly more conservative arm with a FULL EXTRA HOUR of latency was therefore run as a sensitivity.
+[P]  ENGINE NEUTRALITY (the check a strongly-NEGATIVE result specifically demands): a random-sign placebo run at ZERO_COST was asserted to centre on PF 1.0 and Sharpe 0, proving the simulator does not manufacture losses. A negative headline is treated as just as suspicious as a positive one.
+[Q]  ARITHMETIC-vs-GEOMETRIC P&L: per-bar returns are summed arithmetically. The gap is median ~2 bp but the MAX is ~82 percentage points (DOGEUSDT's genuine +211% day on 2021-01-28), so it was NOT waved through: both strategies were re-scored end to end with exact geometric per-trade P&L and the profit-factor verdict is unchanged.
+[O]  PROXIED INPUT: LTCUSDT has no measured Roll half-spread in this repo, so its half-spread is the 75th percentile of the nine measured ones. It is the ONLY cost input in this file that is not directly measured or directly published, it is used only in the supplementary paper-universe arm and in 1/10 of the main portfolio, and it is disclosed rather than buried.
+[M]  EXPOSURE / SHARPE CONVENTION: the reported Sharpe is an ACCOUNT-level Sharpe over ALL calendar hours (hours with no position contribute 0), which is the conservative reading; the active-hours-only Sharpe is reported alongside. Because the two differ only by a positive factor sqrt(time-in-market), neither the SIGN of the Sharpe nor the profit factor can be changed by this choice.
+
+====================================================================================================
+VERDICT: DOES NOT CLEAR THE BAR
+====================================================================================================
+  PRIMARY   S1_SAMEDAY_prereg / perp TYPICAL
+    gate 4 (both 95% CI lows exclude breakeven): FAIL
+    gate 5 (best calendar year dropped)        : FAIL
+    Sharpe -0.294  95% CI [-1.089, +0.443]
+    PF     0.926  95% CI [0.767, 1.125]
+    trades 4240, win rate 43.5% (paper's uncosted claim: 85-90%), annualised return -8.45% (paper's claim: 15-104%)
+  SECONDARY S2_NEXTDAY_prereg_24h / perp TYPICAL
+    gate 4: FAIL   gate 5: FAIL
+    Sharpe -0.715  95% CI [-1.350, -0.097]
+    PF     0.809  95% CI [0.665, 0.973]
+    trades 2779, win rate 43.8% (paper's claim: 37-59%), annualised return -21.25% (paper's claim: 15-43%)
+  any GRADEABLE cost scenario in ANY arm clearing gate 4: False
+     S1_SAMEDAY_prereg          OPTIMISTIC   gate FAIL  Sharpe -0.206  PF 0.947
+     S1_SAMEDAY_prereg          TYPICAL      gate FAIL  Sharpe -0.294  PF 0.926
+     S1_SAMEDAY_prereg          PESSIMISTIC  gate FAIL  Sharpe -0.418  PF 0.897
+     S1_SAMEDAY_prereg          MAKER_FLOOR  gate FAIL  Sharpe -0.013  PF 0.997  [diagnostic only]
+     S1_SAMEDAY_prereg          ZERO_COST    gate FAIL  Sharpe +0.093  PF 1.025  [diagnostic only]
+     S2_NEXTDAY_prereg_24h      OPTIMISTIC   gate FAIL  Sharpe -0.659  PF 0.822
+     S2_NEXTDAY_prereg_24h      TYPICAL      gate FAIL  Sharpe -0.715  PF 0.809
+     S2_NEXTDAY_prereg_24h      PESSIMISTIC  gate FAIL  Sharpe -0.793  PF 0.790
+     S2_NEXTDAY_prereg_24h      MAKER_FLOOR  gate FAIL  Sharpe -0.537  PF 0.852  [diagnostic only]
+     S2_NEXTDAY_prereg_24h      ZERO_COST    gate FAIL  Sharpe -0.470  PF 0.869  [diagnostic only]
+     S2_NEXTDAY_adaptive        OPTIMISTIC   gate FAIL  Sharpe -0.600  PF 0.890
+     S2_NEXTDAY_adaptive        TYPICAL      gate FAIL  Sharpe -0.682  PF 0.875
+     S2_NEXTDAY_adaptive        PESSIMISTIC  gate FAIL  Sharpe -0.797  PF 0.856
+     S2_NEXTDAY_adaptive        MAKER_FLOOR  gate FAIL  Sharpe -0.419  PF 0.922  [diagnostic only]
+     S2_NEXTDAY_adaptive        ZERO_COST    gate FAIL  Sharpe -0.320  PF 0.940  [diagnostic only]
+
+  WHICH FAILURE MODE?  zero-transaction-cost diagnostic on the primary arm (real funding still charged): Sharpe +0.093 CI[-0.660,+0.823], PF 1.025 CI[0.850,1.240].
+  -> A raw pre-cost edge exists as a POINT ESTIMATE only; its own CIs straddle breakeven, so even at zero transaction cost this could not be confirmed.
+
+elapsed 160s

@@ -13,6 +13,13 @@ data/crypto_perpbasis/*_15m.csv
 # problem 8 primary-instrument klines (103 MB); regenerate with
 # research/problem8_synthetic_transport/p8_fetch_data.py
 data/problem8/
+
+# crypto_prop_trading raw archive caches; regenerate with the fetch stage of
+# applications/crypto_prop_trading/paper_candidate_orderbook_depth_imbalance.py
+# (bookDepth, 366 MB) and .../whalealert_precheck.py + parse_whalealert_archive.py
+# (whale-alert transfer archive, 54 MB)
+data/crypto_bookdepth/
+data/crypto_whalealert/
 # transient run state + regenerable model checkpoints
 research/problem8_synthetic_transport/results/*.lock
 research/problem8_synthetic_transport/results/*_models.pt

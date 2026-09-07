@@ -1,0 +1,30 @@
+{
+ "pulled_utc": "2026-09-07T11:17:07.055479+00:00",
+ "assets": {
+  "btc": {
+   "n": 5895,
+   "first": "2010-07-18",
+   "last": "2026-09-06",
+   "columns": [
+    "CapMVRVCur",
+    "CapMrktCurUSD",
+    "PriceUSD",
+    "asset",
+    "time"
+   ]
+  },
+  "eth": {
+   "n": 4048,
+   "first": "2015-08-08",
+   "last": "2026-09-06",
+   "columns": [
+    "CapMVRVCur",
+    "CapMrktCurUSD",
+    "PriceUSD",
+    "asset",
+    "time"
+   ]
+  }
+ },
+ "vintage_note": "CapMVRVCur returned NO -status/-status-time companion field. Absence of a vintage flag is NOT proof of no revision; disclosed as unquantified in the main script."
+}

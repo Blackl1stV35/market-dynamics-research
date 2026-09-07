@@ -1,0 +1,856 @@
+{
+ "candidate": "Cross-Sectional Funding-Rate Momentum (Presto alpha)",
+ "run_utc": "2026-09-07T11:12:05.842466+00:00",
+ "source": "https://www.prestolabs.io/research/can-funding-rate-predict-price-change",
+ "fee_sources": {
+  "checked_utc": "2026-09-07",
+  "spot_vip0_maker_taker": "0.100% / 0.100%",
+  "spot_vip0_source": "https://www.binance.com/en/fee/schedule fetched 2026-09-07: Regular User (VIP 0) spot Maker/Taker = 0.100% / 0.100%, 'BNB 25% off' -> 0.07500% / 0.07500%.",
+  "usdm_futures_vip0_maker_taker": "0.0200% / 0.0500%",
+  "usdm_futures_vip0_source": "https://www.binance.com/en/fee/futureFee is login-gated (empty table on 2026-09-07). VIP-0 USDT-M rates 0.0200% maker / 0.0500% taker confirmed via Binance's own fee FAQ (support/faq/detail/360033544231) worked examples and via this repo's problem7_statarb_perpbasis/cost_model.py constants frozen 2026-08-06 and re-verified by this thread's funding-carry candidate on 2026-09-07. DISCLOSED as secondary-source confirmation, not a direct scrape of the gated table.",
+  "paper_stale_rate_note": "Tadi & Witzany quote a 0.04% USDT-M taker fee. That is the OLD Binance rate. This test charges the CURRENT 0.050%, i.e. 25% more cost than the paper assumed.",
+  "bnb_discount": "25% spot / 10% USDM futures",
+  "halfspread_source": "applications/problem7_statarb_perpbasis/results/cost_model.json -- Roll (1984) effective half-spread per leg per venue, measured on 1-minute klines from 14 days spanning 2021-01..2023-03, floored at half a tick. Built 2026-08-06, reused here as data.",
+  "borrow_source": "https://www.binance.com/bapi/margin/v1/public/margin/vip/spec/list-all (public, unauthenticated), pulled 2026-09-07 by this thread's funding-carry candidate; vipLevel '0' dailyInterestRate.",
+  "reuse_note": "FEE_SOURCES and the FEE_PERP_* constants are IMPORTED from this directory's paper_candidate_cointegration_pairs_rolling_refit.py so both candidates provably charge the same rates. Independently re-checked on 2026-09-07 for this run: https://www.binance.com/en/fee/schedule returns Regular User (VIP 0) SPOT Maker/Taker = 0.100%/0.100% (direct scrape, confirmed today). The USDT-M futures table at /en/fee/futureFee remains login-gated; VIP-0 USDT-M 0.0200% maker / 0.0500% taker is confirmed today via Binance's own FAQ 360033544231 worked example ('a Regular User's maker fee is 0.02% and a Regular User's taker fee is 0.05%') -- SECONDARY-source confirmation, disclosed as such, not a direct scrape of the gated table.",
+  "source_models_no_costs": "The Presto article states its backtest is run 'not considering any transaction cost'. Every number in this file that is used for a verdict charges real costs."
+ },
+ "config": {
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "XRPUSDT",
+   "SOLUSDT",
+   "FILUSDT",
+   "KNCUSDT",
+   "THETAUSDT"
+  ],
+  "n_slow": 24,
+  "n_fast": 6,
+  "target_gross": 2000000.0,
+  "exec_lag_h": 1,
+  "periods_per_year": 1095,
+  "boot_B": 5000,
+  "boot_L": 21,
+  "boot_L_alt": [
+   9,
+   45,
+   90
+  ],
+  "gate_scenario": "TYPICAL",
+  "grid_start": "2020-12-31 00:00:00+00:00",
+  "grid_end": "2026-07-31 16:00:00+00:00"
+ },
+ "cost_scenarios": {
+  "OPTIMISTIC": {
+   "fee": 0.00045,
+   "hs_mult": 0.5,
+   "gradeable": true,
+   "note": "VIP-0 USDT-M taker with the 10% BNB discount (0.045%), half the measured Roll half-spread (Roll on 1m bars is an upper bound on the quoted spread)."
+  },
+  "TYPICAL": {
+   "fee": 0.0005,
+   "hs_mult": 1.0,
+   "gradeable": true,
+   "note": "VIP-0 USDT-M taker 0.050% + the measured Roll half-spread. PRIMARY / GATE arm."
+  },
+  "PESSIMISTIC": {
+   "fee": 0.0005,
+   "hs_mult": 2.0,
+   "gradeable": true,
+   "note": "VIP-0 USDT-M taker 0.050% + 2x Roll half-spread, standing in for market impact at the source's 2e6 USDT gross size."
+  },
+  "VERY_PESSIMISTIC": {
+   "fee": 0.0005,
+   "hs_mult": 4.0,
+   "gradeable": true,
+   "note": "4x Roll half-spread. At 2e6 gross over 9 names (~222k USDT average per name) the 1x half-spread measured on 1m bars is almost certainly optimistic for KNC/THETA/FIL; this arm brackets that. Reported, not the gate."
+  },
+  "MAKER_FLOOR": {
+   "fee": 0.0002,
+   "hs_mult": 0.0,
+   "gradeable": false,
+   "note": "VIP-0 USDT-M MAKER 0.020%, zero spread paid. NOT gate-eligible: a scheduled every-8h cross-sectional rebalance cannot be assumed to fill passively. A cost FLOOR only."
+  },
+  "ZERO_COST": {
+   "fee": 0.0,
+   "hs_mult": 0.0,
+   "gradeable": false,
+   "note": "DIAGNOSTIC ONLY, NEVER a headline: zero transaction cost (real funding still accrued). Its only job is to separate 'a raw edge that costs eat' from 'no raw edge at all'."
+  }
+ },
+ "per_symbol_half_spread_perp": {
+  "BTCUSDT": 0.0001254157748149687,
+  "ETHUSDT": 0.00023387521913526628,
+  "BNBUSDT": 0.00013967923913812733,
+  "DOGEUSDT": 0.00020902495542387157,
+  "XRPUSDT": 0.000145072201005432,
+  "SOLUSDT": 0.0002865953944752554,
+  "FILUSDT": 0.00028301497083179126,
+  "KNCUSDT": 0.0003712485757191863,
+  "THETAUSDT": 0.00020641051352688868
+ },
+ "arms": {
+  "PRIMARY/OPTIMISTIC": {
+   "label": "PRIMARY scale  [OPTIMISTIC]",
+   "scenario": "OPTIMISTIC",
+   "mode": "scale",
+   "lag_h": 1,
+   "funding_on": true,
+   "sign": 1,
+   "periods": 6093,
+   "sharpe": -0.798858008023083,
+   "sharpe_ci": [
+    -1.665183855931942,
+    0.1514936069562794
+   ],
+   "pf": 0.9112066364263833,
+   "pf_ci": [
+    0.8291076944341703,
+    1.0178157896615259
+   ],
+   "ann_return": -0.34094802259671125,
+   "block_len": 21,
+   "net_pnl_usdt": -3794331.1446242225,
+   "price_usdt": -1770416.1899492466,
+   "funding_usdt": 951494.632349881,
+   "cost_usdt": 2975409.587024857,
+   "mean_turnover_frac": 0.43337107615210035,
+   "ann_cost_frac_of_gross": 0.2673620136051385,
+   "gradeable": true,
+   "gate4": false
+  },
+  "PRIMARY/TYPICAL": {
+   "label": "PRIMARY scale  [TYPICAL]",
+   "scenario": "TYPICAL",
+   "mode": "scale",
+   "lag_h": 1,
+   "funding_on": true,
+   "sign": 1,
+   "periods": 6093,
+   "sharpe": -0.9804937264212001,
+   "sharpe_ci": [
+    -1.8541310444855297,
+    -0.030297541880218076
+   ],
+   "pf": 0.8921569903852631,
+   "pf_ci": [
+    0.8115953234349631,
+    0.9965256387997105
+   ],
+   "ann_return": -0.41849350484722975,
+   "block_len": 21,
+   "net_pnl_usdt": -4657316.75805328,
+   "price_usdt": -1770416.1899492466,
+   "funding_usdt": 951494.632349881,
+   "cost_usdt": 3838395.2004539156,
+   "mean_turnover_frac": 0.43337107615210035,
+   "ann_cost_frac_of_gross": 0.3449074958556571,
+   "gradeable": true,
+   "gate4": false
+  },
+  "PRIMARY/PESSIMISTIC": {
+   "label": "PRIMARY scale  [PESSIMISTIC]",
+   "scenario": "PESSIMISTIC",
+   "mode": "scale",
+   "lag_h": 1,
+   "funding_on": true,
+   "sign": 1,
+   "periods": 6093,
+   "sharpe": -1.2325438621247025,
+   "sharpe_ci": [
+    -2.1182592751897773,
+    -0.2791395624777251
+   ],
+   "pf": 0.8664075686117073,
+   "pf_ci": [
+    0.7877367039980273,
+    0.9677535149921531
+   ],
+   "ann_return": -0.5261303365096118,
+   "block_len": 21,
+   "net_pnl_usdt": -5855181.991512448,
+   "price_usdt": -1770416.1899492466,
+   "funding_usdt": 951494.632349881,
+   "cost_usdt": 5036260.433913082,
+   "mean_turnover_frac": 0.43337107615210035,
+   "ann_cost_frac_of_gross": 0.45254432751803914,
+   "gradeable": true,
+   "gate4": false
+  },
+  "PRIMARY/VERY_PESSIMISTIC": {
+   "label": "PRIMARY scale  [VERY_PESSIMISTIC]",
+   "scenario": "VERY_PESSIMISTIC",
+   "mode": "scale",
+   "lag_h": 1,
+   "funding_on": true,
+   "sign": 1,
+   "periods": 6093,
+   "sharpe": -1.7363262726071458,
+   "sharpe_ci": [
+    -2.673549301715209,
+    -0.7610856795528463
+   ],
+   "pf": 0.8172668924874813,
+   "pf_ci": [
+    0.7424729487518447,
+    0.9126844424457672
+   ],
+   "ann_return": -0.7414039998343761,
+   "block_len": 21,
+   "net_pnl_usdt": -8250912.458430783,
+   "price_usdt": -1770416.1899492466,
+   "funding_usdt": 951494.632349881,
+   "cost_usdt": 7431990.900831417,
+   "mean_turnover_frac": 0.43337107615210035,
+   "ann_cost_frac_of_gross": 0.6678179908428034,
+   "gradeable": true,
+   "gate4": false
+  },
+  "PRIMARY/MAKER_FLOOR": {
+   "label": "PRIMARY scale  [MAKER_FLOOR]",
+   "scenario": "MAKER_FLOOR",
+   "mode": "scale",
+   "lag_h": 1,
+   "funding_on": true,
+   "sign": 1,
+   "periods": 6093,
+   "sharpe": -0.3948195436757337,
+   "sharpe_ci": [
+    -1.24171894282271,
+    0.5531309493308754
+   ],
+   "pf": 0.955077634324415,
+   "pf_ci": [
+    0.8703556191494343,
+    1.0676082541780338
+   ],
+   "ann_return": -0.16849427466888273,
+   "block_len": 21,
+   "net_pnl_usdt": -1875133.544397265,
+   "price_usdt": -1770416.1899492466,
+   "funding_usdt": 951494.632349881,
+   "cost_usdt": 1056211.9867978992,
+   "mean_turnover_frac": 0.43337107615210035,
+   "ann_cost_frac_of_gross": 0.09490826567731,
+   "gradeable": false,
+   "gate4": false
+  },
+  "PRIMARY/ZERO_COST": {
+   "label": "PRIMARY scale  [ZERO_COST]",
+   "scenario": "ZERO_COST",
+   "mode": "scale",
+   "lag_h": 1,
+   "funding_on": true,
+   "sign": 1,
+   "periods": 6093,
+   "sharpe": -0.1724300000455214,
+   "sharpe_ci": [
+    -1.0046950285934066,
+    0.770787345260129
+   ],
+   "pf": 0.98012859228635,
+   "pf_ci": [
+    0.8928161209182776,
+    1.0951426961947328
+   ],
+   "ann_return": -0.07358600899157267,
+   "block_len": 21,
+   "net_pnl_usdt": -818921.5575993648,
+   "price_usdt": -1770416.1899492466,
+   "funding_usdt": 951494.632349881,
+   "cost_usdt": 0.0,
+   "mean_turnover_frac": 0.43337107615210035,
+   "ann_cost_frac_of_gross": 0.0,
+   "gradeable": false,
+   "gate4": false
+  },
+  "VARIANT/EXTREMES top3/bot3": {
+   "label": "VAR EXTREMES top3/bot3",
+   "scenario": "TYPICAL",
+   "mode": "extremes",
+   "lag_h": 1,
+   "funding_on": true,
+   "sign": 1,
+   "periods": 6093,
+   "sharpe": -1.0220853338476472,
+   "sharpe_ci": [
+    -1.7899361656249655,
+    -0.1321053381433732
+   ],
+   "pf": 0.9011086956872966,
+   "pf_ci": [
+    0.828208041603474,
+    0.9873653458221402
+   ],
+   "ann_return": -0.3161900245166362,
+   "block_len": 21,
+   "net_pnl_usdt": -3518805.1495522633,
+   "price_usdt": -171807.14767533666,
+   "funding_usdt": 518075.00176511845,
+   "cost_usdt": 3865073.003642045,
+   "mean_turnover_frac": 0.43926552058120877,
+   "ann_cost_frac_of_gross": 0.34730468890431965,
+   "gradeable": true,
+   "gate4": false
+  },
+  "VARIANT/PRICE_ONLY (no funding accrual)": {
+   "label": "VAR PRICE_ONLY (no funding accrual)",
+   "scenario": "TYPICAL",
+   "mode": "scale",
+   "lag_h": 1,
+   "funding_on": false,
+   "sign": 1,
+   "periods": 6093,
+   "sharpe": -1.1910077757505357,
+   "sharpe_ci": [
+    -2.059369620215594,
+    -0.23412936817694655
+   ],
+   "pf": 0.8714237778257893,
+   "pf_ci": [
+    0.7927704288840682,
+    0.9734922599427895
+   ],
+   "ann_return": -0.5039921608806386,
+   "block_len": 21,
+   "net_pnl_usdt": -5608811.390403162,
+   "price_usdt": -1770416.1899492466,
+   "funding_usdt": 0.0,
+   "cost_usdt": 3838395.2004539156,
+   "mean_turnover_frac": 0.43337107615210035,
+   "ann_cost_frac_of_gross": 0.3449074958556571,
+   "gradeable": true,
+   "gate4": false
+  },
+  "VARIANT/SIGN-FLIPPED (fast minus slow)": {
+   "label": "VAR SIGN-FLIPPED (fast minus slow)",
+   "scenario": "TYPICAL",
+   "mode": "scale",
+   "lag_h": 1,
+   "funding_on": true,
+   "sign": -1,
+   "periods": 6093,
+   "sharpe": -0.6356829986094383,
+   "sharpe_ci": [
+    -1.6005795662459181,
+    0.17585773910190589
+   ],
+   "pf": 0.9287724018586233,
+   "pf_ci": [
+    0.8307146596209649,
+    1.0202005918225303
+   ],
+   "ann_return": -0.27132148686408436,
+   "block_len": 21,
+   "net_pnl_usdt": -3019473.6428545495,
+   "price_usdt": 1770416.1899492466,
+   "funding_usdt": -951494.632349881,
+   "cost_usdt": 3838395.2004539156,
+   "mean_turnover_frac": 0.43337107615210035,
+   "ann_cost_frac_of_gross": 0.3449074958556571,
+   "gradeable": true,
+   "gate4": false
+  },
+  "VARIANT/NO-LAG (execute AT settlement)": {
+   "label": "VAR NO-LAG (execute AT settlement)",
+   "scenario": "TYPICAL",
+   "mode": "scale",
+   "lag_h": 0,
+   "funding_on": true,
+   "sign": 1,
+   "periods": 6093,
+   "sharpe": -0.905769304714834,
+   "sharpe_ci": [
+    -1.7490449291804577,
+    0.0320285544460194
+   ],
+   "pf": 0.8994908469261136,
+   "pf_ci": [
+    0.8190978515831923,
+    1.003868381071622
+   ],
+   "ann_return": -0.3907815770647219,
+   "block_len": 21,
+   "net_pnl_usdt": -4348917.167224385,
+   "price_usdt": -1456422.3005812557,
+   "funding_usdt": 944586.481878052,
+   "cost_usdt": 3837081.3485211814,
+   "mean_turnover_frac": 0.4332224114355824,
+   "ann_cost_frac_of_gross": 0.3447894367824301,
+   "gradeable": true,
+   "gate4": false
+  },
+  "VARIANT/EX-SOLUSDT (drop ragged name)": {
+   "label": "VAR EX-SOLUSDT (drop ragged name)",
+   "scenario": "TYPICAL",
+   "mode": "scale",
+   "lag_h": 1,
+   "funding_on": true,
+   "sign": 1,
+   "periods": 6093,
+   "sharpe": -0.7428311109664602,
+   "sharpe_ci": [
+    -1.6801976134624146,
+    0.20008897562102024
+   ],
+   "pf": 0.9174412852191761,
+   "pf_ci": [
+    0.8245369541196175,
+    1.0244309962887648
+   ],
+   "ann_return": -0.3111329361631239,
+   "block_len": 21,
+   "net_pnl_usdt": -3462525.990944135,
+   "price_usdt": -382504.836765202,
+   "funding_usdt": 717488.9049916692,
+   "cost_usdt": 3797510.059170603,
+   "mean_turnover_frac": 0.4341299886128963,
+   "ann_cost_frac_of_gross": 0.34123367099883556,
+   "gradeable": true,
+   "gate4": false
+  },
+  "VARIANT/EXTREMES / ZERO_COST": {
+   "label": "VAR EXTREMES / ZERO_COST",
+   "scenario": "ZERO_COST",
+   "mode": "extremes",
+   "lag_h": 1,
+   "funding_on": true,
+   "sign": 1,
+   "periods": 6093,
+   "sharpe": 0.10057784408073395,
+   "sharpe_ci": [
+    -0.7107490162207524,
+    1.0455419138087314
+   ],
+   "pf": 1.0102987992991153,
+   "pf_ci": [
+    0.9278314847148021,
+    1.108249883736444
+   ],
+   "ann_return": 0.031114664387683472,
+   "block_len": 21,
+   "net_pnl_usdt": 346267.8540897816,
+   "price_usdt": -171807.14767533666,
+   "funding_usdt": 518075.00176511845,
+   "cost_usdt": 0.0,
+   "mean_turnover_frac": 0.43926552058120877,
+   "ann_cost_frac_of_gross": 0.0,
+   "gradeable": false,
+   "gate4": false
+  },
+  "VARIANT/PRICE_ONLY / ZERO_COST": {
+   "label": "VAR PRICE_ONLY / ZERO_COST",
+   "scenario": "ZERO_COST",
+   "mode": "scale",
+   "lag_h": 1,
+   "funding_on": false,
+   "sign": 1,
+   "periods": 6093,
+   "sharpe": -0.3759861025012943,
+   "sharpe_ci": [
+    -1.212453528023087,
+    0.5769252380625789
+   ],
+   "pf": 0.957480989736027,
+   "pf_ci": [
+    0.8717326040389001,
+    1.0692208295469632
+   ],
+   "ann_return": -0.15908466502498153,
+   "block_len": 21,
+   "net_pnl_usdt": -1770416.1899492466,
+   "price_usdt": -1770416.1899492466,
+   "funding_usdt": 0.0,
+   "cost_usdt": 0.0,
+   "mean_turnover_frac": 0.43337107615210035,
+   "ann_cost_frac_of_gross": 0.0,
+   "gradeable": false,
+   "gate4": false
+  },
+  "VARIANT/PRICE_ONLY / ZERO_COST / SIGN-FLIPPED": {
+   "label": "VAR PRICE_ONLY / ZERO_COST / SIGN-FLIPPED",
+   "scenario": "ZERO_COST",
+   "mode": "scale",
+   "lag_h": 1,
+   "funding_on": false,
+   "sign": -1,
+   "periods": 6093,
+   "sharpe": 0.3759861025012943,
+   "sharpe_ci": [
+    -0.5769252380625796,
+    1.2124535280230866
+   ],
+   "pf": 1.044407158700556,
+   "pf_ci": [
+    0.9352604929153046,
+    1.1471407580231439
+   ],
+   "ann_return": 0.15908466502498153,
+   "block_len": 21,
+   "net_pnl_usdt": 1770416.1899492466,
+   "price_usdt": 1770416.1899492466,
+   "funding_usdt": 0.0,
+   "cost_usdt": 0.0,
+   "mean_turnover_frac": 0.43337107615210035,
+   "ann_cost_frac_of_gross": 0.0,
+   "gradeable": false,
+   "gate4": false
+  }
+ },
+ "gate": {
+  "key": "PRIMARY/TYPICAL",
+  "sharpe": -0.9804937264212001,
+  "sharpe_ci": [
+   -1.8541310444855297,
+   -0.030297541880218076
+  ],
+  "pf": 0.8921569903852631,
+  "pf_ci": [
+   0.8115953234349631,
+   0.9965256387997105
+  ],
+  "ann_return": -0.41849350484722975,
+  "periods": 6093,
+  "net_pnl_usdt": -4657316.75805328,
+  "price_usdt": -1770416.1899492466,
+  "funding_usdt": 951494.632349881,
+  "cost_usdt": 3838395.2004539156,
+  "mean_turnover_frac": 0.43337107615210035,
+  "ann_cost_frac_of_gross": 0.3449074958556571,
+  "gate4": false
+ },
+ "oos_by_year": {
+  "2021": {
+   "periods": 1075,
+   "sharpe": -1.2255497533999906,
+   "pf": 0.8701887812469548,
+   "ann_return": -0.8310096519323464,
+   "net_pnl_usdt": -1631662.7868991278,
+   "price_usdt": -1195211.2940067083,
+   "funding_usdt": 217056.90735175327,
+   "cost_usdt": 653508.4002441722
+  },
+  "2022": {
+   "periods": 1095,
+   "sharpe": 0.7590561993029334,
+   "pf": 1.0844721461980764,
+   "ann_return": 0.3241000744836976,
+   "net_pnl_usdt": 648200.1489673952,
+   "price_usdt": 975185.5822732038,
+   "funding_usdt": 329328.2385921722,
+   "cost_usdt": 656313.6718979807
+  },
+  "2023": {
+   "periods": 1095,
+   "sharpe": -2.751540905529833,
+   "pf": 0.767038783323651,
+   "ann_return": -0.7987699111723365,
+   "net_pnl_usdt": -1597539.822344673,
+   "price_usdt": -1044586.1945181476,
+   "funding_usdt": 116248.91196249517,
+   "cost_usdt": 669202.5397890204
+  },
+  "2024": {
+   "periods": 1098,
+   "sharpe": -2.409179205765758,
+   "pf": 0.8127119438022462,
+   "ann_return": -0.5939749554883562,
+   "net_pnl_usdt": -1191204.5682670597,
+   "price_usdt": -630772.5562040225,
+   "funding_usdt": 83010.00834270191,
+   "cost_usdt": 643442.0204057393
+  },
+  "2025": {
+   "periods": 1095,
+   "sharpe": -0.7560937635208895,
+   "pf": 0.8984061876023215,
+   "ann_return": -0.3268503113991957,
+   "net_pnl_usdt": -653700.6227983914,
+   "price_usdt": 22966.251290600758,
+   "funding_usdt": 99199.81025924062,
+   "cost_usdt": 775866.6843482327
+  },
+  "2026": {
+   "periods": 635,
+   "sharpe": -0.7004782998359089,
+   "pf": 0.9296792965310371,
+   "ann_return": -0.19952202507796024,
+   "net_pnl_usdt": -231409.10671142422,
+   "price_usdt": 102002.02121582783,
+   "funding_usdt": 106650.75584151786,
+   "cost_usdt": 440061.88376876974
+  }
+ },
+ "block_sensitivity": {
+  "21": {
+   "sharpe": -0.9804937264212001,
+   "sharpe_ci": [
+    -1.8541310444855297,
+    -0.030297541880218076
+   ],
+   "pf": 0.8921569903852631,
+   "pf_ci": [
+    0.8115953234349631,
+    0.9965256387997105
+   ],
+   "gate4": false
+  },
+  "9": {
+   "sharpe": -0.9804937264212001,
+   "sharpe_ci": [
+    -1.8611395200859375,
+    -0.05893907255600378
+   ],
+   "pf": 0.8921569903852631,
+   "pf_ci": [
+    0.8105613913521382,
+    0.9930944904356164
+   ],
+   "gate4": false
+  },
+  "45": {
+   "sharpe": -0.9804937264212001,
+   "sharpe_ci": [
+    -1.867613864990129,
+    0.004190087914774117
+   ],
+   "pf": 0.8921569903852631,
+   "pf_ci": [
+    0.8093700338481091,
+    1.0004584487994244
+   ],
+   "gate4": false
+  },
+  "90": {
+   "sharpe": -0.9804937264212001,
+   "sharpe_ci": [
+    -1.8230136062213649,
+    0.06373728878192819
+   ],
+   "pf": 0.8921569903852631,
+   "pf_ci": [
+    0.8135750746531065,
+    1.0068712814634557
+   ],
+   "gate4": false
+  }
+ },
+ "fluke": {
+  "best_year": 2022,
+  "periods": 4998,
+  "sharpe": -1.3622833182942524,
+  "sharpe_ci": [
+   -2.402814688118204,
+   -0.26732344188137125
+  ],
+  "pf": 0.8506016018474322,
+  "pf_ci": [
+   0.7613008210823117,
+   0.9678666041663347
+  ],
+  "ann_return": -0.5811865759491437,
+  "gate4_after_drop": false
+ },
+ "halves": {
+  "first": {
+   "sharpe": -0.7554256949858769,
+   "pf": 0.9173267880414535,
+   "ann": -0.38010117307765234
+  },
+  "second": {
+   "sharpe": -1.370082659409142,
+   "pf": 0.8555918151402896,
+   "ann": -0.45687323657356144
+  }
+ },
+ "bug_checks": {
+  "A_lookahead": "PASSED -- execution bar opens exactly 1h after each settlement; asserted at run time.",
+  "B_decay_offbyone": "PASSED -- unit-tested against a hand value (2.333333); window ends at the just-settled observation.",
+  "C_funding_sign": {
+   "structural": {
+    "BTCUSDT": {
+     "n": 6113,
+     "corr_rate_basis": 0.7720569774811166,
+     "mean_basis_bp_when_rate_pos": -0.9914212128898783,
+     "mean_basis_bp_when_rate_neg": -5.303267180612706
+    },
+    "ETHUSDT": {
+     "n": 6113,
+     "corr_rate_basis": 0.7468652555479028,
+     "mean_basis_bp_when_rate_pos": -0.5092959145538933,
+     "mean_basis_bp_when_rate_neg": -5.627979168802731
+    },
+    "BNBUSDT": {
+     "n": 6113,
+     "corr_rate_basis": 0.7378713891065845,
+     "mean_basis_bp_when_rate_pos": 9.21175666953803,
+     "mean_basis_bp_when_rate_neg": -8.86685095617483
+    },
+    "DOGEUSDT": {
+     "n": 6113,
+     "corr_rate_basis": 0.6050806650103997,
+     "mean_basis_bp_when_rate_pos": -0.043112705405502154,
+     "mean_basis_bp_when_rate_neg": -7.030533156759501
+    },
+    "XRPUSDT": {
+     "n": 6113,
+     "corr_rate_basis": 0.7762370692088947,
+     "mean_basis_bp_when_rate_pos": 0.35375101936347003,
+     "mean_basis_bp_when_rate_neg": -6.497151890000511
+    },
+    "SOLUSDT": {
+     "n": 6188,
+     "corr_rate_basis": 0.6909612355754172,
+     "mean_basis_bp_when_rate_pos": 0.35146080277143993,
+     "mean_basis_bp_when_rate_neg": -15.425070407316724
+    },
+    "FILUSDT": {
+     "n": 6113,
+     "corr_rate_basis": 0.6527125150212847,
+     "mean_basis_bp_when_rate_pos": 0.09561610493049034,
+     "mean_basis_bp_when_rate_neg": -9.365152172560345
+    },
+    "KNCUSDT": {
+     "n": 6113,
+     "corr_rate_basis": 0.5507938784701271,
+     "mean_basis_bp_when_rate_pos": -2.463328298502523,
+     "mean_basis_bp_when_rate_neg": -16.271601459119868
+    },
+    "THETAUSDT": {
+     "n": 6113,
+     "corr_rate_basis": 0.49276735100756486,
+     "mean_basis_bp_when_rate_pos": -1.2677398316443873,
+     "mean_basis_bp_when_rate_neg": -10.743489556853682
+    }
+   },
+   "episode_2021Q1_BTC": {
+    "n": 360,
+    "sum_rate_pct": 20.850122,
+    "mean_rate_bp": 5.791700555555556
+   },
+   "reconciliation": {
+    "engine_funding_usdt": 951494.632349881,
+    "independent_funding_usdt": 951494.6323498811,
+    "abs_diff_usdt": 1.1641532182693481e-10,
+    "rel_diff": 1.2234995119145022e-16,
+    "settlements_walked": 54912
+   },
+   "tiling": {
+    "settlements_walked": 54912,
+    "expected_low": 54837,
+    "expected_high": 54912,
+    "ok": true
+   }
+  },
+  "C_turnover_breakeven": {
+   "turnover_frac_per_rebalance": 0.43337107615210035,
+   "ann_turnover_frac": 474.5413283865499,
+   "avg_leg_cost": 0.0007222596493411987,
+   "ann_cost_frac_of_gross": 0.3449074958556571,
+   "pre_cost_ann_return_frac": -0.07358600899157274
+  },
+  "D_ragged_panel": {
+   "buckets_multi": {
+    "BTCUSDT": 0,
+    "ETHUSDT": 0,
+    "BNBUSDT": 0,
+    "DOGEUSDT": 0,
+    "XRPUSDT": 0,
+    "SOLUSDT": 26,
+    "FILUSDT": 0,
+    "KNCUSDT": 0,
+    "THETAUSDT": 0
+   },
+   "buckets_empty": {
+    "BTCUSDT": 0,
+    "ETHUSDT": 0,
+    "BNBUSDT": 0,
+    "DOGEUSDT": 0,
+    "XRPUSDT": 0,
+    "SOLUSDT": 0,
+    "FILUSDT": 0,
+    "KNCUSDT": 0,
+    "THETAUSDT": 0
+   },
+   "settlement_offsets_h": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "sol_ragged_window": [
+    "2022-11-10 00:00:00+00:00",
+    "2022-11-18 08:00:00+00:00"
+   ],
+   "ex_sol_arm": "VARIANT/EX-SOLUSDT (drop ragged name)"
+  },
+  "E_placebo": {
+   "fixed": {
+    "reps": 200,
+    "sharpe_mean": -1.0625252854472738,
+    "sharpe_sd": 0.43583132913773986,
+    "sharpe_p5": -1.7820689561395313,
+    "sharpe_p95": -0.3677470959941918,
+    "pf_mean": 0.8972065530216915,
+    "turnover_mean": 0.43307359341675705,
+    "real_percentile": 54.50000000000001
+   },
+   "perperiod": {
+    "reps": 200,
+    "sharpe_mean": -3.612662195672192,
+    "sharpe_sd": 0.46439935913786917,
+    "sharpe_p5": -4.405440185660953,
+    "sharpe_p95": -2.8799280533885896,
+    "pf_mean": 0.6901671153810344,
+    "turnover_mean": 1.3745055246365936,
+    "real_percentile": 100.0
+   }
+  },
+  "F_turnover_engine": {
+   "constant_signal_turnover": 0.018353476415353013,
+   "real_signal_turnover": 0.43337107615210035,
+   "weight_lag1_autocorr": 0.8638747312858287,
+   "verdict": "turnover is a property of the alpha, not an accounting artefact"
+  },
+  "G_cost_sign": "PASSED -- all fee/half-spread constants strictly positive in every gradeable arm; no maker rebate anywhere.",
+  "H_window": "Full available span used; halves reported.",
+  "survivorship": "DISCLOSED, NOT CORRECTED -- 9 names that all still list today; the source re-picks the top-50 by liquidity through time."
+ },
+ "negative_control": {
+  "horizon_periods": 21,
+  "contemporaneous_overlapping": {
+   "n": 6093,
+   "r2": 0.12627889370695541,
+   "slope": 155.60562072605887,
+   "pvalue": 8.116436493431005e-181
+  },
+  "predictive_overlapping": {
+   "n": 6072,
+   "r2": 9.500293033077457e-07,
+   "slope": -0.4218581271318998,
+   "pvalue": 0.9394703848916315
+  },
+  "contemporaneous_nonoverlapping": {
+   "n": 291,
+   "r2": 0.19688096210640954,
+   "slope": 158.21111799498516,
+   "pvalue": 1.8147747035339474e-15
+  },
+  "predictive_nonoverlapping": {
+   "n": 290,
+   "r2": 0.002818732788299061,
+   "slope": 18.333226879641366,
+   "pvalue": 0.36766784430613936
+  },
+  "article_reference": {
+   "contemporaneous_r2": 0.125,
+   "contemporaneous_p": 1.91e-115,
+   "predictive_r2": 0.0
+  }
+ },
+ "clears_bar": false,
+ "verdict_note": "CONFIRMED-eligible requires gate 4 AND gate 5 on the gradeable GATE arm."
+}

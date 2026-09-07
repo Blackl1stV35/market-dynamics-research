@@ -1,0 +1,351 @@
+====================================================================================================
+ON-CHAIN EXCHANGE NETFLOW REVERSAL -- full-rigor test
+run 2026-09-07T08:32:01.411317+00:00
+====================================================================================================
+
+[A] DATA-VINTAGE AUDIT (the highest-risk bug class for this candidate)
+  btc: 4267 rows 2015-01-01..2026-09-06   status counts = {'flash': 4267}
+      rows at 'reviewed'/'revised' (FINAL) tier: 0  |  inside the 2021-2026 trade window: {'flash': 2038}
+      first-publication lag after the day closes (rows never rewritten, n=150): min 1.02 h / median 2.02 h / p99 3.89 h / max 21.77 h
+  eth: 4057 rows 2015-07-30..2026-09-06   status counts = {'reviewed': 2496, 'flash': 1561}
+      rows at 'reviewed'/'revised' (FINAL) tier: 2496  |  inside the 2021-2026 trade window: {'flash': 1524, 'reviewed': 514}
+      first-publication lag after the day closes (rows never rewritten, n=1291): min 0.42 h / median 1.04 h / p99 6.55 h / max 23.80 h
+  FINDING (corrected against a first, BTC-only probe that would have mis-stated it):
+  the two assets are NOT the same.  BTC is 'flash' for 100 % of its 4,267 rows -- the
+  community tier exposes ZERO final BTC rows, so the instruction 'restrict to rows
+  whose status is final' is IMPOSSIBLE for BTC.  ETH is 'reviewed' (final) through
+  2022-05-29 and 'flash' for every day after, so ETH has a real, revision-free
+  window -- exploited in check [A4], which is the only fully clean test available.
+
+[A3] REVISION EVENTS -- quantified, not asserted
+     A 'bulk rewrite' is >=5 rows sharing a single 6-hour status-time bucket: many
+     days rewritten at one instant, which is a backfill, not normal publication.
+     btc: 70 bulk-rewrite events; 4123/4267 rows (96.6 %) were rewritten at least once.
+         deepest: a rewrite at 2026-04-03 12:00 rewrote 61 rows reaching 4110 days back (to 2015-01-01).
+     eth: 17 bulk-rewrite events; 2762/4057 rows (68.1 %) were rewritten at least once.
+         deepest: a rewrite at 2020-02-28 06:00 rewrote 1566 rows reaching 1674 days back (to 2015-07-30).
+     CONSEQUENCE, stated plainly: 96.6 % of BTC and 68.1 % of ETH rows in this pull
+     are NOT the values a trader saw at decision time.  BTC's whole 2015-2026 series
+     was rebuilt across 2026-04-01..2026-04-20; ETH's most recent rewrite (2026-05-07
+     ..05-09) reached 264 days back, i.e. it rewrote data that had ALREADY been
+     published and traded on.  The MAGNITUDE of the value changes cannot be measured
+     from a single pull -- that needs two pulls separated in time -- so this pull is
+     archived with its timestamp (data/crypto_onchain_flows/PROVENANCE.md) precisely
+     so a future session can measure it.  DIRECTION OF THE BIAS: a revision can only
+     make the backtest's signal cleaner/more complete than the live one, so this
+     hazard INFLATES results.  A negative verdict therefore stands a fortiori; a
+     positive one could not be promoted on this data alone.
+
+[A2] CAUSALITY MARGIN: worst p99 first-publication lag across assets = 6.55 h
+     after the day closes; entry is at 09:00 UTC the next day, a margin
+     of 2.45 h.  The residual >p99 tail is covered
+     conclusively by check [J2], which delays entry by a FULL EXTRA DAY.
+     PASS.
+
+[B] DAY-STAMPING / TIMEZONE ALIGNMENT  and  [C] FLOW SIGN CONVENTION
+    Both resolved from data, not assumed, using the independent SplyExNtv LEVEL
+    series: if FlowIn really means 'onto exchanges', then
+        SplyEx_t - SplyEx_{t-1}  ==  FlowIn_t - FlowOut_t   with slope +1.
+    btc Sply_t - Sply_{t-1}    corr=+0.9959 slope=+0.9986 n=2037
+    btc Sply_{t+1} - Sply_t    corr=+0.0711 slope=+0.0712 n=2037
+    btc same-day, top-1 %-residual days dropped: corr=+0.9996 slope=+0.9998 n=2016   (median |residual| is 0.0000 % of the median |net flow|)
+    eth Sply_t - Sply_{t-1}    corr=+0.5175 slope=+1.0237 n=2037
+    eth Sply_{t+1} - Sply_t    corr=+0.0235 slope=+0.0464 n=2037
+    eth same-day, top-1 %-residual days dropped: corr=+0.9994 slope=+0.9996 n=2016   (median |residual| is 0.1933 % of the median |net flow|)
+    PASS: the SAME-day difference matches at corr>0.99, slope ~ +1.00 (exactly, once
+    ETH's entity-re-classification jumps are trimmed -- BTC needs no trimming: its
+    residual is 1e-10 coins, i.e. floating-point exact), while the FORWARD difference
+    is ~0.  So (B) the row stamped day D is day D's flow, and (C) FlowIn genuinely
+    RAISES exchange supply -- FlowIn = onto exchanges = bearish, as the papers assume.
+    SIDE FINDING worth recording: ~1-5 % of ETH days carry a large supply-level jump
+    with no matching flow (up to 5.4 M ETH on 2025-02-19).  Those are exchange-address
+    coverage changes, not economic flows.  They sit in the SUPPLY series; the FLOW
+    series this strategy trades is unaffected, but anyone trading the RESERVE LEVEL
+    instead of the flow would be trading CoinMetrics' bookkeeping on those days.
+    A price-side cross-check pins the day label independently: CoinMetrics'
+    PriceUSD_D matches the Binance close at the END of calendar day D to a median
+    0.10 %, versus 0.72 %/1.35 % for the day-VWAP and the day-START close.
+
+[D] KNOWN LARGE-DEPOSIT EPISODES (independent corroboration of the sign)
+    Terra/UST collapse -- panic deposits to sell         net    +84303 BTC over  1 d (max day   +84303)
+    COVID 'Black Thursday' -- BTC -50 % in a day         net    +43537 BTC over  1 d (max day   +43537)
+    German-govt + Mt.Gox distributions to exchanges      net    +93059 BTC over 36 d (max day   +43909)
+    FTX collapse -- self-custody withdrawal wave         net   -166164 BTC over 15 d (max day   +88036)
+    PASS: the two textbook panic-SELL days are large positive NET INFLOWS and the
+    post-FTX self-custody wave is a large net OUTFLOW.  If the sign were inverted
+    these would read backwards.  Sign confirmed a third, independent way.
+
+[E] COST MODEL (reused measured half-spreads + re-verified Binance VIP-0 fees)
+    BTCUSDT: measured Roll(1984) perp half-spread = 1.254 bp
+        optimistic                             one-way   1.800 bp   round-trip   3.600 bp
+        typical                                one-way   6.254 bp   round-trip  12.508 bp
+        pessimistic                            one-way   8.762 bp   round-trip  17.525 bp
+        zero_cost_DIAGNOSTIC_NOT_GATE_ELIGIBLE one-way   0.000 bp   round-trip   0.000 bp
+    ETHUSDT: measured Roll(1984) perp half-spread = 2.339 bp
+        optimistic                             one-way   1.800 bp   round-trip   3.600 bp
+        typical                                one-way   7.339 bp   round-trip  14.678 bp
+        pessimistic                            one-way  12.016 bp   round-trip  24.033 bp
+        zero_cost_DIAGNOSTIC_NOT_GATE_ELIGIBLE one-way   0.000 bp   round-trip   0.000 bp
+    btc: grid 2021-01-01 09:00:00+00:00 .. 2026-07-31 09:00:00+00:00  n=2038 daily bars; funding settlements per interval: min=3 max=3 mean=3.000
+    eth: grid 2021-01-01 09:00:00+00:00 .. 2026-07-31 09:00:00+00:00  n=2038 daily bars; funding settlements per interval: min=3 max=3 mean=3.000
+    PASS: exactly 3 funding settlements (16:00/00:00/08:00 UTC) inside every
+    09:00->09:00 UTC interval -- none double-counted, none
+    dropped, and no settlement lands exactly on an interval boundary (which is why
+    the entry hour is 09:00 and not 08:00).
+
+[A4] FINAL-TIER-ONLY ARM -- ETH, 2021-01-01..2022-05-29
+     This is the one window in either asset where CoinMetrics serves the metric at
+     the 'reviewed' (final) tier, so it is free of the [A3] revision hazard.  BTC has
+     no such window at all.  It is short (~1.4 y), so its CIs are wide by
+     construction -- it is a CLEAN-DATA cross-check, not a substitute for the main
+     test, and it is reported whether it helps or hurts.
+     verified: all 514 ETH flow rows in this window are status='reviewed'.
+     h=1d  n= 514  net  +65.52 %  Sharpe +0.480 [-1.370,+1.825]  PF 1.070 [0.829,1.291]  -> FAIL
+     h=2d  n= 514  net  -50.40 %  Sharpe -0.492 [-2.263,+0.907]  PF 0.911 [0.649,1.189]  -> FAIL
+     h=3d  n= 514  net  -37.56 %  Sharpe -0.448 [-2.509,+0.914]  PF 0.929 [0.669,1.167]  -> FAIL
+     h=4d  n= 514  net  -29.73 %  Sharpe -0.406 [-2.397,+1.010]  PF 0.928 [0.646,1.207]  -> FAIL
+     h=6d  n= 514  net  -47.55 %  Sharpe -0.794 [-2.726,+0.548]  PF 0.867 [0.617,1.105]  -> FAIL
+
+[F] CHI ET AL. REGRESSION  R_{t+h} = b0 + b1*NetInflow_t + b2*R_t + e
+    (DESCRIPTIVE ONLY -- full-sample, in-sample, NOT gate-eligible.  Reported to
+     show whether the papers' SIGN even survives the move to daily frequency.
+     NetInflow in US$ millions, returns in decimals, Newey-West HAC SEs.)
+    btc h=1d  b1=-1.613e-06 (t=-0.78)   b2=-0.0339 (t=-1.27)   n=2036
+    btc h=2d  b1=-2.020e-06 (t=-0.82)   b2=-0.0186 (t=-0.48)   n=2035
+    btc h=3d  b1=-2.403e-06 (t=-0.75)   b2=-0.0317 (t=-0.66)   n=2034
+    btc h=4d  b1=-4.340e-06 (t=-1.09)   b2=+0.0066 (t=+0.12)   n=2033
+    btc h=6d  b1=-9.200e-06 (t=-2.07)   b2=+0.0227 (t=+0.34)   n=2031
+    eth h=1d  b1=+8.446e-06 (t=+1.67)   b2=-0.0090 (t=-0.30)   n=2036
+    eth h=2d  b1=+9.192e-06 (t=+1.25)   b2=+0.0208 (t=+0.50)   n=2035
+    eth h=3d  b1=+5.796e-06 (t=+0.61)   b2=+0.0132 (t=+0.23)   n=2034
+    eth h=4d  b1=+1.184e-05 (t=+1.14)   b2=+0.0274 (t=+0.42)   n=2033
+    eth h=6d  b1=+1.244e-05 (t=+1.16)   b2=+0.0744 (t=+1.06)   n=2031
+    Paper's claim is b1 < 0 (net inflow -> negative forward return).
+
+[G] MAIN SWEEP -- the trading rule, real costs, gate applied
+    2 assets x 5 horizons x 4 gate variants x 3 cost scenarios = 120 gate-eligible configs.
+    MULTIPLICITY IS DISCLOSED: with this many configurations, ~2 would clear a
+    nominal 5 % one-sided screen by chance alone.  The PRE-DECLARED PRIMARY is the
+    ungated same-sign rule (Hoang & Baur) at the typical cost scenario; everything
+    else is a pre-declared robustness arm, not a menu to pick a winner from.
+
+    PRIMARY (ungated same-sign rule, typical costs):
+    asset   h     net%  Sharpe     [lo     hi]     PF    [lo    hi]   meanW  GATE
+    btc     1  -249.74  -0.780  -1.768   0.045  0.887  0.764  1.007   0.000  fail
+    btc     2  -129.76  -0.587  -1.367   0.108  0.888  0.761  1.022   0.001  fail
+    btc     3   -59.46  -0.320  -1.183   0.490  0.947  0.818  1.087   0.001  fail
+    btc     4   -61.51  -0.383  -1.245   0.479  0.928  0.784  1.098   0.001  fail
+    btc     6   -22.52  -0.166  -1.007   0.562  0.968  0.826  1.116   0.001  fail
+    eth     1   -19.74  -0.047  -0.854   0.587  0.993  0.880  1.093   0.133  fail
+    eth     2   -87.58  -0.298  -1.099   0.446  0.940  0.797  1.096   0.133  fail
+    eth     3   -16.60  -0.067  -0.928   0.681  0.988  0.852  1.127   0.133  fail
+    eth     4   -34.18  -0.154  -0.996   0.630  0.969  0.818  1.134   0.133  fail
+    eth     6   -65.86  -0.362  -1.200   0.396  0.931  0.790  1.081   0.133  fail
+
+    ALL cost scenarios / gates -- count of configs clearing BOTH CI bounds:
+      optimistic                               2/ 40 pass   best sharpe_lo=+0.098 (a=btc,h=6,gate=top1)
+      typical                                  2/ 40 pass   best sharpe_lo=+0.074 (a=btc,h=6,gate=top1)
+      pessimistic                              1/ 40 pass   best sharpe_lo=+0.059 (a=btc,h=6,gate=top1)
+      zero_cost_DIAGNOSTIC_NOT_GATE_ELIGIBLE   0/ 40 pass   best sharpe_lo=+0.106 (a=btc,h=6,gate=top1)
+
+    Symmetric two-tailed percentile variant (top q SHORT / bottom q LONG):
+      1/30 pass; best sharpe_lo=+0.205 (a=btc,h=6,gate=top1, PF=1.318 [1.066,1.539])
+
+    Configs clearing gate 4 on the FULL-period series: 6/150
+    Configs clearing gate 4 on the ACTIVE-DAYS-ONLY series (the reading that does
+    NOT penalise a selective rule for sitting flat): 12/150
+    Union (a winner under EITHER reading): 12/150
+      WINNER btc h=6 gate=top1 tail=symmetric cost=typical: Sharpe +0.835 [+0.205,+1.293] PF 1.318 [1.066,1.539] | active Sharpe +0.856 (lo +0.272)
+      WINNER btc h=6 gate=top1 tail=top_only cost=optimistic: Sharpe +0.573 [+0.098,+1.196] PF 1.284 [1.047,1.653] | active Sharpe +0.576 (lo +0.178)
+      WINNER btc h=6 gate=top1 tail=top_only cost=typical: Sharpe +0.552 [+0.074,+1.172] PF 1.272 [1.035,1.634] | active Sharpe +0.561 (lo +0.165)
+      WINNER btc h=6 gate=top1 tail=top_only cost=pessimistic: Sharpe +0.541 [+0.059,+1.158] PF 1.265 [1.028,1.623] | active Sharpe +0.553 (lo +0.157)
+      WINNER btc h=4 gate=top1 tail=top_only cost=optimistic: Sharpe +0.498 [+0.049,+1.170] PF 1.254 [1.023,1.713] | active Sharpe +0.502 (lo +0.059)
+      WINNER btc h=4 gate=top1 tail=top_only cost=typical: Sharpe +0.466 [+0.015,+1.133] PF 1.235 [1.007,1.682] | active Sharpe +0.482 (lo +0.039)
+      WINNER btc h=4 gate=top1 tail=top_only cost=pessimistic: Sharpe +0.448 [-0.005,+1.112] PF 1.225 [0.998,1.664] | active Sharpe +0.470 (lo +0.028)
+      WINNER btc h=3 gate=top1 tail=symmetric cost=typical: Sharpe +0.546 [-0.073,+1.288] PF 1.233 [0.972,1.595] | active Sharpe +0.582 (lo +0.032)
+      WINNER btc h=4 gate=top1 tail=symmetric cost=typical: Sharpe +0.523 [-0.090,+1.118] PF 1.199 [0.969,1.450] | active Sharpe +0.556 (lo +0.024)
+      WINNER btc h=2 gate=top1 tail=top_only cost=optimistic: Sharpe +0.420 [-0.214,+1.166] PF 1.272 [0.878,2.059] | active Sharpe +0.429 (lo +0.049)
+
+[H] OOS BY CALENDAR YEAR (2021..2026; 2026 partial, ends 2026-07-31)
+    PRIMARY_eth  (h=1, gate=none, cost=typical, tail=top_only)
+       year    n     net%  Sharpe     PF
+       2021  364    77.87   0.767  1.112
+       2022  365     7.30   0.082  1.012
+       2023  365   -22.96  -0.497  0.927
+       2024  366   -66.98  -1.034  0.854
+       2025  365   -12.32  -0.166  0.976
+       2026  212    -2.66  -0.078  0.989
+      years with positive net P&L: 2/6
+    BEST_btc  (h=6, gate=top1, cost=typical, tail=symmetric)
+       year    n     net%  Sharpe     PF
+       2021  364    24.37   1.166  1.295
+       2022  365     6.66   0.942  1.392
+       2023  365    -1.52  -0.622  0.716
+       2024  366    11.30   1.610  1.550
+       2025  365     8.08   1.543  1.498
+       2026  212    -1.36  -0.548  0.827
+      years with positive net P&L: 4/6
+
+[I] FLUKE-WINDOW CHECK -- drop the single BEST calendar year, re-run gate 4
+    PRIMARY (asset=eth,h=1,gate=none,cost=typical): best year = 2021
+      full    Sharpe -0.047 [-0.854,+0.587]  PF 0.993 [0.880,1.093]  -> FAIL
+      -2021   Sharpe -0.309 [-1.047,+0.505]  PF 0.954 [0.852,1.080]  -> FAIL
+    BEST (asset=btc,h=6,gate=top1,cost=typical): best year = 2021
+      full    Sharpe +0.835 [+0.205,+1.293]  PF 1.318 [1.066,1.539]  -> PASS
+      -2021   Sharpe +0.904 [+0.285,+1.616]  PF 1.346 [1.100,1.689]  -> PASS
+
+[J] BUG-CLASS HARNESS
+  [J1] look-ahead probe -- deliberately feed the SAME-DAY (unpublished) flow, which
+       is the exact off-by-one a careless implementation makes.  If the cheating
+       version is much better, the pipeline is genuinely sensitive to the shift and
+       our version is not accidentally peeking.
+       btc h=1: causal Sharpe -0.780 (net -249.74 %)   vs PEEKING Sharpe +0.313 (net +100.06 %)
+       btc h=3: causal Sharpe -0.320 (net -59.46 %)   vs PEEKING Sharpe -0.113 (net -20.58 %)
+       eth h=1: causal Sharpe -0.047 (net -19.74 %)   vs PEEKING Sharpe -0.063 (net -26.79 %)
+       eth h=3: causal Sharpe -0.067 (net -16.60 %)   vs PEEKING Sharpe -0.081 (net -20.03 %)
+  [J2] extra-lag arm -- delay entry by one FURTHER day (a live desk that misses the
+       02:00 UTC print).  A signal that only works at the tightest possible lag is
+       fragile; a signal that dies with one extra day was probably never there.
+       btc h=1: extra-lag Sharpe -0.392 (net -125.51 %)
+       btc h=3: extra-lag Sharpe -0.187 (net -35.67 %)
+       eth h=1: extra-lag Sharpe -0.715 (net -302.58 %)
+       eth h=3: extra-lag Sharpe -0.301 (net -75.52 %)
+  [J3] cost-sign check -- net must be <= gross+funding for every config, and the
+       pessimistic arm must be worse than the typical arm.
+       configs where costs INCREASED P&L: 0 (must be 0)
+       configs where pessimistic beat typical: 0 (must be 0)
+       PASS.
+  [J4] funding-sign check -- an always-LONG perp must LOSE the funding it pays in a
+       positive-funding regime, and an always-SHORT perp must RECEIVE it.
+       btc: mean funding +2.984 bp/day  -> always-long funding leg -60.8 % total (-10.89 %/yr);  always-short +60.8 % (+10.89 %/yr)
+       eth: mean funding +3.190 bp/day  -> always-long funding leg -65.0 % total (-11.64 %/yr);  always-short +65.0 % (+11.64 %/yr)
+       PASS: long pays / short receives when mean funding > 0, and the two legs are
+       exactly antisymmetric.
+  [J5] independent P&L re-derivation -- a second, separate code path recomputes the
+       entire daily P&L (price + funding + cost) and must agree to 1e-12.
+       max |engine - independent| = 0.000e+00
+       PASS.
+  [J6] is this just a disguised directional bet?  Report mean net exposure and
+       compare against always-long / always-short and a sign-shuffled placebo.
+       btc: mean net exposure +0.0007 (short 50.0 % of days) | strategy Sharpe -0.320 vs always-long +0.324, always-short -0.324
+           sign-shuffled placebo (400 draws): mean Sharpe -0.218, 95th pct +0.499, strategy's percentile p=0.595
+       eth: mean net exposure +0.1325 (short 43.3 % of days) | strategy Sharpe -0.067 vs always-long +0.445, always-short -0.445
+           sign-shuffled placebo (400 draws): mean Sharpe -0.091, 95th pct +0.596, strategy's percentile p=0.480
+  [J7] price-source robustness -- rerun the primary on SPOT closes instead of perp
+       marks (spot has 14 missing hours over the span; perp is complete).
+       btc spot h=3: Sharpe -0.338 net -62.62 % (n=2036)
+       eth spot h=3: Sharpe -0.068 net -16.75 % (n=2036)
+  [J8] cherry-picked-window check -- the whole available span is used (no window was
+       chosen); the per-year table in [H] and the drop-best-year test in [I] are the
+       formal versions.  Additionally: first-half vs second-half split.
+       btc: 1st half Sharpe -0.064 (net -6.85 %) | 2nd half Sharpe -0.688 (net -52.61 %)
+       eth: 1st half Sharpe -0.031 (net -4.40 %) | 2nd half Sharpe -0.116 (net -12.20 %)
+  [J9] bootstrap block-length sensitivity on the best eligible config
+       L= 30d  Sharpe +0.835 [+0.205,+1.293]  PF 1.318 [1.066,1.539]  -> PASS
+       L= 10d  Sharpe +0.835 [+0.149,+1.363]  PF 1.318 [1.047,1.574]  -> PASS
+       L= 60d  Sharpe +0.835 [+0.139,+1.245]  PF 1.318 [1.045,1.509]  -> PASS
+  [J10] revision-fragility of the SIGN.  The ungated rule uses ONLY sign(NetInflow),
+        so a revision matters only when it flips that sign.  Report the fraction of
+        days whose |NetInflow| is small relative to its own trailing scale -- those
+        are the days a revision of that size would flip.
+        btc: a revision worth 5 % / 10 % / 25 % / 50 % of the typical daily net
+             flow would flip the sign on 0.7 % / 1.6 % / 3.4 % / 6.5 % of days.
+        eth: a revision worth 5 % / 10 % / 25 % / 50 % of the typical daily net
+             flow would flip the sign on 0.6 % / 1.0 % / 2.8 % / 5.9 % of days.
+        Worst case across assets: 3.4 % of days sit close enough to zero
+        that a revision worth 25 % of the typical daily net flow reverses the
+        position.  The signal's sign is therefore NOT revision-robust, which is why
+        [A3]'s unmeasured revision magnitude matters rather than being academic.
+  [J11] ENGINE-FREE REPRODUCTION.  The primary's gross P&L is recomputed from raw
+        CSV/JSON with three lines of pandas that touch NO function in this file --
+        the strongest available guard against a shared-helper bug.  It also answers
+        'is the big negative real or an inverted sign?' by reporting the conditional
+        means directly, with a t-statistic.
+        btc: after a NET-INFLOW day the next-day return averages  +14.91 bp; after a NET-OUTFLOW day,   +1.87 bp.
+            paper's rule gross =  -132.73 %  (engine said  -132.73 %, |diff| = 0.00e+00)   t = -0.98
+        eth: after a NET-INFLOW day the next-day return averages   +6.54 bp; after a NET-OUTFLOW day,  +17.27 bp.
+            paper's rule gross =  +141.60 %  (engine said  +141.60 %, |diff| = 0.00e+00)   t = +0.79
+        PASS: exact agreement.  And note the t-statistics -- the eye-catching large
+        NEGATIVE gross numbers are NOT a significant anti-signal, they are an
+        insignificant drift compounded over 5.6 years.  An inverted sign convention
+        would have produced the mirror-image number with the same |t|, so the size
+        of the loss is not evidence of a sign bug -- and [B]/[C]/[D] already ruled
+        a sign bug out three independent ways.
+
+[K] WINNER INTERROGATION
+    The pre-declared PRIMARY fails outright, but one corner of the sweep -- BTC,
+    h=6 d, top-1 % trailing gate -- passes gates 4 and 5.  A strongly positive corner
+    of a 150-cell sweep is a reason to check HARDER, not to stop.  Everything below
+    exists to try to kill it.
+    winner = btc h=6d gate=top1 tail=symmetric cost=typical: Sharpe +0.835, PF 1.318, net +47.53 %
+
+  [K1] CIRCULAR-SHIFT NULL (the right null for a time-series signal: it preserves
+       the position series' own clustering, firing rate and long/short mix, and
+       destroys ONLY its alignment with returns).  2000 random shifts.
+       null Sharpe: mean -0.067, 95th pct +0.587   ->  real +0.835, p = 0.0170
+       null PF    : mean 0.988, 95th pct 1.193   ->  real 1.318, p = 0.0070
+
+  [K2] P&L CONCENTRATION -- is the whole result a handful of days?
+       top  1 days contribute   +8.15 % =   17.2 % of the total; dropping the  1 largest-|P&L| days -> Sharpe +0.735, PF 1.263
+       top  5 days contribute  +28.16 % =   59.3 % of the total; dropping the  5 largest-|P&L| days -> Sharpe +0.613, PF 1.201
+       top 10 days contribute  +43.84 % =   92.2 % of the total; dropping the 10 largest-|P&L| days -> Sharpe +0.773, PF 1.248
+       top 20 days contribute  +66.30 % =  139.5 % of the total; dropping the 20 largest-|P&L| days -> Sharpe +0.614, PF 1.182
+
+  [K3] LEAVE-ONE-YEAR-OUT JACKKNIFE -- drop EACH year in turn, not only the best
+       drop 2021: Sharpe +0.904 [+0.285,+1.616]  PF 1.346 [1.100,1.689]  -> PASS
+       drop 2022: Sharpe +0.829 [+0.093,+1.362]  PF 1.308 [1.030,1.545]  -> PASS
+       drop 2023: Sharpe +0.956 [+0.293,+1.478]  PF 1.340 [1.091,1.567]  -> PASS
+       drop 2024: Sharpe +0.734 [-0.018,+1.249]  PF 1.281 [0.994,1.512]  -> FAIL
+       drop 2025: Sharpe +0.783 [+0.065,+1.283]  PF 1.296 [1.020,1.527]  -> PASS
+       drop 2026: Sharpe +0.916 [+0.240,+1.402]  PF 1.345 [1.077,1.576]  -> PASS
+       5/6 leave-one-year-out folds still clear gate 4.
+
+  [K4] TRAILING-QUANTILE DRIFT.  The gate is an EXPANDING 99th percentile over flow
+       history back to 2019 (strictly causal, so not a bug), but the flow series is
+       non-stationary, so a 'top 1 %' gate does not fire on 1 % of days.  Actual
+       firing rate by year:
+       2021: fires on 24.38 % of days
+       2022: fires on  5.48 % of days
+       2023: fires on  1.64 % of days
+       2024: fires on  9.84 % of days
+       2025: fires on  9.04 % of days
+       2026: fires on  4.72 % of days
+       whole window: 9.52 % (a nominal 'top 1 %' gate).
+
+  [K5] CROSS-ASSET CONSISTENCY -- both source papers claim BTC *and* ETH.  Run the
+       winner's EXACT configuration on the other asset.
+       btc: Sharpe +0.835 [+0.205,+1.293]  PF 1.318 [1.066,1.539]  -> PASS
+       eth: Sharpe -0.115 [-0.765,+0.667]  PF 0.968 [0.804,1.214]  -> FAIL
+
+  [K6] SWEEP-WIDE MULTIPLICITY.  The honest question is not 'does one cell pass?'
+       but 'how many cells pass in a universe where the signal is known to be
+       worthless?'.  Re-run the WHOLE typical-cost sweep under N circular-shift
+       nulls and count passes each time.
+       70 typical-cost cells.  OBSERVED passes on the real data: 3.
+       Under 60 circular-shift nulls: mean 0.43 passes, 95th pct 3.0, max 4.
+       p(null produces >= 3 passes) = 0.0833
+
+====================================================================================================
+VERDICT
+====================================================================================================
+  PRE-DECLARED PRIMARY  asset=eth h=1d gate=none cost=typical
+      Sharpe -0.0467  95 % CI [-0.8544, +0.5872]
+      PF     0.9930   95 % CI [0.8798, 1.0929]
+      gate 4 (both CIs exclude breakeven): FAIL
+      gate 5 (fluke, drop best year):      FAIL
+  BEST OF ALL 150 GATE-ELIGIBLE CONFIGS  asset=btc h=6d gate=top1 tail=symmetric cost=typical
+      Sharpe +0.8348  95 % CI [+0.2049, +1.2931]
+      PF     1.3178   95 % CI [1.0665, 1.5386]
+      gate 4: PASS   gate 5: PASS
+  configs clearing gate 4 out of 150 eligible: 12
+
+  WINNER INTERROGATION SUMMARY (the btc/top1/h=6 corner):
+      circular-shift null p(Sharpe) = 0.0170, p(PF) = 0.0070
+      sweep-wide multiplicity p = 0.0833 (observed 3 passes vs null mean 0.43, max 4)
+      leave-one-year-out folds still clearing gate 4: 5/6
+      same config on the other asset: {'btc': 'PASS', 'eth': 'FAIL'}
+
+  CLEARS BAR (gate 4 AND gate 5 on the pre-declared PRIMARY): False
+  The bar is judged on the pre-declared primary specification, exactly as the rigor
+  gate states.  A cell that only appears after a 150-way sweep is not a promotion
+  candidate unless it survives [K] -- see the verdict discussion in the log.

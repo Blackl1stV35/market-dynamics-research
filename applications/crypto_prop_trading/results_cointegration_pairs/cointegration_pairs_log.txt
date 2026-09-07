@@ -1,0 +1,237 @@
+====================================================================================================
+ROLLING-REFIT BTC-ANCHORED COINTEGRATION PAIRS -- full-rigor test
+run_utc = 2026-09-07T09:02:21.735666+00:00
+====================================================================================================
+[G] fee-sign assertion passed: NO fee or half-spread constant anywhere is negative, and every gradeable arm charges a strictly positive fee. No maker rebate is applied (Tadi & Kortchemski's headline Sharpe ~6.6-7.9 is disclosed by that paper to be 26-35% BitMEX's -0.025% maker rebate; nothing of that kind is reproduced here, and no number below is anywhere near that magnitude).
+
+DATA: 48898 aligned hourly bars, 2021-01-01 00:00:00+00:00 .. 2026-07-31 23:00:00+00:00, 9 symbols (BTCUSDT anchor + 8 alts)
+      grid gaps (Binance downtime): 7; funding settlements mapped per symbol: {'BTCUSDT': 6113, 'ETHUSDT': 6113, 'BNBUSDT': 6113, 'DOGEUSDT': 6113, 'XRPUSDT': 6113, 'SOLUSDT': 6188, 'FILUSDT': 6113, 'KNCUSDT': 6113, 'THETAUSDT': 6113}
+      292 UTC calendar weeks; 289 candidate trading weeks after the 3w warm-up
+
+FORMATION PASS (beta, ADF, EG-coint, Kendall tau, OU theta, N_SMA, z mean/sd) -- formation bars only ...
+   week 1/289 (2s)
+   week 61/289 (12s)
+   week 121/289 (22s)
+   week 181/289 (32s)
+   week 241/289 (42s)
+   formation fits: 2215 ok, 97 rejected (non-finite beta/theta/sd)
+
+SCREEN DIAGNOSTICS over 2215 (week, spread) formation windows:
+   ADF p on the no-intercept spread: median 0.412, pass rate at 10% = 0.151
+   EG coint(trend='n') p (variant screen): median 0.408, pass rate at 10% = 0.127
+   OU half-life (hours): median 61.6, p10 24.3, p90 217.1
+   N_SMA (bars): median 177, clamped to the 504-bar formation length in 312/2215 cases (0.141)
+
+====================================================================================================
+PRIMARY GRID -- real costs, one-bar execution lag, frozen formation parameters
+  (returns are per unit of GROSS notional; the two slots share capital equally,
+   so total gross exposure never exceeds 1.0x equity -- an UNLEVERED book)
+====================================================================================================
+  perp/OPTIMISTIC                              Sharpe  +0.055 CI[-0.821,+0.735]  PF  1.028 CI[0.686,1.456]  trades   411  annR   +0.76%  gate=FAIL
+  perp/TYPICAL                                 Sharpe  -0.020 CI[-0.915,+0.657]  PF  0.990 CI[0.656,1.401]  trades   411  annR   -0.28%  gate=FAIL
+  perp/PESSIMISTIC                             Sharpe  -0.116 CI[-1.036,+0.560]  PF  0.944 CI[0.620,1.329]  trades   411  annR   -1.60%  gate=FAIL
+  perp/MAKER_FLOOR                             Sharpe  +0.237 CI[-0.596,+0.932]  PF  1.122 CI[0.761,1.604]  trades   411  annR   +3.28%  gate=FAIL
+  perp/ZERO_COST                               Sharpe  +0.345 CI[-0.474,+1.043]  PF  1.181 CI[0.809,1.693]  trades   411  annR   +4.77%  gate=FAIL
+  spot/OPTIMISTIC                              Sharpe  -0.245 CI[-1.118,+0.417]  PF  0.885 CI[0.592,1.240]  trades   405  annR   -3.30%  gate=FAIL
+  spot/TYPICAL                                 Sharpe  -0.430 CI[-1.335,+0.219]  PF  0.804 CI[0.528,1.123]  trades   405  annR   -5.80%  gate=FAIL
+  spot/PESSIMISTIC                             Sharpe  -0.529 CI[-1.452,+0.123]  PF  0.764 CI[0.495,1.068]  trades   405  annR   -7.12%  gate=FAIL
+
+GATE ARM = perp/TYPICAL  (VIP-0 USDT-M taker 0.050% + measured Roll half-spread. PRIMARY / GATE arm.)
+
+REAL PER-LEG ONE-WAY COST (fee + Roll half-spread), gate arm, bp of leg notional:
+   BTCUSDT      6.25 bp   (fee 5.0 bp + Roll hs 1.25 bp)
+   ETHUSDT      7.34 bp   (fee 5.0 bp + Roll hs 2.34 bp)
+   BNBUSDT      6.40 bp   (fee 5.0 bp + Roll hs 1.40 bp)
+   DOGEUSDT     7.09 bp   (fee 5.0 bp + Roll hs 2.09 bp)
+   XRPUSDT      6.45 bp   (fee 5.0 bp + Roll hs 1.45 bp)
+   SOLUSDT      7.87 bp   (fee 5.0 bp + Roll hs 2.87 bp)
+   FILUSDT      7.83 bp   (fee 5.0 bp + Roll hs 2.83 bp)
+   KNCUSDT      8.71 bp   (fee 5.0 bp + Roll hs 3.71 bp)
+   THETAUSDT    7.06 bp   (fee 5.0 bp + Roll hs 2.06 bp)
+   -> a notional-weighted BTC/ETH pair ROUND TRIP costs about 13.6 bp of gross notional (both legs, in and out).  This is the number the edge must clear.
+
+[H] SKIP-WEEK ACCOUNTING (the pre-registered no-trade branch, counted not hidden):
+   candidate trading weeks         : 289
+   weeks SKIPPED (<2 spreads pass) : 198 (0.685)
+   weeks skipped (short window)    : 0
+   survivors/week distribution     : {0: 102, 1: 96, 2: 54, 3: 25, 4: 9, 6: 2, 7: 1}
+   altcoin selection counts        : {'ETHUSDT': 27, 'BNBUSDT': 22, 'DOGEUSDT': 27, 'XRPUSDT': 23, 'SOLUSDT': 18, 'FILUSDT': 27, 'KNCUSDT': 17, 'THETAUSDT': 21}
+
+====================================================================================================
+THE PROBLEM7 QUESTION: does the WEEKLY refit fix the crossing-rate constraint?
+  problem7_statarb_realpair measured 0.6-2.3 completed band reversals per 28-day
+  window on its long-window/Bertram parameterisation and declared its PnL arm
+  infeasible in advance on that basis.
+====================================================================================================
+   SELECTED spreads: 411 completed round trips over 182 spread-weeks
+   -> 2.258 round trips per spread-WEEK = 9.03 per 28-day window
+   entries 411, of which force-closed at week end: 131 (0.319)
+   ALL 8 spreads, every week (unconditional on the screen): 1.350 round trips per spread-week = 5.40 per 28d
+   VERDICT ON THE CROSSING-RATE QUESTION: 9.03 per 28d -> ABOVE problem7's 0.6-2.3 band -- the weekly refit DID raise the crossing rate
+
+====================================================================================================
+OOS BY CALENDAR YEAR -- gate arm perp/TYPICAL
+====================================================================================================
+   year    weeks  trades  PnL(gross-notional)    Sharpe      PF    annRet
+   2021       50      71             +0.15389    +0.630   1.299   +16.07%
+   2022       52      99             -0.02980    -0.253   0.903    -2.99%
+   2023       52      35             +0.04388    +0.565   1.535    +4.40%
+   2024       53      55             -0.09019    -1.016   0.624    -8.87%
+   2025       52      84             -0.06180    -0.550   0.790    -6.20%
+   2026       30      67             -0.03128    -0.769   0.714    -5.49%
+   profitable years: 2/6
+
+====================================================================================================
+GATE 4 -- 95% moving-block bootstrap (blocks of consecutive TRADING WEEKS),
+          computed on the PORTFOLIO, not on the best spread (multiple-testing)
+====================================================================================================
+   L =  4 weeks (primary)   Sharpe 95% CI [-0.915, +0.657]   PF 95% CI [0.656, 1.401]
+   L =  2 weeks             Sharpe 95% CI [-0.772, +0.625]   PF 95% CI [0.698, 1.383]
+   L =  8 weeks             Sharpe 95% CI [-1.024, +0.581]   PF 95% CI [0.623, 1.362]
+   POINT: Sharpe -0.020, PF 0.990, annualised return -0.28%, 411 trades
+   GATE 4 (Sharpe CI low > 0 AND PF CI low > 1.0): FAIL
+
+GATE 5 -- FLUKE-WINDOW CHECK (drop the single best calendar year, re-run gate 4)
+   best year by PnL = 2021 (PnL +0.15389); dropped
+   remaining: Sharpe -0.380 CI[-1.193,+0.431]  PF 0.836 CI[0.588,1.245]  -> FAIL
+
+====================================================================================================
+BUG-CLASS CHECKS -- what was specifically checked, and what it found
+====================================================================================================
+
+[A] LOOK-AHEAD (the classic pairs leak: beta / z-mean / z-sd / half-life / the ADF
+    screen taking anything from the trading week).  Test: for each probe week, replace
+    EVERY bar from the trading week's first bar to the END OF THE SAMPLE with heavy
+    multiplicative noise, then recompute that week's formation fit. Any movement in
+    any fitted parameter means the fit is reading the future.  (Each probe uses a
+    FRESH copy of the price arrays, so probes cannot contaminate one another --
+    doing this in-place would corrupt later weeks' own formation windows and raise a
+    false alarm.)
+    -> max relative deviation of any formation parameter over 136 (probe week, spread) fits: 0.000e+00
+    -> CLEAN: formation parameters are provably blind to the trading week and to all future data
+
+[B] OFF-BY-ONE / EXECUTION LAG.  problem7 measured that 71-91% of raw lag-1
+    reversion in crypto did not survive one bar.  Test: run the identical engine
+    at lag 0 (same-bar fill, i.e. cheating) and compare.
+  lag0 (CHEATING, diagnostic only)             Sharpe  -0.034 CI[-0.931,+0.719]  PF  0.984 CI[0.658,1.421]  trades   414  annR   -0.46%  gate=FAIL
+    -> lag0 Sharpe -0.034 vs lag1 (honest) -0.020; lag0 PF 0.984 vs 0.990
+    -> a large lag0>>lag1 gap would mean the 'edge' is bid-ask bounce. Reported above.
+
+[C] COST / FUNDING SIGN and an INDEPENDENT P&L RE-DERIVATION.
+    trade-level: gross +0.49273  funding +0.03505  cost +0.55837  net -0.03059
+    -> costs with a NEGATIVE sign (would be a rebate): 0 (must be 0)
+    -> identity |net - (gross + funding - cost)| = 2.602e-16 (must be ~0)
+    -> sum of per-BAR returns x 2 = -0.03059 vs trade-level net -0.03059; |diff| = 9.714e-17 (must be ~0)
+    -> costs are 113.3% of |gross P&L| (Tadi & Witzany report 11.7% of gross for their own EG arm)
+    -> real BTC funding: mean +0.995 bp/settlement, 0.857 of settlements positive. A permanently LONG BTC perp would pay +60.84% cumulatively -- negative, as it must be.
+
+[D] CHERRY-PICKED WINDOW.  Reproduce on the PAPER'S OWN window and on split halves.
+    paper window 2021-01-01..2023-01-19 (105 weeks): Sharpe +0.338, PF 1.161, annualised +6.58%
+    PAPER REPORTS on that window: Sharpe 0.97, annualised 37.1% (EG arm, alpha1=0.10, USDT-M futures).
+    first half  Sharpe +0.289 PF 1.153 | second half Sharpe -0.558 PF 0.773
+
+[E] PLACEBO AND SELECTION CONTROLS.
+  placebo: random trade DIRECTION              Sharpe  -0.626 CI[-1.211,-0.158]  PF  0.753 CI[0.595,0.931]  trades   411  annR   -8.12%  gate=FAIL
+  control: RANDOM 2 alts (no EG screen, no tau rank) Sharpe  -0.445 CI[-1.091,+0.245]  PF  0.859 CI[0.687,1.089]  trades   751  annR   -9.77%  gate=FAIL
+    -> the placebo isolates the signal's sign; the random-selection control isolates
+       whether the EG screen + Kendall-tau ranking contribute anything at all.
+
+[F] SPECIFICATION SENSITIVITY (each is a defensible reading of the source rule).
+  screen: EG coint(trend='n') instead of ADF-o Sharpe  -0.370 CI[-1.119,+0.374]  PF  0.814 CI[0.524,1.225]  trades   350  annR   -5.49%  gate=FAIL
+  rank: Kendall tau on PRICE LEVELS not return Sharpe  -0.171 CI[-1.052,+0.526]  PF  0.922 CI[0.622,1.293]  trades   422  annR   -2.33%  gate=FAIL
+  z: ROLLING causal N_SMA window (not frozen)  Sharpe  -0.474 CI[-1.762,-0.315]  PF  0.448 CI[0.333,0.870]  trades   655  annR  -25.74%  gate=FAIL
+
+PER-SPREAD BREAKDOWN -- DIAGNOSTIC ONLY, NOT gate-eligible (8 spreads x 289 weekly
+refits is a large search space; the gate CI is computed on the portfolio, and no
+single spread below is promoted on its own).
+   ETHUSDT    trades   61  net -0.26275  PF 0.294  win-rate 0.541
+   BNBUSDT    trades   44  net +0.00208  PF 1.012  win-rate 0.659
+   DOGEUSDT   trades   63  net +0.26864  PF 1.652  win-rate 0.683
+   XRPUSDT    trades   56  net -0.24975  PF 0.634  win-rate 0.661
+   SOLUSDT    trades   41  net -0.20324  PF 0.506  win-rate 0.683
+   FILUSDT    trades   48  net -0.05024  PF 0.879  win-rate 0.625
+   KNCUSDT    trades   50  net +0.15308  PF 1.441  win-rate 0.740
+   THETAUSDT  trades   48  net +0.31159  PF 2.122  win-rate 0.771
+   MULTIPLE-TESTING (Holm across the 8 spreads, one-sided bootstrap p for mean net > 0):
+      THETAUSDT  raw p = 0.0462   Holm-adjusted p = 0.3700
+      KNCUSDT    raw p = 0.2020   Holm-adjusted p = 1.0000
+      DOGEUSDT   raw p = 0.2077   Holm-adjusted p = 1.0000
+      BNBUSDT    raw p = 0.4725   Holm-adjusted p = 1.0000
+      FILUSDT    raw p = 0.5942   Holm-adjusted p = 1.0000
+      XRPUSDT    raw p = 0.7000   Holm-adjusted p = 1.0000
+      SOLUSDT    raw p = 0.8562   Holm-adjusted p = 1.0000
+      ETHUSDT    raw p = 0.9880   Holm-adjusted p = 1.0000
+   -> 0/8 spreads survive Holm correction at 0.05. The apparent per-spread winners are what an 8-way search produces by chance.
+
+[J] THE ARITHMETIC OF THE FAILURE, per trade (gate arm):
+    mean GROSS spread P&L per trade :  +11.99 bp of gross notional
+    mean FUNDING per trade          :   +0.85 bp
+    mean COST per trade (round trip):  +13.59 bp
+    mean NET per trade              :   -0.74 bp
+    -> the raw reversion captured per round trip is SMALLER than the real round-trip
+       cost. That single inequality is the whole result.
+
+[K] TWO WAYS THE VERDICT COULD BE UNFAIR TO THE STRATEGY -- both tested.
+  BTC leg FREE (upper bound on paper's netting) Sharpe  +0.149 CI[-0.698,+0.834]  PF  1.075 CI[0.725,1.530]  trades   411  annR   +2.05%  gate=FAIL
+    (i) Tadi & Witzany net the two spreads' BTC legs against each other so 'BTCUSDT
+        will not be traded at all'. Making the BTC leg entirely free is STRICTLY more
+        generous than real netting. Result above.
+    (ii) 68.5% of weeks are flat (the pre-registered no-trade branch), and those flat
+         bars sit in the Sharpe denominator. Sharpe over TRADED WEEKS ONLY: -0.036 CI[-1.733,+1.023], PF 0.990 CI[0.643,1.349]
+         (this is the 'when deployed' view; it flatters the strategy by ignoring the
+          cost of idle capital, and it is NOT the gate number)
+
+[L] SCREEN NULL CALIBRATION -- is the EG/ADF screen detecting real cointegration,
+    or just its own nominal false-positive rate?  Placebo: re-run the IDENTICAL screen
+    with each altcoin's price series CIRCULARLY SHIFTED by 26 weeks. That destroys any
+    true BTC-alt cointegration while preserving each series' own marginal dynamics
+    exactly. If the placebo pass rate matches the real one, the screen has found nothing.
+    REAL pairs   : ADF pass rate at 10% = 0.1508  (n = 2215)
+    PLACEBO pairs: ADF pass rate at 10% = 0.1353  (n = 1160)
+    excess over the placebo = +0.0154
+    -> THE SCREEN IS FINDING ESSENTIALLY NOTHING. A 3-week BTC-altcoin spread is
+       rejected as a unit root at very nearly the rate a DELIBERATELY DECOUPLED
+       series is. There is no stable 3-week cointegration in this universe to
+       select on, which is the deeper reason the P&L has no edge to amplify.
+
+[M] FUNDING SIGN, by construction: negating every real funding rate gives total funding -0.035046 against +0.035046; sum = 0.000e+00 (must be ~0)
+    -> funding enters with a single consistent sign and no double-count.
+
+[I] SURVIVORSHIP.  The 9-symbol universe is the one present in this repo's local
+    data, assembled 2026-08 from coins that STILL TRADE on Binance today. Coins that
+    were delisted or died between 2021 and 2026 are absent. That bias runs in the
+    STRATEGY'S FAVOUR (the paper's own 20-coin universe has the same property).
+    It is disclosed, not corrected -- correcting it would require a point-in-time
+    listing snapshot this repo does not have.
+
+====================================================================================================
+PRE-REGISTERED EXTENSION GATE (TYPICAL-cost perp arm must have point Sharpe > 0 AND point PF > 1.0): CLOSED -- copula extension NOT run
+  gate-arm point Sharpe -0.020, point PF 0.990
+
+====================================================================================================
+VERDICT: DOES NOT CLEAR THE BAR
+  gate 4 (both 95% CI lows exclude breakeven): FAIL
+  gate 5 (fluke check, best year dropped)     : FAIL
+  Sharpe -0.020  95% CI [-0.915, +0.657]
+  PF     0.990  95% CI [0.656, 1.401]
+  no GRADEABLE cost scenario in ANY venue clears the gate: True
+     perp/OPTIMISTIC        gate FAIL  Sharpe +0.055  PF 1.028
+     perp/TYPICAL           gate FAIL  Sharpe -0.020  PF 0.990
+     perp/PESSIMISTIC       gate FAIL  Sharpe -0.116  PF 0.944
+     perp/MAKER_FLOOR       gate FAIL  Sharpe +0.237  PF 1.122  [diagnostic only]
+     perp/ZERO_COST         gate FAIL  Sharpe +0.345  PF 1.181  [diagnostic only]
+     spot/OPTIMISTIC        gate FAIL  Sharpe -0.245  PF 0.885
+     spot/TYPICAL           gate FAIL  Sharpe -0.430  PF 0.804
+     spot/PESSIMISTIC       gate FAIL  Sharpe -0.529  PF 0.764
+
+  WHICH FAILURE MODE?  zero-transaction-cost diagnostic (funding still charged): Sharpe +0.345, PF 1.181.
+  -> A raw pre-cost edge is present as a POINT ESTIMATE and real costs consume
+     it -- but that pre-cost edge is ITSELF not distinguishable from zero: its
+     own PF CI is [0.809, 1.693] and its Sharpe CI is [-0.474, +1.043], both straddling
+     breakeven. So the honest statement is the WEAKER one: even with zero
+     transaction cost this strategy could not be confirmed. Cost is the
+     PROXIMATE cause of the negative net P&L, but removing cost entirely would
+     still not produce a confirmable edge.
+====================================================================================================
+elapsed 1894s
+wrote D:\market-dynamics-research\applications\crypto_prop_trading\results_cointegration_pairs\cointegration_pairs_results.json and D:\market-dynamics-research\applications\crypto_prop_trading\results_cointegration_pairs\cointegration_pairs_log.txt

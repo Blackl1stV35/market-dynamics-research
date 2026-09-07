@@ -1,0 +1,71 @@
+================================================================================================
+POST-HOC DIAGNOSTICS -- NOT GATE-ELIGIBLE, run after the pre-registered verdict was fixed
+================================================================================================
+
+[M1] COST-MONOTONICITY AUDIT (a sign error in the cost block would break this)
+  btc rule2_momentum   net: +0.1789  -0.0386  -0.1375  -0.1903   monotone_decreasing=True
+  btc rule3_meanrev    net: +0.4177  +0.1552  +0.0358  -0.0278   monotone_decreasing=True
+  btc rule1_blsh       net: +0.7485  +0.5055  +0.3950  +0.3361   monotone_decreasing=True
+  btc rule4_bh         net: +1.7276  +1.7261  +1.7254  +1.7250   monotone_decreasing=True
+  eth rule2_momentum   net: +0.7088  +0.4703  +0.3342  +0.2210   monotone_decreasing=True
+  eth rule3_meanrev    net: +1.1972  +0.9512  +0.8108  +0.6941   monotone_decreasing=True
+  eth rule1_blsh       net: +1.1199  +0.8574  +0.7076  +0.5830   monotone_decreasing=True
+  eth rule4_bh         net: +2.6368  +2.6353  +2.6344  +2.6337   monotone_decreasing=True
+  -> violations: 0/8  PASS
+
+[M2] IS THE CONDITIONAL-RETURN LIFT REAL, AND DOES AN UNFILTERED RULE MONETISE IT?
+     (the unfiltered 'long on ANY predicted spike' rule is NOT one of the paper's four
+      and was NOT pre-registered -- reported as an observation, never as a pass)
+  BTC: signal days=545  mean ret|signal= +10.95 bp (HAC t=+0.68)  lift over non-signal=  +3.36 bp (HAC t_diff=+0.19)
+         vs typical round-trip cost 21.82 bp; per-position-day cost drag = 21.82 bp
+         UNFILTERED arm: Sharpe=+0.065 CI[-0.735,+0.820]  PF=1.018 CI[0.810,1.260]  entries=211  -> gate4 FAIL
+         drop-best-year (2021): Sharpe CIlo=-0.948 PF CIlo=0.705 -> gate5 FAIL
+         by year: 2021:+0.284  2022:-0.262  2023:+0.055  2024:+0.283  2025:-0.162  2026:-0.061
+  ETH: signal days=559  mean ret|signal= +34.10 bp (HAC t=+1.77)  lift over non-signal= +29.15 bp (HAC t_diff=+1.39)
+         vs typical round-trip cost 23.56 bp; per-position-day cost drag = 23.56 bp
+         UNFILTERED arm: Sharpe=+0.483 CI[-0.338,+1.046]  PF=1.145 CI[0.906,1.326]  entries=225  -> gate4 FAIL
+         drop-best-year (2021): Sharpe CIlo=-0.984 PF CIlo=0.702 -> gate5 FAIL
+         by year: 2021:+1.677  2022:+0.341  2023:+0.079  2024:-0.251  2025:-0.267  2026:-0.202
+
+[M3] STATISTICAL-POWER AUDIT of the pre-registered primary arm
+  BTC: 145 entries / 274 position-days over 2037 calendar days (13.5% time in market)
+         gross=+0.1789  cost=0.3164  net=-0.1375  -- costs consumed 177% of |gross|
+         thinnest year had 15 position-days -- per-year Sharpe figures at that count are near-meaningless
+  ETH: 159 entries / 308 position-days over 2037 calendar days (15.1% time in market)
+         gross=+0.7088  cost=0.3746  net=+0.3342  -- costs consumed 53% of |gross|
+         thinnest year had 30 position-days -- per-year Sharpe figures at that count are near-meaningless
+
+[M4] WHERE DOES THE CLASSIFIER'S SKILL COME FROM? (in-sample descriptive fit, NOT a test)
+  BTC standardised |coef| ranking:
+      WHALE f_log_ex_out_usd       -0.6118
+      WHALE f_count_rel30          -0.5380
+      TECH  f_hl_spread            +0.4190
+      WHALE f_log_usd              +0.3917
+      WHALE f_unlabeled_share      -0.3737
+      WHALE f_log_count            +0.3623
+      WHALE f_log_ex_in_coin       +0.3573
+      WHALE f_log_ex_in_usd        -0.3572
+      WHALE f_log_ex_out_coin      +0.2990
+      WHALE f_log_max              -0.2141
+      WHALE f_net_ex_usd_norm      +0.1581
+      TECH  f_co_spread            -0.1486
+      TECH  f_ema10_dev            +0.1379
+  ETH standardised |coef| ranking:
+      WHALE f_log_ex_in_coin       +0.6046
+      WHALE f_log_ex_in_usd        -0.3347
+      WHALE f_log_ex_out_usd       -0.3289
+      WHALE f_log_ex_out_coin      +0.3224
+      TECH  f_hl_spread            +0.3076
+      WHALE f_net_ex_usd_norm      +0.2930
+      WHALE f_log_max              -0.2425
+      WHALE f_unlabeled_share      +0.1754
+      TECH  f_ema10_dev            +0.1424
+      TECH  f_co_spread            -0.0577
+      WHALE f_log_count            +0.0480
+      WHALE f_count_rel30          -0.0293
+      WHALE f_log_usd              +0.0209
+
+  NOTE: the pre-registered ablation in the main run is the decisive one, not this fit --
+  techonly (NO whale data) beat the full feature set on BOTH assets, and the [J] null
+  control put the real whale features at the 20th/40th percentile of a whale-feature
+  block-shuffle null.  Both say the whale data contributes nothing tradeable here.

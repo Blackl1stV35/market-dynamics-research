@@ -1,0 +1,2669 @@
+{
+ "run_utc": "2026-09-07T12:55:21.118640+00:00",
+ "fee_sources": {
+  "checked_utc": "2026-09-07",
+  "usdm_futures_vip0_maker_taker": "0.0200% / 0.0500%",
+  "usdm_futures_vip0_source": "https://www.binance.com/en/fee/futureFee is login-gated (empty table). VIP-0 USDT-M rates 0.0200% maker / 0.0500% taker are carried from this repo's problem7_statarb_perpbasis/cost_model.py constants (frozen 2026-08-06 against Binance's published schedule) and re-verified by this thread's funding-carry and cointegration candidates on 2026-09-07. DISCLOSED as secondary-source confirmation, not a direct scrape of the gated table.",
+  "bnb_discount": "10% on USDM futures",
+  "halfspread_source": "applications/problem7_statarb_perpbasis/results/cost_model.json -- Roll (1984) effective half-spread per leg per venue, measured on 1-minute klines from 14 days spanning 2021-01..2023-03, floored at half a tick. Built 2026-08-06, consumed here as DATA, not re-estimated.",
+  "note_single_leg": "This candidate trades ONE leg (the USDT-M perp) directionally. There is no spot leg and no borrow cost. Funding IS charged whenever a position is open across a settlement stamp, from the real settlement history in data/crypto_perpbasis/<SYM>_funding.csv."
+ },
+ "cost_scenarios": {
+  "OPTIMISTIC": {
+   "fee": 0.00045,
+   "hs_mult": 0.5,
+   "note": "VIP-0 USDT-M taker with 10% BNB discount (0.045%), half the measured Roll half-spread (Roll on 1m bars is an UPPER bound on the quoted spread)."
+  },
+  "TYPICAL": {
+   "fee": 0.0005,
+   "hs_mult": 1.0,
+   "note": "VIP-0 USDT-M taker 0.050% + the measured Roll half-spread. PRIMARY / GATE arm."
+  },
+  "PESSIMISTIC": {
+   "fee": 0.0005,
+   "hs_mult": 2.0,
+   "note": "VIP-0 USDT-M taker 0.050% + 2x Roll half-spread, standing in for market impact at 100k USDT per side."
+  },
+  "MAKER_FLOOR": {
+   "fee": 0.0002,
+   "hs_mult": 0.0,
+   "note": "VIP-0 USDT-M MAKER 0.020%, zero spread paid. NOT GATE-ELIGIBLE: this is a threshold-crossing TAKER-entry signal and a taker-entry signal cannot honestly claim maker fills. Reported only as an absolute cost FLOOR."
+  },
+  "ZERO_COST": {
+   "fee": 0.0,
+   "hs_mult": 0.0,
+   "note": "DIAGNOSTIC ONLY, NEVER a headline: zero transaction cost (real funding still charged). Its only purpose is to separate 'there is a raw edge that costs eat' from 'there is no raw edge'."
+  }
+ },
+ "params": {
+  "H": 0.17,
+  "D": 0.085,
+  "band_primary": 1,
+  "band_robust": 2,
+  "exec_lag_bars": 1,
+  "boot_B": 5000,
+  "boot_L_days": 5,
+  "seed": 20260907,
+  "span": [
+   "2023-01-01",
+   "2026-08-31"
+  ],
+  "max_stale_ms": 120000
+ },
+ "symbols": {
+  "BTCUSDT": {
+   "coverage_by_year": {
+    "2023": {
+     "bars": 525599,
+     "valid": 510849,
+     "frac": 0.9719367807016376
+    },
+    "2024": {
+     "bars": 527040,
+     "valid": 523841,
+     "frac": 0.9939302519732848
+    },
+    "2025": {
+     "bars": 525600,
+     "valid": 523630,
+     "frac": 0.9962519025875191
+    },
+    "2026": {
+     "bars": 349921,
+     "valid": 347507,
+     "frac": 0.993101300007716
+    }
+   },
+   "missing_depth_days": [
+    "!2023-02-08",
+    "!2023-02-09",
+    "!2024-04-18"
+   ],
+   "cost_arithmetic": {
+    "trades": 12130,
+    "trades_per_year": 3308.8011932625886,
+    "hold_min_median": 6.0,
+    "hold_min_mean": 14.567518549051938,
+    "hold_min_p90": 33.0,
+    "time_in_market": 0.09164384698365281,
+    "roundtrip_bp_typical": 12.508315496299375,
+    "annual_cost_drag_frac": 4.13875292398603
+   },
+   "gould_bonart": {
+    "n": 1866688,
+    "base_rate_up": 0.5001382127061405,
+    "years": {
+     "2024": {
+      "n_train": 494765,
+      "n_test": 519037,
+      "coef_intercept": -0.009605916448071909,
+      "coef_I": 0.3905475863448868,
+      "logloss": 0.6933169774405441,
+      "logloss_null": 0.6931491219940003,
+      "mcfadden_r2_oos": -0.00024216354203976387,
+      "auc_oos": 0.5071728065146673,
+      "pred_range": [
+       0.4012762071357759,
+       0.5941001031980088
+      ]
+     },
+     "2025": {
+      "n_train": 1013802,
+      "n_test": 513226,
+      "coef_intercept": -0.006990932221309724,
+      "coef_I": 0.23302902670355122,
+      "logloss": 0.6933056013597103,
+      "logloss_null": 0.6931497496317841,
+      "mcfadden_r2_oos": -0.00022484568162806085,
+      "auc_oos": 0.5049381156994877,
+      "pred_range": [
+       0.4402815144121096,
+       0.5562699741945976
+      ]
+     },
+     "2026": {
+      "n_train": 1527028,
+      "n_test": 339660,
+      "coef_intercept": -0.0024701564140098475,
+      "coef_I": 0.1494763529205363,
+      "logloss": 0.6929387428795594,
+      "logloss_null": 0.6931474839580417,
+      "mcfadden_r2_oos": 0.0003011495869398306,
+      "auc_oos": 0.5133491299627507,
+      "pred_range": [
+       0.47060122179723257,
+       0.5366854777579949
+      ]
+     }
+    },
+    "decile_curve": [
+     {
+      "bin": 0,
+      "n": 186669,
+      "I_mean": 0.34359764903003964,
+      "p_up": 0.4872796232904232
+     },
+     {
+      "bin": 1,
+      "n": 186669,
+      "I_mean": 0.42342359260493806,
+      "p_up": 0.48929388382645217
+     },
+     {
+      "bin": 2,
+      "n": 186669,
+      "I_mean": 0.4545927083417958,
+      "p_up": 0.4915063561705479
+     },
+     {
+      "bin": 3,
+      "n": 186668,
+      "I_mean": 0.4783708070208525,
+      "p_up": 0.4959178863008121
+     },
+     {
+      "bin": 4,
+      "n": 165380,
+      "I_mean": 0.4984991868621063,
+      "p_up": 0.49712178014270164
+     },
+     {
+      "bin": 5,
+      "n": 207958,
+      "I_mean": 0.5144915528808268,
+      "p_up": 0.5048327066042182
+     },
+     {
+      "bin": 6,
+      "n": 186668,
+      "I_mean": 0.5361774309940226,
+      "p_up": 0.504628538367583
+     },
+     {
+      "bin": 7,
+      "n": 186669,
+      "I_mean": 0.5603603785023499,
+      "p_up": 0.5069615201238556
+     },
+     {
+      "bin": 8,
+      "n": 186669,
+      "I_mean": 0.5920994798848097,
+      "p_up": 0.5110328978030632
+     },
+     {
+      "bin": 9,
+      "n": 186669,
+      "I_mean": 0.660910196408664,
+      "p_up": 0.5119275294773101
+     }
+    ],
+    "per_year_decile_spread": {
+     "2023": {
+      "n": 494765,
+      "p_up_bottom": 0.4779594559088061,
+      "p_up_top": 0.5263253633001193,
+      "spread": 0.048365907391313134
+     },
+     "2024": {
+      "n": 519037,
+      "p_up_bottom": 0.48899892108508014,
+      "p_up_top": 0.5084771886559802,
+      "spread": 0.0194782675709001
+     },
+     "2025": {
+      "n": 513226,
+      "p_up_bottom": 0.49332657872688657,
+      "p_up_top": 0.5033026128636284,
+      "spread": 0.009976034136741863
+     },
+     "2026": {
+      "n": 339660,
+      "p_up_bottom": 0.48310074780663015,
+      "p_up_top": 0.5159865748101042,
+      "spread": 0.03288582700347409
+     }
+    },
+    "monotone_increasing": false,
+    "spread_p_up_top_minus_bottom": 0.024647906186886948
+   },
+   "lead_lag_profile": {
+    "-10": -0.06238442255845725,
+    "-9": -0.06563777454864168,
+    "-8": -0.06824812341579144,
+    "-7": -0.07232868710786847,
+    "-6": -0.07541715451015965,
+    "-5": -0.08043078363752593,
+    "-4": -0.08599816751506198,
+    "-3": -0.09475450796297834,
+    "-2": -0.10798410441408679,
+    "-1": -0.06068175388594292,
+    "0": 0.006622492826115048,
+    "1": 0.004090800442998331,
+    "2": 0.003752371204001179,
+    "3": 0.003037754423536298,
+    "4": 0.002704926545655759,
+    "5": 0.002788328026466953,
+    "6": 0.0025430363471753686,
+    "7": 0.002473237655048648,
+    "8": 0.0018039523490351506,
+    "9": 0.0016963508108500485,
+    "10": 0.0017303506243564097
+   },
+   "primary": {
+    "OPTIMISTIC": {
+     "label": "BTCUSDT band1 OPTIMISTIC",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 12130,
+     "total_pnl": -10.595720561270491,
+     "sharpe": -15.536239542824006,
+     "sharpe_ci": [
+      -18.475450447597517,
+      -12.88874962584038
+     ],
+     "pf": 0.37356448130297953,
+     "pf_ci": [
+      0.3348393672537306,
+      0.41591887262161
+     ],
+     "ann_return": -2.88830471294316,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 1449,
+       "pnl": -1.016789649361947,
+       "sharpe": -7.11959799406052,
+       "pf": 0.5040275051221561,
+       "ann_return": -1.016791583896924
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 4002,
+       "pnl": -3.1824408362578724,
+       "sharpe": -14.365971801786587,
+       "pf": 0.4476770606994698,
+       "ann_return": -3.173745642716184
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 4157,
+       "pnl": -4.097491735643567,
+       "sharpe": -21.425499260950605,
+       "pf": 0.27412404689472053,
+       "ann_return": -4.097491735643567
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 2522,
+       "pnl": -2.298998340007105,
+       "sharpe": -19.50446861134,
+       "pf": 0.33520714770310384,
+       "ann_return": -3.453227959269931
+      }
+     },
+     "gate_pass": false,
+     "gradeable": true,
+     "k1_bp": 5.127078874074844,
+     "gross_pnl": 1.852878357235073,
+     "cost_pnl": 12.438293348505571,
+     "funding_pnl": 0.01030557,
+     "gross_bp_per_roundtrip": 1.5275171947527397,
+     "edge_bp_per_roundtrip_after_funding": 1.5190212590561196,
+     "cost_bp_per_roundtrip": 10.254157748149687
+    },
+    "TYPICAL": {
+     "label": "BTCUSDT band1 TYPICAL",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 12130,
+     "total_pnl": -13.330013909776063,
+     "sharpe": -19.317720418533526,
+     "sharpe_ci": [
+      -22.71177825701016,
+      -16.217507059355455
+     ],
+     "pf": 0.28968815369431994,
+     "pf_ci": [
+      0.2572861102971841,
+      0.32483446898295254
+     ],
+     "ann_return": -3.6336501870324485,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 1449,
+       "pnl": -1.343417107068837,
+       "sharpe": -9.326360302996653,
+       "pf": 0.39573809344784455,
+       "ann_return": -1.3434196630423207
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 4002,
+       "pnl": -4.0844420591799695,
+       "sharpe": -18.255437700700032,
+       "pf": 0.35246076183011815,
+       "ann_return": -4.073282381422648
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 4157,
+       "pnl": -5.034545111549393,
+       "sharpe": -25.965183198220224,
+       "pf": 0.2108049233035099,
+       "ann_return": -5.034545111549393
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 2522,
+       "pnl": -2.8676096319778637,
+       "sharpe": -23.960465412462487,
+       "pf": 0.25646523513713754,
+       "ann_return": -4.307314879308314
+      }
+     },
+     "gate_pass": false,
+     "gradeable": true,
+     "k1_bp": 6.254157748149687,
+     "gross_pnl": 1.852878357235073,
+     "cost_pnl": 15.172586697011143,
+     "funding_pnl": 0.01030557,
+     "gross_bp_per_roundtrip": 1.5275171947527397,
+     "edge_bp_per_roundtrip_after_funding": 1.5190212590561196,
+     "cost_bp_per_roundtrip": 12.508315496299375
+    },
+    "FLUKE_CHECK": {
+     "label": "BTCUSDT band1 TYPICAL EX-2023 (fluke check)",
+     "days": 974,
+     "bars": 1402560,
+     "trades": 10681,
+     "total_pnl": -11.986596802707226,
+     "sharpe": -22.221993553053025,
+     "sharpe_ci": [
+      -26.378145130200995,
+      -18.438383129726233
+     ],
+     "pf": 0.2754361191068775,
+     "pf_ci": [
+      0.24238382951944185,
+      0.31150681427149246
+     ],
+     "ann_return": -4.491897159125397,
+     "by_year": {
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 4002,
+       "pnl": -4.0844420591799695,
+       "sharpe": -18.255437700700032,
+       "pf": 0.35246076183011815,
+       "ann_return": -4.073282381422648
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 4157,
+       "pnl": -5.034545111549393,
+       "sharpe": -25.965183198220224,
+       "pf": 0.2108049233035099,
+       "ann_return": -5.034545111549393
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 2522,
+       "pnl": -2.8676096319778637,
+       "sharpe": -23.960465412462487,
+       "pf": 0.25646523513713754,
+       "ann_return": -4.307314879308314
+      }
+     },
+     "gate_pass": false,
+     "dropped_year": 2023,
+     "dropped_pnl": -1.343417107068837
+    },
+    "PESSIMISTIC": {
+     "label": "BTCUSDT band1 PESSIMISTIC",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 12130,
+     "total_pnl": -16.37260060678721,
+     "sharpe": -23.364261435148105,
+     "sharpe_ci": [
+      -27.28252474103388,
+      -19.795743248234764
+     ],
+     "pf": 0.21831484050835864,
+     "pf_ci": [
+      0.19240884658444038,
+      0.24662556909198619
+     ],
+     "ann_return": -4.463033846756081,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 1449,
+       "pnl": -1.7068720224826164,
+       "sharpe": -11.71523207956058,
+       "pf": 0.29904272414523125,
+       "ann_return": -1.7068752699622016
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 4002,
+       "pnl": -5.088144505024168,
+       "sharpe": -22.444832221719437,
+       "pf": 0.26888848173351765,
+       "ann_return": -5.074242470857436
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 4157,
+       "pnl": -6.077251863361043,
+       "sharpe": -30.782555847855413,
+       "pf": 0.1591420694773714,
+       "ann_return": -6.077251863361043
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 2522,
+       "pnl": -3.500332215919383,
+       "sharpe": -28.674911186060637,
+       "pf": 0.19041798477434158,
+       "ann_return": -5.25770065354146
+      }
+     },
+     "gate_pass": false,
+     "gradeable": true,
+     "k1_bp": 7.508315496299375,
+     "gross_pnl": 1.852878357235073,
+     "cost_pnl": 18.215173394022283,
+     "funding_pnl": 0.01030557,
+     "gross_bp_per_roundtrip": 1.5275171947527397,
+     "edge_bp_per_roundtrip_after_funding": 1.5190212590561196,
+     "cost_bp_per_roundtrip": 15.01663099259875
+    },
+    "MAKER_FLOOR": {
+     "label": "BTCUSDT band1 MAKER_FLOOR  [NON-GRADEABLE]",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 12130,
+     "total_pnl": -3.009427212764924,
+     "sharpe": -4.50521469269123,
+     "sharpe_ci": [
+      -6.065049931250902,
+      -3.0699457534927492
+     ],
+     "pf": 0.7572335434584926,
+     "pf_ci": [
+      0.6997067447049353,
+      0.8189043417005737
+     ],
+     "ann_return": -0.8203446619439808,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 1449,
+       "pnl": -0.11056219165505721,
+       "sharpe": -0.7857097172664844,
+       "pf": 0.9327029909981953,
+       "ann_return": -0.11056240200970335
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 4002,
+       "pnl": -0.6798396133357749,
+       "sharpe": -3.1228534953433735,
+       "pf": 0.8479033619662913,
+       "ann_return": -0.6779821280534367
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 4157,
+       "pnl": -1.4976383597377456,
+       "sharpe": -8.024897747462866,
+       "pf": 0.6060326664722989,
+       "ann_return": -1.4976383597377456
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 2522,
+       "pnl": -0.7213870480363466,
+       "sharpe": -6.293070697034191,
+       "pf": 0.7105131724691328,
+       "ann_return": -1.0835649075443066
+      }
+     },
+     "gate_pass": false,
+     "gradeable": false,
+     "k1_bp": 2.0,
+     "gross_pnl": 1.852878357235073,
+     "cost_pnl": 4.852,
+     "funding_pnl": 0.01030557,
+     "gross_bp_per_roundtrip": 1.5275171947527397,
+     "edge_bp_per_roundtrip_after_funding": 1.5190212590561196,
+     "cost_bp_per_roundtrip": 4.0
+    },
+    "ZERO_COST": {
+     "label": "BTCUSDT band1 ZERO_COST  [NON-GRADEABLE]",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 12130,
+     "total_pnl": 1.8425727872350732,
+     "sharpe": 2.7679879448570093,
+     "sharpe_ci": [
+      1.690938800550465,
+      3.8073832056306043
+     ],
+     "pf": 1.182487852655417,
+     "pf_ci": [
+      1.1066588211515103,
+      1.262373798500239
+     ],
+     "ann_return": 0.5022699149659102,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 1449,
+       "pnl": 0.4690378083449429,
+       "sharpe": 3.3404054397848126,
+       "pf": 1.3257798579676012,
+       "ann_return": 0.46903870073212084
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 4002,
+       "pnl": 0.9207603866642244,
+       "sharpe": 4.241400841931108,
+       "pf": 1.2438744122656202,
+       "ann_return": 0.9182446479028468
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 4157,
+       "pnl": 0.16516164026225266,
+       "sharpe": 0.8885427560810047,
+       "pf": 1.0583038854458569,
+       "ann_return": 0.16516164026225266
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 2522,
+       "pnl": 0.2876129519636532,
+       "sharpe": 2.522690071146728,
+       "pf": 1.1402768581860725,
+       "ann_return": 0.4320112241429359
+      }
+     },
+     "gate_pass": true,
+     "gradeable": false,
+     "k1_bp": 0.0,
+     "gross_pnl": 1.852878357235073,
+     "cost_pnl": 0.0,
+     "funding_pnl": 0.01030557,
+     "gross_bp_per_roundtrip": 1.5275171947527397,
+     "edge_bp_per_roundtrip_after_funding": 1.5190212590561196,
+     "cost_bp_per_roundtrip": 0.0
+    }
+   },
+   "band2": {
+    "label": "BTCUSDT band2 TYPICAL",
+    "days": 1339,
+    "bars": 1928159,
+    "trades": 3903,
+    "total_pnl": -3.6025559258421262,
+    "sharpe": -5.9672513248806185,
+    "sharpe_ci": [
+     -8.13192825255967,
+     -4.127047414020713
+    ],
+    "pf": 0.4972896438951768,
+    "pf_ci": [
+     0.4203828895997517,
+     0.5892064373798714
+    ],
+    "ann_return": -0.9820265831928909,
+    "by_year": {
+     "2023": {
+      "days": 365,
+      "bars": 525599,
+      "trades": 437,
+      "pnl": -0.2610738398311945,
+      "sharpe": -2.008836716840651,
+      "pf": 0.7210730264932552,
+      "ann_return": -0.26107433654796874
+     },
+     "2024": {
+      "days": 366,
+      "bars": 527040,
+      "trades": 1153,
+      "pnl": -0.85238507222354,
+      "sharpe": -4.379705934570906,
+      "pf": 0.6210231503288879,
+      "ann_return": -0.8500561512611806
+     },
+     "2025": {
+      "days": 365,
+      "bars": 525600,
+      "trades": 1835,
+      "pnl": -1.9686550804368845,
+      "sharpe": -10.923120652685512,
+      "pf": 0.34470893114301804,
+      "ann_return": -1.9686550804368845
+     },
+     "2026": {
+      "days": 243,
+      "bars": 349920,
+      "trades": 478,
+      "pnl": -0.5204419333505077,
+      "sharpe": -5.773729094987972,
+      "pf": 0.46722556570259205,
+      "ann_return": -0.7817337682013799
+     }
+    },
+    "gate_pass": false
+   },
+   "band2_zero": {
+    "label": "BTCUSDT band2 ZERO_COST  [NON-GRADEABLE]",
+    "days": 1339,
+    "bars": 1928159,
+    "trades": 3903,
+    "total_pnl": 1.2794396123635179,
+    "sharpe": 2.1472882090766903,
+    "sharpe_ci": [
+     1.1038792212750776,
+     3.1693527044861227
+    ],
+    "pf": 1.2895072561924368,
+    "pf_ci": [
+     1.1391158489204762,
+     1.4603718889118573
+    ],
+    "ann_return": 0.34876452629594606,
+    "by_year": {
+     "2023": {
+      "days": 365,
+      "bars": 525599,
+      "trades": 437,
+      "pnl": 0.2855395473570883,
+      "sharpe": 2.211100007941203,
+      "pf": 1.3853925989511797,
+      "ann_return": 0.2855400906221009
+     },
+     "2024": {
+      "days": 366,
+      "bars": 527040,
+      "trades": 1153,
+      "pnl": 0.5898237044997776,
+      "sharpe": 3.062929329679039,
+      "pf": 1.3784387870170038,
+      "ann_return": 0.5882121643235487
+     },
+     "2025": {
+      "days": 365,
+      "bars": 525600,
+      "trades": 1835,
+      "pnl": 0.32662081313404956,
+      "sharpe": 1.8475524877535727,
+      "pf": 1.2176868304217383,
+      "ann_return": 0.32662081313404956
+     },
+     "2026": {
+      "days": 243,
+      "bars": 349920,
+      "trades": 478,
+      "pnl": 0.07745554737260249,
+      "sharpe": 0.8714810743231644,
+      "pf": 1.1250337507038208,
+      "ann_return": 0.11634269461316836
+     }
+    },
+    "gate_pass": true
+   },
+   "extralag_TYPICAL": {
+    "label": "BTCUSDT band1 TYPICAL EXTRA-LAG",
+    "days": 1339,
+    "bars": 1928159,
+    "trades": 12130,
+    "total_pnl": -14.077197152606745,
+    "sharpe": -20.345439520522614,
+    "sharpe_ci": [
+     -24.050442946317297,
+     -17.000730738719113
+    ],
+    "pf": 0.27632365979477463,
+    "pf_ci": [
+     0.24363793316358168,
+     0.3126006254529225
+    ],
+    "ann_return": -3.8373260832794935,
+    "by_year": {
+     "2023": {
+      "days": 365,
+      "bars": 525599,
+      "trades": 1449,
+      "pnl": -1.5041698736066529,
+      "sharpe": -10.343158595809085,
+      "pf": 0.3557494455727781,
+      "ann_return": -1.5041727354269259
+     },
+     "2024": {
+      "days": 366,
+      "bars": 527040,
+      "trades": 4002,
+      "pnl": -4.347431685386595,
+      "sharpe": -19.314061199366904,
+      "pf": 0.3414301613389473,
+      "ann_return": -4.335553456737998
+     },
+     "2025": {
+      "days": 365,
+      "bars": 525600,
+      "trades": 4157,
+      "pnl": -5.368064214798423,
+      "sharpe": -27.671848065583152,
+      "pf": 0.19376301262812126,
+      "ann_return": -5.368064214798423
+     },
+     "2026": {
+      "days": 243,
+      "bars": 349920,
+      "trades": 2522,
+      "pnl": -2.857531378815076,
+      "sharpe": -24.066650401239247,
+      "pf": 0.2594150557583395,
+      "ann_return": -4.292176762417707
+     }
+    },
+    "gate_pass": false
+   },
+   "extralag_ZERO_COST": {
+    "label": "BTCUSDT band1 ZERO_COST EXTRA-LAG  [NON-GRADEABLE]",
+    "days": 1339,
+    "bars": 1928159,
+    "trades": 12130,
+    "total_pnl": 1.0953895444043904,
+    "sharpe": 1.6415995918170008,
+    "sharpe_ci": [
+     0.366970403780231,
+     2.852036651652807
+    ],
+    "pf": 1.1057568243620135,
+    "pf_ci": [
+     1.022870737620611,
+     1.1942714603017037
+    ],
+    "ann_return": 0.29859401871886476,
+    "by_year": {
+     "2023": {
+      "days": 365,
+      "bars": 525599,
+      "trades": 1449,
+      "pnl": 0.30828504180712646,
+      "sharpe": 2.173096948936362,
+      "pf": 1.2089927656927901,
+      "ann_return": 0.3082856283475152
+     },
+     "2024": {
+      "days": 366,
+      "bars": 527040,
+      "trades": 4002,
+      "pnl": 0.6577707604575987,
+      "sharpe": 3.0132119561275106,
+      "pf": 1.1691416457130213,
+      "ann_return": 0.655973572587496
+     },
+     "2025": {
+      "days": 365,
+      "bars": 525600,
+      "trades": 4157,
+      "pnl": -0.16835746298677573,
+      "sharpe": -0.9074929850171473,
+      "pf": 0.9439601535622384,
+      "ann_return": -0.16835746298677573
+     },
+     "2026": {
+      "days": 243,
+      "bars": 349920,
+      "trades": 2522,
+      "pnl": 0.2976912051264408,
+      "sharpe": 2.625897650259376,
+      "pf": 1.1487303587651927,
+      "ann_return": 0.4471493410335428
+     }
+    },
+    "gate_pass": true
+   },
+   "placebo_circular_shift": [
+    {
+     "shift_bars": 1356341,
+     "sharpe": -26.442168735060363,
+     "pf": 0.1767177796114474,
+     "ann_return": -4.07074431868278,
+     "trades": 12130
+    },
+    {
+     "shift_bars": 409836,
+     "sharpe": -29.579033310668116,
+     "pf": 0.15410889085962132,
+     "ann_return": -4.168721291311466,
+     "trades": 12130
+    },
+    {
+     "shift_bars": 287161,
+     "sharpe": -27.895897273249336,
+     "pf": 0.16948399092777092,
+     "ann_return": -4.192017262374629,
+     "trades": 12130
+    },
+    {
+     "shift_bars": 952377,
+     "sharpe": -28.037157215192305,
+     "pf": 0.1652550168579204,
+     "ann_return": -4.139387426157924,
+     "trades": 12130
+    },
+    {
+     "shift_bars": 1216426,
+     "sharpe": -25.258027730608124,
+     "pf": 0.19376705521514084,
+     "ann_return": -4.043077063952837,
+     "trades": 12130
+    }
+   ],
+   "H_sweep_zero_cost_diagnostic": [
+    {
+     "H": 0.05,
+     "sharpe": 2.354494155777734,
+     "pf": 1.0660954836119196,
+     "ann_return": 0.9909154580818479,
+     "trades": 52680,
+     "gross_bp_per_roundtrip": 0.6900464475280367,
+     "typical_sharpe": -39.175223786356874,
+     "typical_sharpe_ci": [
+      -41.84080051793393,
+      -36.76100151837637
+     ],
+     "typical_pf": 0.30514494756166327,
+     "typical_pf_ci": [
+      0.28855845404136143,
+      0.3221635710391259
+     ],
+     "typical_ann_return": -16.97101389173039,
+     "typical_gate_pass": false
+    },
+    {
+     "H": 0.1,
+     "sharpe": 2.0693423473863533,
+     "pf": 1.0759106949174024,
+     "ann_return": 0.655278014967448,
+     "trades": 32642,
+     "gross_bp_per_roundtrip": 0.7364382277368814,
+     "typical_sharpe": -32.03795776592712,
+     "typical_sharpe_ci": [
+      -34.85222297596023,
+      -29.478357069980962
+     ],
+     "typical_pf": 0.2837356877687706,
+     "typical_pf_ci": [
+      0.2655278257289219,
+      0.30225135118978613
+     ],
+     "typical_ann_return": -10.474370460661524,
+     "typical_gate_pass": false
+    },
+    {
+     "H": 0.17,
+     "sharpe": 2.7679879448570093,
+     "pf": 1.182487852655417,
+     "ann_return": 0.5022699149659102,
+     "trades": 12130,
+     "gross_bp_per_roundtrip": 1.5190212590561198,
+     "typical_sharpe": -19.317720418533526,
+     "typical_sharpe_ci": [
+      -22.71177825701016,
+      -16.217507059355455
+     ],
+     "typical_pf": 0.28968815369431994,
+     "typical_pf_ci": [
+      0.2572861102971841,
+      0.32483446898295254
+     ],
+     "typical_ann_return": -3.6336501870324485,
+     "typical_gate_pass": false
+    },
+    {
+     "H": 0.25,
+     "sharpe": 1.3228445414194139,
+     "pf": 1.267090260197685,
+     "ann_return": 0.12085062968270975,
+     "trades": 2086,
+     "gross_bp_per_roundtrip": 2.1253090954845733,
+     "typical_sharpe": -6.315611425780014,
+     "typical_sharpe_ci": [
+      -9.193021068867726,
+      -4.197723240308592
+     ],
+     "typical_pf": 0.328773217098548,
+     "typical_pf_ci": [
+      0.25262873900220645,
+      0.4192108234933248
+     ],
+     "typical_ann_return": -0.590404880026159,
+     "typical_gate_pass": false
+    },
+    {
+     "H": 0.35,
+     "sharpe": 0.27221607192533065,
+     "pf": 1.7289236237750514,
+     "ann_return": 0.014374718832581328,
+     "trades": 127,
+     "gross_bp_per_roundtrip": 4.1522464748965096,
+     "typical_sharpe": -0.5456113099496985,
+     "typical_sharpe_ci": [
+      -3.5606093004611297,
+      0.05162160394803414
+     ],
+     "typical_pf": 0.46338967522427454,
+     "typical_pf_ci": [
+      0.0732279663831455,
+      1.124411859908909
+     ],
+     "typical_ann_return": -0.0289279895725128,
+     "typical_gate_pass": false
+    }
+   ],
+   "reversed_posthoc_diagnostic": {
+    "TYPICAL": {
+     "label": "BTCUSDT band1 REVERSED TYPICAL  [POST-HOC DIAGNOSTIC]",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 12130,
+     "total_pnl": -17.015159484246208,
+     "sharpe": -24.589283644621343,
+     "sharpe_ci": [
+      -28.01824858062831,
+      -21.609059688013478
+     ],
+     "pf": 0.2618186897660051,
+     "pf_ci": [
+      0.23530051726782725,
+      0.2914115249597891
+     ],
+     "ann_return": -4.638190016964268,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 1449,
+       "pnl": -2.2814927237587224,
+       "sharpe": -15.767303138946009,
+       "pf": 0.3105598139296151,
+       "ann_return": -2.2814970645065618
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 4002,
+       "pnl": -5.925962832508418,
+       "sharpe": -26.40192280072655,
+       "pf": 0.2960320529264253,
+       "ann_return": -5.90977167722834
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 4157,
+       "pnl": -5.364868392073898,
+       "sharpe": -27.55471797800503,
+       "pf": 0.20269802236155074,
+       "ann_return": -5.364868392073898
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 2522,
+       "pnl": -3.44283553590517,
+       "sharpe": -28.827904776579736,
+       "pf": 0.2505641912595831,
+       "ann_return": -5.171337327594186
+      }
+     },
+     "gate_pass": false
+    },
+    "ZERO_COST": {
+     "label": "BTCUSDT band1 REVERSED ZERO_COST  [POST-HOC DIAGNOSTIC]",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 12130,
+     "total_pnl": -1.8425727872350732,
+     "sharpe": -2.7679879448570093,
+     "sharpe_ci": [
+      -3.8073832056306065,
+      -1.6909388005504669
+     ],
+     "pf": 0.8456746492189168,
+     "pf_ci": [
+      0.792158393369124,
+      0.9036208645546417
+     ],
+     "ann_return": -0.5022699149659102,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 1449,
+       "pnl": -0.4690378083449429,
+       "sharpe": -3.3404054397848126,
+       "pf": 0.7542730371035985,
+       "ann_return": -0.46903870073212084
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 4002,
+       "pnl": -0.9207603866642244,
+       "sharpe": -4.241400841931108,
+       "pf": 0.8039396824463798,
+       "ann_return": -0.9182446479028468
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 4157,
+       "pnl": -0.16516164026225266,
+       "sharpe": -0.8885427560810047,
+       "pf": 0.9449081816218659,
+       "ann_return": -0.16516164026225266
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 2522,
+       "pnl": -0.2876129519636532,
+       "sharpe": -2.522690071146728,
+       "pf": 0.8769800007962786,
+       "ann_return": -0.4320112241429359
+      }
+     },
+     "gate_pass": false
+    }
+   },
+   "bootstrap_block_sensitivity": {
+    "2": {
+     "sharpe_ci": [
+      -21.802828003175133,
+      -17.002501175120976
+     ],
+     "pf_ci": [
+      0.26470976805632557,
+      0.3164181618796813
+     ]
+    },
+    "10": {
+     "sharpe_ci": [
+      -23.709710204746628,
+      -15.552147046886299
+     ],
+     "pf_ci": [
+      0.25079921541016026,
+      0.33502799381604076
+     ]
+    }
+   },
+   "bookticker_fidelity": {
+    "days": {
+     "2023-06-15": {
+      "n_1s": 86090,
+      "n_events": 23636504,
+      "corr_coarse_vs_touch": -0.004298370638780218,
+      "spearman_coarse_vs_touch": -0.0062133820564615905,
+      "corr_coarse_vs_touch_fresh_only": 0.00011581180997205711,
+      "n_fresh": 5734,
+      "corr_coarse_vs_30s_avg_touch": -0.015565401026699932,
+      "n_30s": 2866,
+      "mean_abs_1s_mid_move_bp": 0.8089802212126435,
+      "p95_abs_1s_mid_move_bp": 2.247475104505988,
+      "ols_slope": -0.023326301255080523,
+      "ols_intercept": 0.49824815352262863,
+      "sd_touch": 0.3299587315781329,
+      "sd_coarse": 0.060801963771093114,
+      "frac_trigger_touch": 0.7564641654082936,
+      "frac_trigger_coarse": 0.0,
+      "cont_ofi_beta_10s": 0.015578665913734295,
+      "cont_ofi_R2_10s": 0.5028685543901787,
+      "cont_ofi_bins": 8639,
+      "avg_depth": 10.751489814081642,
+      "cont_beta_times_avgdepth": 0.16749386788849516,
+      "touch_leadlag_auc": {
+       "-3": 0.6652780567084691,
+       "-2": 0.7691148977392034,
+       "-1": 0.917380729364847,
+       "0": 0.893073252584322,
+       "1": 0.7373041819266821,
+       "2": 0.6562942672981064,
+       "3": 0.6136677408663452,
+       "4": 0.588723732211994
+      },
+      "touch_cost_probe_2day": {
+       "TYPICAL": {
+        "total_pnl_frac": -23.082384060960454,
+        "gross_pnl_frac": 1.0286448897062226,
+        "trades": 19276,
+        "gross_bp_per_roundtrip": 0.5336402208478017,
+        "cost_bp_per_roundtrip": 12.508315496299375,
+        "median_hold_seconds": 2.0
+       },
+       "MAKER_FLOOR": {
+        "total_pnl_frac": -6.681755110293778,
+        "gross_pnl_frac": 1.0286448897062226,
+        "trades": 19276,
+        "gross_bp_per_roundtrip": 0.5336402208478017,
+        "cost_bp_per_roundtrip": 4.0,
+        "median_hold_seconds": 2.0
+       },
+       "ZERO_COST": {
+        "total_pnl_frac": 1.0286448897062226,
+        "gross_pnl_frac": 1.0286448897062226,
+        "trades": 19276,
+        "gross_bp_per_roundtrip": 0.5336402208478017,
+        "cost_bp_per_roundtrip": 0.0,
+        "median_hold_seconds": 2.0
+       }
+      }
+     },
+     "2023-12-01": {
+      "n_1s": 86397,
+      "n_events": 16942636,
+      "corr_coarse_vs_touch": 0.005447610899488045,
+      "spearman_coarse_vs_touch": -0.0018672861988356887,
+      "corr_coarse_vs_touch_fresh_only": -0.029671092835850444,
+      "n_fresh": 5760,
+      "corr_coarse_vs_30s_avg_touch": -0.038047551531462595,
+      "n_30s": 2879,
+      "mean_abs_1s_mid_move_bp": 0.7790314394875482,
+      "p95_abs_1s_mid_move_bp": 2.115291271616794,
+      "ols_slope": 0.01905097194315252,
+      "ols_intercept": 0.49101694568846804,
+      "sd_touch": 0.32187318797184156,
+      "sd_coarse": 0.09203939265040546,
+      "frac_trigger_touch": 0.7318193918770328,
+      "frac_trigger_coarse": 0.10983020243758464,
+      "cont_ofi_beta_10s": 0.03766272647449871,
+      "cont_ofi_R2_10s": 0.577586150392968,
+      "cont_ofi_bins": 8639,
+      "avg_depth": 6.559156987879572,
+      "cont_beta_times_avgdepth": 0.24703573553780517,
+      "touch_leadlag_auc": {
+       "-3": 0.6551852327759383,
+       "-2": 0.7143441348399433,
+       "-1": 0.8684975076234345,
+       "0": 0.8576302705119964,
+       "1": 0.7031928816769758,
+       "2": 0.6387367483281137,
+       "3": 0.5996066701725762,
+       "4": 0.5820054219535301
+      },
+      "touch_cost_probe_2day": {
+       "TYPICAL": {
+        "total_pnl_frac": -24.954967847219688,
+        "gross_pnl_frac": 0.812162075157026,
+        "trades": 20600,
+        "gross_bp_per_roundtrip": 0.39425343454224565,
+        "cost_bp_per_roundtrip": 12.508315496299375,
+        "median_hold_seconds": 2.0
+       },
+       "MAKER_FLOOR": {
+        "total_pnl_frac": -7.427837924842974,
+        "gross_pnl_frac": 0.812162075157026,
+        "trades": 20600,
+        "gross_bp_per_roundtrip": 0.39425343454224565,
+        "cost_bp_per_roundtrip": 4.0,
+        "median_hold_seconds": 2.0
+       },
+       "ZERO_COST": {
+        "total_pnl_frac": 0.812162075157026,
+        "gross_pnl_frac": 0.812162075157026,
+        "trades": 20600,
+        "gross_bp_per_roundtrip": 0.39425343454224565,
+        "cost_bp_per_roundtrip": 0.0,
+        "median_hold_seconds": 2.0
+       }
+      }
+     }
+    },
+    "gould_bonart_true_touch": {
+     "train_day": "2023-06-15",
+     "test_day": "2023-12-01",
+     "n_train": 28445,
+     "n_test": 27242,
+     "coef_I": 2.488143766511814,
+     "logloss": 0.4769053264884302,
+     "logloss_null": 0.6933506644580923,
+     "mcfadden_r2_oos": 0.3121729725878767,
+     "auc_oos": 0.8576302732069703,
+     "note": "1-second mid-move direction conditioned on the TRUE best-bid/ask queue imbalance -- this is Gould & Bonart's own setting, not the coarsened one."
+    },
+    "gould_bonart_coarse_band": {
+     "train_day": "2023-06-15",
+     "test_day": "2023-12-01",
+     "n_train": 28389,
+     "n_test": 27242,
+     "coef_I": -0.08524380721555043,
+     "logloss": 0.6935378453112645,
+     "logloss_null": 0.6933386752372324,
+     "mcfadden_r2_oos": -0.0002872623165930399,
+     "auc_oos": 0.4841117758330175,
+     "note": "SAME 1-second experiment on the +/-1% depth-band signal. The gap between this and gould_bonart_true_touch IS the cost of the archive's resolution downgrade -- measured, not asserted."
+    }
+   },
+   "trade_flow_comparator": {
+    "r2_predictive_next_bar": 5.5144933382561805e-06,
+    "r2_contemporaneous_same_bar": 0.23539145957622296,
+    "n": 1051073,
+    "strategy": {
+     "label": "[comparator] BTCUSDT TRADE-imbalance Byrd TYPICAL",
+     "days": 730,
+     "bars": 1051199,
+     "trades": 274796,
+     "total_pnl": -345.11552476482416,
+     "sharpe": -500.724998195817,
+     "sharpe_ci": [
+      -521.4546612804098,
+      -480.0563609970975
+     ],
+     "pf": 0.022883188373906887,
+     "pf_ci": [
+      0.020053253159139944,
+      0.02605779487678316
+     ],
+     "ann_return": -172.55792653569077,
+     "by_year": {
+      "2024": {
+       "days": 153,
+       "bars": 220319,
+       "trades": 56608,
+       "pnl": -71.46059749077708,
+       "sharpe": -459.47278193674845,
+       "pf": 0.030812539262163503,
+       "ann_return": -170.47866975227933
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 139532,
+       "pnl": -174.48563268473077,
+       "sharpe": -521.3115325211312,
+       "pf": 0.019781420469780615,
+       "ann_return": -174.48563268473077
+      },
+      "2026": {
+       "days": 212,
+       "bars": 305280,
+       "trades": 78656,
+       "pnl": -99.16929458931637,
+       "sharpe": -499.8350663835733,
+       "pf": 0.022562644866520147,
+       "ann_return": -170.7395873825494
+      }
+     },
+     "gate_pass": false
+    },
+    "span": [
+     "2024-08-01 00:00:00+00:00",
+     "2026-07-31 23:59:00+00:00"
+    ]
+   }
+  },
+  "ETHUSDT": {
+   "coverage_by_year": {
+    "2023": {
+     "bars": 525599,
+     "valid": 510849,
+     "frac": 0.9719367807016376
+    },
+    "2024": {
+     "bars": 527040,
+     "valid": 525280,
+     "frac": 0.9966605950212507
+    },
+    "2025": {
+     "bars": 525600,
+     "valid": 523630,
+     "frac": 0.9962519025875191
+    },
+    "2026": {
+     "bars": 349921,
+     "valid": 347507,
+     "frac": 0.993101300007716
+    }
+   },
+   "missing_depth_days": [
+    "2023-02-08",
+    "2023-02-09"
+   ],
+   "cost_arithmetic": {
+    "trades": 6635,
+    "trades_per_year": 1809.8842470978793,
+    "hold_min_median": 4.0,
+    "hold_min_mean": 17.629238884702335,
+    "hold_min_p90": 23.0,
+    "time_in_market": 0.06066405277570326,
+    "roundtrip_bp_typical": 14.677504382705326,
+    "annual_cost_drag_frac": 2.656458396896845
+   },
+   "gould_bonart": {
+    "n": 1883881,
+    "base_rate_up": 0.5014292304025573,
+    "years": {
+     "2024": {
+      "n_train": 498032,
+      "n_test": 522136,
+      "coef_intercept": -0.004489368372456761,
+      "coef_I": 0.43735364593510934,
+      "logloss": 0.6930687978140397,
+      "logloss_null": 0.6931463493764027,
+      "mcfadden_r2_oos": 0.00011188338859857705,
+      "auc_oos": 0.5108195084240353,
+      "pred_range": [
+       0.39130210243992325,
+       0.6065573735743003
+      ]
+     },
+     "2025": {
+      "n_train": 1020168,
+      "n_test": 521108,
+      "coef_intercept": -0.003701023356825468,
+      "coef_I": 0.3221258363490618,
+      "logloss": 0.6943009628879163,
+      "logloss_null": 0.6931424192961361,
+      "mcfadden_r2_oos": -0.0016714365756993477,
+      "auc_oos": 0.5096684004068205,
+      "pred_range": [
+       0.4192570068361825,
+       0.5789402319800823
+      ]
+     },
+     "2026": {
+      "n_train": 1541276,
+      "n_test": 342605,
+      "coef_intercept": 0.006108912078818733,
+      "coef_I": 0.10076497193293563,
+      "logloss": 0.6929240610878836,
+      "logloss_null": 0.6931376897093663,
+      "mcfadden_r2_oos": 0.0003082051728744428,
+      "auc_oos": 0.5198218461306621,
+      "pred_range": [
+       0.4763538292573136,
+       0.5266930633716881
+      ]
+     }
+    },
+    "decile_curve": [
+     {
+      "bin": 0,
+      "n": 188388,
+      "I_mean": 0.2746213641399221,
+      "p_up": 0.48521668046797034
+     },
+     {
+      "bin": 1,
+      "n": 188388,
+      "I_mean": 0.43968252871460906,
+      "p_up": 0.48655965348111346
+     },
+     {
+      "bin": 2,
+      "n": 188388,
+      "I_mean": 0.46551869765950127,
+      "p_up": 0.4941450623181944
+     },
+     {
+      "bin": 3,
+      "n": 188388,
+      "I_mean": 0.4841088132386658,
+      "p_up": 0.4933594496464743
+     },
+     {
+      "bin": 4,
+      "n": 188388,
+      "I_mean": 0.49997440686233574,
+      "p_up": 0.5007006815720747
+     },
+     {
+      "bin": 5,
+      "n": 188388,
+      "I_mean": 0.5151876732469486,
+      "p_up": 0.5028717328067606
+     },
+     {
+      "bin": 6,
+      "n": 188389,
+      "I_mean": 0.5282650807407362,
+      "p_up": 0.5052577379783321
+     },
+     {
+      "bin": 7,
+      "n": 188387,
+      "I_mean": 0.545519071423495,
+      "p_up": 0.5110119063417327
+     },
+     {
+      "bin": 8,
+      "n": 188388,
+      "I_mean": 0.5704862808590653,
+      "p_up": 0.5152663651612629
+     },
+     {
+      "bin": 9,
+      "n": 188389,
+      "I_mean": 0.6272030810737188,
+      "p_up": 0.5199029667337265
+     }
+    ],
+    "per_year_decile_spread": {
+     "2023": {
+      "n": 498032,
+      "p_up_bottom": 0.4807846759296442,
+      "p_up_top": 0.5216649265119268,
+      "spread": 0.04088025058228256
+     },
+     "2024": {
+      "n": 522136,
+      "p_up_bottom": 0.48741716780939975,
+      "p_up_top": 0.5171218447159766,
+      "spread": 0.0297046769065768
+     },
+     "2025": {
+      "n": 521108,
+      "p_up_bottom": 0.49929957206731784,
+      "p_up_top": 0.520005373145785,
+      "spread": 0.020705801078467145
+     },
+     "2026": {
+      "n": 342605,
+      "p_up_bottom": 0.4728700271445667,
+      "p_up_top": 0.5281223548641313,
+      "spread": 0.055252327719564565
+     }
+    },
+    "monotone_increasing": false,
+    "spread_p_up_top_minus_bottom": 0.03468628626575615
+   },
+   "lead_lag_profile": {
+    "-10": -0.03562024744607815,
+    "-9": -0.037380739638096315,
+    "-8": -0.038975003187093335,
+    "-7": -0.04231632120942083,
+    "-6": -0.04507387463748217,
+    "-5": -0.04878117002242546,
+    "-4": -0.05375494488274261,
+    "-3": -0.06191869630136639,
+    "-2": -0.07865316387657471,
+    "-1": -0.05519597522047592,
+    "0": 0.004380673599948613,
+    "1": 0.0030135683054154493,
+    "2": 0.0026574832917242337,
+    "3": 0.0030127374169518478,
+    "4": 0.002065684659667388,
+    "5": 0.0024585104497027925,
+    "6": 0.002468341482364521,
+    "7": 0.0013598761672960603,
+    "8": 0.0011956230170153204,
+    "9": 0.0013867445119610095,
+    "10": 0.0017436889894247157
+   },
+   "primary": {
+    "OPTIMISTIC": {
+     "label": "ETHUSDT band1 OPTIMISTIC",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 6635,
+     "total_pnl": -6.626532175931434,
+     "sharpe": -8.145419310092487,
+     "sharpe_ci": [
+      -10.861158650639306,
+      -6.029208516336623
+     ],
+     "pf": 0.3787899641659572,
+     "pf_ci": [
+      0.31758925941960175,
+      0.46704846135884437
+     ],
+     "ann_return": -1.806337190900523,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 398,
+       "pnl": -0.4015953817392009,
+       "sharpe": -5.959165253643956,
+       "pf": 0.38492267432936256,
+       "ann_return": -0.4015961458110156
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 3209,
+       "pnl": -3.2718926620433466,
+       "sharpe": -16.385934748196195,
+       "pf": 0.3356362877634049,
+       "ann_return": -3.2629530646060694
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 1283,
+       "pnl": -0.7286762601236194,
+       "sharpe": -2.1593538337818505,
+       "pf": 0.6581972155651921,
+       "ann_return": -0.7286762601236194
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 1745,
+       "pnl": -2.2243678720252675,
+       "sharpe": -18.28878503854075,
+       "pf": 0.24765141954661857,
+       "ann_return": -3.3411286966634677
+      }
+     },
+     "gate_pass": false,
+     "gradeable": true,
+     "k1_bp": 5.6693760956763315,
+     "gross_pnl": 0.8986508930310603,
+     "cost_pnl": 7.523262078962492,
+     "funding_pnl": 0.0019209899999999992,
+     "gross_bp_per_roundtrip": 1.354409786030234,
+     "edge_bp_per_roundtrip_after_funding": 1.3515145486526907,
+     "cost_bp_per_roundtrip": 11.338752191352663
+    },
+    "TYPICAL": {
+     "label": "ETHUSDT band1 TYPICAL",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 6635,
+     "total_pnl": -8.841794254893923,
+     "sharpe": -10.783395690360143,
+     "sharpe_ci": [
+      -14.08460670017518,
+      -8.185957068578526
+     ],
+     "pf": 0.27584401547879617,
+     "pf_ci": [
+      0.2253694844435472,
+      0.3510376549940591
+     ],
+     "ann_return": -2.4101990864717306,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 398,
+       "pnl": -0.5344777189550369,
+       "sharpe": -7.794451346617226,
+       "pf": 0.27641144689973807,
+       "ann_return": -0.534478735847609
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 3209,
+       "pnl": -4.343131302638846,
+       "sharpe": -21.38489825849565,
+       "pf": 0.23871069498065953,
+       "ann_return": -4.331264823669887
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 1283,
+       "pnl": -1.157205103883734,
+       "sharpe": -3.4216514780009746,
+       "pf": 0.5158214977443499,
+       "ann_return": -1.157205103883734
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 1745,
+       "pnl": -2.8069801294163055,
+       "sharpe": -22.669542952270735,
+       "pf": 0.16849086343858807,
+       "ann_return": -4.216245873403093
+      }
+     },
+     "gate_pass": false,
+     "gradeable": true,
+     "k1_bp": 7.338752191352663,
+     "gross_pnl": 0.8986508930310603,
+     "cost_pnl": 9.738524157924983,
+     "funding_pnl": 0.0019209899999999992,
+     "gross_bp_per_roundtrip": 1.354409786030234,
+     "edge_bp_per_roundtrip_after_funding": 1.3515145486526907,
+     "cost_bp_per_roundtrip": 14.677504382705326
+    },
+    "FLUKE_CHECK": {
+     "label": "ETHUSDT band1 TYPICAL EX-2023 (fluke check)",
+     "days": 974,
+     "bars": 1402560,
+     "trades": 6237,
+     "total_pnl": -8.307316535938885,
+     "sharpe": -12.034882662800019,
+     "sharpe_ci": [
+      -15.981151398360092,
+      -8.95304892772028
+     ],
+     "pf": 0.27580747749527307,
+     "pf_ci": [
+      0.2213377009628734,
+      0.3536336234969551
+     ],
+     "ann_return": -3.113111432872375,
+     "by_year": {
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 3209,
+       "pnl": -4.343131302638846,
+       "sharpe": -21.38489825849565,
+       "pf": 0.23871069498065953,
+       "ann_return": -4.331264823669887
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 1283,
+       "pnl": -1.157205103883734,
+       "sharpe": -3.4216514780009746,
+       "pf": 0.5158214977443499,
+       "ann_return": -1.157205103883734
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 1745,
+       "pnl": -2.8069801294163055,
+       "sharpe": -22.669542952270735,
+       "pf": 0.16849086343858807,
+       "ann_return": -4.216245873403093
+      }
+     },
+     "gate_pass": false,
+     "dropped_year": 2023,
+     "dropped_pnl": -0.5344777189550369
+    },
+    "PESSIMISTIC": {
+     "label": "ETHUSDT band1 PESSIMISTIC",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 6635,
+     "total_pnl": -11.945318412818914,
+     "sharpe": -14.364595153386432,
+     "sharpe_ci": [
+      -18.46200842338441,
+      -11.119411907583773
+     ],
+     "pf": 0.17957058755323385,
+     "pf_ci": [
+      0.14057806681090385,
+      0.2404246791972089
+     ],
+     "ann_return": -3.2561937878451004,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 398,
+       "pnl": -0.720642393386709,
+       "sharpe": -10.189999224115176,
+       "pf": 0.173581255611184,
+       "ann_return": -0.7206437644745409
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 3209,
+       "pnl": -5.843908583829853,
+       "sharpe": -27.93265909483943,
+       "pf": 0.14982107848641152,
+       "ann_return": -5.8279416204860555
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 1283,
+       "pnl": -1.7575627914039635,
+       "sharpe": -5.175375933594375,
+       "pf": 0.3705403877764906,
+       "ann_return": -1.7575627914039635
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 1745,
+       "pnl": -3.623204644198387,
+       "sharpe": -28.37661874850827,
+       "pf": 0.09911010022483599,
+       "ann_return": -5.442262119886466
+      }
+     },
+     "gate_pass": false,
+     "gradeable": true,
+     "k1_bp": 9.677504382705326,
+     "gross_pnl": 0.8986508930310603,
+     "cost_pnl": 12.842048315849967,
+     "funding_pnl": 0.0019209899999999992,
+     "gross_bp_per_roundtrip": 1.354409786030234,
+     "edge_bp_per_roundtrip_after_funding": 1.3515145486526907,
+     "cost_bp_per_roundtrip": 19.355008765410652
+    },
+    "MAKER_FLOOR": {
+     "label": "ETHUSDT band1 MAKER_FLOOR  [NON-GRADEABLE]",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 6635,
+     "total_pnl": -1.7572700969689383,
+     "sharpe": -2.182546365281923,
+     "sharpe_ci": [
+      -3.4672512222244727,
+      -1.0439361265432667
+     ],
+     "pf": 0.773606629716596,
+     "pf_ci": [
+      0.6817170062658235,
+      0.9012434117690705
+     ],
+     "ann_return": -0.4790171157912153,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 398,
+       "pnl": -0.10951304452336491,
+       "sharpe": -1.661478722700494,
+       "pf": 0.7760188229303564,
+       "ann_return": -0.10951325288191302
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 3209,
+       "pnl": -0.9172540214478418,
+       "sharpe": -4.699765232137556,
+       "pf": 0.7327419691580651,
+       "ann_return": -0.9147478629192958
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 1283,
+       "pnl": 0.21325258363649496,
+       "sharpe": 0.6336588427190096,
+       "pf": 1.1276765278976015,
+       "ann_return": 0.21325258363649496
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 1745,
+       "pnl": -0.9437556146342267,
+       "sharpe": -7.959739973811669,
+       "pf": 0.5676067942167861,
+       "ann_return": -1.4175753059320688
+      }
+     },
+     "gate_pass": false,
+     "gradeable": false,
+     "k1_bp": 2.0,
+     "gross_pnl": 0.8986508930310603,
+     "cost_pnl": 2.6540000000000004,
+     "funding_pnl": 0.0019209899999999992,
+     "gross_bp_per_roundtrip": 1.354409786030234,
+     "edge_bp_per_roundtrip_after_funding": 1.3515145486526907,
+     "cost_bp_per_roundtrip": 4.0
+    },
+    "ZERO_COST": {
+     "label": "ETHUSDT band1 ZERO_COST  [NON-GRADEABLE]",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 6635,
+     "total_pnl": 0.8967299030310605,
+     "sharpe": 1.1153943398896105,
+     "sharpe_ci": [
+      0.2138656817011829,
+      2.0407774141394883
+     ],
+     "pf": 1.1373387686734608,
+     "pf_ci": [
+      1.0163854835478616,
+      1.2930966586713977
+     ],
+     "ann_return": 0.2444410637468826,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 398,
+       "pnl": 0.0496869554766351,
+       "sharpe": 0.7553303473684807,
+       "pf": 1.1182184781199975,
+       "ann_return": 0.049687050010596305
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 3209,
+       "pnl": 0.36614597855215747,
+       "sharpe": 1.882200960352913,
+       "pf": 1.1313344777163328,
+       "ann_return": 0.3651455797036543
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 1283,
+       "pnl": 0.7266525836364949,
+       "sharpe": 2.1595996617736515,
+       "pf": 1.4976090879690307,
+       "ann_return": 0.7266525836364949
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 1745,
+       "pnl": -0.24575561463422702,
+       "sharpe": -2.0830981818745147,
+       "pf": 0.8674436291208563,
+       "ann_return": -0.3691390919402998
+      }
+     },
+     "gate_pass": true,
+     "gradeable": false,
+     "k1_bp": 0.0,
+     "gross_pnl": 0.8986508930310603,
+     "cost_pnl": 0.0,
+     "funding_pnl": 0.0019209899999999992,
+     "gross_bp_per_roundtrip": 1.354409786030234,
+     "edge_bp_per_roundtrip_after_funding": 1.3515145486526907,
+     "cost_bp_per_roundtrip": 0.0
+    }
+   },
+   "band2": {
+    "label": "ETHUSDT band2 TYPICAL",
+    "days": 1339,
+    "bars": 1928159,
+    "trades": 3157,
+    "total_pnl": -4.036400878700049,
+    "sharpe": -4.9968843438975785,
+    "sharpe_ci": [
+     -7.0918555947828255,
+     -3.3253130761506684
+    ],
+    "pf": 0.44175051462095577,
+    "pf_ci": [
+     0.34591339707852453,
+     0.5728032609504846
+    ],
+    "ann_return": -1.1002890850001197,
+    "by_year": {
+     "2023": {
+      "days": 365,
+      "bars": 525599,
+      "trades": 229,
+      "pnl": -0.25698062555618767,
+      "sharpe": -2.96258723982259,
+      "pf": 0.4974840442075966,
+      "ann_return": -0.2569811144852487
+     },
+     "2024": {
+      "days": 366,
+      "bars": 527040,
+      "trades": 1697,
+      "pnl": -2.3067717496749367,
+      "sharpe": -10.299145578516324,
+      "pf": 0.38314199082702277,
+      "ann_return": -2.30046909462118
+     },
+     "2025": {
+      "days": 365,
+      "bars": 525600,
+      "trades": 792,
+      "pnl": -0.7062831256125179,
+      "sharpe": -2.1118992037195796,
+      "pf": 0.6403165447991056,
+      "ann_return": -0.7062831256125179
+     },
+     "2026": {
+      "days": 243,
+      "bars": 349920,
+      "trades": 439,
+      "pnl": -0.7663653778564073,
+      "sharpe": -10.206138900319402,
+      "pf": 0.24327182908742973,
+      "ann_return": -1.1511249502781427
+     }
+    },
+    "gate_pass": false
+   },
+   "band2_zero": {
+    "label": "ETHUSDT band2 ZERO_COST  [NON-GRADEABLE]",
+    "days": 1339,
+    "bars": 1928159,
+    "trades": 3157,
+    "total_pnl": 0.5972872549200223,
+    "sharpe": 0.7468633078738806,
+    "sharpe_ci": [
+     -0.17484310955953816,
+     1.6121292639241667
+    ],
+    "pf": 1.130817273717847,
+    "pf_ci": [
+     0.9702683828521805,
+     1.3417630242732463
+    ],
+    "ann_return": 0.16281550493811128,
+    "by_year": {
+     "2023": {
+      "days": 365,
+      "bars": 525599,
+      "trades": 229,
+      "pnl": 0.07913422480776433,
+      "sharpe": 0.9292874745425345,
+      "pf": 1.2293482742256794,
+      "ann_return": 0.07913437536783924
+     },
+     "2024": {
+      "days": 366,
+      "bars": 527040,
+      "trades": 1697,
+      "pnl": 0.18326686885102225,
+      "sharpe": 0.8342012610245582,
+      "pf": 1.08155960409223,
+      "ann_return": 0.18276613970115607
+     },
+     "2025": {
+      "days": 365,
+      "bars": 525600,
+      "trades": 792,
+      "pnl": 0.4569090967168794,
+      "sharpe": 1.3712586314386008,
+      "pf": 1.3325555959361852,
+      "ann_return": 0.4569090967168794
+     },
+     "2026": {
+      "days": 243,
+      "bars": 349920,
+      "trades": 439,
+      "pnl": -0.12202293545564366,
+      "sharpe": -1.679317986568717,
+      "pf": 0.7850845980329375,
+      "ann_return": -0.18328547918234542
+     }
+    },
+    "gate_pass": false
+   },
+   "extralag_TYPICAL": {
+    "label": "ETHUSDT band1 TYPICAL EXTRA-LAG",
+    "days": 1339,
+    "bars": 1928159,
+    "trades": 6635,
+    "total_pnl": -8.92663216976895,
+    "sharpe": -11.209886141187573,
+    "sharpe_ci": [
+     -14.562640922722832,
+     -8.568552913956054
+    ],
+    "pf": 0.27298159446619275,
+    "pf_ci": [
+     0.22326107160109468,
+     0.3432975392814362
+    ],
+    "ann_return": -2.433325191766115,
+    "by_year": {
+     "2023": {
+      "days": 365,
+      "bars": 525599,
+      "trades": 398,
+      "pnl": -0.551315531843651,
+      "sharpe": -8.825616454379057,
+      "pf": 0.22883479317525116,
+      "ann_return": -0.5513165807716967
+     },
+     "2024": {
+      "days": 366,
+      "bars": 527040,
+      "trades": 3209,
+      "pnl": -4.499137085608107,
+      "sharpe": -21.648119502541636,
+      "pf": 0.23789972579854693,
+      "ann_return": -4.48684436133049
+     },
+     "2025": {
+      "days": 365,
+      "bars": 525600,
+      "trades": 1283,
+      "pnl": -1.3047520332857236,
+      "sharpe": -4.015860976922516,
+      "pf": 0.46929543705127863,
+      "ann_return": -1.3047520332857236
+     },
+     "2026": {
+      "days": 243,
+      "bars": 349920,
+      "trades": 1745,
+      "pnl": -2.5714275190314675,
+      "sharpe": -22.11970359399564,
+      "pf": 0.19663613187673096,
+      "ann_return": -3.8624322816727803
+     }
+    },
+    "gate_pass": false
+   },
+   "extralag_ZERO_COST": {
+    "label": "ETHUSDT band1 ZERO_COST EXTRA-LAG  [NON-GRADEABLE]",
+    "days": 1339,
+    "bars": 1928159,
+    "trades": 6635,
+    "total_pnl": 0.8118919881560331,
+    "sharpe": 1.0411465726589366,
+    "sharpe_ci": [
+     0.0928615257003077,
+     1.9145354098903644
+    ],
+    "pf": 1.1273366932888302,
+    "pf_ci": [
+     1.0051971815766332,
+     1.2804038832016247
+    ],
+    "ann_return": 0.2213149584524985,
+    "by_year": {
+     "2023": {
+      "days": 365,
+      "bars": 525599,
+      "trades": 398,
+      "pnl": 0.03284914258802091,
+      "sharpe": 0.5543314802355449,
+      "pf": 1.0868524839336793,
+      "ann_return": 0.032849205086508515
+     },
+     "2024": {
+      "days": 366,
+      "bars": 527040,
+      "trades": 3209,
+      "pnl": 0.21014019558289582,
+      "sharpe": 1.0554805539503769,
+      "pf": 1.0739123860274213,
+      "ann_return": 0.20956604204305182
+     },
+     "2025": {
+      "days": 365,
+      "bars": 525600,
+      "trades": 1283,
+      "pnl": 0.5791056542345052,
+      "sharpe": 1.7930002766872488,
+      "pf": 1.3919281458278638,
+      "ann_return": 0.5791056542345052
+     },
+     "2026": {
+      "days": 243,
+      "bars": 349920,
+      "trades": 1745,
+      "pnl": -0.010203004249388668,
+      "sharpe": -0.09217823124273616,
+      "pf": 0.9938482140164084,
+      "ann_return": -0.015325500209987094
+     }
+    },
+    "gate_pass": true
+   },
+   "placebo_circular_shift": [
+    {
+     "shift_bars": 1356341,
+     "sharpe": -16.58064538865007,
+     "pf": 0.19346121473919667,
+     "ann_return": -2.5052755307826997,
+     "trades": 6635
+    },
+    {
+     "shift_bars": 409836,
+     "sharpe": -17.01081051803957,
+     "pf": 0.15079146694576973,
+     "ann_return": -2.7633839892781196,
+     "trades": 6636
+    },
+    {
+     "shift_bars": 287161,
+     "sharpe": -16.232636432790166,
+     "pf": 0.185487193732708,
+     "ann_return": -2.6042180258354515,
+     "trades": 6635
+    },
+    {
+     "shift_bars": 952377,
+     "sharpe": -18.01255168130696,
+     "pf": 0.12491495879035132,
+     "ann_return": -2.7688914095687074,
+     "trades": 6635
+    },
+    {
+     "shift_bars": 1216426,
+     "sharpe": -17.13518659455418,
+     "pf": 0.17350435368001405,
+     "ann_return": -2.5756325455592193,
+     "trades": 6636
+    }
+   ],
+   "H_sweep_zero_cost_diagnostic": [
+    {
+     "H": 0.05,
+     "sharpe": 2.2128609901076954,
+     "pf": 1.0621695850415769,
+     "ann_return": 1.1684575386485725,
+     "trades": 54449,
+     "gross_bp_per_roundtrip": 0.7872460934646609,
+     "typical_sharpe": -38.038961636699504,
+     "typical_sharpe_ci": [
+      -40.95613361520436,
+      -35.07545744658981
+     ],
+     "typical_pf": 0.3135481976161563,
+     "typical_pf_ci": [
+      0.2976910246776116,
+      0.3314419281832799
+     ],
+     "typical_ann_return": -20.61619569709791,
+     "typical_gate_pass": false
+    },
+    {
+     "H": 0.1,
+     "sharpe": 1.990207425125546,
+     "pf": 1.086838601802271,
+     "ann_return": 0.711186841447859,
+     "trades": 26815,
+     "gross_bp_per_roundtrip": 0.9729564436373347,
+     "typical_sharpe": -27.246664576365735,
+     "typical_sharpe_ci": [
+      -30.322681247673657,
+      -24.243407517545045
+     ],
+     "typical_pf": 0.2806765161246848,
+     "typical_pf_ci": [
+      0.2611638631707104,
+      0.304311949992961
+     ],
+     "typical_ann_return": -10.017400291651176,
+     "typical_gate_pass": false
+    },
+    {
+     "H": 0.17,
+     "sharpe": 1.1153943398896105,
+     "pf": 1.1373387686734608,
+     "ann_return": 0.2444410637468826,
+     "trades": 6635,
+     "gross_bp_per_roundtrip": 1.3515145486526907,
+     "typical_sharpe": -10.783395690360143,
+     "typical_sharpe_ci": [
+      -14.08460670017518,
+      -8.185957068578526
+     ],
+     "typical_pf": 0.27584401547879617,
+     "typical_pf_ci": [
+      0.2253694844435472,
+      0.3510376549940591
+     ],
+     "typical_ann_return": -2.4101990864717306,
+     "typical_gate_pass": false
+    },
+    {
+     "H": 0.25,
+     "sharpe": 0.8519245988741578,
+     "pf": 1.5011439224359306,
+     "ann_return": 0.14161832242295455,
+     "trades": 1236,
+     "gross_bp_per_roundtrip": 4.2032813622884,
+     "typical_sharpe": -2.1093990040027326,
+     "typical_sharpe_ci": [
+      -4.122930501607158,
+      -0.7378613643293884
+     ],
+     "typical_pf": 0.4161374827757304,
+     "typical_pf_ci": [
+      0.2155162999300019,
+      0.8082106945325609
+     ],
+     "typical_ann_return": -0.35290092786645116,
+     "typical_gate_pass": false
+    },
+    {
+     "H": 0.35,
+     "sharpe": 0.5416379181635472,
+     "pf": 3.702892680497422,
+     "ann_return": 0.0811094578374029,
+     "trades": 113,
+     "gross_bp_per_roundtrip": 26.331799664994563,
+     "typical_sharpe": 0.23950311865454704,
+     "typical_sharpe_ci": [
+      -0.6910305238746818,
+      0.9898317306199038
+     ],
+     "typical_pf": 1.5430968654165484,
+     "typical_pf_ci": [
+      0.06307930804117369,
+      4.175015733115663
+     ],
+     "typical_ann_return": 0.03589855550511906,
+     "typical_gate_pass": false
+    }
+   ],
+   "reversed_posthoc_diagnostic": {
+    "TYPICAL": {
+     "label": "ETHUSDT band1 REVERSED TYPICAL  [POST-HOC DIAGNOSTIC]",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 6635,
+     "total_pnl": -10.635254060956044,
+     "sharpe": -12.969230410956534,
+     "sharpe_ci": [
+      -16.238965438649895,
+      -10.450317708636799
+     ],
+     "pf": 0.2683142916483887,
+     "pf_ci": [
+      0.2333323718307745,
+      0.30628295599849714
+     ],
+     "ann_return": -2.899081213965496,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 398,
+       "pnl": -0.6338516299083071,
+       "sharpe": -9.140744865947585,
+       "pf": 0.3044166353986662,
+       "ann_return": -0.6338528358688016
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 3209,
+       "pnl": -5.075423259743161,
+       "sharpe": -24.979333397972162,
+       "pf": 0.2396513454356512,
+       "ann_return": -5.061555983077196
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 1283,
+       "pnl": -2.6105102711567243,
+       "sharpe": -7.7045622401871885,
+       "pf": 0.26650586793757874,
+       "ann_return": -2.6105102711567243
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 1745,
+       "pnl": -2.3154689001478532,
+       "sharpe": -18.9166722699836,
+       "pf": 0.3169681050463221,
+       "ann_return": -3.4779676895224956
+      }
+     },
+     "gate_pass": false
+    },
+    "ZERO_COST": {
+     "label": "ETHUSDT band1 REVERSED ZERO_COST  [POST-HOC DIAGNOSTIC]",
+     "days": 1339,
+     "bars": 1928159,
+     "trades": 6635,
+     "total_pnl": -0.8967299030310605,
+     "sharpe": -1.1153943398896105,
+     "sharpe_ci": [
+      -2.0407774141394888,
+      -0.21386568170118342
+     ],
+     "pf": 0.8792455049838437,
+     "pf_ci": [
+      0.7733373939153826,
+      0.9838786744700629
+     ],
+     "ann_return": -0.2444410637468826,
+     "by_year": {
+      "2023": {
+       "days": 365,
+       "bars": 525599,
+       "trades": 398,
+       "pnl": -0.0496869554766351,
+       "sharpe": -0.7553303473684807,
+       "pf": 0.8942796238542292,
+       "ann_return": -0.049687050010596305
+      },
+      "2024": {
+       "days": 366,
+       "bars": 527040,
+       "trades": 3209,
+       "pnl": -0.36614597855215747,
+       "sharpe": -1.882200960352913,
+       "pf": 0.8839118931640451,
+       "ann_return": -0.3651455797036543
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 1283,
+       "pnl": -0.7266525836364949,
+       "sharpe": -2.1595996617736515,
+       "pf": 0.6677309907060869,
+       "ann_return": -0.7266525836364949
+      },
+      "2026": {
+       "days": 243,
+       "bars": 349920,
+       "trades": 1745,
+       "pnl": 0.24575561463422702,
+       "sharpe": 2.0830981818745147,
+       "pf": 1.1528126628971707,
+       "ann_return": 0.3691390919402998
+      }
+     },
+     "gate_pass": false
+    }
+   },
+   "bootstrap_block_sensitivity": {
+    "2": {
+     "sharpe_ci": [
+      -13.265363268560689,
+      -8.569300772572177
+     ],
+     "pf_ci": [
+      0.22843191399646479,
+      0.34384322484803087
+     ]
+    },
+    "10": {
+     "sharpe_ci": [
+      -14.868772935319358,
+      -7.721125187362305
+     ],
+     "pf_ci": [
+      0.2217171725092818,
+      0.3540525536149453
+     ]
+    }
+   },
+   "bookticker_fidelity": {
+    "days": {
+     "2023-06-15": {
+      "n_1s": 86091,
+      "n_events": 20021969,
+      "corr_coarse_vs_touch": 0.018449715664563274,
+      "spearman_coarse_vs_touch": 0.0193671728319921,
+      "corr_coarse_vs_touch_fresh_only": 0.03032292628325171,
+      "n_fresh": 5734,
+      "corr_coarse_vs_30s_avg_touch": 0.04455719509711358,
+      "n_30s": 2866,
+      "mean_abs_1s_mid_move_bp": 0.894178072251897,
+      "p95_abs_1s_mid_move_bp": 2.439571806376159,
+      "ols_slope": 0.187520125697607,
+      "ols_intercept": 0.395301228028485,
+      "sd_touch": 0.3471710167595543,
+      "sd_coarse": 0.03415743522122154,
+      "frac_trigger_touch": 0.8111184676679327,
+      "frac_trigger_coarse": 0.0,
+      "cont_ofi_beta_10s": 0.00014873303833935398,
+      "cont_ofi_R2_10s": 0.5738122321541523,
+      "cont_ofi_bins": 8639,
+      "avg_depth": 104.91416238792499,
+      "cont_beta_times_avgdepth": 0.015604202136784456,
+      "touch_leadlag_auc": {
+       "-3": 0.6652317735062089,
+       "-2": 0.7553743165667491,
+       "-1": 0.8982975541490822,
+       "0": 0.8936585932810163,
+       "1": 0.7458572476279138,
+       "2": 0.6638851231556336,
+       "3": 0.6176849305994635,
+       "4": 0.5872886853238328
+      },
+      "touch_cost_probe_2day": {
+       "TYPICAL": {
+        "total_pnl_frac": -25.735413418550422,
+        "gross_pnl_frac": 1.1024033452262674,
+        "trades": 18285,
+        "gross_bp_per_roundtrip": 0.6029003802167172,
+        "cost_bp_per_roundtrip": 14.677504382705326,
+        "median_hold_seconds": 2.0
+       },
+       "MAKER_FLOOR": {
+        "total_pnl_frac": -6.211596654773732,
+        "gross_pnl_frac": 1.1024033452262674,
+        "trades": 18285,
+        "gross_bp_per_roundtrip": 0.6029003802167172,
+        "cost_bp_per_roundtrip": 4.0,
+        "median_hold_seconds": 2.0
+       },
+       "ZERO_COST": {
+        "total_pnl_frac": 1.1024033452262674,
+        "gross_pnl_frac": 1.1024033452262674,
+        "trades": 18285,
+        "gross_bp_per_roundtrip": 0.6029003802167172,
+        "cost_bp_per_roundtrip": 0.0,
+        "median_hold_seconds": 2.0
+       }
+      }
+     },
+     "2023-12-01": {
+      "n_1s": 86400,
+      "n_events": 12010090,
+      "corr_coarse_vs_touch": 0.060817041133195616,
+      "spearman_coarse_vs_touch": 0.06127054920011904,
+      "corr_coarse_vs_touch_fresh_only": 0.039878772628426415,
+      "n_fresh": 5760,
+      "corr_coarse_vs_30s_avg_touch": 0.0811626625452294,
+      "n_30s": 2879,
+      "mean_abs_1s_mid_move_bp": 0.8230084437960788,
+      "p95_abs_1s_mid_move_bp": 2.338673314112583,
+      "ols_slope": 0.3486113421190766,
+      "ols_intercept": 0.3285207361173768,
+      "sd_touch": 0.32840709818014346,
+      "sd_coarse": 0.057292306891246404,
+      "frac_trigger_touch": 0.7655902777777778,
+      "frac_trigger_coarse": 0.00038194444444444446,
+      "cont_ofi_beta_10s": 0.0003384841155414702,
+      "cont_ofi_R2_10s": 0.5820910560257557,
+      "cont_ofi_bins": 8639,
+      "avg_depth": 43.043656446621135,
+      "cont_beta_times_avgdepth": 0.014569593982005458,
+      "touch_leadlag_auc": {
+       "-3": 0.6672286023191222,
+       "-2": 0.7456437786978596,
+       "-1": 0.8986210672714889,
+       "0": 0.8437847335051109,
+       "1": 0.6830815512704038,
+       "2": 0.6173883137077429,
+       "3": 0.5838915634834159,
+       "4": 0.5624940954943378
+      },
+      "touch_cost_probe_2day": {
+       "TYPICAL": {
+        "total_pnl_frac": -29.62080780363491,
+        "gross_pnl_frac": 0.8673043001205957,
+        "trades": 20772,
+        "gross_bp_per_roundtrip": 0.41753528794559774,
+        "cost_bp_per_roundtrip": 14.677504382705326,
+        "median_hold_seconds": 2.0
+       },
+       "MAKER_FLOOR": {
+        "total_pnl_frac": -7.441495699879405,
+        "gross_pnl_frac": 0.8673043001205957,
+        "trades": 20772,
+        "gross_bp_per_roundtrip": 0.41753528794559774,
+        "cost_bp_per_roundtrip": 4.0,
+        "median_hold_seconds": 2.0
+       },
+       "ZERO_COST": {
+        "total_pnl_frac": 0.8673043001205957,
+        "gross_pnl_frac": 0.8673043001205957,
+        "trades": 20772,
+        "gross_bp_per_roundtrip": 0.41753528794559774,
+        "cost_bp_per_roundtrip": 0.0,
+        "median_hold_seconds": 2.0
+       }
+      }
+     }
+    },
+    "gould_bonart_true_touch": {
+     "train_day": "2023-06-15",
+     "test_day": "2023-12-01",
+     "n_train": 25035,
+     "n_test": 30275,
+     "coef_I": 2.3935295783715467,
+     "logloss": 0.5004026861081334,
+     "logloss_null": 0.6931437991802245,
+     "mcfadden_r2_oos": 0.2780680045036029,
+     "auc_oos": 0.8437847335051109,
+     "note": "1-second mid-move direction conditioned on the TRUE best-bid/ask queue imbalance -- this is Gould & Bonart's own setting, not the coarsened one."
+    },
+    "gould_bonart_coarse_band": {
+     "train_day": "2023-06-15",
+     "test_day": "2023-12-01",
+     "n_train": 24983,
+     "n_test": 30275,
+     "coef_I": 1.3855734404407534,
+     "logloss": 0.692390363449139,
+     "logloss_null": 0.6931382312524822,
+     "mcfadden_r2_oos": 0.0010789591016958644,
+     "auc_oos": 0.5291254490392671,
+     "note": "SAME 1-second experiment on the +/-1% depth-band signal. The gap between this and gould_bonart_true_touch IS the cost of the archive's resolution downgrade -- measured, not asserted."
+    }
+   },
+   "trade_flow_comparator": {
+    "r2_predictive_next_bar": 1.2389407959060743e-05,
+    "r2_contemporaneous_same_bar": 0.22441566271327396,
+    "n": 1051072,
+    "strategy": {
+     "label": "[comparator] ETHUSDT TRADE-imbalance Byrd TYPICAL",
+     "days": 730,
+     "bars": 1051199,
+     "trades": 251277,
+     "total_pnl": -371.06328693965577,
+     "sharpe": -412.09100250228215,
+     "sharpe_ci": [
+      -431.81877356829943,
+      -392.25051863779834
+     ],
+     "pf": 0.0365589589530679,
+     "pf_ci": [
+      0.03292239033211107,
+      0.040654148396041076
+     ],
+     "ann_return": -185.53181996509042,
+     "by_year": {
+      "2024": {
+       "days": 153,
+       "bars": 220319,
+       "trades": 56492,
+       "pnl": -83.85740131967651,
+       "sharpe": -433.26619105086934,
+       "pf": 0.03664534811059469,
+       "ann_return": -200.05287847903256
+      },
+      "2025": {
+       "days": 365,
+       "bars": 525600,
+       "trades": 121985,
+       "pnl": -180.27518645172228,
+       "sharpe": -390.85939869610934,
+       "pf": 0.0401132299003732,
+       "ann_return": -180.27518645172228
+      },
+      "2026": {
+       "days": 212,
+       "bars": 305280,
+       "trades": 72800,
+       "pnl": -106.93069916825701,
+       "sharpe": -437.021367081314,
+       "pf": 0.030438207119552918,
+       "ann_return": -184.10238300195192
+      }
+     },
+     "gate_pass": false
+    },
+    "span": [
+     "2024-08-01 00:00:00+00:00",
+     "2026-07-31 23:59:00+00:00"
+    ]
+   }
+  }
+ },
+ "verdict": {
+  "BTCUSDT": {
+   "gate4_both_CIs_exclude_breakeven": false,
+   "gate5_fluke_check": false,
+   "clears_bar": false,
+   "sharpe": -19.317720418533526,
+   "sharpe_ci": [
+    -22.71177825701016,
+    -16.217507059355455
+   ],
+   "pf": 0.28968815369431994,
+   "pf_ci": [
+    0.2572861102971841,
+    0.32483446898295254
+   ],
+   "fluke_dropped_year": 2023,
+   "raw_gross_bp_per_roundtrip": 1.5190212590561196,
+   "typical_cost_bp_per_roundtrip": 12.508315496299375,
+   "maker_floor_bp_per_roundtrip": 4.0,
+   "cost_to_edge_ratio_typical": 8.234457168869195,
+   "zero_cost_gate_pass": true
+  },
+  "ETHUSDT": {
+   "gate4_both_CIs_exclude_breakeven": false,
+   "gate5_fluke_check": false,
+   "clears_bar": false,
+   "sharpe": -10.783395690360143,
+   "sharpe_ci": [
+    -14.08460670017518,
+    -8.185957068578526
+   ],
+   "pf": 0.27584401547879617,
+   "pf_ci": [
+    0.2253694844435472,
+    0.3510376549940591
+   ],
+   "fluke_dropped_year": 2023,
+   "raw_gross_bp_per_roundtrip": 1.3515145486526907,
+   "typical_cost_bp_per_roundtrip": 14.677504382705326,
+   "maker_floor_bp_per_roundtrip": 4.0,
+   "cost_to_edge_ratio_typical": 10.860041719371177,
+   "zero_cost_gate_pass": true
+  }
+ },
+ "clears_bar_any": false
+}

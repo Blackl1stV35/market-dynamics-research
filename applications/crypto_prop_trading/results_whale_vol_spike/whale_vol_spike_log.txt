@@ -1,0 +1,210 @@
+====================================================================================================
+WHALE-TRANSFER INTENSITY -> VOLATILITY-SPIKE OVERLAY   (Herremans & Low 2022, arXiv:2211.08281)
+run_utc=2026-09-07T14:08:36.195786+00:00   seed=20260907
+====================================================================================================
+
+[A] DATA PROVENANCE + LABEL-COVERAGE PRE-CHECK  (pre-registered, run before backtest)
+  archive        : https://whale-alert.io/whale-alerts-archive.json.gzip  (39,788,353 bytes gz)
+  parsed         : 101,390 records, span 2018-09-12T17:07:05 .. 2026-09-06T00:08:23  unparseable=0
+  BTC-native=25,085   ETH-native=14,339
+  [A1] BTC exchange-labeled share = 75.63%  (gate: >=20% -> exchange-split arm TESTED)  -> TESTED
+  [A1] ETH exchange-labeled share = 66.47%  (gate: >=20% -> exchange-split arm TESTED)  -> TESTED
+  [A2] both-endpoints-unknown share is reported as feature f_unlabeled_share, not silently dropped
+  [A3] BTCUSDT price source-consistency vs on-disk local 1h file: 48,898 overlapping bars, max|dopen|=0.0000000000 max|dclose|=0.0000000000
+  [A3] ETHUSDT price source-consistency vs on-disk local 1h file: 48,898 overlapping bars, max|dopen|=0.0000000000 max|dclose|=0.0000000000
+
+[B] TARGET IDENTIFICATION  (which reading of the paper's 'realized volatility over a single day')
+    decided by reproducing the paper's OWN reported maximum of 8.67 -- not by P&L
+    BTC A_sqrt365_abs_dailyret     max=  9.602  |max-8.67|= 0.932
+    BTC B_intraday_hourly_RV       max=  5.455  |max-8.67|= 3.215
+    BTC C_7d_rolling_std           max=  4.040  |max-8.67|= 4.630
+    BTC ADOPTED V=sqrt(365)*|r|; spike base rate: warm-up(<=2020-12-31)=5.776% (n=883)  trade-window=3.976% (n=2037)
+    ETH A_sqrt365_abs_dailyret     max= 11.282  |max-8.67|= 2.612
+    ETH B_intraday_hourly_RV       max=  5.947  |max-8.67|= 2.723
+    ETH C_7d_rolling_std           max=  4.825  |max-8.67|= 3.845
+    ETH ADOPTED V=sqrt(365)*|r|; spike base rate: warm-up(<=2020-12-31)=10.532% (n=883)  trade-window=7.658% (n=2037)
+    -> reading A adopted (closest to the paper's 8.67 by a wide margin). The fourth-root
+       transform is strictly monotone, so 'transformed >= 1.0' == 'V >= 1.0'; the paper's
+       normalization constant is therefore exactly 1 and NOTHING is calibrated in-sample.
+
+[C] CAUSALITY / LEAKAGE PROBES
+  BTC trade days: 2037  2021-01-01 .. 2026-07-30
+  ETH trade days: 2037  2021-01-01 .. 2026-07-30
+  [C0] archive ts->day_utc is pure UTC calendar date: True;  Binance 1h bars tile 00..23 UTC: True
+       => every alert on day t has ts < day t+1 00:00 UTC = the entry timestamp, by construction (no publication lag can be violated)
+
+  building walk-forward predictions (assertions fire inside every refit) ...
+    btc full      logit thr=baserate  n_pred=2037  pred_pos_rate=0.268  mean_p=0.0520  max_label_day_used=2026-07-29
+    btc full      logit thr=half      n_pred=2037  pred_pos_rate=0.000  mean_p=0.0520  max_label_day_used=2026-07-29
+    btc full      gb    thr=baserate  n_pred=2037  pred_pos_rate=0.264  mean_p=0.0501  max_label_day_used=2026-07-29
+    btc degraded  logit thr=baserate  n_pred=2037  pred_pos_rate=0.255  mean_p=0.0513  max_label_day_used=2026-07-29
+    btc degraded  gb    thr=baserate  n_pred=2037  pred_pos_rate=0.234  mean_p=0.0474  max_label_day_used=2026-07-29
+    btc techonly  logit thr=baserate  n_pred=2037  pred_pos_rate=0.205  mean_p=0.0530  max_label_day_used=2026-07-29
+    btc whaleonly logit thr=baserate  n_pred=2037  pred_pos_rate=0.357  mean_p=0.0555  max_label_day_used=2026-07-29
+    eth full      logit thr=baserate  n_pred=2037  pred_pos_rate=0.274  mean_p=0.0927  max_label_day_used=2026-07-29
+    eth full      logit thr=half      n_pred=2037  pred_pos_rate=0.000  mean_p=0.0927  max_label_day_used=2026-07-29
+    eth full      gb    thr=baserate  n_pred=2037  pred_pos_rate=0.243  mean_p=0.0820  max_label_day_used=2026-07-29
+    eth degraded  logit thr=baserate  n_pred=2037  pred_pos_rate=0.272  mean_p=0.0964  max_label_day_used=2026-07-29
+    eth degraded  gb    thr=baserate  n_pred=2037  pred_pos_rate=0.258  mean_p=0.0833  max_label_day_used=2026-07-29
+    eth techonly  logit thr=baserate  n_pred=2037  pred_pos_rate=0.246  mean_p=0.0951  max_label_day_used=2026-07-29
+    eth whaleonly logit thr=baserate  n_pred=2037  pred_pos_rate=0.324  mean_p=0.0992  max_label_day_used=2026-07-29
+  [C1] every refit asserted: max feature-day <= D-2 and max label-day <= D-1  -- PASSED
+  [C2] feature standardisation (mu,sd) recomputed from TRAINING ROWS ONLY at each refit
+  [C3] truncation replay -- REBUILD the whole panel from RAW inputs physically cut at
+       the decision timestamp (every 1h bar and every alert with day >= D removed):
+       btc 2022-11-11  full-panel p=0.019828  truncated-panel p=0.019828  identical=True
+       btc 2023-10-16  full-panel p=0.031243  truncated-panel p=0.031243  identical=True
+       btc 2026-06-21  full-panel p=0.026818  truncated-panel p=0.026818  identical=True
+       eth 2022-11-11  full-panel p=0.158932  truncated-panel p=0.158932  identical=True
+       eth 2023-10-16  full-panel p=0.036403  truncated-panel p=0.036403  identical=True
+       eth 2026-06-21  full-panel p=0.066248  truncated-panel p=0.066248  identical=True
+       -> 6/6 replays identical: True  (a look-ahead of ANY kind in features/standardisation/trailing medians would break this)
+  [C4] positive controls (deliberately LEAKY oracles -- if these are not hugely
+       profitable, the P&L plumbing itself is broken and every null below is worthless):
+       BTC oracle_true_spike_label        Sharpe=   3.67 PF= 79.08 on   81 position-days -- plumbing OK
+       BTC oracle_sign_of_traded_return   Sharpe=  10.07 PF= 35.80 on 1011 position-days -- plumbing OK
+       ETH oracle_true_spike_label        Sharpe=   4.97 PF= 81.49 on  156 position-days -- plumbing OK
+       ETH oracle_sign_of_traded_return   Sharpe=  10.22 PF= 45.80 on 1040 position-days -- plumbing OK
+
+[D] COST MODEL  (real published Binance VIP-0 schedule, re-verified 2026-09-07; no invented numbers)
+  BTCUSDT spot optimistic  one-way=   7.50 bp  round-trip=  15.00 bp   [spot maker 0.100% x (1-25% BNB) = 0.0750%, 0x half-spread (assumes every leg rests)]
+  BTCUSDT spot typical     one-way=  10.91 bp  round-trip=  21.82 bp   [spot taker 0.100% + 1x Roll half-spread 0.000091]
+  BTCUSDT spot pessimistic one-way=  12.73 bp  round-trip=  25.46 bp   [spot taker 0.100% + 3x Roll half-spread 0.000091]
+  BTCUSDT perp optimistic  one-way=   1.80 bp  round-trip=   3.60 bp   [perp maker 0.020% x (1-10% BNB) = 0.0180%, 0x half-spread]
+  BTCUSDT perp typical     one-way=   6.25 bp  round-trip=  12.51 bp   [perp taker 0.050% + 1x Roll half-spread 0.000125]
+  BTCUSDT perp pessimistic one-way=   8.76 bp  round-trip=  17.52 bp   [perp taker 0.050% + 3x Roll half-spread 0.000125]
+  ETHUSDT spot optimistic  one-way=   7.50 bp  round-trip=  15.00 bp   [spot maker 0.100% x (1-25% BNB) = 0.0750%, 0x half-spread (assumes every leg rests)]
+  ETHUSDT spot typical     one-way=  11.78 bp  round-trip=  23.56 bp   [spot taker 0.100% + 1x Roll half-spread 0.000178]
+  ETHUSDT spot pessimistic one-way=  15.34 bp  round-trip=  30.68 bp   [spot taker 0.100% + 3x Roll half-spread 0.000178]
+  ETHUSDT perp optimistic  one-way=   1.80 bp  round-trip=   3.60 bp   [perp maker 0.020% x (1-10% BNB) = 0.0180%, 0x half-spread]
+  ETHUSDT perp typical     one-way=   7.34 bp  round-trip=  14.68 bp   [perp taker 0.050% + 1x Roll half-spread 0.000234]
+  ETHUSDT perp pessimistic one-way=  12.02 bp  round-trip=  24.03 bp   [perp taker 0.050% + 3x Roll half-spread 0.000234]
+  (the paper's own assumption was 0.1% ROUND TRIP = 10.00 bp; it is NOT used as the headline here -- the typical spot round trip above is ~21.8 bp, 2.2x the paper's)
+
+[D2] FUNDING (perp arm) -- real Binance funding history, sign check
+  BTCUSDT: mean daily funding paid by a long = +2.986 bp/day, positive on 87.8% of days; manual recompute on 2021-04-11: +0.00292160 vs engine +0.00292160 match=True
+        sign convention asserted: rate>0 => long PAYS => SUBTRACTED from the long-only book's return
+  ETHUSDT: mean daily funding paid by a long = +3.194 bp/day, positive on 86.0% of days; manual recompute on 2021-04-11: +0.00233349 vs engine +0.00233349 match=True
+        sign convention asserted: rate>0 => long PAYS => SUBTRACTED from the long-only book's return
+
+====================================================================================================
+[E] ARM SWEEP.  PRE-REGISTERED PRIMARY = rule2_momentum | logit | full | spot | typical | entry 00:00 | flat 5% sizing
+====================================================================================================
+  vol-scaled sizing target vol FROZEN from the pre-2021 warm-up: btc=0.03038, eth=0.04318
+
+  --- [E1] all four rules x both assets x cost scenarios (spot, logit, full features)
+      asset rule             cost         entries posdays  Sharpe    CIlo    CIhi     PF   PFlo   PFhi   netret  gate
+      btc   rule2_momentum   zero_cost_DI     145     274    0.13   -0.81    0.90   1.05   0.72   1.43    0.179  fails 
+      btc   rule2_momentum   optimistic       145     274   -0.03   -0.99    0.75   0.99   0.67   1.34   -0.039  fails 
+      btc   rule2_momentum   typical          145     274   -0.10   -1.07    0.68   0.96   0.65   1.30   -0.138  fails   <-- PRIMARY
+      btc   rule2_momentum   pessimistic      145     274   -0.14   -1.12    0.65   0.95   0.64   1.28   -0.190  fails 
+      btc   rule3_meanrev    zero_cost_DI     175     271    0.26   -0.33    0.89   1.11   0.88   1.47    0.418  fails 
+      btc   rule3_meanrev    optimistic       175     271    0.10   -0.49    0.72   1.04   0.82   1.35    0.155  fails 
+      btc   rule3_meanrev    typical          175     271    0.02   -0.56    0.64   1.01   0.80   1.30    0.036  fails 
+      btc   rule3_meanrev    pessimistic      175     271   -0.02   -0.60    0.60   0.99   0.79   1.27   -0.028  fails 
+      btc   rule1_blsh       zero_cost_DI     162    1310    0.33   -0.48    1.16   1.07   0.91   1.25    0.748  fails 
+      btc   rule1_blsh       optimistic       162    1310    0.22   -0.59    1.05   1.04   0.89   1.22    0.505  fails 
+      btc   rule1_blsh       typical          162    1310    0.17   -0.64    1.01   1.03   0.89   1.21    0.395  fails 
+      btc   rule1_blsh       pessimistic      162    1310    0.15   -0.66    0.98   1.03   0.88   1.20    0.336  fails 
+      btc   rule4_bh         zero_cost_DI       1    2037    0.54   -0.33    1.32   1.09   0.95   1.22    1.728  fails 
+      btc   rule4_bh         optimistic         1    2037    0.54   -0.33    1.32   1.09   0.95   1.22    1.726  fails 
+      btc   rule4_bh         typical            1    2037    0.54   -0.33    1.32   1.09   0.95   1.22    1.725  fails 
+      btc   rule4_bh         pessimistic        1    2037    0.54   -0.33    1.32   1.09   0.95   1.22    1.725  fails 
+      eth   rule2_momentum   zero_cost_DI     159     308    0.35   -0.65    0.97   1.15   0.77   1.42    0.709  fails 
+      eth   rule2_momentum   optimistic       159     308    0.24   -0.78    0.84   1.09   0.74   1.35    0.470  fails 
+      eth   rule2_momentum   typical          159     308    0.17   -0.85    0.76   1.06   0.72   1.31    0.334  fails   <-- PRIMARY
+      eth   rule2_momentum   pessimistic      159     308    0.11   -0.92    0.69   1.04   0.70   1.28    0.221  fails 
+      eth   rule3_meanrev    zero_cost_DI     164     251    0.59    0.04    1.17   1.29   1.02   1.63    1.197  CLEARS
+      eth   rule3_meanrev    optimistic       164     251    0.47   -0.08    1.03   1.22   0.97   1.53    0.951  fails 
+      eth   rule3_meanrev    typical          164     251    0.40   -0.15    0.95   1.18   0.94   1.47    0.811  fails 
+      eth   rule3_meanrev    pessimistic      164     251    0.34   -0.21    0.89   1.15   0.92   1.43    0.694  fails 
+      eth   rule1_blsh       zero_cost_DI     175    1304    0.36   -0.48    1.16   1.07   0.91   1.25    1.120  fails 
+      eth   rule1_blsh       optimistic       175    1304    0.28   -0.57    1.07   1.05   0.90   1.23    0.857  fails 
+      eth   rule1_blsh       typical          175    1304    0.23   -0.62    1.03   1.04   0.89   1.22    0.708  fails 
+      eth   rule1_blsh       pessimistic      175    1304    0.19   -0.66    0.99   1.04   0.89   1.21    0.583  fails 
+      eth   rule4_bh         zero_cost_DI       1    2037    0.61   -0.31    1.32   1.10   0.95   1.22    2.637  fails 
+      eth   rule4_bh         optimistic         1    2037    0.61   -0.31    1.32   1.10   0.95   1.22    2.635  fails 
+      eth   rule4_bh         typical            1    2037    0.61   -0.31    1.32   1.10   0.95   1.22    2.634  fails 
+      eth   rule4_bh         pessimistic        1    2037    0.61   -0.31    1.32   1.10   0.95   1.22    2.634  fails 
+
+[F] OOS-BY-CALENDAR-YEAR + FLUKE-WINDOW CHECK, primary arm(s)
+  BTC PRIMARY  Sharpe=-0.103 CI[-1.070,0.684]  PF=0.961 CI[0.655,1.299]  gate4=FAIL
+      year    n   pos-days     net      Sharpe      PF
+      2021   365      195   +0.1164     0.248    1.057
+      2022   365       90   -0.1339    -0.637    0.801
+      2023   365       23   -0.0561    -0.734    0.601
+      2024   366       62   +0.1672     0.927    1.469
+      2025   365       34   -0.1419    -1.191    0.436
+      2026   211       15   -0.0892    -2.113    0.210
+      positive years: 2/6
+      drop_best (2024): Sharpe=-0.266 CI[-1.389,0.599] PF=0.905 CI[0.571,1.252] -> fails
+      drop_worst (2025): Sharpe=0.004 CI[-1.112,0.893] PF=1.001 CI[0.660,1.376] -> fails
+  ETH PRIMARY  Sharpe=0.167 CI[-0.853,0.757]  PF=1.065 CI[0.716,1.312]  gate4=FAIL
+      year    n   pos-days     net      Sharpe      PF
+      2021   365      222   +0.6501     0.944    1.226
+      2022   365       75   -0.0974    -0.282    0.886
+      2023   365       32   +0.0326     0.243    1.147
+      2024   366       35   -0.1033    -0.797    0.613
+      2025   365       73   -0.0639    -0.225    0.913
+      2026   211       30   -0.0839    -1.168    0.601
+      positive years: 2/6
+      drop_best (2021): Sharpe=-0.299 CI[-1.207,0.527] PF=0.862 CI[0.526,1.289] -> fails
+      drop_worst (2024): Sharpe=0.244 CI[-0.905,0.906] PF=1.089 CI[0.718,1.353] -> fails
+
+[G] DISCLOSED SECONDARY ARMS (all declared in [P5] before any number was seen)
+      asset variant                                          Sh   Shlo     PF   PFlo entries  gate
+      btc   feat=degraded (pre-registered fallback)        0.03  -0.91   1.01   0.68     135  fails
+      btc   feat=techonly (ablation: NO whale data)        0.34  -0.63   1.17   0.73     114  fails
+      btc   feat=whaleonly (ablation: NO price tech)      -0.19  -1.18   0.94   0.65     203  fails
+      btc   model=gradient boosting                        0.32  -0.54   1.13   0.81     187  fails
+      btc   threshold=0.5 (not base rate)                   nan    nan    nan    nan       0  fails
+      btc   venue=perp + REAL funding                     -0.16  -1.07   0.94   0.65     145  fails
+      btc   entry 01:00 UTC (1h execution latency)        -0.06  -0.99   0.98   0.67     145  fails
+      btc   sizing=vol-scaled (paper's variant)           -0.18  -1.08   0.93   0.63     145  fails
+      eth   feat=degraded (pre-registered fallback)        0.36  -0.63   1.15   0.78     139  fails
+      eth   feat=techonly (ablation: NO whale data)        0.52  -0.42   1.23   0.84     147  fails
+      eth   feat=whaleonly (ablation: NO price tech)       0.06  -0.95   1.02   0.71     206  fails
+      eth   model=gradient boosting                       -0.24  -1.31   0.90   0.57     191  fails
+      eth   threshold=0.5 (not base rate)                   nan    nan    nan    nan       0  fails
+      eth   venue=perp + REAL funding                      0.10  -0.88   1.04   0.71     159  fails
+      eth   entry 01:00 UTC (1h execution latency)         0.20  -0.79   1.08   0.73     159  fails
+      eth   sizing=vol-scaled (paper's variant)            0.20  -0.82   1.08   0.73     159  fails
+
+[H] TARGET-DEFINITION SENSITIVITY (disclosed; the adopted target is [B]'s, not tuned)
+      btc   V>=0.75              base=7.560%  Sharpe= -0.12 CIlo= -1.12  PF= 0.96 CIlo= 0.66  fails
+      btc   V>=1.0 (ADOPTED)     base=3.976%  Sharpe= -0.10 CIlo= -1.07  PF= 0.96 CIlo= 0.65  fails
+      btc   V>=1.5               base=1.522%  Sharpe= -0.28 CIlo= -1.43  PF= 0.86 CIlo= 0.42  fails
+      eth   V>=0.75              base=12.322%  Sharpe=  0.21 CIlo= -0.83  PF= 1.09 CIlo= 0.70  fails
+      eth   V>=1.0 (ADOPTED)     base=7.658%  Sharpe=  0.17 CIlo= -0.85  PF= 1.06 CIlo= 0.72  fails
+      eth   V>=1.5               base=2.995%  Sharpe= -0.08 CIlo= -1.17  PF= 0.97 CIlo= 0.62  fails
+
+[I] CLASSIFIER SKILL (is there ANY predictive signal, independent of the trading rule?)
+  BTC n=2037 base_rate=3.976%  AUC=0.6891  spike rate in top-20% of p_hat = 8.333% vs bottom-20% = 1.961%
+        mean next-day open-to-open return | predicted spike =   +10.95 bp (n=545)  |  no signal =    +7.58 bp (n=1492)  |  all days =    +8.48 bp
+  ETH n=2037 base_rate=7.658%  AUC=0.6401  spike rate in top-20% of p_hat = 14.461% vs bottom-20% = 3.431%
+        mean next-day open-to-open return | predicted spike =   +34.10 bp (n=559)  |  no signal =    +4.94 bp (n=1478)  |  all days =   +12.94 bp
+
+[J] NULL CONTROL -- block-shuffle the whale features' day labels and re-run the whole pipeline
+    (30-day blocks, 40 draws; the primary arm's Sharpe must sit inside this null)
+  BTC null Sharpe: mean=+0.152 sd=0.261 [q05=-0.236, q95=+0.601]  |  REAL=-0.103  -> real sits at the 20% percentile of the null
+  ETH null Sharpe: mean=+0.213 sd=0.233 [q05=-0.113, q95=+0.546]  |  REAL=+0.167  -> real sits at the 40% percentile of the null
+
+[K] BOOTSTRAP BLOCK-LENGTH ROBUSTNESS on the primary arm
+  BTC L= 30: Sharpe CIlo=-1.070  PF CIlo=0.655  -> fails
+  BTC L= 10: Sharpe CIlo=-1.005  PF CIlo=0.678  -> fails
+  BTC L= 60: Sharpe CIlo=-1.132  PF CIlo=0.627  -> fails
+  ETH L= 30: Sharpe CIlo=-0.853  PF CIlo=0.716  -> fails
+  ETH L= 10: Sharpe CIlo=-0.768  PF CIlo=0.748  -> fails
+  ETH L= 60: Sharpe CIlo=-0.866  PF CIlo=0.703  -> fails
+
+====================================================================================================
+[VERDICT]
+====================================================================================================
+  BTC PRIMARY (rule2|logit|full|spot|typical): Sharpe=-0.103 CI[-1.070,+0.684]  PF=0.961 CI[0.655,1.299]
+        gate4 (both CI lower bounds exclude breakeven): FAIL   gate5 (drop-best-year): FAIL   => DOES NOT CLEAR
+  ETH PRIMARY (rule2|logit|full|spot|typical): Sharpe=+0.167 CI[-0.853,+0.757]  PF=1.065 CI[0.716,1.312]
+        gate4 (both CI lower bounds exclude breakeven): FAIL   gate5 (drop-best-year): FAIL   => DOES NOT CLEAR
+
+  arms run: 54   arms whose CIs both exclude breakeven: 1
+  OVERALL clears_bar (pre-registered primary, gate 4 AND gate 5): False
+  elapsed: 2890s

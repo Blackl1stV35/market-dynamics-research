@@ -1,0 +1,945 @@
+====================================================================================================
+CANDIDATE: Intraday Time-Series Momentum on a Volume Clock
+  Shen, Urquhart & Wang (2022), 'Bitcoin Intraday Time Series Momentum',
+  Financial Review 57(2):319-344   [after Gao, Han, Li & Zhou (2018) JFE 129(2)]
+  run 2026-09-07T15:21:00.571945+00:00
+====================================================================================================
+
+====================================================================================================
+SELF-TEST / BUG-CLASS SUITE  (runs before any real P&L)
+====================================================================================================
+    [OK ] T1a REFERENCE flat-volume partition puts bucket 1 at minute 29  median e1 = 29
+    [OK ] T1b REFERENCE flat-volume partition puts the 47/48 crossing at minute 1409  median kE = 1409
+    [OK ] T1c entry is the minute AFTER the observed crossing (no same-minute clairvoyance)
+    [OK ] T2a CAUSAL_A own-day boundaries unchanged when that day's LATER volume is scrambled
+    [OK ] T2a CAUSAL_A earlier days unaffected too
+    [OK ] T2a CAUSAL_B own-day boundaries unchanged when that day's LATER volume is scrambled
+    [OK ] T2a CAUSAL_B earlier days unaffected too
+    [OK ] T2a POSITIVE CONTROL: the look-ahead REFERENCE variant IS broken by volume arriving AFTER its own trigger (proves the attack has power)
+    [OK ] T2b CAUSAL_A day-<=29 boundaries unaffected by scrambling days 30+
+    [OK ] T2b CAUSAL_A day-<=29 NET P&L unaffected by scrambling days 30+ (no future-day leakage into today's P&L)
+    [OK ] T2b CAUSAL_B day-<=29 boundaries unaffected by scrambling days 30+
+    [OK ] T2b CAUSAL_B day-<=29 NET P&L unaffected by scrambling days 30+ (no future-day leakage into today's P&L)
+    [OK ] T2c taker P&L depends only on the entry and exit prices, not the path between
+    [OK ] T3a signal window and holding window are strictly disjoint (e1 < entry_idx)
+    [OK ] T3b holding window always has >=1 minute inside the same UTC day
+    [OK ] T3c exit stamp is exactly 00:00 UTC of day t+1
+    [OK ] T4a funding stamp inside the window is detected
+    [OK ] T4b positive funding COSTS a long and PAYS a short  long +0.0100 short -0.0100
+    [OK ] T4b2 funding enters net with a MINUS sign (a charged long nets less than no funding)
+    [OK ] T4c the closing 00:00 stamp is excluded by default and included in the worst-case arm
+    [OK ] T5a net P&L is monotonically DECREASING in the cost scenario  ZERO_COST:-0.0168 > OPTIMISTIC:-0.0608 > TYPICAL:-0.0728 > PESSIMISTIC:-0.0888
+    [OK ] T5b TYPICAL round-trip cost equals 2*(taker fee + Roll half-spread)  k_rt = 14.000 bp
+    [OK ] T6a daily aggregate reproduces the arm's total net exactly
+    [OK ] T6b PF numerator/denominator partition the traded days exactly
+    [OK ] T7 known-answer: an injected +50 bp aligned final move is recovered as ~+50 bp gross  recovered +50.00 bp
+    [OK ] T8 placebo: on pure random-walk prices the harness's Sharpe CI straddles 0 (it does not manufacture edge)  Sharpe CI[-2.135,+0.485]
+    [OK ] T9a maker arm fills only a SUBSET of taker days (its adverse selection is real)  fill rate 79.4%
+    [OK ] T9b maker fill price is one half-spread better than the interval-start price
+    [OK ] T10 sign-reversed rule is the exact negative of the primary at zero cost
+  ALL SELF-TESTS PASSED
+
+====================================================================================================
+BTCUSDT   [PRIMARY (bookdepth perp 1m, full OHLC)]
+====================================================================================================
+  source data\crypto_bookdepth\BTCUSDT_perp_1m.npz   days 1339   2023-01-01 .. 2026-08-31   full_ohlc=True
+  half-spread 1.254 bp   [FROZEN cost_model.json (2026-08-06), consumed as data]
+  funding rows 6210   2020-12-31 .. 2026-08-31   interval 8h   cap +/-0.00300
+  half-tick floor 0.0075 bp (tick 0.1, median price 66454.4)  -- used by the TAKER_TICK_FLOOR adversarial arm
+  ROUND-TRIP COST BY SCENARIO (return units, both legs):
+      OPTIMISTIC        10.254 bp   VIP-0 USD-M taker with the 10% BNB discount (0.045%) on BOTH legs, and HALF the measured Rol
+      TYPICAL           12.508 bp   VIP-0 USD-M taker 0.050% on both legs + the full measured Roll half-spread on both legs. PRI
+      PESSIMISTIC       15.017 bp   VIP-0 USD-M taker 0.050% + 2x Roll half-spread on both legs, standing in for market impact a
+      MAKER_FILL         7.000 bp   PRE-REGISTERED MAKER-FILL ARM. Entry is a resting limit at the bid (long) / ask (short), i.e
+      TAKER_TICK_FLOOR   9.015 bp   ADVERSARIAL COST CHECK, added after the first real run to answer the obvious objection 'you 
+      MAKER_FLOOR        3.600 bp   NOT GATE-ELIGIBLE. Maker fee with BNB discount on BOTH legs and zero spread paid, with the t
+      ZERO_COST          0.000 bp   DIAGNOSTIC ONLY, NEVER a headline: zero transaction cost (real funding is still charged). It
+
+  ---- VARIANT CAUSAL_A   *** PRE-REGISTERED PRIMARY ***
+       tradeable days 661/1339 (49.4%)   bucket-1 end minute p50 33   entry minute p50 1051 (= 17:31 UTC)   hold minutes p50 389
+       FUNDING AUDIT: 224 settlement stamps fall inside a holding window (0.339 per trade); worst-case arm (closing 00:00 stamp charged too) would be 880. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0107 (t = +0.27, n = 661)   median |final-interval move| 68.96 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS -2.375 bp per round trip (se 7.114, t -0.33, median hold 389 min)  vs  TYPICAL cost 12.51 bp  ->  the RAW edge is already NEGATIVE, cost is not the binding problem
+           NOTE: this variant's median hold is HOURS, not the paper's ~40-minute final interval, so its gross bp is NOT comparable like-for-like with the paper's cost geometry -- a longer hold mechanically produces a bigger |move| for the same (absent) edge.
+  CAUSAL_A/OPTIMISTIC                                      Sh  -0.925 CI[ -1.809, -0.016]  PF 0.8035 CI[0.6495,0.9963]  trades   661  annR   -22.73%  gate=FAIL
+  CAUSAL_A/TYPICAL                                         Sh  -1.090 CI[ -1.972, -0.187]  PF 0.7730 CI[0.6251,0.9576]  trades   661  annR   -26.79%  gate=FAIL
+                                                               fluke ex-2024: Sh -1.335 CI[-2.339,-0.297]  PF 0.7212 CI[0.5605,0.9301]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2023: days  365 trades  174 pnl  -19.961%  Sh  -0.827  PF 0.8119  annR   -19.96%
+          2024: days  366 trades  186 pnl  -10.080%  Sh  -0.419  PF 0.9136  annR   -10.05%
+          2025: days  365 trades  179 pnl  -46.797%  Sh  -1.846  PF 0.6463  annR   -46.80%
+          2026: days  243 trades  122 pnl  -21.449%  Sh  -1.297  PF 0.7247  annR   -32.22%
+  CAUSAL_A/PESSIMISTIC                                     Sh  -1.273 CI[ -2.154, -0.381]  PF 0.7405 CI[0.5992,0.9160]  trades   661  annR   -31.31%  gate=FAIL
+  CAUSAL_A/MAKER_FILL                                      Sh  -0.658 CI[ -1.543, +0.254]  PF 0.8549 CI[0.6895,1.0615]  trades   651  annR   -16.13%  gate=FAIL
+                                                               fluke ex-2024: Sh -0.918 CI[-1.936,+0.124]  PF 0.7971 CI[0.6199,1.0305]  gate5=FAIL
+  CAUSAL_A/TAKER_TICK_FLOOR                                Sh  -0.835 CI[ -1.718, +0.077]  PF 0.8209 CI[0.6640,1.0185]  trades   661  annR   -20.50%  gate=FAIL*
+  CAUSAL_A/MAKER_FLOOR                                     Sh  -0.438 CI[ -1.323, +0.484]  PF 0.9016 CI[0.7295,1.1203]  trades   661  annR   -10.74%  gate=FAIL*
+  CAUSAL_A/ZERO_COST                                       Sh  -0.173 CI[ -1.066, +0.753]  PF 0.9598 CI[0.7760,1.1943]  trades   661  annR    -4.25%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -1.088  PF 0.7734
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -0.745 @TYPICAL,  +0.173 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-2.010,-0.100] PF CI[0.6182,0.9770]
+      bootstrap block L=10d: Sharpe CI[-1.921,-0.241] PF CI[0.6352,0.9447]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   165  gross  -4.673 bp  net@TYPICAL  -17.094 bp
+          Q2: n   165  gross  +1.924 bp  net@TYPICAL  -10.559 bp
+          Q3: n   165  gross  +3.234 bp  net@TYPICAL   -9.349 bp
+          Q4: n   166  gross  -9.941 bp  net@TYPICAL  -22.430 bp
+
+  ---- VARIANT CAUSAL_B   second causal variant
+       tradeable days 1318/1339 (98.4%)   bucket-1 end minute p50 31   entry minute p50 1399 (= 23:19 UTC)   hold minutes p50 41
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 1317. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0084 (t = +0.30, n = 1318)   median |final-interval move| 14.06 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +0.024 bp per round trip (se 0.861, t +0.03, median hold 41 min)  vs  TYPICAL cost 12.51 bp  ->  525.9x too expensive; vs MAKER FLOOR 3.60 bp -> 151.4x
+  CAUSAL_B/OPTIMISTIC                                      Sh  -6.200 CI[ -7.252, -5.125]  PF 0.3796 CI[0.3197,0.4520]  trades  1318  annR   -36.76%  gate=FAIL
+  CAUSAL_B/TYPICAL                                         Sh  -7.564 CI[ -8.692, -6.449]  PF 0.3098 CI[0.2588,0.3713]  trades  1318  annR   -44.85%  gate=FAIL
+                                                               fluke ex-2026: Sh -7.362 CI[-8.702,-6.091]  PF 0.3217 CI[0.2608,0.3938]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2023: days  365 trades  345 pnl  -40.063%  Sh  -7.546  PF 0.2920  annR   -40.06%
+          2024: days  366 trades  366 pnl  -45.588%  Sh  -6.470  PF 0.3659  annR   -45.46%
+          2025: days  365 trades  365 pnl  -45.843%  Sh  -8.592  PF 0.2988  annR   -45.84%
+          2026: days  243 trades  242 pnl  -33.052%  Sh  -8.496  PF 0.2582  annR   -49.65%
+  CAUSAL_B/PESSIMISTIC                                     Sh  -9.078 CI[-10.283, -7.909]  PF 0.2486 CI[0.2058,0.3005]  trades  1318  annR   -53.87%  gate=FAIL
+  CAUSAL_B/MAKER_FILL                                      Sh  -4.603 CI[ -5.606, -3.578]  PF 0.4647 CI[0.3893,0.5556]  trades  1209  annR   -26.01%  gate=FAIL
+                                                               fluke ex-2026: Sh -4.541 CI[-5.707,-3.393]  PF 0.4711 CI[0.3870,0.5734]  gate5=FAIL
+  CAUSAL_B/TAKER_TICK_FLOOR                                Sh  -5.450 CI[ -6.474, -4.399]  PF 0.4256 CI[0.3599,0.5049]  trades  1318  annR   -32.30%  gate=FAIL*
+  CAUSAL_B/MAKER_FLOOR                                     Sh  -2.169 CI[ -3.127, -1.145]  PF 0.7088 CI[0.6066,0.8346]  trades  1318  annR   -12.85%  gate=FAIL*
+  CAUSAL_B/ZERO_COST                                       Sh  +0.014 CI[ -0.947, +1.067]  PF 1.0023 CI[0.8613,1.1820]  trades  1318  annR    +0.09%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -7.550  PF 0.3102
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -7.592 @TYPICAL,  -0.014 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-8.662,-6.471] PF CI[0.2588,0.3700]
+      bootstrap block L=10d: Sharpe CI[-8.672,-6.415] PF CI[0.2582,0.3751]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   330  gross  +1.873 bp  net@TYPICAL  -10.635 bp
+          Q2: n   329  gross  -1.748 bp  net@TYPICAL  -14.257 bp
+          Q3: n   329  gross  -1.008 bp  net@TYPICAL  -13.516 bp
+          Q4: n   330  gross  +0.970 bp  net@TYPICAL  -11.539 bp
+
+  ---- VARIANT REFERENCE   *** LOOK-AHEAD REFERENCE -- NOT GATE-ELIGIBLE ***
+       tradeable days 1338/1339 (99.9%)   bucket-1 end minute p50 38   entry minute p50 1384 (= 23:04 UTC)   hold minutes p50 56
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 1337. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0476 (t = +1.74, n = 1338)   median |final-interval move| 14.46 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +0.802 bp per round trip (se 0.746, t +1.08, median hold 56 min)  vs  TYPICAL cost 12.51 bp  ->  15.6x too expensive; vs MAKER FLOOR 3.60 bp -> 4.5x
+  REFERENCE/OPTIMISTIC                                     Sh  -6.620 CI[ -7.907, -5.383]  PF 0.3893 CI[0.3273,0.4604]  trades  1338  annR   -34.47%  gate=FAIL*
+  REFERENCE/TYPICAL                                        Sh  -8.199 CI[ -9.578, -6.885]  PF 0.3131 CI[0.2605,0.3731]  trades  1338  annR   -42.70%  gate=FAIL*
+                                                               fluke ex-2026: Sh -8.329 CI[-9.689,-7.015]  PF 0.3126 CI[0.2576,0.3751]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2023: days  365 trades  365 pnl  -43.145%  Sh -10.135  PF 0.2415  annR   -43.14%
+          2024: days  366 trades  366 pnl  -46.840%  Sh  -8.024  PF 0.3440  annR   -46.71%
+          2025: days  365 trades  365 pnl  -38.253%  Sh  -7.398  PF 0.3434  annR   -38.25%
+          2026: days  243 trades  242 pnl  -28.394%  Sh  -7.677  PF 0.3157  annR   -42.65%
+  REFERENCE/PESSIMISTIC                                    Sh  -9.955 CI[-11.432, -8.540]  PF 0.2470 CI[0.2026,0.2980]  trades  1338  annR   -51.84%  gate=FAIL*
+  REFERENCE/MAKER_FILL                                     Sh  -4.495 CI[ -5.686, -3.362]  PF 0.5096 CI[0.4311,0.5979]  trades  1248  annR   -22.53%  gate=FAIL*
+  REFERENCE/TAKER_TICK_FLOOR                               Sh  -5.752 CI[ -6.995, -4.559]  PF 0.4397 CI[0.3714,0.5177]  trades  1338  annR   -29.96%  gate=FAIL*
+  REFERENCE/MAKER_FLOOR                                    Sh  -1.960 CI[ -3.066, -0.894]  PF 0.7537 CI[0.6466,0.8779]  trades  1338  annR   -10.21%  gate=FAIL*
+  REFERENCE/ZERO_COST                                      Sh  +0.562 CI[ -0.473, +1.587]  PF 1.0849 CI[0.9348,1.2625]  trades  1338  annR    +2.92%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -8.194  PF 0.3129
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -9.322 @TYPICAL,  -0.562 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-9.580,-6.932] PF CI[0.2599,0.3702]
+      bootstrap block L=10d: Sharpe CI[-9.600,-6.856] PF CI[0.2605,0.3758]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   335  gross  +0.871 bp  net@TYPICAL  -11.637 bp
+          Q2: n   334  gross  +0.034 bp  net@TYPICAL  -12.474 bp
+          Q3: n   334  gross  -0.460 bp  net@TYPICAL  -12.969 bp
+          Q4: n   335  gross  +2.757 bp  net@TYPICAL   -9.751 bp
+  ROBUST CAUSAL_A/nb=24/TYPICAL                            Sh  +0.084 CI[ -0.922, +1.101]  PF 1.0194 CI[0.8091,1.2867]  trades   687  annR    +2.10%  gate=FAIL
+  ROBUST CAUSAL_A/nb=96/TYPICAL                            Sh  -1.334 CI[ -2.319, -0.413]  PF 0.7278 CI[0.5741,0.9056]  trades   647  annR   -32.44%  gate=FAIL
+  ROBUST CAUSAL_A/NOTIONAL clock/TYPICAL                   Sh  -0.977 CI[ -1.964, -0.007]  PF 0.7934 CI[0.6278,0.9984]  trades   661  annR   -23.73%  gate=FAIL
+
+====================================================================================================
+ETHUSDT   [PRIMARY (bookdepth perp 1m, full OHLC)]
+====================================================================================================
+  source data\crypto_bookdepth\ETHUSDT_perp_1m.npz   days 1339   2023-01-01 .. 2026-08-31   full_ohlc=True
+  half-spread 2.339 bp   [FROZEN cost_model.json (2026-08-06), consumed as data]
+  funding rows 6210   2020-12-31 .. 2026-08-31   interval 8h   cap +/-0.00300
+  half-tick floor 0.0211 bp (tick 0.01, median price 2368.18)  -- used by the TAKER_TICK_FLOOR adversarial arm
+  ROUND-TRIP COST BY SCENARIO (return units, both legs):
+      OPTIMISTIC        11.339 bp   VIP-0 USD-M taker with the 10% BNB discount (0.045%) on BOTH legs, and HALF the measured Rol
+      TYPICAL           14.678 bp   VIP-0 USD-M taker 0.050% on both legs + the full measured Roll half-spread on both legs. PRI
+      PESSIMISTIC       19.355 bp   VIP-0 USD-M taker 0.050% + 2x Roll half-spread on both legs, standing in for market impact a
+      MAKER_FILL         7.000 bp   PRE-REGISTERED MAKER-FILL ARM. Entry is a resting limit at the bid (long) / ask (short), i.e
+      TAKER_TICK_FLOOR   9.042 bp   ADVERSARIAL COST CHECK, added after the first real run to answer the obvious objection 'you 
+      MAKER_FLOOR        3.600 bp   NOT GATE-ELIGIBLE. Maker fee with BNB discount on BOTH legs and zero spread paid, with the t
+      ZERO_COST          0.000 bp   DIAGNOSTIC ONLY, NEVER a headline: zero transaction cost (real funding is still charged). It
+
+  ---- VARIANT CAUSAL_A   *** PRE-REGISTERED PRIMARY ***
+       tradeable days 663/1339 (49.5%)   bucket-1 end minute p50 32   entry minute p50 1044 (= 17:24 UTC)   hold minutes p50 396
+       FUNDING AUDIT: 249 settlement stamps fall inside a holding window (0.376 per trade); worst-case arm (closing 00:00 stamp charged too) would be 910. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0470 (t = +1.21, n = 663)   median |final-interval move| 87.48 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +6.567 bp per round trip (se 10.826, t +0.61, median hold 396 min)  vs  TYPICAL cost 14.68 bp  ->  2.2x too expensive; vs MAKER FLOOR 3.60 bp -> 0.5x
+           NOTE: this variant's median hold is HOURS, not the paper's ~40-minute final interval, so its gross bp is NOT comparable like-for-like with the paper's cost geometry -- a longer hold mechanically produces a bigger |move| for the same (absent) edge.
+  CAUSAL_A/OPTIMISTIC                                      Sh  -0.231 CI[ -1.212, +0.895]  PF 0.9404 CI[0.7094,1.2514]  trades   663  annR    -8.65%  gate=FAIL
+  CAUSAL_A/TYPICAL                                         Sh  -0.392 CI[ -1.359, +0.715]  PF 0.9011 CI[0.6800,1.1958]  trades   663  annR   -14.69%  gate=FAIL
+                                                               fluke ex-2024: Sh -0.719 CI[-1.784,+0.586]  PF 0.8193 CI[0.5866,1.1597]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2023: days  365 trades  170 pnl  -48.146%  Sh  -2.160  PF 0.5962  annR   -48.15%
+          2024: days  366 trades  184 pnl  +21.717%  Sh  +0.685  PF 1.1719  annR   +21.66%
+          2025: days  365 trades  185 pnl   -2.472%  Sh  -0.046  PF 0.9878  annR    -2.47%
+          2026: days  243 trades  124 pnl  -24.973%  Sh  -1.135  PF 0.7406  annR   -37.51%
+  CAUSAL_A/PESSIMISTIC                                     Sh  -0.617 CI[ -1.582, +0.475]  PF 0.8489 CI[0.6427,1.1272]  trades   663  annR   -23.14%  gate=FAIL
+  CAUSAL_A/MAKER_FILL                                      Sh  -0.162 CI[ -1.098, +0.940]  PF 0.9575 CI[0.7248,1.2630]  trades   648  annR    -5.90%  gate=FAIL
+                                                               fluke ex-2024: Sh -0.607 CI[-1.637,+0.681]  PF 0.8427 CI[0.6040,1.1855]  gate5=FAIL
+  CAUSAL_A/TAKER_TICK_FLOOR                                Sh  -0.120 CI[ -1.109, +1.027]  PF 0.9685 CI[0.7293,1.2906]  trades   663  annR    -4.50%  gate=FAIL*
+  CAUSAL_A/MAKER_FLOOR                                     Sh  +0.142 CI[ -0.869, +1.317]  PF 1.0387 CI[0.7807,1.3869]  trades   663  annR    +5.33%  gate=FAIL*
+  CAUSAL_A/ZERO_COST                                       Sh  +0.316 CI[ -0.714, +1.506]  PF 1.0878 CI[0.8158,1.4525]  trades   663  annR   +11.84%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -0.394  PF 0.9005
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -1.023 @TYPICAL,  -0.316 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-1.353,+0.726] PF CI[0.6863,1.1960]
+      bootstrap block L=10d: Sharpe CI[-1.328,+0.691] PF CI[0.6865,1.1836]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   166  gross  +1.178 bp  net@TYPICAL  -13.600 bp
+          Q2: n   165  gross +11.911 bp  net@TYPICAL   -2.891 bp
+          Q3: n   166  gross  +8.446 bp  net@TYPICAL   -6.152 bp
+          Q4: n   166  gross  +4.766 bp  net@TYPICAL   -9.829 bp
+
+  ---- VARIANT CAUSAL_B   second causal variant
+       tradeable days 1319/1339 (98.5%)   bucket-1 end minute p50 32   entry minute p50 1397 (= 23:17 UTC)   hold minutes p50 43
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 1318. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = -0.0041 (t = -0.15, n = 1319)   median |final-interval move| 18.72 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +1.010 bp per round trip (se 1.143, t +0.88, median hold 43 min)  vs  TYPICAL cost 14.68 bp  ->  14.5x too expensive; vs MAKER FLOOR 3.60 bp -> 3.6x
+  CAUSAL_B/OPTIMISTIC                                      Sh  -4.716 CI[ -5.795, -3.673]  PF 0.4794 CI[0.4043,0.5692]  trades  1319  annR   -37.14%  gate=FAIL
+  CAUSAL_B/TYPICAL                                         Sh  -6.239 CI[ -7.383, -5.169]  PF 0.3817 CI[0.3197,0.4555]  trades  1319  annR   -49.14%  gate=FAIL
+                                                               fluke ex-2026: Sh -6.104 CI[-7.459,-4.795]  PF 0.4033 CI[0.3306,0.4897]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2023: days  365 trades  345 pnl  -41.122%  Sh  -7.117  PF 0.3326  annR   -41.12%
+          2024: days  366 trades  366 pnl  -50.092%  Sh  -6.253  PF 0.3979  annR   -49.96%
+          2025: days  365 trades  365 pnl  -47.974%  Sh  -5.515  PF 0.4577  annR   -47.97%
+          2026: days  243 trades  243 pnl  -41.089%  Sh  -6.847  PF 0.2949  annR   -61.72%
+  CAUSAL_B/PESSIMISTIC                                     Sh  -8.369 CI[ -9.628, -7.238]  PF 0.2806 CI[0.2315,0.3386]  trades  1319  annR   -65.96%  gate=FAIL
+  CAUSAL_B/MAKER_FILL                                      Sh  -3.229 CI[ -4.259, -2.166]  PF 0.5794 CI[0.4836,0.6969]  trades  1186  annR   -23.87%  gate=FAIL
+                                                               fluke ex-2023: Sh -3.446 CI[-4.640,-2.226]  PF 0.5678 CI[0.4631,0.6994]  gate5=FAIL
+  CAUSAL_B/TAKER_TICK_FLOOR                                Sh  -3.668 CI[ -4.714, -2.627]  PF 0.5628 CI[0.4775,0.6660]  trades  1319  annR   -28.88%  gate=FAIL*
+  CAUSAL_B/MAKER_FLOOR                                     Sh  -1.183 CI[ -2.172, -0.145]  PF 0.8297 CI[0.7094,0.9777]  trades  1319  annR    -9.31%  gate=FAIL*
+  CAUSAL_B/ZERO_COST                                       Sh  +0.461 CI[ -0.538, +1.531]  PF 1.0756 CI[0.9190,1.2700]  trades  1319  annR    +3.63%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -6.251  PF 0.3810
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -7.159 @TYPICAL,  -0.461 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-7.375,-5.163] PF CI[0.3192,0.4529]
+      bootstrap block L=10d: Sharpe CI[-7.360,-5.117] PF CI[0.3197,0.4586]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   330  gross  +2.493 bp  net@TYPICAL  -12.184 bp
+          Q2: n   329  gross  +0.400 bp  net@TYPICAL  -14.277 bp
+          Q3: n   330  gross  +1.240 bp  net@TYPICAL  -13.437 bp
+          Q4: n   330  gross  -0.097 bp  net@TYPICAL  -14.775 bp
+
+  ---- VARIANT REFERENCE   *** LOOK-AHEAD REFERENCE -- NOT GATE-ELIGIBLE ***
+       tradeable days 1339/1339 (100.0%)   bucket-1 end minute p50 37   entry minute p50 1384 (= 23:04 UTC)   hold minutes p50 56
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 1338. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0467 (t = +1.71, n = 1339)   median |final-interval move| 19.76 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +0.671 bp per round trip (se 0.949, t +0.71, median hold 56 min)  vs  TYPICAL cost 14.68 bp  ->  21.9x too expensive; vs MAKER FLOOR 3.60 bp -> 5.4x
+  REFERENCE/OPTIMISTIC                                     Sh  -5.873 CI[ -7.050, -4.800]  PF 0.4431 CI[0.3766,0.5148]  trades  1339  annR   -38.94%  gate=FAIL*
+  REFERENCE/TYPICAL                                        Sh  -7.711 CI[ -8.945, -6.587]  PF 0.3449 CI[0.2908,0.4041]  trades  1339  annR   -51.12%  gate=FAIL*
+                                                               fluke ex-2026: Sh -7.929 CI[-9.261,-6.699]  PF 0.3334 CI[0.2776,0.3960]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2023: days  365 trades  365 pnl  -50.292%  Sh -11.384  PF 0.2202  annR   -50.29%
+          2024: days  366 trades  366 pnl  -54.667%  Sh  -7.940  PF 0.3386  annR   -54.52%
+          2025: days  365 trades  365 pnl  -51.678%  Sh  -6.504  PF 0.4116  annR   -51.68%
+          2026: days  243 trades  243 pnl  -30.911%  Sh  -6.775  PF 0.3978  annR   -46.43%
+  REFERENCE/PESSIMISTIC                                    Sh -10.286 CI[-11.599, -9.070]  PF 0.2436 CI[0.2026,0.2894]  trades  1339  annR   -68.20%  gate=FAIL*
+  REFERENCE/MAKER_FILL                                     Sh  -3.550 CI[ -4.698, -2.492]  PF 0.5939 CI[0.5024,0.6928]  trades  1237  annR   -22.34%  gate=FAIL*
+  REFERENCE/TAKER_TICK_FLOOR                               Sh  -4.608 CI[ -5.760, -3.569]  PF 0.5268 CI[0.4496,0.6091]  trades  1339  annR   -30.56%  gate=FAIL*
+  REFERENCE/MAKER_FLOOR                                    Sh  -1.612 CI[ -2.700, -0.617]  PF 0.7980 CI[0.6861,0.9172]  trades  1339  annR   -10.69%  gate=FAIL*
+  REFERENCE/ZERO_COST                                      Sh  +0.369 CI[ -0.689, +1.354]  PF 1.0532 CI[0.9081,1.2092]  trades  1339  annR    +2.45%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -7.737  PF 0.3434
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -8.449 @TYPICAL,  -0.369 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-8.921,-6.580] PF CI[0.2917,0.4040]
+      bootstrap block L=10d: Sharpe CI[-8.951,-6.509] PF CI[0.2911,0.4087]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   335  gross  -2.417 bp  net@TYPICAL  -17.095 bp
+          Q2: n   334  gross  +2.977 bp  net@TYPICAL  -11.700 bp
+          Q3: n   335  gross  +1.661 bp  net@TYPICAL  -13.016 bp
+          Q4: n   335  gross  +0.469 bp  net@TYPICAL  -14.208 bp
+  ROBUST CAUSAL_A/nb=24/TYPICAL                            Sh  -0.677 CI[ -1.590, +0.349]  PF 0.8361 CI[0.6398,1.0880]  trades   696  annR   -25.98%  gate=FAIL
+  ROBUST CAUSAL_A/nb=96/TYPICAL                            Sh  -0.351 CI[ -1.241, +0.652]  PF 0.9104 CI[0.6968,1.1752]  trades   649  annR   -13.01%  gate=FAIL
+  ROBUST CAUSAL_A/NOTIONAL clock/TYPICAL                   Sh  -0.520 CI[ -1.562, +0.532]  PF 0.8820 CI[0.6843,1.1358]  trades   670  annR   -16.93%  gate=FAIL
+
+====================================================================================================
+LINKUSDT   [SECONDARY out-of-paper generalisation (lowcap 1m, CLOSE-ONLY)]
+====================================================================================================
+  source data\crypto_lowcap\LINKUSDT_1m.npz   days 730   2024-08-01 .. 2026-07-31   full_ohlc=False
+  half-spread 1.920 bp   [FRESH Roll(1984) on local 1m closes, 17 month-15 days, median 1.92bp, half-tick floor 0.38bp]
+  funding rows 0  !! MISSING
+  half-tick floor 0.3775 bp (tick 0.001, median price 13.244)  -- used by the TAKER_TICK_FLOOR adversarial arm
+  ROUND-TRIP COST BY SCENARIO (return units, both legs):
+      OPTIMISTIC        10.920 bp   VIP-0 USD-M taker with the 10% BNB discount (0.045%) on BOTH legs, and HALF the measured Rol
+      TYPICAL           13.839 bp   VIP-0 USD-M taker 0.050% on both legs + the full measured Roll half-spread on both legs. PRI
+      PESSIMISTIC       17.678 bp   VIP-0 USD-M taker 0.050% + 2x Roll half-spread on both legs, standing in for market impact a
+      MAKER_FILL         7.000 bp   PRE-REGISTERED MAKER-FILL ARM. Entry is a resting limit at the bid (long) / ask (short), i.e
+      TAKER_TICK_FLOOR   9.755 bp   ADVERSARIAL COST CHECK, added after the first real run to answer the obvious objection 'you 
+      MAKER_FLOOR        3.600 bp   NOT GATE-ELIGIBLE. Maker fee with BNB discount on BOTH legs and zero spread paid, with the t
+      ZERO_COST          0.000 bp   DIAGNOSTIC ONLY, NEVER a headline: zero transaction cost (real funding is still charged). It
+
+  ---- VARIANT CAUSAL_A   *** PRE-REGISTERED PRIMARY ***
+       tradeable days 348/730 (47.7%)   bucket-1 end minute p50 24   entry minute p50 1060 (= 17:40 UTC)   hold minutes p50 380
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0096 (t = +0.18, n = 348)   median |final-interval move| 122.13 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS -10.135 bp per round trip (se 19.700, t -0.51, median hold 380 min)  vs  TYPICAL cost 13.84 bp  ->  the RAW edge is already NEGATIVE, cost is not the binding problem
+           NOTE: this variant's median hold is HOURS, not the paper's ~40-minute final interval, so its gross bp is NOT comparable like-for-like with the paper's cost geometry -- a longer hold mechanically produces a bigger |move| for the same (absent) edge.
+  CAUSAL_A/OPTIMISTIC                                      Sh  -0.756 CI[ -1.842, +0.544]  PF 0.8223 CI[0.6011,1.1390]  trades   348  annR   -36.64%  gate=FAIL
+  CAUSAL_A/TYPICAL                                         Sh  -0.861 CI[ -1.930, +0.423]  PF 0.8003 CI[0.5847,1.1076]  trades   348  annR   -41.72%  gate=FAIL
+                                                               fluke ex-2026: Sh -0.766 CI[-2.023,+0.826]  PF 0.8263 CI[0.5803,1.2093]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades   78 pnl  -31.722%  Sh  -1.376  PF 0.7071  annR   -75.68%
+          2025: days  365 trades  170 pnl  -27.810%  Sh  -0.509  PF 0.8814  annR   -27.81%
+          2026: days  212 trades  100 pnl  -23.898%  Sh  -1.489  PF 0.6812  annR   -41.15%
+  CAUSAL_A/PESSIMISTIC                                     Sh  -0.998 CI[ -2.055, +0.269]  PF 0.7722 CI[0.5654,1.0651]  trades   348  annR   -48.40%  gate=FAIL
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  CAUSAL_A/TAKER_TICK_FLOOR                                Sh  -0.714 CI[ -1.805, +0.590]  PF 0.8312 CI[0.6076,1.1532]  trades   348  annR   -34.61%  gate=FAIL*
+  CAUSAL_A/MAKER_FLOOR                                     Sh  -0.494 CI[ -1.598, +0.851]  PF 0.8803 CI[0.6426,1.2259]  trades   348  annR   -23.90%  gate=FAIL*
+  CAUSAL_A/ZERO_COST                                       Sh  -0.364 CI[ -1.481, +1.004]  PF 0.9102 CI[0.6633,1.2702]  trades   348  annR   -17.64%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -0.861  PF 0.8003
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -0.133 @TYPICAL,  +0.364 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-1.997,+0.487] PF CI[0.5761,1.1216]
+      bootstrap block L=10d: Sharpe CI[-1.879,+0.283] PF CI[0.5937,1.0685]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n    87  gross -19.458 bp  net@TYPICAL  -33.297 bp
+          Q2: n    87  gross +10.129 bp  net@TYPICAL   -3.710 bp
+          Q3: n    87  gross -23.642 bp  net@TYPICAL  -37.481 bp
+          Q4: n    87  gross  -7.569 bp  net@TYPICAL  -21.408 bp
+
+  ---- VARIANT CAUSAL_B   second causal variant
+       tradeable days 702/730 (96.2%)   bucket-1 end minute p50 26   entry minute p50 1399 (= 23:19 UTC)   hold minutes p50 41
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0526 (t = +1.39, n = 702)   median |final-interval move| 27.23 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +4.104 bp per round trip (se 2.167, t +1.89, median hold 41 min)  vs  TYPICAL cost 13.84 bp  ->  3.4x too expensive; vs MAKER FLOOR 3.60 bp -> 0.9x
+  CAUSAL_B/OPTIMISTIC                                      Sh  -2.225 CI[ -3.650, -0.827]  PF 0.7086 CI[0.5678,0.8781]  trades   702  annR   -23.92%  gate=FAIL
+  CAUSAL_B/TYPICAL                                         Sh  -3.178 CI[ -4.644, -1.731]  PF 0.6136 CI[0.4889,0.7642]  trades   702  annR   -34.17%  gate=FAIL
+                                                               fluke ex-2024: Sh -3.528 CI[-5.310,-1.963]  PF 0.5817 CI[0.4402,0.7390]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades  133 pnl   -7.968%  Sh  -1.821  PF 0.7552  annR   -19.01%
+          2025: days  365 trades  362 pnl  -32.165%  Sh  -2.734  PF 0.6698  annR   -32.16%
+          2026: days  212 trades  207 pnl  -28.205%  Sh  -5.424  PF 0.3989  annR   -48.56%
+  CAUSAL_B/PESSIMISTIC                                     Sh  -4.428 CI[ -5.958, -2.932]  PF 0.5092 CI[0.4032,0.6376]  trades   702  annR   -47.64%  gate=FAIL
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  CAUSAL_B/TAKER_TICK_FLOOR                                Sh  -1.845 CI[ -3.262, -0.464]  PF 0.7509 CI[0.6032,0.9301]  trades   702  annR   -19.83%  gate=FAIL*
+  CAUSAL_B/MAKER_FLOOR                                     Sh  +0.165 CI[ -1.186, +1.506]  PF 1.0262 CI[0.8305,1.2677]  trades   702  annR    +1.77%  gate=FAIL*
+  CAUSAL_B/ZERO_COST                                       Sh  +1.340 CI[ +0.017, +2.675]  PF 1.2358 CI[1.0025,1.5282]  trades   702  annR   +14.41%  gate=PASS*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -3.178  PF 0.6136
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -5.849 @TYPICAL,  -1.340 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-4.706,-1.677] PF CI[0.4898,0.7719]
+      bootstrap block L=10d: Sharpe CI[-4.684,-1.847] PF CI[0.4869,0.7535]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   176  gross  +9.307 bp  net@TYPICAL   -4.532 bp
+          Q2: n   175  gross  +0.996 bp  net@TYPICAL  -12.843 bp
+          Q3: n   175  gross  +6.138 bp  net@TYPICAL   -7.701 bp
+          Q4: n   176  gross  -0.030 bp  net@TYPICAL  -13.870 bp
+
+  ---- VARIANT REFERENCE   *** LOOK-AHEAD REFERENCE -- NOT GATE-ELIGIBLE ***
+       tradeable days 725/730 (99.3%)   bucket-1 end minute p50 31   entry minute p50 1390 (= 23:10 UTC)   hold minutes p50 50
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.1504 (t = +4.09, n = 725)   median |final-interval move| 29.42 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +3.721 bp per round trip (se 1.975, t +1.88, median hold 50 min)  vs  TYPICAL cost 13.84 bp  ->  3.7x too expensive; vs MAKER FLOOR 3.60 bp -> 1.0x
+  REFERENCE/OPTIMISTIC                                     Sh  -2.580 CI[ -4.129, -1.021]  PF 0.6930 CI[0.5573,0.8638]  trades   725  annR   -26.09%  gate=FAIL*
+  REFERENCE/TYPICAL                                        Sh  -3.625 CI[ -5.235, -2.031]  PF 0.5986 CI[0.4788,0.7501]  trades   725  annR   -36.68%  gate=FAIL*
+                                                               fluke ex-2024: Sh -3.916 CI[-5.857,-2.334]  PF 0.5782 CI[0.4448,0.7199]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades  153 pnl  -13.995%  Sh  -2.807  PF 0.6670  annR   -33.39%
+          2025: days  365 trades  363 pnl  -26.356%  Sh  -2.534  PF 0.7037  annR   -26.36%
+          2026: days  212 trades  209 pnl  -33.005%  Sh  -7.188  PF 0.3626  annR   -56.83%
+  REFERENCE/PESSIMISTIC                                    Sh  -5.001 CI[ -6.709, -3.339]  PF 0.4948 CI[0.3929,0.6221]  trades   725  annR   -50.59%  gate=FAIL*
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  REFERENCE/TAKER_TICK_FLOOR                               Sh  -2.162 CI[ -3.709, -0.617]  PF 0.7350 CI[0.5922,0.9149]  trades   725  annR   -21.87%  gate=FAIL*
+  REFERENCE/MAKER_FLOOR                                    Sh  +0.043 CI[ -1.414, +1.511]  PF 1.0063 CI[0.8177,1.2443]  trades   725  annR    +0.44%  gate=FAIL*
+  REFERENCE/ZERO_COST                                      Sh  +1.333 CI[ -0.083, +2.773]  PF 1.2124 CI[0.9881,1.4992]  trades   725  annR   +13.49%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -3.625  PF 0.5986
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -6.291 @TYPICAL,  -1.333 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-5.231,-2.129] PF CI[0.4781,0.7396]
+      bootstrap block L=10d: Sharpe CI[-5.299,-1.996] PF CI[0.4744,0.7512]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   181  gross  +3.530 bp  net@TYPICAL  -10.309 bp
+          Q2: n   181  gross  +4.906 bp  net@TYPICAL   -8.933 bp
+          Q3: n   181  gross  +1.508 bp  net@TYPICAL  -12.331 bp
+          Q4: n   182  gross  +4.933 bp  net@TYPICAL   -8.906 bp
+  ROBUST CAUSAL_A/nb=24/TYPICAL                            Sh  -0.419 CI[ -1.723, +0.946]  PF 0.8988 CI[0.6358,1.2575]  trades   364  annR   -20.67%  gate=FAIL
+  ROBUST CAUSAL_A/nb=96/TYPICAL                            Sh  -0.714 CI[ -1.873, +0.562]  PF 0.8291 CI[0.5994,1.1534]  trades   343  annR   -33.85%  gate=FAIL
+  ROBUST CAUSAL_A/NOTIONAL clock/TYPICAL                   Sh  -0.587 CI[ -1.703, +0.769]  PF 0.8557 CI[0.6147,1.2039]  trades   338  annR   -28.46%  gate=FAIL
+
+====================================================================================================
+NEARUSDT   [SECONDARY out-of-paper generalisation (lowcap 1m, CLOSE-ONLY)]
+====================================================================================================
+  source data\crypto_lowcap\NEARUSDT_1m.npz   days 730   2024-08-01 .. 2026-07-31   full_ohlc=False
+  half-spread 3.254 bp   [FRESH Roll(1984) on local 1m closes, 20 month-15 days, median 3.25bp, half-tick floor 2.01bp]
+  funding rows 0  !! MISSING
+  half-tick floor 2.0064 bp (tick 0.001, median price 2.492)  -- used by the TAKER_TICK_FLOOR adversarial arm
+  ROUND-TRIP COST BY SCENARIO (return units, both legs):
+      OPTIMISTIC        12.254 bp   VIP-0 USD-M taker with the 10% BNB discount (0.045%) on BOTH legs, and HALF the measured Rol
+      TYPICAL           16.508 bp   VIP-0 USD-M taker 0.050% on both legs + the full measured Roll half-spread on both legs. PRI
+      PESSIMISTIC       23.016 bp   VIP-0 USD-M taker 0.050% + 2x Roll half-spread on both legs, standing in for market impact a
+      MAKER_FILL         7.000 bp   PRE-REGISTERED MAKER-FILL ARM. Entry is a resting limit at the bid (long) / ask (short), i.e
+      TAKER_TICK_FLOOR  13.013 bp   ADVERSARIAL COST CHECK, added after the first real run to answer the obvious objection 'you 
+      MAKER_FLOOR        3.600 bp   NOT GATE-ELIGIBLE. Maker fee with BNB discount on BOTH legs and zero spread paid, with the t
+      ZERO_COST          0.000 bp   DIAGNOSTIC ONLY, NEVER a headline: zero transaction cost (real funding is still charged). It
+
+  ---- VARIANT CAUSAL_A   *** PRE-REGISTERED PRIMARY ***
+       tradeable days 345/730 (47.3%)   bucket-1 end minute p50 23   entry minute p50 1039 (= 17:19 UTC)   hold minutes p50 401
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0787 (t = +1.46, n = 345)   median |final-interval move| 154.97 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +42.419 bp per round trip (se 23.888, t +1.78, median hold 401 min)  vs  TYPICAL cost 16.51 bp  ->  cost is 0.39x the raw edge, i.e. the POINT estimate exceeds cost -- but t = +1.78, so it is not distinguishable from zero and the CI test below is what decides
+           NOTE: this variant's median hold is HOURS, not the paper's ~40-minute final interval, so its gross bp is NOT comparable like-for-like with the paper's cost geometry -- a longer hold mechanically produces a bigger |move| for the same (absent) edge.
+  CAUSAL_A/OPTIMISTIC                                      Sh  +0.893 CI[ -0.333, +2.055]  PF 1.2491 CI[0.9220,1.6747]  trades   345  annR   +52.03%  gate=FAIL
+  CAUSAL_A/TYPICAL                                         Sh  +0.767 CI[ -0.466, +1.933]  PF 1.2103 CI[0.8930,1.6229]  trades   345  annR   +44.70%  gate=FAIL
+                                                               fluke ex-2025: Sh +0.804 CI[-0.926,+2.494]  PF 1.2305 CI[0.7851,1.9417]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades   70 pnl   -0.605%  Sh  -0.029  PF 0.9936  annR    -1.44%
+          2025: days  365 trades  187 pnl  +46.840%  Sh  +0.742  PF 1.1948  annR   +46.84%
+          2026: days  212 trades   88 pnl  +43.158%  Sh  +1.363  PF 1.4804  annR   +74.30%
+  CAUSAL_A/PESSIMISTIC                                     Sh  +0.575 CI[ -0.671, +1.743]  PF 1.1534 CI[0.8504,1.5426]  trades   345  annR   +33.47%  gate=FAIL
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  CAUSAL_A/TAKER_TICK_FLOOR                                Sh  +0.871 CI[ -0.358, +2.031]  PF 1.2421 CI[0.9166,1.6661]  trades   345  annR   +50.73%  gate=FAIL*
+  CAUSAL_A/MAKER_FLOOR                                     Sh  +1.148 CI[ -0.066, +2.309]  PF 1.3320 CI[0.9840,1.7919]  trades   345  annR   +66.96%  gate=FAIL*
+  CAUSAL_A/ZERO_COST                                       Sh  +1.254 CI[ +0.045, +2.417]  PF 1.3680 CI[1.0113,1.8412]  trades   345  annR   +73.17%  gate=PASS*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  +0.767  PF 1.2103
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -1.739 @TYPICAL,  -1.254 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-0.523,+1.993] PF CI[0.8802,1.6540]
+      bootstrap block L=10d: Sharpe CI[-0.484,+1.943] PF CI[0.8856,1.6183]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n    86  gross +57.900 bp  net@TYPICAL  +41.392 bp
+          Q2: n    86  gross +45.831 bp  net@TYPICAL  +29.323 bp
+          Q3: n    86  gross -22.046 bp  net@TYPICAL  -38.554 bp
+          Q4: n    87  gross +87.468 bp  net@TYPICAL  +70.960 bp
+
+  ---- VARIANT CAUSAL_B   second causal variant
+       tradeable days 690/730 (94.5%)   bucket-1 end minute p50 24   entry minute p50 1399 (= 23:19 UTC)   hold minutes p50 41
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0073 (t = +0.19, n = 690)   median |final-interval move| 33.09 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS -2.127 bp per round trip (se 2.681, t -0.79, median hold 41 min)  vs  TYPICAL cost 16.51 bp  ->  the RAW edge is already NEGATIVE, cost is not the binding problem
+  CAUSAL_B/OPTIMISTIC                                      Sh  -3.791 CI[ -5.263, -2.338]  PF 0.5545 CI[0.4383,0.6989]  trades   690  annR   -49.61%  gate=FAIL
+  CAUSAL_B/TYPICAL                                         Sh  -4.908 CI[ -6.413, -3.442]  PF 0.4680 CI[0.3687,0.5915]  trades   690  annR   -64.29%  gate=FAIL
+                                                               fluke ex-2024: Sh -5.561 CI[-7.223,-3.986]  PF 0.4248 CI[0.3252,0.5455]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades  131 pnl  -16.623%  Sh  -2.771  PF 0.6467  annR   -39.66%
+          2025: days  365 trades  358 pnl  -77.944%  Sh  -6.023  PF 0.4069  annR   -77.94%
+          2026: days  212 trades  201 pnl  -34.015%  Sh  -4.743  PF 0.4620  annR   -58.56%
+  CAUSAL_B/PESSIMISTIC                                     Sh  -6.612 CI[ -8.159, -5.116]  PF 0.3634 CI[0.2840,0.4631]  trades   690  annR   -86.74%  gate=FAIL
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  CAUSAL_B/TAKER_TICK_FLOOR                                Sh  -3.990 CI[ -5.470, -2.537]  PF 0.5379 CI[0.4250,0.6786]  trades   690  annR   -52.23%  gate=FAIL*
+  CAUSAL_B/MAKER_FLOOR                                     Sh  -1.511 CI[ -2.973, -0.013]  PF 0.7890 CI[0.6263,0.9980]  trades   690  annR   -19.76%  gate=FAIL*
+  CAUSAL_B/ZERO_COST                                       Sh  -0.561 CI[ -2.003, +0.953]  PF 0.9155 CI[0.7270,1.1589]  trades   690  annR    -7.34%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -4.908  PF 0.4680
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -3.791 @TYPICAL,  +0.561 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-6.389,-3.410] PF CI[0.3693,0.5928]
+      bootstrap block L=10d: Sharpe CI[-6.388,-3.484] PF CI[0.3669,0.5882]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   173  gross  +1.155 bp  net@TYPICAL  -15.353 bp
+          Q2: n   172  gross  -6.348 bp  net@TYPICAL  -22.856 bp
+          Q3: n   172  gross  -5.948 bp  net@TYPICAL  -22.456 bp
+          Q4: n   173  gross  +2.587 bp  net@TYPICAL  -13.921 bp
+
+  ---- VARIANT REFERENCE   *** LOOK-AHEAD REFERENCE -- NOT GATE-ELIGIBLE ***
+       tradeable days 718/730 (98.4%)   bucket-1 end minute p50 29   entry minute p50 1391 (= 23:11 UTC)   hold minutes p50 49
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = -0.0538 (t = -1.44, n = 718)   median |final-interval move| 34.53 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS -2.451 bp per round trip (se 2.317, t -1.06, median hold 49 min)  vs  TYPICAL cost 16.51 bp  ->  the RAW edge is already NEGATIVE, cost is not the binding problem
+  REFERENCE/OPTIMISTIC                                     Sh  -4.489 CI[ -5.882, -3.021]  PF 0.5207 CI[0.4233,0.6449]  trades   718  annR   -52.79%  gate=FAIL*
+  REFERENCE/TYPICAL                                        Sh  -5.786 CI[ -7.213, -4.297]  PF 0.4323 CI[0.3494,0.5365]  trades   718  annR   -68.07%  gate=FAIL*
+                                                               fluke ex-2026: Sh -6.202 CI[-7.997,-4.481]  PF 0.4134 CI[0.3195,0.5293]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades  153 pnl  -36.616%  Sh  -7.138  PF 0.3776  annR   -87.35%
+          2025: days  365 trades  360 pnl  -68.184%  Sh  -5.802  PF 0.4309  annR   -68.18%
+          2026: days  212 trades  205 pnl  -31.330%  Sh  -4.741  PF 0.4875  annR   -53.94%
+  REFERENCE/PESSIMISTIC                                    Sh  -7.767 CI[ -9.227, -6.252]  PF 0.3258 CI[0.2607,0.4070]  trades   718  annR   -91.43%  gate=FAIL*
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  REFERENCE/TAKER_TICK_FLOOR                               Sh  -4.720 CI[ -6.107, -3.251]  PF 0.5036 CI[0.4092,0.6241]  trades   718  annR   -55.52%  gate=FAIL*
+  REFERENCE/MAKER_FLOOR                                    Sh  -1.848 CI[ -3.189, -0.392]  PF 0.7637 CI[0.6251,0.9444]  trades   718  annR   -21.72%  gate=FAIL*
+  REFERENCE/ZERO_COST                                      Sh  -0.749 CI[ -2.104, +0.712]  PF 0.8964 CI[0.7348,1.1079]  trades   718  annR    -8.80%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -5.786  PF 0.4323
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -4.291 @TYPICAL,  +0.749 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-7.139,-4.405] PF CI[0.3539,0.5292]
+      bootstrap block L=10d: Sharpe CI[-7.343,-4.205] PF CI[0.3450,0.5451]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   180  gross  -1.844 bp  net@TYPICAL  -18.353 bp
+          Q2: n   179  gross  -7.047 bp  net@TYPICAL  -23.555 bp
+          Q3: n   179  gross  +2.468 bp  net@TYPICAL  -14.040 bp
+          Q4: n   180  gross  -3.381 bp  net@TYPICAL  -19.889 bp
+  ROBUST CAUSAL_A/nb=24/TYPICAL                            Sh  +0.950 CI[ -0.484, +2.529]  PF 1.2562 CI[0.8851,1.8288]  trades   367  annR   +57.22%  gate=FAIL
+  ROBUST CAUSAL_A/nb=96/TYPICAL                            Sh  -0.711 CI[ -1.936, +0.511]  PF 0.8356 CI[0.6107,1.1362]  trades   332  annR   -41.00%  gate=FAIL
+  ROBUST CAUSAL_A/NOTIONAL clock/TYPICAL                   Sh  +1.071 CI[ -0.179, +2.327]  PF 1.3027 CI[0.9562,1.7803]  trades   341  annR   +61.40%  gate=FAIL
+
+====================================================================================================
+ARBUSDT   [SECONDARY out-of-paper generalisation (lowcap 1m, CLOSE-ONLY)]
+====================================================================================================
+  source data\crypto_lowcap\ARBUSDT_1m.npz   days 730   2024-08-01 .. 2026-07-31   full_ohlc=False
+  half-spread 2.334 bp   [FRESH Roll(1984) on local 1m closes, 21 month-15 days, median 2.33bp, half-tick floor 0.14bp]
+  funding rows 0  !! MISSING
+  half-tick floor 0.1450 bp (tick 1e-05, median price 0.3449)  -- used by the TAKER_TICK_FLOOR adversarial arm
+  ROUND-TRIP COST BY SCENARIO (return units, both legs):
+      OPTIMISTIC        11.334 bp   VIP-0 USD-M taker with the 10% BNB discount (0.045%) on BOTH legs, and HALF the measured Rol
+      TYPICAL           14.667 bp   VIP-0 USD-M taker 0.050% on both legs + the full measured Roll half-spread on both legs. PRI
+      PESSIMISTIC       19.334 bp   VIP-0 USD-M taker 0.050% + 2x Roll half-spread on both legs, standing in for market impact a
+      MAKER_FILL         7.000 bp   PRE-REGISTERED MAKER-FILL ARM. Entry is a resting limit at the bid (long) / ask (short), i.e
+      TAKER_TICK_FLOOR   9.290 bp   ADVERSARIAL COST CHECK, added after the first real run to answer the obvious objection 'you 
+      MAKER_FLOOR        3.600 bp   NOT GATE-ELIGIBLE. Maker fee with BNB discount on BOTH legs and zero spread paid, with the t
+      ZERO_COST          0.000 bp   DIAGNOSTIC ONLY, NEVER a headline: zero transaction cost (real funding is still charged). It
+
+  ---- VARIANT CAUSAL_A   *** PRE-REGISTERED PRIMARY ***
+       tradeable days 358/730 (49.0%)   bucket-1 end minute p50 23   entry minute p50 1051 (= 17:31 UTC)   hold minutes p50 389
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = -0.0150 (t = -0.28, n = 358)   median |final-interval move| 165.84 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS -13.410 bp per round trip (se 22.720, t -0.59, median hold 389 min)  vs  TYPICAL cost 14.67 bp  ->  the RAW edge is already NEGATIVE, cost is not the binding problem
+           NOTE: this variant's median hold is HOURS, not the paper's ~40-minute final interval, so its gross bp is NOT comparable like-for-like with the paper's cost geometry -- a longer hold mechanically produces a bigger |move| for the same (absent) edge.
+  CAUSAL_A/OPTIMISTIC                                      Sh  -0.771 CI[ -2.212, +0.813]  PF 0.8293 CI[0.5684,1.2060]  trades   358  annR   -44.29%  gate=FAIL
+  CAUSAL_A/TYPICAL                                         Sh  -0.874 CI[ -2.308, +0.693]  PF 0.8088 CI[0.5537,1.1742]  trades   358  annR   -50.26%  gate=FAIL
+                                                               fluke ex-2024: Sh -0.755 CI[-2.388,+0.967]  PF 0.8318 CI[0.5403,1.2513]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades   74 pnl  -29.354%  Sh  -1.440  PF 0.7145  annR   -70.03%
+          2025: days  365 trades  185 pnl  -29.457%  Sh  -0.432  PF 0.9005  annR   -29.46%
+          2026: days  212 trades   99 pnl  -41.707%  Sh  -1.762  PF 0.6713  annR   -71.81%
+  CAUSAL_A/PESSIMISTIC                                     Sh  -1.019 CI[ -2.456, +0.535]  PF 0.7811 CI[0.5337,1.1305]  trades   358  annR   -58.61%  gate=FAIL
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  CAUSAL_A/TAKER_TICK_FLOOR                                Sh  -0.707 CI[ -2.156, +0.887]  PF 0.8421 CI[0.5764,1.2251]  trades   358  annR   -40.63%  gate=FAIL*
+  CAUSAL_A/MAKER_FLOOR                                     Sh  -0.530 CI[ -1.995, +1.081]  PF 0.8790 CI[0.6023,1.2820]  trades   358  annR   -30.45%  gate=FAIL*
+  CAUSAL_A/ZERO_COST                                       Sh  -0.418 CI[ -1.893, +1.197]  PF 0.9032 CI[0.6180,1.3210]  trades   358  annR   -24.00%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -0.874  PF 0.8088
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -0.039 @TYPICAL,  +0.418 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-2.216,+0.595] PF CI[0.5666,1.1475]
+      bootstrap block L=10d: Sharpe CI[-2.306,+0.673] PF CI[0.5455,1.1637]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n    90  gross  +6.390 bp  net@TYPICAL   -8.277 bp
+          Q2: n    89  gross  -2.502 bp  net@TYPICAL  -17.169 bp
+          Q3: n    89  gross  -5.080 bp  net@TYPICAL  -19.747 bp
+          Q4: n    90  gross -52.236 bp  net@TYPICAL  -66.903 bp
+
+  ---- VARIANT CAUSAL_B   second causal variant
+       tradeable days 685/730 (93.8%)   bucket-1 end minute p50 25   entry minute p50 1398 (= 23:18 UTC)   hold minutes p50 42
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0471 (t = +1.23, n = 685)   median |final-interval move| 31.14 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +1.384 bp per round trip (se 2.723, t +0.51, median hold 42 min)  vs  TYPICAL cost 14.67 bp  ->  10.6x too expensive; vs MAKER FLOOR 3.60 bp -> 2.6x
+  CAUSAL_B/OPTIMISTIC                                      Sh  -2.584 CI[ -4.059, -1.236]  PF 0.6487 CI[0.5110,0.8141]  trades   685  annR   -34.08%  gate=FAIL
+  CAUSAL_B/TYPICAL                                         Sh  -3.449 CI[ -4.992, -2.027]  PF 0.5629 CI[0.4408,0.7065]  trades   685  annR   -45.49%  gate=FAIL
+                                                               fluke ex-2024: Sh -3.646 CI[-5.442,-2.003]  PF 0.5425 CI[0.4105,0.7089]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades  130 pnl  -13.522%  Sh  -2.647  PF 0.6516  annR   -32.26%
+          2025: days  365 trades  361 pnl  -48.202%  Sh  -3.454  PF 0.5709  annR   -48.20%
+          2026: days  212 trades  194 pnl  -29.264%  Sh  -4.030  PF 0.4866  annR   -50.38%
+  CAUSAL_B/PESSIMISTIC                                     Sh  -4.656 CI[ -6.318, -3.166]  PF 0.4631 CI[0.3583,0.5846]  trades   685  annR   -61.48%  gate=FAIL
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  CAUSAL_B/TAKER_TICK_FLOOR                                Sh  -2.054 CI[ -3.488, -0.705]  PF 0.7082 CI[0.5606,0.8854]  trades   685  annR   -27.08%  gate=FAIL*
+  CAUSAL_B/MAKER_FLOOR                                     Sh  -0.576 CI[ -1.930, +0.718]  PF 0.9073 CI[0.7247,1.1304]  trades   685  annR    -7.59%  gate=FAIL*
+  CAUSAL_B/ZERO_COST                                       Sh  +0.360 CI[ -0.957, +1.661]  PF 1.0628 CI[0.8507,1.3254]  trades   685  annR    +4.74%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -3.449  PF 0.5629
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -4.165 @TYPICAL,  -0.360 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-5.088,-2.004] PF CI[0.4363,0.7117]
+      bootstrap block L=10d: Sharpe CI[-4.997,-2.048] PF CI[0.4379,0.7105]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   171  gross  +5.393 bp  net@TYPICAL   -9.274 bp
+          Q2: n   171  gross  -2.755 bp  net@TYPICAL  -17.422 bp
+          Q3: n   171  gross  +9.474 bp  net@TYPICAL   -5.193 bp
+          Q4: n   172  gross  -6.530 bp  net@TYPICAL  -21.197 bp
+
+  ---- VARIANT REFERENCE   *** LOOK-AHEAD REFERENCE -- NOT GATE-ELIGIBLE ***
+       tradeable days 712/730 (97.5%)   bucket-1 end minute p50 31   entry minute p50 1388 (= 23:08 UTC)   hold minutes p50 52
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0328 (t = +0.88, n = 712)   median |final-interval move| 32.33 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +2.050 bp per round trip (se 2.123, t +0.97, median hold 52 min)  vs  TYPICAL cost 14.67 bp  ->  7.2x too expensive; vs MAKER FLOOR 3.60 bp -> 1.8x
+  REFERENCE/OPTIMISTIC                                     Sh  -3.093 CI[ -4.451, -1.759]  PF 0.6460 CI[0.5373,0.7808]  trades   712  annR   -33.05%  gate=FAIL*
+  REFERENCE/TYPICAL                                        Sh  -4.202 CI[ -5.596, -2.836]  PF 0.5532 CI[0.4568,0.6697]  trades   712  annR   -44.92%  gate=FAIL*
+                                                               fluke ex-2024: Sh -4.025 CI[-5.678,-2.585]  PF 0.5662 CI[0.4514,0.6949]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades  152 pnl  -23.654%  Sh  -4.826  PF 0.5122  annR   -56.43%
+          2025: days  365 trades  359 pnl  -37.062%  Sh  -3.326  PF 0.6288  annR   -37.06%
+          2026: days  212 trades  201 pnl  -29.114%  Sh  -5.592  PF 0.4476  annR   -50.13%
+  REFERENCE/PESSIMISTIC                                    Sh  -5.754 CI[ -7.213, -4.338]  PF 0.4455 CI[0.3650,0.5418]  trades   712  annR   -61.53%  gate=FAIL*
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  REFERENCE/TAKER_TICK_FLOOR                               Sh  -2.412 CI[ -3.732, -1.085]  PF 0.7108 CI[0.5921,0.8578]  trades   712  annR   -25.77%  gate=FAIL*
+  REFERENCE/MAKER_FLOOR                                    Sh  -0.516 CI[ -1.763, +0.804]  PF 0.9293 CI[0.7799,1.1215]  trades   712  annR    -5.52%  gate=FAIL*
+  REFERENCE/ZERO_COST                                      Sh  +0.683 CI[ -0.528, +2.021]  PF 1.1022 CI[0.9274,1.3308]  trades   712  annR    +7.30%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -4.202  PF 0.5532
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -5.566 @TYPICAL,  -0.683 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-5.707,-2.772] PF CI[0.4504,0.6749]
+      bootstrap block L=10d: Sharpe CI[-5.659,-2.794] PF CI[0.4518,0.6746]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   178  gross  +2.462 bp  net@TYPICAL  -12.205 bp
+          Q2: n   178  gross  -0.176 bp  net@TYPICAL  -14.843 bp
+          Q3: n   178  gross  -2.038 bp  net@TYPICAL  -16.705 bp
+          Q4: n   178  gross  +7.953 bp  net@TYPICAL   -6.714 bp
+  ROBUST CAUSAL_A/nb=24/TYPICAL                            Sh  -0.953 CI[ -2.394, +0.562]  PF 0.7991 CI[0.5574,1.1331]  trades   376  annR   -54.37%  gate=FAIL
+  ROBUST CAUSAL_A/nb=96/TYPICAL                            Sh  -0.806 CI[ -2.262, +0.612]  PF 0.8160 CI[0.5655,1.1708]  trades   342  annR   -44.86%  gate=FAIL
+  ROBUST CAUSAL_A/NOTIONAL clock/TYPICAL                   Sh  -0.565 CI[ -2.029, +1.057]  PF 0.8648 CI[0.5800,1.2924]  trades   332  annR   -31.94%  gate=FAIL
+
+====================================================================================================
+XMRUSDT   [SECONDARY out-of-paper generalisation (lowcap 1m, CLOSE-ONLY)]
+====================================================================================================
+  source data\crypto_lowcap\XMRUSDT_1m.npz   days 730   2024-08-01 .. 2026-07-31   full_ohlc=False
+  half-spread 2.107 bp   [FRESH Roll(1984) on local 1m closes, 19 month-15 days, median 2.11bp, half-tick floor 0.16bp]
+  funding rows 0  !! MISSING
+  half-tick floor 0.1608 bp (tick 0.01, median price 310.95)  -- used by the TAKER_TICK_FLOOR adversarial arm
+  ROUND-TRIP COST BY SCENARIO (return units, both legs):
+      OPTIMISTIC        11.107 bp   VIP-0 USD-M taker with the 10% BNB discount (0.045%) on BOTH legs, and HALF the measured Rol
+      TYPICAL           14.214 bp   VIP-0 USD-M taker 0.050% on both legs + the full measured Roll half-spread on both legs. PRI
+      PESSIMISTIC       18.428 bp   VIP-0 USD-M taker 0.050% + 2x Roll half-spread on both legs, standing in for market impact a
+      MAKER_FILL         7.000 bp   PRE-REGISTERED MAKER-FILL ARM. Entry is a resting limit at the bid (long) / ask (short), i.e
+      TAKER_TICK_FLOOR   9.322 bp   ADVERSARIAL COST CHECK, added after the first real run to answer the obvious objection 'you 
+      MAKER_FLOOR        3.600 bp   NOT GATE-ELIGIBLE. Maker fee with BNB discount on BOTH legs and zero spread paid, with the t
+      ZERO_COST          0.000 bp   DIAGNOSTIC ONLY, NEVER a headline: zero transaction cost (real funding is still charged). It
+
+  ---- VARIANT CAUSAL_A   *** PRE-REGISTERED PRIMARY ***
+       tradeable days 342/730 (46.8%)   bucket-1 end minute p50 23   entry minute p50 1086 (= 18:06 UTC)   hold minutes p50 354
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = -0.0075 (t = -0.14, n = 342)   median |final-interval move| 97.63 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS -0.423 bp per round trip (se 16.563, t -0.03, median hold 354 min)  vs  TYPICAL cost 14.21 bp  ->  the RAW edge is already NEGATIVE, cost is not the binding problem
+           NOTE: this variant's median hold is HOURS, not the paper's ~40-minute final interval, so its gross bp is NOT comparable like-for-like with the paper's cost geometry -- a longer hold mechanically produces a bigger |move| for the same (absent) edge.
+  CAUSAL_A/OPTIMISTIC                                      Sh  -0.493 CI[ -2.014, +1.078]  PF 0.8807 CI[0.5889,1.3218]  trades   342  annR   -19.72%  gate=FAIL
+  CAUSAL_A/TYPICAL                                         Sh  -0.625 CI[ -2.137, +0.941]  PF 0.8510 CI[0.5684,1.2735]  trades   342  annR   -25.03%  gate=FAIL
+                                                               fluke ex-2026: Sh -1.838 CI[-3.228,-0.334]  PF 0.6233 CI[0.4260,0.9208]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades   76 pnl   -2.723%  Sh  -0.139  PF 0.9616  annR    -6.50%
+          2025: days  365 trades  168 pnl  -92.999%  Sh  -2.959  PF 0.4924  annR   -93.00%
+          2026: days  212 trades   98 pnl  +45.662%  Sh  +1.683  PF 1.5576  annR   +78.62%
+  CAUSAL_A/PESSIMISTIC                                     Sh  -0.805 CI[ -2.311, +0.760]  PF 0.8123 CI[0.5411,1.2126]  trades   342  annR   -32.24%  gate=FAIL
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  CAUSAL_A/TAKER_TICK_FLOOR                                Sh  -0.417 CI[ -1.939, +1.153]  PF 0.8982 CI[0.6012,1.3483]  trades   342  annR   -16.66%  gate=FAIL*
+  CAUSAL_A/MAKER_FLOOR                                     Sh  -0.172 CI[ -1.698, +1.412]  PF 0.9567 CI[0.6425,1.4395]  trades   342  annR    -6.88%  gate=FAIL*
+  CAUSAL_A/ZERO_COST                                       Sh  -0.018 CI[ -1.551, +1.571]  PF 0.9954 CI[0.6695,1.5015]  trades   342  annR    -0.72%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -0.625  PF 0.8510
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -0.589 @TYPICAL,  +0.018 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-1.987,+0.811] PF CI[0.5917,1.2284]
+      bootstrap block L=10d: Sharpe CI[-2.193,+1.053] PF CI[0.5622,1.3118]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n    86  gross -24.863 bp  net@TYPICAL  -39.077 bp
+          Q2: n    85  gross +31.178 bp  net@TYPICAL  +16.964 bp
+          Q3: n    85  gross -14.566 bp  net@TYPICAL  -28.780 bp
+          Q4: n    86  gross  +6.760 bp  net@TYPICAL   -7.453 bp
+
+  ---- VARIANT CAUSAL_B   second causal variant
+       tradeable days 709/730 (97.1%)   bucket-1 end minute p50 26   entry minute p50 1404 (= 23:24 UTC)   hold minutes p50 36
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0849 (t = +2.27, n = 709)   median |final-interval move| 34.31 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +4.526 bp per round trip (se 2.310, t +1.96, median hold 36 min)  vs  TYPICAL cost 14.21 bp  ->  3.1x too expensive; vs MAKER FLOOR 3.60 bp -> 0.8x
+  CAUSAL_B/OPTIMISTIC                                      Sh  -2.016 CI[ -3.407, -0.804]  PF 0.7438 CI[0.6074,0.8887]  trades   709  annR   -23.33%  gate=FAIL
+  CAUSAL_B/TYPICAL                                         Sh  -2.967 CI[ -4.409, -1.731]  PF 0.6476 CI[0.5276,0.7744]  trades   709  annR   -34.34%  gate=FAIL
+                                                               fluke ex-2026: Sh -3.750 CI[-5.371,-2.196]  PF 0.5782 CI[0.4592,0.7249]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades  133 pnl  -20.214%  Sh  -4.825  PF 0.4688  annR   -48.22%
+          2025: days  365 trades  365 pnl  -39.843%  Sh  -3.382  PF 0.6181  annR   -39.84%
+          2026: days  212 trades  211 pnl   -8.630%  Sh  -1.218  PF 0.8357  annR   -14.86%
+  CAUSAL_B/PESSIMISTIC                                     Sh  -4.256 CI[ -5.750, -2.982]  PF 0.5377 CI[0.4355,0.6464]  trades   709  annR   -49.28%  gate=FAIL
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  CAUSAL_B/TAKER_TICK_FLOOR                                Sh  -1.469 CI[ -2.844, -0.263]  PF 0.8058 CI[0.6593,0.9620]  trades   709  annR   -17.00%  gate=FAIL*
+  CAUSAL_B/MAKER_FLOOR                                     Sh  +0.284 CI[ -1.036, +1.476]  PF 1.0426 CI[0.8589,1.2441]  trades   709  annR    +3.28%  gate=FAIL*
+  CAUSAL_B/ZERO_COST                                       Sh  +1.387 CI[ +0.066, +2.589]  PF 1.2262 CI[1.0100,1.4650]  trades   709  annR   +16.04%  gate=PASS*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -2.967  PF 0.6476
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -5.734 @TYPICAL,  -1.387 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-4.378,-1.578] PF CI[0.5270,0.7930]
+      bootstrap block L=10d: Sharpe CI[-4.380,-1.767] PF CI[0.5295,0.7723]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   177  gross  +0.462 bp  net@TYPICAL  -13.752 bp
+          Q2: n   177  gross  +7.269 bp  net@TYPICAL   -6.945 bp
+          Q3: n   177  gross  +2.014 bp  net@TYPICAL  -12.199 bp
+          Q4: n   178  gross  +8.337 bp  net@TYPICAL   -5.877 bp
+
+  ---- VARIANT REFERENCE   *** LOOK-AHEAD REFERENCE -- NOT GATE-ELIGIBLE ***
+       tradeable days 722/730 (98.9%)   bucket-1 end minute p50 31   entry minute p50 1397 (= 23:17 UTC)   hold minutes p50 43
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0846 (t = +2.28, n = 722)   median |final-interval move| 31.25 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +2.586 bp per round trip (se 2.092, t +1.24, median hold 43 min)  vs  TYPICAL cost 14.21 bp  ->  5.5x too expensive; vs MAKER FLOOR 3.60 bp -> 1.4x
+  REFERENCE/OPTIMISTIC                                     Sh  -2.882 CI[ -4.317, -1.480]  PF 0.6618 CI[0.5424,0.8070]  trades   722  annR   -30.76%  gate=FAIL*
+  REFERENCE/TYPICAL                                        Sh  -3.932 CI[ -5.420, -2.512]  PF 0.5700 CI[0.4653,0.6983]  trades   722  annR   -41.98%  gate=FAIL*
+                                                               fluke ex-2025: Sh -5.429 CI[-7.415,-3.766]  PF 0.4566 CI[0.3479,0.5801]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades  152 pnl  -27.885%  Sh  -6.468  PF 0.3968  annR   -66.52%
+          2025: days  365 trades  359 pnl  -24.006%  Sh  -2.351  PF 0.7173  annR   -24.01%
+          2026: days  212 trades  211 pnl  -32.062%  Sh  -4.778  PF 0.4996  annR   -55.20%
+  REFERENCE/PESSIMISTIC                                    Sh  -5.356 CI[ -6.923, -3.881]  PF 0.4664 CI[0.3771,0.5752]  trades   722  annR   -57.19%  gate=FAIL*
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  REFERENCE/TAKER_TICK_FLOOR                               Sh  -2.278 CI[ -3.684, -0.899]  PF 0.7214 CI[0.5924,0.8786]  trades   722  annR   -24.31%  gate=FAIL*
+  REFERENCE/MAKER_FLOOR                                    Sh  -0.343 CI[ -1.693, +0.995]  PF 0.9519 CI[0.7858,1.1555]  trades   722  annR    -3.66%  gate=FAIL*
+  REFERENCE/ZERO_COST                                      Sh  +0.875 CI[ -0.462, +2.197]  PF 1.1344 CI[0.9361,1.3775]  trades   722  annR    +9.34%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -3.932  PF 0.5700
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -5.679 @TYPICAL,  -0.875 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-5.385,-2.543] PF CI[0.4634,0.6944]
+      bootstrap block L=10d: Sharpe CI[-5.547,-2.532] PF CI[0.4561,0.6952]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   181  gross  -2.299 bp  net@TYPICAL  -16.513 bp
+          Q2: n   180  gross  +5.350 bp  net@TYPICAL   -8.864 bp
+          Q3: n   180  gross  +1.991 bp  net@TYPICAL  -12.222 bp
+          Q4: n   181  gross  +5.315 bp  net@TYPICAL   -8.899 bp
+  ROBUST CAUSAL_A/nb=24/TYPICAL                            Sh  +0.077 CI[ -1.499, +1.598]  PF 1.0197 CI[0.6861,1.5033]  trades   362  annR    +3.15%  gate=FAIL
+  ROBUST CAUSAL_A/nb=96/TYPICAL                            Sh  -0.185 CI[ -1.504, +1.183]  PF 0.9517 CI[0.6666,1.3717]  trades   315  annR    -7.15%  gate=FAIL
+  ROBUST CAUSAL_A/NOTIONAL clock/TYPICAL                   Sh  -0.621 CI[ -2.089, +0.878]  PF 0.8482 CI[0.5599,1.2566]  trades   341  annR   -26.68%  gate=FAIL
+
+====================================================================================================
+1000PEPEUSDT   [SECONDARY out-of-paper generalisation (lowcap 1m, CLOSE-ONLY)]
+====================================================================================================
+  source data\crypto_lowcap\1000PEPEUSDT_1m.npz   days 730   2024-08-01 .. 2026-07-31   full_ohlc=False
+  half-spread 2.917 bp   [FRESH Roll(1984) on local 1m closes, 17 month-15 days, median 2.92bp, half-tick floor 0.06bp]
+  funding rows 0  !! MISSING
+  half-tick floor 0.0647 bp (tick 1e-07, median price 0.0077332)  -- used by the TAKER_TICK_FLOOR adversarial arm
+  ROUND-TRIP COST BY SCENARIO (return units, both legs):
+      OPTIMISTIC        11.917 bp   VIP-0 USD-M taker with the 10% BNB discount (0.045%) on BOTH legs, and HALF the measured Rol
+      TYPICAL           15.834 bp   VIP-0 USD-M taker 0.050% on both legs + the full measured Roll half-spread on both legs. PRI
+      PESSIMISTIC       21.668 bp   VIP-0 USD-M taker 0.050% + 2x Roll half-spread on both legs, standing in for market impact a
+      MAKER_FILL         7.000 bp   PRE-REGISTERED MAKER-FILL ARM. Entry is a resting limit at the bid (long) / ask (short), i.e
+      TAKER_TICK_FLOOR   9.129 bp   ADVERSARIAL COST CHECK, added after the first real run to answer the obvious objection 'you 
+      MAKER_FLOOR        3.600 bp   NOT GATE-ELIGIBLE. Maker fee with BNB discount on BOTH legs and zero spread paid, with the t
+      ZERO_COST          0.000 bp   DIAGNOSTIC ONLY, NEVER a headline: zero transaction cost (real funding is still charged). It
+
+  ---- VARIANT CAUSAL_A   *** PRE-REGISTERED PRIMARY ***
+       tradeable days 348/730 (47.7%)   bucket-1 end minute p50 26   entry minute p50 1070 (= 17:50 UTC)   hold minutes p50 370
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0514 (t = +0.96, n = 348)   median |final-interval move| 156.03 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +26.749 bp per round trip (se 27.269, t +0.98, median hold 370 min)  vs  TYPICAL cost 15.83 bp  ->  cost is 0.59x the raw edge, i.e. the POINT estimate exceeds cost -- but t = +0.98, so it is not distinguishable from zero and the CI test below is what decides
+           NOTE: this variant's median hold is HOURS, not the paper's ~40-minute final interval, so its gross bp is NOT comparable like-for-like with the paper's cost geometry -- a longer hold mechanically produces a bigger |move| for the same (absent) edge.
+  CAUSAL_A/OPTIMISTIC                                      Sh  +0.385 CI[ -1.121, +1.647]  PF 1.1133 CI[0.7497,1.6428]  trades   348  annR   +25.81%  gate=FAIL
+  CAUSAL_A/TYPICAL                                         Sh  +0.283 CI[ -1.248, +1.560]  PF 1.0821 CI[0.7279,1.5964]  trades   348  annR   +18.99%  gate=FAIL
+                                                               fluke ex-2024: Sh -0.612 CI[-2.018,+1.037]  PF 0.8648 CI[0.6026,1.2629]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades   62 pnl  +90.609%  Sh  +2.149  PF 2.2365  annR  +216.16%
+          2025: days  365 trades  181 pnl  -48.687%  Sh  -0.831  PF 0.8194  annR   -48.69%
+          2026: days  212 trades  105 pnl   -3.939%  Sh  -0.146  PF 0.9671  annR    -6.78%
+  CAUSAL_A/PESSIMISTIC                                     Sh  +0.132 CI[ -1.433, +1.424]  PF 1.0374 CI[0.6956,1.5319]  trades   348  annR    +8.84%  gate=FAIL
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  CAUSAL_A/TAKER_TICK_FLOOR                                Sh  +0.457 CI[ -1.039, +1.706]  PF 1.1360 CI[0.7654,1.6758]  trades   348  annR   +30.66%  gate=FAIL*
+  CAUSAL_A/MAKER_FLOOR                                     Sh  +0.601 CI[ -0.889, +1.849]  PF 1.1824 CI[0.7989,1.7505]  trades   348  annR   +40.28%  gate=FAIL*
+  CAUSAL_A/ZERO_COST                                       Sh  +0.694 CI[ -0.782, +1.944]  PF 1.2137 CI[0.8210,1.7973]  trades   348  annR   +46.54%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  +0.283  PF 1.0821
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -1.104 @TYPICAL,  -0.694 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-1.168,+1.551] PF CI[0.7437,1.5836]
+      bootstrap block L=10d: Sharpe CI[-1.289,+1.664] PF CI[0.7255,1.6595]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n    87  gross -23.636 bp  net@TYPICAL  -39.471 bp
+          Q2: n    87  gross +50.671 bp  net@TYPICAL  +34.837 bp
+          Q3: n    87  gross +24.903 bp  net@TYPICAL   +9.069 bp
+          Q4: n    87  gross +55.058 bp  net@TYPICAL  +39.224 bp
+
+  ---- VARIANT CAUSAL_B   second causal variant
+       tradeable days 708/730 (97.0%)   bucket-1 end minute p50 29   entry minute p50 1400 (= 23:20 UTC)   hold minutes p50 40
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = +0.0485 (t = +1.29, n = 708)   median |final-interval move| 33.45 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS +2.820 bp per round trip (se 2.895, t +0.97, median hold 40 min)  vs  TYPICAL cost 15.83 bp  ->  5.6x too expensive; vs MAKER FLOOR 3.60 bp -> 1.3x
+  CAUSAL_B/OPTIMISTIC                                      Sh  -2.223 CI[ -3.836, -0.686]  PF 0.7039 CI[0.5494,0.8963]  trades   708  annR   -32.20%  gate=FAIL
+  CAUSAL_B/TYPICAL                                         Sh  -3.179 CI[ -4.865, -1.617]  PF 0.6061 CI[0.4680,0.7737]  trades   708  annR   -46.07%  gate=FAIL
+                                                               fluke ex-2024: Sh -3.269 CI[-5.286,-1.438]  PF 0.5998 CI[0.4431,0.7961]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades  132 pnl  -20.576%  Sh  -2.941  PF 0.6265  annR   -49.09%
+          2025: days  365 trades  365 pnl  -32.402%  Sh  -2.149  PF 0.7160  annR   -32.40%
+          2026: days  212 trades  211 pnl  -39.160%  Sh  -5.952  PF 0.3950  annR   -67.42%
+  CAUSAL_B/PESSIMISTIC                                     Sh  -4.603 CI[ -6.376, -2.966]  PF 0.4867 CI[0.3699,0.6276]  trades   708  annR   -66.72%  gate=FAIL
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  CAUSAL_B/TAKER_TICK_FLOOR                                Sh  -1.542 CI[ -3.123, -0.038]  PF 0.7834 CI[0.6137,0.9939]  trades   708  annR   -22.33%  gate=FAIL*
+  CAUSAL_B/MAKER_FLOOR                                     Sh  -0.191 CI[ -1.707, +1.285]  PF 0.9702 CI[0.7654,1.2266]  trades   708  annR    -2.76%  gate=FAIL*
+  CAUSAL_B/ZERO_COST                                       Sh  +0.689 CI[ -0.789, +2.131]  PF 1.1158 CI[0.8827,1.4058]  trades   708  annR    +9.98%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -3.179  PF 0.6061
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -4.555 @TYPICAL,  -0.689 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-4.761,-1.681] PF CI[0.4755,0.7675]
+      bootstrap block L=10d: Sharpe CI[-5.014,-1.482] PF CI[0.4573,0.7916]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   177  gross +10.139 bp  net@TYPICAL   -5.695 bp
+          Q2: n   177  gross  -0.140 bp  net@TYPICAL  -15.974 bp
+          Q3: n   177  gross  +4.989 bp  net@TYPICAL  -10.845 bp
+          Q4: n   177  gross  -3.707 bp  net@TYPICAL  -19.541 bp
+
+  ---- VARIANT REFERENCE   *** LOOK-AHEAD REFERENCE -- NOT GATE-ELIGIBLE ***
+       tradeable days 729/730 (99.9%)   bucket-1 end minute p50 34   entry minute p50 1390 (= 23:10 UTC)   hold minutes p50 50
+       FUNDING AUDIT: 0 settlement stamps fall inside a holding window (0.000 per trade); worst-case arm (closing 00:00 stamp charged too) would be 0. NOT assumed zero.
+       PAPER'S CORE CLAIM: corr(r_first, r_last) = -0.0138 (t = -0.37, n = 729)   median |final-interval move| 37.40 bp
+       >>> COST-TO-EDGE HEADLINE: GROSS -2.550 bp per round trip (se 2.400, t -1.06, median hold 50 min)  vs  TYPICAL cost 15.83 bp  ->  the RAW edge is already NEGATIVE, cost is not the binding problem
+  REFERENCE/OPTIMISTIC                                     Sh  -4.266 CI[ -5.692, -2.857]  PF 0.5503 CI[0.4476,0.6718]  trades   729  annR   -52.73%  gate=FAIL*
+  REFERENCE/TYPICAL                                        Sh  -5.421 CI[ -6.888, -3.995]  PF 0.4698 CI[0.3801,0.5771]  trades   729  annR   -67.01%  gate=FAIL*
+                                                               fluke ex-2024: Sh -5.470 CI[-7.114,-3.964]  PF 0.4656 CI[0.3686,0.5774]  gate5=FAIL
+        by calendar year (OOS breakdown):
+          2024: days  153 trades  153 pnl  -33.203%  Sh  -5.389  PF 0.4822  annR   -79.21%
+          2025: days  365 trades  365 pnl  -66.282%  Sh  -5.141  PF 0.4850  annR   -66.28%
+          2026: days  212 trades  211 pnl  -34.538%  Sh  -6.501  PF 0.4240  annR   -59.46%
+  REFERENCE/PESSIMISTIC                                    Sh  -7.141 CI[ -8.699, -5.659]  PF 0.3718 CI[0.2982,0.4590]  trades   729  annR   -88.28%  gate=FAIL*
+      MAKER_FILL   NOT RUNNABLE (needs high/low; this symbol is close-only)
+  REFERENCE/TAKER_TICK_FLOOR                               Sh  -3.444 CI[ -4.853, -2.044]  PF 0.6163 CI[0.5033,0.7512]  trades   729  annR   -42.57%  gate=FAIL*
+  REFERENCE/MAKER_FLOOR                                    Sh  -1.814 CI[ -3.200, -0.446]  PF 0.7736 CI[0.6340,0.9387]  trades   729  annR   -22.42%  gate=FAIL*
+  REFERENCE/ZERO_COST                                      Sh  -0.752 CI[ -2.122, +0.607]  PF 0.8987 CI[0.7384,1.0889]  trades   729  annR    -9.30%  gate=FAIL*
+      ROBUSTNESS funding worst-case (closing stamp charged)    Sh  -5.421  PF 0.4698
+      POST-HOC DIAGNOSTIC reversed sign (NOT a candidate)      Sh  -3.917 @TYPICAL,  +0.752 @ZERO_COST
+      bootstrap block L=2d: Sharpe CI[-6.859,-4.029] PF CI[0.3822,0.5735]
+      bootstrap block L=10d: Sharpe CI[-6.987,-3.989] PF CI[0.3777,0.5754]
+      TOXICITY OVERLAY (executed-flow imbalance over the holding window, quartile bins; conditioning diagnostic only):
+          Q1: n   182  gross  +0.214 bp  net@TYPICAL  -15.620 bp
+          Q2: n   182  gross  -3.646 bp  net@TYPICAL  -19.480 bp
+          Q3: n   182  gross  -2.873 bp  net@TYPICAL  -18.707 bp
+          Q4: n   183  gross  -3.889 bp  net@TYPICAL  -19.723 bp
+  ROBUST CAUSAL_A/nb=24/TYPICAL                            Sh  -0.112 CI[ -1.852, +1.171]  PF 0.9693 CI[0.6424,1.4231]  trades   365  annR    -7.74%  gate=FAIL
+  ROBUST CAUSAL_A/nb=96/TYPICAL                            Sh  +0.005 CI[ -1.673, +1.370]  PF 1.0015 CI[0.6581,1.5559]  trades   338  annR    +0.35%  gate=FAIL
+  ROBUST CAUSAL_A/NOTIONAL clock/TYPICAL                   Sh  +0.354 CI[ -1.394, +1.666]  PF 1.1180 CI[0.6939,1.8490]  trades   327  annR   +24.01%  gate=FAIL
+
+====================================================================================================
+POOLED TEST OF THE PUBLISHED HYPOTHESIS  [added after the per-symbol run, disclosed]
+====================================================================================================
+  Shen/Urquhart/Wang's claim is that corr(r_first, r_last) > 0. Pooling every symbol
+  is the highest-power test of it available here, so it is reported even though the
+  per-symbol tests are the pre-registered ones.
+  CAUSAL_A   PRIMARY  n   1324 (2 symbols)  corr(r_first,r_last) +0.0351 (t +1.28)   Fisher-z combined +1.05 (~N(0,1))   pooled GROSS +2.103 bp/rt (se 6.480, t +0.32)
+  CAUSAL_A   ALL      n   3065 (7 symbols)  corr(r_first,r_last) +0.0310 (t +1.71)   Fisher-z combined +1.42 (~N(0,1))   pooled GROSS +5.956 bp/rt (se 6.334, t +0.94)
+  CAUSAL_B   PRIMARY  n   2637 (2 symbols)  corr(r_first,r_last) +0.0006 (t +0.03)   Fisher-z combined +0.11 (~N(0,1))   pooled GROSS +0.517 bp/rt (se 0.716, t +0.72)
+  CAUSAL_B   ALL      n   6131 (7 symbols)  corr(r_first,r_last) +0.0356 (t +2.79)   Fisher-z combined +2.22 (~N(0,1))   pooled GROSS +1.457 bp/rt (se 0.723, t +2.01)
+  REFERENCE  PRIMARY  n   2677 (2 symbols)  corr(r_first,r_last) +0.0471 (t +2.44)   Fisher-z combined +2.44 (~N(0,1))   pooled GROSS +0.736 bp/rt (se 0.603, t +1.22)
+  REFERENCE  ALL      n   6283 (7 symbols)  corr(r_first,r_last) +0.0306 (t +2.42)   Fisher-z combined +3.43 (~N(0,1))   pooled GROSS +0.697 bp/rt (se 0.618, t +1.13)
+
+  EQUAL-WEIGHT PORTFOLIO (1/N across symbols on their overlapping days), CAUSAL_B / TYPICAL
+  [also added after the per-symbol run -- the obvious 'does diversification rescue it' question]
+  PORTFOLIO PRIMARY(BTC,ETH) CAUSAL_B/TYPICAL [POST-HOC]   Sh  -8.048 CI[ -9.294, -6.893]  PF 0.2928 CI[0.2421,0.3535]  trades  1339  annR   -47.00%  gate=FAIL*
+  PORTFOLIO ALL7 CAUSAL_B/TYPICAL [POST-HOC]               Sh  -7.394 CI[ -8.760, -6.160]  PF 0.3158 CI[0.2568,0.3828]  trades  1339  annR   -45.06%  gate=FAIL*
+
+====================================================================================================
+BUG-CLASS AUDIT -- what was specifically checked (not a clean bill of health)
+====================================================================================================
+
+  [A] day-total LOOK-AHEAD in the bucket boundaries -- THE headline risk
+     RESOLVED and ACTIVELY TESTED. Two causal variants were pre-registered before any P&L: CAUSAL_A (quantum = trailing-20d median daily volume / 48, known at 00:00 UTC) and CAUSAL_B (trailing-20d intraday volume profile). Self-test T2a scrambles each day's volume strictly AFTER its own trigger minute and asserts the boundaries do not move; T2b scrambles all later DAYS and asserts earlier days' boundaries do not move. The SAME attack is run against the paper-literal REFERENCE variant as a POSITIVE CONTROL and it DOES break it -- proving the test has power rather than being vacuous. The REFERENCE variant is retained only as a labelled non-gate-eligible upper bound.
+
+  [B] off-by-one at the first/last bucket edges
+     The crossing at minute m is only observable at that minute's CLOSE, so entry is at the OPEN of minute m+1 (T1c asserts entry_idx == kE+1 exactly). The signal window [open of minute 0 .. close of minute e1] and the holding window [open of minute kE+1 .. close of minute 1439] are asserted STRICTLY DISJOINT for every accepted day (T3a); days where the 1/48 and 47/48 thresholds land in the same minute are DROPPED, since there the signal would not be knowable before the entry. On flat synthetic volume the partition lands exactly where arithmetic says it must (minute 29 and minute 1409, T1a/T1b).
+
+  [C] UTC day boundary
+     Asserted at load, not assumed: the 1m grid has a single 60000 ms step with zero gaps, open_ms[0] % 86400000 == 0, the minute count is an exact multiple of 1440, and after reshaping every row starts at 00:00:00 and ends at 23:59:00 UTC. Exit stamps are asserted to be exactly 00:00 UTC (T3c).
+
+  [D] double-counting the final partial minute
+     Structurally impossible given [B]: the signal's last price is CLOSE[e1] and the holding return's first price is OPEN[kE+1] with e1 < kE+1, so no minute's return enters both. Asserted inside build_trades() on live data, not only in the self-test.
+
+  [E] cost / funding SIGN error
+     T4b holds a synthetic long and a synthetic short across a +1% stamp and asserts the long is charged and the short is paid. T4c asserts the closing 00:00 stamp is EXCLUDED by the default [entry, exit) convention and INCLUDED by the disclosed worst-case arm, which is run and reported for every variant. T5a asserts net P&L is strictly monotone decreasing across ZERO < OPTIMISTIC < TYPICAL < PESSIMISTIC; T5b asserts the TYPICAL round trip equals exactly 2*(taker fee + Roll half-spread). Funding stamps actually falling inside holding windows are COUNTED and printed per variant -- not assumed to be zero.
+
+  [F] cherry-picked window / multiple testing
+     The full available span is used for every symbol (BTC/ETH 2023-01-01..2026-08-31, 3.67y; low-caps 2024-08-01..2026-07-31, 2.0y) with no sub-period selection. OOS is reported by calendar year and the drop-best-year fluke check is run on every gate arm. The parameter grid is pre-registered and tiny: 48 buckets primary with 24/96 as the paper's own disclosed robustness, one trailing window (20d), no threshold, no stop-loss, nothing tuned. Every arm run is listed in the scoreboard below, including the ones that fail, so the arm count is visible rather than hidden.
+
+  [G] harness manufacturing edge
+     T8 runs the entire pipeline on 800 days of pure random-walk prices with a realistic U-shaped volume profile and asserts the Sharpe CI straddles zero. T7 is the complementary known-answer test: an injected +50 bp final-interval move aligned with the signal is recovered as ~+50 bp gross. T10 asserts the reversed rule is the exact negative of the primary at zero cost.
+
+  [H] survivorship / instrument selection
+     DISCLOSED, not cured. All seven symbols are 2026 survivors listed on Binance USD-M before their sample starts, so there is no in-sample selection on returns and no backfill; but perps listed and later delisted are absent from this desktop. For a signal-conditional LONG/SHORT intraday rule the bias direction is not obvious, and it is irrelevant to the verdict here because the raw pre-cost edge is already indistinguishable from zero on the survivors.
+
+  [I] maker-arm optimism
+     DISCLOSED. The MAKER_FILL arm rests a limit one half-spread better than the interval-start price and requires a later bar's low/high inside the same day to touch it, otherwise the day is not traded -- so its adverse selection (you only get the longs where price first dipped) is real and measured (T9a asserts the fill rate is strictly between 0 and 1). Its remaining optimism is queue priority: a last-trade print at your limit does not guarantee a fill. The exit is still charged as a taker market order because the 00:00 UTC close is time-forced.
+
+  [K] BUG ACTUALLY FOUND AND FIXED ON THE FIRST REAL RUN -- funding-stamp jitter
+     The disclosed worst-case funding arm is supposed to charge the closing 00:00 UTC settlement. On the first real run it charged only 861 of BTC's 1318 closing stamps, because Binance timestamps settlements a few MILLISECONDS after the nominal instant (00:00:00.009, 16:00:00.001) while the exit time is exactly 00:00:00.000 -- so the 'upper bound' arm was quietly not an upper bound. Fixed by flooring every funding stamp to its nominal settlement minute at load, which makes [entry, exit) exclude EVERY closing stamp and (entry, exit] include EVERY one of them. This is reported because a silent 35% miss in a robustness arm is exactly the class of error the audit exists to catch; it does not change any verdict (the effect is ~1e-4 on a P&L that loses 12 bp a day to fees).
+
+  [L] 'you killed it with an inflated spread' -- tested, not asserted
+     The frozen Roll (1984) half-spread for BTCUSDT is 12.54 bp, which dominates the TYPICAL cost. That number is suspect in BOTH directions and is checked rather than trusted: BTC perp's tick is 0.1 on a ~78k price, so a one-tick quoted spread is ~0.013 bp, and the freshly-measured Roll half-spreads for the far less liquid LINK/NEAR/ARB/XMR/PEPE come out at 1.9-3.3 bp, i.e. 4-10x TIGHTER than BTC/ETH -- backwards from what liquidity implies, and a clear sign Roll on 1m bars is inflated by transient impact. The TAKER_TICK_FLOOR arm therefore re-runs everything with the half-tick floor instead of Roll (~9 bp round trip, essentially fee-only). The verdict is unchanged, so it does not rest on the spread assumption.
+
+  [M] CAUSAL_A's structural pathology
+     FOUND AND REPORTED, not hidden. A flat causal quantum triggers only on days running above the trailing-20d median, so it trades ~half the days and, on those, crosses 47/48 of the FORECAST volume hours before the day ends -- so it is not really trading 'the last interval' at all. That is a property of the causal fix, not a coding bug, and it is exactly why CAUSAL_B (the standard causal intraday volume-profile clock, which keeps ~98% of days and preserves the paper's ~23:19 UTC entry and ~40 min hold) is run alongside it as a second gate-eligible variant.
+
+====================================================================================================
+TWO-GATE SCOREBOARD  (an arm counts ONLY if it clears gate 4 AND gate 5)
+====================================================================================================
+  BTCUSDT       CAUSAL_A/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  BTCUSDT       CAUSAL_A/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  BTCUSDT       CAUSAL_A/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  BTCUSDT       CAUSAL_A/MAKER_FILL                gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  BTCUSDT       CAUSAL_B/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  BTCUSDT       CAUSAL_B/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  BTCUSDT       CAUSAL_B/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  BTCUSDT       CAUSAL_B/MAKER_FILL                gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  BTCUSDT       ROBUST nb=24                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  BTCUSDT       ROBUST nb=96                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  BTCUSDT       ROBUST notional clock              gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ETHUSDT       CAUSAL_A/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ETHUSDT       CAUSAL_A/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  ETHUSDT       CAUSAL_A/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ETHUSDT       CAUSAL_A/MAKER_FILL                gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  ETHUSDT       CAUSAL_B/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ETHUSDT       CAUSAL_B/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  ETHUSDT       CAUSAL_B/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ETHUSDT       CAUSAL_B/MAKER_FILL                gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  ETHUSDT       ROBUST nb=24                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ETHUSDT       ROBUST nb=96                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ETHUSDT       ROBUST notional clock              gate4=FAIL  gate5=n/a   ->  does NOT clear
+  LINKUSDT      CAUSAL_A/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  LINKUSDT      CAUSAL_A/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  LINKUSDT      CAUSAL_A/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  LINKUSDT      CAUSAL_B/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  LINKUSDT      CAUSAL_B/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  LINKUSDT      CAUSAL_B/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  LINKUSDT      ROBUST nb=24                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  LINKUSDT      ROBUST nb=96                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  LINKUSDT      ROBUST notional clock              gate4=FAIL  gate5=n/a   ->  does NOT clear
+  NEARUSDT      CAUSAL_A/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  NEARUSDT      CAUSAL_A/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  NEARUSDT      CAUSAL_A/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  NEARUSDT      CAUSAL_B/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  NEARUSDT      CAUSAL_B/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  NEARUSDT      CAUSAL_B/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  NEARUSDT      ROBUST nb=24                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  NEARUSDT      ROBUST nb=96                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  NEARUSDT      ROBUST notional clock              gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ARBUSDT       CAUSAL_A/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ARBUSDT       CAUSAL_A/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  ARBUSDT       CAUSAL_A/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ARBUSDT       CAUSAL_B/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ARBUSDT       CAUSAL_B/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  ARBUSDT       CAUSAL_B/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ARBUSDT       ROBUST nb=24                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ARBUSDT       ROBUST nb=96                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  ARBUSDT       ROBUST notional clock              gate4=FAIL  gate5=n/a   ->  does NOT clear
+  XMRUSDT       CAUSAL_A/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  XMRUSDT       CAUSAL_A/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  XMRUSDT       CAUSAL_A/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  XMRUSDT       CAUSAL_B/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  XMRUSDT       CAUSAL_B/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  XMRUSDT       CAUSAL_B/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  XMRUSDT       ROBUST nb=24                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  XMRUSDT       ROBUST nb=96                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  XMRUSDT       ROBUST notional clock              gate4=FAIL  gate5=n/a   ->  does NOT clear
+  1000PEPEUSDT  CAUSAL_A/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  1000PEPEUSDT  CAUSAL_A/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  1000PEPEUSDT  CAUSAL_A/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  1000PEPEUSDT  CAUSAL_B/OPTIMISTIC                gate4=FAIL  gate5=n/a   ->  does NOT clear
+  1000PEPEUSDT  CAUSAL_B/TYPICAL                   gate4=FAIL  gate5=FAIL  ->  does NOT clear
+  1000PEPEUSDT  CAUSAL_B/PESSIMISTIC               gate4=FAIL  gate5=n/a   ->  does NOT clear
+  1000PEPEUSDT  ROBUST nb=24                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  1000PEPEUSDT  ROBUST nb=96                       gate4=FAIL  gate5=n/a   ->  does NOT clear
+  1000PEPEUSDT  ROBUST notional clock              gate4=FAIL  gate5=n/a   ->  does NOT clear
+  gate-eligible arms clearing BOTH gates: 0 / 67
+
+====================================================================================================
+RIGOR-GATE VERDICT
+====================================================================================================
+
+  BTCUSDT  [PRIMARY]
+    PRIMARY CAUSAL_A/TYPICAL: Sharpe -1.0902 CI[-1.9722,-0.1867]   PF 0.7730 CI[0.6251,0.9576]
+    gate 4 (both CI exclude breakeven) = False;  gate 5 (drop best year 2024) = False;  CLEARS BAR = False
+    COST-TO-EDGE: raw -2.375 bp/round trip (se 7.114) vs TYPICAL cost 12.51 bp  ->  raw edge is NEGATIVE before any cost
+    CAUSAL_B (second causal variant, preserves the paper's structure): Sharpe -7.5635 CI[-8.6923,-6.4487]  PF 0.3098  raw +0.024 bp/rt
+    REFERENCE (LOOK-AHEAD, NOT GATE-ELIGIBLE, upper bound only): raw +0.802 bp/rt (t +1.08), corr(r_first,r_last) +0.0476
+
+  ETHUSDT  [PRIMARY]
+    PRIMARY CAUSAL_A/TYPICAL: Sharpe -0.3920 CI[-1.3592,+0.7148]   PF 0.9011 CI[0.6800,1.1958]
+    gate 4 (both CI exclude breakeven) = False;  gate 5 (drop best year 2024) = False;  CLEARS BAR = False
+    COST-TO-EDGE: raw +6.567 bp/round trip (se 10.826) vs TYPICAL cost 14.68 bp  ->  2.2x too expensive
+    CAUSAL_B (second causal variant, preserves the paper's structure): Sharpe -6.2388 CI[-7.3825,-5.1686]  PF 0.3817  raw +1.010 bp/rt
+    REFERENCE (LOOK-AHEAD, NOT GATE-ELIGIBLE, upper bound only): raw +0.671 bp/rt (t +0.71), corr(r_first,r_last) +0.0467
+
+  LINKUSDT  [SECONDARY out-of-paper generalisation]
+    PRIMARY CAUSAL_A/TYPICAL: Sharpe -0.8608 CI[-1.9304,+0.4226]   PF 0.8003 CI[0.5847,1.1076]
+    gate 4 (both CI exclude breakeven) = False;  gate 5 (drop best year 2026) = False;  CLEARS BAR = False
+    COST-TO-EDGE: raw -10.135 bp/round trip (se 19.700) vs TYPICAL cost 13.84 bp  ->  raw edge is NEGATIVE before any cost
+    CAUSAL_B (second causal variant, preserves the paper's structure): Sharpe -3.1775 CI[-4.6439,-1.7312]  PF 0.6136  raw +4.104 bp/rt
+    REFERENCE (LOOK-AHEAD, NOT GATE-ELIGIBLE, upper bound only): raw +3.721 bp/rt (t +1.88), corr(r_first,r_last) +0.1504
+
+  NEARUSDT  [SECONDARY out-of-paper generalisation]
+    PRIMARY CAUSAL_A/TYPICAL: Sharpe +0.7674 CI[-0.4658,+1.9325]   PF 1.2103 CI[0.8930,1.6229]
+    gate 4 (both CI exclude breakeven) = False;  gate 5 (drop best year 2025) = False;  CLEARS BAR = False
+    COST-TO-EDGE: raw +42.419 bp/round trip (se 23.888) vs TYPICAL cost 16.51 bp  ->  0.4x too expensive
+    CAUSAL_B (second causal variant, preserves the paper's structure): Sharpe -4.9083 CI[-6.4130,-3.4423]  PF 0.4680  raw -2.127 bp/rt
+    REFERENCE (LOOK-AHEAD, NOT GATE-ELIGIBLE, upper bound only): raw -2.451 bp/rt (t -1.06), corr(r_first,r_last) -0.0538
+
+  ARBUSDT  [SECONDARY out-of-paper generalisation]
+    PRIMARY CAUSAL_A/TYPICAL: Sharpe -0.8741 CI[-2.3080,+0.6928]   PF 0.8088 CI[0.5537,1.1742]
+    gate 4 (both CI exclude breakeven) = False;  gate 5 (drop best year 2024) = False;  CLEARS BAR = False
+    COST-TO-EDGE: raw -13.410 bp/round trip (se 22.720) vs TYPICAL cost 14.67 bp  ->  raw edge is NEGATIVE before any cost
+    CAUSAL_B (second causal variant, preserves the paper's structure): Sharpe -3.4486 CI[-4.9915,-2.0268]  PF 0.5629  raw +1.384 bp/rt
+    REFERENCE (LOOK-AHEAD, NOT GATE-ELIGIBLE, upper bound only): raw +2.050 bp/rt (t +0.97), corr(r_first,r_last) +0.0328
+
+  XMRUSDT  [SECONDARY out-of-paper generalisation]
+    PRIMARY CAUSAL_A/TYPICAL: Sharpe -0.6254 CI[-2.1373,+0.9412]   PF 0.8510 CI[0.5684,1.2735]
+    gate 4 (both CI exclude breakeven) = False;  gate 5 (drop best year 2026) = False;  CLEARS BAR = False
+    COST-TO-EDGE: raw -0.423 bp/round trip (se 16.563) vs TYPICAL cost 14.21 bp  ->  raw edge is NEGATIVE before any cost
+    CAUSAL_B (second causal variant, preserves the paper's structure): Sharpe -2.9671 CI[-4.4089,-1.7308]  PF 0.6476  raw +4.526 bp/rt
+    REFERENCE (LOOK-AHEAD, NOT GATE-ELIGIBLE, upper bound only): raw +2.586 bp/rt (t +1.24), corr(r_first,r_last) +0.0846
+
+  1000PEPEUSDT  [SECONDARY out-of-paper generalisation]
+    PRIMARY CAUSAL_A/TYPICAL: Sharpe +0.2834 CI[-1.2477,+1.5602]   PF 1.0821 CI[0.7279,1.5964]
+    gate 4 (both CI exclude breakeven) = False;  gate 5 (drop best year 2024) = False;  CLEARS BAR = False
+    COST-TO-EDGE: raw +26.749 bp/round trip (se 27.269) vs TYPICAL cost 15.83 bp  ->  0.6x too expensive
+    CAUSAL_B (second causal variant, preserves the paper's structure): Sharpe -3.1794 CI[-4.8652,-1.6172]  PF 0.6061  raw +2.820 bp/rt
+    REFERENCE (LOOK-AHEAD, NOT GATE-ELIGIBLE, upper bound only): raw -2.550 bp/rt (t -1.06), corr(r_first,r_last) -0.0138
+
+  CLEARS BAR (any symbol, PRIMARY variant, gate 4 AND gate 5): False
+
+wrote D:\market-dynamics-research\applications\crypto_prop_trading\results_volume_clock_tsm\volume_clock_tsm_results.json
+elapsed 115s

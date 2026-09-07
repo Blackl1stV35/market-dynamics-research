@@ -1,0 +1,350 @@
+========================================================================================================
+MVRV / NVRV VALUATION OSCILLATOR -- full-rigor test
+source: Yang & Fantazzini (2022), Information 13(12):560  (paper's own Sharpe ~0.65, modest)
+run 2026-09-07T11:36:51.571780+00:00
+========================================================================================================
+
+DATA ON DISK
+  btc: MVRV 5895 daily rows 2010-07-18..2026-09-06 (pulled 2026-09-07T11:17:07Z)
+       binance spot exec grid 2020-12-31..2026-07-30 n=2038; perp n=2038; funding rows 6117
+  eth: MVRV 4048 daily rows 2015-08-08..2026-09-06 (pulled 2026-09-07T11:17:07Z)
+       binance spot exec grid 2020-12-31..2026-07-30 n=2038; perp n=2038; funding rows 6117
+
+========================================================================================================
+[K] DATA INTEGRITY
+========================================================================================================
+  btc: dup_stamps=0 monotonic=True non-1d-gaps=0 NaN(MVRV)=0 MVRV<=0: 0 range [0.387, 146.038]
+       spot exec price: NaN=0 non-1d-gaps=0
+  eth: dup_stamps=0 monotonic=True non-1d-gaps=0 NaN(MVRV)=0 MVRV<=0: 0 range [0.296, 6.086]
+       spot exec price: NaN=0 non-1d-gaps=0
+
+========================================================================================================
+[A] TIMESTAMP-CONVENTION AUDIT -- which instant does a CoinMetrics daily row describe?
+========================================================================================================
+    Test: RMS log difference between CoinMetrics PriceUSD stamped day D and the
+    Binance spot daily CLOSE of day D+k, over the traded window. The minimising k
+    identifies the convention. (PriceUSD is the numerator of MVRV's market cap, so
+    this pins MVRV's own data cut-off, not just the price series'.)
+  btc: RMS log err vs binance close[D+k]  k=-2:0.04150  k=-1:0.02968  k=+0:0.00248  k=+1:0.03015  k=+2:0.04164   -> best k = +0
+  eth: RMS log err vs binance close[D+k]  k=-2:0.05611  k=-1:0.04015  k=+0:0.00314  k=+1:0.04065  k=+2:0.05632   -> best k = +0
+
+  FINDING: best k = 0 for both assets, i.e. the row stamped day D reproduces the
+  Binance CLOSE of day D. The row therefore contains data through the END of day D,
+  which is the SAME INSTANT as the open of day D+1.
+  CONSEQUENCE: the naive convention 'CoinMetrics stamps 00:00Z, so enter at the next
+  day's open' is a ZERO-LAG execution at the data cut-off, not a one-day lag. The
+  PRIMARY here uses lag=2 (24h after the cut). lag=1 is a robustness arm; lag=0 is
+  reported only as an explicitly ANTICIPATIVE look-ahead thermometer.
+
+  [A2] MVRV internal consistency: CapMrktCurUSD / CapMVRVCur must be a smooth,
+       positive realized cap. Also check MVRV's numerator behaves like market cap.
+    btc: realized cap >0 on 5895/5895 rows; |dlog| mean 13.8bp, p99 116.1bp, max 294.7bp; corr(log mktcap, log price) = 0.99958
+    eth: realized cap >0 on 4048/4048 rows; |dlog| mean 59.9bp, p99 360.8bp, max 929.8bp; corr(log mktcap, log price) = 0.99975
+
+========================================================================================================
+[G] DATA-VINTAGE / REVISION RISK -- disclosed, partially quantified, NOT waved away
+========================================================================================================
+    CapMVRVCur returns NO -status / -status-time companion field (the exchange-flow
+    metrics used by this thread's netflow candidate DO). Absence of a vintage flag is
+    NOT proof of no revision. Only ONE vintage exists on disk (pulled today), so a
+    true vintage diff is IMPOSSIBLE here and the risk is reported as UNQUANTIFIED.
+    Partial proxy: a methodology restatement of realized cap would show up as an
+    implausible jump in the implied realized-cap series. Largest daily |dlog| jumps:
+    btc: 2010-07-19:+78.97%  2011-04-29:+26.99%  2010-07-20:+25.18%  2010-07-26:+23.45%  2010-07-21:+22.30%
+    eth: 2015-08-15:+20.00%  2016-02-14:+18.92%  2017-06-12:+17.95%  2015-08-17:+17.42%  2015-08-09:+16.99%
+
+========================================================================================================
+PRE-REGISTERED PRIMARY AND THE DISCLOSED SWEEP
+========================================================================================================
+  PRIMARY: asset=btc arm=spot_longflat b=365 lag=2 pct=(5.0, 95.0) cost=TYPICAL window 2021-01-01..2026-07-31
+  SWEEP  : assets=['btc', 'eth'] arms=('spot_longflat', 'perp_twosided') b=(365, 180, 730) lag=(1, 2, 3) pct=((5.0, 95.0), (10.0, 90.0), (2.5, 97.5))
+
+--------------------------------------------------------------------------------------------------------
+PRIMARY RESULT (gate arm)
+--------------------------------------------------------------------------------------------------------
+  btc [PRIMARY/GATE]  n_days=2037  round-trips=1  time-long=56.9%  one-way cost=10.91bp
+      Sharpe +0.1614  95% CI [-0.6871, +1.0413]
+      PF     1.0340  95% CI [0.8647, 1.2465]
+      net +33.92%  (gross +34.25%, costs -0.33%, funding +0.00%)  annret +6.08%  maxDD 95.35%
+      gate 4 (both CI lows exclude breakeven): FAIL
+  eth [second pre-declared asset]  n_days=2037  round-trips=2  time-long=59.3%  one-way cost=11.78bp
+      Sharpe +0.3415  95% CI [-0.5153, +1.1963]
+      PF     1.0700  95% CI [0.9020, 1.2671]
+      net +101.49%  (gross +102.08%, costs -0.59%, funding +0.00%)  annret +18.19%  maxDD 116.71%
+      gate 4 (both CI lows exclude breakeven): FAIL
+
+--------------------------------------------------------------------------------------------------------
+COST-SCENARIO LADDER (primary config; ZERO_COST is a DIAGNOSTIC, never a headline)
+--------------------------------------------------------------------------------------------------------
+  btc  spot_longflat  OPTIMISTIC   Sharpe +0.1618 [-0.687,+1.042]  PF 1.0341 [0.865,1.247]  net  +34.01%  fund  +0.00%  gate FAIL
+  btc  spot_longflat  TYPICAL      Sharpe +0.1614 [-0.687,+1.041]  PF 1.0340 [0.865,1.246]  net  +33.92%  fund  +0.00%  gate FAIL
+  btc  spot_longflat  PESSIMISTIC  Sharpe +0.1612 [-0.687,+1.041]  PF 1.0340 [0.865,1.246]  net  +33.90%  fund  +0.00%  gate FAIL
+  btc  spot_longflat  ZERO_COST    Sharpe +0.1629 [-0.687,+1.043]  PF 1.0343 [0.865,1.247]  net  +34.25%  fund  +0.00%  gate FAIL  [diagnostic only]
+  btc  perp_twosided  OPTIMISTIC   Sharpe -0.2281 [-1.042,+0.624]  PF 0.9658 [0.853,1.099]  net  -73.26%  fund +31.08%  gate FAIL
+  btc  perp_twosided  TYPICAL      Sharpe -0.2284 [-1.042,+0.624]  PF 0.9658 [0.853,1.099]  net  -73.34%  fund +31.08%  gate FAIL
+  btc  perp_twosided  PESSIMISTIC  Sharpe -0.2287 [-1.042,+0.623]  PF 0.9657 [0.853,1.099]  net  -73.42%  fund +31.08%  gate FAIL
+  btc  perp_twosided  MAKER_FLOOR  Sharpe -0.2275 [-1.042,+0.626]  PF 0.9659 [0.853,1.100]  net  -73.04%  fund +31.08%  gate FAIL  [diagnostic only]
+  btc  perp_twosided  ZERO_COST    Sharpe -0.2270 [-1.042,+0.627]  PF 0.9660 [0.853,1.100]  net  -72.90%  fund +31.08%  gate FAIL  [diagnostic only]
+  eth  spot_longflat  OPTIMISTIC   Sharpe +0.3420 [-0.515,+1.197]  PF 1.0701 [0.902,1.267]  net +101.66%  fund  +0.00%  gate FAIL
+  eth  spot_longflat  TYPICAL      Sharpe +0.3415 [-0.515,+1.196]  PF 1.0700 [0.902,1.267]  net +101.49%  fund  +0.00%  gate FAIL
+  eth  spot_longflat  PESSIMISTIC  Sharpe +0.3412 [-0.516,+1.196]  PF 1.0699 [0.902,1.267]  net +101.40%  fund  +0.00%  gate FAIL
+  eth  spot_longflat  ZERO_COST    Sharpe +0.3434 [-0.513,+1.199]  PF 1.0704 [0.902,1.268]  net +102.08%  fund  +0.00%  gate FAIL  [diagnostic only]
+  eth  perp_twosided  OPTIMISTIC   Sharpe -0.0555 [-0.760,+0.834]  PF 0.9916 [0.893,1.136]  net  -24.06%  fund +36.06%  gate FAIL
+  eth  perp_twosided  TYPICAL      Sharpe -0.0560 [-0.760,+0.833]  PF 0.9915 [0.893,1.135]  net  -24.25%  fund +36.06%  gate FAIL
+  eth  perp_twosided  PESSIMISTIC  Sharpe -0.0566 [-0.761,+0.833]  PF 0.9914 [0.893,1.135]  net  -24.50%  fund +36.06%  gate FAIL
+  eth  perp_twosided  MAKER_FLOOR  Sharpe -0.0546 [-0.759,+0.835]  PF 0.9917 [0.893,1.136]  net  -23.66%  fund +36.06%  gate FAIL  [diagnostic only]
+  eth  perp_twosided  ZERO_COST    Sharpe -0.0541 [-0.758,+0.835]  PF 0.9918 [0.893,1.136]  net  -23.44%  fund +36.06%  gate FAIL  [diagnostic only]
+
+========================================================================================================
+[D] COST AND FUNDING SIGN CHECKS
+========================================================================================================
+  [D1] every fee constant and half-spread multiplier is >= 0 (no rebate farming): OK
+  [D2] btc spot net P&L monotone in cost severity (zero +34.25% >= opt +34.01% >= typ +33.92% >= pess +33.90%): OK
+  [D2] eth spot net P&L monotone in cost severity (zero +102.08% >= opt +101.66% >= typ +101.49% >= pess +101.40%): OK
+  [D3] funding SIGN test -- an always-long PERP must bleed vs always-long SPOT
+       btc: 6111 settlements in window, 85.7% positive, cumulative funding +60.82% -> an always-long perp pays +60.82% (bleed) ; sign convention in the engine is fund_pnl = -w * funding, so long pays when funding>0: OK
+       eth: 6111 settlements in window, 84.0% positive, cumulative funding +65.07% -> an always-long perp pays +65.07% (bleed) ; sign convention in the engine is fund_pnl = -w * funding, so long pays when funding>0: OK
+
+========================================================================================================
+[B] LOOK-AHEAD PROBE 1 -- the paper's own full-sample percentile vs the causal one
+========================================================================================================
+    The extracted rule says '5th percentile of its own distribution'. Computed over
+    the FULL sample that is a look-ahead: the 2021 signal would be using 2026 data.
+    Below: the same rule with (a) STRICTLY TRAILING expanding quantiles (what this
+    test uses everywhere else) and (b) the verbatim FULL-SAMPLE quantiles.
+  btc causal_trailing        Sharpe +0.1614 [-0.687,+1.041]  PF 1.0340 [0.865,1.246]  net +33.92%  time-long 56.9%
+  btc fullsample_LOOKAHEAD   Sharpe +0.2271 [-0.632,+1.147]  PF 1.0507 [0.868,1.286]  net +43.49%  time-long 51.6%
+      -> full-sample quantiles move Sharpe by +0.0657. The causal number is the
+         one this test reports everywhere; the look-ahead one is shown only to
+         size the bug a verbatim replication would have introduced.
+  eth causal_trailing        Sharpe +0.3415 [-0.515,+1.196]  PF 1.0700 [0.902,1.267]  net +101.49%  time-long 59.3%
+  eth fullsample_LOOKAHEAD   Sharpe +0.2711 [-0.588,+1.119]  PF 1.0600 [0.881,1.275]  net +76.12%  time-long 51.7%
+      -> full-sample quantiles move Sharpe by -0.0704. The causal number is the
+         one this test reports everywhere; the look-ahead one is shown only to
+         size the bug a verbatim replication would have introduced.
+
+========================================================================================================
+[C] OFF-BY-ONE / EXECUTION-LAG SWEEP (primary config, TYPICAL cost)
+========================================================================================================
+    lag=0 is ANTICIPATIVE by construction (it trades over the very day the metric
+    summarises) and is a look-ahead thermometer only, NEVER gradeable.
+  btc lag=0d  Sharpe +0.1604 [-0.695,+1.026]  PF 1.0338 [0.864,1.242]  net +33.90%  <-- ANTICIPATIVE, not gradeable
+  btc lag=1d  Sharpe +0.2188 [-0.642,+1.111]  PF 1.0464 [0.873,1.263]  net +46.22%
+  btc lag=2d  Sharpe +0.1614 [-0.687,+1.041]  PF 1.0340 [0.865,1.246]  net +33.92%  <-- PRIMARY
+  btc lag=3d  Sharpe +0.1681 [-0.692,+1.045]  PF 1.0355 [0.865,1.249]  net +35.30%
+  eth lag=0d  Sharpe +0.2661 [-0.587,+1.109]  PF 1.0542 [0.892,1.245]  net +80.19%  <-- ANTICIPATIVE, not gradeable
+  eth lag=1d  Sharpe +0.3875 [-0.468,+1.245]  PF 1.0798 [0.912,1.281]  net +115.81%
+  eth lag=2d  Sharpe +0.3415 [-0.515,+1.196]  PF 1.0700 [0.902,1.267]  net +101.49%  <-- PRIMARY
+  eth lag=3d  Sharpe +0.3425 [-0.512,+1.191]  PF 1.0702 [0.903,1.267]  net +101.86%
+
+  [C2] ORACLE TEST of the engine's own lag semantics. Feed the engine a state
+       series that is a PERFECT ORACLE of the calendar day each MVRV row summarises
+       (state[s] = sign of the return of day s). If the plumbing is right, lag=0 must
+       be astronomically profitable and every lag>=1 must collapse to noise. A large
+       number at lag>=1 would mean the engine leaks the future.
+       btc: lag0: Sharpe +18.000 (net +4205%)   lag1: Sharpe  -0.318 (net -102%)   lag2: Sharpe  +0.470 (net +150%)   lag3: Sharpe  +0.037 (net +12%)
+       eth: lag0: Sharpe +18.117 (net +5699%)   lag1: Sharpe  -0.365 (net -158%)   lag2: Sharpe  +0.319 (net +138%)   lag3: Sharpe  +0.363 (net +155%)
+       PASS: lag=0 is astronomically anticipative; every lag>=1 is noise-level, so
+       the causality boundary sits exactly where the header claims it does.
+
+========================================================================================================
+OOS BY CALENDAR YEAR + GATE 5 (FLUKE-WINDOW CHECK), primary config, TYPICAL cost
+========================================================================================================
+
+  btc
+     year   days     total       Sharpe      PF     annRet
+     2021     365     +0.00%      +nan     nan     +0.00%
+     2022     365    -59.07%    -0.953   0.858    -59.07%
+     2023     365   +106.31%    +2.483   1.510   +106.31%
+     2024     366     +0.00%      +nan     nan     +0.00%
+     2025     365    +10.56%    +0.342   1.059    +10.56%
+     2026     211    -23.87%    -0.883   0.875    -41.29%
+     profitable years: 2/6
+     GATE 5: drop best year 2023 (total +106.31%) -> Sharpe -0.4345 [-1.248,+0.408] PF 0.9083 [0.756,1.096]  -> FAIL
+       LOO drop 2021: Sharpe +0.1781 [-0.732,+1.147] PF 1.0340 [0.870,1.241] -> FAIL
+       LOO drop 2022: Sharpe +0.6811 [-0.354,+1.726] PF 1.1603 [0.924,1.472] -> FAIL
+       LOO drop 2023: Sharpe -0.4345 [-1.248,+0.408] PF 0.9083 [0.756,1.096] -> FAIL
+       LOO drop 2024: Sharpe +0.1781 [-0.730,+1.163] PF 1.0340 [0.874,1.244] -> FAIL
+       LOO drop 2025: Sharpe +0.1308 [-0.771,+1.111] PF 1.0286 [0.849,1.270] -> FAIL
+       LOO drop 2026: Sharpe +0.3167 [-0.510,+1.298] PF 1.0717 [0.894,1.332] -> FAIL
+
+  eth
+     year   days     total       Sharpe      PF     annRet
+     2021     365     +0.00%      +nan     nan     +0.00%
+     2022     365    -57.34%    -0.666   0.906    -57.34%
+     2023     365    +72.34%    +1.609   1.286    +72.34%
+     2024     366    +44.29%    +1.265   1.380    +44.16%
+     2025     365    +42.51%    +0.694   1.145    +42.51%
+     2026     211     -0.30%    -0.011   0.998     -0.53%
+     profitable years: 3/6
+     GATE 5: drop best year 2023 (total +72.34%) -> Sharpe +0.1159 [-0.864,+1.067] PF 1.0243 [0.835,1.254]  -> FAIL
+       LOO drop 2021: Sharpe +0.3769 [-0.562,+1.349] PF 1.0700 [0.904,1.277] -> FAIL
+       LOO drop 2022: Sharpe +0.8089 [-0.178,+1.729] PF 1.1883 [0.962,1.461] -> FAIL
+       LOO drop 2023: Sharpe +0.1159 [-0.864,+1.067] PF 1.0243 [0.835,1.254] -> FAIL
+       LOO drop 2024: Sharpe +0.2212 [-0.726,+1.164] PF 1.0429 [0.873,1.251] -> FAIL
+       LOO drop 2025: Sharpe +0.2507 [-0.663,+1.151] PF 1.0510 [0.875,1.257] -> FAIL
+       LOO drop 2026: Sharpe +0.3793 [-0.496,+1.344] PF 1.0801 [0.906,1.314] -> FAIL
+
+========================================================================================================
+BOOTSTRAP BLOCK-LENGTH ROBUSTNESS (primary config)
+========================================================================================================
+  btc L= 30d  Sharpe [-0.687,+1.041]  PF [0.865,1.246]  -> FAIL
+  btc L= 10d  Sharpe [-0.681,+1.033]  PF [0.867,1.236]  -> FAIL
+  btc L= 60d  Sharpe [-0.690,+1.079]  PF [0.865,1.253]  -> FAIL
+  eth L= 30d  Sharpe [-0.515,+1.196]  PF [0.902,1.267]  -> FAIL
+  eth L= 10d  Sharpe [-0.476,+1.173]  PF [0.910,1.259]  -> FAIL
+  eth L= 60d  Sharpe [-0.556,+1.203]  PF [0.896,1.273]  -> FAIL
+
+========================================================================================================
+[H] BETA CONTAMINATION -- is this a timer, or just long crypto part of the time?
+========================================================================================================
+  btc BUY-AND-HOLD same window: Sharpe +0.5384 [-0.335,+1.320] PF 1.0857 [0.951,1.221] total +172.8%
+     strategy is long 56.9% of days; a passive 0.569-weight buy-and-hold would return +98.3% before costs
+     TIMING ALPHA (strategy - 0.569x buy&hold): Sharpe -0.3900 [-1.206,+0.507] PF 0.9409 [0.829,1.082] total -64.37% -> FAIL
+     EXHAUSTIVE TIME-IN-MARKET-MATCHED PLACEBO (2036 circular shifts of the realised position path; 2 episodes / 1159 long-days held EXACTLY fixed): null Sharpe mean +0.397, 95th pct +0.887 -> real +0.161, p = 0.7210
+  eth BUY-AND-HOLD same window: Sharpe +0.6085 [-0.305,+1.321] PF 1.0970 [0.955,1.220] total +263.7%
+     strategy is long 59.3% of days; a passive 0.593-weight buy-and-hold would return +156.4% before costs
+     TIMING ALPHA (strategy - 0.593x buy&hold): Sharpe -0.2463 [-0.926,+0.678] PF 0.9618 [0.866,1.113] total -54.88% -> FAIL
+     EXHAUSTIVE TIME-IN-MARKET-MATCHED PLACEBO (2036 circular shifts of the realised position path; 3 episodes / 1208 long-days held EXACTLY fixed): null Sharpe mean +0.460, 95th pct +0.915 -> real +0.341, p = 0.7235
+
+========================================================================================================
+[E] MECHANISM EVIDENCE (independent of the trading rule): HAC regression of the
+    forward h-day return on the causally-lagged Z. Expected sign: NEGATIVE
+    (a high/expensive Z should predict a LOW forward return).
+========================================================================================================
+  btc h= 7d  beta_z = +0.00517  NW-t = +1.86  n=2030  sign WRONG (pos)
+  btc h=14d  beta_z = +0.00947  NW-t = +1.85  n=2023  sign WRONG (pos)
+  btc h=30d  beta_z = +0.02162  NW-t = +2.07  n=2007  sign WRONG (pos)
+  eth h= 7d  beta_z = +0.00440  NW-t = +1.02  n=2030  sign WRONG (pos)
+  eth h=14d  beta_z = +0.00825  NW-t = +0.99  n=2023  sign WRONG (pos)
+  eth h=30d  beta_z = +0.01540  NW-t = +0.87  n=2007  sign WRONG (pos)
+
+========================================================================================================
+[F] PLACEBO -- 200 circular shifts of the RAW MVRV series (price path
+    untouched, MVRV autocorrelation preserved, alignment destroyed), primary config
+========================================================================================================
+  btc: null Sharpe mean +0.347, 95th pct +0.941 -> real +0.161, p = 0.6650
+      null PF     mean 1.100, 95th pct 1.294 -> real 1.034, p = 0.6850
+      NULL SELF-CHECK: a randomly-timed long/flat book with time-in-market 0.569 in a window whose buy-and-hold Sharpe is +0.538 should score about sqrt(f)*S = +0.406; observed null mean +0.347. The null's positive mean is pure market beta, as designed.
+  eth: null Sharpe mean +0.384, 95th pct +0.910 -> real +0.341, p = 0.5600
+      null PF     mean 1.098, 95th pct 1.253 -> real 1.070, p = 0.5950
+      NULL SELF-CHECK: a randomly-timed long/flat book with time-in-market 0.593 in a window whose buy-and-hold Sharpe is +0.609 should score about sqrt(f)*S = +0.469; observed null mean +0.384. The null's positive mean is pure market beta, as designed.
+
+  READ THIS THE RIGHT WAY: the real signal scores BELOW the null mean on both
+  assets. That is not 'no edge' -- it is 'the timing is worse than random timing
+  with the same shape'. [M1] rules out a sign bug as the explanation.
+
+========================================================================================================
+FULL DISCLOSED SWEEP (TYPICAL cost) -- every cell, gate-4 marked
+========================================================================================================
+  108 gate-eligible cells; 0 clear gate 4.  Top 12 by Sharpe:
+    eth|spot_longflat|b730|lag2|p10.0            Sharpe +0.5021  PF 1.1157  gate4 FAIL
+    eth|spot_longflat|b730|lag3|p10.0            Sharpe +0.4823  PF 1.1110  gate4 FAIL
+    eth|spot_longflat|b730|lag1|p10.0            Sharpe +0.4662  PF 1.1069  gate4 FAIL
+    eth|spot_longflat|b730|lag1|p5.0             Sharpe +0.4173  PF 1.0893  gate4 FAIL
+    eth|spot_longflat|b730|lag2|p5.0             Sharpe +0.4048  PF 1.0865  gate4 FAIL
+    eth|spot_longflat|b365|lag1|p5.0             Sharpe +0.3875  PF 1.0798  gate4 FAIL
+    eth|spot_longflat|b730|lag3|p5.0             Sharpe +0.3774  PF 1.0803  gate4 FAIL
+    btc|spot_longflat|b730|lag3|p2.5             Sharpe +0.3660  PF 1.0896  gate4 FAIL
+    eth|spot_longflat|b365|lag3|p5.0             Sharpe +0.3425  PF 1.0702  gate4 FAIL
+    eth|spot_longflat|b365|lag2|p5.0             Sharpe +0.3415  PF 1.0700  gate4 FAIL
+    btc|spot_longflat|b365|lag3|p2.5             Sharpe +0.3349  PF 1.0810  gate4 FAIL
+    eth|spot_longflat|b180|lag2|p5.0             Sharpe +0.3344  PF 1.0632  gate4 FAIL
+  Bottom 5 by Sharpe:
+    btc|perp_twosided|b180|lag1|p10.0            Sharpe -0.3046  PF 0.9546  gate4 FAIL
+    btc|perp_twosided|b365|lag1|p10.0            Sharpe -0.3196  PF 0.9524  gate4 FAIL
+    btc|perp_twosided|b365|lag3|p10.0            Sharpe -0.3277  PF 0.9512  gate4 FAIL
+    btc|perp_twosided|b180|lag1|p2.5             Sharpe -0.3299  PF 0.9509  gate4 FAIL
+    btc|perp_twosided|b730|lag1|p10.0            Sharpe -0.3774  PF 0.9440  gate4 FAIL
+
+  [I] SWEEP-WIDE MULTIPLICITY -- how many cells pass when the signal is known to be
+      worthless? Re-run the WHOLE sweep under 40 circular-shift nulls.
+      OBSERVED passes on real data: 0 / 108
+      Under 40 nulls: mean 7.17, 95th pct 23.2, max 31
+      p(null produces >= 0 passes) = 1.0000
+      NOTE: the null passes MORE cells than the real data. Same reading as [F] --
+      random long/flat timing collects market beta in a strongly trending window,
+      and the MVRV timer collects less of it than random. This is the honest
+      interpretation, and it is a WORSE outcome for the candidate than a plain null.
+
+========================================================================================================
+[J] EXTENDED-HISTORY ARM -- CoinMetrics PriceUSD, back to the start of each MVRV
+    series. PRE-BINANCE-COST: today's Binance VIP-0 spot fees are applied but that
+    venue/tier did not exist for most of this window. NEVER the headline; a longer
+    OOS read only.
+========================================================================================================
+  btc: window 2013-07-16..2026-09-06  n=4801 days  round-trips=4  time-long 46.0%
+      Sharpe +0.5537 [-0.051,+1.105]  PF 1.1402 [0.988,1.306]  net +291.2%  -> gate4 FAIL  [NOT the headline]
+      buy-and-hold same window: Sharpe +1.0811 PF 1.1927 total +1005%
+      by year (5/14 profitable): 2013:+0%  2014:+0%  2015:+97%  2016:+0%  2017:+0%  2018:-72%  2019:+96%  2020:+114%  2021:+0%  2022:-59%  2023:+106%  2024:+0%  2025:+10%  2026:-1%
+      gate5 (drop best year 2020): Sharpe +0.3732 [-0.252,+0.982] PF 1.0942 [0.940,1.272] -> FAIL
+  eth: window 2018-08-06..2026-09-06  n=2954 days  round-trips=4  time-long 57.4%
+      Sharpe +0.5153 [-0.185,+1.219]  PF 1.1113 [0.963,1.288]  net +243.2%  -> gate4 FAIL  [NOT the headline]
+      buy-and-hold same window: Sharpe +0.6887 PF 1.1117 total +457%
+      by year (6/9 profitable): 2018:-75%  2019:+103%  2020:+84%  2021:+0%  2022:-58%  2023:+72%  2024:+44%  2025:+43%  2026:+29%
+      gate5 (drop best year 2019): Sharpe +0.3398 [-0.426,+1.170] PF 1.0710 [0.917,1.270] -> FAIL
+
+========================================================================================================
+[M] TARGETED INTERROGATIONS -- prompted by the result itself, not decoration
+========================================================================================================
+
+  [M1] SIGN-ERROR PROBE. [E]'s regression coefficient came out POSITIVE (expensive
+       predicts HIGH forward return), the opposite of the mechanism. Either the
+       engine has a sign bug or the mechanism is genuinely backwards in this sample.
+       Run the INVERTED rule (LONG when z>=q95 / FLAT when z<=q05). If a sign bug
+       were hiding an edge, the inverted rule would clear the gate.
+       btc INVERTED: Sharpe +0.5695 [-0.295,+1.329]  PF 1.1355 [0.935,1.351]  net +138.1%  time-long 43.1%  gate4 FAIL; gate5 (drop 2024) FAIL
+       eth INVERTED: Sharpe +0.5101 [-0.397,+1.164]  PF 1.1269 [0.910,1.303]  net +160.9%  time-long 40.7%  gate4 FAIL; gate5 (drop 2021) FAIL
+       -> the inverted rule ALSO fails gate 4 and gate 5 on both assets, so the
+       backwards regression sign is NOT concealing an edge behind a sign error; and
+       its Sharpe sits inside the [F] null band, so it is not a finding either.
+
+  [M2] NOMINAL-vs-ACTUAL THRESHOLD FIRING RATES. The rule says '5th/95th
+       percentile', but the thresholds are EXPANDING quantiles over a
+       non-stationary Z, so the tails do not fire on 5% of days. Causal, not a
+       bug -- but it changes what the rule actually is, so it is disclosed.
+       btc: over 2021-2026 the LONG tail fires on  9.42% of days and the EXIT tail on  1.67% (nominal 5% each). Threshold levels drift from q05 -1.63/q95 +2.86 to q05 -1.74/q95 +2.66.
+       eth: over 2021-2026 the LONG tail fires on  8.24% of days and the EXIT tail on  3.43% (nominal 5% each). Threshold levels drift from q05 -1.61/q95 +2.17 to q05 -1.86/q95 +2.08.
+       The EXIT threshold is inflated by 2011-2013 MVRV blow-offs still sitting in
+       the expanding window, so 'expensive' is a much rarer state than 'cheap'.
+
+  [M3] POST-PUBLICATION SPLIT on the EXTENDED-HISTORY arm. The source paper was
+       published 2022-12. Split the extended arm at 2022-12-01: everything before is
+       the era the paper could have fitted, everything after is genuinely
+       out-of-sample relative to the publication. (Pre-Binance-cost, non-headline.)
+       btc pre-publication  2013-07-16..2022-11-30  n= 3425  Sharpe +0.4530 [-0.245,+1.137]  PF 1.1228 [0.940,1.347]  net +180%  (buy&hold Sharpe +1.102)  gate4 FAIL
+       btc post-publication 2022-12-01..2026-09-06  n= 1376  Sharpe +0.8786 [-0.313,+1.986]  PF 1.1817 [0.941,1.471]  net +112%  (buy&hold Sharpe +1.117)  gate4 FAIL
+       eth pre-publication  2018-08-06..2022-11-30  n= 1578  Sharpe +0.2195 [-0.730,+1.227]  PF 1.0483 [0.852,1.315]  net +62%  (buy&hold Sharpe +0.767)  gate4 FAIL
+       eth post-publication 2022-12-01..2026-09-06  n= 1376  Sharpe +0.9771 [-0.070,+1.977]  PF 1.2007 [0.987,1.467]  net +181%  (buy&hold Sharpe +0.590)  gate4 FAIL
+
+========================================================================================================
+[L] TRADE-COUNT / EPISODE AUDIT -- how much independent evidence is there really?
+========================================================================================================
+  btc: 2 long episodes over 2037 days
+      2022-01-24 .. 2023-12-07   682d  P&L  +47.34%
+      2025-04-10 .. 2026-07-30   477d  P&L  -13.31%
+  eth: 3 long episodes over 2037 days
+      2022-01-09 .. 2023-12-07   697d  P&L  +15.12%
+      2024-09-08 .. 2025-08-11   337d  P&L  +86.91%
+      2026-02-07 .. 2026-07-30   174d  P&L   -0.30%
+
+========================================================================================================
+VERDICT
+========================================================================================================
+  PRE-DECLARED PRIMARY  asset=btc arm=spot_longflat b=365 lag=2 pct=(5.0, 95.0) cost=TYPICAL
+      Sharpe +0.1614  95% CI [-0.6871, +1.0413]
+      PF     1.0340  95% CI [0.8647, 1.2465]
+      gate 4 (both CIs exclude breakeven): FAIL
+      gate 5 (drop best year 2023):     FAIL
+  SECOND PRE-DECLARED ASSET eth: Sharpe +0.3415 [-0.515,+1.196]  PF 1.0700 [0.902,1.267]  gate4 FAIL  gate5 FAIL
+  any GRADEABLE cost scenario, ANY asset/arm, clearing gate 4 at the primary b/lag/pct: False
+  sweep cells clearing gate 4: 0/108  (null mean 7.17, p=1.0000)
+
+  WHY IT FAILS -- the four independent lines, all pointing the same way:
+   1. BETA, NOT TIMING. btc buy-and-hold Sharpe over the same window is +0.538; the strategy is long 57% of days and scores +0.161. Its beta-neutralised TIMING ALPHA is -0.390 (total -64.4%).
+   2. WORSE THAN RANDOM. Exhaustive time-in-market-matched placebo p = 0.721 (btc) / 0.723 (eth); circular-shift MVRV placebo p = 0.665 / 0.560. The real timer loses to random timers of the same shape.
+   3. MECHANISM SIGN IS BACKWARDS in this sample. [E] gives a POSITIVE beta on Z at every horizon (btc NW-t up to +2.07), i.e. expensive predicted HIGHER forward returns 2021-2026. [M1] shows this is not a sign bug -- the inverted rule fails too.
+   4. NOT A COST PROBLEM. The spot long/flat arm turns over once or twice in five years; ZERO_COST moves the primary Sharpe by +0.0016. There is no edge for costs to eat.
+  WHAT WOULD CHANGE THE VERDICT: nothing in this window. A longer future sample containing a real cycle bottom-and-top pair might; the extended-history arm [J] already adds 2013-2020 and still fails both gates.
+
+  CLEARS BAR (gate 4 AND gate 5 on the pre-declared PRIMARY): False

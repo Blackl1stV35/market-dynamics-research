@@ -1,0 +1,217 @@
+====================================================================================================
+ENGINE SELF-TEST -- synthetic ground truth (run before touching real data)
+====================================================================================================
+  [T1] trailing stop fires on I (entry idx5, hold idx8 at I=0.86 > 0.815, exit idx9 at I=0.80 < 0.815): PASS  pos[4:11]=[0 1 1 1 1 0 0]
+  [T2] a -50% price bar does NOT trigger the I-trailing stop: PASS
+  [T3] ORACLE signal (I reveals r_next) is PROFITABLE, i.e. no sign inversion: PASS  total 1055.7% vs |r| sum 1582.3%
+  [T4] the SAME oracle with 1 extra bar of execution lag collapses (+2.1% vs +1055.7%): PASS -- proves the lag arm really moves the fill, and that the base arm is NOT already reading the future twice
+  [T5] trade-level and bar-level P&L partition agree (residual 7.105e-15 < 3.127e-03): PASS
+  [T5b] a NOISE signal's net P&L -3323.40% sits at its cost drag -3314.87% within MC error: PASS
+  [T6] a LONG pays a POSITIVE funding rate (net = -0.000100 for f=+0.0001): PASS
+  [T7] as-of join is BACKWARD (60000ms close -> snapshot idx 1 at 30000ms, NOT idx 2 at 62000ms): PASS
+  [T8] AUC recovers a perfect predictor (1.0000), an inverted one (0.0000) and noise (0.4994): PASS
+  [T8b] logit recovers a strong positive coefficient (b1=4178.50, b0=-0.145): PASS
+  SELF-TEST: ALL PASS
+====================================================================================================
+ORDER-BOOK DEPTH IMBALANCE DIRECTIONAL SIGNAL -- full-rigor test
+run_utc = 2026-09-07T12:55:21.116636+00:00
+====================================================================================================
+[cost-sign] assertion passed: no fee or half-spread constant is negative and every gradeable arm charges a strictly positive fee. No maker rebate anywhere.
+
+DATA
+  BTCUSDT: 1928160 1m bars 2023-01-01 00:00:00+00:00 .. 2026-08-31 23:59:00+00:00; 3768503 depth snapshots; valid-signal bars 1905827 (98.84%); funding stamps mapped 4017; missing depth days 3
+        median snapshot staleness at bar close: 29.0s  (p99 30.0s) -- as-of BACKWARD, so this is pure LAG, never look-ahead
+        Roll half-spread (perp, measured, problem7 cost_model.json): 1.254 bp
+        depth coverage by year: 2023:97.2% (510,849/525,599)  2024:99.4% (523,841/527,040)  2025:99.6% (523,630/525,600)  2026:99.3% (347,507/349,921)
+        missing depth days (3): ['!2023-02-08', '!2023-02-09', '!2024-04-18']
+  ETHUSDT: 1928160 1m bars 2023-01-01 00:00:00+00:00 .. 2026-08-31 23:59:00+00:00; 3771384 depth snapshots; valid-signal bars 1907266 (98.92%); funding stamps mapped 4017; missing depth days 2
+        median snapshot staleness at bar close: 29.0s  (p99 30.0s) -- as-of BACKWARD, so this is pure LAG, never look-ahead
+        Roll half-spread (perp, measured, problem7 cost_model.json): 2.339 bp
+        depth coverage by year: 2023:97.2% (510,849/525,599)  2024:99.7% (525,280/527,040)  2025:99.6% (523,630/525,600)  2026:99.3% (347,507/349,921)
+        missing depth days (2): ['2023-02-08', '2023-02-09']
+
+====================================================================================================
+COST ARITHMETIC AND REALISED HOLDING PERIODS -- reported BEFORE any headline P&L
+====================================================================================================
+  BTCUSDT band +/-1%:  trades   12130 (3,309/yr)  hold(min) med 6 mean 14.6 p90 33  time-in-market 9.2%
+        round-trip cost @ TYPICAL = 2*k1 = 12.51 bp;  ALL-IN cost drag = +413.9% of notional PER YEAR. The strategy must beat that gross.
+  BTCUSDT band +/-2%:  trades    3903 (1,065/yr)  hold(min) med 7 mean 27.2 p90 63  time-in-market 5.5%
+        round-trip cost @ TYPICAL = 2*k1 = 12.51 bp;  ALL-IN cost drag = +133.2% of notional PER YEAR. The strategy must beat that gross.
+  ETHUSDT band +/-1%:  trades    6635 (1,810/yr)  hold(min) med 4 mean 17.6 p90 23  time-in-market 6.1%
+        round-trip cost @ TYPICAL = 2*k1 = 14.68 bp;  ALL-IN cost drag = +265.6% of notional PER YEAR. The strategy must beat that gross.
+  ETHUSDT band +/-2%:  trades    3157 (861/yr)  hold(min) med 6 mean 34.6 p90 48  time-in-market 5.7%
+        round-trip cost @ TYPICAL = 2*k1 = 14.68 bp;  ALL-IN cost drag = +126.4% of notional PER YEAR. The strategy must beat that gross.
+
+====================================================================================================
+GOULD & BONART (2016) PREDICTIVE SCORE -- causal expanding-window OOS logit
+====================================================================================================
+  BTCUSDT: n=1,866,688 base P[up]=0.5001  decile curve monotone increasing = False  P[up] top-decile minus bottom-decile = +0.02465
+     OOS 2024: coef_I +0.3905  McFadden R2_oos -0.000242  AUC 0.5072  (n_test 519,037)
+     OOS 2025: coef_I +0.2330  McFadden R2_oos -0.000225  AUC 0.5049  (n_test 513,226)
+     OOS 2026: coef_I +0.1495  McFadden R2_oos +0.000301  AUC 0.5133  (n_test 339,660)
+     decile P[up]: 0.4873 0.4893 0.4915 0.4959 0.4971 0.5048 0.5046 0.5070 0.5110 0.5119
+     per-year top-minus-bottom-decile P[up] spread (sign stability): 2023:+0.04837  2024:+0.01948  2025:+0.00998  2026:+0.03289
+     LEAK DETECTOR corr(I_t, r_{t+k}), k=-10..+10 (k=0 is the traded one-step-ahead forecast; k<0 is the PAST):
+        k<0 (past): -10:-0.0624 -9:-0.0656 -8:-0.0682 -7:-0.0723 -6:-0.0754 -5:-0.0804 -4:-0.0860 -3:-0.0948 -2:-0.1080 -1:-0.0607
+        k>=0 (fut): +0:+0.0066 +1:+0.0041 +2:+0.0038 +3:+0.0030 +4:+0.0027 +5:+0.0028 +6:+0.0025 +7:+0.0025 +8:+0.0018 +9:+0.0017 +10:+0.0017
+  ETHUSDT: n=1,883,881 base P[up]=0.5014  decile curve monotone increasing = False  P[up] top-decile minus bottom-decile = +0.03469
+     OOS 2024: coef_I +0.4374  McFadden R2_oos +0.000112  AUC 0.5108  (n_test 522,136)
+     OOS 2025: coef_I +0.3221  McFadden R2_oos -0.001671  AUC 0.5097  (n_test 521,108)
+     OOS 2026: coef_I +0.1008  McFadden R2_oos +0.000308  AUC 0.5198  (n_test 342,605)
+     decile P[up]: 0.4852 0.4866 0.4941 0.4934 0.5007 0.5029 0.5053 0.5110 0.5153 0.5199
+     per-year top-minus-bottom-decile P[up] spread (sign stability): 2023:+0.04088  2024:+0.02970  2025:+0.02071  2026:+0.05525
+     LEAK DETECTOR corr(I_t, r_{t+k}), k=-10..+10 (k=0 is the traded one-step-ahead forecast; k<0 is the PAST):
+        k<0 (past): -10:-0.0356 -9:-0.0374 -8:-0.0390 -7:-0.0423 -6:-0.0451 -5:-0.0488 -4:-0.0538 -3:-0.0619 -2:-0.0787 -1:-0.0552
+        k>=0 (fut): +0:+0.0044 +1:+0.0030 +2:+0.0027 +3:+0.0030 +4:+0.0021 +5:+0.0025 +6:+0.0025 +7:+0.0014 +8:+0.0012 +9:+0.0014 +10:+0.0017
+
+====================================================================================================
+BACKTEST -- Byrd et al. I-trailing-stop rule, real costs, all scenarios
+  gate arm = TYPICAL; NON-GRADEABLE (never a headline): ['MAKER_FLOOR', 'ZERO_COST']
+====================================================================================================
+
+BTCUSDT  ---- PRIMARY band +/-1% (pre-registered)
+  BTCUSDT band1 OPTIMISTIC                             Sh -15.536 CI[-18.475,-12.889]  PF 0.3736 CI[0.3348,0.4159]  trades   12130  annR  -288.83%  gate=FAIL
+  BTCUSDT band1 TYPICAL                                Sh -19.318 CI[-22.712,-16.218]  PF 0.2897 CI[0.2573,0.3248]  trades   12130  annR  -363.37%  gate=FAIL
+      OOS 2023: days  365 trades    1449 Sharpe  -9.326 PF 0.3957 annR  -134.34% pnl -134.342%
+      OOS 2024: days  366 trades    4002 Sharpe -18.255 PF 0.3525 annR  -407.33% pnl -408.444%
+      OOS 2025: days  365 trades    4157 Sharpe -25.965 PF 0.2108 annR  -503.45% pnl -503.455%
+      OOS 2026: days  243 trades    2522 Sharpe -23.960 PF 0.2565 annR  -430.73% pnl -286.761%
+  BTCUSDT band1 TYPICAL EX-2023 (fluke check)          Sh -22.222 CI[-26.378,-18.438]  PF 0.2754 CI[0.2424,0.3115]  trades   10681  annR  -449.19%  gate=FAIL
+  BTCUSDT band1 PESSIMISTIC                            Sh -23.364 CI[-27.283,-19.796]  PF 0.2183 CI[0.1924,0.2466]  trades   12130  annR  -446.30%  gate=FAIL
+  BTCUSDT band1 MAKER_FLOOR  [NON-GRADEABLE]           Sh  -4.505 CI[ -6.065, -3.070]  PF 0.7572 CI[0.6997,0.8189]  trades   12130  annR   -82.03%  gate=FAIL
+  BTCUSDT band1 ZERO_COST  [NON-GRADEABLE]             Sh  +2.768 CI[ +1.691, +3.807]  PF 1.1825 CI[1.1067,1.2624]  trades   12130  annR   +50.23%  gate=PASS
+      >>> RAW EDGE (gross of fees/spread, NET of real funding) = 1.519 bp per round trip [gross alone 1.528 bp]. TYPICAL round trip costs 12.51 bp, MAKER_FLOOR 4.00 bp. Break-even needs an ALL-IN round-trip cost below 1.519 bp, i.e. 0.760 bp PER SIDE.
+      ZERO-COST OOS 2023: trades    1449 Sharpe  +3.340 PF 1.3258 annR   +46.90%
+      ZERO-COST OOS 2024: trades    4002 Sharpe  +4.241 PF 1.2439 annR   +91.82%
+      ZERO-COST OOS 2025: trades    4157 Sharpe  +0.889 PF 1.0583 annR   +16.52%
+      ZERO-COST OOS 2026: trades    2522 Sharpe  +2.523 PF 1.1403 annR   +43.20%
+  ---- ROBUSTNESS band +/-2% (single disclosed arm)
+  BTCUSDT band2 TYPICAL                                Sh  -5.967 CI[ -8.132, -4.127]  PF 0.4973 CI[0.4204,0.5892]  trades    3903  annR   -98.20%  gate=FAIL
+  BTCUSDT band2 ZERO_COST  [NON-GRADEABLE]             Sh  +2.147 CI[ +1.104, +3.169]  PF 1.2895 CI[1.1391,1.4604]  trades    3903  annR   +34.88%  gate=PASS
+  ---- ROBUSTNESS extra 1-minute execution lag (trade at close_{t+1})
+  BTCUSDT band1 TYPICAL EXTRA-LAG                      Sh -20.345 CI[-24.050,-17.001]  PF 0.2763 CI[0.2436,0.3126]  trades   12130  annR  -383.73%  gate=FAIL
+  BTCUSDT band1 ZERO_COST EXTRA-LAG  [NON-GRADEABLE]   Sh  +1.642 CI[ +0.367, +2.852]  PF 1.1058 CI[1.0229,1.1943]  trades   12130  annR   +29.86%  gate=PASS
+  ---- PLACEBO: circular time-shift of the depth signal (kills the link to returns, preserves autocorrelation and therefore turnover)
+      shift  1356341 bars: Sharpe -26.442 PF 0.1767 annR  -407.07% trades   12130
+      shift   409836 bars: Sharpe -29.579 PF 0.1541 annR  -416.87% trades   12130
+      shift   287161 bars: Sharpe -27.896 PF 0.1695 annR  -419.20% trades   12130
+      shift   952377 bars: Sharpe -28.037 PF 0.1653 annR  -413.94% trades   12130
+      shift  1216426 bars: Sharpe -25.258 PF 0.1938 annR  -404.31% trades   12130
+  ---- DIAGNOSTIC ONLY (non-gradeable, never a headline): H sweep at ZERO_COST, to separate 'no raw edge' from 'raw edge eaten by costs'
+      H=0.05: ZERO-COST Sharpe  +2.354 PF 1.0661 annR   +99.09% trades   52680  GROSS  0.690 bp/round-trip  (needs > 12.51 bp)
+              same H at real TYPICAL cost: Sharpe -39.175 CI[-41.841,-36.761]  PF 0.3051 CI[0.2886,0.3222]  annR -1697.101%  gate=FAIL
+      H=0.10: ZERO-COST Sharpe  +2.069 PF 1.0759 annR   +65.53% trades   32642  GROSS  0.736 bp/round-trip  (needs > 12.51 bp)
+              same H at real TYPICAL cost: Sharpe -32.038 CI[-34.852,-29.478]  PF 0.2837 CI[0.2655,0.3023]  annR -1047.437%  gate=FAIL
+      H=0.17: ZERO-COST Sharpe  +2.768 PF 1.1825 annR   +50.23% trades   12130  GROSS  1.519 bp/round-trip  (needs > 12.51 bp)
+              same H at real TYPICAL cost: Sharpe -19.318 CI[-22.712,-16.218]  PF 0.2897 CI[0.2573,0.3248]  annR -363.365%  gate=FAIL
+      H=0.25: ZERO-COST Sharpe  +1.323 PF 1.2671 annR   +12.09% trades    2086  GROSS  2.125 bp/round-trip  (needs > 12.51 bp)
+              same H at real TYPICAL cost: Sharpe  -6.316 CI[-9.193,-4.198]  PF 0.3288 CI[0.2526,0.4192]  annR -59.040%  gate=FAIL
+      H=0.35: ZERO-COST Sharpe  +0.272 PF 1.7289 annR    +1.44% trades     127  GROSS  4.152 bp/round-trip  (needs > 12.51 bp)
+              same H at real TYPICAL cost: Sharpe  -0.546 CI[-3.561,+0.052]  PF 0.4634 CI[0.0732,1.1244]  annR  -2.893%  gate=FAIL
+  ---- POST-HOC DIAGNOSTIC (non-gradeable, NOT a candidate): sign-reversed rule
+  BTCUSDT band1 REVERSED TYPICAL  [POST-HOC DIAGNOSTIC] Sh -24.589 CI[-28.018,-21.609]  PF 0.2618 CI[0.2353,0.2914]  trades   12130  annR  -463.82%  gate=FAIL
+  BTCUSDT band1 REVERSED ZERO_COST  [POST-HOC DIAGNOSTIC] Sh  -2.768 CI[ -3.807, -1.691]  PF 0.8457 CI[0.7922,0.9036]  trades   12130  annR   -50.23%  gate=FAIL
+  ---- bootstrap block L=2d: Sharpe CI[-21.803,-17.003] PF CI[0.2647,0.3164]
+  ---- bootstrap block L=10d: Sharpe CI[-23.710,-15.552] PF CI[0.2508,0.3350]
+
+ETHUSDT  ---- PRIMARY band +/-1% (pre-registered)
+  ETHUSDT band1 OPTIMISTIC                             Sh  -8.145 CI[-10.861, -6.029]  PF 0.3788 CI[0.3176,0.4670]  trades    6635  annR  -180.63%  gate=FAIL
+  ETHUSDT band1 TYPICAL                                Sh -10.783 CI[-14.085, -8.186]  PF 0.2758 CI[0.2254,0.3510]  trades    6635  annR  -241.02%  gate=FAIL
+      OOS 2023: days  365 trades     398 Sharpe  -7.794 PF 0.2764 annR   -53.45% pnl -53.448%
+      OOS 2024: days  366 trades    3209 Sharpe -21.385 PF 0.2387 annR  -433.13% pnl -434.313%
+      OOS 2025: days  365 trades    1283 Sharpe  -3.422 PF 0.5158 annR  -115.72% pnl -115.721%
+      OOS 2026: days  243 trades    1745 Sharpe -22.670 PF 0.1685 annR  -421.62% pnl -280.698%
+  ETHUSDT band1 TYPICAL EX-2023 (fluke check)          Sh -12.035 CI[-15.981, -8.953]  PF 0.2758 CI[0.2213,0.3536]  trades    6237  annR  -311.31%  gate=FAIL
+  ETHUSDT band1 PESSIMISTIC                            Sh -14.365 CI[-18.462,-11.119]  PF 0.1796 CI[0.1406,0.2404]  trades    6635  annR  -325.62%  gate=FAIL
+  ETHUSDT band1 MAKER_FLOOR  [NON-GRADEABLE]           Sh  -2.183 CI[ -3.467, -1.044]  PF 0.7736 CI[0.6817,0.9012]  trades    6635  annR   -47.90%  gate=FAIL
+  ETHUSDT band1 ZERO_COST  [NON-GRADEABLE]             Sh  +1.115 CI[ +0.214, +2.041]  PF 1.1373 CI[1.0164,1.2931]  trades    6635  annR   +24.44%  gate=PASS
+      >>> RAW EDGE (gross of fees/spread, NET of real funding) = 1.352 bp per round trip [gross alone 1.354 bp]. TYPICAL round trip costs 14.68 bp, MAKER_FLOOR 4.00 bp. Break-even needs an ALL-IN round-trip cost below 1.352 bp, i.e. 0.676 bp PER SIDE.
+      ZERO-COST OOS 2023: trades     398 Sharpe  +0.755 PF 1.1182 annR    +4.97%
+      ZERO-COST OOS 2024: trades    3209 Sharpe  +1.882 PF 1.1313 annR   +36.51%
+      ZERO-COST OOS 2025: trades    1283 Sharpe  +2.160 PF 1.4976 annR   +72.67%
+      ZERO-COST OOS 2026: trades    1745 Sharpe  -2.083 PF 0.8674 annR   -36.91%
+  ---- ROBUSTNESS band +/-2% (single disclosed arm)
+  ETHUSDT band2 TYPICAL                                Sh  -4.997 CI[ -7.092, -3.325]  PF 0.4418 CI[0.3459,0.5728]  trades    3157  annR  -110.03%  gate=FAIL
+  ETHUSDT band2 ZERO_COST  [NON-GRADEABLE]             Sh  +0.747 CI[ -0.175, +1.612]  PF 1.1308 CI[0.9703,1.3418]  trades    3157  annR   +16.28%  gate=FAIL
+  ---- ROBUSTNESS extra 1-minute execution lag (trade at close_{t+1})
+  ETHUSDT band1 TYPICAL EXTRA-LAG                      Sh -11.210 CI[-14.563, -8.569]  PF 0.2730 CI[0.2233,0.3433]  trades    6635  annR  -243.33%  gate=FAIL
+  ETHUSDT band1 ZERO_COST EXTRA-LAG  [NON-GRADEABLE]   Sh  +1.041 CI[ +0.093, +1.915]  PF 1.1273 CI[1.0052,1.2804]  trades    6635  annR   +22.13%  gate=PASS
+  ---- PLACEBO: circular time-shift of the depth signal (kills the link to returns, preserves autocorrelation and therefore turnover)
+      shift  1356341 bars: Sharpe -16.581 PF 0.1935 annR  -250.53% trades    6635
+      shift   409836 bars: Sharpe -17.011 PF 0.1508 annR  -276.34% trades    6636
+      shift   287161 bars: Sharpe -16.233 PF 0.1855 annR  -260.42% trades    6635
+      shift   952377 bars: Sharpe -18.013 PF 0.1249 annR  -276.89% trades    6635
+      shift  1216426 bars: Sharpe -17.135 PF 0.1735 annR  -257.56% trades    6636
+  ---- DIAGNOSTIC ONLY (non-gradeable, never a headline): H sweep at ZERO_COST, to separate 'no raw edge' from 'raw edge eaten by costs'
+      H=0.05: ZERO-COST Sharpe  +2.213 PF 1.0622 annR  +116.85% trades   54449  GROSS  0.787 bp/round-trip  (needs > 14.68 bp)
+              same H at real TYPICAL cost: Sharpe -38.039 CI[-40.956,-35.075]  PF 0.3135 CI[0.2977,0.3314]  annR -2061.620%  gate=FAIL
+      H=0.10: ZERO-COST Sharpe  +1.990 PF 1.0868 annR   +71.12% trades   26815  GROSS  0.973 bp/round-trip  (needs > 14.68 bp)
+              same H at real TYPICAL cost: Sharpe -27.247 CI[-30.323,-24.243]  PF 0.2807 CI[0.2612,0.3043]  annR -1001.740%  gate=FAIL
+      H=0.17: ZERO-COST Sharpe  +1.115 PF 1.1373 annR   +24.44% trades    6635  GROSS  1.352 bp/round-trip  (needs > 14.68 bp)
+              same H at real TYPICAL cost: Sharpe -10.783 CI[-14.085,-8.186]  PF 0.2758 CI[0.2254,0.3510]  annR -241.020%  gate=FAIL
+      H=0.25: ZERO-COST Sharpe  +0.852 PF 1.5011 annR   +14.16% trades    1236  GROSS  4.203 bp/round-trip  (needs > 14.68 bp)
+              same H at real TYPICAL cost: Sharpe  -2.109 CI[-4.123,-0.738]  PF 0.4161 CI[0.2155,0.8082]  annR -35.290%  gate=FAIL
+      H=0.35: ZERO-COST Sharpe  +0.542 PF 3.7029 annR    +8.11% trades     113  GROSS 26.332 bp/round-trip  (needs > 14.68 bp)
+              same H at real TYPICAL cost: Sharpe  +0.240 CI[-0.691,+0.990]  PF 1.5431 CI[0.0631,4.1750]  annR  +3.590%  gate=FAIL
+  ---- POST-HOC DIAGNOSTIC (non-gradeable, NOT a candidate): sign-reversed rule
+  ETHUSDT band1 REVERSED TYPICAL  [POST-HOC DIAGNOSTIC] Sh -12.969 CI[-16.239,-10.450]  PF 0.2683 CI[0.2333,0.3063]  trades    6635  annR  -289.91%  gate=FAIL
+  ETHUSDT band1 REVERSED ZERO_COST  [POST-HOC DIAGNOSTIC] Sh  -1.115 CI[ -2.041, -0.214]  PF 0.8792 CI[0.7733,0.9839]  trades    6635  annR   -24.44%  gate=FAIL
+  ---- bootstrap block L=2d: Sharpe CI[-13.265,-8.569] PF CI[0.2284,0.3438]
+  ---- bootstrap block L=10d: Sharpe CI[-14.869,-7.721] PF CI[0.2217,0.3541]
+
+====================================================================================================
+FIDELITY CROSS-CHECK (bookTicker, TRUE top-of-book) -- validation instrument only
+====================================================================================================
+  BTCUSDT 2023-06-15: n_1s 86,090 events 23,636,504  corr(coarse +/-1% I, TRUE touch I) = -0.0043 (spearman -0.0062; fresh-snapshot-only +0.0001; timescale-matched 30s-averaged touch -0.0156 on n=2866)  sd_touch 0.3300 vs sd_coarse 0.0608
+      Byrd H=0.17 fires on 75.6% of seconds at the TRUE touch but only 0.0% on the +/-1% band -- the coarsening silently changes what the published threshold means
+      TOUCH LEAD-LAG AUC (same predictor vs the move j seconds away; j<0 = PAST, j=0 = the next second): -3:0.6653 -2:0.7691 -1:0.9174 +0:0.8931 +1:0.7373 +2:0.6563 +3:0.6137 +4:0.5887
+      2-DAY COST PROBE ON THE TOUCH SIGNAL [NOT GATE-ELIGIBLE, 2 days]: 19,276 trades, median hold 2s, GROSS 0.5336 bp/round-trip vs a 12.51 bp TYPICAL / 4.00 bp MAKER-FLOOR round trip; net P&L TYPICAL -2,308% MAKER_FLOOR -668% ZERO_COST +103%
+      Cont et al. OFI on 10s bins: beta 1.558e-02  R2 0.5029 (their US-equity figure ~0.65)  beta*AD 0.1675 (their theory: ~1)
+  BTCUSDT 2023-12-01: n_1s 86,397 events 16,942,636  corr(coarse +/-1% I, TRUE touch I) = +0.0054 (spearman -0.0019; fresh-snapshot-only -0.0297; timescale-matched 30s-averaged touch -0.0380 on n=2879)  sd_touch 0.3219 vs sd_coarse 0.0920
+      Byrd H=0.17 fires on 73.2% of seconds at the TRUE touch but only 11.0% on the +/-1% band -- the coarsening silently changes what the published threshold means
+      TOUCH LEAD-LAG AUC (same predictor vs the move j seconds away; j<0 = PAST, j=0 = the next second): -3:0.6552 -2:0.7143 -1:0.8685 +0:0.8576 +1:0.7032 +2:0.6387 +3:0.5996 +4:0.5820
+      2-DAY COST PROBE ON THE TOUCH SIGNAL [NOT GATE-ELIGIBLE, 2 days]: 20,600 trades, median hold 2s, GROSS 0.3943 bp/round-trip vs a 12.51 bp TYPICAL / 4.00 bp MAKER-FLOOR round trip; net P&L TYPICAL -2,495% MAKER_FLOOR -743% ZERO_COST +81%
+      Cont et al. OFI on 10s bins: beta 3.766e-02  R2 0.5776 (their US-equity figure ~0.65)  beta*AD 0.2470 (their theory: ~1)
+  *** READ THE LEAD-LAG LINE ABOVE BEFORE THE NEXT NUMBER: the touch AUC is nearly as large for the second that JUST ENDED as for the next one, so it is chiefly a CONTEMPORANEOUS state variable of a move already in progress, not a clean forecast. ***
+  BTCUSDT GOULD-BONART AT THE TRUE TOUCH (n_b/n_a) (fit 2023-06-15 -> score 2023-12-01, 1-second horizon): coef_I +2.4881  McFadden R2_oos +0.312173  AUC 0.8576  n_test 27,242
+  BTCUSDT GOULD-BONART ON THE COARSE +/-1% BAND (fit 2023-06-15 -> score 2023-12-01, 1-second horizon): coef_I -0.0852  McFadden R2_oos -0.000287  AUC 0.4841  n_test 27,242
+  BTCUSDT RESOLUTION DOWNGRADE, MEASURED: AUC-0.5 falls from +0.3576 at the true touch to -0.0159 on the +/-1% band the backtest is forced to trade (-4% of it retained).
+  BTCUSDT AND WHY THE STRONG TOUCH RESULT IS STILL NOT A STRATEGY: the event it predicts is a ONE-TICK-AHEAD mid move worth 0.7940 bp on average. A PERFECT one-second-ahead predictor therefore wins at most ~0.7940 bp per decision, against a 12.51 bp round trip -- about 16x short. Gould & Bonart's own framing ('one-tick-ahead') is exactly this: a directional forecast, not an economic edge.
+  ETHUSDT 2023-06-15: n_1s 86,091 events 20,021,969  corr(coarse +/-1% I, TRUE touch I) = +0.0184 (spearman +0.0194; fresh-snapshot-only +0.0303; timescale-matched 30s-averaged touch +0.0446 on n=2866)  sd_touch 0.3472 vs sd_coarse 0.0342
+      Byrd H=0.17 fires on 81.1% of seconds at the TRUE touch but only 0.0% on the +/-1% band -- the coarsening silently changes what the published threshold means
+      TOUCH LEAD-LAG AUC (same predictor vs the move j seconds away; j<0 = PAST, j=0 = the next second): -3:0.6652 -2:0.7554 -1:0.8983 +0:0.8937 +1:0.7459 +2:0.6639 +3:0.6177 +4:0.5873
+      2-DAY COST PROBE ON THE TOUCH SIGNAL [NOT GATE-ELIGIBLE, 2 days]: 18,285 trades, median hold 2s, GROSS 0.6029 bp/round-trip vs a 14.68 bp TYPICAL / 4.00 bp MAKER-FLOOR round trip; net P&L TYPICAL -2,574% MAKER_FLOOR -621% ZERO_COST +110%
+      Cont et al. OFI on 10s bins: beta 1.487e-04  R2 0.5738 (their US-equity figure ~0.65)  beta*AD 0.0156 (their theory: ~1)
+  ETHUSDT 2023-12-01: n_1s 86,400 events 12,010,090  corr(coarse +/-1% I, TRUE touch I) = +0.0608 (spearman +0.0613; fresh-snapshot-only +0.0399; timescale-matched 30s-averaged touch +0.0812 on n=2879)  sd_touch 0.3284 vs sd_coarse 0.0573
+      Byrd H=0.17 fires on 76.6% of seconds at the TRUE touch but only 0.0% on the +/-1% band -- the coarsening silently changes what the published threshold means
+      TOUCH LEAD-LAG AUC (same predictor vs the move j seconds away; j<0 = PAST, j=0 = the next second): -3:0.6672 -2:0.7456 -1:0.8986 +0:0.8438 +1:0.6831 +2:0.6174 +3:0.5839 +4:0.5625
+      2-DAY COST PROBE ON THE TOUCH SIGNAL [NOT GATE-ELIGIBLE, 2 days]: 20,772 trades, median hold 2s, GROSS 0.4175 bp/round-trip vs a 14.68 bp TYPICAL / 4.00 bp MAKER-FLOOR round trip; net P&L TYPICAL -2,962% MAKER_FLOOR -744% ZERO_COST +87%
+      Cont et al. OFI on 10s bins: beta 3.385e-04  R2 0.5821 (their US-equity figure ~0.65)  beta*AD 0.0146 (their theory: ~1)
+  *** READ THE LEAD-LAG LINE ABOVE BEFORE THE NEXT NUMBER: the touch AUC is nearly as large for the second that JUST ENDED as for the next one, so it is chiefly a CONTEMPORANEOUS state variable of a move already in progress, not a clean forecast. ***
+  ETHUSDT GOULD-BONART AT THE TRUE TOUCH (n_b/n_a) (fit 2023-06-15 -> score 2023-12-01, 1-second horizon): coef_I +2.3935  McFadden R2_oos +0.278068  AUC 0.8438  n_test 30,275
+  ETHUSDT GOULD-BONART ON THE COARSE +/-1% BAND (fit 2023-06-15 -> score 2023-12-01, 1-second horizon): coef_I +1.3856  McFadden R2_oos +0.001079  AUC 0.5291  n_test 30,275
+  ETHUSDT RESOLUTION DOWNGRADE, MEASURED: AUC-0.5 falls from +0.3438 at the true touch to +0.0291 on the +/-1% band the backtest is forced to trade (8% of it retained).
+  ETHUSDT AND WHY THE STRONG TOUCH RESULT IS STILL NOT A STRATEGY: the event it predicts is a ONE-TICK-AHEAD mid move worth 0.8586 bp on average. A PERFECT one-second-ahead predictor therefore wins at most ~0.8586 bp per decision, against a 14.68 bp round trip -- about 17x short. Gould & Bonart's own framing ('one-tick-ahead') is exactly this: a directional forecast, not an economic edge.
+
+====================================================================================================
+ZERO-FETCH COMPARATOR: Cont et al. TRADE-flow imbalance (taker_buy/volume), same machine, same costs
+====================================================================================================
+  BTCUSDT 2024-08-01 00:00:00+00:00 .. 2026-07-31 23:59:00+00:00  n=1,051,073
+      R2 contemporaneous (Cont-style IMPACT, NOT tradeable) 0.23539;  R2 predictive next-bar 0.000006
+      same Byrd machine @ TYPICAL: Sharpe -500.725 CI[-521.455,-480.056] PF 0.0229 CI[0.0201,0.0261] trades 274,796
+  ETHUSDT 2024-08-01 00:00:00+00:00 .. 2026-07-31 23:59:00+00:00  n=1,051,072
+      R2 contemporaneous (Cont-style IMPACT, NOT tradeable) 0.22442;  R2 predictive next-bar 0.000012
+      same Byrd machine @ TYPICAL: Sharpe -412.091 CI[-431.819,-392.251] PF 0.0366 CI[0.0329,0.0407] trades 251,277
+
+====================================================================================================
+RIGOR-GATE VERDICT
+====================================================================================================
+  BTCUSDT: gate4 (PF_lo>1.0 AND Sharpe_lo>0) = False;  gate5 (drop best year 2023) = False;  CLEARS BAR = False
+        TYPICAL: Sharpe -19.3177 CI[-22.7118,-16.2175]  PF 0.2897 CI[0.2573,0.3248]
+        WHY: raw edge 1.519 bp/round-trip vs TYPICAL cost 12.51 bp (8.2x too expensive) and vs the MAKER FLOOR 4.00 bp (2.6x too expensive). The pre-cost signal itself DOES clear the CI test (ZERO_COST Sharpe +2.768 CI[+1.691,+3.807], PF 1.1825 CI[1.1067,1.2624]) -- but ZERO_COST is NON-GRADEABLE and can never be a headline.
+  ETHUSDT: gate4 (PF_lo>1.0 AND Sharpe_lo>0) = False;  gate5 (drop best year 2023) = False;  CLEARS BAR = False
+        TYPICAL: Sharpe -10.7834 CI[-14.0846,-8.1860]  PF 0.2758 CI[0.2254,0.3510]
+        WHY: raw edge 1.352 bp/round-trip vs TYPICAL cost 14.68 bp (10.9x too expensive) and vs the MAKER FLOOR 4.00 bp (3.0x too expensive). The pre-cost signal itself DOES clear the CI test (ZERO_COST Sharpe +1.115 CI[+0.214,+2.041], PF 1.1373 CI[1.0164,1.2931]) -- but ZERO_COST is NON-GRADEABLE and can never be a headline.
+
+wrote D:\market-dynamics-research\applications\crypto_prop_trading\results_orderbook_imbalance\orderbook_imbalance_results.json
+elapsed 108s

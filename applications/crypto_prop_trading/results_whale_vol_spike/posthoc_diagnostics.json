@@ -1,0 +1,61 @@
+{
+ "M1_cost_monotonicity_violations": 0,
+ "M2": {
+  "btc": {
+   "mean_signal_bp": 10.945629275854488,
+   "lift_bp": 3.3648393301817405,
+   "hac_t_signal": 0.683091205280353,
+   "hac_t_diff": 0.18758288053667366,
+   "unfiltered_sharpe": 0.06464513441781519,
+   "unfiltered_sharpe_lo": -0.7354336264371516,
+   "unfiltered_pf": 1.01824035013776,
+   "unfiltered_pf_lo": 0.8104447652570752,
+   "gate4": false,
+   "gate5": false
+  },
+  "eth": {
+   "mean_signal_bp": 34.09748454135595,
+   "lift_bp": 29.153316614201827,
+   "hac_t_signal": 1.7653278714564777,
+   "hac_t_diff": 1.3935490689071017,
+   "unfiltered_sharpe": 0.48345196011411296,
+   "unfiltered_sharpe_lo": -0.3377794712367828,
+   "unfiltered_pf": 1.1453954221483489,
+   "unfiltered_pf_lo": 0.9060246349956743,
+   "gate4": false,
+   "gate5": false
+  }
+ },
+ "M4_coefs": {
+  "btc": {
+   "f_log_ex_out_usd": -0.6117809210760546,
+   "f_count_rel30": -0.5379694910139396,
+   "f_hl_spread": 0.4189833959703737,
+   "f_log_usd": 0.39166719807761896,
+   "f_unlabeled_share": -0.37366160145990496,
+   "f_log_count": 0.36225601912111693,
+   "f_log_ex_in_coin": 0.3572954862900429,
+   "f_log_ex_in_usd": -0.3572255079743295,
+   "f_log_ex_out_coin": 0.29902109204529587,
+   "f_log_max": -0.21410414102647032,
+   "f_net_ex_usd_norm": 0.1580538654880346,
+   "f_co_spread": -0.14859453528714378,
+   "f_ema10_dev": 0.13789633566030074
+  },
+  "eth": {
+   "f_log_ex_in_coin": 0.6046156015583625,
+   "f_log_ex_in_usd": -0.3347424174331347,
+   "f_log_ex_out_usd": -0.3289054805666411,
+   "f_log_ex_out_coin": 0.3223948606551231,
+   "f_hl_spread": 0.30756901287927313,
+   "f_net_ex_usd_norm": 0.2929995294196811,
+   "f_log_max": -0.2425023033378401,
+   "f_unlabeled_share": 0.1753997441166969,
+   "f_ema10_dev": 0.14235957956160908,
+   "f_co_spread": -0.05774056676215519,
+   "f_log_count": 0.04803178328646469,
+   "f_count_rel30": -0.02928493923915944,
+   "f_log_usd": 0.020863349015708688
+  }
+ }
+}

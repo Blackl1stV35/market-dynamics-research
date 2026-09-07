@@ -1,0 +1,44 @@
+====================================================================================================
+POST-HOC DIAGNOSTICS -- is the small positive gross MOMENTUM or DRIFT?
+====================================================================================================
+symbol        variant        n  long%  mean r_hold  drift term   cov term     total   demeaned   t_dm
+BTCUSDT       CAUSAL_A     661  46.6%     +20.889     -1.422    -0.953   -2.375    -0.411  -0.06   (bp)
+BTCUSDT       CAUSAL_B    1318  47.2%      -1.668     +0.094    -0.070   +0.024    -0.012  -0.01   (bp)
+BTCUSDT       REFERENCE   1338  47.5%      -0.323     +0.016    +0.786   +0.802    +0.741  +1.00   (bp)
+ETHUSDT       CAUSAL_A     663  50.4%     +30.135     +0.227    +6.340   +6.567    +6.994  +0.65   (bp)
+ETHUSDT       CAUSAL_B    1319  50.4%      -1.988     -0.017    +1.026   +1.010    +1.061  +0.93   (bp)
+ETHUSDT       REFERENCE   1339  49.7%      +1.530     -0.008    +0.679   +0.671    +0.653  +0.69   (bp)
+LINKUSDT      CAUSAL_A     348  46.6%     +27.121     -1.870    -8.265  -10.135    -7.921  -0.40   (bp)
+LINKUSDT      CAUSAL_B     702  48.0%      -0.092     +0.004    +4.101   +4.104    +4.057  +1.88   (bp)
+LINKUSDT      REFERENCE    725  49.2%      +0.293     -0.004    +3.725   +3.721    +3.771  +1.91   (bp)
+NEARUSDT      CAUSAL_A     345  47.8%     +38.932     -1.693   +44.112  +42.419   +42.854  +1.80   (bp)
+NEARUSDT      CAUSAL_B     690  48.4%      +3.572     -0.114    -2.013   -2.127    -2.002  -0.75   (bp)
+NEARUSDT      REFERENCE    718  46.0%      +1.900     -0.153    -2.298   -2.451    -2.430  -1.05   (bp)
+ARBUSDT       CAUSAL_A     358  48.0%     +35.891     -1.404   -12.007  -13.410   -12.489  -0.55   (bp)
+ARBUSDT       CAUSAL_B     685  49.1%      +2.230     -0.042    +1.426   +1.384    +1.394  +0.51   (bp)
+ARBUSDT       REFERENCE    712  47.8%      +3.791     -0.170    +2.221   +2.050    +2.150  +1.02   (bp)
+XMRUSDT       CAUSAL_A     342  52.6%      +6.084     +0.320    -0.744   -0.423    -0.891  -0.05   (bp)
+XMRUSDT       CAUSAL_B     709  52.9%      +3.521     +0.204    +4.322   +4.526    +4.159  +1.81   (bp)
+XMRUSDT       REFERENCE    722  53.3%      +3.478     +0.231    +2.355   +2.586    +2.189  +1.05   (bp)
+1000PEPEUSDT  CAUSAL_A     348  49.4%     +35.557     -0.409   +27.158  +26.749   +32.010  +1.18   (bp)
+1000PEPEUSDT  CAUSAL_B     708  49.9%      +3.759     -0.011    +2.831   +2.820    +2.750  +0.95   (bp)
+1000PEPEUSDT  REFERENCE    729  48.6%      +1.535     -0.044    -2.506   -2.550    -2.481  -1.03   (bp)
+
+  POOLED (all 7 symbols), per variant:
+    CAUSAL_A   n  3065  long 48.7%  total +5.956 bp  =  DRIFT -0.835 bp  +  SIGNAL(cov) +6.791 bp   |   after within-year demeaning: +7.425 bp
+    CAUSAL_B   n  6131  long 49.3%  total +1.457 bp  =  DRIFT +0.022 bp  +  SIGNAL(cov) +1.435 bp   |   after within-year demeaning: +1.419 bp
+    REFERENCE  n  6283  long 48.8%  total +0.697 bp  =  DRIFT -0.014 bp  +  SIGNAL(cov) +0.711 bp   |   after within-year demeaning: +0.662 bp
+
+  Q3 -- HOW BIG WOULD THE EFFECT HAVE TO BE?
+     For the sign rule, E[side*r_hold] ~= sqrt(2/pi) * rho * sd(r_hold) when
+     (r_first, r_hold) are jointly ~normal.  Inverting that for the cost gives the
+     correlation the published mechanism would need in order merely to break even:
+       BTCUSDT       sd(r_hold)   31.21 bp,  cost  12.51 bp  ->  needs rho >= +0.5022
+       ETHUSDT       sd(r_hold)   41.49 bp,  cost  14.68 bp  ->  needs rho >= +0.4434
+       LINKUSDT      sd(r_hold)   57.55 bp,  cost  13.84 bp  ->  needs rho >= +0.3014
+       NEARUSDT      sd(r_hold)   70.38 bp,  cost  16.51 bp  ->  needs rho >= +0.2940
+       ARBUSDT       sd(r_hold)   71.24 bp,  cost  14.67 bp  ->  needs rho >= +0.2580
+       XMRUSDT       sd(r_hold)   61.56 bp,  cost  14.21 bp  ->  needs rho >= +0.2894
+       1000PEPEUSDT  sd(r_hold)   76.99 bp,  cost  15.83 bp  ->  needs rho >= +0.2578
+     Observed pooled rho is about +0.03. The break-even rho is an order of
+     magnitude larger on every symbol.
