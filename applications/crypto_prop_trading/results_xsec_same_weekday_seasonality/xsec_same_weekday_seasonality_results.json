@@ -1,0 +1,1863 @@
+{
+ "_citation": {
+  "paper": "Long, Zaremba, Demir, Szczygielski & Vasenin (2020), 'Seasonality in the Cross-Section of Cryptocurrency Returns', Finance Research Letters 35, 101566",
+  "doi": "10.1016/j.frl.2020.101566",
+  "pdf_source": "researchportal.northumbria.ac.uk/ws/files/29237471/1_s2.0_S154461232030235X_main.pdf (fetched + text-extracted 2026-09-08)",
+  "rule_verbatim": "SEAS_{i,t} = (1/20)(R_{i,t-7}+R_{i,t-14}+...+R_{i,t-140}), R = daily log return; rank all coins daily on SEAS, sort into quintiles, long high / short low, equal- and value-weighted",
+  "reported": "EW long-short 0.31%/day (t=2.05); VW 0.43%/day (t=2.06); 151 coins, CoinMarketCap, 2016-08-05..2019-12-16, average 68 coins/day",
+  "costs_in_paper": "NONE.  The paper reports no transaction costs anywhere; 0.31%/0.43% per day are GROSS.",
+  "paper_filters": "at least 20 coins in the cross-section; market value and turnover strictly positive; price > 0.005 USD"
+ },
+ "_fees": {
+  "checked_utc": "2026-09-08",
+  "spot_vip0_maker_taker": "0.100% / 0.100%",
+  "spot_vip0_source": "https://www.binance.com/en/fee/schedule fetched 2026-09-08 (WebFetch): Regular User (VIP 0) Spot Maker/Taker = 0.100% / 0.100%; BNB 25% off -> 0.07500% / 0.07500%.  Charged on the LONG (spot) leg and on the margin-borrow short variant.",
+  "usdm_futures_vip0_maker_taker": "0.0200% / 0.0500%",
+  "usdm_futures_vip0_source": "https://www.binance.com/en/support/faq/detail/360033544231 fetched 2026-09-08 (WebFetch): 'Maker fee 0.02%, Taker fee 0.05%' with the worked example '10,104 * 0.05% = 5.052 USDT' (taker) and '11,104 * 0.02% = 2.2208 USDT' (maker); BNB pays 10% off.  Consistent with this repo's frozen constants of 2026-08-06 and the 2026-09-07 re-verification.  DISCLOSED DISCREPANCY: the fee/schedule page's futures block rendered an ambiguous row 'Standard / 0.095%' (and 0.07125% with BNB) whose product could not be identified from the scrape; the PESSIMISTIC arm therefore uses a 0.095% perp taker fee so that reading is bracketed rather than ignored.",
+  "bnb_discount": "25% spot / 10% USDM futures",
+  "halfspread_source": "data/crypto_xsec_vision/roll_halfspread_cache.json -- Roll (1984) effective half-spread on real 1-minute spot klines from data.binance.vision, 3 days sampled per SYMBOL-YEAR, median per symbol-year, fallback symbol-all-years median, then the global 75th percentile; floored at 1 bp.  Measured 2026-09-08 by fetch_vision_xsec.py stage 'roll'.  The perp leg uses the SPOT Roll half-spread as a (conservative) proxy -- perps on the same coin are typically tighter.",
+  "funding_source": "data/crypto_xsec_vision/um_funding/<SYM>.csv -- real Binance USDT-M funding settlement history from the Vision futures/um/monthly/fundingRate archive (every perp incl. delisted), credited per holding week from the actual settlement timestamps (a SHORT RECEIVES when the rate is positive).  Cross-checked row-exact against the thread's earlier /fapi/v1/fundingRate pull for BTCUSDT.",
+  "borrow_source": "https://www.binance.com/bapi/margin/v1/public/margin/vip/spec/list-all (public, unauthenticated), pulled 2026-09-08, vipLevel '0' dailyInterestRate for 470 assets.  TODAY's floating rates applied to a 2018-2026 backtest -- anachronistic, disclosed, used ONLY in the margin-borrow short variant, never in a gate arm.",
+  "paper_assumption_for_contrast": "Liu, Tsyvinski & Wu (2022) report GROSS returns with no transaction cost, on CoinMarketCap prices (not a single venue), value-weighted by market cap.",
+  "independently_reverified_2026-09-08": "Re-fetched today for THIS candidate, independently of the sibling scripts: binance.com/en/fee/schedule -> Regular User spot maker/taker '0.100% / 0.100%', 'BNB 25% off'; binance.com/en/support/faq/detail/360033544231 -> \"a Regular User's maker fee is 0.02% and a Regular User's taker fee is 0.05%\" with the worked examples '11,104 * 0.02% = 2.2208 USDT' and '10,104 * 0.05% = 5.052 USDT'. Both match the constants frozen in the reused module exactly."
+ },
+ "_prereg": {
+  "K_SEAS": 20,
+  "step": 7,
+  "mom_window": [
+   140,
+   2
+  ],
+  "price_floor": 0.005,
+  "floor_primary": 1000000.0,
+  "min_cross_section": 20,
+  "vol_window": 28,
+  "n_quantiles": 5,
+  "quantile_arms": [
+   3,
+   5,
+   10
+  ],
+  "lag_primary": 0,
+  "lag_arms": [
+   0,
+   1
+  ],
+  "gate_arms": {
+   "GATE-EW": "EW",
+   "GATE-VW": "DV"
+  },
+  "gate_short_mode": "perp",
+  "gate_scenario": "TYPICAL",
+  "bars_per_year": 365.0,
+  "boot_L_days": 28,
+  "boot_L_alt": [
+   7,
+   14,
+   56,
+   91
+  ],
+  "boot_B": 5000,
+  "seed": 20260908,
+  "placebo_draws": 200,
+  "shift_placebos": [
+   1,
+   3
+  ],
+  "bonferroni_alpha": 0.025,
+  "gate_rule": "a gate arm must clear PF CI low > 1.0 AND Sharpe CI low > 0 at TYPICAL costs (gate 4) AND survive dropping its best calendar year (gate 5), AND neither wrong-weekday placebo may reproduce the magnitude"
+ },
+ "_data": {
+  "symbols": 663,
+  "days": 3311,
+  "first": "2017-08-13",
+  "last": "2026-09-05",
+  "excluded_counts": {
+   "leveraged_token": 48,
+   "fiat_or_stable": 10,
+   "stablecoin": 14
+  },
+  "source": "data/crypto_xsec_vision/spot_1d (Binance Vision monthly 1d kline archives, delisted symbols retained); NOT re-fetched"
+ },
+ "_bug_W_weekday": {
+  "rows": 3311,
+  "mapping": {
+   "0": 6,
+   "1": 0,
+   "2": 1,
+   "3": 2,
+   "4": 3,
+   "5": 4,
+   "6": 5
+  },
+  "grid_step_ms": 86400000,
+  "asserted": true
+ },
+ "_bug_L_lookahead": {
+  "probe_days": 12,
+  "worst_offset_d_minus_w": -6,
+  "requirement": "<= -6",
+  "passed": true
+ },
+ "_universe": {
+  "by_year": {
+   "2018": {
+    "days": 365,
+    "mean_elig": 6.750684931506849,
+    "max_elig": 15
+   },
+   "2019": {
+    "days": 365,
+    "mean_elig": 17.50958904109589,
+    "max_elig": 25
+   },
+   "2020": {
+    "days": 366,
+    "mean_elig": 40.185792349726775,
+    "max_elig": 64
+   },
+   "2021": {
+    "days": 365,
+    "mean_elig": 176.37808219178083,
+    "max_elig": 225
+   },
+   "2022": {
+    "days": 365,
+    "mean_elig": 210.0054794520548,
+    "max_elig": 262
+   },
+   "2023": {
+    "days": 365,
+    "mean_elig": 181.35068493150686,
+    "max_elig": 266
+   },
+   "2024": {
+    "days": 366,
+    "mean_elig": 279.4808743169399,
+    "max_elig": 335
+   },
+   "2025": {
+    "days": 365,
+    "mean_elig": 243.34794520547945,
+    "max_elig": 330
+   },
+   "2026": {
+    "days": 248,
+    "mean_elig": 130.15725806451613,
+    "max_elig": 180
+   }
+  },
+  "mean_elig_common": 170.60258358662614,
+  "mean_elig_seas_only": 171.12727963525836,
+  "first_formed_day": "2019-06-23",
+  "paper_mean_coins": 68
+ },
+ "_costs": {
+  "halfspread": {
+   "n_symbol_years": 6630,
+   "direct": 2683,
+   "symbol_fallback": 3937,
+   "global_p75_fallback": 10,
+   "global_p75_bp": 6.644002275273933,
+   "n_valid_days": 6376,
+   "n_days": 8184,
+   "median_bp": 4.136697719692016
+  },
+  "scenarios": {
+   "OPTIMISTIC": {
+    "fee": 0.00045,
+    "spot_fee": 0.00075,
+    "hs_mult": 0.5,
+    "note": "VIP-0 taker with the BNB discount, half the measured Roll half-spread (Roll on 1m bars is an UPPER bound on the quoted spread)."
+   },
+   "TYPICAL": {
+    "fee": 0.0005,
+    "spot_fee": 0.001,
+    "hs_mult": 1.0,
+    "note": "VIP-0 USDT-M taker 0.050% (spot 0.100%) + the measured Roll half-spread. PRIMARY / GATE arm."
+   },
+   "PESSIMISTIC": {
+    "fee": 0.00095,
+    "spot_fee": 0.001,
+    "hs_mult": 2.0,
+    "note": "0.095% perp taker (the ambiguous fee/schedule row) + 2x Roll half-spread standing in for market impact at the assumed size."
+   },
+   "MAKER_FLOOR": {
+    "fee": 0.0002,
+    "spot_fee": 0.001,
+    "hs_mult": 0.0,
+    "note": "VIP-0 MAKER, zero spread paid. NOT gate-eligible: assumes a 100% passive fill of a weekly rebalance in thin alts."
+   },
+   "ZERO_COST": {
+    "fee": 0.0,
+    "spot_fee": 0.0,
+    "hs_mult": 0.0,
+    "note": "DIAGNOSTIC ONLY, never a headline: zero transaction cost (real funding still credited).  Separates 'raw edge that costs eat' from 'no raw edge', and is the paper-comparable GROSS number."
+   }
+  },
+  "assumed_notional_per_leg_usdt": 100000
+ },
+ "_perp": {
+  "spot_syms_with_perp": 476,
+  "funding_rows": 2072107,
+  "funding_symbols": 476,
+  "source": "data/crypto_xsec_vision/um_meta.json + um_funding/ (Binance Vision futures/um archives, delisted perps retained)"
+ },
+ "_bug_O_offbyone": {
+  "day": "2018-12-30",
+  "entry": 3696.71,
+  "exit": 3803.12,
+  "oo_logret": 0.02837854758681351,
+  "cc_logret": 0.02843641786578249,
+  "asserted": true
+ },
+ "_bug_F_funding": {
+  "btc_settlements": 7305,
+  "pct_positive": 0.8588637919233402,
+  "mean_bp": 1.077411485284052,
+  "probe_day": "2022-09-26",
+  "probe_sum_bp": 0.7533,
+  "probe_n_settlements": 3,
+  "asserted": true,
+  "convention": "calc_time in (00:00 day d, 24:00 day d]; short receives when positive"
+ },
+ "_bug_S_survivorship": {
+  "symbols": 663,
+  "symbols_ending_early": 191,
+  "treatment": "terminal day traded and closed at its last finite close; never silently dropped"
+ },
+ "gross_paper_comparable": {
+  "GATE-EW_longQ5": {
+   "label": "GATE-EW long-only (Q5)",
+   "mean_daily": 0.0009559461789021143,
+   "t_nw": 1.0928118126824202,
+   "days": 2528,
+   "mean_ann": 0.34892035529927173
+  },
+  "GATE-VW_longQ5": {
+   "label": "GATE-VW long-only (Q5)",
+   "mean_daily": 0.00032315791467195945,
+   "t_nw": 0.36845445772209096,
+   "days": 2528,
+   "mean_ann": 0.1179526388552652
+  },
+  "GATE-EW_LS_unrestricted": {
+   "label": "SEAS Q5-Q1 EW-weighted (unrestricted short)",
+   "mean_daily": 0.00011697746382176438,
+   "t_nw": 0.32313266762626397,
+   "days": 2528,
+   "mean_ann": 0.042696774294944
+  },
+  "GATE-VW_LS_unrestricted": {
+   "label": "SEAS Q5-Q1 DV-weighted (unrestricted short)",
+   "mean_daily": 0.0006896834883706082,
+   "t_nw": 1.2831042667569488,
+   "days": 2528,
+   "mean_ann": 0.251734473255272
+  },
+  "GATE-EW_LS_perp": {
+   "label": "SEAS Q5-Q1 EW-weighted (perp-restricted short)",
+   "mean_daily": 3.667519925747869e-05,
+   "t_nw": 0.0858458454397958,
+   "days": 2528,
+   "mean_ann": 0.013386447728979723
+  },
+  "GATE-VW_LS_perp": {
+   "label": "SEAS Q5-Q1 DV-weighted (perp-restricted short)",
+   "mean_daily": 0.0005067604466195507,
+   "t_nw": 0.878146141608562,
+   "days": 2528,
+   "mean_ann": 0.18496756301613598
+  }
+ },
+ "gross_by_year": {
+  "EW": {
+   "2019": {
+    "days": 92,
+    "mean_daily": -8.03154159665487e-05,
+    "t_nw": -0.032338525702118454
+   },
+   "2020": {
+    "days": 366,
+    "mean_daily": -0.0011245068268265453,
+    "t_nw": -0.8793650490471727
+   },
+   "2021": {
+    "days": 365,
+    "mean_daily": 0.0004348062806931014,
+    "t_nw": 0.4050808083313618
+   },
+   "2022": {
+    "days": 365,
+    "mean_daily": 0.0003990674144426662,
+    "t_nw": 0.554875877658431
+   },
+   "2023": {
+    "days": 365,
+    "mean_daily": 0.002302833347725476,
+    "t_nw": 3.469465945256486
+   },
+   "2024": {
+    "days": 366,
+    "mean_daily": 0.00024070224020005662,
+    "t_nw": 0.36421895985525543
+   },
+   "2025": {
+    "days": 365,
+    "mean_daily": -0.0013596987011107763,
+    "t_nw": -1.6009575848579083
+   },
+   "2026": {
+    "days": 244,
+    "mean_daily": -9.027671812820663e-05,
+    "t_nw": -0.06460904655176082
+   }
+  },
+  "DV": {
+   "2019": {
+    "days": 92,
+    "mean_daily": 0.000620394253857525,
+    "t_nw": 0.21850919611023353
+   },
+   "2020": {
+    "days": 366,
+    "mean_daily": 0.0002059321692562196,
+    "t_nw": 0.13011164918398802
+   },
+   "2021": {
+    "days": 365,
+    "mean_daily": 0.002163005058377204,
+    "t_nw": 1.1312968225637667
+   },
+   "2022": {
+    "days": 365,
+    "mean_daily": 0.0008193117951658189,
+    "t_nw": 0.7521558241430367
+   },
+   "2023": {
+    "days": 365,
+    "mean_daily": 0.0017619065094192277,
+    "t_nw": 1.6500755597123253
+   },
+   "2024": {
+    "days": 366,
+    "mean_daily": -0.0009094324589930084,
+    "t_nw": -0.8075884121012132
+   },
+   "2025": {
+    "days": 365,
+    "mean_daily": 0.0004275208991352245,
+    "t_nw": 0.3092271919339377
+   },
+   "2026": {
+    "days": 244,
+    "mean_daily": 0.00023048376075447208,
+    "t_nw": 0.12442219801807226
+   }
+  }
+ },
+ "paper_window_overlap": {
+  "days": 77,
+  "first": "2019-06-24",
+  "last": "2019-12-16",
+  "ew_mean_daily": -0.0004227899064113436,
+  "t_nw": -0.16442604011878476
+ },
+ "relaxed_floor_100k_diagnostic": {
+  "first_formed": "2019-06-07",
+  "overall": {
+   "label": "SEAS Q5-Q1 EW, USD 100k floor (gross)",
+   "mean_daily": 0.0001307858062340675,
+   "t_nw": 0.3901478690539176,
+   "days": 2643,
+   "mean_ann": 0.04773681927543464
+  },
+  "by_year": {
+   "2019": {
+    "days": 207,
+    "mean_daily": -0.000800068825877343,
+    "t_nw": -0.4869808694188142
+   },
+   "2020": {
+    "days": 366,
+    "mean_daily": -0.0007358734188371095,
+    "t_nw": -0.5926341928630141
+   },
+   "2021": {
+    "days": 365,
+    "mean_daily": 0.0003987214254982096,
+    "t_nw": 0.39866697554457864
+   },
+   "2022": {
+    "days": 365,
+    "mean_daily": 0.00032203582264368405,
+    "t_nw": 0.4609764186457751
+   },
+   "2023": {
+    "days": 365,
+    "mean_daily": 0.002259373008864947,
+    "t_nw": 3.339698599670333
+   },
+   "2024": {
+    "days": 366,
+    "mean_daily": 0.00025815643801520906,
+    "t_nw": 0.3977535629522291
+   },
+   "2025": {
+    "days": 365,
+    "mean_daily": -0.0013146559362378408,
+    "t_nw": -1.6195452354907638
+   },
+   "2026": {
+    "days": 244,
+    "mean_daily": 0.0003206041833335284,
+    "t_nw": 0.36842357585846175
+   }
+  },
+  "mean_elig": 237.03851963746223
+ },
+ "controls_gross": {
+  "SEAS": {
+   "label": "SEAS      Q5-Q1 EW",
+   "mean_daily": 0.0001278597203389405,
+   "t_nw": 0.35490647582203466,
+   "days": 2528,
+   "mean_ann": 0.046668797923713284
+  },
+  "MOM20W": {
+   "label": "MOM20W    Q5-Q1 EW",
+   "mean_daily": -0.00029752708690695766,
+   "t_nw": -0.5788254694213054,
+   "days": 2528,
+   "mean_ann": -0.10859738672103955
+  },
+  "OTHER": {
+   "label": "OTHER     Q5-Q1 EW",
+   "mean_daily": -0.0008410454090275072,
+   "t_nw": -1.7445378115667227,
+   "days": 2528,
+   "mean_ann": -0.30698157429504014
+  },
+  "SEAS_S1": {
+   "label": "SEAS_S1   Q5-Q1 EW",
+   "mean_daily": -0.000495777728157717,
+   "t_nw": -1.2488093527617061,
+   "days": 2528,
+   "mean_ann": -0.18095887077756673
+  },
+  "SEAS_S3": {
+   "label": "SEAS_S3   Q5-Q1 EW",
+   "mean_daily": -0.0010246514864672032,
+   "t_nw": -2.6393722903245256,
+   "days": 2528,
+   "mean_ann": -0.3739977925605292
+  }
+ },
+ "placebo_permutation": {
+  "draws": 200,
+  "null_mean": -8.41416755300776e-06,
+  "null_ci": [
+   -0.0005943737802113986,
+   0.0005020173418420655
+  ],
+  "real": 0.00011697746382176438,
+  "p_two_sided": 0.72
+ },
+ "gate_arms": {
+  "GATE-EW": {
+   "label": "GATE-EW TYPICAL",
+   "weeks": 2528,
+   "bars": 2528,
+   "trades": 2528,
+   "win_rate": 0.42207278481012656,
+   "total_pnl": -8.715588844742777,
+   "sharpe": -3.0182976465670635,
+   "sharpe_ci": [
+    -3.8617139014144986,
+    -2.160167727651649
+   ],
+   "pf": 0.6322068198605189,
+   "pf_ci": [
+    0.5583642956810075,
+    0.7200052643069363
+   ],
+   "ann_return": -1.2583820919031306,
+   "by_year": {
+    "2019": {
+     "weeks": 92,
+     "bars": 92,
+     "trades": 92,
+     "pnl": -0.7873533602880092,
+     "sharpe": -3.6864558135886685,
+     "pf": 0.5922844957089974,
+     "ann_return": -3.1237388750556887,
+     "win_rate": 0.4891304347826087
+    },
+    "2020": {
+     "weeks": 366,
+     "bars": 366,
+     "trades": 366,
+     "pnl": -0.8270128777477673,
+     "sharpe": -1.422527880180356,
+     "pf": 0.8201830059324916,
+     "ann_return": -0.8247532797211341,
+     "win_rate": 0.4262295081967213
+    },
+    "2021": {
+     "weeks": 365,
+     "bars": 365,
+     "trades": 365,
+     "pnl": -0.7668014726400342,
+     "sharpe": -1.5598193741348119,
+     "pf": 0.7891185828128137,
+     "ann_return": -0.7668014726400342,
+     "win_rate": 0.4849315068493151
+    },
+    "2022": {
+     "weeks": 365,
+     "bars": 365,
+     "trades": 365,
+     "pnl": -1.2161874952238962,
+     "sharpe": -3.7204233110988167,
+     "pf": 0.5958904893045365,
+     "ann_return": -1.2161874952238962,
+     "win_rate": 0.410958904109589
+    },
+    "2023": {
+     "weeks": 365,
+     "bars": 365,
+     "trades": 365,
+     "pnl": -0.6655022155273209,
+     "sharpe": -2.6797887014957698,
+     "pf": 0.6899258952690337,
+     "ann_return": -0.6655022155273209,
+     "win_rate": 0.4575342465753425
+    },
+    "2024": {
+     "weeks": 366,
+     "bars": 366,
+     "trades": 366,
+     "pnl": -1.3520189635179105,
+     "sharpe": -4.933377025123834,
+     "pf": 0.4826315380131978,
+     "ann_return": -1.3483249226339817,
+     "win_rate": 0.4207650273224044
+    },
+    "2025": {
+     "weeks": 365,
+     "bars": 365,
+     "trades": 365,
+     "pnl": -2.0808930646751165,
+     "sharpe": -6.649780655141371,
+     "pf": 0.3840852241826652,
+     "ann_return": -2.0808930646751165,
+     "win_rate": 0.3424657534246575
+    },
+    "2026": {
+     "weeks": 244,
+     "bars": 244,
+     "trades": 244,
+     "pnl": -1.0198193951227223,
+     "sharpe": -4.020226805785811,
+     "pf": 0.5720194560171414,
+     "ann_return": -1.5255495049991543,
+     "win_rate": 0.38114754098360654
+    }
+   },
+   "gate_pass": false,
+   "fluke": {
+    "best_year": 2023,
+    "best_year_pnl": -0.6655022155273209,
+    "total_pnl": -8.715588844742777,
+    "share_of_total": 0.07635768820471038,
+    "sharpe_ex": -3.0957042147824447,
+    "sharpe_ci_ex": [
+     -4.025398019472185,
+     -2.12244760271112
+    ],
+    "pf_ex": 0.6264584899025837,
+    "pf_ci_ex": [
+     0.5457037106188282,
+     0.7262389609732915
+    ],
+    "passed": false
+   },
+   "scenarios": {
+    "OPTIMISTIC": {
+     "sharpe": -2.050957574868242,
+     "sharpe_ci": [
+      -2.8297016007273608,
+      -1.2138829251082386
+     ],
+     "pf": 0.7323511839347616,
+     "pf_ci": [
+      0.6523138664821776,
+      0.8311321865853155
+     ],
+     "ann_return": -0.8549234314979949,
+     "gate_pass": false
+    },
+    "TYPICAL": {
+     "sharpe": -3.0182976465670635,
+     "sharpe_ci": [
+      -3.8617139014144986,
+      -2.160167727651649
+     ],
+     "pf": 0.6322068198605189,
+     "pf_ci": [
+      0.5583642956810075,
+      0.7200052643069363
+     ],
+     "ann_return": -1.2583820919031306,
+     "gate_pass": false
+    },
+    "PESSIMISTIC": {
+     "sharpe": -4.757741667777576,
+     "sharpe_ci": [
+      -5.759232573404195,
+      -3.840299079656419
+     ],
+     "pf": 0.486442454820086,
+     "pf_ci": [
+      0.4213566283991098,
+      0.5594552375127518
+     ],
+     "ann_return": -1.9840683412128615,
+     "gate_pass": false
+    },
+    "MAKER_FLOOR": {
+     "sharpe": -1.4879378250163067,
+     "sharpe_ci": [
+      -2.234952741781134,
+      -0.6517016378584388
+     ],
+     "pf": 0.7977918019879339,
+     "pf_ci": [
+      0.7139487845498829,
+      0.9064226762794595
+     ],
+     "ann_return": -0.6203683959282386,
+     "gate_pass": false
+    },
+    "ZERO_COST": {
+     "sharpe": 0.16344701958116237,
+     "sharpe_ci": [
+      -0.5383760527423597,
+      1.0145752495545624
+     ],
+     "pf": 1.025035638105518,
+     "pf_ci": [
+      0.9213035199664062,
+      1.1637007896192406
+     ],
+     "ann_return": 0.06812906708187588,
+     "gate_pass": false
+    }
+   }
+  },
+  "GATE-VW": {
+   "label": "GATE-VW TYPICAL",
+   "weeks": 2528,
+   "bars": 2528,
+   "trades": 2528,
+   "win_rate": 0.44818037974683544,
+   "total_pnl": -6.873063259993151,
+   "sharpe": -1.7639712211241056,
+   "sharpe_ci": [
+    -2.4847858982580524,
+    -0.9620288631075703
+   ],
+   "pf": 0.7667080120597211,
+   "pf_ci": [
+    0.688181431220668,
+    0.863937021261616
+   ],
+   "ann_return": -0.9923528836619857,
+   "by_year": {
+    "2019": {
+     "weeks": 92,
+     "bars": 92,
+     "trades": 92,
+     "pnl": -0.8977788082462836,
+     "sharpe": -4.537414835505881,
+     "pf": 0.5224129458850972,
+     "ann_return": -3.56183983706406,
+     "win_rate": 0.391304347826087
+    },
+    "2020": {
+     "weeks": 366,
+     "bars": 366,
+     "trades": 366,
+     "pnl": -0.5410034365026597,
+     "sharpe": -0.8268382748682853,
+     "pf": 0.8908583629169071,
+     "ann_return": -0.5395252850368054,
+     "win_rate": 0.47540983606557374
+    },
+    "2021": {
+     "weeks": 365,
+     "bars": 365,
+     "trades": 365,
+     "pnl": -0.0484442693171101,
+     "sharpe": -0.06420984183203918,
+     "pf": 0.9901472490334444,
+     "ann_return": -0.0484442693171101,
+     "win_rate": 0.4767123287671233
+    },
+    "2022": {
+     "weeks": 365,
+     "bars": 365,
+     "trades": 365,
+     "pnl": -1.1185646389277761,
+     "sharpe": -2.652424702142918,
+     "pf": 0.6915198945573288,
+     "ann_return": -1.1185646389277761,
+     "win_rate": 0.43561643835616437
+    },
+    "2023": {
+     "weeks": 365,
+     "bars": 365,
+     "trades": 365,
+     "pnl": -0.6180142049580224,
+     "sharpe": -1.451974132371019,
+     "pf": 0.8053549087915745,
+     "ann_return": -0.6180142049580224,
+     "win_rate": 0.4520547945205479
+    },
+    "2024": {
+     "weeks": 366,
+     "bars": 366,
+     "trades": 366,
+     "pnl": -1.5198317970252229,
+     "sharpe": -3.4263097397469098,
+     "pf": 0.6055673118966329,
+     "ann_return": -1.5156792511317114,
+     "win_rate": 0.43989071038251365
+    },
+    "2025": {
+     "weeks": 365,
+     "bars": 365,
+     "trades": 365,
+     "pnl": -1.1712523896273217,
+     "sharpe": -2.3125787050405786,
+     "pf": 0.7088596286946209,
+     "ann_return": -1.1712523896273217,
+     "win_rate": 0.44931506849315067
+    },
+    "2026": {
+     "weeks": 244,
+     "bars": 244,
+     "trades": 244,
+     "pnl": -0.958173715388755,
+     "sharpe": -2.501106862865726,
+     "pf": 0.6838063980396919,
+     "ann_return": -1.4333336316266212,
+     "win_rate": 0.4098360655737705
+    }
+   },
+   "gate_pass": false,
+   "fluke": {
+    "best_year": 2021,
+    "best_year_pnl": -0.0484442693171101,
+    "total_pnl": -6.873063259993152,
+    "share_of_total": 0.007048424768486471,
+    "sharpe_ex": -2.2026925618174467,
+    "sharpe_ci_ex": [
+     -2.9593168039738877,
+     -1.3926645930330208
+    ],
+    "pf_ex": 0.7219477836039904,
+    "pf_ci_ex": [
+     0.6462904704924738,
+     0.8151887346903789
+    ],
+    "passed": false
+   },
+   "scenarios": {
+    "OPTIMISTIC": {
+     "sharpe": -1.138552081641479,
+     "sharpe_ci": [
+      -1.8401003607139925,
+      -0.36755120216303966
+     ],
+     "pf": 0.8423374506752386,
+     "pf_ci": [
+      0.7584642184527363,
+      0.9454260695628114
+     ],
+     "ann_return": -0.6404370638420569,
+     "gate_pass": false
+    },
+    "TYPICAL": {
+     "sharpe": -1.7639712211241056,
+     "sharpe_ci": [
+      -2.4847858982580524,
+      -0.9620288631075703
+     ],
+     "pf": 0.7667080120597211,
+     "pf_ci": [
+      0.688181431220668,
+      0.863937021261616
+     ],
+     "ann_return": -0.9923528836619857,
+     "gate_pass": false
+    },
+    "PESSIMISTIC": {
+     "sharpe": -2.8942743735505982,
+     "sharpe_ci": [
+      -3.6819985950824594,
+      -2.070988977372882
+     ],
+     "pf": 0.6472914510736854,
+     "pf_ci": [
+      0.5765966588385323,
+      0.7314989124057076
+     ],
+     "ann_return": -1.6282812556376602,
+     "gate_pass": false
+    },
+    "MAKER_FLOOR": {
+     "sharpe": -0.7981388728540837,
+     "sharpe_ci": [
+      -1.4933072201025233,
+      -0.035009039409510154
+     ],
+     "pf": 0.8866667256636366,
+     "pf_ci": [
+      0.7995627495234964,
+      0.9947080907973167
+     ],
+     "ann_return": -0.44904454451141607,
+     "gate_pass": false
+    },
+    "ZERO_COST": {
+     "sharpe": 0.4311273376556853,
+     "sharpe_ci": [
+      -0.2170715234744838,
+      1.1691673478725648
+     ],
+     "pf": 1.0670313195758365,
+     "pf_ci": [
+      0.9683409504322036,
+      1.1940147928309368
+     ],
+     "ann_return": 0.24248218776757738,
+     "gate_pass": false
+    }
+   }
+  }
+ },
+ "gate_arms_bonferroni": {
+  "GATE-EW": {
+   "alpha": 0.025,
+   "sharpe_ci": [
+    -3.978889160611536,
+    -2.042814781364357
+   ],
+   "pf_ci": [
+    0.5484311920585045,
+    0.7341036434825202
+   ],
+   "pass_": false
+  },
+  "GATE-VW": {
+   "alpha": 0.025,
+   "sharpe_ci": [
+    -2.59544132330089,
+    -0.8729517436167664
+   ],
+   "pf_ci": [
+    0.678407196362767,
+    0.8761314730413037
+   ],
+   "pass_": false
+  }
+ },
+ "scoreboard": {
+  "SEAS EW short=perp": {
+   "sharpe": -3.0182976465670635,
+   "sharpe_ci": [
+    -3.8617139014144986,
+    -2.160167727651649
+   ],
+   "pf": 0.6322068198605189,
+   "pf_ci": [
+    0.5583642956810075,
+    0.7200052643069363
+   ],
+   "ann_return": -1.2583820919031306,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW short=unrestricted": {
+   "sharpe": -3.737589828403843,
+   "sharpe_ci": [
+    -4.547065098780451,
+    -2.8881272656748083
+   ],
+   "pf": 0.5804447020377491,
+   "pf_ci": [
+    0.516726251679463,
+    0.6541004481780307
+   ],
+   "ann_return": -1.3258236101723855,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW short=margin": {
+   "sharpe": -5.333169468890171,
+   "sharpe_ci": [
+    -6.20667903790282,
+    -4.429035015858511
+   ],
+   "pf": 0.45535133506606734,
+   "pf_ci": [
+    0.40135599899525426,
+    0.5197218416128154
+   ],
+   "ann_return": -2.03564901343453,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW short=none": {
+   "sharpe": -0.5357264103454449,
+   "sharpe_ci": [
+    -1.2584890436032754,
+    0.3232917916557084
+   ],
+   "pf": 0.923691718978146,
+   "pf_ci": [
+    0.8273782019495607,
+    1.0476968770005528
+   ],
+   "ann_return": -0.4665499189500009,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS DV short=perp": {
+   "sharpe": -1.7639712211241056,
+   "sharpe_ci": [
+    -2.4847858982580524,
+    -0.9620288631075703
+   ],
+   "pf": 0.7667080120597211,
+   "pf_ci": [
+    0.688181431220668,
+    0.863937021261616
+   ],
+   "ann_return": -0.9923528836619857,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS DV short=unrestricted": {
+   "sharpe": -1.908197390216921,
+   "sharpe_ci": [
+    -2.6514258203331846,
+    -1.1847068830684861
+   ],
+   "pf": 0.7516571791265416,
+   "pf_ci": [
+    0.6739742308386633,
+    0.8366673079943233
+   ],
+   "ann_return": -1.0145530340432327,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS DV short=margin": {
+   "sharpe": -2.8917984419336777,
+   "sharpe_ci": [
+    -3.6838129594496882,
+    -2.1169579571133332
+   ],
+   "pf": 0.6476087953348001,
+   "pf_ci": [
+    0.5764963540016184,
+    0.7247272727752617
+   ],
+   "ann_return": -1.5927955542751333,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS DV short=none": {
+   "sharpe": -0.6856347140813047,
+   "sharpe_ci": [
+    -1.3145668522528513,
+    0.049165435263593744
+   ],
+   "pf": 0.9019018162252141,
+   "pf_ci": [
+    0.8189084917414722,
+    1.0071543926063347
+   ],
+   "ann_return": -0.6174816847522151,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW long leg only": {
+   "sharpe": -0.5357264103454449,
+   "sharpe_ci": [
+    -1.2584890436032754,
+    0.3232917916557084
+   ],
+   "pf": 0.923691718978146,
+   "pf_ci": [
+    0.8273782019495607,
+    1.0476968770005528
+   ],
+   "ann_return": -0.4665499189500009,
+   "gate_pass": false
+  },
+  "SEAS EW short leg only": {
+   "sharpe": -0.8840144256031831,
+   "sharpe_ci": [
+    -1.6314224227329397,
+    -0.1843542842358138
+   ],
+   "pf": 0.8757429923989631,
+   "pf_ci": [
+    0.7865456757756959,
+    0.9722618131954922
+   ],
+   "ann_return": -0.7918321729531295,
+   "gate_pass": false
+  },
+  "SEAS EW lag=1": {
+   "sharpe": -3.3881534369981026,
+   "sharpe_ci": [
+    -4.184424845380755,
+    -2.6529396462568933
+   ],
+   "pf": 0.5763827341692891,
+   "pf_ci": [
+    0.5050995895197392,
+    0.6562679296629369
+   ],
+   "ann_return": -1.5007646380775155,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS DV lag=1": {
+   "sharpe": -2.365688562291709,
+   "sharpe_ci": [
+    -3.2095600997226694,
+    -1.5540665958207818
+   ],
+   "pf": 0.6968502551934814,
+   "pf_ci": [
+    0.6097938133667037,
+    0.7904036636618824
+   ],
+   "ann_return": -1.3374727873543721,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW nq=3": {
+   "sharpe": -3.041549445633325,
+   "sharpe_ci": [
+    -3.893420204106501,
+    -2.2339423397679634
+   ],
+   "pf": 0.6201472953828809,
+   "pf_ci": [
+    0.5488674117888743,
+    0.7061394104996183
+   ],
+   "ann_return": -1.0357819574749596,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW nq=5": {
+   "sharpe": -3.0182976465670635,
+   "sharpe_ci": [
+    -3.8617139014144986,
+    -2.160167727651649
+   ],
+   "pf": 0.6322068198605189,
+   "pf_ci": [
+    0.5583642956810075,
+    0.7200052643069363
+   ],
+   "ann_return": -1.2583820919031306,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW nq=10": {
+   "sharpe": -2.232443944041215,
+   "sharpe_ci": [
+    -2.9783109682320466,
+    -1.44770558226119
+   ],
+   "pf": 0.7061651635335867,
+   "pf_ci": [
+    0.6276400484329654,
+    0.7983874426726019
+   ],
+   "ann_return": -1.3224878348592026,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW perp-both-legs": {
+   "sharpe": -2.4868415454074313,
+   "sharpe_ci": [
+    -3.3948243522937434,
+    -1.6579436865828665
+   ],
+   "pf": 0.6758060213445712,
+   "pf_ci": [
+    0.5918914035009863,
+    0.7682056841984869
+   ],
+   "ann_return": -0.9937641554617629,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS DV perp-both-legs": {
+   "sharpe": -1.1501937711004364,
+   "sharpe_ci": [
+    -1.855627461765548,
+    -0.4454721837699881
+   ],
+   "pf": 0.8375759268374809,
+   "pf_ci": [
+    0.7533523755032456,
+    0.9333085186989476
+   ],
+   "ann_return": -0.6403294150169053,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW floor=1M": {
+   "sharpe": -3.0182976465670635,
+   "sharpe_ci": [
+    -3.8617139014144986,
+    -2.160167727651649
+   ],
+   "pf": 0.6322068198605189,
+   "pf_ci": [
+    0.5583642956810075,
+    0.7200052643069363
+   ],
+   "ann_return": -1.2583820919031306,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW floor=5M": {
+   "sharpe": -2.401702948146046,
+   "sharpe_ci": [
+    -3.2270302593258,
+    -1.6094206257564512
+   ],
+   "pf": 0.6995421950756762,
+   "pf_ci": [
+    0.6188864744197682,
+    0.7871111790608493
+   ],
+   "ann_return": -1.1212288784549633,
+   "gate_pass": false,
+   "days": 2293
+  },
+  "SEAS EW floor=25M": {
+   "sharpe": -2.797734163705461,
+   "sharpe_ci": [
+    -3.7153573173503114,
+    -1.8884940736569715
+   ],
+   "pf": 0.6706145550874569,
+   "pf_ci": [
+    0.5885459808430413,
+    0.7628421163122778
+   ],
+   "ann_return": -1.470323727692996,
+   "gate_pass": false,
+   "days": 1482
+  },
+  "SEAS EW top30 by DV": {
+   "sharpe": -1.7775929851218715,
+   "sharpe_ci": [
+    -2.4557974632452035,
+    -1.0820324266570718
+   ],
+   "pf": 0.7738216884137505,
+   "pf_ci": [
+    0.7023282491123632,
+    0.8558725625112549
+   ],
+   "ann_return": -1.0880324579843779,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW top30 by DV (ZERO_COST)": {
+   "sharpe": 0.13683025352891995,
+   "sharpe_ci": [
+    -0.4917076397079647,
+    0.8403495195143452
+   ],
+   "pf": 1.0199802816371089,
+   "pf_ci": [
+    0.9313252313197687,
+    1.12889129569896
+   ],
+   "ann_return": 0.08372208616041923,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW top50 by DV": {
+   "sharpe": -2.223804148596793,
+   "sharpe_ci": [
+    -2.897643530966211,
+    -1.4639705162422534
+   ],
+   "pf": 0.7214903662959503,
+   "pf_ci": [
+    0.6545782060584006,
+    0.8067026110404084
+   ],
+   "ann_return": -1.1785326713590625,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW top50 by DV (ZERO_COST)": {
+   "sharpe": 0.06616508222502601,
+   "sharpe_ci": [
+    -0.5475199066828609,
+    0.8250852906050549
+   ],
+   "pf": 1.0097840637840862,
+   "pf_ci": [
+    0.9226183198693646,
+    1.128644934529624
+   ],
+   "ann_return": 0.03505464070243615,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW top100 by DV": {
+   "sharpe": -2.634982270005215,
+   "sharpe_ci": [
+    -3.372709200336019,
+    -1.852423014356748
+   ],
+   "pf": 0.6782417501787897,
+   "pf_ci": [
+    0.6099522384511465,
+    0.7621447890439937
+   ],
+   "ann_return": -1.1801105966380983,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW top100 by DV (ZERO_COST)": {
+   "sharpe": 0.1983335242614978,
+   "sharpe_ci": [
+    -0.43923080350051297,
+    0.9966874655262903
+   ],
+   "pf": 1.0296430623051533,
+   "pf_ci": [
+    0.9371171998565494,
+    1.157958317974854
+   ],
+   "ann_return": 0.0888060980307672,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW cost=OPTIMISTIC": {
+   "sharpe": -2.050957574868242,
+   "sharpe_ci": [
+    -2.8297016007273608,
+    -1.2138829251082386
+   ],
+   "pf": 0.7323511839347616,
+   "pf_ci": [
+    0.6523138664821776,
+    0.8311321865853155
+   ],
+   "ann_return": -0.8549234314979949,
+   "gate_pass": false
+  },
+  "SEAS EW cost=TYPICAL": {
+   "sharpe": -3.0182976465670635,
+   "sharpe_ci": [
+    -3.8617139014144986,
+    -2.160167727651649
+   ],
+   "pf": 0.6322068198605189,
+   "pf_ci": [
+    0.5583642956810075,
+    0.7200052643069363
+   ],
+   "ann_return": -1.2583820919031306,
+   "gate_pass": false
+  },
+  "SEAS EW cost=PESSIMISTIC": {
+   "sharpe": -4.757741667777576,
+   "sharpe_ci": [
+    -5.759232573404195,
+    -3.840299079656419
+   ],
+   "pf": 0.486442454820086,
+   "pf_ci": [
+    0.4213566283991098,
+    0.5594552375127518
+   ],
+   "ann_return": -1.9840683412128615,
+   "gate_pass": false
+  },
+  "SEAS EW cost=MAKER_FLOOR": {
+   "sharpe": -1.4879378250163067,
+   "sharpe_ci": [
+    -2.234952741781134,
+    -0.6517016378584388
+   ],
+   "pf": 0.7977918019879339,
+   "pf_ci": [
+    0.7139487845498829,
+    0.9064226762794595
+   ],
+   "ann_return": -0.6203683959282386,
+   "gate_pass": false
+  },
+  "SEAS EW cost=ZERO_COST": {
+   "sharpe": 0.16344701958116237,
+   "sharpe_ci": [
+    -0.5383760527423597,
+    1.0145752495545624
+   ],
+   "pf": 1.025035638105518,
+   "pf_ci": [
+    0.9213035199664062,
+    1.1637007896192406
+   ],
+   "ann_return": 0.06812906708187588,
+   "gate_pass": false
+  },
+  "SEAS_K10 EW perp": {
+   "sharpe": -2.5722780797629,
+   "sharpe_ci": [
+    -3.4940805926689515,
+    -1.6185110834138792
+   ],
+   "pf": 0.6711184870393141,
+   "pf_ci": [
+    0.5860941664277924,
+    0.7776095323065325
+   ],
+   "ann_return": -1.1269259004449141,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEASW (winsorised) EW perp": {
+   "sharpe": -3.0182976465670635,
+   "sharpe_ci": [
+    -3.8617139014144986,
+    -2.160167727651649
+   ],
+   "pf": 0.6322068198605189,
+   "pf_ci": [
+    0.5583642956810075,
+    0.7200052643069363
+   ],
+   "ann_return": -1.2583820919031306,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "MOM20W EW perp": {
+   "sharpe": -0.5127423220499159,
+   "sharpe_ci": [
+    -1.1834551308159558,
+    0.21869001149580986
+   ],
+   "pf": 0.9253424371985014,
+   "pf_ci": [
+    0.8367693289370665,
+    1.0333388106676786
+   ],
+   "ann_return": -0.26275456280429826,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "OTHER EW perp": {
+   "sharpe": -1.8513686643455178,
+   "sharpe_ci": [
+    -2.6167027391155098,
+    -1.0700152546337156
+   ],
+   "pf": 0.7562336152069347,
+   "pf_ci": [
+    0.6743076196727507,
+    0.851505322764118
+   ],
+   "ann_return": -0.8903259196762635,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS_S1 EW perp": {
+   "sharpe": -3.4200594976834213,
+   "sharpe_ci": [
+    -4.215615868332093,
+    -2.70582127235727
+   ],
+   "pf": 0.5756201937408254,
+   "pf_ci": [
+    0.5031882731599047,
+    0.6543842521444375
+   ],
+   "ann_return": -1.5050053450292418,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS_S3 EW perp": {
+   "sharpe": -3.9284514642500685,
+   "sharpe_ci": [
+    -4.7471580960517015,
+    -3.142119158353933
+   ],
+   "pf": 0.5468481846375796,
+   "pf_ci": [
+    0.48574340086552237,
+    0.6210962361810709
+   ],
+   "ann_return": -1.6213357556992558,
+   "gate_pass": false,
+   "days": 2528
+  },
+  "SEAS EW perp (common sample)": {
+   "sharpe": -3.0024132926321476,
+   "sharpe_ci": [
+    -3.8343175260206226,
+    -2.1670375700504367
+   ],
+   "pf": 0.6336760956490758,
+   "pf_ci": [
+    0.5605003592582861,
+    0.7198767095087647
+   ],
+   "ann_return": -1.2543080852833286,
+   "gate_pass": false,
+   "days": 2528
+  }
+ },
+ "bootstrap_block_sensitivity": {
+  "28": {
+   "sharpe_ci": [
+    -3.8617139014144986,
+    -2.160167727651649
+   ],
+   "pf_ci": [
+    0.5583642956810075,
+    0.7200052643069363
+   ],
+   "pass_": false
+  },
+  "7": {
+   "sharpe_ci": [
+    -3.780708910997353,
+    -2.269980145227184
+   ],
+   "pf_ci": [
+    0.5638716529600549,
+    0.7079039687755067
+   ],
+   "pass_": false
+  },
+  "14": {
+   "sharpe_ci": [
+    -3.805863531272582,
+    -2.2236953681913394
+   ],
+   "pf_ci": [
+    0.5619325590488089,
+    0.7142399372907366
+   ],
+   "pass_": false
+  },
+  "56": {
+   "sharpe_ci": [
+    -4.01875821656967,
+    -2.056653965678965
+   ],
+   "pf_ci": [
+    0.5480208719112073,
+    0.7326513297620441
+   ],
+   "pass_": false
+  },
+  "91": {
+   "sharpe_ci": [
+    -4.1611852330211105,
+    -1.964604422860672
+   ],
+   "pf_ci": [
+    0.5382096444902593,
+    0.7425634652411666
+   ],
+   "pass_": false
+  }
+ },
+ "weekday_decomposition": {
+  "Sun": {
+   "days": 361,
+   "gross_mean": -0.0006098568703325558,
+   "net_mean": -0.004146508866840207
+  },
+  "Mon": {
+   "days": 362,
+   "gross_mean": 0.0006072313071298301,
+   "net_mean": -0.0029036988235964884
+  },
+  "Tue": {
+   "days": 361,
+   "gross_mean": -0.0007832230922955847,
+   "net_mean": -0.004345272232350284
+  },
+  "Wed": {
+   "days": 360,
+   "gross_mean": 0.0014089414935793138,
+   "net_mean": -0.002027665111234691
+  },
+  "Thu": {
+   "days": 361,
+   "gross_mean": -0.001371503788344143,
+   "net_mean": -0.004846219852014123
+  },
+  "Fri": {
+   "days": 361,
+   "gross_mean": 0.0017431855194104302,
+   "net_mean": -0.001695352257501211
+  },
+  "Sat": {
+   "days": 362,
+   "gross_mean": -0.0007336933855050169,
+   "net_mean": -0.004164226304457338
+  }
+ },
+ "fama_macbeth": {
+  "[1] SEAS": {
+   "b0": {
+    "mean": -2.55569698683844e-05,
+    "t_nw": -0.19378303364847294
+   },
+   "days": 2527
+  },
+  "[2] SEAS+MOM20W": {
+   "b0": {
+    "mean": 0.00015797878217682737,
+    "t_nw": 1.2789558268090535
+   },
+   "b1": {
+    "mean": -0.0005421232823235648,
+    "t_nw": -2.7395459755342677
+   },
+   "days": 2527
+  },
+  "[3] SEAS+MOM20W+OTHER": {
+   "b0": {
+    "mean": 3.232080630100335e-05,
+    "t_nw": 0.29524397210396225
+   },
+   "b1": {
+    "mean": -0.00023562350589911995,
+    "t_nw": -2.4034221098332065
+   },
+   "b2": {
+    "mean": -0.0002815970231699315,
+    "t_nw": -2.8666415669901606
+   },
+   "days": 2527
+  },
+  "[4] SEAS+MOM+OTHER+lnDV+RVOL+ILLIQ": {
+   "b0": {
+    "mean": 9.282792044103736e-05,
+    "t_nw": 0.8464205744959059
+   },
+   "b1": {
+    "mean": -1.1293779390673968e-05,
+    "t_nw": -0.12085580706570663
+   },
+   "b2": {
+    "mean": -6.516975840113611e-05,
+    "t_nw": -0.7020322948521991
+   },
+   "b3": {
+    "mean": 0.00016478825865763518,
+    "t_nw": 1.0187678257167825
+   },
+   "b4": {
+    "mean": -0.0017682681923774188,
+    "t_nw": -7.7838443400841
+   },
+   "b5": {
+    "mean": 0.00046084230759242336,
+    "t_nw": 2.3512135095332485
+   },
+   "days": 2527
+  }
+ },
+ "delisting_sensitivity": {
+  "days_with_delisting": 30,
+  "days": 2528,
+  "n_terminal_long": 36,
+  "n_terminal_short": 20,
+  "mean_terminal_long": -0.02222501047162325,
+  "mean_terminal_short": 0.008091270846476355,
+  "excluded": {
+   "sharpe": -3.0116561365781966,
+   "sharpe_ci": [
+    -3.860102054436487,
+    -2.129533774641685
+   ],
+   "pf": 0.6325473760986492,
+   "pf_ci": [
+    0.5595852821689373,
+    0.7257552888428499
+   ],
+   "gate_pass": false
+  }
+ },
+ "_bug_P_power": {
+  "oracle": {
+   "label": "[P1] ORACLE (deliberate look-ahead, EW Q5-Q1)",
+   "mean_daily": 0.10368633265032966,
+   "t_nw": 65.63015785415263,
+   "days": 2527,
+   "mean_ann": 37.845511417370325
+  },
+  "reversal_1d": {
+   "gross": {
+    "label": "[P2] 1-day reversal (long loser, EW Q5-Q1)",
+    "mean_daily": 0.0012440957926458946,
+    "t_nw": 2.6876400314675193,
+    "days": 2528,
+    "mean_ann": 0.4540949643157515
+   },
+   "net": {
+    "sharpe": -1.9229639381331176,
+    "sharpe_ci": [
+     -2.6037747591099256,
+     -1.223301853423443
+    ],
+    "pf": 0.7525581167103869,
+    "pf_ci": [
+     0.6791963821932544,
+     0.8351149880559227
+    ],
+    "gate_pass": false
+   }
+  },
+  "sign_flipped": {
+   "label": "[P3] SEAS with the sign REVERSED (long LOW SEAS)",
+   "mean_daily": -0.00011697746382176473,
+   "t_nw": -0.3231326676262644,
+   "days": 2528,
+   "mean_ann": -0.042696774294944125
+  },
+  "seas_distribution": {
+   "n": 455618,
+   "mean": -0.0005750283156881417,
+   "sd": 0.014642355600391708,
+   "p1": -0.03447375006873909,
+   "p99": 0.03987495158655809,
+   "paper_mean": 0.0,
+   "paper_sd": 0.023
+  }
+ },
+ "_bug_R_reuse": {
+  "max_abs_diff": 0.0,
+  "days": 2528,
+  "asserted": true
+ },
+ "_bug_D_double_count": {
+  "coins": 605,
+  "max_rel_error": 4.574118861455645e-14
+ },
+ "_bug_C_costs": {
+  "gross_daily": 3.667519925747869e-05,
+  "cost_daily_typical": 0.0036342771479041264,
+  "funding_daily": 0.00014997977904903064,
+  "mean_turnover_per_day": 3.167354559258239,
+  "breakeven_cost_per_unit_turnover_bp": 0.5893087585060953
+ },
+ "concentration": {
+  "total": -8.715588844742777,
+  "top10_days": 0.9490565548679892,
+  "top10_share": -0.10889184560839603,
+  "worst10_days": -1.1015974385248384,
+  "hill": {
+   "0.05": {
+    "k": 126,
+    "threshold": 0.0456154272814029,
+    "alpha": 3.1707828132194327,
+    "se": 0.28247578416519875,
+    "ci": [
+     2.617130276255643,
+     3.724435350183222
+    ],
+    "infinite_variance_suspected": false,
+    "variance_undefined_not_excluded": false
+   },
+   "0.1": {
+    "k": 252,
+    "threshold": 0.03407098887852327,
+    "alpha": 2.732929397917573,
+    "se": 0.17215836994255668,
+    "ci": [
+     2.395498992830162,
+     3.070359803004984
+    ],
+    "infinite_variance_suspected": false,
+    "variance_undefined_not_excluded": false
+   }
+  }
+ },
+ "_verdict": {
+  "clears_bar": false,
+  "gate_arms_clearing": [],
+  "placebo_flag": false,
+  "headline_arm": "GATE-EW (SEAS Q5-Q1, equal-weighted, perp-restricted short, lag 0, TYPICAL costs)",
+  "sharpe": -3.0182976465670635,
+  "sharpe_ci": [
+   -3.8617139014144986,
+   -2.160167727651649
+  ],
+  "pf": 0.6322068198605189,
+  "pf_ci": [
+   0.5583642956810075,
+   0.7200052643069363
+  ],
+  "ann_return": -1.2583820919031306,
+  "by_year": {
+   "2019": {
+    "weeks": 92,
+    "bars": 92,
+    "trades": 92,
+    "pnl": -0.7873533602880092,
+    "sharpe": -3.6864558135886685,
+    "pf": 0.5922844957089974,
+    "ann_return": -3.1237388750556887,
+    "win_rate": 0.4891304347826087
+   },
+   "2020": {
+    "weeks": 366,
+    "bars": 366,
+    "trades": 366,
+    "pnl": -0.8270128777477673,
+    "sharpe": -1.422527880180356,
+    "pf": 0.8201830059324916,
+    "ann_return": -0.8247532797211341,
+    "win_rate": 0.4262295081967213
+   },
+   "2021": {
+    "weeks": 365,
+    "bars": 365,
+    "trades": 365,
+    "pnl": -0.7668014726400342,
+    "sharpe": -1.5598193741348119,
+    "pf": 0.7891185828128137,
+    "ann_return": -0.7668014726400342,
+    "win_rate": 0.4849315068493151
+   },
+   "2022": {
+    "weeks": 365,
+    "bars": 365,
+    "trades": 365,
+    "pnl": -1.2161874952238962,
+    "sharpe": -3.7204233110988167,
+    "pf": 0.5958904893045365,
+    "ann_return": -1.2161874952238962,
+    "win_rate": 0.410958904109589
+   },
+   "2023": {
+    "weeks": 365,
+    "bars": 365,
+    "trades": 365,
+    "pnl": -0.6655022155273209,
+    "sharpe": -2.6797887014957698,
+    "pf": 0.6899258952690337,
+    "ann_return": -0.6655022155273209,
+    "win_rate": 0.4575342465753425
+   },
+   "2024": {
+    "weeks": 366,
+    "bars": 366,
+    "trades": 366,
+    "pnl": -1.3520189635179105,
+    "sharpe": -4.933377025123834,
+    "pf": 0.4826315380131978,
+    "ann_return": -1.3483249226339817,
+    "win_rate": 0.4207650273224044
+   },
+   "2025": {
+    "weeks": 365,
+    "bars": 365,
+    "trades": 365,
+    "pnl": -2.0808930646751165,
+    "sharpe": -6.649780655141371,
+    "pf": 0.3840852241826652,
+    "ann_return": -2.0808930646751165,
+    "win_rate": 0.3424657534246575
+   },
+   "2026": {
+    "weeks": 244,
+    "bars": 244,
+    "trades": 244,
+    "pnl": -1.0198193951227223,
+    "sharpe": -4.020226805785811,
+    "pf": 0.5720194560171414,
+    "ann_return": -1.5255495049991543,
+    "win_rate": 0.38114754098360654
+   }
+  },
+  "fluke": {
+   "best_year": 2023,
+   "best_year_pnl": -0.6655022155273209,
+   "total_pnl": -8.715588844742777,
+   "share_of_total": 0.07635768820471038,
+   "sharpe_ex": -3.0957042147824447,
+   "sharpe_ci_ex": [
+    -4.025398019472185,
+    -2.12244760271112
+   ],
+   "pf_ex": 0.6264584899025837,
+   "pf_ci_ex": [
+    0.5457037106188282,
+    0.7262389609732915
+   ],
+   "passed": false
+  },
+  "vw_arm": {
+   "sharpe": -1.7639712211241056,
+   "sharpe_ci": [
+    -2.4847858982580524,
+    -0.9620288631075703
+   ],
+   "pf": 0.7667080120597211,
+   "pf_ci": [
+    0.688181431220668,
+    0.863937021261616
+   ],
+   "fluke": {
+    "best_year": 2021,
+    "best_year_pnl": -0.0484442693171101,
+    "total_pnl": -6.873063259993152,
+    "share_of_total": 0.007048424768486471,
+    "sharpe_ex": -2.2026925618174467,
+    "sharpe_ci_ex": [
+     -2.9593168039738877,
+     -1.3926645930330208
+    ],
+    "pf_ex": 0.7219477836039904,
+    "pf_ci_ex": [
+     0.6462904704924738,
+     0.8151887346903789
+    ],
+    "passed": false
+   }
+  }
+ },
+ "_meta": {
+  "run_utc": "2026-09-07T23:00:10.337308+00:00",
+  "seconds": 253.78377318382263,
+  "script": "paper_candidate_xsec_same_weekday_seasonality.py"
+ }
+}

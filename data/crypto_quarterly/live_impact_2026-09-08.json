@@ -1,0 +1,40 @@
+{
+ "measured_utc": "2026-09-07T22:21:12.848625+00:00",
+ "notional": 100000,
+ "BTCUSDT_260925": {
+  "contractType": "CURRENT_QUARTER",
+  "buy_impact": 0.0004310725418448983,
+  "sell_impact": 0.00020531847354249454,
+  "best_bid": 79210.8,
+  "best_ask": 79210.9
+ },
+ "ETHUSDT_260925": {
+  "contractType": "CURRENT_QUARTER",
+  "buy_impact": 0.0006958524530189006,
+  "sell_impact": 0.0005185058642440109,
+  "best_bid": 2490.05,
+  "best_ask": 2490.47
+ },
+ "BTCUSDT_261225": {
+  "contractType": "NEXT_QUARTER",
+  "buy_impact": 0.000496516519132313,
+  "sell_impact": 0.0005614054985383145,
+  "best_bid": 80074.3,
+  "best_ask": 80089.5
+ },
+ "ETHUSDT_261225": {
+  "contractType": "NEXT_QUARTER",
+  "buy_impact": 0.000850971841276445,
+  "sell_impact": 0.0009756168172359004,
+  "best_bid": 2509.1,
+  "best_ask": 2509.94
+ },
+ "BTCUSDT_spot": {
+  "buy_impact": 6.323917500772325e-08,
+  "sell_impact": 6.323917511874555e-08
+ },
+ "ETHUSDT_spot": {
+  "buy_impact": 0.0001568050412942985,
+  "sell_impact": 2.0118174155481228e-06
+ }
+}

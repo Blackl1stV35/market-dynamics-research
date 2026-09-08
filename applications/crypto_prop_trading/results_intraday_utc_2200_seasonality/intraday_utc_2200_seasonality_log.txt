@@ -1,0 +1,312 @@
+================================================================================================================
+22:00-00:00 UTC INTRADAY SEASONALITY WINDOW  (Padysak & Vojtko 2022, SSRN 4081000) -- full-rigor test
+run_utc = 2026-09-07T23:19:46.170714+00:00
+================================================================================================================
+
+HALF-SPREADS (REUSED AS DATA from problem7_statarb_perpbasis/results/cost_model.json)
+  BTCUSDT   Roll spot  0.91 bp  perp  1.25 bp   | quoted-today spot  0.00 bp  perp  0.01 bp
+  ETHUSDT   Roll spot  1.78 bp  perp  2.34 bp   | quoted-today spot  0.03 bp  perp  0.03 bp
+  BNBUSDT   Roll spot  1.17 bp  perp  1.40 bp   | quoted-today spot  0.16 bp  perp  0.16 bp
+  DOGEUSDT  Roll spot  3.63 bp  perp  2.09 bp   | quoted-today spot  0.72 bp  perp  0.72 bp
+
+PRE-REGISTERED COST FLOOR at 365 round trips/yr (fees only, before spread):
+    spot taker 0.100%/side     ->  73.00 %/yr     (paper GROSS claim: 33 %/yr)
+    perp taker 0.050%/side     ->  36.50 %/yr     (paper GROSS claim: 33 %/yr)
+    perp maker 0.020%/side     ->  14.60 %/yr     (paper GROSS claim: 33 %/yr)
+
+----------------------------------------------------------------------------------------------------------------
+[DQ] DATA INTEGRITY
+----------------------------------------------------------------------------------------------------------------
+  BTCUSDT_perp           n=48912 2021-01-01 00..2026-07-31 23 missing_h= 0 maxgap=1h badpx=0 ohlc_viol=0
+  BTCUSDT_spot           n=48898 2021-01-01 00..2026-07-31 23 missing_h=14 maxgap=5h badpx=0 ohlc_viol=0
+  BTCUSDT_funding        n= 6210 2020-12-31..2026-08-31 hours=[0, 8, 16] non8h=0 offset<=47ms mean=+0.992bp/8h
+  ETHUSDT_perp           n=48912 2021-01-01 00..2026-07-31 23 missing_h= 0 maxgap=1h badpx=0 ohlc_viol=0
+  ETHUSDT_spot           n=48898 2021-01-01 00..2026-07-31 23 missing_h=14 maxgap=5h badpx=0 ohlc_viol=0
+  ETHUSDT_funding        n= 6210 2020-12-31..2026-08-31 hours=[0, 8, 16] non8h=0 offset<=47ms mean=+1.058bp/8h
+  BNBUSDT_perp           n=48912 2021-01-01 00..2026-07-31 23 missing_h= 0 maxgap=1h badpx=0 ohlc_viol=0
+  BNBUSDT_spot           n=48898 2021-01-01 00..2026-07-31 23 missing_h=14 maxgap=5h badpx=0 ohlc_viol=0
+  BNBUSDT_funding        n= 6117 2020-12-31..2026-07-31 hours=[0, 8, 16] non8h=0 offset<=47ms mean=-0.051bp/8h
+  DOGEUSDT_perp          n=48912 2021-01-01 00..2026-07-31 23 missing_h= 0 maxgap=1h badpx=0 ohlc_viol=0
+  DOGEUSDT_spot          n=48898 2021-01-01 00..2026-07-31 23 missing_h=14 maxgap=5h badpx=0 ohlc_viol=0
+  DOGEUSDT_funding       n= 6117 2020-12-31..2026-07-31 hours=[0, 8, 16] non8h=0 offset<=47ms mean=+1.168bp/8h
+  22:00 UTC hour quote volume on BTCUSDT perp: median 341.9 M USDT, 5th pct 104.7 M -> the assumed USD 100,000 trade is 0.0292% of that hour's volume; the PESSIMISTIC 2x-Roll arm covers impact at that size.
+
+================================================================================================================
+HEADLINE / GATE CELL: ARM-A  BTCUSDT perp  enter 22:00 UTC open -> exit 00:00 UTC open  (2h hold), scenario TYPICAL, funding PAY_BOUNDARY
+================================================================================================================
+
+  all cost scenarios on the gate instrument (gradeable arms first):
+  ARM-A BTC perp OPTIMISTIC                              Sharpe  -2.206 CI[-3.129,-1.446]  PF  0.699 CI[0.603,0.792]  n  2037  win  40.8%  annR   -35.81%  gate=FAIL
+  ARM-A BTC perp TYPICAL                                 Sharpe  -2.712 CI[-3.654,-1.946]  PF  0.645 CI[0.555,0.731]  n  2037  win  39.2%  annR   -44.03%  gate=FAIL
+  ARM-A BTC perp PESSIMISTIC                             Sharpe  -5.302 CI[-6.434,-4.473]  PF  0.431 CI[0.364,0.493]  n  2037  win  30.8%  annR   -85.96%  gate=FAIL
+  ARM-A BTC perp MAKER_FLOOR   [NON-GRADEABLE]           Sharpe  -0.800 CI[-1.686,-0.038]  PF  0.878 CI[0.759,0.994]  n  2037  win  45.9%  annR   -12.99%  gate=FAIL
+  ARM-A BTC perp QUOTED_TODAY   [NON-GRADEABLE]          Sharpe  -2.154 CI[-3.077,-1.395]  PF  0.705 CI[0.608,0.799]  n  2037  win  41.0%  annR   -34.98%  gate=FAIL
+  ARM-A BTC perp ZERO_COST   [NON-GRADEABLE]             Sharpe  +0.099 CI[-0.778,+0.879]  PF  1.016 CI[0.880,1.154]  n  2037  win  49.7%  annR    +1.61%  gate=FAIL
+    round-trip cost on the gate arm = 12.51 bp -> 45.66 %/yr at 365 trades; gross ann. return = +5.02 %/yr; funding drag = +3.41 %/yr
+    BREAK-EVEN round-trip cost (gross minus funding, per trade) = +0.440 bp; TYPICAL charges 12.51 bp.
+
+----------------------------------------------------------------------------------------------------------------
+GATE 4 (both 95% block-bootstrap CIs exclude breakeven) and GATE 5 (fluke check)
+----------------------------------------------------------------------------------------------------------------
+  gate 4: Sharpe CI low -3.6541 > 0 ? False   PF CI low 0.5550 > 1.0 ? False   -> gate4 = FAIL
+  gate 5: best calendar year = 2023 (P&L -22.61%); excluded -> Sharpe -2.871 CI[-3.954,-2.042]  PF 0.636 CI[0.537,0.726]  -> gate5 = FAIL
+          stricter variant, best MONTH = 2021-07 (P&L +8.62%) excluded -> Sharpe -2.878 CI[-3.802,-2.170]  PF 0.627 CI[0.542,0.705]
+
+  OOS by CALENDAR YEAR (gate cell; 2026 is a 7-month stub):
+    2021: n  365  P&L   -53.93%  Sharpe  -2.214  PF  0.716  win  44.1%  annR   -53.93%
+    2022: n  365  P&L   -51.59%  Sharpe  -2.852  PF  0.647  win  38.6%  annR   -51.59%
+    2023: n  365  P&L   -22.61%  Sharpe  -1.840  PF  0.716  win  39.7%  annR   -22.61%
+    2024: n  366  P&L   -37.73%  Sharpe  -2.785  PF  0.662  win  39.1%  annR   -37.63%
+    2025: n  365  P&L   -42.60%  Sharpe  -3.830  PF  0.559  win  38.1%  annR   -42.60%
+    2026: n  211  P&L   -37.25%  Sharpe  -5.167  PF  0.450  win  33.2%  annR   -64.44%
+
+  block-length sensitivity of the gate CI:
+    L= 20 days: Sharpe CI[-3.654,-1.946]  PF CI[0.555,0.731]
+    L=  5 days: Sharpe CI[-3.555,-1.899]  PF CI[0.560,0.737]
+    L= 10 days: Sharpe CI[-3.597,-1.933]  PF CI[0.561,0.733]
+    L= 40 days: Sharpe CI[-3.695,-1.920]  PF CI[0.552,0.733]
+
+----------------------------------------------------------------------------------------------------------------
+SUB-PERIOD SPLIT vs THE PAPER'S OWN SAMPLE (post-publication-decay test)
+----------------------------------------------------------------------------------------------------------------
+  ARM-A gate cell 2021-01-01..2022-02-03  (overlaps the  Sharpe  -2.082 CI[-4.443,-0.623]  PF  0.731 CI[0.507,0.914]  n   399  win  43.9%  annR   -49.65%  gate=FAIL
+      gross in this sub-period: +4.85 %/yr (paper claims +33 %/yr gross on 2015-2022)
+  ARM-A gate cell 2022-02-04..2026-07-31  (strictly post Sharpe  -3.103 CI[-4.127,-2.231]  PF  0.609 CI[0.522,0.696]  n  1638  win  38.1%  annR   -42.66%  gate=FAIL
+      gross in this sub-period: +5.06 %/yr (paper claims +33 %/yr gross on 2015-2022)
+
+----------------------------------------------------------------------------------------------------------------
+[XH] EXTENDED HISTORY 2017-08-17 .. 2026-07-31 (BTC/ETH SPOT) -- does the effect exist in the PAPER'S OWN ERA on this venue?
+----------------------------------------------------------------------------------------------------------------
+  BTCUSDT spot extended: n=78372 2017-08-17 04:00:00+00:00 .. 2026-07-31 23:00:00+00:00
+    BTCUSDT ARM-A PAPER-ERA 2017-08..2022-02-03 GROSS       n 1630  annR   +14.05%  Sharpe +0.551 CI[-0.484,+1.516]  PF  1.100 CI[0.914,1.286]  t_NW +1.17  gate=FAIL
+    BTCUSDT ARM-A PAPER-ERA 2017-08..2022-02-03 net TYPICAL n 1630  annR   -65.53%  Sharpe -2.573 CI[-3.549,-1.701]  PF  0.640 CI[0.529,0.752]  t_NW +1.17  gate=FAIL
+    BTCUSDT ARM-A POST-PUB  2022-02-04..2026-07 GROSS       n 1638  annR    +5.14%  Sharpe +0.374 CI[-0.564,+1.214]  PF  1.062 CI[0.914,1.219]  t_NW +0.85  gate=FAIL
+    BTCUSDT ARM-A POST-PUB  2022-02-04..2026-07 net TYPICAL n 1638  annR   -74.42%  Sharpe -5.422 CI[-6.554,-4.463]  PF  0.428 CI[0.360,0.494]  t_NW +0.85  gate=FAIL
+    BTCUSDT ARM-A FULL      2017-08..2026-07 GROSS       n 3268  annR    +9.59%  Sharpe +0.468 CI[-0.210,+1.155]  PF  1.086 CI[0.962,1.220]  t_NW +1.43  gate=FAIL
+    BTCUSDT ARM-A FULL      2017-08..2026-07 net TYPICAL n 3268  annR   -69.99%  Sharpe -3.423 CI[-4.214,-2.737]  PF  0.551 CI[0.480,0.625]  t_NW +1.43  gate=FAIL
+    BTCUSDT ARM-B PAPER-ERA 2017-08..2022-02-03 GROSS       n 1630  annR   +45.33%  Sharpe +1.994 CI[+1.125,+2.830]  PF  1.392 CI[1.207,1.601]  t_NW +4.53  gate=PASS
+    BTCUSDT ARM-B PAPER-ERA 2017-08..2022-02-03 net TYPICAL n 1630  annR   -34.32%  Sharpe -1.513 CI[-2.513,-0.596]  PF  0.779 CI[0.659,0.907]  t_NW +4.53  gate=FAIL
+    BTCUSDT ARM-B POST-PUB  2022-02-04..2026-07 GROSS       n 1639  annR   +20.66%  Sharpe +1.481 CI[+0.620,+2.394]  PF  1.278 CI[1.106,1.492]  t_NW +3.23  gate=PASS
+    BTCUSDT ARM-B POST-PUB  2022-02-04..2026-07 net TYPICAL n 1639  annR   -58.94%  Sharpe -4.234 CI[-5.375,-3.097]  PF  0.510 CI[0.433,0.604]  t_NW +3.23  gate=FAIL
+    BTCUSDT ARM-B FULL      2017-08..2026-07 GROSS       n 3269  annR   +32.96%  Sharpe +1.747 CI[+1.124,+2.329]  PF  1.347 CI[1.210,1.488]  t_NW +5.52  gate=PASS
+    BTCUSDT ARM-B FULL      2017-08..2026-07 net TYPICAL n 3269  annR   -46.66%  Sharpe -2.479 CI[-3.287,-1.781]  PF  0.661 CI[0.581,0.742]  t_NW +5.52  gate=FAIL
+  ETHUSDT spot extended: n=78372 2017-08-17 04:00:00+00:00 .. 2026-07-31 23:00:00+00:00
+    ETHUSDT ARM-A PAPER-ERA 2017-08..2022-02-03 GROSS       n 1630  annR   +22.99%  Sharpe +0.743 CI[-0.095,+1.514]  PF  1.128 CI[0.985,1.273]  t_NW +1.77  gate=FAIL
+    ETHUSDT ARM-A PAPER-ERA 2017-08..2022-02-03 net TYPICAL n 1630  annR   -62.96%  Sharpe -2.041 CI[-2.864,-1.287]  PF  0.719 CI[0.626,0.814]  t_NW +1.77  gate=FAIL
+    ETHUSDT ARM-A POST-PUB  2022-02-04..2026-07 GROSS       n 1638  annR    +5.07%  Sharpe +0.278 CI[-0.575,+1.064]  PF  1.046 CI[0.912,1.189]  t_NW +0.68  gate=FAIL
+    ETHUSDT ARM-A POST-PUB  2022-02-04..2026-07 net TYPICAL n 1638  annR   -80.83%  Sharpe -4.441 CI[-5.467,-3.624]  PF  0.498 CI[0.425,0.566]  t_NW +0.68  gate=FAIL
+    ETHUSDT ARM-A FULL      2017-08..2026-07 GROSS       n 3268  annR   +14.01%  Sharpe +0.552 CI[-0.006,+1.139]  PF  1.097 CI[0.999,1.207]  t_NW +1.87  gate=FAIL
+    ETHUSDT ARM-A FULL      2017-08..2026-07 net TYPICAL n 3268  annR   -71.92%  Sharpe -2.840 CI[-3.480,-2.241]  PF  0.626 CI[0.565,0.693]  t_NW +1.87  gate=FAIL
+    ETHUSDT ARM-B PAPER-ERA 2017-08..2022-02-03 GROSS       n 1630  annR   +48.62%  Sharpe +1.778 CI[+0.923,+2.658]  PF  1.323 CI[1.157,1.521]  t_NW +4.00  gate=PASS
+    ETHUSDT ARM-B PAPER-ERA 2017-08..2022-02-03 net TYPICAL n 1630  annR   -37.39%  Sharpe -1.371 CI[-2.230,-0.471]  PF  0.806 CI[0.703,0.929]  t_NW +4.00  gate=FAIL
+    ETHUSDT ARM-B POST-PUB  2022-02-04..2026-07 GROSS       n 1639  annR   +26.74%  Sharpe +1.388 CI[+0.526,+2.314]  PF  1.259 CI[1.091,1.468]  t_NW +3.16  gate=PASS
+    ETHUSDT ARM-B POST-PUB  2022-02-04..2026-07 net TYPICAL n 1639  annR   -59.22%  Sharpe -3.080 CI[-3.999,-2.148]  PF  0.610 CI[0.529,0.706]  t_NW +3.16  gate=FAIL
+    ETHUSDT ARM-B FULL      2017-08..2026-07 GROSS       n 3269  annR   +37.65%  Sharpe +1.592 CI[+0.954,+2.197]  PF  1.297 CI[1.169,1.432]  t_NW +5.08  gate=PASS
+    ETHUSDT ARM-B FULL      2017-08..2026-07 net TYPICAL n 3269  annR   -48.33%  Sharpe -2.049 CI[-2.721,-1.422]  PF  0.719 CI[0.645,0.796]  t_NW +5.08  gate=FAIL
+
+  [XH] 24-window GROSS grid on BTC spot restricted to the PAPER'S OWN ERA (2017-08-17..2022-02-03) -- if the published window is real, it should be near the top HERE:
+     00:00  gross    +5.01 %/yr  t_NW  +0.36  n 1615
+     01:00  gross   -18.32 %/yr  t_NW  -1.75  n 1617
+     02:00  gross   -31.01 %/yr  t_NW  -2.49  n 1612
+     03:00  gross   -22.50 %/yr  t_NW  -2.08  n 1616
+     04:00  gross    -3.91 %/yr  t_NW  -0.44  n 1617
+     05:00  gross   +17.22 %/yr  t_NW  +1.76  n 1620
+     06:00  gross   +21.59 %/yr  t_NW  +2.31  n 1620
+     07:00  gross    +5.49 %/yr  t_NW  +0.52  n 1621
+     08:00  gross    -8.63 %/yr  t_NW  -0.79  n 1623
+     09:00  gross   -16.71 %/yr  t_NW  -1.54  n 1627
+     10:00  gross    +6.57 %/yr  t_NW  +0.59  n 1627
+     11:00  gross   +26.66 %/yr  t_NW  +2.35  n 1627
+     12:00  gross   +35.57 %/yr  t_NW  +2.62  n 1628
+     13:00  gross    +5.96 %/yr  t_NW  +0.47  n 1628
+     14:00  gross    +0.44 %/yr  t_NW  +0.04  n 1629
+     15:00  gross   +22.60 %/yr  t_NW  +1.82  n 1628
+     16:00  gross    +2.95 %/yr  t_NW  +0.27  n 1628
+     17:00  gross    -1.26 %/yr  t_NW  -0.13  n 1629
+     18:00  gross   +21.89 %/yr  t_NW  +2.33  n 1630
+     19:00  gross   +15.78 %/yr  t_NW  +1.64  n 1630
+     20:00  gross   +23.10 %/yr  t_NW  +2.20  n 1630
+     21:00  gross   +45.33 %/yr  t_NW  +4.53  n 1630  <== ARM-B
+     22:00  gross   +14.05 %/yr  t_NW  +1.17  n 1630  <== ARM-A
+     23:00  gross    +2.03 %/yr  t_NW  +0.16  n 1629
+     rank in the paper's own era: ARM-A(22:00) 10/24, ARM-B(21:00) 1/24; best window is 21:00 at +45.33 %/yr (t +4.53).  Paper's claim on Gemini 2015-2022: +33 %/yr.
+
+----------------------------------------------------------------------------------------------------------------
+[CW] CHERRY-PICKED-WINDOW CHECK: all 24 two-hour windows on the gate instrument
+----------------------------------------------------------------------------------------------------------------
+   hour  gross_ann%   t_NW      net_ann%   net_Sharpe   net_PF   gate
+   00:00     +1.52   +0.21       -44.11     -2.476    0.665  FAIL
+   01:00    -10.20   -1.68       -55.82     -3.341    0.582  FAIL
+   02:00    -10.06   -1.52       -55.67     -3.511    0.552  FAIL
+   03:00     -2.13   -0.38       -47.76     -3.363    0.559  FAIL
+   04:00     +4.80   +0.97       -40.83     -3.077    0.592  FAIL
+   05:00     +5.29   +0.91       -40.35     -2.955    0.605  FAIL
+   06:00     +3.82   +0.65       -45.50     -3.217    0.588  FAIL
+   07:00     +9.37   +1.46       -39.96     -2.469    0.649  FAIL
+   08:00     +7.55   +1.20       -38.09     -2.358    0.662  FAIL
+   09:00     +4.89   +0.90       -40.74     -2.891    0.619  FAIL
+   10:00     +7.00   +1.31       -38.64     -2.786    0.628  FAIL
+   11:00     +4.13   +0.64       -41.50     -2.583    0.631  FAIL
+   12:00     +0.29   +0.04       -45.34     -2.458    0.669  FAIL
+   13:00     -8.41   -1.03       -54.02     -2.602    0.667  FAIL
+   14:00     -2.58   -0.28       -51.99     -2.306    0.695  FAIL
+   15:00     +3.37   +0.41       -46.05     -2.325    0.692  FAIL
+   16:00     -0.63   -0.09       -46.25     -2.626    0.662  FAIL
+   17:00     +1.67   +0.22       -43.96     -2.460    0.673  FAIL
+   18:00     -3.67   -0.55       -49.29     -2.764    0.638  FAIL
+   19:00     +1.48   +0.22       -44.15     -2.439    0.661  FAIL
+   20:00    +17.98   +2.75       -27.67     -1.647    0.763  FAIL
+   21:00    +22.79   +3.45       -22.87     -1.403    0.795  FAIL  <== ARM-B (alt reading)
+   22:00     +5.02   +0.75       -44.03     -2.712    0.645  FAIL  <== ARM-A (headline)
+   23:00     -1.26   -0.19       -50.30     -2.938    0.609  FAIL
+
+   White (2000) Reality Check over the 24 overlapping windows (block bootstrap, L=20d, B=5000, null imposed by de-meaning each window):
+     observed t_NW: ARM-A(22:00) +0.747 (rank 9/24), ARM-B(21:00) +3.447 (rank 1/24), best +3.447
+     RC p-value for the BEST window            = 0.0042
+     RC p-value for ARM-A as if it were chosen = 0.9798
+     RC p-value for ARM-B as if it were chosen = 0.0042
+     null max-t 95th pct = +2.622  (a single-window 5% critical value would be ~+1.645)
+
+----------------------------------------------------------------------------------------------------------------
+ARM-B: the alternate source reading (21:00 -> 23:00 UTC).  NOT gate-eligible -- see the ORDER-OF-OPERATIONS disclosure in the module docstring.
+----------------------------------------------------------------------------------------------------------------
+  ARM-B BTC perp OPTIMISTIC                              Sharpe  -0.898 CI[-1.788,-0.217]  PF  0.863 CI[0.748,0.965]  n  2038  win  44.0%  annR   -14.64%  gate=FAIL
+  ARM-B BTC perp TYPICAL                                 Sharpe  -1.403 CI[-2.328,-0.712]  PF  0.795 CI[0.686,0.890]  n  2038  win  42.1%  annR   -22.87%  gate=FAIL
+  ARM-B BTC perp PESSIMISTIC                             Sharpe  -3.983 CI[-5.090,-3.213]  PF  0.529 CI[0.447,0.598]  n  2038  win  32.8%  annR   -64.82%  gate=FAIL
+  ARM-B BTC perp MAKER_FLOOR   [NON-GRADEABLE]           Sharpe  +0.502 CI[-0.340,+1.189]  PF  1.086 CI[0.946,1.217]  n  2038  win  49.3%  annR    +8.18%  gate=FAIL
+  ARM-B BTC perp QUOTED_TODAY   [NON-GRADEABLE]          Sharpe  -0.848 CI[-1.735,-0.169]  PF  0.870 CI[0.755,0.973]  n  2038  win  44.3%  annR   -13.82%  gate=FAIL
+  ARM-B BTC perp ZERO_COST   [NON-GRADEABLE]             Sharpe  +1.397 CI[+0.571,+2.096]  PF  1.260 CI[1.097,1.416]  n  2038  win  52.4%  annR   +22.79%  gate=PASS
+    ARM-B fluke check (drop best year 2021): Sharpe -1.913 CI[-2.890,-0.952]  PF 0.729 CI[0.624,0.852] -> FAIL
+    ARM-B by year: 2021:-0.6%  2022:-58.6%  2023:-22.6%  2024:-6.5%  2025:-15.5%  2026:-24.0%
+    ARM-B gross +22.79 %/yr vs a 45.66 %/yr TYPICAL cost floor and the paper's +33 %/yr claim; Reality-Check p (best-of-24) = 0.0042
+
+----------------------------------------------------------------------------------------------------------------
+PRE-REGISTERED REPLICATION ARMS (all symbols x both legs, TYPICAL, ARM-A)
+----------------------------------------------------------------------------------------------------------------
+  ARM-A BTCUSDT perp TYPICAL                             Sharpe  -2.712 CI[-3.654,-1.946]  PF  0.645 CI[0.555,0.731]  n  2037  win  39.2%  annR   -44.03%  gate=FAIL
+  ARM-A BTCUSDT spot TYPICAL                             Sharpe  -4.578 CI[-5.669,-3.781]  PF  0.483 CI[0.408,0.548]  n  2037  win  33.1%  annR   -74.12%  gate=FAIL
+  ARM-A ETHUSDT perp TYPICAL                             Sharpe  -2.259 CI[-3.168,-1.594]  PF  0.698 CI[0.606,0.777]  n  2037  win  38.4%  annR   -48.06%  gate=FAIL
+  ARM-A ETHUSDT spot TYPICAL                             Sharpe  -3.606 CI[-4.620,-2.918]  PF  0.568 CI[0.486,0.634]  n  2037  win  34.6%  annR   -76.47%  gate=FAIL
+  ARM-A BNBUSDT perp TYPICAL                             Sharpe  -1.405 CI[-2.363,-0.662]  PF  0.790 CI[0.674,0.895]  n  2037  win  42.6%  annR   -27.00%  gate=FAIL
+  ARM-A BNBUSDT spot TYPICAL                             Sharpe  -3.253 CI[-4.444,-2.378]  PF  0.584 CI[0.484,0.675]  n  2037  win  36.0%  annR   -62.15%  gate=FAIL
+  ARM-A DOGEUSDT perp TYPICAL                            Sharpe  -0.881 CI[-2.141,-0.143]  PF  0.834 CI[0.703,0.965]  n  2037  win  43.9%  annR   -31.97%  gate=FAIL
+  ARM-A DOGEUSDT spot TYPICAL                            Sharpe  -2.051 CI[-3.811,-1.036]  PF  0.658 CI[0.539,0.775]  n  2037  win  37.9%  annR   -74.56%  gate=FAIL
+    (a failure on the alts is a replication failure, not evidence against the BTC-only published claim; reported for completeness.)
+
+    ARM-B replication, same grid:
+  ARM-B BTCUSDT perp TYPICAL                             Sharpe  -1.403 CI[-2.328,-0.712]  PF  0.795 CI[0.686,0.890]  n  2038  win  42.1%  annR   -22.87%  gate=FAIL
+  ARM-B BTCUSDT spot TYPICAL                             Sharpe  -3.445 CI[-4.536,-2.694]  PF  0.575 CI[0.488,0.645]  n  2038  win  34.7%  annR   -56.12%  gate=FAIL
+  ARM-B ETHUSDT perp TYPICAL                             Sharpe  -0.997 CI[-1.908,-0.259]  PF  0.849 CI[0.734,0.958]  n  2038  win  42.7%  annR   -22.00%  gate=FAIL
+  ARM-B ETHUSDT spot TYPICAL                             Sharpe  -2.457 CI[-3.449,-1.681]  PF  0.672 CI[0.576,0.761]  n  2038  win  37.5%  annR   -54.02%  gate=FAIL
+  ARM-B BNBUSDT perp TYPICAL                             Sharpe  -0.746 CI[-1.723,+0.132]  PF  0.878 CI[0.744,1.023]  n  2038  win  45.6%  annR   -14.77%  gate=FAIL
+  ARM-B BNBUSDT spot TYPICAL                             Sharpe  -2.533 CI[-3.655,-1.558]  PF  0.646 CI[0.535,0.763]  n  2038  win  37.5%  annR   -49.88%  gate=FAIL
+  ARM-B DOGEUSDT perp TYPICAL                            Sharpe  +0.132 CI[-1.107,+0.983]  PF  1.026 CI[0.814,1.216]  n  2038  win  46.6%  annR    +4.93%  gate=FAIL
+  ARM-B DOGEUSDT spot TYPICAL                            Sharpe  -1.129 CI[-2.644,-0.205]  PF  0.803 CI[0.623,0.961]  n  2038  win  40.3%  annR   -42.13%  gate=FAIL
+
+================================================================================================================
+BUG-CLASS CHECKS
+================================================================================================================
+
+[DA] DAY ATTRIBUTION (fixed once, disclosed): a trade is attributed to the calendar day/year of its ENTRY bar (22:00 UTC).  The exit at 00:00 falls on the NEXT calendar day, so a year boundary splits one trade.
+     2037 of 2037 trades cross a calendar day (expected: ALL, since 22:00+2h = 00:00 next day) and 5 cross a YEAR.
+     under EXIT-day attribution instead, the per-year P&L moves by at most 0.563 pp, and the best year is 2023 (entry-day attribution: 2023) -> the fluke check is not sensitive to the convention.
+
+[OB] OFF-BY-ONE: the engine's exit timestamp must be EXACTLY entry + hold hours, and the traded return must span exactly the 2 intended hourly bars.
+     asserted: all 2037 holds are exactly 2h and all entries are at 22:00 UTC.  max|dt-2| = 0
+     neighbouring hold lengths / shifts, same instrument and scenario:
+    [OB] 22:00->23:00 (1h)                               Sharpe  -3.066 CI[-4.059,-2.229]  PF  0.613 CI[0.526,0.697]  n  2038  win  36.2%  annR   -34.81%  gate=FAIL
+    [OB] 22:00->00:00 (2h) = ARM-A                       Sharpe  -2.712 CI[-3.654,-1.946]  PF  0.645 CI[0.555,0.731]  n  2037  win  39.2%  annR   -44.03%  gate=FAIL
+    [OB] 22:00->01:00 (3h)                               Sharpe  -1.904 CI[-2.730,-1.193]  PF  0.727 CI[0.636,0.820]  n  2037  win  41.4%  annR   -39.44%  gate=FAIL
+    [OB] 21:00->23:00 (2h) = ARM-B                       Sharpe  -1.403 CI[-2.328,-0.712]  PF  0.795 CI[0.686,0.890]  n  2038  win  42.1%  annR   -22.87%  gate=FAIL
+    [OB] 23:00->01:00 (2h)                               Sharpe  -2.938 CI[-3.868,-2.167]  PF  0.609 CI[0.527,0.692]  n  2037  win  36.7%  annR   -50.30%  gate=FAIL
+    [OB] 21:00->00:00 (3h)                               Sharpe  -1.592 CI[-2.452,-0.963]  PF  0.771 CI[0.673,0.854]  n  2037  win  42.4%  annR   -32.05%  gate=FAIL
+    [OB] 20:00->22:00 (2h)                               Sharpe  -1.647 CI[-2.549,-0.938]  PF  0.763 CI[0.659,0.858]  n  2038  win  42.7%  annR   -27.67%  gate=FAIL
+
+[LA] LOOK-AHEAD.  The rule has NO signal, so no fitted parameter can leak; the only channel is the execution price.  Three arms:
+    [LA] close-to-close convention (a 1h shift, NOT a bug) Sharpe  -2.938 CI[-3.866,-2.167]  PF  0.609 CI[0.527,0.692]  n  2037  win  36.7%  annR   -50.28%  gate=FAIL
+    [LA] DELIBERATE look-ahead (buy the low, sell the high) Sharpe +18.587 CI[+17.042,+20.429]  PF 7639.611 CI[3638.494,31843.180]  n  2037  win  99.7%  annR  +383.12%  gate=PASS
+     the deliberate-look-ahead arm returns +383.1 %/yr net vs the honest arm's -44.0 %/yr.  A gap this large is what a look-ahead bug LOOKS like; the honest arm shows none of it.
+     structural proof of causality: entry price is o[t_entry] and exit price is o[t_entry + 2h]; max(entry_ts) - the timestamp of any input used to DECIDE = undefined, because the decision uses no market data at all (clock-only rule).
+
+[FT] FUNDING SETTLEMENT TIMING (pre-registered as a LIVE bug class: the ARM-A hold ENDS exactly on the 00:00 UTC settlement).
+     under the GATE convention PAY_BOUNDARY, 2037 of 2037 trades are charged exactly 1 settlement and 0 are charged 0 -- as expected, since (22:00, 00:00] contains exactly the 00:00 slot.
+    [FT] PAY_BOUNDARY                                    Sharpe  -2.712 CI[-3.654,-1.946]  PF  0.645 CI[0.555,0.731]  n  2037  win  39.2%  annR   -44.03%  gate=FAIL
+         mean funding charged +0.9348 bp/trade = +3.412 %/yr   (GATE: the 00:00 print IS charged (exit fills at 00:00:00.000, print stamps 00:00:00.009 -- a ~9ms race a retail taker must be assumed to lose))
+    [FT] NO_BOUNDARY                                     Sharpe  -2.504 CI[-3.449,-1.758]  PF  0.667 CI[0.574,0.754]  n  2037  win  39.8%  annR   -40.61%  gate=FAIL
+         mean funding charged +0.0000 bp/trade = +0.000 %/yr   (the 00:00 print is assumed dodged (optimistic))
+    [FT] OFFBYONE_BUG                                    Sharpe  -2.736 CI[-3.678,-1.967]  PF  0.642 CI[0.552,0.728]  n  2037  win  39.1%  annR   -44.41%  gate=FAIL
+         mean funding charged +1.0392 bp/trade = +3.793 %/yr   (DELIBERATE BUG: charge the 16:00 print instead)
+    [FT] NONE                                            Sharpe  -2.504 CI[-3.449,-1.758]  PF  0.667 CI[0.574,0.754]  n  2037  win  39.8%  annR   -40.61%  gate=FAIL
+         mean funding charged +0.0000 bp/trade = +0.000 %/yr   (no funding at all (what the spot-only paper implies))
+     the boundary print is worth +3.412 pp/yr -- a REAL cost that flips on a 9-millisecond convention, exactly as pre-registered.  The gate takes the conservative side.  It does not change any verdict here (see VERDICT).
+
+[FS] FUNDING SIGN.  Binance convention: rate > 0 => LONGS PAY SHORTS.  This strategy is long-only, so a positive rate must REDUCE the net return.
+     85.9% of all BTC funding prints are positive (mean +0.992 bp/8h) -> a long structurally PAYS on average.
+     corr(rate charged, funding debited from the trade) = +0.9999 (must be ~ +1: fpay is a DEBIT, subtracted from net).
+     asserted: net = (p_out(1-c))/(p_in(1+c)) - 1 - funding, max|diff| = 0.00e+00
+
+[CS] COST SIGN: every scenario must strictly reduce the mean return, and cost must be monotone in the scenario's severity.
+     ann. net return by scenario (must be non-increasing along this list): ZERO_COST=+1.61%  MAKER_FLOOR=-12.99%  QUOTED_TODAY=-34.98%  OPTIMISTIC=-35.81%  TYPICAL=-44.03%  PESSIMISTIC=-85.96%
+     monotonicity violations: none
+     round-trip cost (bp): ZERO_COST=0.00  MAKER_FLOOR=4.00  QUOTED_TODAY=10.03  OPTIMISTIC=10.25  TYPICAL=12.51  PESSIMISTIC=24.02
+
+[SU] MECHANISM-OVERLAP DIAGNOSTIC (not a second strategy claim): does the 22:00-00:00 effect survive excluding SUNDAY-night entries?
+     Mon: n  291  gross  +8.141 bp  net annR   -19.78%  Sharpe -1.100  PF  0.839
+     Tue: n  291  gross  +2.996 bp  net annR   -38.11%  Sharpe -2.485  PF  0.685
+     Wed: n  291  gross  -5.806 bp  net annR   -69.99%  Sharpe -3.661  PF  0.522
+     Thu: n  291  gross  -1.090 bp  net annR   -52.96%  Sharpe -3.668  PF  0.541
+     Fri: n  291  gross  +3.708 bp  net annR   -35.11%  Sharpe -2.863  PF  0.644
+     Sat: n  291  gross  -4.491 bp  net annR   -65.45%  Sharpe -5.153  PF  0.431
+     Sun: n  291  gross  +6.167 bp  net annR   -26.78%  Sharpe -1.349  PF  0.820
+     SUNDAY-EXCLUDED gate cell: Sharpe -3.018 CI[-4.084,-2.190]  PF 0.609 CI[0.510,0.701]  -> gate4 FAIL
+     -> the adjacent 'Sunday 23:00 UTC' survey candidate (SSRN 6776934, weak provenance) therefore is NOT double-counting this window's result.
+
+[RD] INDEPENDENT RE-DERIVATION of the gate cell's P&L by a second, fully separate vectorised path (pandas reshape, no engine code reused).
+     matched days = 2037 (engine 2037, re-derivation 2037); max |engine - re-derivation| = 0.000e+00; total P&L engine -245.7033% vs re-derivation -245.7033%
+
+[CF] COST-FLOOR SOLVE.  Both arms have a real GROSS number; the question that decides promotion is whether any documented, achievable execution clears it.
+     break-even round-trip cost (= gross per trade net of funding), against the documented VIP-0 rates:
+       ARM-A BTC perp 2021-2026   gross   +5.02 %/yr  -> break-even +0.440 bp round trip = +0.220 bp/side   (VIP-0 perp taker 5.00 bp/side, VIP-0 perp maker 2.00 bp/side, VIP-0 spot taker 10.00 bp/side -- all BEFORE any spread)
+       ARM-B BTC perp 2021-2026   gross  +22.79 %/yr  -> break-even +6.243 bp round trip = +3.122 bp/side   (VIP-0 perp taker 5.00 bp/side, VIP-0 perp maker 2.00 bp/side, VIP-0 spot taker 10.00 bp/side -- all BEFORE any spread)
+       ARM-B BTC spot 2017-2026   gross  +32.96 %/yr  -> break-even +9.031 bp round trip = +4.515 bp/side   (VIP-0 perp taker 5.00 bp/side, VIP-0 perp maker 2.00 bp/side, VIP-0 spot taker 10.00 bp/side -- all BEFORE any spread)
+       ARM-B ETH spot 2017-2026   gross  +37.65 %/yr  -> break-even +10.315 bp round trip = +5.157 bp/side   (VIP-0 perp taker 5.00 bp/side, VIP-0 perp maker 2.00 bp/side, VIP-0 spot taker 10.00 bp/side -- all BEFORE any spread)
+     the ONLY documented rate below any of these break-evens is the VIP-0 perp MAKER fee, which is why the MAKER_FLOOR scenario is the only one that ever turns positive.  It is pre-registered as NON-GRADEABLE, and the reason is specific, not procedural: this rule fires at a FIXED CLOCK INSTANT, so a passive order is filled precisely when the market trades THROUGH it -- adverse selection is not a haircut on the maker arm, it is the whole of it.
+     HYBRID arm (still NON-GRADEABLE, but far more defensible than full maker): queue the ENTRY passively (there is slack before the hour) and pay TAKER on the EXIT, which is time-mandated and cannot wait:
+    [CF] ARM-A HYBRID maker-entry/taker-exit [NON-GRADEABLE] Sharpe  -1.756 CI[-2.661,-1.001]  PF  0.752 CI[0.649,0.852]  n  2037  win  42.4%  annR   -28.52%  gate=FAIL
+    [CF] ARM-B HYBRID maker-entry/taker-exit [NON-GRADEABLE] Sharpe  -0.451 CI[-1.317,+0.225]  PF  0.929 CI[0.807,1.038]  n  2038  win  45.7%  annR    -7.35%  gate=FAIL
+     even the hybrid assumes a 100% passive ENTRY fill at a clock instant, which is itself unverifiable without order-book replay; it is reported to show the SHAPE of the cost sensitivity, never as a result.
+
+[CN] CONCENTRATION AND TAILS
+     total net P&L -245.70% over 2037 trades; top 10 winners +39.56%, worst 10 -41.78%
+     Hill alpha(0.05) = 3.157 CI[2.541,3.772] infinite-variance suspected: False
+     Hill alpha(0.1) = 2.480 CI[2.139,2.821] infinite-variance suspected: False
+
+[PW] POWER / POSITIVE CONTROL -- can this harness detect a real daily effect?
+    [PW1] ORACLE (deliberate look-ahead, zero cost)      Sharpe +20.801 CI[+nan,+nan]  PF    inf CI[nan,nan]  n  2037  win 100.0%  annR  +429.29%  gate=FAIL
+    [PW2] 24h buy-and-hold from 22:00 (zero cost)        Sharpe  +0.527 CI[-0.352,+1.314]  PF  1.084 CI[0.948,1.221]  n  2037  win  51.1%  annR   +29.94%  gate=FAIL
+     the harness recovers a +429.3 %/yr oracle and a +29.9 %/yr buy-and-hold on the SAME machinery, so a null on the real rule is a property of the rule, not of the pipeline.
+     (the oracle's printed gate=FAIL is a display artifact of the REUSED-VERBATIM harness: with zero losing trades PF = +inf and the bootstrap PF percentiles are NaN, so gate_pass evaluates False.  Its Sharpe +20.8 is the power evidence.  The harness was deliberately NOT edited, to preserve reuse fidelity with the sibling candidates.)
+
+[HM] UTC HOUR MAP verified against an external fact, not against itself: the SAME timestamp arithmetic ((t // 3_600_000) % 24) applied to the funding CSVs must reproduce Binance's DOCUMENTED 00:00 / 08:00 / 16:00 UTC settlement schedule.
+     all 4 symbols reproduce exactly [0, 8, 16] -> the mapping from open_time_ms to 'the 22:00 UTC hour' is externally confirmed, so the candidate is not being tested on a timezone-shifted window.
+
+[CH] COMPLEMENTARY HOURS: where does the rest of the day's return live?
+    [CH] 00:00->22:00 (the other 22 hours, zero cost)    Sharpe  +0.459 CI[-0.435,+1.290]  PF  1.073 CI[0.935,1.215]  n  2038  win  50.5%  annR   +24.70%  gate=FAIL
+     gross 22:00-00:00 window +5.02 %/yr vs the complementary 22 hours +24.70 %/yr and 24h buy-and-hold +29.94 %/yr.
+     ADDITIVITY CONSISTENCY CHECK: the 2h window and its 22h complement must sum to the 24h day.  +5.02 + +24.70 = +29.72 %/yr vs the directly-measured 24h +29.94 %/yr (residual -0.226 pp, which is the simple-vs-log compounding difference).  A price-mapping or sign error would break this.
+     -> the window contributes 16.8% of the day's gross return while occupying 8.3% of the clock, i.e. it is ordinary, not a concentration of the day's move.
+
+================================================================================================================
+VERDICT
+================================================================================================================
+  GATE CELL: ARM-A BTCUSDT perp TYPICAL funding=PAY_BOUNDARY
+    Sharpe -2.712  95% CI [-3.654, -1.946]
+    PF     0.645  95% CI [0.555, 0.731]
+    ann. net return -44.03 %/yr   (gross +5.02 %/yr, cost -45.66 %/yr, funding -3.41 %/yr)
+    gate 4 (both CIs exclude breakeven): FAIL
+    gate 5 (drop best year 2023):        FAIL
+    CLEARS BAR: False
+  ARM-B (alt reading 21:00-23:00, NOT gate-eligible): gate4 FAIL, gate5 FAIL, Reality-Check p(best-of-24) = 0.0042
+  arms clearing gate4+gate5 among the 8 replication cells: none
+  [XH] DECAY-vs-NEVER-WAS: in the PAPER'S OWN ERA on Binance spot (2017-08..2022-02-03) the 22:00-00:00 window's GROSS return was +14.05 %/yr (t_NW +1.17), ranked 10/24 windows, against the paper's +33 %/yr claim.  So the shortfall is NOT post-publication decay -- the published magnitude is absent on this venue in the paper's own sample period too.
+  [XH] SOURCE-CONFLICT RESOLUTION: in that same paper-era grid the 21:00-23:00 window ranks 1/24 at +45.33 %/yr gross (t_NW +4.53) -- a near-match to the paper's +33 %/yr claim, while 22:00-00:00 is ordinary.  The evidence therefore favours the [S2]/[S3] reading (bars labelled by CLOSE) and indicates the Quantpedia strategy-page phrasing this candidate was assigned under is off by one hour.  That correction does NOT rescue the candidate: ARM-B's gross effect is real, replicates on ETH, and has NOT decayed (+20.66 %/yr post-publication), yet it fails every gradeable cost scenario on every symbol and leg tested, because its break-even is ~4.5 bp/side against a 5.0 bp/side VIP-0 perp taker fee BEFORE any spread.

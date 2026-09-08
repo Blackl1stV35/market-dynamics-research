@@ -1,0 +1,377 @@
+================================================================================================================
+ASYMMETRIC WEEKEND-CRYPTO -> MONDAY-EQUITY SPILLOVER  (Mourey, Shahrour & Soiman 2025, FRL 86, 108661)
+run_utc = 2026-09-07T23:38:55.524307+00:00
+================================================================================================================
+RULE: W = log ret of BTC+ETH mcap-weighted basket, last regular close (Fri 16:00 ET / 13:00 ET early close)
+      -> 16:00 ET the day before the next session.  W<0: SHORT equity open->close that session.  W>=0: flat.
+GATE CELL: QQQ / TYPICAL / NEG_SHORT / all-weeks series; IWM co-primary (both must pass gates 4+5).
+CRYPTO IS NEVER TRADED -> signal leg has zero trading cost by construction.
+
+----------------------------------------------------------------------------------------------------------------
+[DQ] CRYPTO HOURLY (Binance spot, spliced pre2021 + perpbasis + 2026 gap-fill)
+----------------------------------------------------------------------------------------------------------------
+  BTCUSDT: n=79284  2017-08-17 04:00 .. 2026-09-07 23:00 UTC  missing_h=128  gaps>1h=28  max_gap=34h
+      gapfill  2026-08-01 00:00 .. 2026-09-07 23:00  n=912
+      main     2021-01-01 00:00 .. 2026-07-31 23:00  n=48898
+      pre2021  2017-08-17 04:00 .. 2020-12-31 23:00  n=29474
+  ETHUSDT: n=79284  2017-08-17 04:00 .. 2026-09-07 23:00 UTC  missing_h=128  gaps>1h=28  max_gap=34h
+      gapfill  2026-08-01 00:00 .. 2026-09-07 23:00  n=912
+      main     2021-01-01 00:00 .. 2026-07-31 23:00  n=48898
+      pre2021  2017-08-17 04:00 .. 2020-12-31 23:00  n=29474
+  [BTCUSDT] splice pre2021->main at 2021-01-01 00:00: gap 1h OK
+  [BTCUSDT] splice main->gapfill at 2026-08-01 00:00: gap 1h OK
+  [ETHUSDT] splice pre2021->main at 2021-01-01 00:00: gap 1h OK
+  [ETHUSDT] splice main->gapfill at 2026-08-01 00:00: gap 1h OK
+  CoinMetrics market caps: 2017-08-01 .. 2026-09-06  n=3324  BTC share of BTC+ETH: first 0.680  min 0.605  max 0.910  last 0.840
+
+----------------------------------------------------------------------------------------------------------------
+[DQ] EQUITY LEG (Yahoo v8 chart API, keyless, browser UA; regular session daily bars with open AND close)
+----------------------------------------------------------------------------------------------------------------
+  QQQ  : n=2287  2017-08-01 .. 2026-09-04  tz=America/New_York  bar stamps (ET) = {'09:30': 2287}  weekdays=[0, 1, 2, 3, 4]
+  IWM  : n=2287  2017-08-01 .. 2026-09-04  tz=America/New_York  bar stamps (ET) = {'09:30': 2287}  weekdays=[0, 1, 2, 3, 4]
+  ^NDX : n=2287  2017-08-01 .. 2026-09-04  tz=America/New_York  bar stamps (ET) = {'09:30': 2287}  weekdays=[0, 1, 2, 3, 4]
+  ^RUT : n=2287  2017-08-01 .. 2026-09-04  tz=America/New_York  bar stamps (ET) = {'09:30': 2287}  weekdays=[0, 1, 2, 3, 4]
+  QQQM : n=1481  2020-10-13 .. 2026-09-04  tz=America/New_York  bar stamps (ET) = {'09:30': 1481}  weekdays=[0, 1, 2, 3, 4]
+  VTWO : n=2287  2017-08-01 .. 2026-09-04  tz=America/New_York  bar stamps (ET) = {'09:30': 2287}  weekdays=[0, 1, 2, 3, 4]
+  session calendar QQQ vs QQQ: 0 differing dates 
+  session calendar IWM vs QQQ: 0 differing dates 
+  session calendar ^NDX vs QQQ: 0 differing dates 
+  session calendar ^RUT vs QQQ: 0 differing dates 
+  session calendar QQQM vs QQQ: 806 differing dates [Timestamp('2017-08-01 00:00:00'), Timestamp('2017-08-02 00:00:00'), Timestamp('2017-08-03 00:00:00')] (later listing -- validation-only ticker, does not restrict the sample)
+  session calendar VTWO vs QQQ: 0 differing dates 
+  NYSE weekday closures implied by the bar calendar: 87 (Mondays: 46, Fridays: 16)
+  2017-09-04(Mon), 2017-11-23(Thu), 2017-12-25(Mon), 2018-01-01(Mon), 2018-01-15(Mon), 2018-02-19(Mon), 2018-03-30(Fri), 2018-05-28(Mon), 2018-07-04(Wed), 2018-09-03(Mon), 2018-11-22(Thu), 2018-12-05(Wed), 2018-12-25(Tue), 2019-01-01(Tue), 2019-01-21(Mon), 2019-02-18(Mon), 2019-04-19(Fri), 2019-05-27(Mon), 2019-07-04(Thu), 2019-09-02(Mon), 2019-11-28(Thu), 2019-12-25(Wed), 2020-01-01(Wed), 2020-01-20(Mon), 2020-02-17(Mon), 2020-04-10(Fri), 2020-05-25(Mon), 2020-07-03(Fri), 2020-09-07(Mon), 2020-11-26(Thu), 2020-12-25(Fri), 2021-01-01(Fri), 2021-01-18(Mon), 2021-02-15(Mon), 2021-04-02(Fri), 2021-05-31(Mon), 2021-07-05(Mon), 2021-09-06(Mon), 2021-11-25(Thu), 2021-12-24(Fri), 2022-01-17(Mon), 2022-02-21(Mon), 2022-04-15(Fri), 2022-05-30(Mon), 2022-06-20(Mon), 2022-07-04(Mon), 2022-09-05(Mon), 2022-11-24(Thu), 2022-12-26(Mon), 2023-01-02(Mon), 2023-01-16(Mon), 2023-02-20(Mon), 2023-04-07(Fri), 2023-05-29(Mon), 2023-06-19(Mon), 2023-07-04(Tue), 2023-09-04(Mon), 2023-11-23(Thu), 2023-12-25(Mon), 2024-01-01(Mon), 2024-01-15(Mon), 2024-02-19(Mon), 2024-03-29(Fri), 2024-05-27(Mon), 2024-06-19(Wed), 2024-07-04(Thu), 2024-09-02(Mon), 2024-11-28(Thu), 2024-12-25(Wed), 2025-01-01(Wed), 2025-01-09(Thu), 2025-01-20(Mon), 2025-02-17(Mon), 2025-04-18(Fri), 2025-05-26(Mon), 2025-06-19(Thu), 2025-07-04(Fri), 2025-09-01(Mon), 2025-11-27(Thu), 2025-12-25(Thu), 2026-01-01(Thu), 2026-01-19(Mon), 2026-02-16(Mon), 2026-04-03(Fri), 2026-05-25(Mon), 2026-06-19(Fri), 2026-07-03(Fri)
+
+----------------------------------------------------------------------------------------------------------------
+[COST] EQUITY-LEG COST MODEL (retail US, dated 2026-09-08; crypto leg untraded)
+----------------------------------------------------------------------------------------------------------------
+  QQQ: Roll half-spread on 1-min bars: 2026-09-01: 0.73bp@708  2026-09-02: 1.06bp@708  2026-09-03: 0.54bp@716  2026-09-04: 0.49bp@718  -> median 0.64 bp
+  IWM: Roll half-spread on 1-min bars: 2026-09-01: 1.01bp@291  2026-09-02: 0.45bp@293  2026-09-03: 0.83bp@295  2026-09-04: 0.90bp@295  -> median 0.87 bp
+  checked_utc: 2026-09-08
+  commission: USD 0 -- https://www.fidelity.com/trading/commissions-margin-rates fetched 2026-09-08 (WebFetch): '$0 commissions for online US stock, ETF, and option trades.'  Schwab (/pricing) returned an authorisation error and IBKR (/pricing/commissions-stocks.php) HTTP 403 to the fetcher -- not cited.
+  sec_section31: USD 27.80 per USD 1M sold, FLAT for the whole sample (highest rate in force during 2017-2026; the SEC fee-rate-advisory page returned 404 to the fetcher on 2026-09-08, so the historical schedule is not cited line by line; using the maximum everywhere is conservative).
+  finra_taf: USD 0.000166 per share sold, max USD 8.30 per trade (2024+ schedule applied flat; FINRA Schedule A returned 404 to the fetcher on 2026-09-08).
+  quoted_spread: USD 0.01 (one tick) for QQQ and IWM, price-relative; see docstring.
+  roll_halfspread: Roll (1984) effective half-spread on Yahoo 1-minute bars, 2026-09-01..2026-09-04, median of the 4 daily estimates; measured by this script from data/crypto_weekend_spillover/<T>_1m_last7d_raw.json.
+  borrow: 0 intraday (never on the overnight stock-loan ledger); PESSIMISTIC 0.50 %/yr x 1 day.
+  crypto_leg: NEVER TRADED -> zero trading cost by construction (signal only).
+  OPTIMISTIC  round-trip SHORT cost today: QQQ 0.35 bp  IWM 0.45 bp   | at 2017-08 prices: QQQ 0.64 bp  IWM 0.64 bp   -- MOO/MOC auction fills: 0.5x quoted half-spread per side + SEC + TAF.
+  TYPICAL     round-trip SHORT cost today: QQQ 1.70 bp  IWM 2.36 bp   | at 2017-08 prices: QQQ 2.26 bp  IWM 2.73 bp   -- quoted half-spread + 1x Roll half-spread per side + SEC + TAF. GATE.
+  PESSIMISTIC round-trip SHORT cost today: QQQ 4.53 bp  IWM 6.30 bp   | at 2017-08 prices: QQQ 5.65 bp  IWM 7.04 bp   -- full quoted spread + 3x Roll half-spread per side + SEC + TAF + 1-day borrow.
+  ZERO_COST   round-trip SHORT cost today: QQQ 0.00 bp  IWM 0.00 bp   | at 2017-08 prices: QQQ 0.00 bp  IWM 0.00 bp   -- DIAGNOSTIC ONLY, never a headline.
+
+----------------------------------------------------------------------------------------------------------------
+[SAMPLE] WEEKEND WINDOWS
+----------------------------------------------------------------------------------------------------------------
+  weekend-following sessions: 472  2017-08-21 .. 2026-08-31  (9.03 yrs)
+  window kinds: {'FRI_MON': 410, 'FRI_TUE': 46, 'THU_MON': 16}
+  W<0 (signal) weeks: 189  W>=0: 283  W mean +0.306%  sd 3.591%  min -17.69%  max +16.05%
+  by year: 2017:19  2018:53  2019:52  2020:52  2021:52  2022:52  2023:52  2024:53  2025:52  2026:35
+  stale crypto bar at a window endpoint (>0h): 0 windows, max 0h
+
+----------------------------------------------------------------------------------------------------------------
+[BUG-A] DST / [BUG-B] SUNDAY-CLOSE BOUNDARY / [BUG-H] WEIGHT LOOK-AHEAD / [BUG-J] SESSION OFF-BY-ONE
+----------------------------------------------------------------------------------------------------------------
+  window END UTC hours present: [20, 21]  (20 = EDT, 21 = EST; nothing else allowed)
+  window START UTC hours present: [17, 18, 20, 21]  (20/21 normal close, 17/18 = 13:00 ET early close)
+  DST-transition Sundays 2024: 2024-03-10 16:00 ET -> 20:00 UTC (EDT ok), 2024-11-03 16:00 ET -> 21:00 UTC (EST ok); the WRONG construction (midnight+16h) would give 21:00 UTC on 03-10 -- not used.
+  sample EDT week: session 2022-05-02 Mon | window 2022-04-29 16:00 EDT -> 2022-05-01 16:00 EDT = 2022-04-29 20:00 -> 2022-05-01 20:00 UTC | BTC bars used open at 2022-04-29 19:00 and 2022-05-01 19:00 UTC (each = [T-1h,T) close) | W=-1.25% (w_btc 0.685, mcap row 2022-04-27)
+  sample EST week: session 2022-01-03 Mon | window 2021-12-31 16:00 EST -> 2022-01-02 16:00 EST = 2021-12-31 21:00 -> 2022-01-02 21:00 UTC | BTC bars used open at 2021-12-31 20:00 and 2022-01-02 20:00 UTC (each = [T-1h,T) close) | W=+3.09% (w_btc 0.672, mcap row 2021-12-29)
+  [BUG-H] every market-cap row is dated >= 2 days before its window start: OK (max lag 2 d)
+  [BUG-J] prev_session is always the immediately preceding bar; traded-session weekdays: {0: 426, 1: 46} (0=Mon)
+
+----------------------------------------------------------------------------------------------------------------
+[BUG-D] HOLIDAYS / EARLY CLOSES
+----------------------------------------------------------------------------------------------------------------
+  non Friday->Monday windows: 62
+      2017-09-01 Fri 16:00 ET -> 2017-09-04 Mon 16:00 ET, traded 2017-09-05 Tue  W=-17.69%
+      2017-12-22 Fri 16:00 ET -> 2017-12-25 Mon 16:00 ET, traded 2017-12-26 Tue  W=-1.80%
+      2017-12-29 Fri 16:00 ET -> 2018-01-01 Mon 16:00 ET, traded 2018-01-02 Tue  W=-4.45%
+      2018-01-12 Fri 16:00 ET -> 2018-01-15 Mon 16:00 ET, traded 2018-01-16 Tue  W=-0.42%
+      2018-02-16 Fri 16:00 ET -> 2018-02-19 Mon 16:00 ET, traded 2018-02-20 Tue  W=+7.54%
+      2018-03-29 Thu 16:00 ET -> 2018-04-01 Sun 16:00 ET, traded 2018-04-02 Mon  W=-5.66%
+      2018-05-25 Fri 16:00 ET -> 2018-05-28 Mon 16:00 ET, traded 2018-05-29 Tue  W=-4.90%
+      2018-08-31 Fri 16:00 ET -> 2018-09-03 Mon 16:00 ET, traded 2018-09-04 Tue  W=+3.63%
+      2019-01-18 Fri 16:00 ET -> 2019-01-21 Mon 16:00 ET, traded 2019-01-22 Tue  W=-1.92%
+      2019-02-15 Fri 16:00 ET -> 2019-02-18 Mon 16:00 ET, traded 2019-02-19 Tue  W=+9.68%
+      2019-04-18 Thu 16:00 ET -> 2019-04-21 Sun 16:00 ET, traded 2019-04-22 Mon  W=-1.39%
+      2019-05-24 Fri 16:00 ET -> 2019-05-27 Mon 16:00 ET, traded 2019-05-28 Tue  W=+8.40%
+      2019-08-30 Fri 16:00 ET -> 2019-09-02 Mon 16:00 ET, traded 2019-09-03 Tue  W=+5.92%
+      2020-01-17 Fri 16:00 ET -> 2020-01-20 Mon 16:00 ET, traded 2020-01-21 Tue  W=-2.19%
+      2020-02-14 Fri 16:00 ET -> 2020-02-17 Mon 16:00 ET, traded 2020-02-18 Tue  W=-7.52%
+      2020-04-09 Thu 16:00 ET -> 2020-04-12 Sun 16:00 ET, traded 2020-04-13 Mon  W=-2.24%
+      2020-05-22 Fri 16:00 ET -> 2020-05-25 Mon 16:00 ET, traded 2020-05-26 Tue  W=-2.56%
+      2020-07-02 Thu 16:00 ET -> 2020-07-05 Sun 16:00 ET, traded 2020-07-06 Mon  W=-0.28%
+      2020-09-04 Fri 16:00 ET -> 2020-09-07 Mon 16:00 ET, traded 2020-09-08 Tue  W=-5.59%
+      2020-12-24 Thu 13:00 ET -> 2020-12-27 Sun 16:00 ET, traded 2020-12-28 Mon  W=+11.63%
+      2020-12-31 Thu 16:00 ET -> 2021-01-03 Sun 16:00 ET, traded 2021-01-04 Mon  W=+16.05%
+      2021-01-15 Fri 16:00 ET -> 2021-01-18 Mon 16:00 ET, traded 2021-01-19 Tue  W=+2.38%
+      2021-02-12 Fri 16:00 ET -> 2021-02-15 Mon 16:00 ET, traded 2021-02-16 Tue  W=+1.45%
+      2021-04-01 Thu 16:00 ET -> 2021-04-04 Sun 16:00 ET, traded 2021-04-05 Mon  W=-0.66%
+      2021-05-28 Fri 16:00 ET -> 2021-05-31 Mon 16:00 ET, traded 2021-06-01 Tue  W=+3.59%
+      2021-07-02 Fri 16:00 ET -> 2021-07-05 Mon 16:00 ET, traded 2021-07-06 Tue  W=+3.56%
+      2021-09-03 Fri 16:00 ET -> 2021-09-06 Mon 16:00 ET, traded 2021-09-07 Tue  W=+1.52%
+      2021-12-23 Thu 16:00 ET -> 2021-12-26 Sun 16:00 ET, traded 2021-12-27 Mon  W=-1.27%
+      2022-01-14 Fri 16:00 ET -> 2022-01-17 Mon 16:00 ET, traded 2022-01-18 Tue  W=-2.56%
+      2022-02-18 Fri 16:00 ET -> 2022-02-21 Mon 16:00 ET, traded 2022-02-22 Tue  W=-4.69%
+      2022-04-14 Thu 16:00 ET -> 2022-04-17 Sun 16:00 ET, traded 2022-04-18 Mon  W=+1.61%
+      2022-05-27 Fri 16:00 ET -> 2022-05-30 Mon 16:00 ET, traded 2022-05-31 Tue  W=+6.80%
+      2022-06-17 Fri 16:00 ET -> 2022-06-20 Mon 16:00 ET, traded 2022-06-21 Tue  W=-0.99%
+      2022-07-01 Fri 16:00 ET -> 2022-07-04 Mon 16:00 ET, traded 2022-07-05 Tue  W=+2.97%
+      2022-09-02 Fri 16:00 ET -> 2022-09-05 Mon 16:00 ET, traded 2022-09-06 Tue  W=-0.17%
+      2022-12-23 Fri 16:00 ET -> 2022-12-26 Mon 16:00 ET, traded 2022-12-27 Tue  W=+0.06%
+      2022-12-30 Fri 16:00 ET -> 2023-01-02 Mon 16:00 ET, traded 2023-01-03 Tue  W=+1.20%
+      2023-01-13 Fri 16:00 ET -> 2023-01-16 Mon 16:00 ET, traded 2023-01-17 Tue  W=+9.49%
+      2023-02-17 Fri 16:00 ET -> 2023-02-20 Mon 16:00 ET, traded 2023-02-21 Tue  W=-0.18%
+      2023-04-06 Thu 16:00 ET -> 2023-04-09 Sun 16:00 ET, traded 2023-04-10 Mon  W=+0.08%
+      2023-05-26 Fri 16:00 ET -> 2023-05-29 Mon 16:00 ET, traded 2023-05-30 Tue  W=+3.14%
+      2023-06-16 Fri 16:00 ET -> 2023-06-19 Mon 16:00 ET, traded 2023-06-20 Tue  W=+0.84%
+      2023-09-01 Fri 16:00 ET -> 2023-09-04 Mon 16:00 ET, traded 2023-09-05 Tue  W=+0.90%
+      2023-12-22 Fri 16:00 ET -> 2023-12-25 Mon 16:00 ET, traded 2023-12-26 Tue  W=-0.86%
+      2023-12-29 Fri 16:00 ET -> 2024-01-01 Mon 16:00 ET, traded 2024-01-02 Tue  W=+3.29%
+      2024-01-12 Fri 16:00 ET -> 2024-01-15 Mon 16:00 ET, traded 2024-01-16 Tue  W=-1.58%
+      2024-02-16 Fri 16:00 ET -> 2024-02-19 Mon 16:00 ET, traded 2024-02-20 Tue  W=+1.29%
+      2024-03-28 Thu 16:00 ET -> 2024-03-31 Sun 16:00 ET, traded 2024-04-01 Mon  W=+0.74%
+      2024-05-24 Fri 16:00 ET -> 2024-05-27 Mon 16:00 ET, traded 2024-05-28 Tue  W=+1.01%
+      2024-08-30 Fri 16:00 ET -> 2024-09-02 Mon 16:00 ET, traded 2024-09-03 Tue  W=-0.21%
+      2025-01-17 Fri 16:00 ET -> 2025-01-20 Mon 16:00 ET, traded 2025-01-21 Tue  W=-1.80%
+      2025-02-14 Fri 16:00 ET -> 2025-02-17 Mon 16:00 ET, traded 2025-02-18 Tue  W=-1.06%
+      2025-04-17 Thu 16:00 ET -> 2025-04-20 Sun 16:00 ET, traded 2025-04-21 Mon  W=-0.18%
+      2025-05-23 Fri 16:00 ET -> 2025-05-26 Mon 16:00 ET, traded 2025-05-27 Tue  W=+0.24%
+      2025-07-03 Thu 13:00 ET -> 2025-07-06 Sun 16:00 ET, traded 2025-07-07 Mon  W=-0.75%
+      2025-08-29 Fri 16:00 ET -> 2025-09-01 Mon 16:00 ET, traded 2025-09-02 Tue  W=+0.87%
+      2026-01-16 Fri 16:00 ET -> 2026-01-19 Mon 16:00 ET, traded 2026-01-20 Tue  W=-2.53%
+      2026-02-13 Fri 16:00 ET -> 2026-02-16 Mon 16:00 ET, traded 2026-02-17 Tue  W=-0.69%
+      2026-04-02 Thu 16:00 ET -> 2026-04-05 Sun 16:00 ET, traded 2026-04-06 Mon  W=+0.46%
+      2026-05-22 Fri 16:00 ET -> 2026-05-25 Mon 16:00 ET, traded 2026-05-26 Tue  W=+2.15%
+      2026-06-18 Thu 16:00 ET -> 2026-06-21 Sun 16:00 ET, traded 2026-06-22 Mon  W=+1.93%
+      2026-07-02 Thu 16:00 ET -> 2026-07-05 Sun 16:00 ET, traded 2026-07-06 Mon  W=+2.44%
+  rule-derived early-close dates in sample and their QQQ volume vs trailing-20d median (an early close should be well below 1):
+      2017-11-24 Fri: vol ratio 0.32  -- window START (13:00 ET used)
+      2018-07-03 Tue: vol ratio 0.71  -- not a window boundary
+      2018-11-23 Fri: vol ratio 0.35  -- window START (13:00 ET used)
+      2018-12-24 Mon: vol ratio 0.92  -- TRADED session (exit at the 13:00 close)
+      2019-07-03 Wed: vol ratio 0.52  -- not a window boundary
+      2019-11-29 Fri: vol ratio 0.56  -- window START (13:00 ET used)
+      2019-12-24 Tue: vol ratio 0.40  -- not a window boundary
+      2020-11-27 Fri: vol ratio 0.49  -- window START (13:00 ET used)
+      2020-12-24 Thu: vol ratio 0.66  -- window START (13:00 ET used)
+      2021-11-26 Fri: vol ratio 1.37  -- window START (13:00 ET used)
+      2022-11-25 Fri: vol ratio 0.27  -- window START (13:00 ET used)
+      2023-07-03 Mon: vol ratio 0.38  -- TRADED session (exit at the 13:00 close)
+      2023-11-24 Fri: vol ratio 0.30  -- window START (13:00 ET used)
+      2024-07-03 Wed: vol ratio 0.69  -- not a window boundary
+      2024-11-29 Fri: vol ratio 0.58  -- window START (13:00 ET used)
+      2024-12-24 Tue: vol ratio 0.67  -- not a window boundary
+      2025-07-03 Thu: vol ratio 0.60  -- window START (13:00 ET used)
+      2025-11-28 Fri: vol ratio 0.36  -- window START (13:00 ET used)
+      2025-12-24 Wed: vol ratio 0.36  -- not a window boundary
+  window-start sessions with volume < 45% of trailing median and NOT in the early-close list: []
+
+----------------------------------------------------------------------------------------------------------------
+[BUG-I] TRADED-ETF OPEN/CLOSE SERIES VALIDATION (guards against a bad Yahoo ETF open series)
+----------------------------------------------------------------------------------------------------------------
+  NOTE: a broad index's published OPEN is stale (constituents not yet printed), so index open->close is NOT a valid
+        check for IWM/^RUT (first run of this script tripped on exactly that: corr 0.82, worst day 2020-11-09 vaccine gap).
+        The valid checks are close->close vs the index AND open->close vs an INDEPENDENT ETF on the same index.
+  QQQ vs ^NDX: corr(open->close) 0.9838 [index open stale]  corr(close->close) 0.9988  max |ETF-index o->c| 3.64% on 2020-03-16
+  QQQ vs QQQM : corr(open->close) 0.9981 on 307 common sessions, max |diff| 0.52% on 2020-10-19, mean |diff| 3.2 bp
+  IWM vs ^RUT: corr(open->close) 0.8204 [index open stale]  corr(close->close) 0.9976  max |ETF-index o->c| 7.39% on 2020-11-09
+  IWM vs VTWO : corr(open->close) 0.9871 on 472 common sessions, max |diff| 2.99% on 2020-03-16, mean |diff| 6.4 bp
+
+----------------------------------------------------------------------------------------------------------------
+[EXISTENCE] does the paper's effect appear in this sample at all?  (conditional means, cost-free, all four tickers)
+----------------------------------------------------------------------------------------------------------------
+  (^RUT open->close and gap rows are contaminated by the stale index open -- read only its close->close row.)
+  QQQ open->close (TRADEABLE)
+     unconditional                                n  472  mean   +10.2 bp  t +2.15  hit(<0)  42.6%
+     W<0                                          n  189  mean   +10.4 bp  t +1.21  hit(<0)  43.4%
+     W>=0                                         n  283  mean   +10.1 bp  t +1.85  hit(<0)  42.0%
+     difference (W<0) - (W>=0)                       +0.3 bp  t +0.03
+  QQQ Fri close->Mon open (gap, NOT tradeable)
+     unconditional                                n  472  mean    -1.2 bp  t -0.25  hit(<0)  46.4%
+     W<0                                          n  189  mean   -19.9 bp  t -2.09  hit(<0)  54.0%
+     W>=0                                         n  283  mean   +11.2 bp  t +2.27  hit(<0)  41.3%
+     difference (W<0) - (W>=0)                      -31.1 bp  t -2.90
+  QQQ close->close (paper-style)
+     unconditional                                n  472  mean    +9.1 bp  t +1.30  hit(<0)  41.1%
+     W<0                                          n  189  mean    -9.4 bp  t -0.72  hit(<0)  46.0%
+     W>=0                                         n  283  mean   +21.4 bp  t +2.82  hit(<0)  37.8%
+     difference (W<0) - (W>=0)                      -30.8 bp  t -2.03
+  IWM open->close (TRADEABLE)
+     unconditional                                n  472  mean    -1.3 bp  t -0.26  hit(<0)  48.7%
+     W<0                                          n  189  mean    -3.7 bp  t -0.39  hit(<0)  48.1%
+     W>=0                                         n  283  mean    +0.2 bp  t +0.04  hit(<0)  49.1%
+     difference (W<0) - (W>=0)                       -3.9 bp  t -0.36
+  IWM Fri close->Mon open (gap, NOT tradeable)
+     unconditional                                n  472  mean    +5.7 bp  t +1.09  hit(<0)  42.4%
+     W<0                                          n  189  mean   -12.7 bp  t -1.19  hit(<0)  49.7%
+     W>=0                                         n  283  mean   +18.0 bp  t +3.61  hit(<0)  37.5%
+     difference (W<0) - (W>=0)                      -30.6 bp  t -2.62
+  IWM close->close (paper-style)
+     unconditional                                n  472  mean    +4.4 bp  t +0.61  hit(<0)  45.8%
+     W<0                                          n  189  mean   -16.4 bp  t -1.18  hit(<0)  49.7%
+     W>=0                                         n  283  mean   +18.2 bp  t +2.42  hit(<0)  43.1%
+     difference (W<0) - (W>=0)                      -34.6 bp  t -2.20
+  ^NDX open->close (TRADEABLE)
+     unconditional                                n  472  mean   +10.0 bp  t +2.02  hit(<0)  43.4%
+     W<0                                          n  189  mean    +9.3 bp  t +1.01  hit(<0)  43.9%
+     W>=0                                         n  283  mean   +10.4 bp  t +1.90  hit(<0)  43.1%
+     difference (W<0) - (W>=0)                       -1.2 bp  t -0.11
+  ^NDX Fri close->Mon open (gap, NOT tradeable)
+     unconditional                                n  472  mean    -0.9 bp  t -0.19  hit(<0)  45.1%
+     W<0                                          n  189  mean   -18.7 bp  t -2.11  hit(<0)  52.4%
+     W>=0                                         n  283  mean   +11.0 bp  t +2.18  hit(<0)  40.3%
+     difference (W<0) - (W>=0)                      -29.8 bp  t -2.91
+  ^NDX close->close (paper-style)
+     unconditional                                n  472  mean    +9.1 bp  t +1.30  hit(<0)  41.3%
+     W<0                                          n  189  mean    -9.4 bp  t -0.71  hit(<0)  46.0%
+     W>=0                                         n  283  mean   +21.5 bp  t +2.81  hit(<0)  38.2%
+     difference (W<0) - (W>=0)                      -30.9 bp  t -2.03
+  ^RUT open->close (TRADEABLE)
+     unconditional                                n  472  mean    +1.3 bp  t +0.21  hit(<0)  47.7%
+     W<0                                          n  189  mean    -6.0 bp  t -0.51  hit(<0)  46.0%
+     W>=0                                         n  283  mean    +6.2 bp  t +0.97  hit(<0)  48.8%
+     difference (W<0) - (W>=0)                      -12.2 bp  t -0.90
+  ^RUT Fri close->Mon open (gap, NOT tradeable)
+     unconditional                                n  472  mean    +1.2 bp  t +0.44  hit(<0)  42.8%
+     W<0                                          n  189  mean   -12.7 bp  t -2.64  hit(<0)  50.8%
+     W>=0                                         n  283  mean   +10.4 bp  t +3.71  hit(<0)  37.5%
+     difference (W<0) - (W>=0)                      -23.1 bp  t -4.14
+  ^RUT close->close (paper-style)
+     unconditional                                n  472  mean    +2.6 bp  t +0.36  hit(<0)  46.8%
+     W<0                                          n  189  mean   -18.4 bp  t -1.31  hit(<0)  50.8%
+     W>=0                                         n  283  mean   +16.7 bp  t +2.19  hit(<0)  44.2%
+     difference (W<0) - (W>=0)                      -35.1 bp  t -2.20
+  regressions (HC1), Monday return (%) on weekend basket return W (%):
+     QQQ r_oc : y=a+b*W  b=-0.0206 (t -1.37) | asymmetric: b_neg=-0.0030 (t -0.12)  b_pos=-0.0400 (t -1.80)  R2 0.0076   [% on %; HC1]
+     QQQ r_gap: y=a+b*W  b=+0.0444 (t +2.55) | asymmetric: b_neg=+0.0922 (t +2.77)  b_pos=-0.0080 (t -0.44)  R2 0.0395   [% on %; HC1]
+     QQQ r_cc : y=a+b*W  b=+0.0237 (t +1.00) | asymmetric: b_neg=+0.0893 (t +2.09)  b_pos=-0.0481 (t -1.77)  R2 0.0187   [% on %; HC1]
+     IWM r_oc : y=a+b*W  b=-0.0192 (t -1.15) | asymmetric: b_neg=+0.0173 (t +0.63)  b_pos=-0.0591 (t -2.54)  R2 0.0129   [% on %; HC1]
+     IWM r_gap: y=a+b*W  b=+0.0467 (t +2.69) | asymmetric: b_neg=+0.0864 (t +2.62)  b_pos=+0.0032 (t +0.17)  R2 0.0319   [% on %; HC1]
+     IWM r_cc : y=a+b*W  b=+0.0273 (t +1.09) | asymmetric: b_neg=+0.1032 (t +2.33)  b_pos=-0.0559 (t -2.02)  R2 0.0235   [% on %; HC1]
+     ^NDX r_oc : y=a+b*W  b=-0.0218 (t -1.42) | asymmetric: b_neg=-0.0070 (t -0.27)  b_pos=-0.0380 (t -1.69)  R2 0.0069   [% on %; HC1]
+     ^NDX r_gap: y=a+b*W  b=+0.0446 (t +2.51) | asymmetric: b_neg=+0.0939 (t +2.73)  b_pos=-0.0095 (t -0.53)  R2 0.0437   [% on %; HC1]
+     ^NDX r_cc : y=a+b*W  b=+0.0228 (t +0.96) | asymmetric: b_neg=+0.0872 (t +2.03)  b_pos=-0.0478 (t -1.75)  R2 0.0176   [% on %; HC1]
+     ^RUT r_oc : y=a+b*W  b=-0.0009 (t -0.04) | asymmetric: b_neg=+0.0555 (t +1.71)  b_pos=-0.0627 (t -2.50)  R2 0.0150   [% on %; HC1]
+     ^RUT r_gap: y=a+b*W  b=+0.0290 (t +3.07) | asymmetric: b_neg=+0.0490 (t +2.60)  b_pos=+0.0070 (t +0.90)  R2 0.0439   [% on %; HC1]
+     ^RUT r_cc : y=a+b*W  b=+0.0277 (t +1.12) | asymmetric: b_neg=+0.1039 (t +2.38)  b_pos=-0.0558 (t -1.97)  R2 0.0232   [% on %; HC1]
+
+================================================================================================================
+HEADLINE / GATE CELLS: NEG_SHORT arm (W<0 -> short open->close), all-weeks series, scenario TYPICAL
+================================================================================================================
+
+  --- QQQ ---
+  QQQ NEG_SHORT OPTIMISTIC                                   Sharpe  -0.420 CI[-1.024,+0.133]  PF  0.778 CI[0.542,1.084]  n  189  win  42.9%  mean   -10.9bp t -1.27  annR  -2.27%  gate=FAIL
+  QQQ NEG_SHORT TYPICAL  [GATE]                              Sharpe  -0.476 CI[-1.085,+0.080]  PF  0.753 CI[0.523,1.049]  n  189  win  41.8%  mean   -12.4bp t -1.44  annR  -2.57%  gate=FAIL
+     gate 4: Sharpe CI low -1.085 > 0 ? False   PF CI low 0.523 > 1 ? False   -> gate4 = FAIL
+     gate 5: best year 2018 (P&L +7.13%) excluded -> Sharpe -0.724 CI[-1.343,-0.121]  PF 0.643 CI[0.436,0.930] -> gate5 = FAIL
+             stricter: best month 201810 (P&L +4.11%) excluded -> Sharpe -0.578 CI[-1.139,-0.023]  PF 0.709 CI[0.503,0.986] -> FAIL
+     block-length sensitivity (Sharpe lo,hi / PF lo,hi): L=2: [-1.12,+0.12] / [0.51,1.08]  L=8: [-1.03,+0.04] / [0.54,1.02]  L=13: [-1.07,+0.06] / [0.53,1.04]
+  QQQ NEG_SHORT PESSIMISTIC                                  Sharpe  -0.593 CI[-1.198,-0.031]  PF  0.702 CI[0.486,0.982]  n  189  win  39.7%  mean   -15.4bp t -1.79  annR  -3.21%  gate=FAIL
+  QQQ NEG_SHORT ZERO_COST  [NON-GRADEABLE]                   Sharpe  -0.403 CI[-1.006,+0.152]  PF  0.787 CI[0.548,1.095]  n  189  win  43.4%  mean   -10.4bp t -1.21  annR  -2.17%  gate=FAIL
+     gate arm cost accounting: mean gross -10.43 bp/trade, mean cost 1.92 bp/trade, break-even round-trip cost = -10.43 bp; TYPICAL charges 1.92 bp
+
+  --- IWM ---
+  IWM NEG_SHORT OPTIMISTIC                                   Sharpe  +0.109 CI[-0.520,+0.734]  PF  1.066 CI[0.733,1.543]  n  189  win  48.1%  mean    +3.1bp t +0.33  annR  +0.65%  gate=FAIL
+  IWM NEG_SHORT TYPICAL  [GATE]                              Sharpe  +0.039 CI[-0.591,+0.665]  PF  1.023 CI[0.704,1.482]  n  189  win  46.6%  mean    +1.1bp t +0.12  annR  +0.23%  gate=FAIL
+     gate 4: Sharpe CI low -0.591 > 0 ? False   PF CI low 0.704 > 1 ? False   -> gate4 = FAIL
+     gate 5: best year 2018 (P&L +9.43%) excluded -> Sharpe -0.151 CI[-0.826,+0.538]  PF 0.914 CI[0.610,1.367] -> gate5 = FAIL
+             stricter: best month 202003 (P&L +5.58%) excluded -> Sharpe -0.069 CI[-0.670,+0.567]  PF 0.960 CI[0.670,1.399] -> FAIL
+     block-length sensitivity (Sharpe lo,hi / PF lo,hi): L=2: [-0.61,+0.68] / [0.70,1.49]  L=8: [-0.62,+0.66] / [0.70,1.48]  L=13: [-0.63,+0.66] / [0.69,1.48]
+  IWM NEG_SHORT PESSIMISTIC                                  Sharpe  -0.107 CI[-0.738,+0.521]  PF  0.939 CI[0.645,1.357]  n  189  win  45.5%  mean    -3.1bp t -0.32  annR  -0.64%  gate=FAIL
+  IWM NEG_SHORT ZERO_COST  [NON-GRADEABLE]                   Sharpe  +0.129 CI[-0.500,+0.753]  PF  1.079 CI[0.743,1.561]  n  189  win  48.1%  mean    +3.7bp t +0.39  annR  +0.77%  gate=FAIL
+     gate arm cost accounting: mean gross +3.68 bp/trade, mean cost 2.57 bp/trade, break-even round-trip cost = +3.68 bp; TYPICAL charges 2.57 bp
+
+  [BUG-C] short-side sign, hand-computed on the first signal week of the QQQ gate arm:
+     2017-09-05: W=-17.688% -> SHORT QQQ at open 145.57, cover at close 144.69: gross = -(close/open-1) = +60.5 bp, cost 2.26 bp, net +58.2 bp (a Monday DECLINE is a short GAIN: consistent)
+     NEG_SHORT gross + NEG_LONG gross == 0 row by row: OK
+
+----------------------------------------------------------------------------------------------------------------
+PLACEBO AND CONTROLS (TYPICAL costs; ZERO_COST where marked)
+----------------------------------------------------------------------------------------------------------------
+  POS_LONG = long on W>=0 (the paper says this arm should earn NOTHING; if it earns as much as NEG_SHORT the asymmetry is refuted)
+  NEG_LONG = mirror of the rule (negative control) | SYM = short W<0 & long W>=0 | UNCOND_* = every weekend-following session
+  QQQ POS_LONG TYPICAL                                       Sharpe  +0.498 CI[-0.160,+1.173]  PF  1.270 CI[0.927,1.771]  n  283  win  57.2%  mean    +8.2bp t +1.50  annR  +2.55%  gate=FAIL
+  QQQ NEG_LONG TYPICAL                                       Sharpe  +0.328 CI[-0.226,+0.933]  PF  1.216 CI[0.873,1.745]  n  189  win  55.0%  mean    +8.5bp t +0.99  annR  +1.77%  gate=FAIL
+  QQQ SYM TYPICAL                                            Sharpe  -0.003 CI[-0.580,+0.595]  PF  0.999 CI[0.805,1.252]  n  472  win  51.1%  mean    -0.0bp t -0.01  annR  -0.02%  gate=FAIL
+  QQQ UNCOND_SHORT TYPICAL                                   Sharpe  -0.850 CI[-1.540,-0.215]  PF  0.726 CI[0.561,0.923]  n  472  win  41.3%  mean   -12.1bp t -2.56  annR  -6.32%  gate=FAIL
+  QQQ UNCOND_LONG TYPICAL                                    Sharpe  +0.582 CI[-0.046,+1.267]  PF  1.245 CI[0.982,1.611]  n  472  win  56.4%  mean    +8.3bp t +1.75  annR  +4.32%  gate=FAIL
+  QQQ POS_LONG ZERO_COST  [NON-GRADEABLE]                    Sharpe  +0.613 CI[-0.044,+1.292]  PF  1.343 CI[0.979,1.871]  n  283  win  58.0%  mean   +10.1bp t +1.85  annR  +3.15%  gate=FAIL
+  IWM POS_LONG TYPICAL                                       Sharpe  -0.137 CI[-0.804,+0.545]  PF  0.939 CI[0.690,1.293]  n  283  win  49.5%  mean    -2.3bp t -0.41  annR  -0.72%  gate=FAIL
+  IWM NEG_LONG TYPICAL                                       Sharpe  -0.218 CI[-0.843,+0.408]  PF  0.879 CI[0.606,1.276]  n  189  win  50.3%  mean    -6.3bp t -0.66  annR  -1.30%  gate=FAIL
+  IWM SYM TYPICAL                                            Sharpe  -0.062 CI[-0.699,+0.595]  PF  0.977 CI[0.773,1.247]  n  472  win  48.3%  mean    -0.9bp t -0.19  annR  -0.49%  gate=FAIL
+  IWM UNCOND_SHORT TYPICAL                                   Sharpe  -0.081 CI[-0.735,+0.571]  PF  0.971 CI[0.760,1.233]  n  472  win  47.9%  mean    -1.2bp t -0.24  annR  -0.64%  gate=FAIL
+  IWM UNCOND_LONG TYPICAL                                    Sharpe  -0.254 CI[-0.909,+0.406]  PF  0.910 CI[0.715,1.161]  n  472  win  49.8%  mean    -3.9bp t -0.77  annR  -2.02%  gate=FAIL
+  IWM POS_LONG ZERO_COST  [NON-GRADEABLE]                    Sharpe  +0.014 CI[-0.653,+0.696]  PF  1.007 CI[0.740,1.386]  n  283  win  50.9%  mean    +0.2bp t +0.04  annR  +0.08%  gate=FAIL
+  cross-checks: NEG_SHORT on ^NDX open->close (cost-free, NOT tradeable) and on the independent same-index ETFs (TYPICAL)
+  ^NDX NEG_SHORT ZERO_COST  [INDEX CROSS-CHECK]              Sharpe  -0.335 CI[-0.949,+0.195]  PF  0.813 CI[0.563,1.130]  n  189  win  43.9%  mean    -9.3bp t -1.01  annR  -1.93%  gate=FAIL
+  (^RUT open->close skipped as a cross-check: stale index open, see [BUG-I])
+  QQQM NEG_SHORT TYPICAL  [ALT-ETF CROSS-CHECK for QQQ, 307 wks] Sharpe  -0.663 CI[-1.399,+0.103]  PF  0.666 CI[0.419,1.066]  n  116  win  39.7%  mean   -16.6bp t -1.61  annR  -3.26%  gate=FAIL
+  VTWO NEG_SHORT TYPICAL  [ALT-ETF CROSS-CHECK for IWM, 472 wks] Sharpe  -0.035 CI[-0.645,+0.608]  PF  0.980 CI[0.686,1.406]  n  189  win  48.1%  mean    -0.9bp t -0.10  annR  -0.20%  gate=FAIL
+  asymmetry check QQQ: NEG_SHORT mean -12.4 bp (t -1.44) vs POS_LONG placebo mean +8.2 bp (t +1.50)
+  asymmetry check IWM: NEG_SHORT mean +1.1 bp (t +0.12) vs POS_LONG placebo mean -2.3 bp (t -0.41)
+
+----------------------------------------------------------------------------------------------------------------
+OOS BY CALENDAR YEAR (gate arms; 2017 = Aug-Dec stub, 2026 = Jan-Aug stub)
+----------------------------------------------------------------------------------------------------------------
+  QQQ NEG_SHORT TYPICAL:
+    2017: weeks  19 trades   5  P&L   +0.74%  Sharpe  +1.067  PF  2.077  win  40.0%
+    2018: weeks  53 trades  25  P&L   +7.13%  Sharpe  +1.081  PF  1.783  win  56.0%
+    2019: weeks  52 trades  24  P&L   -3.39%  Sharpe  -0.952  PF  0.597  win  41.7%
+    2020: weeks  52 trades  21  P&L   -6.71%  Sharpe  -0.797  PF  0.648  win  33.3%
+    2021: weeks  52 trades  22  P&L  -11.42%  Sharpe  -3.217  PF  0.146  win  27.3%
+    2022: weeks  52 trades  23  P&L   +5.11%  Sharpe  +0.754  PF  1.474  win  65.2%
+    2023: weeks  52 trades  16  P&L   -4.50%  Sharpe  -1.628  PF  0.334  win  18.8%
+    2024: weeks  53 trades  19  P&L   +1.92%  Sharpe  +0.406  PF  1.323  win  47.4%
+    2025: weeks  52 trades  21  P&L   -5.35%  Sharpe  -1.000  PF  0.509  win  38.1%
+    2026: weeks  35 trades  13  P&L   -6.90%  Sharpe  -2.226  PF  0.273  win  38.5%
+    years with positive P&L: 4/10
+  IWM NEG_SHORT TYPICAL:
+    2017: weeks  19 trades   5  P&L   +1.36%  Sharpe  +1.611  PF  2.936  win  60.0%
+    2018: weeks  53 trades  25  P&L   +9.43%  Sharpe  +1.748  PF  2.690  win  48.0%
+    2019: weeks  52 trades  24  P&L   -0.11%  Sharpe  -0.027  PF  0.986  win  54.2%
+    2020: weeks  52 trades  21  P&L   +7.09%  Sharpe  +0.673  PF  1.464  win  52.4%
+    2021: weeks  52 trades  22  P&L  -10.92%  Sharpe  -2.552  PF  0.256  win  31.8%
+    2022: weeks  52 trades  23  P&L   +8.79%  Sharpe  +1.148  PF  1.821  win  60.9%
+    2023: weeks  52 trades  16  P&L   -0.64%  Sharpe  -0.200  PF  0.889  win  43.8%
+    2024: weeks  53 trades  19  P&L   +0.17%  Sharpe  +0.035  PF  1.022  win  47.4%
+    2025: weeks  52 trades  21  P&L   -4.82%  Sharpe  -0.913  PF  0.609  win  42.9%
+    2026: weeks  35 trades  13  P&L   -8.25%  Sharpe  -2.299  PF  0.228  win  23.1%
+    years with positive P&L: 5/10
+
+  [BUG-E] pre/post May-2022 Terra/LUNA break -- REPORTED AS A SPLIT ONLY (split date 2022-05-16, first Monday after the collapse week)
+  QQQ NEG_SHORT TYPICAL  PRE  2022-05-16                     Sharpe  -0.424 CI[-1.262,+0.260]  PF  0.783 CI[0.475,1.166]  n  105  win  41.9%  mean   -11.5bp t -0.92  annR  -2.55%  gate=FAIL
+  QQQ NEG_SHORT TYPICAL  POST 2022-05-16                     Sharpe  -0.561 CI[-1.452,+0.358]  PF  0.709 CI[0.400,1.242]  n   84  win  41.7%  mean   -13.4bp t -1.17  annR  -2.60%  gate=FAIL
+     QQQ cost-free conditional means, open->close:  PRE  W<0 +9.5 bp  W>=0 +5.2 bp   |   POST W<0 +11.6 bp  W>=0 +15.0 bp
+  IWM NEG_SHORT TYPICAL  PRE  2022-05-16                     Sharpe  +0.299 CI[-0.573,+1.045]  PF  1.191 CI[0.703,1.841]  n  105  win  48.6%  mean    +9.2bp t +0.65  annR  +2.03%  gate=FAIL
+  IWM NEG_SHORT TYPICAL  POST 2022-05-16                     Sharpe  -0.359 CI[-1.277,+0.623]  PF  0.814 CI[0.479,1.443]  n   84  win  44.0%  mean    -9.0bp t -0.74  annR  -1.75%  gate=FAIL
+     IWM cost-free conditional means, open->close:  PRE  W<0 -11.8 bp  W>=0 -3.6 bp   |   POST W<0 +6.5 bp  W>=0 +4.2 bp
+
+----------------------------------------------------------------------------------------------------------------
+ROBUSTNESS (diagnostic, none of these is a gate; thresholds are NOT pre-registered)
+----------------------------------------------------------------------------------------------------------------
+  QQQ NEG_SHORT TYPICAL  basket=BTC-only (sign agrees w/ mcap 93.2%) Sharpe  -0.366 CI[-0.988,+0.207]  PF  0.804 CI[0.551,1.130]  n  193  win  42.5%  mean    -9.5bp t -1.10  annR  -2.01%  gate=FAIL
+  QQQ NEG_SHORT TYPICAL  basket=ETH-only (sign agrees w/ mcap 85.2%) Sharpe  -0.919 CI[-1.560,-0.294]  PF  0.583 CI[0.392,0.842]  n  193  win  37.8%  mean   -22.4bp t -2.80  annR  -4.76%  gate=FAIL
+  QQQ NEG_SHORT TYPICAL  basket=equal-weight (sign agrees w/ mcap 92.4%) Sharpe  -0.720 CI[-1.336,-0.124]  PF  0.648 CI[0.440,0.930]  n  187  win  39.6%  mean   -18.5bp t -2.18  annR  -3.80%  gate=FAIL
+  QQQ NEG_SHORT TYPICAL  W < -0.5%  [exploratory]            Sharpe  -0.512 CI[-1.112,+0.051]  PF  0.701 CI[0.459,1.036]  n  142  win  41.5%  mean   -15.4bp t -1.55  annR  -2.41%  gate=FAIL
+  QQQ NEG_SHORT TYPICAL  W < -1.0%  [exploratory]            Sharpe  -0.369 CI[-0.977,+0.205]  PF  0.749 CI[0.457,1.174]  n  111  win  41.4%  mean   -13.4bp t -1.11  annR  -1.64%  gate=FAIL
+  QQQ NEG_SHORT TYPICAL  W < -2.0%  [exploratory]            Sharpe  -0.439 CI[-1.046,+0.175]  PF  0.659 CI[0.343,1.173]  n   74  win  40.5%  mean   -18.1bp t -1.33  annR  -1.48%  gate=FAIL
+  QQQ NEG_SHORT TYPICAL  W < -3.0%  [exploratory]            Sharpe  -0.191 CI[-0.807,+0.468]  PF  0.807 CI[0.367,1.695]  n   53  win  47.2%  mean   -10.1bp t -0.57  annR  -0.59%  gate=FAIL
+  QQQ NEG_SHORT TYPICAL  W < -5.0%  [exploratory]            Sharpe  -0.241 CI[-0.869,+0.428]  PF  0.697 CI[0.209,1.979]  n   26  win  42.3%  mean   -22.5bp t -0.72  annR  -0.64%  gate=FAIL
+  QQQ NEG_SHORT TYPICAL  plain Fri->Mon weekends only        Sharpe  -0.651 CI[-1.306,-0.049]  PF  0.669 CI[0.440,0.969]  n  159  win  40.3%  mean   -17.5bp t -1.83  annR  -3.53%  gate=FAIL
+  [BUG-K] QQQ: in-position sessions with |open->close| > 5%: 0 (); their net P&L +0.00% vs total -23.35% (share -0%). Reg SHO uptick restriction on a -10% open is NOT modelled.
+          top-10 trades = +28.32% of -23.35% total; worst-10 = -25.23%
+  [BUG-K] IWM: in-position sessions with |open->close| > 5%: 1 (2020-06-15:+5.8%); their net P&L -5.81% vs total +2.09% (share -278%). Reg SHO uptick restriction on a -10% open is NOT modelled.
+          top-10 trades = +28.82% of +2.09% total; worst-10 = -27.78%
+
+================================================================================================================
+VERDICT
+================================================================================================================
+  QQQ: gate4 FAIL  gate5 FAIL   |   IWM: gate4 FAIL  gate5 FAIL
+  CLEARS BAR (pre-registered: BOTH legs pass 4 AND 5 at TYPICAL): False
+  headline (QQQ/TYPICAL/NEG_SHORT): Sharpe -0.476 CI[-1.085,+0.080]  PF 0.753 CI[0.523,1.049]  trades 189  weeks 472
+
+wrote D:\market-dynamics-research\applications\crypto_prop_trading\results_weekend_crypto_monday_spillover\weekend_crypto_monday_spillover_results.json
+wrote D:\market-dynamics-research\applications\crypto_prop_trading\results_weekend_crypto_monday_spillover\weekend_crypto_monday_spillover_weeks.csv
+elapsed 11.0s

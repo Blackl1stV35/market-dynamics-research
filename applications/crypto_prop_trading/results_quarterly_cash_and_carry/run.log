@@ -1,0 +1,318 @@
+==============================================================================================================
+DATED-QUARTERLY FUTURES CASH-AND-CARRY CONVERGENCE (dislocation-conditional) -- full-rigor test
+run 2026-09-07T23:52:49.980378+00:00  |  span 2021-02-04 00:00 .. 2026-09-01 00:00 (decision instants)
+==============================================================================================================
+
+[DATA / EXPIRY-CALENDAR AUDIT]  (bug classes: DTE off-by-one at 08:00 UTC, post-settlement price use)
+           sym           expiry weekday         listed_h     last_valid_h  last_valid_is_0700  zombie_1h  zombie_1d  zombie_unique_closes  zombie_vol  conv_bp  hs_fut_bp  roll_n
+BTCUSDT_210326 2021-03-26 08:00     Fri 2021-02-03 08:00 2021-03-26 07:00                True          1          0                     1        0.00   -58.04       4.07       2
+BTCUSDT_210625 2021-06-25 08:00     Fri 2021-03-16 07:00 2021-06-25 07:00                True          3          0                     1        0.00    60.71       1.00       2
+BTCUSDT_210924 2021-09-24 08:00     Fri 2021-06-18 03:00 2021-09-24 07:00                True          1          0                     1        0.00  -137.77       1.48       3
+BTCUSDT_211231 2021-12-31 08:00     Fri 2021-09-22 03:00 2021-12-31 07:00                True          1          0                     1        0.00   -36.25       1.80       1
+BTCUSDT_220325 2022-03-25 08:00     Fri 2021-12-24 03:00 2022-03-25 07:00                True          1          0                     1        0.00    40.30       1.95       1
+BTCUSDT_220624 2022-06-24 08:00     Fri 2022-03-22 03:00 2022-06-24 07:00                True          1          0                     1        0.00    -5.47       1.89       2
+BTCUSDT_220930 2022-09-30 08:00     Fri 2022-06-20 02:00 2022-09-30 07:00                True          1          0                     1        0.00   -17.19       1.00       1
+BTCUSDT_221230 2022-12-30 08:00     Fri 2022-09-23 02:00 2022-12-30 07:00                True          1          0                     1        0.00    20.58       1.00       3
+BTCUSDT_230331 2023-03-31 08:00     Fri 2022-12-23 02:00 2023-03-31 07:00                True          1          0                     1        0.00    24.99       1.13       1
+BTCUSDT_230630 2023-06-30 08:00     Fri 2023-03-27 02:00 2023-06-30 07:00                True          1          0                     1        0.00   -33.84       1.00       3
+BTCUSDT_230929 2023-09-29 08:00     Fri 2023-06-25 02:00 2023-09-29 07:00                True       1106         46                     1       23.21   -24.94       1.00       2
+BTCUSDT_231229 2023-12-29 08:00     Fri 2023-08-18 12:00 2023-12-29 07:00                True        263         11                     1        0.00    23.81       1.46       4
+BTCUSDT_240329 2024-03-29 08:00     Fri 2023-09-29 08:00 2024-03-29 07:00                True          2          0                     1        0.29     2.00       1.35       6
+BTCUSDT_240628 2024-06-28 08:00     Fri 2023-12-29 08:00 2024-06-28 07:00                True         71          3                     1        0.00    14.67       1.66       5
+BTCUSDT_240927 2024-09-27 08:00     Fri 2024-03-29 08:00 2024-09-27 07:00                True          1          0                     1        0.00    -5.20       1.00       5
+BTCUSDT_241227 2024-12-27 08:00     Fri 2024-06-28 08:00 2024-12-27 07:00                True          1          0                     1        0.00     0.01       1.12       5
+BTCUSDT_250328 2025-03-28 08:00     Fri 2024-09-27 08:00 2025-03-28 07:00                True          1          0                     1        0.64     4.49       1.14       4
+BTCUSDT_250627 2025-06-27 08:00     Fri 2024-12-27 08:00 2025-06-27 07:00                True          1          0                     1        0.00    16.98       1.00       4
+BTCUSDT_250926 2025-09-26 08:00     Fri 2025-03-28 08:00 2025-09-26 07:00                True          1          0                     1        0.00   -29.18       1.34       2
+BTCUSDT_251226 2025-12-26 08:00     Fri 2025-06-27 08:00 2025-12-26 07:00                True        599         25                     1        0.00    28.29       1.17       4
+BTCUSDT_260327 2026-03-27 08:00     Fri 2025-09-26 08:00 2026-03-27 07:00                True        482         20                     1        0.00   104.98       1.00       3
+BTCUSDT_260626 2026-06-26 08:00     Fri 2025-12-26 08:00 2026-06-26 07:00                True          1          0                     1        0.00  -140.55       1.00       2
+BTCUSDT_260925 2026-09-25 08:00     Fri 2026-03-27 08:00 2026-09-07 22:00               False          0          0                     0        0.00      NaN       1.14       3
+BTCUSDT_261225 2026-12-25 08:00     Fri 2026-06-26 08:00 2026-09-07 22:00               False          0          0                     0        0.00      NaN       1.00       1
+ETHUSDT_210326 2021-03-26 08:00     Fri 2021-02-04 07:00 2021-03-26 07:00                True          1          0                     1        0.00    -6.38       1.54       0
+ETHUSDT_210625 2021-06-25 08:00     Fri 2021-03-16 07:00 2021-06-25 07:00                True          3          0                     1        0.00    14.30       2.58       2
+ETHUSDT_210924 2021-09-24 08:00     Fri 2021-06-18 03:00 2021-09-24 07:00                True          1          0                     1        0.00   120.38       2.15       2
+ETHUSDT_211231 2021-12-31 08:00     Fri 2021-09-22 03:00 2021-12-31 07:00                True          1          0                     1        0.00   -72.22       1.54       0
+ETHUSDT_220325 2022-03-25 08:00     Fri 2021-12-24 03:00 2022-03-25 07:00                True          1          0                     1        0.00    30.65       1.44       2
+ETHUSDT_220624 2022-06-24 08:00     Fri 2022-03-22 03:00 2022-06-24 07:00                True          1          0                     1        0.00    18.19       2.22       2
+ETHUSDT_220930 2022-09-30 08:00     Fri 2022-06-20 02:00 2022-09-30 07:00                True          1          0                     1        0.15   -10.08       1.54       0
+ETHUSDT_221230 2022-12-30 08:00     Fri 2022-09-23 02:00 2022-12-30 07:00                True          1          0                     1        0.00    39.89       1.20       2
+ETHUSDT_230331 2023-03-31 08:00     Fri 2022-12-23 02:00 2023-03-31 07:00                True          1          0                     1        0.00   -27.29       2.11       2
+ETHUSDT_230630 2023-06-30 08:00     Fri 2023-03-27 02:00 2023-06-30 07:00                True          1          0                     1        0.00   -37.03       1.11       3
+ETHUSDT_230929 2023-09-29 08:00     Fri 2023-06-25 02:00 2023-09-29 07:00                True       1106         46                     1     1105.53   -95.72       1.00       2
+ETHUSDT_231229 2023-12-29 08:00     Fri 2023-08-18 12:00 2023-12-29 07:00                True        263         11                     1        0.00    76.91       1.00       3
+ETHUSDT_240329 2024-03-29 08:00     Fri 2023-09-29 11:00 2024-03-29 07:00                True          2          0                     1        6.74    67.00       1.76       6
+ETHUSDT_240628 2024-06-28 08:00     Fri 2023-12-29 08:00 2024-06-28 07:00                True         71          3                     1        0.00    38.41       1.76       5
+ETHUSDT_240927 2024-09-27 08:00     Fri 2024-03-29 08:00 2024-09-27 07:00                True          1          0                     1        0.00     4.03       1.65       6
+ETHUSDT_241227 2024-12-27 08:00     Fri 2024-06-28 08:00 2024-12-27 07:00                True          1          0                     1        0.00    42.27       1.12       6
+ETHUSDT_250328 2025-03-28 08:00     Fri 2024-09-27 08:00 2025-03-28 07:00                True          1          0                     1        0.00     6.07       1.25       6
+ETHUSDT_250627 2025-06-27 08:00     Fri 2024-12-27 08:00 2025-06-27 07:00                True          1          0                     1        0.00    -1.23       1.36       5
+ETHUSDT_250926 2025-09-26 08:00     Fri 2025-03-28 08:00 2025-09-26 07:00                True          1          0                     1        0.00   -53.60       1.95       5
+ETHUSDT_251226 2025-12-26 08:00     Fri 2025-06-27 08:00 2025-12-26 07:00                True        599         25                     1        0.00    31.01       2.11       6
+ETHUSDT_260327 2026-03-27 08:00     Fri 2025-09-26 08:00 2026-03-27 07:00                True        482         20                     1        0.00     8.47       1.67       5
+ETHUSDT_260626 2026-06-26 08:00     Fri 2025-12-26 08:00 2026-06-26 07:00                True          1          0                     1        0.00   -52.43       1.16       3
+ETHUSDT_260925 2026-09-25 08:00     Fri 2026-03-27 08:00 2026-09-07 22:00               False          0          0                     0        0.00      NaN       1.25       1
+ETHUSDT_261225 2026-12-25 08:00     Fri 2026-06-26 08:00 2026-09-07 22:00               False          0          0                     0        0.00      NaN       1.54       0
+
+  expiry weekday == Friday: 48/48 | last valid hourly bar opens 07:00 on delivery day: 44/48 (live contracts have no delivery yet)
+  ZOMBIE post-settlement bars dropped: 5082 hourly / 210 daily across 44 contracts; every zombie run has exactly [1] distinct close(s) (frozen at settlement) -- had they been used, a 'future' price would have been read after the contract died.
+  convergence at the last valid bar vs spot@08:00: median |basis| 28.7 bp, max 140.6 bp (n=44) -- a wrong calendar would show tens/hundreds of bp here.
+  live exchangeInfo BTCUSDT_260925: deliveryDate 2026-09-25 08:00 == symbol-decoded 2026-09-25 08:00: True | onboard 2026-03-27 08:00
+  live exchangeInfo ETHUSDT_260925: deliveryDate 2026-09-25 08:00 == symbol-decoded 2026-09-25 08:00: True | onboard 2026-03-27 08:00
+  live exchangeInfo BTCUSDT_261225: deliveryDate 2026-12-25 08:00 == symbol-decoded 2026-12-25 08:00: True | onboard 2026-06-26 08:00
+  live exchangeInfo ETHUSDT_261225: deliveryDate 2026-12-25 08:00 == symbol-decoded 2026-12-25 08:00: True | onboard 2026-06-26 08:00
+  DTE check BTCUSDT_240329: decision 2024-03-22 00:00 -> DTE = 7.333 d (hold)
+  DTE check BTCUSDT_240329: decision 2024-03-23 00:00 -> DTE = 6.333 d (hold)
+  DTE check BTCUSDT_240329: decision 2024-03-24 00:00 -> DTE = 5.333 d (EXIT (<=5.5))
+  DTE check BTCUSDT_240329: decision 2024-03-28 00:00 -> DTE = 1.333 d (EXIT (<=5.5))
+  DTE check BTCUSDT_240329: decision 2024-03-29 00:00 -> DTE = 0.333 d (EXIT (<=5.5))
+  listing regime (first hourly bar relative to the PREVIOUS contract's expiry):
+    BTCUSDT: 210625:+10d, 210924:+7d, 211231:+2d, 220325:+7d, 220624:+3d, 220930:+4d, 221230:+7d, 230331:+7d, 230630:+4d, 230929:+5d, 231229:+42d, 240329:+91d, 240628:+91d, 240927:+91d, 241227:+91d, 250328:+91d, 250627:+91d, 250926:+91d, 251226:+91d, 260327:+91d, 260626:+91d, 260925:+91d, 261225:+91d
+    ETHUSDT: 210625:+10d, 210924:+7d, 211231:+2d, 220325:+7d, 220624:+3d, 220930:+4d, 221230:+7d, 230331:+7d, 230630:+4d, 230929:+5d, 231229:+42d, 240329:+91d, 240628:+91d, 240927:+91d, 241227:+91d, 250328:+91d, 250627:+91d, 250926:+91d, 251226:+91d, 260327:+91d, 260626:+91d, 260925:+91d, 261225:+91d
+    (positive = listed N days BEFORE the previous settlement; ~7-10 d through 2023-06, then 182 d = at the previous settlement)
+  spot BTCUSDT: |1h open at t / 1d close at t - 1| median 0.00 bp, 99th pct 1.69 bp (n=2070) -- the two spot sources agree
+  spot ETHUSDT: |1h open at t / 1d close at t - 1| median 0.03 bp, 99th pct 2.32 bp (n=2070) -- the two spot sources agree
+
+[COST MODEL]
+  checked_utc: 2026-09-08
+  spot_vip0: https://www.binance.com/en/fee/schedule fetched 2026-09-08 (WebFetch): Regular User (VIP 0) Spot Maker/Taker = 0.100% / 0.100%; with BNB 25% off = 0.07500% / 0.07500%.  The same page shows 'Standard / 0.095%' and '0.07125%' rows -- on today's fetch these are USDC-pair SPOT promo rates, NOT a futures fee; they are not used.
+  usdm_futures_vip0: https://www.binance.com/en/support/faq/detail/360033544231 fetched 2026-09-08 (WebFetch): 'a Regular User's maker fee is 0.02% and a Regular User's taker fee is 0.05%' with the worked example 10,104 * 0.05% = 5.052 USDT.  Binance's USDS-M schedule applies to every USDS-margined contract, perpetual and dated quarterly alike (the quarterlies are BTCUSDT_YYMMDD under the same /fapi venue and fee table).  BNB pays 10% off -> 0.045%.
+  quarterly_spec: https://www.binance.com/en/support/faq/usdt-margined-quarterly-contract-specification-and-trading-rules-3ae441db4ae740e19af3fe9228eb6619 fetched 2026-09-08: 'will expire on the last Friday of the relevant quarter' (e.g. 'BTCUSDT Quarterly 0326' expires 2021-03-26 8:00 AM UTC); 'Binance usually launches the USDS-Margined Delivery Contract for the next quarter 1 week before the settlement date' (matches the data through 2023-06; from 2023-09-29 the next contract is listed at the previous settlement, 6 months out -- see the listing audit).
+  delivery_settlement: https://www.binance.com/en/support/faq/delivery-and-settlement-of-quarterly-futures-a3401595e1734084959c61491bc0dbe3 fetched 2026-09-08: delivery 'the last Friday of each calendar quarter at 08:00:00 UTC'; settlement price = 'the average of the price index every second over the last 30 mins (between 07:30 and 08:00 UTC)'; 'The Settlement Fee is charged the same as the taker fee for all positions settled on the delivery date'; reduce-only 10 minutes before delivery.  The pre-registered rule exits >= 5 days early, so NO settlement fee is charged in any gate arm; the hold-to-delivery variant charges 0.05%.
+  live_exchangeinfo: data/crypto_quarterly/live_exchangeinfo_quarterlies.json (2026-09-08)
+  halfspread_spot_perp: REUSED AS DATA from problem7_statarb_perpbasis/results/cost_model.json: Roll (1984) half-spread on real 1-minute bars, half-tick floored (BTC spot 0.91 bp / perp 1.25 bp; ETH spot 1.78 bp / perp 2.34 bp).
+  halfspread_quarterly: MEASURED FRESH by fetch_quarterly_futures.py: Roll (1984) on the quarterly contract's OWN 1-minute Vision bars (15th of each month of its life), per-contract median, pair-wide median fallback when the autocovariance is not negative, floored at 1 bp.
+  funding: data/crypto_perpbasis/<SYM>_funding.csv (real settlements, through 2026-08-31 16:00)
+  liquidation_fee: live_liquidation_fee_2026-09-08.json: /fapi/v1/exchangeInfo 'liquidationFee' per symbol = [('BTCUSDT', '0.012500'), ('ETHUSDT', '0.012500'), ('BTCUSDT_260925', '0.012500'), ('ETHUSDT_260925', '0.012500'), ('BTCUSDT_261225', '0.012500'), ('ETHUSDT_261225', '0.012500')] -> max used
+  BTCUSDT: hs_spot 0.91 bp | hs_perp 1.25 bp | hs_quarterly per-contract median 1.13 bp (range 1.00..4.07) | live USD100k impact: quarterly 3.18 bp, spot 0.00 bp
+  ETHUSDT: hs_spot 1.78 bp | hs_perp 2.34 bp | hs_quarterly per-contract median 1.54 bp (range 1.00..2.58) | live USD100k impact: quarterly 6.07 bp, spot 0.79 bp
+  live impact record: {"notional": 100000, "BTCUSDT_260925": {"contractType": "CURRENT_QUARTER", "buy_impact": 0.0004310725418448983, "sell_impact": 0.00020531847354249454, "best_bid": 79210.8, "best_ask": 79210.9}, "ETHUSDT_260925": {"contractType": "CURRENT_QUARTER", "buy_impact": 0.0006958524530189006, "sell_impact": 0.0005185058642440109, "best_bid": 2490.05, "best_ask": 2490.47}, "BTCUSDT_261225": {"contractType": "NEXT_QUARTER", "buy_impact": 0.000496516519132313, "sell_impact": 0.0005614054985383145, "best_bid": 80074.3, "best_ask": 80089.5}, "ETHUSDT_261225": {"contractType": "NEXT_QUARTER", "buy_impact": 0
+  liquidation fee: 1.250% (live_liquidation_fee_2026-09-08.json: /fapi/v1/exchangeInfo 'liquidationFee' per symbol = [('BTCUSDT', '0.012500'), ('ETHUSDT', '0.012500'), ('BTCUSDT_260925', )
+  quarterly-contract daily quote volume (valid bars only), median / 10th pct by year, and the USD 100k order as a share of the median:
+    BTCUSDT: 2021: $81.3M / $31.2M (0.12%) | 2022: $63.7M / $28.2M (0.16%) | 2023: $27.3M / $8.9M (0.37%) | 2024: $29.6M / $11.5M (0.34%) | 2025: $19.2M / $8.1M (0.52%) | 2026: $10.8M / $4.2M (0.93%)
+    ETHUSDT: 2021: $68.2M / $6.4M (0.15%) | 2022: $48.5M / $18.7M (0.21%) | 2023: $15.1M / $2.5M (0.66%) | 2024: $16.5M / $6.5M (0.60%) | 2025: $14.2M / $5.6M (0.70%) | 2026: $5.0M / $1.5M (2.01%)
+  OPTIMISTIC   BTC one-way spot   7.95 bp | quarterly   5.06 bp | perp   5.13 bp -> contango round trip   26.0 bp = 1.06% ann @90 DTE  :: VIP-0 taker with the BNB discount, half the measured Roll half-spread (Roll on 1m bars is an upper bound on the quoted spread), no impact.
+  TYPICAL      BTC one-way spot  10.91 bp | quarterly   6.12 bp | perp   6.25 bp -> contango round trip   34.0 bp = 1.38% ann @90 DTE  :: VIP-0 taker 0.100% spot / 0.050% USDS-M + measured Roll half-spread on every leg.  PRIMARY / GATE arm.
+  PESSIMISTIC  BTC one-way spot  11.82 bp | quarterly  10.41 bp | perp   7.51 bp -> contango round trip   44.5 bp = 1.80% ann @90 DTE  :: VIP-0 taker + 2x Roll half-spread + the LIVE walk-the-book impact of a USD 100,000 market order on the quarterly leg, measured 2026-09-08 (disclosed as today's book applied to history).
+  MAKER_FLOOR  BTC one-way spot  10.00 bp | quarterly   2.00 bp | perp   2.00 bp -> contango round trip   24.0 bp = 0.97% ann @90 DTE  :: VIP-0 maker, zero spread paid.  NOT gate-eligible (assumes 100% passive fills on both legs at the same instant).
+  ZERO_COST    BTC one-way spot   0.00 bp | quarterly   0.00 bp | perp   0.00 bp -> contango round trip    0.0 bp = 0.00% ann @90 DTE  :: DIAGNOSTIC ONLY: zero transaction cost (real funding still applied in the backwardation arm).  Separates 'raw edge that costs eat' from 'no raw edge'.
+  cross-check spot hs BTCUSDT: independent symbol-year Roll cache 2021-2026 median 0.72 bp vs reused 0.91 bp
+  cross-check spot hs ETHUSDT: independent symbol-year Roll cache 2021-2026 median 1.72 bp vs reused 1.78 bp
+
+[DESCRIPTIVE: annualised basis of the CURRENT quarterly vs spot at the 00:00 UTC decision instants]
+  year  n_days  median raw basis  median b_t(ann)  p25   p75   frac b>tau+buf  frac b<-(tau+buf)   (TYPICAL tau)
+  BTCUSDT 2021   331      1.17%           12.82%    7.60 25.83     0.80            0.00
+  BTCUSDT 2022   365      0.26%            2.28%    0.70  3.88     0.25            0.02
+  BTCUSDT 2023   365      0.76%            5.49%    4.19  7.96     0.65            0.00
+  BTCUSDT 2024   366      1.49%           11.17%    8.93 15.17     0.84            0.00
+  BTCUSDT 2025   365      0.73%            5.81%    4.71  7.47     0.70            0.00
+  BTCUSDT 2026   244      0.33%            3.25%    1.78  4.12     0.38            0.00
+  ETHUSDT 2021   330      1.32%           14.45%    7.08 25.30     0.79            0.00
+  ETHUSDT 2022   365      0.05%            0.75%   -1.81  2.33     0.13            0.11
+  ETHUSDT 2023   365      0.61%            4.57%    3.20  6.56     0.58            0.00
+  ETHUSDT 2024   366      1.43%           11.19%    8.58 16.08     0.84            0.00
+  ETHUSDT 2025   365      0.65%            5.18%    4.14  6.96     0.63            0.00
+  ETHUSDT 2026   244      0.23%            1.87%    1.39  3.25     0.13            0.00
+
+==============================================================================================================
+PRIMARY ARM: buffer 1.0 pp ann, exit DTE <= 5.5, band 0.25*tau, exec lag 1 h, both arms, EW BTC+ETH portfolio, TYPICAL costs
+==============================================================================================================
+OPTIMISTIC / EW portfolio                    Sharpe   1.21 CI[  0.61,  2.12] | tradePF  54.28 CI[14.61,   inf] n= 45/21cl | dailyPF  1.36 CI[1.16,1.67] | gate4 PASS(strict PASS)
+   OPTIMISTIC / BTCUSDT                      Sharpe   1.29 CI[  0.69,  2.17] | tradePF    inf CI[  inf,   inf] n= 22/22cl | dailyPF  1.36 CI[1.18,1.64] | gate4 PASS(strict PASS)
+   OPTIMISTIC / ETHUSDT                      Sharpe   1.01 CI[  0.48,  1.88] | tradePF  27.67 CI[ 6.81,   inf] n= 23/23cl | dailyPF  1.30 CI[1.13,1.59] | gate4 PASS(strict PASS)
+TYPICAL / EW portfolio                       Sharpe   1.14 CI[  0.54,  2.03] | tradePF  47.59 CI[12.76,   inf] n= 45/21cl | dailyPF  1.33 CI[1.14,1.63] | gate4 PASS(strict PASS)
+   TYPICAL / BTCUSDT                         Sharpe   1.22 CI[  0.61,  2.09] | tradePF    inf CI[  inf,   inf] n= 22/22cl | dailyPF  1.33 CI[1.15,1.61] | gate4 PASS(strict PASS)
+   TYPICAL / ETHUSDT                         Sharpe   0.94 CI[  0.42,  1.80] | tradePF  24.23 CI[ 5.93,   inf] n= 23/23cl | dailyPF  1.28 CI[1.11,1.55] | gate4 PASS(strict PASS)
+PESSIMISTIC / EW portfolio                   Sharpe   1.01 CI[  0.39,  1.87] | tradePF  25.09 CI[ 7.88,188.64] n= 45/21cl | dailyPF  1.28 CI[1.10,1.56] | gate4 PASS(strict PASS)
+   PESSIMISTIC / BTCUSDT                     Sharpe   1.13 CI[  0.51,  1.97] | tradePF 168.88 CI[49.82,   inf] n= 22/22cl | dailyPF  1.30 CI[1.12,1.57] | gate4 PASS(strict PASS)
+   PESSIMISTIC / ETHUSDT                     Sharpe   0.81 CI[  0.26,  1.61] | tradePF  13.48 CI[ 3.68,128.73] n= 23/23cl | dailyPF  1.23 CI[1.06,1.48] | gate4 PASS(strict PASS)
+MAKER_FLOOR / EW portfolio                   Sharpe   1.23 CI[  0.64,  2.16] | tradePF  68.35 CI[17.68,   inf] n= 45/21cl | dailyPF  1.37 CI[1.17,1.68] | gate4 PASS(strict PASS)  [NOT GATE-ELIGIBLE]
+   MAKER_FLOOR / BTCUSDT                     Sharpe   1.31 CI[  0.71,  2.19] | tradePF    inf CI[  inf,   inf] n= 22/22cl | dailyPF  1.37 CI[1.18,1.65] | gate4 PASS(strict PASS)
+   MAKER_FLOOR / ETHUSDT                     Sharpe   1.04 CI[  0.51,  1.91] | tradePF  34.93 CI[ 8.21,   inf] n= 23/23cl | dailyPF  1.31 CI[1.14,1.61] | gate4 PASS(strict PASS)
+ZERO_COST / EW portfolio                     Sharpe   1.42 CI[  0.84,  2.41] | tradePF  90.55 CI[23.10,   inf] n= 45/21cl | dailyPF  1.44 CI[1.23,1.80] | gate4 PASS(strict PASS)  [NOT GATE-ELIGIBLE]
+   ZERO_COST / BTCUSDT                       Sharpe   1.52 CI[  0.92,  2.46] | tradePF    inf CI[  inf,   inf] n= 22/22cl | dailyPF  1.44 CI[1.25,1.77] | gate4 PASS(strict PASS)
+   ZERO_COST / ETHUSDT                       Sharpe   1.19 CI[  0.66,  2.13] | tradePF  46.02 CI[10.69,   inf] n= 23/23cl | dailyPF  1.37 CI[1.19,1.70] | gate4 PASS(strict PASS)
+
+  audit counters (TYPICAL): {"BTCUSDT": {"exec_missing_fallback": 0, "hold_no_mark": 0, "entry_blocked_dte": 123, "causal_violations": 0, "signal_days": 434, "entry_signal_days": 23, "open_position_at_end": {"sym": "BTCUSDT_260925", "arm": "contango", "entry_t": 1782522000000, "unrealised": 0.0015330843427011076}}, "ETHUSDT": {"exec_missing_fallback": 0, "hold_no_mark": 0, "entry_blocked_dte": 124, "causal_violations": 0, "signal_days": 580, "entry_signal_days": 23, "open_position_at_end": null}}
+  total net (per $1 notional per asset, EW): 34.902% over 5.58 yr = 6.257% p.a. on 1x notional; on a NO-LEVERAGE 2x capital base (spot + fully collateralised short) = 3.128% p.a.  Sharpe/PF are capital-scale invariant.
+  days in position: BTC 1624, ETH 1477 of 2036
+
+[TRADES -- TYPICAL, per $1 notional]
+  pair     contract        arm            entry            exit             DTEin  b_entry  tau_in  hold  gross    cost   funding    net    MAE   reason
+  BTCUSDT  BTCUSDT_210326  contango      2021-02-04 01:00 2021-03-21 01:00  50.3   20.15%   2.90%   45   3.870%  0.511%   0.000%   3.359%  57.8% roll_point
+  ETHUSDT  ETHUSDT_210326  contango      2021-02-05 01:00 2021-03-21 01:00  49.3   32.53%   2.71%   44   4.180%  0.392%   0.000%   3.788%  26.4% roll_point
+  BTCUSDT  BTCUSDT_210625  contango      2021-03-27 01:00 2021-06-06 01:00  90.3   22.07%   1.37%   71   5.262%  0.282%   0.000%   4.979%  22.0% band
+  ETHUSDT  ETHUSDT_210625  contango      2021-03-27 01:00 2021-06-12 01:00  90.3   31.21%   1.56%   77   7.763%  0.467%   0.000%   7.296% 135.5% band
+  BTCUSDT  BTCUSDT_210625  contango      2021-06-11 01:00 2021-06-20 01:00  14.3   12.65%   8.61%    9   0.371%  0.334%   0.000%   0.037%  11.1% roll_point
+  BTCUSDT  BTCUSDT_210924  contango      2021-06-26 01:00 2021-09-16 01:00  90.3    5.60%   1.41%   82   1.215%  0.435%   0.000%   0.779%  64.0% band
+  ETHUSDT  ETHUSDT_210924  contango      2021-06-26 01:00 2021-09-19 01:00  90.3    3.60%   1.53%   85   0.575%  0.541%   0.000%   0.034% 115.5% roll_point
+  BTCUSDT  BTCUSDT_211231  contango      2021-09-25 01:00 2021-12-26 01:00  97.3    6.41%   1.33%   92   1.539%  0.387%   0.000%   1.152%  61.6% roll_point
+  ETHUSDT  ETHUSDT_211231  contango      2021-09-25 01:00 2021-12-25 01:00  97.3    6.39%   1.37%   91   1.651%  0.438%   0.000%   1.214%  66.1% band
+  BTCUSDT  BTCUSDT_220325  contango      2022-01-01 01:00 2022-02-27 01:00  83.3    9.37%   1.56%   57   2.086%  0.329%   0.000%   1.757%   2.3% band
+  ETHUSDT  ETHUSDT_220325  contango      2022-01-01 01:00 2022-02-10 01:00  83.3   10.46%   1.60%   40   2.301%  0.341%   0.000%   1.960%   2.8% band
+  BTCUSDT  BTCUSDT_220624  contango      2022-03-26 01:00 2022-05-19 01:00  90.3    5.73%   1.44%   54   1.315%  0.295%   0.000%   1.019%   7.3% band
+  ETHUSDT  ETHUSDT_220624  contango      2022-03-26 01:00 2022-05-19 01:00  90.3    5.99%   1.54%   54   1.456%  0.310%   0.000%   1.146%  14.0% band
+  BTCUSDT  BTCUSDT_220930  contango      2022-07-06 01:00 2022-08-22 01:00  86.3    2.94%   1.43%   47   0.523%  0.349%   0.000%   0.175%  20.6% band
+  ETHUSDT  ETHUSDT_220930  contango      2022-08-01 01:00 2022-08-07 01:00  60.3    3.49%   2.22%    6   0.464%  0.365%   0.000%   0.099%   2.5% band
+  ETHUSDT  ETHUSDT_220930  backwardation 2022-08-09 01:00 2022-09-17 01:00  52.3   -3.89%   1.94%   39   0.480%  0.251%  -1.439%  -1.210%  11.8% band
+  BTCUSDT  BTCUSDT_221230  contango      2022-10-26 01:00 2022-12-01 01:00  65.3    3.28%   1.89%   36   0.593%  0.313%   0.000%   0.280%   5.6% band
+  ETHUSDT  ETHUSDT_221230  backwardation 2022-11-10 01:00 2022-11-20 01:00  50.3   -4.64%   1.96%   10   0.119%  0.280%  -0.124%  -0.285%  13.6% band
+  BTCUSDT  BTCUSDT_230331  contango      2023-01-10 01:00 2023-03-25 01:00  80.3    2.66%   1.55%   74   0.450%  0.443%   0.000%   0.006%  63.7% band
+  ETHUSDT  ETHUSDT_230331  contango      2023-01-15 01:00 2023-03-12 01:00  75.3    3.80%   1.83%   56   0.647%  0.371%   0.000%   0.277%  11.6% band
+  BTCUSDT  BTCUSDT_230630  contango      2023-04-01 01:00 2023-06-17 01:00  90.3    5.02%   1.37%   77   1.180%  0.326%   0.000%   0.854%   6.8% band
+  ETHUSDT  ETHUSDT_230630  contango      2023-04-01 01:00 2023-06-17 01:00  90.3    5.84%   1.45%   77   1.400%  0.348%   0.000%   1.052%  15.8% band
+  BTCUSDT  BTCUSDT_230929  contango      2023-07-01 01:00 2023-09-17 01:00  90.3    6.93%   1.37%   78   1.693%  0.317%   0.000%   1.376%   3.2% band
+  ETHUSDT  ETHUSDT_230929  contango      2023-07-01 01:00 2023-09-02 01:00  90.3    4.43%   1.44%   63   1.117%  0.328%   0.000%   0.789%   3.6% band
+  BTCUSDT  BTCUSDT_231229  contango      2023-09-30 01:00 2023-12-24 01:00  90.3    4.95%   1.40%   85   0.681%  0.457%   0.000%   0.224%  63.1% roll_point
+  ETHUSDT  ETHUSDT_231229  contango      2023-09-30 01:00 2023-12-24 01:00  90.3    3.73%   1.44%   85   0.639%  0.424%   0.000%   0.215%  40.6% roll_point
+  BTCUSDT  BTCUSDT_240329  contango      2023-12-30 01:00 2024-03-24 01:00  90.3   17.42%   1.40%   85   3.910%  0.440%   0.000%   3.470%  68.4% roll_point
+  ETHUSDT  ETHUSDT_240329  contango      2023-12-30 01:00 2024-03-24 01:00  90.3   17.37%   1.50%   85   3.736%  0.459%   0.000%   3.277%  72.6% roll_point
+  BTCUSDT  BTCUSDT_240628  contango      2024-03-30 01:00 2024-06-23 01:00  90.3   25.50%   1.42%   85   6.202%  0.342%   0.000%   5.860%   3.8% roll_point
+  ETHUSDT  ETHUSDT_240628  contango      2024-03-30 01:00 2024-06-22 01:00  90.3   25.74%   1.50%   84   6.215%  0.375%   0.000%   5.841%   5.5% band
+  BTCUSDT  BTCUSDT_240927  contango      2024-06-29 01:00 2024-09-22 01:00  90.3   11.44%   1.37%   85   2.649%  0.347%   0.000%   2.302%  11.7% roll_point
+  ETHUSDT  ETHUSDT_240927  contango      2024-06-29 01:00 2024-09-22 01:00  90.3   12.01%   1.49%   85   2.895%  0.329%   0.000%   2.567%   3.6% roll_point
+  BTCUSDT  BTCUSDT_241227  contango      2024-09-28 01:00 2024-12-22 01:00  90.3    8.04%   1.38%   85   1.666%  0.423%   0.000%   1.243%  58.5% roll_point
+  ETHUSDT  ETHUSDT_241227  contango      2024-09-28 01:00 2024-12-22 01:00  90.3    6.53%   1.45%   85   1.370%  0.403%   0.000%   0.967%  48.1% roll_point
+  BTCUSDT  BTCUSDT_250328  contango      2024-12-28 01:00 2025-03-19 01:00  90.3   12.92%   1.38%   81   3.172%  0.323%   0.000%   2.849%  11.4% band
+  ETHUSDT  ETHUSDT_250328  contango      2024-12-28 01:00 2025-03-19 01:00  90.3   12.61%   1.46%   81   3.155%  0.287%   0.000%   2.868%   9.7% band
+  BTCUSDT  BTCUSDT_250627  contango      2025-03-29 01:00 2025-06-16 01:00  90.3    4.62%   1.37%   79   1.043%  0.381%   0.000%   0.662%  31.7% band
+  ETHUSDT  ETHUSDT_250627  contango      2025-03-29 01:00 2025-06-22 01:00  90.3    4.15%   1.47%   85   0.941%  0.401%   0.000%   0.540%  46.8% roll_point
+  BTCUSDT  BTCUSDT_250926  contango      2025-06-28 01:00 2025-09-21 01:00  90.3    4.31%   1.39%   85   0.998%  0.359%   0.000%   0.638%  15.2% roll_point
+  ETHUSDT  ETHUSDT_250926  contango      2025-06-28 01:00 2025-09-21 01:00  90.3    4.58%   1.51%   85   1.070%  0.536%   0.000%   0.534%  98.9% roll_point
+  BTCUSDT  BTCUSDT_251226  contango      2025-09-27 01:00 2025-12-15 01:00  90.3    6.65%   1.38%   79   1.458%  0.310%   0.000%   1.148%  13.9% band
+  ETHUSDT  ETHUSDT_251226  contango      2025-09-27 01:00 2025-11-05 01:00  90.3    6.25%   1.53%   39   1.496%  0.342%   0.000%   1.154%  16.3% band
+  ETHUSDT  ETHUSDT_251226  contango      2025-11-06 01:00 2025-12-13 01:00  50.3    3.76%   2.74%   37   0.447%  0.360%   0.000%   0.086%   5.2% band
+  BTCUSDT  BTCUSDT_260327  contango      2025-12-27 01:00 2026-03-02 01:00  90.3    4.72%   1.37%   65   1.049%  0.299%   0.000%   0.750%  10.6% band
+  ETHUSDT  ETHUSDT_260327  contango      2025-12-27 01:00 2026-02-27 01:00  90.3    3.71%   1.49%   62   0.835%  0.312%   0.000%   0.523%  14.4% band
+  OPEN at span end (BTCUSDT): BTCUSDT_260925 contango since 2026-06-27 01:00, unrealised net 0.153% (its MTM IS in the daily series; not a closed trade)
+  45 closed trades: win rate 0.96, mean net 1.548%, median 1.019%, min -1.210%, max 7.296%; contango 43, backwardation 2; mean hold 66 d
+  top-5 trades share of gross positive net: 0.39
+
+[OOS BY CALENDAR YEAR -- TYPICAL, EW portfolio]  (2026 partial to 2026-08-31)
+  year   net(per $1 notional)  Sharpe   days_in_pos  n_trades  tradePF   trade_net
+  2021     11.319%             1.04    311/330       9         inf    22.638%
+  2022      2.470%             1.77    224/365       9        4.30     4.940%
+  2023      1.980%             1.19    319/365       8         inf     4.793%
+  2024     13.124%             2.47    346/366       8         inf    25.527%
+  2025      5.205%             2.75    335/365       9         inf    10.479%
+  2026      0.803%             2.01    128/245       2         inf     1.273%
+  BTCUSDT:
+  year   net(per $1 notional)  Sharpe   days_in_pos  n_trades  tradePF   trade_net
+  2021     10.307%             1.04    304/330       5         inf    10.307%
+  2022      3.231%             2.04    198/365       4         inf     3.231%
+  2023      1.854%             0.95    319/365       4         inf     2.460%
+  2024     13.380%             2.46    346/366       4         inf    12.876%
+  2025      5.324%             2.91    329/365       4         inf     5.297%
+  2026      0.978%             1.71    128/245       1         inf     0.750%
+  ETHUSDT:
+  year   net(per $1 notional)  Sharpe   days_in_pos  n_trades  tradePF   trade_net
+  2021     12.332%             0.92    301/330       4         inf    12.332%
+  2022      1.709%             0.90    154/365       5        2.14     1.709%
+  2023      2.107%             1.15    286/365       4         inf     2.333%
+  2024     12.868%             2.34    345/366       4         inf    12.651%
+  2025      5.086%             2.19    332/365       5         inf     5.182%
+  2026      0.627%             1.60     59/245       1         inf     0.523%
+
+[FLUKE CHECK] drop best year 2024 (net 13.124%):
+   ex-2024 / EW portfolio                    Sharpe   0.86 CI[  0.19,  1.83] | tradePF  30.51 CI[ 7.80,   inf] n= 37/17cl | dailyPF  1.25 CI[1.05,1.57] | gate4 PASS(strict PASS)
+  years with positive net: 6/6; worst year 2026 net 0.803%
+  [beyond the gate] drop best TWO years [2024, 2021]:
+   ex-2024/2021 / EW portfolio               Sharpe   1.87 CI[  0.68,  2.86] | tradePF  15.37 CI[ 3.89,   inf] n= 28/13cl | dailyPF  1.38 CI[1.13,1.64] | gate4 PASS(strict PASS)
+
+[RF-ADJUSTED BY-YEAR EXCESS -- diagnostic; the gate uses rf = 0 like every other candidate in this thread]
+  year   net 1x    excess@2%  @4%   @5%   |  net 2x(no-lev)  excess@2%  @4%   @5%
+  2021   11.32%     9.51%   7.70%   6.80%  |     5.66%         3.85%   2.04%   1.14%
+  2022    2.47%     0.47%  -1.53%  -2.53%  |     1.24%        -0.76%  -2.76%  -3.76%
+  2023    1.98%    -0.02%  -2.02%  -3.02%  |     0.99%        -1.01%  -3.01%  -4.01%
+  2024   13.12%    11.12%   9.11%   8.11%  |     6.56%         4.56%   2.55%   1.55%
+  2025    5.21%     3.21%   1.21%   0.21%  |     2.60%         0.60%  -1.40%  -2.40%
+  2026    0.80%    -0.54%  -1.88%  -2.55%  |     0.40%        -0.94%  -2.28%  -2.95%
+  years beating rf 4% on 1x capital: 3/6
+  years beating rf 5% on 1x capital: 3/6
+  years beating rf 4% on 2x capital: 2/6
+  years beating rf 5% on 2x capital: 2/6
+
+[BOOTSTRAP BLOCK-LENGTH SENSITIVITY -- TYPICAL]
+  L= 30: Sharpe 1.14 CI[0.54,2.03] dailyPF 1.329 CI[1.138,1.626]
+  L= 10: Sharpe 1.14 CI[0.42,1.99] dailyPF 1.329 CI[1.108,1.658]
+  L= 60: Sharpe 1.14 CI[0.66,2.02] dailyPF 1.329 CI[1.170,1.606]
+  L= 90: Sharpe 1.14 CI[0.75,2.09] dailyPF 1.329 CI[1.183,1.607]
+
+[VARIANTS -- TYPICAL costs; none of these is the gate]
+   contango-only                             Sharpe   1.16 CI[  0.57,  2.06] | tradePF    inf CI[  inf,   inf] n= 43/21cl | dailyPF  1.34 CI[1.15,1.65] | gate4 PASS(strict PASS)
+   same-instant exec (lag 0)                 Sharpe   1.11 CI[  0.56,  2.05] | tradePF  57.05 CI[13.90,   inf] n= 45/21cl | dailyPF  1.32 CI[1.14,1.64] | gate4 PASS(strict PASS)
+   two-nearest contract (Chi et al.)         Sharpe   1.19 CI[  0.63,  2.05] | tradePF  49.29 CI[12.77,   inf] n= 47/15cl | dailyPF  1.32 CI[1.15,1.58] | gate4 PASS(strict PASS)
+   hold to delivery (+0.05% settlement fee)  Sharpe   1.27 CI[  0.70,  2.16] | tradePF  34.18 CI[11.42,   inf] n= 42/21cl | dailyPF  1.35 CI[1.17,1.64] | gate4 PASS(strict PASS)
+   1x USDT collateral: liquidated at +90% (+1.25% liq fee) Sharpe   0.92 CI[  0.32,  1.79] | tradePF   5.89 CI[ 2.40, 39.90] n= 48/21cl | dailyPF  1.26 CI[1.08,1.53] | gate4 PASS(strict PASS)
+      liquidations: 3 -> ETHUSDT_210625 2021-03-27 net -1.62%; ETHUSDT_210924 2021-06-26 net -4.43%; ETHUSDT_250926 2025-06-28 net -3.82% | total net 27.879% vs primary 34.902% (multi-assets mode launched 2021-Q3-Q4; before that the spot leg could NOT collateralise a USDS-M short, so the 2021 liquidations are the realistic case for that year)
+  backwardation-arm trades alone: n=2, net sum -1.495%, funding sum -1.563%
+
+[PARAMETER GRID -- cherry-picked-cell check, TYPICAL, EW portfolio]  (primary cell marked *)
+    buffer  4.0pp exitDTE 1.5 band 0.00: Sharpe   1.26 net  38.141% n= 36 tradePF  91.34
+    buffer  0.5pp exitDTE 1.5 band 0.00: Sharpe   1.26 net  38.706% n= 43 tradePF    inf
+    buffer  1.0pp exitDTE 1.5 band 0.00: Sharpe   1.25 net  38.625% n= 42 tradePF    inf
+    buffer  2.0pp exitDTE 1.5 band 0.00: Sharpe   1.24 net  38.202% n= 40 tradePF  91.21
+    buffer  0.0pp exitDTE 1.5 band 0.00: Sharpe   1.23 net  38.138% n= 44 tradePF 413.90
+    buffer  0.5pp exitDTE 2.5 band 0.00: Sharpe   1.23 net  37.982% n= 43 tradePF    inf
+    buffer  1.0pp exitDTE 2.5 band 0.00: Sharpe   1.23 net  37.910% n= 42 tradePF    inf
+    buffer  4.0pp exitDTE 2.5 band 0.00: Sharpe   1.23 net  37.387% n= 36 tradePF  89.94
+    buffer  4.0pp exitDTE 1.5 band 0.25: Sharpe   1.22 net  37.111% n= 37 tradePF  92.75
+    buffer  2.0pp exitDTE 2.5 band 0.00: Sharpe   1.22 net  37.429% n= 40 tradePF  89.77
+    buffer  0.0pp exitDTE 2.5 band 0.00: Sharpe   1.21 net  37.444% n= 44 tradePF 688.61
+    buffer  2.0pp exitDTE 1.5 band 0.25: Sharpe   1.21 net  37.059% n= 41 tradePF  92.34
+    buffer  4.0pp exitDTE 2.5 band 0.25: Sharpe   1.21 net  36.537% n= 37 tradePF  91.33
+    buffer  1.0pp exitDTE 1.5 band 0.25: Sharpe   1.19 net  36.641% n= 45 tradePF  49.91
+    buffer  2.0pp exitDTE 2.5 band 0.25: Sharpe   1.19 net  36.485% n= 41 tradePF  90.92
+    buffer  0.5pp exitDTE 1.5 band 0.25: Sharpe   1.19 net  36.555% n= 48 tradePF  47.74
+    buffer  4.0pp exitDTE 5.5 band 0.00: Sharpe   1.18 net  35.875% n= 36 tradePF  78.23
+    buffer  0.5pp exitDTE 5.5 band 0.00: Sharpe   1.18 net  36.352% n= 43 tradePF 523.89
+    buffer  1.0pp exitDTE 5.5 band 0.00: Sharpe   1.18 net  36.297% n= 42 tradePF 3549.81
+    buffer  1.0pp exitDTE 2.5 band 0.25: Sharpe   1.17 net  36.066% n= 45 tradePF  49.15
+    buffer  0.5pp exitDTE 2.5 band 0.25: Sharpe   1.17 net  35.980% n= 48 tradePF  47.00
+    buffer  4.0pp exitDTE 5.5 band 0.25: Sharpe   1.17 net  35.414% n= 37 tradePF  88.55
+    buffer  2.0pp exitDTE 5.5 band 0.00: Sharpe   1.17 net  35.828% n= 40 tradePF  77.89
+    buffer  0.0pp exitDTE 1.5 band 0.25: Sharpe   1.17 net  35.848% n= 50 tradePF  31.31
+    buffer  0.0pp exitDTE 5.5 band 0.00: Sharpe   1.16 net  35.786% n= 44 tradePF 141.11
+    buffer  2.0pp exitDTE 5.5 band 0.25: Sharpe   1.15 net  35.321% n= 41 tradePF  88.04
+    buffer  0.0pp exitDTE 2.5 band 0.25: Sharpe   1.15 net  35.274% n= 50 tradePF  30.82
+  * buffer  1.0pp exitDTE 5.5 band 0.25: Sharpe   1.14 net  34.902% n= 45 tradePF  47.59
+    buffer  0.5pp exitDTE 5.5 band 0.25: Sharpe   1.13 net  34.790% n= 48 tradePF  44.03
+    buffer  0.0pp exitDTE 5.5 band 0.25: Sharpe   1.11 net  34.083% n= 50 tradePF  29.19
+  primary cell rank by Sharpe: 28/30  (sign of a cherry-picked cell would be rank 1 with a steep fall-off)
+
+[BUG-CLASS CHECKS]
+  [A] look-ahead: execution-after-decision violations = 0; every exit_t > entry_t: True; signal inputs are the 23:59:59.999 closes of the bar ending AT the decision instant (close_time < t by construction) and execution is the 01:00 close.
+      anti-causal probe (signal peeks k days AHEAD -- deliberately wrong): k=1: Sharpe 1.13 net 34.640% n=45; k=3: Sharpe 1.11 net 34.092% n=45  vs causal Sharpe 1.14 net 34.902%  (a slow carry signal barely moves under a 1-3 d peek; the probe shows the harness IS sensitive to the signal timing rather than proving anything about leakage).
+  [B] roll-stitch BTCUSDT: stitched CURRENT_QUARTER 1d close == my current-contract close on 2036/2036 decision days (0 mismatches, all on settlement days when the stitched bar switches contract at 08:00); the stitched series' 08:00 contract switch would inject a fake jump on 22 roll days: median +154 bp, max +629 bp, sum +43.55% -- a SHORT-future P&L built on the stitched series would have booked minus that.  Per-contract construction: zero exposure to it (never holds across a settlement).
+  [B] roll-stitch ETHUSDT: stitched CURRENT_QUARTER 1d close == my current-contract close on 2035/2035 decision days (0 mismatches, all on settlement days when the stitched bar switches contract at 08:00); the stitched series' 08:00 contract switch would inject a fake jump on 22 roll days: median +137 bp, max +712 bp, sum +38.70% -- a SHORT-future P&L built on the stitched series would have booked minus that.  Per-contract construction: zero exposure to it (never holds across a settlement).
+  [C] DTE/settlement: trades exiting AFTER their contract's 08:00 UTC settlement = 0; all entries have DTE > 5.5: True; min dte_exit among roll-point exits = 5.333 d (Sunday 00:00 -> Friday 08:00 = 5.333 d; a 00:00-anchored calendar would print 5.000/6.000 here).
+  [D] cost sign: every trade has cost > 0 and net <= gross+funding: True; OPTIMISTIC >= TYPICAL >= PESSIMISTIC total net: True (36.978% >= 34.902% >= 31.124%); ZERO_COST total 43.318% -> costs consume 19% of the gross edge.
+  [D] funding sign: 2021-02..03 BTC, 177 settlements, mean rate 5.9 bp/8h (>0, longs pay): a $1 SHORT perp accrues +15.54% -> positive, i.e. the short RECEIVES when rate>0 (Binance convention). Settlement grid: 177/177 on the 00/08/16 UTC grid.
+  [E] post-settlement price use: bars retained beyond a contract's settlement = 0 (must be 0); zombie bars dropped = 5082 hourly.
+  [G] P&L identity: max |sum of daily MTM segments - q*((L1-L0)-(F1-F0))| over trades = 2.08e-17 (independent closed-form recomputation).
+  [H] margin excursion on the SHORT leg (F_t/F0-1 max within trade): median 14.4%, max 135.5%; trades > 50% (top-up territory on a 1x-collateralised short): 12; > 90% (liquidation on 1x): 3. No liquidation is modelled; the spot leg is the natural collateral (multi-asset mode) -- disclosed, not charged.
+  [F] cherry-picked window/cell: full 2021-02..2026-08 span, both assets in the gate, no ex-post asset drop; grid rank 28/30; by-year above.
+
+[I] REDUNDANCY CHECK vs the rejected Delta-Neutral Perpetual Funding Carry (same dates, same accounting)
+  BTCUSDT: corr(daily P&L, funding-carry daily P&L) on in-position days = +0.063 | monthly = +0.310 | corr(b_t, trailing-30d annualised funding) = +0.501
+       funding carry run on the SAME windows: net +49.901% Sharpe 8.93  vs quarterly net +35.074% Sharpe 1.22; always-on funding carry (gross, no costs): net +55.206% Sharpe 9.80
+  ETHUSDT: corr(daily P&L, funding-carry daily P&L) on in-position days = +0.014 | monthly = +0.358 | corr(b_t, trailing-30d annualised funding) = +0.651
+       funding carry run on the SAME windows: net +49.433% Sharpe 7.43  vs quarterly net +34.729% Sharpe 0.94; always-on funding carry (gross, no costs): net +56.409% Sharpe 8.27
+  verdict: max |rho| daily 0.063, monthly 0.358 -> DISTINCT P&L stream (|rho| <= 0.8); the SIGNALS are correlated (both are leveraged-long-demand gauges) but the quarterly P&L is the locked term-structure convergence, the funding P&L the open-ended 8h stream.
+
+[RISK-FREE SENSITIVITY -- non-gate; a cash-and-carry competes with the USDT risk-free rate]
+  rf 0% on 1x capital: ann. excess return +6.26%, Sharpe 1.14
+  rf 0% on 2x capital: ann. excess return +3.13%, Sharpe 1.14
+  rf 2% on 1x capital: ann. excess return +4.26%, Sharpe 0.77
+  rf 2% on 2x capital: ann. excess return +1.13%, Sharpe 0.41
+  rf 4% on 1x capital: ann. excess return +2.26%, Sharpe 0.41
+  rf 4% on 2x capital: ann. excess return -0.87%, Sharpe -0.32
+
+==============================================================================================================
+VERDICT (pre-registered gate, TYPICAL, EW BTC+ETH, 1h exec lag):
+  gate 4 full sample: Sharpe CI low 0.54 > 0 -> True; trade-PF CI low 12.76 > 1 -> True; daily-PF CI low 1.138 > 1 -> True
+  gate 5 ex-2024:   Sharpe CI low 0.19 > 0 -> True; trade-PF CI low 7.80 > 1 -> True; daily-PF CI low 1.048 > 1 -> True
+  CLEARS BAR (Sharpe + trade-PF, full + fluke): True   | strict reading incl. daily-MTM PF: True
+  redundancy vs funding carry: distinct (max |rho| 0.358)
+  PESSIMISTIC arm clears: True; OPTIMISTIC clears: True
+elapsed 23s

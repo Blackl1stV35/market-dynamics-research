@@ -1,0 +1,224 @@
+================================================================================================================
+CROSS-SECTIONAL SAME-WEEKDAY SEASONALITY (SEAS) -- Long, Zaremba, Demir, Szczygielski & Vasenin (2020) FRL 35:101566
+run_utc = 2026-09-07T22:55:56.555099+00:00
+================================================================================================================
+
+[DATA] loading the survivorship-bias-free Binance Vision daily panel ...
+  symbols 663  days 3311  2017-08-13 .. 2026-09-05  (grid is Sunday-anchored, D % 7 = 0)
+[W] weekday alignment: row index mod 7 -> weekday is CONSTANT over all 3311 days (2017-08-13 .. 2026-09-05); mapping {0: 'Sun', 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat'}. Crypto trades 24/7 with no DST and no holidays, so 'same weekday' == 'same index mod 7' EXACTLY -- structural, not recomputed per bar.
+
+[SIGNAL] building SEAS and its pre-registered controls ...
+  SEAS: 20 same-weekday log returns, lags 7..140; MOM20W: mean over days t-140..t-2 (139 rows); OTHER: the same window minus the 20 same-weekday rows (119 rows)
+[L] look-ahead in the SEAS window: perturbing price row d moves SEAS only at ranking rows w >= d+6 over 12 probed days (worst observed offset d-w = -6, requirement <= -6).  The k=1..20 sum stops at t-7 and NEVER touches t: six full days of slack between the newest bar used and the ranking day, seven before the entry bar.
+
+[UNIVERSE] first day with >= 20 eligible coins on the COMMON sample: w=679 (2019-06-23);  mean eligible/day: SEAS-only 171.1, common 170.6, max 335
+  eligible coins/day by year: 2018:7  2019:18  2020:40  2021:176  2022:210  2023:181  2024:279  2025:243  2026:130
+
+[COSTS] Roll half-spreads: 6376/8184 symbol-days valid, median 4.14 bp, global p75 fallback 6.64 bp
+  spot taker 10 bp | perp taker 5 bp | perp maker 2 bp | borrow table 454 of 663 symbols
+[PERP] 476 spot symbols have a USDT-M perp; funding: 2072107 real settlements over 476 perps; mean shortable share of the short quintile is reported per arm
+[O] off-by-one / execution map: holding day h enters at open[h] and exits at open[h+1] (BTCUSDT 2018-12-30: 3696.71 -> 3803.12, r=+2.879%); lag-1 arm shifts BOTH bars by exactly one day (asserted).  open-to-open log return +2.8379% vs the paper's close-to-close R_h +2.8436% -- the same 24h window to the millisecond.
+[F] funding sign / timing: BTCUSDT perp, 7305 real settlements, 85.9% positive, mean +1.077 bp/settlement.  Day-1870 (2022-09-26) bucket = 3 settlements summing +0.7533 bp, matched independently against the raw CSV (asserted).  A SHORT RECEIVES a positive rate, so fundS enters net_series_v with a PLUS sign and a perp LONG pays it (minus sign) -- both directions exercised by the PERP-BOTH arm.  Funding is credited on the traded day h+lag, never on the ranking day.
+[S] survivorship: 191 of 663 panel symbols stop before the panel end (2026-09-05) -- delisted names ARE present.  Their terminal day is TRADED (the position closes at the last finite close inside the entry day, never dropped); the count and mean return of those terminal trades is reported per arm, and a delisting-excluded sensitivity is run below.
+
+================================================================================================================
+GROSS, PAPER-COMPARABLE DIAGNOSTIC (zero cost, no funding) -- NOT a headline
+================================================================================================================
+  GROSS SEAS Q5-Q1 EW-weighted (unrestricted short)          +0.0117%/day  t_NW  +0.32  days  2528  (paper EW 0.31%/day, VW 0.43%/day)
+  GROSS SEAS Q5-Q1 DV-weighted (unrestricted short)          +0.0690%/day  t_NW  +1.28  days  2528  (paper EW 0.31%/day, VW 0.43%/day)
+  GROSS SEAS Q5-Q1 EW-weighted (perp-restricted short)       +0.0037%/day  t_NW  +0.09  days  2528  (paper EW 0.31%/day, VW 0.43%/day)
+  GROSS SEAS Q5-Q1 DV-weighted (perp-restricted short)       +0.0507%/day  t_NW  +0.88  days  2528  (paper EW 0.31%/day, VW 0.43%/day)
+  paper reported EW 0.31%/day (t=2.05) and VW 0.43%/day (t=2.06) on 151 CoinMarketCap coins 2016-2019, GROSS, no costs.
+
+  GROSS EW long-short by calendar year (zero cost, no funding, unrestricted short):
+    2019: n=  92   EW -0.0080%/day (t -0.03)   DV +0.0620%/day (t +0.22)
+    2020: n= 366   EW -0.1125%/day (t -0.88)   DV +0.0206%/day (t +0.13)
+    2021: n= 365   EW +0.0435%/day (t +0.41)   DV +0.2163%/day (t +1.13)
+    2022: n= 365   EW +0.0399%/day (t +0.55)   DV +0.0819%/day (t +0.75)
+    2023: n= 365   EW +0.2303%/day (t +3.47)   DV +0.1762%/day (t +1.65)
+    2024: n= 366   EW +0.0241%/day (t +0.36)   DV -0.0909%/day (t -0.81)
+    2025: n= 365   EW -0.1360%/day (t -1.60)   DV +0.0428%/day (t +0.31)
+    2026: n= 244   EW -0.0090%/day (t -0.06)   DV +0.0230%/day (t +0.12)
+
+  [PAPER-WINDOW OVERLAP] the paper's sample is 2016-08-05 .. 2019-12-16; this panel's first FORMED day is 2019-06-24, so the test above is almost entirely OUT OF SAMPLE relative to the publication.
+    overlap sub-window (77 days, 2019-06-24 .. 2019-12-16): EW gross -0.0423%/day t_NW -0.16
+
+  [DIAGNOSTIC, NOT GATE-ELIGIBLE] relaxed USD 100k/day floor, purely to extend the sample back toward the paper's own window:
+  GROSS SEAS Q5-Q1 EW, USD 100k floor (gross)                +0.0131%/day  t_NW  +0.39  days  2643  (paper EW 0.31%/day, VW 0.43%/day)
+    2019: n= 207  -0.0800%/day  t_NW -0.49
+    2020: n= 366  -0.0736%/day  t_NW -0.59
+    2021: n= 365  +0.0399%/day  t_NW +0.40
+    2022: n= 365  +0.0322%/day  t_NW +0.46
+    2023: n= 365  +0.2259%/day  t_NW +3.34
+    2024: n= 366  +0.0258%/day  t_NW +0.40
+    2025: n= 365  -0.1315%/day  t_NW -1.62
+    2026: n= 244  +0.0321%/day  t_NW +0.37
+
+----------------------------------------------------------------------------------------------------------------
+PRE-REGISTERED CONTROLS AND WRONG-WEEKDAY PLACEBOS (gross, EW, unrestricted short, COMMON sample)
+----------------------------------------------------------------------------------------------------------------
+  GROSS SEAS      Q5-Q1 EW                                   +0.0128%/day  t_NW  +0.35  days  2528  (paper EW 0.31%/day, VW 0.43%/day)
+  GROSS MOM20W    Q5-Q1 EW                                   -0.0298%/day  t_NW  -0.58  days  2528  (paper EW 0.31%/day, VW 0.43%/day)
+  GROSS OTHER     Q5-Q1 EW                                   -0.0841%/day  t_NW  -1.74  days  2528  (paper EW 0.31%/day, VW 0.43%/day)
+  GROSS SEAS_S1   Q5-Q1 EW                                   -0.0496%/day  t_NW  -1.25  days  2528  (paper EW 0.31%/day, VW 0.43%/day)
+  GROSS SEAS_S3   Q5-Q1 EW                                   -0.1025%/day  t_NW  -2.64  days  2528  (paper EW 0.31%/day, VW 0.43%/day)
+
+  label-permutation placebo (200 draws, SEAS values reshuffled across the eligible coins each day) ...
+  placebo: null mean daily spread -0.0008% [p2.5 -0.0594%, p97.5 +0.0502%];  real +0.0117%  two-sided p = 0.7200
+
+================================================================================================================
+NET RESULTS -- REAL COSTS.  GATE = quintiles, perp-restricted short, lag 0, TYPICAL
+================================================================================================================
+  cost model: long leg SPOT taker 10 bp + hs_mult x Roll half-spread; short leg PERP taker 5 bp + hs_mult x Roll; real funding on the perp leg; turnover charged BOTH ways on |dw| each day
+    OPTIMISTIC   VIP-0 taker with the BNB discount, half the measured Roll half-spread (Roll on 1m bars is an UPPER bound on the quoted spread).
+    TYPICAL      VIP-0 USDT-M taker 0.050% (spot 0.100%) + the measured Roll half-spread. PRIMARY / GATE arm.
+    PESSIMISTIC  0.095% perp taker (the ambiguous fee/schedule row) + 2x Roll half-spread standing in for market impact at the assumed size.
+    MAKER_FLOOR  VIP-0 MAKER, zero spread paid. NOT gate-eligible: assumes a 100% passive fill of a weekly rebalance in thin alts.
+    ZERO_COST    DIAGNOSTIC ONLY, never a headline: zero transaction cost (real funding still credited).  Separates 'raw edge that costs eat' from 'no raw edge', and is the paper-comparable GROSS number.
+    NOTE on the inherited MAKER_FLOOR wording: the reused scenario table was written for a WEEKLY rebalance.  Here the rebalance is DAILY, so MAKER_FLOOR assumes a 100% passive fill of a complete cross-sectional reshuffle EVERY DAY in thin alts -- even less attainable than in the weekly harness.  It stays non-gate-eligible.
+
+  [GATE-EW] SEAS Q5-Q1, EW-weighted, perp-restricted short, lag 0
+  GATE-EW OPTIMISTIC                                       Sharpe  -2.051 CI[-2.830,-1.214]  PF  0.732 CI[0.652,0.831]  wks 2528  win  45.5%  annR  -85.49%  gate=FAIL
+  GATE-EW TYPICAL                                          Sharpe  -3.018 CI[-3.862,-2.160]  PF  0.632 CI[0.558,0.720]  wks 2528  win  42.2%  annR -125.84%  gate=FAIL
+  fluke[GATE-EW]: drop best year 2023 (-66.6% of -871.6% total P&L) -> Sharpe -3.096 CI[-4.025,-2.122]  PF 0.626 CI[0.546,0.726]  FAIL
+    cost decomposition: gross +0.0037%/day | long-leg cost 0.2234%/day | short-leg cost 0.1400%/day | funding credit +0.0150%/day | net -0.3448%/day
+    turnover: long 1.566 short 1.601 (sum |dw| per day, 2.000 = a complete reshuffle each day); mean coins long 35.1 short 25.2 of 177.5 eligible; short-leg perp-feasible share 69%
+  GATE-EW PESSIMISTIC                                      Sharpe  -4.758 CI[-5.759,-3.840]  PF  0.486 CI[0.421,0.559]  wks 2528  win  37.0%  annR -198.41%  gate=FAIL
+  GATE-EW MAKER_FLOOR                                      Sharpe  -1.488 CI[-2.235,-0.652]  PF  0.798 CI[0.714,0.906]  wks 2528  win  47.1%  annR  -62.04%  gate=FAIL
+  GATE-EW ZERO_COST                                        Sharpe  +0.163 CI[-0.538,+1.015]  PF  1.025 CI[0.921,1.164]  wks 2528  win  52.4%  annR   +6.81%  gate=FAIL
+
+  [GATE-VW] SEAS Q5-Q1, DV-weighted, perp-restricted short, lag 0
+  GATE-VW OPTIMISTIC                                       Sharpe  -1.139 CI[-1.840,-0.368]  PF  0.842 CI[0.758,0.945]  wks 2528  win  46.6%  annR  -64.04%  gate=FAIL
+  GATE-VW TYPICAL                                          Sharpe  -1.764 CI[-2.485,-0.962]  PF  0.767 CI[0.688,0.864]  wks 2528  win  44.8%  annR  -99.24%  gate=FAIL
+  fluke[GATE-VW]: drop best year 2021 (-4.8% of -687.3% total P&L) -> Sharpe -2.203 CI[-2.959,-1.393]  PF 0.722 CI[0.646,0.815]  FAIL
+    cost decomposition: gross +0.0507%/day | long-leg cost 0.2015%/day | short-leg cost 0.1368%/day | funding credit +0.0158%/day | net -0.2719%/day
+    turnover: long 1.556 short 1.692 (sum |dw| per day, 2.000 = a complete reshuffle each day); mean coins long 35.1 short 25.2 of 177.5 eligible; short-leg perp-feasible share 69%
+  GATE-VW PESSIMISTIC                                      Sharpe  -2.894 CI[-3.682,-2.071]  PF  0.647 CI[0.577,0.731]  wks 2528  win  41.5%  annR -162.83%  gate=FAIL
+  GATE-VW MAKER_FLOOR                                      Sharpe  -0.798 CI[-1.493,-0.035]  PF  0.887 CI[0.800,0.995]  wks 2528  win  48.2%  annR  -44.90%  gate=FAIL
+  GATE-VW ZERO_COST                                        Sharpe  +0.431 CI[-0.217,+1.169]  PF  1.067 CI[0.968,1.194]  wks 2528  win  51.8%  annR  +24.25%  gate=FAIL
+  [GATE-EW] Bonferroni 97.5% CI (family of 2 gate arms): Sharpe [-3.979,-2.043]  PF [0.548,0.734]  FAIL
+  [GATE-VW] Bonferroni 97.5% CI (family of 2 gate arms): Sharpe [-2.595,-0.873]  PF [0.678,0.876]  FAIL
+
+----------------------------------------------------------------------------------------------------------------
+SCOREBOARD -- every pre-registered robustness cell (TYPICAL costs unless stated)
+----------------------------------------------------------------------------------------------------------------
+
+  -- weighting x short mode
+  SEAS EW short=perp                                       Sharpe  -3.018 CI[-3.862,-2.160]  PF  0.632 CI[0.558,0.720]  wks 2528  win  42.2%  annR -125.84%  gate=FAIL
+  SEAS EW short=unrestricted                               Sharpe  -3.738 CI[-4.547,-2.888]  PF  0.580 CI[0.517,0.654]  wks 2528  win  40.3%  annR -132.58%  gate=FAIL
+  SEAS EW short=margin                                     Sharpe  -5.333 CI[-6.207,-4.429]  PF  0.455 CI[0.401,0.520]  wks 2528  win  36.7%  annR -203.56%  gate=FAIL
+  SEAS EW short=none                                       Sharpe  -0.536 CI[-1.258,+0.323]  PF  0.924 CI[0.827,1.048]  wks 2528  win  51.0%  annR  -46.65%  gate=FAIL
+  SEAS DV short=perp                                       Sharpe  -1.764 CI[-2.485,-0.962]  PF  0.767 CI[0.688,0.864]  wks 2528  win  44.8%  annR  -99.24%  gate=FAIL
+  SEAS DV short=unrestricted                               Sharpe  -1.908 CI[-2.651,-1.185]  PF  0.752 CI[0.674,0.837]  wks 2528  win  44.0%  annR -101.46%  gate=FAIL
+  SEAS DV short=margin                                     Sharpe  -2.892 CI[-3.684,-2.117]  PF  0.648 CI[0.576,0.725]  wks 2528  win  42.0%  annR -159.28%  gate=FAIL
+  SEAS DV short=none                                       Sharpe  -0.686 CI[-1.315,+0.049]  PF  0.902 CI[0.819,1.007]  wks 2528  win  48.9%  annR  -61.75%  gate=FAIL
+
+  -- long-only / short-only decomposition (EW, perp)
+  SEAS EW long leg only                                    Sharpe  -0.536 CI[-1.258,+0.323]  PF  0.924 CI[0.827,1.048]  wks 2528  win  51.0%  annR  -46.65%  gate=FAIL
+  SEAS EW short leg only                                   Sharpe  -0.884 CI[-1.631,-0.184]  PF  0.876 CI[0.787,0.972]  wks 2528  win  44.0%  annR  -79.18%  gate=FAIL
+
+  -- execution realism: lag 1 (a FULL day between the last bar touched and the fill)
+  SEAS EW lag=1                                            Sharpe  -3.388 CI[-4.184,-2.653]  PF  0.576 CI[0.505,0.656]  wks 2528  win  40.8%  annR -150.08%  gate=FAIL
+  SEAS DV lag=1                                            Sharpe  -2.366 CI[-3.210,-1.554]  PF  0.697 CI[0.610,0.790]  wks 2528  win  43.4%  annR -133.75%  gate=FAIL
+
+  -- sort granularity (the paper's own tercile / quintile / decile robustness)
+  SEAS EW nq=3                                             Sharpe  -3.042 CI[-3.893,-2.234]  PF  0.620 CI[0.549,0.706]  wks 2528  win  42.0%  annR -103.58%  gate=FAIL
+  SEAS EW nq=5                                             Sharpe  -3.018 CI[-3.862,-2.160]  PF  0.632 CI[0.558,0.720]  wks 2528  win  42.2%  annR -125.84%  gate=FAIL
+  SEAS EW nq=10                                            Sharpe  -2.232 CI[-2.978,-1.448]  PF  0.706 CI[0.628,0.798]  wks 2528  win  44.3%  annR -132.25%  gate=FAIL
+
+  -- both legs on the PERP (cheapest real implementation; disclosed secondary arm)
+  SEAS EW perp-both-legs                                   Sharpe  -2.487 CI[-3.395,-1.658]  PF  0.676 CI[0.592,0.768]  wks 2528  win  40.5%  annR  -99.38%  gate=FAIL
+  SEAS DV perp-both-legs                                   Sharpe  -1.150 CI[-1.856,-0.445]  PF  0.838 CI[0.753,0.933]  wks 2528  win  44.4%  annR  -64.03%  gate=FAIL
+
+  -- liquidity floor
+  SEAS EW floor=1M                                         Sharpe  -3.018 CI[-3.862,-2.160]  PF  0.632 CI[0.558,0.720]  wks 2528  win  42.2%  annR -125.84%  gate=FAIL
+  SEAS EW floor=5M                                         Sharpe  -2.402 CI[-3.227,-1.609]  PF  0.700 CI[0.619,0.787]  wks 2293  win  44.4%  annR -112.12%  gate=FAIL
+  SEAS EW floor=25M                                        Sharpe  -2.798 CI[-3.715,-1.888]  PF  0.671 CI[0.589,0.763]  wks 1482  win  43.5%  annR -147.03%  gate=FAIL
+
+  -- the paper's OWN 'largest N coins only' robustness (N by trailing dollar volume, our disclosed stand-in for market cap)
+  SEAS EW top30 by DV                                      Sharpe  -1.778 CI[-2.456,-1.082]  PF  0.774 CI[0.702,0.856]  wks 2528  win  44.5%  annR -108.80%  gate=FAIL
+  SEAS EW top30 by DV (ZERO_COST)                          Sharpe  +0.137 CI[-0.492,+0.840]  PF  1.020 CI[0.931,1.129]  wks 2528  win  50.1%  annR   +8.37%  gate=FAIL
+  SEAS EW top50 by DV                                      Sharpe  -2.224 CI[-2.898,-1.464]  PF  0.721 CI[0.655,0.807]  wks 2528  win  43.4%  annR -117.85%  gate=FAIL
+  SEAS EW top50 by DV (ZERO_COST)                          Sharpe  +0.066 CI[-0.548,+0.825]  PF  1.010 CI[0.923,1.129]  wks 2528  win  50.1%  annR   +3.51%  gate=FAIL
+  SEAS EW top100 by DV                                     Sharpe  -2.635 CI[-3.373,-1.852]  PF  0.678 CI[0.610,0.762]  wks 2528  win  43.5%  annR -118.01%  gate=FAIL
+  SEAS EW top100 by DV (ZERO_COST)                         Sharpe  +0.198 CI[-0.439,+0.997]  PF  1.030 CI[0.937,1.158]  wks 2528  win  51.1%  annR   +8.88%  gate=FAIL
+
+  -- cost scenarios on the gate cell (EW, perp short)
+  SEAS EW cost=OPTIMISTIC                                  Sharpe  -2.051 CI[-2.830,-1.214]  PF  0.732 CI[0.652,0.831]  wks 2528  win  45.5%  annR  -85.49%  gate=FAIL
+  SEAS EW cost=TYPICAL                                     Sharpe  -3.018 CI[-3.862,-2.160]  PF  0.632 CI[0.558,0.720]  wks 2528  win  42.2%  annR -125.84%  gate=FAIL
+  SEAS EW cost=PESSIMISTIC                                 Sharpe  -4.758 CI[-5.759,-3.840]  PF  0.486 CI[0.421,0.559]  wks 2528  win  37.0%  annR -198.41%  gate=FAIL
+  SEAS EW cost=MAKER_FLOOR                                 Sharpe  -1.488 CI[-2.235,-0.652]  PF  0.798 CI[0.714,0.906]  wks 2528  win  47.1%  annR  -62.04%  gate=FAIL
+  SEAS EW cost=ZERO_COST                                   Sharpe  +0.163 CI[-0.538,+1.015]  PF  1.025 CI[0.921,1.164]  wks 2528  win  52.4%  annR   +6.81%  gate=FAIL
+
+  -- signal variants (paper's own 10-week window; winsorised twin)
+  SEAS_K10 EW perp                                         Sharpe  -2.572 CI[-3.494,-1.619]  PF  0.671 CI[0.586,0.778]  wks 2528  win  42.8%  annR -112.69%  gate=FAIL
+  SEASW (winsorised) EW perp                               Sharpe  -3.018 CI[-3.862,-2.160]  PF  0.632 CI[0.558,0.720]  wks 2528  win  42.2%  annR -125.84%  gate=FAIL
+
+  -- pre-registered controls / placebos, NET at TYPICAL (not just gross)
+  MOM20W EW perp                                           Sharpe  -0.513 CI[-1.183,+0.219]  PF  0.925 CI[0.837,1.033]  wks 2528  win  50.3%  annR  -26.28%  gate=FAIL
+  OTHER EW perp                                            Sharpe  -1.851 CI[-2.617,-1.070]  PF  0.756 CI[0.674,0.852]  wks 2528  win  47.0%  annR  -89.03%  gate=FAIL
+  SEAS_S1 EW perp                                          Sharpe  -3.420 CI[-4.216,-2.706]  PF  0.576 CI[0.503,0.654]  wks 2528  win  40.9%  annR -150.50%  gate=FAIL
+  SEAS_S3 EW perp                                          Sharpe  -3.928 CI[-4.747,-3.142]  PF  0.547 CI[0.486,0.621]  wks 2528  win  41.1%  annR -162.13%  gate=FAIL
+  SEAS EW perp (common sample)                             Sharpe  -3.002 CI[-3.834,-2.167]  PF  0.634 CI[0.561,0.720]  wks 2528  win  42.3%  annR -125.43%  gate=FAIL
+
+  -- block-length sensitivity on the gate cell
+    L= 28 days: Sharpe CI[-3.862,-2.160]  PF CI[0.558,0.720]  FAIL
+    L=  7 days: Sharpe CI[-3.781,-2.270]  PF CI[0.564,0.708]  FAIL
+    L= 14 days: Sharpe CI[-3.806,-2.224]  PF CI[0.562,0.714]  FAIL
+    L= 56 days: Sharpe CI[-4.019,-2.057]  PF CI[0.548,0.733]  FAIL
+    L= 91 days: Sharpe CI[-4.161,-1.965]  PF CI[0.538,0.743]  FAIL
+
+  -- per-weekday decomposition of the gate cell (gross and net)
+    Sun: n= 361  gross -0.0610%/day  net -0.4147%/day
+    Mon: n= 362  gross +0.0607%/day  net -0.2904%/day
+    Tue: n= 361  gross -0.0783%/day  net -0.4345%/day
+    Wed: n= 360  gross +0.1409%/day  net -0.2028%/day
+    Thu: n= 361  gross -0.1372%/day  net -0.4846%/day
+    Fri: n= 361  gross +0.1743%/day  net -0.1695%/day
+    Sat: n= 362  gross -0.0734%/day  net -0.4164%/day
+
+  -- Fama-MacBeth daily cross-sectional regressions (the paper's second test; GROSS, standardised regressors)
+    [1] SEAS                               SEAS slope -0.0026%/day  t_NW  -0.19  days 2527
+    [2] SEAS+MOM20W                        SEAS slope +0.0158%/day  t_NW  +1.28  days 2527
+    [3] SEAS+MOM20W+OTHER                  SEAS slope +0.0032%/day  t_NW  +0.30  days 2527
+    [4] SEAS+MOM+OTHER+lnDV+RVOL+ILLIQ     SEAS slope +0.0093%/day  t_NW  +0.85  days 2527
+
+  -- delisting sensitivity (bug-class [S]): the gate cell with terminal/delisting days removed from the return series
+  SEAS EW perp, delisting days removed                     Sharpe  -3.012 CI[-3.860,-2.130]  PF  0.633 CI[0.560,0.726]  wks 2498  win  42.1%  annR -125.94%  gate=FAIL
+    30 of 2528 days contain >= 1 terminal/delisting exit; long-leg terminal trades n=36 mean -2.22%, short-leg n=20 mean +0.81%
+
+----------------------------------------------------------------------------------------------------------------
+BUG-CLASS [P] POWER / POSITIVE CONTROLS -- can this pipeline detect an effect at all?
+----------------------------------------------------------------------------------------------------------------
+  GROSS [P1] ORACLE (deliberate look-ahead, EW Q5-Q1)        +10.3686%/day  t_NW +65.63  days  2527  (paper EW 0.31%/day, VW 0.43%/day)
+  GROSS [P2] 1-day reversal (long loser, EW Q5-Q1)           +0.1244%/day  t_NW  +2.69  days  2528  (paper EW 0.31%/day, VW 0.43%/day)
+  [P2] 1-day reversal NET TYPICAL                          Sharpe  -1.923 CI[-2.604,-1.223]  PF  0.753 CI[0.679,0.835]  wks 2528  win  46.4%  annR  -88.56%  gate=FAIL
+  GROSS [P3] SEAS with the sign REVERSED (long LOW SEAS)     -0.0117%/day  t_NW  -0.32  days  2528  (paper EW 0.31%/day, VW 0.43%/day)
+    -> a sign error cannot rescue this candidate: the flipped gross spread is -0.0117%/day, still far below the 0.3634%/day TYPICAL cost of running it.
+[P4] SEAS distribution over 455618 eligible coin-days: mean -0.00058, sd 0.01464, p1 -0.0345, p99 +0.0399  vs the paper's Table 1 (mean 0.000, sd 0.023, min -0.159, max 0.201) -- the constructed variable matches the published one in location and scale, so the null is not a mis-scaled signal.
+[P] CONCLUSION: the oracle arm returns +10.37%/day and the independent 1-day-reversal control +0.1244%/day (t +2.69) on the SAME universe, sort, weighting and cost machinery, so the harness demonstrably HAS the power to find a daily cross-sectional effect. The SEAS null is a property of the signal, not of the pipeline.
+
+[R] reuse fidelity: net_series_v reproduces the IMPORTED X.net_series exactly on the spot-long gate cell (max |diff| = 0.00e+00 over 2528 days).  The only differences are the perp-long-leg fee/funding branch and a per-DAY borrow accrual instead of the weekly x7.
+[D] rebalance-day double count: 605 coins chained end-to-end, max |chained / direct - 1| = 4.57e-14 (must be ~0: consecutive daily holds tile the calendar exactly once, no bar counted twice and none skipped)
+[C] cost sign: every scenario strictly reduces the mean return and every per-leg cost is >= 0 (asserted).  Gross +0.0037%/day + funding +0.0150%/day vs TYPICAL cost 0.3634%/day.  BREAK-EVEN all-in cost per unit of turnover = +0.59 bp (TYPICAL charges 7.5 bp fee + ~4.1 bp half-spread per unit).
+
+[concentration] top 10 days = +94.9% of a -871.6% total; Hill alpha(5%) = 3.17 (infinite-variance suspected: False)
+
+================================================================================================================
+VERDICT
+================================================================================================================
+  [GATE-EW] gate4 (both 95% CIs exclude breakeven): FAIL   gate5 (drop best year): FAIL   Sharpe -3.018 CI[-3.862,-2.160]   PF 0.632 CI[0.558,0.720]
+  [GATE-VW] gate4 (both 95% CIs exclude breakeven): FAIL   gate5 (drop best year): FAIL   Sharpe -1.764 CI[-2.485,-0.962]   PF 0.767 CI[0.688,0.864]
+
+  wrong-weekday placebos reproduce the SEAS magnitude: False
+  CLEARS BAR: False   (arms clearing gate4+gate5: none)
+
+  by-year OOS (headline arm, net TYPICAL):
+    2019: days   92  P&L   -78.74%  Sharpe  -3.686  PF  0.592  win  48.9%
+    2020: days  366  P&L   -82.70%  Sharpe  -1.423  PF  0.820  win  42.6%
+    2021: days  365  P&L   -76.68%  Sharpe  -1.560  PF  0.789  win  48.5%
+    2022: days  365  P&L  -121.62%  Sharpe  -3.720  PF  0.596  win  41.1%
+    2023: days  365  P&L   -66.55%  Sharpe  -2.680  PF  0.690  win  45.8%
+    2024: days  366  P&L  -135.20%  Sharpe  -4.933  PF  0.483  win  42.1%
+    2025: days  365  P&L  -208.09%  Sharpe  -6.650  PF  0.384  win  34.2%
+    2026: days  244  P&L  -101.98%  Sharpe  -4.020  PF  0.572  win  38.1%

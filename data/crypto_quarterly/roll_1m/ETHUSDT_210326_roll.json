@@ -1,0 +1,14 @@
+{
+ "symbol": "ETHUSDT_210326",
+ "days": [
+  "2021-02-15",
+  "2021-03-15"
+ ],
+ "halfspread": [
+  null,
+  null
+ ],
+ "median_hs": null,
+ "n_neg_cov": 0,
+ "n_days": 2
+}

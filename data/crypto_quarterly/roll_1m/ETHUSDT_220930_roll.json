@@ -1,0 +1,16 @@
+{
+ "symbol": "ETHUSDT_220930",
+ "days": [
+  "2022-07-15",
+  "2022-08-15",
+  "2022-09-15"
+ ],
+ "halfspread": [
+  null,
+  null,
+  null
+ ],
+ "median_hs": null,
+ "n_neg_cov": 0,
+ "n_days": 3
+}

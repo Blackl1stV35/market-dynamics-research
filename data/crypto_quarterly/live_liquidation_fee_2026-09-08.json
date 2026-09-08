@@ -1,0 +1,52 @@
+{
+ "fetched_utc": "2026-09-07T22:25:54.314297+00:00",
+ "source": "https://fapi.binance.com/fapi/v1/exchangeInfo field 'liquidationFee' (per symbol), plus maintMarginPercent/requiredMarginPercent as served",
+ "BTCUSDT": {
+  "contractType": "PERPETUAL",
+  "liquidationFee": "0.012500",
+  "maintMarginPercent": "2.5000",
+  "requiredMarginPercent": "5.0000",
+  "marketTakeBound": "0.05",
+  "deliveryDate": 4133404800000
+ },
+ "ETHUSDT": {
+  "contractType": "PERPETUAL",
+  "liquidationFee": "0.012500",
+  "maintMarginPercent": "2.5000",
+  "requiredMarginPercent": "5.0000",
+  "marketTakeBound": "0.05",
+  "deliveryDate": 4133404800000
+ },
+ "BTCUSDT_260925": {
+  "contractType": "CURRENT_QUARTER",
+  "liquidationFee": "0.012500",
+  "maintMarginPercent": "2.5000",
+  "requiredMarginPercent": "5.0000",
+  "marketTakeBound": "0.05",
+  "deliveryDate": 1790323200000
+ },
+ "ETHUSDT_260925": {
+  "contractType": "CURRENT_QUARTER",
+  "liquidationFee": "0.012500",
+  "maintMarginPercent": "2.5000",
+  "requiredMarginPercent": "5.0000",
+  "marketTakeBound": "0.05",
+  "deliveryDate": 1790323200000
+ },
+ "BTCUSDT_261225": {
+  "contractType": "NEXT_QUARTER",
+  "liquidationFee": "0.012500",
+  "maintMarginPercent": "2.5000",
+  "requiredMarginPercent": "5.0000",
+  "marketTakeBound": "0.05",
+  "deliveryDate": 1798185600000
+ },
+ "ETHUSDT_261225": {
+  "contractType": "NEXT_QUARTER",
+  "liquidationFee": "0.012500",
+  "maintMarginPercent": "2.5000",
+  "requiredMarginPercent": "5.0000",
+  "marketTakeBound": "0.05",
+  "deliveryDate": 1798185600000
+ }
+}

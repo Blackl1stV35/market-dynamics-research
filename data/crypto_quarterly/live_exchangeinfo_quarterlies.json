@@ -1,0 +1,33 @@
+{
+ "fetched_utc": "2026-09-07T22:10:26.541910+00:00",
+ "symbols": {
+  "BTCUSDT_260925": {
+   "contractType": "CURRENT_QUARTER",
+   "onboardDate": 1774598400000,
+   "deliveryDate": 1790323200000,
+   "status": "TRADING",
+   "tickSize": "0.1"
+  },
+  "ETHUSDT_260925": {
+   "contractType": "CURRENT_QUARTER",
+   "onboardDate": 1774598400000,
+   "deliveryDate": 1790323200000,
+   "status": "TRADING",
+   "tickSize": "0.01"
+  },
+  "BTCUSDT_261225": {
+   "contractType": "NEXT_QUARTER",
+   "onboardDate": 1782460800000,
+   "deliveryDate": 1798185600000,
+   "status": "TRADING",
+   "tickSize": "0.1"
+  },
+  "ETHUSDT_261225": {
+   "contractType": "NEXT_QUARTER",
+   "onboardDate": 1782460800000,
+   "deliveryDate": 1798185600000,
+   "status": "TRADING",
+   "tickSize": "0.01"
+  }
+ }
+}

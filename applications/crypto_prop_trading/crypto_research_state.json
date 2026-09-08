@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-08T02:05:00Z",
-  "cycles_run": 3,
+  "last_updated": "2026-09-08T04:15:00Z",
+  "cycles_run": 4,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
     "Statistical arbitrage / cointegration among crypto assets",
@@ -30,7 +30,8 @@
     "Cross-Sectional Crypto Size / Momentum / Volume Factor Premia",
     "Amihud-Illiquidity x Momentum Double Sort",
     "Cross-Sectional Low-Volatility Anomaly",
-    "Reactive Liquidation-Cascade Fade (post-forced-flow liquidity-provision premium) -- CONFIRMED but no demonstrated mechanism + decaying, see state file"
+    "Reactive Liquidation-Cascade Fade (post-forced-flow liquidity-provision premium) -- CONFIRMED but no demonstrated mechanism + decaying, see state file",
+    "Dated-Quarterly Futures Cash-and-Carry Convergence (dislocation-conditional) -- CONFIRMED, strongest so far but competes with cash, see state file"
   ],
   "confirmed_candidates": [
     {
@@ -66,6 +67,23 @@
       "verified": "2x CONFIRMED (both independently re-implemented the full pipeline from spec)",
       "major_caveat": "SEVERE: hypothesized cascade-specific mechanism does NOT beat a plain generic extreme-move-fade control (diff CI crosses zero); 2024-2026 alone FAILS the same gate (edge has decayed to insignificance in the most recent 2+ years); fails under pessimistic-cost+1h-latency execution; heavily concentrated (top 10 trades = 49% of net, one trade during a documented exchange outage = ~12% of total). Both verifiers explicit own words: what is confirmed is a decaying generic reversal, not a cascade-specific edge.",
       "status": "CONFIRMED per pre-registered statistical protocol; explicitly NOT recommended for promotion by the test agent and BOTH verifiers. Weaker than the cycle-2 DeFi result -- no demonstrated mechanism at all, and actively decaying rather than merely thin."
+    },
+    {
+      "name": "Dated-Quarterly Futures Cash-and-Carry Convergence (dislocation-conditional)",
+      "script": "applications/crypto_prop_trading/paper_candidate_quarterly_futures_cash_and_carry_convergence.py",
+      "pf": [
+        1.329,
+        1.138,
+        1.626
+      ],
+      "sharpe": [
+        1.138,
+        0.542,
+        2.03
+      ],
+      "verified": "2x CONFIRMED, strongest of the three so far -- both verifiers independently re-checked and it survived every stress test",
+      "major_caveat": "Competes with the USDT risk-free rate (~4-5%), not zero: only 3/6 years beat cash on 1x capital, 2/6 on realistic 2x margin base; full-sample Sharpe at rf=4% falls to 0.41 (1x) or -0.32 (2x). Also mechanically a locked-in cousin of the ALREADY-REJECTED cycle-1 funding-carry stream (same leverage-demand premium, fixed convergence removes the timing risk that killed the perp version) -- not fully independent, though daily P&L correlation is low (0.01-0.06).",
+      "status": "CONFIRMED, most statistically robust of the 3 so far (6/6 years both assets, survives all stress tests). Practical read: a bull-market-conditional cash-yield enhancement, not a high-Sharpe edge. Awaiting user decision on whether this is worth pursuing toward paper-trade given the cash-competition and funding-carry-relatedness caveats."
     }
   ],
   "model_policy": {
@@ -77,7 +95,7 @@
     "note": "Opus default, Fable for triage-flagged tough candidates only. Cycle 1 ran fully on the pre-escalation policy (all opus, no tiering) since both revisions landed after it launched."
   },
   "cycle_1_summary": "38 agents, 5.3M tokens, ~9.8h. 8 angles, 3 sub-rounds (fresh literature each), 72 papers surveyed, 11 candidates tested, 0 confirmed (0 even reached Verify -- none cleared the initial CI gate). Highest-quality near-misses: (1) BTC/ETH DVOL variance risk premium -- portfolio Sharpe 0.733 CI[0.113,1.58] PF 1.902 CI[1.102,3.954] failed the fluke check (2021-concentrated); BTC-alone would have cleared but was correctly refused as ex-post asset selection after ETH failed. (2) Order-book depth imbalance (Gould-Bonart queue imbalance) -- the true-tick effect is REAL (OOS AUC 0.858) but economically unreachable: the only affordable historical proxy (Binance's public bookDepth archive, 1% band) retains only -4% to 8% of the true signal's power, and even the true signal's ~0.8bp edge is far below the 12.5-14.7bp real round-trip cost. (3) Funding-rate carry -- the harvestable premium structurally disappeared after 2021 (BTC funding prints >3bp/yr: 329 in 2021 vs 0-73 in 2022-2026). Real bugs caught and fixed during testing: a broken AUC implementation (would have reported zero predictive power for a signal that has real power), an off-by-one in funding-settlement timing, a same-bar stop/re-entry bug, a funding-carry construction artifact (BNB's zero-funding tie-break choice flipping a placebo's sign).",
-  "next_cycle_notes": "Two cycles in a row have each produced one technically-confirmed-but-substantively-weak candidate (thin/fragile DeFi rotation; decaying/no-mechanism liquidation fade) against 15 clean rejections. Per user instruction (continue the loop), proceeding autonomously to cycle 4 with fresh angles rather than pausing again -- this pattern itself (rigor catching weak confirmations) is the expected, healthy outcome of the methodology, not a reason to stop. Cycle 4 angles: crypto closed-end-fund/ETF premium-discount arbitrage (e.g. GBTC-style vehicles), futures term-structure/calendar-spread trades (distinct from funding-rate carry), crypto-vs-traditional-market lead-lag (BTC vs Nasdaq/gold/DXY), and crypto-specific weekend/session-time seasonality.",
+  "next_cycle_notes": "STOPPED for user input again -- this confirmation is meaningfully stronger/more robust than cycles 2-3s, and raises a real question (pursue toward paper-trade vs continue broadening) that is the users call, not a mechanical continue like cycle 3 was. Emerging pattern worth flagging: all 3 confirmed candidates are economically modest once benchmarked properly (thin excess-over-venue, decaying, or cash-competitive) -- cryptos well-known carry/basis premia appear substantially arbitraged or never much above the risk-free alternative once real costs and real opportunity-cost benchmarks are used.",
   "cycle_2_workflow_id": "wf_493d359a-351",
   "cycle_2_status": "complete",
   "cycle_3_workflow_id": "wf_56bc98a9-bff",
@@ -89,5 +107,5 @@
     "Order-book microstructure -- richer data source check"
   ],
   "cycle_4_workflow_id": "wf_63366cb5-592",
-  "cycle_4_status": "running"
+  "cycle_4_status": "complete"
 }
