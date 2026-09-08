@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-08T09:20:00Z",
+  "last_updated": "2026-09-08T09:35:00Z",
   "cycles_run": 4,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -158,6 +158,6 @@
     }
   ],
   "cycle_6_workflow_id": "wpz7zt7i2",
-  "cycle_6_status": "PAUSED (user going offline) -- task wpz7zt7i2 stopped cleanly via TaskStop, no work lost. Resume with: Workflow({scriptPath: crypto_strategy_research.js, resumeFromRunId: \"wf_83346c93-e90\"}) -- any agent that had already completed before the pause replays from cache, the rest resume live.",
-  "loop_status": "STOPPED (user going offline). Restart the /loop when the user is back and confirms, or when they give a new instruction -- do not auto-resume on reconnect without being told to."
+  "cycle_6_status": "running (resumed task wkhjkqwto on run wf_83346c93-e90 after user came back online)",
+  "loop_status": "RUNNING (resumed after user confirmed online)"
 }
