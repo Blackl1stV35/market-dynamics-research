@@ -1,0 +1,107 @@
+{
+ "note": "extra diagnostics computed 2026-09-08 on the PRIMARY pool (USDC/WETH 0.05%) unless stated; see run_restart_diag.log and pl_reconciliation_zero_cost_restart.json",
+ "selection_bias": {
+  "n_days": 1950,
+  "lp_days": 1504,
+  "exante_median_8pi_over_s2_on_LPdays": 1.381,
+  "expost_median_8pi_over_s2_on_LPdays": 1.338,
+  "share_LPdays_expost_still_profitable": 0.854,
+  "expost_MEAN_8pi_minus_s2_on_LPdays": -7.1e-06,
+  "exante_MEAN_8pi_minus_s2_on_LPdays": 0.000226,
+  "reading": "ex-ante selection is only mildly optimistic in the median, but the ex-post MEAN of 8pi-sigma^2 on LP days is ~0: fat-tailed variance days dominate the IL, so fees ~= IL at best before any cost"
+ },
+ "swap_level_rv_over_1min_rv": {
+  "median": 1.51,
+  "p25": 1.03,
+  "p75": 2.49,
+  "mean": 2.37,
+  "by_year_median": {
+   "2021": 1.65,
+   "2022": 2.38,
+   "2023": 1.33,
+   "2024": 1.29,
+   "2025": 1.57,
+   "2026": 1.06
+  },
+  "share_days_8pi_gt_swaplevel_s2_by_year": {
+   "2021": 0.067,
+   "2022": 0.071,
+   "2023": 0.592,
+   "2024": 0.516,
+   "2025": 0.323,
+   "2026": 0.645
+  },
+  "reading": "discrete exit-resets lock in boundary IL at the swap-level path; the rule's 1-minute sigma understates that variance by 1.5x (median) / 2.4x (mean)"
+ },
+ "perfect_foresight_placebo_zero_cost_restart": {
+  "causal": {
+   "sharpe": -2.78,
+   "ci": [
+    -3.46,
+    -2.16
+   ],
+   "pf": 0.377,
+   "pf_ci": [
+    0.268,
+    0.547
+   ],
+   "fees": 1739336,
+   "il": -2272002,
+   "exits": 72593
+  },
+  "next_day_pi_sigma": {
+   "sharpe": -2.22,
+   "ci": [
+    -2.97,
+    -1.4
+   ],
+   "pf": 0.484,
+   "pf_ci": [
+    0.339,
+    0.712
+   ],
+   "fees": 2248762,
+   "il": -2746808,
+   "exits": 82712
+  },
+  "reading": "even with next-day pi and sigma known, and zero gas/swap cost, IL exceeds fees every year (-36% to -99% per year)"
+ },
+ "usdc_usdt_control_passing_arms_vs_aave": {
+  "tau_inf_fullrange": {
+   "final_equity": 117103.14051613229,
+   "fees_total": 17562.027507962946,
+   "gas_total": 463.2734093272905,
+   "il_total": -0.00012354174396023154,
+   "n_days": 1757,
+   "annualised_return_pct": 3.334290275208085,
+   "vs_aave": {
+    "n": 1757,
+    "mean_ann_pct": -0.5057984880910297,
+    "lo_ann_pct": -1.6574490640452553,
+    "hi_ann_pct": 1.0973372165317523,
+    "beats": false,
+    "sharpe_of_excess": -0.29227038411477607
+   },
+   "aave_final": 119883.53219603724,
+   "aave_annualised_pct": 3.83924973683345
+  },
+  "cartea_g5e-07_exitonly": {
+   "final_equity": 116815.24599358914,
+   "fees_total": 21548.829296891166,
+   "gas_total": 4016.3985960990594,
+   "il_total": -578.5709357274754,
+   "n_days": 1757,
+   "annualised_return_pct": 3.2814635380566948,
+   "vs_aave": {
+    "n": 1757,
+    "mean_ann_pct": -0.556120840169707,
+    "lo_ann_pct": -1.6895274846984196,
+    "hi_ann_pct": 1.0372910956370818,
+    "beats": false,
+    "sharpe_of_excess": -0.3126617622104027
+   },
+   "aave_final": 119883.53219603724,
+   "aave_annualised_pct": 3.83924973683345
+  }
+ }
+}

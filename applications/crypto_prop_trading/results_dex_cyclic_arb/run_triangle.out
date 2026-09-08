@@ -1,0 +1,64 @@
+=== DEX cross-pool cyclic arbitrage -- full-rigor test  2026-09-08 06:37Z ===
+[BUG HARNESS] {"synthetic_cycle_log_excess": 0.008459509293118117, "delta_star_vs_bisection_rel": 1.432187701766452e-14, "composed_vs_direct_rel": 0.0, "delta_star_is_max": true, "no_arb_delta_star_nonpositive": true, "spacing_cap_move_vs_target_rel": 1.84297022087776e-14, "spacing_cap_move_vs_target_rel_leg2": 0.0, "invert_stage_roundtrip_rel": 0.0}
+[gas] feeHistory samples 7809 (2021-05-05 .. 2026-09-08); pool_swap_tx units by epoch p25/median/p75: 188151/219904/259442, 152475/166207/215063, 130079/155261/277170, 229898/241004/318344, 167276/251070/422567, 144632/332663/553921
+[SMOKE 4 / bug-class iii+v] USDC_USDT_001: input-side recon rel err median 1.0000e-04 (fee 1.0000e-04), within 1e-3 97.9%, |err-fee|<1e-5 97.4%, p99 1.71e-01; cell-crossings 2.8% EXCLUDED -> median 1.000000e-04 p99 1.01e-04 |err-fee|<1e-5 99.63%; output-side median 1.9e-09; tick identity mismatch 0.001%  fee_convention_ok=True
+[SMOKE 4 / bug-class iii+v] USDC_WETH_005: input-side recon rel err median 5.0000e-04 (fee 5.0000e-04), within 1e-3 94.5%, |err-fee|<1e-5 89.7%, p99 6.36e-02; cell-crossings 14.1% EXCLUDED -> median 5.000000e-04 p99 5.01e-04 |err-fee|<1e-5 99.76%; output-side median 3.8e-11; tick identity mismatch 0.116%  fee_convention_ok=True
+[SMOKE 4 / bug-class iii+v] USDT_WETH_005: input-side recon rel err median 5.0000e-04 (fee 5.0000e-04), within 1e-3 96.3%, |err-fee|<1e-5 93.0%, p99 3.59e-02; cell-crossings 22.0% EXCLUDED -> median 5.000000e-04 p99 5.00e-04 |err-fee|<1e-5 99.80%; output-side median 2.7e-11; tick identity mismatch 0.162%  fee_convention_ok=True
+
+================ ARM triangle: USDC -> WETH -> USDT -> USDC triangle (0.05% + 0.05% + 0.01%) ================
+[state] USDC_USDT_001: 1,898,666 swaps, 1,632,739 state blocks 13614020..25929235
+[state] USDC_WETH_005: 11,599,763 swaps, 6,846,137 state blocks 12376891..25929238
+[state] USDT_WETH_005: 6,943,414 swaps, 4,941,794 state blocks 12376933..25929235
+  state blocks 8,146,154, blocks with a profitable cycle (Wang Thm 1) 216,200, episode entries 109,488
+  episode persistence: state-blocks median 1 p90 4; block span median 1 p90 5; single-block episodes 60.3%, span > 10 blocks 2.6%
+  signal-state sizing: delta* median $6,449, executable (capped) median $5,708; gross/opportunity median $1.07 p90 $22.92 max $5,089.57; sum uncapped $3,007,725 capped $1,180,397 (truncated $1,827,327); tick-spacing cap binds 16.7%, capital cap binds 2.1%; entries with a zero-liquidity pool state (untradeable, gross forced to 0): 140
+  [ZERO_COST  ] submitted 109348 success  53078 revert  56270 | gross(success) $  448,156.52 gas(success) $      0.00 revert tax $      0.00 | NET $ +448,156.52 | signal-est gross of submitted $1,180,397.27 | gap gone at fill 51.5% | median gas/attempt $0.00
+    triangle ZERO_COST full [NOT gradeable, diagnostic] n= 1759  Sharpe  +5.08 [ +3.97, +6.33]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+    triangle ZERO_COST fluke (ex 2022) [NOT gradeable, diagnostic] n= 1394  Sharpe  +3.58 [ +2.70, +4.90]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+    breakeven MEV-auction share (private bundle, no revert cost): 100.0% of gross could be bid away before successes stop covering gas
+  [OPTIMISTIC ] submitted   9396 success   1156 revert   8240 | gross(success) $   76,426.46 gas(success) $ 27,409.03 revert tax $      0.00 | NET $  +49,017.43 | signal-est gross of submitted $545,771.87 | gap gone at fill 75.4% | median gas/attempt $31.98
+    triangle OPTIMISTIC full [NOT gradeable, diagnostic] n= 1759  Sharpe  +3.60 [ +2.70, +4.77]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+    triangle OPTIMISTIC fluke (ex 2022) [NOT gradeable, diagnostic] n= 1394  Sharpe  +2.49 [ +1.74, +3.84]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+    breakeven MEV-auction share (private bundle, no revert cost): 64.1% of gross could be bid away before successes stop covering gas
+  [TYPICAL    ] submitted   7698 success    907 revert   6791 | gross(success) $   69,098.49 gas(success) $ 25,461.91 revert tax $ 62,216.74 | NET $  -18,580.16 | signal-est gross of submitted $516,150.66 | gap gone at fill 74.6% | median gas/attempt $36.06
+    triangle TYPICAL full                        n= 1759  Sharpe  -1.69 [ -3.16, -0.41]  PF  0.553 [ 0.355, 0.858]  FAIL
+    triangle TYPICAL fluke (ex 2022)             n= 1394  Sharpe  -3.23 [ -5.08, -1.42]  PF  0.284 [ 0.160, 0.539]  FAIL
+    breakeven MEV-auction share (private bundle, no revert cost): 63.2% of gross could be bid away before successes stop covering gas
+    2021: n= 47 trades    26 net   -4,470.98 ( -4.386%) Sharpe -7.83 PF  0.207
+    2022: n=365 trades   474 net   +1,427.59 ( +1.363%) Sharpe +0.37 PF  1.104
+    2023: n=365 trades    63 net   -6,945.59 ( -6.717%) Sharpe -5.87 PF  0.240
+    2024: n=366 trades    71 net   -5,081.28 ( -4.976%) Sharpe -2.41 PF  0.356
+    2025: n=365 trades   155 net   -3,732.80 ( -3.670%) Sharpe -3.47 PF  0.211
+    2026: n=251 trades   118 net     +222.90 ( +0.222%) Sharpe +0.63 PF  1.411
+    fill-state staleness of successes (blocks since each pool's last swap): USDC_USDT_001: median 1 p90 9 >100 blocks 0%; USDC_WETH_005: median 0 p90 1 >100 blocks 0%; USDT_WETH_005: median 1 p90 1 >100 blocks 0%
+  [PESSIMISTIC] submitted   5158 success    275 revert   4883 | gross(success) $   24,730.72 gas(success) $  7,754.59 revert tax $141,202.85 | NET $ -124,226.72 | signal-est gross of submitted $457,585.16 | gap gone at fill 82.0% | median gas/attempt $52.17
+    triangle PESSIMISTIC full                    n= 1759  Sharpe  -6.68 [ -8.42, -5.73]  PF  0.032 [ 0.012, 0.066]  FAIL
+    triangle PESSIMISTIC fluke (ex 2026)         n= 1508  Sharpe  -7.20 [ -9.12, -6.24]  PF  0.029 [ 0.010, 0.063]  FAIL
+    breakeven MEV-auction share (private bundle, no revert cost): 68.6% of gross could be bid away before successes stop covering gas
+    2021: n= 47 trades     3 net  -22,646.79 (-20.409%) Sharpe -12.57 PF  0.000
+    2022: n=365 trades    84 net  -45,647.17 (-36.720%) Sharpe -11.14 PF  0.045
+    2023: n=365 trades    21 net  -24,229.46 (-21.550%) Sharpe -9.35 PF  0.031
+    2024: n=366 trades    53 net  -17,624.78 (-16.191%) Sharpe -6.73 PF  0.000
+    2025: n=365 trades    66 net  -12,432.69 (-11.718%) Sharpe -5.21 PF  0.057
+    2026: n=251 trades    48 net   -1,645.83 ( -1.634%) Sharpe -3.31 PF  0.187
+    fill-state staleness of successes (blocks since each pool's last swap): USDC_USDT_001: median 0 p90 3 >100 blocks 1%; USDC_WETH_005: median 0 p90 1 >100 blocks 0%; USDT_WETH_005: median 0 p90 2 >100 blocks 0%
+  [bug-class vii] cost monotonicity ZERO_COST >= OPTIMISTIC >= TYPICAL >= PESSIMISTIC: [448156.52, 49017.43, -18580.16, -124226.72] -> OK
+  [bug-class i] every fill block > its signal block: True (n=109488, min lag 1)
+D:\market-dynamics-research\applications\crypto_prop_trading\paper_candidate_dex_cross_pool_cyclic_arbitrage.py:221: RuntimeWarning: invalid value encountered in divide
+  return Ap * R * d / (A + R * d)
+  [sizing cross-check] closed-form delta* vs Zhang bisection / composed vs direct leg-by-leg: {"usdc_weth_usdt": {"n": 54348, "n_noise_floor_excluded": 29, "max_rel_diff_bisection": 3.8585137529523195e-08, "max_rel_diff_direct": 9.992007221626409e-16, "all_delta_star_positive": false, "gross_usd_of_excluded": 1.1930753604799671e-10}, "usdc_usdt_weth": {"n": 54940, "n_noise_floor_excluded": 31, "max_rel_diff_bisection": 4.32274951389644e-08, "max_rel_diff_direct": 8.881784197001252e-16, "all_delta_star_positive": false, "gross_usd_of_excluded": 5.228643135957167e-11}}
+  [bug-class iv, capture control] of 109,488 gross opportunities: atomic router/searcher pair in b+1 2.0% (b+1 or b+2 3.1%), any swap in b+1 82.2%, gap gone at b+1 51.4%, by b+2 70.6%; of the 7698 TYPICAL-submitted: atomic pair in b+1 9.4%, gap gone 74.6%, success 11.8%
+  [residual profile] 907 successful fills: net median $10.98 p90 $121.81 max $1696.50; executable size median $21,774; top-10 fills = 22% of gross-success net
+  [sens] strict cell cap (no uninitialised-tick assumption)             submitted   5433 success    509 NET $ -15,337.70  Sharpe -2.34 [-4.01,-1.00] PF 0.422 [0.258,0.677] FAIL | fluke ex2026 Sharpe [-4.38,-1.05] PF [0.25,0.68] FAIL | by-year net 2021:-3,170 2022:-485 2023:-5,925 2024:-2,872 2025:-2,704 2026:-181 | PESSIMISTIC net $-64,870
+  [sens] non-atomic sizing (size fixed at signal, pushed through fill)  submitted   7698 success    865 NET $ -18,788.08  Sharpe -1.73 [-3.24,-0.43] PF 0.549 [0.352,0.854] FAIL | fluke ex2022 Sharpe [-5.09,-1.19] PF [0.15,0.57] FAIL | by-year net 2021:-4,473 2022:+1,307 2023:-6,998 2024:-4,931 2025:-3,746 2026:+53 | PESSIMISTIC net $-124,377
+  [sens] revert tax 0% (private bundles)                                submitted   7698 success    907 NET $ +43,636.58  Sharpe +3.40 [+2.58,+4.56] PF 1000000.000 [1000000.000,1000000.000] PASS | fluke ex2022 Sharpe [+1.60,+3.75] PF [1000000.00,1000000.00] PASS | by-year net 2021:+4,798 2022:+25,150 2023:+3,971 2024:+5,833 2025:+2,872 2026:+1,013 | PESSIMISTIC net $+16,976
+  [sens] revert tax 100%                                                submitted   7698 success    907 NET $ -80,796.90  Sharpe -5.15 [-6.21,-4.14] PF 0.155 [0.093,0.252] FAIL | fluke ex2026 Sharpe [-6.74,-4.49] PF [0.09,0.25] FAIL | by-year net 2021:-13,740 2022:-22,295 2023:-17,862 2024:-15,995 2025:-10,338 2026:-567 | PESSIMISTIC net $-124,227
+  [sens] latency 2 blocks                                               submitted   7698 success    459 NET $ -46,149.32  Sharpe -4.01 [-5.76,-2.32] PF 0.209 [0.110,0.398] FAIL | fluke ex2026 Sharpe [-6.21,-2.56] PF [0.10,0.39] FAIL | by-year net 2021:-11,528 2022:-22,023 2023:-5,683 2024:-6,079 2025:-1,124 2026:+288 | PESSIMISTIC net $-124,227
+  [sens] specialist gas model 21k + 90k/leg + 20k (ASSUMED units)       submitted  12517 success   1796 NET $  -2,499.81  Sharpe -0.18 [-1.23,+1.07] PF 0.937 [0.672,1.538] FAIL | fluke ex2022 Sharpe [-2.20,+0.48] PF [0.47,1.32] FAIL | by-year net 2021:-4,369 2022:+5,403 2023:-4,228 2024:-1,105 2025:+937 2026:+862 | PESSIMISTIC net $-134,600
+  [sens] REAL pure 2-hop arb tx gasUsed (receipts, per-year median), r50 priority submitted  15709 success   2629 NET $ +15,094.49  Sharpe +0.98 [+0.09,+2.14] PF 1.435 [1.032,2.325] PASS | fluke ex2022 Sharpe [-0.99,+1.21] PF [0.70,1.84] FAIL | by-year net 2021:-496 2022:+14,606 2023:-1,557 2024:-716 2025:+2,124 2026:+1,134 | PESSIMISTIC net $-145,057
+  [sens] REAL pure 2-hop arb gasUsed + receipt priority (LOWER bound on bid) submitted  13037 success   2227 NET $  +1,506.71  Sharpe +0.10 [-1.12,+1.38] PF 1.036 [0.683,1.663] FAIL | fluke ex2022 Sharpe [-3.72,+0.28] PF [0.30,1.13] FAIL | by-year net 2021:-348 2022:+12,457 2023:-9,072 2024:-1,323 2025:-1,470 2026:+1,263 | PESSIMISTIC net $-166,891
+  [sens] PLACEBO bug-class i: same-block fill = free top-of-block (NOT gradeable) submitted   7698 success   7698 NET $+366,329.69  Sharpe +6.66 [+5.52,+8.13] PF 1000000.000 [1000000.000,1000000.000] PASS | fluke ex2022 Sharpe [+4.93,+7.92] PF [1000000.00,1000000.00] PASS | by-year net 2021:+19,051 2022:+100,907 2023:+93,961 2024:+67,278 2025:+69,284 2026:+15,849 | PESSIMISTIC net $+308,789
+  [sens] refresh re-entry rule                                          entries 117111 submitted   8014 success    990 NET $ -14,614.37  Sharpe -1.10 [-2.57,+0.04] PF 0.659 [0.425,1.016] FAIL
+  VERDICT triangle: TYPICAL full FAIL, fluke FAIL -> NOT confirmed; PESSIMISTIC FAIL
+
+[done] 70 s

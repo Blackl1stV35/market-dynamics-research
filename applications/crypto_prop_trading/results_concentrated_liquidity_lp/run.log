@@ -1,0 +1,216 @@
+Predictable-Loss-Optimal Concentrated Liquidity Provision -- full-rigor run  2026-09-08 05:21 UTC
+table tag: table   capital USD 100,000   gate scenario TYPICAL   bootstrap L=30 B=5000 seed=20260908
+gas units (measured receipts, median): 2021-10: mint 446,138 burn 237,471 swap 219,904; 2022-06: mint 439,596 burn 240,605 swap 166,207; 2023-06: mint 425,355 burn 251,292 swap 155,261; 2024-06: mint 433,509 burn 244,171 swap 241,004; 2025-06: mint 470,952 burn 229,656 swap 251,070; 2026-09: mint 430,161 burn 209,863 swap 332,663
+gas price samples: 7809 (6-hourly) 2021-05-05 .. 2026-09-08; baseFee gwei by year: 2021: 47.90, 2022: 21.85, 2023: 21.31, 2024: 9.35, 2025: 0.48, 2026: 0.10
+aave daily factors: 1952 days; median APR by year: 2021: 3.12%, 2022: 1.08%, 2023: 2.63%, 2024: 6.36%, 2025: 3.81%, 2026: 3.17%
+
+[BUG HARNESS] {"halfopen_tickLower_in": true, "halfopen_tickUpper_out": true, "fee_share_correct": 20.0, "fee_share_active_only": 25.0, "fee_share_overstatement_if_wrong_pct": 25.0, "fullrange_value_over_2LsqrtP": 0.9999999999999996, "symmetric_range_token0_value_share": 0.5, "snap_201023.4_0.3": {"range": [201020, 201030], "contains": true, "width_ticks": 10}, "snap_201020.0_0.3": {"range": [201010, 201030], "contains": true, "width_ticks": 20}, "snap_201023.4_45.0": {"range": [200970, 201070], "contains": true, "width_ticks": 100}, "impact_50k_vs_L2e19": 5.589687536466711e-05}
+[BUG-CLASS 4] fee convention vs on-chain feeGrowthGlobal: n=24 ratio median 1.000000000 min 1.000000000 max 1.000000939
+
+==============================================================================================================
+[USDC_WETH_005] PRIMARY  fee 500 ppm, spacing 10, 11,599,763 swaps, 1951 decision days 2021-05-07 .. 2026-09-08
+  pi (per day): median 0.0102%  p10 0.0033%  p90 0.0289%   sigma (daily): median 2.57%  p10 1.24%  p90 4.90%   no-LP days (8pi<=sigma^2): 446/1951 (22.9%)
+  delta* (gamma=5e-07) on LP days: median 1.276%  p10 0.466%  p90 3.677%  (one tick spacing = 0.10%)
+  daily pool fees USD: median 112,962  daily LT volume USD median 225,923,805  swaps/day median 5,554
+  sim tau_200                            OPTIMISTIC  final            0  fees       6,500 gas     71,038 swap         0 IL     -41,399 rebal    138 exits    137 share  14.1% BANKRUPT 2021-05-16  (0s)
+  sim tau_200                            TYPICAL     final            0  fees       5,140 gas     71,617 swap    11,587 IL     -28,620 rebal     71 exits     71 share  14.3% BANKRUPT 2021-05-14  (0s)
+  sim tau_200                            PESSIMISTIC final            0  fees       4,768 gas     71,144 swap    17,292 IL     -23,463 rebal     64 exits     64 share  13.7% BANKRUPT 2021-05-13  (0s)
+  sim tau_200                            ZERO_COST   final            0  fees      12,215 gas          0 swap         0 IL    -112,860 rebal    574 exits    574 share  18.1% BANKRUPT 2021-05-25  (0s)
+  sim tau_400                            OPTIMISTIC  final            0  fees       8,424 gas     39,541 swap         0 IL     -67,999 rebal    133 exits    133 share  12.3% BANKRUPT 2021-05-23  (0s)
+  sim tau_400                            TYPICAL     final            0  fees       7,074 gas     46,125 swap    15,682 IL     -47,697 rebal     82 exits     82 share  10.5% BANKRUPT 2021-05-20  (0s)
+  sim tau_400                            PESSIMISTIC final            0  fees       7,050 gas     50,336 swap    25,132 IL     -34,371 rebal     79 exits     79 share  10.4% BANKRUPT 2021-05-20  (0s)
+  sim tau_400                            ZERO_COST   final            0  fees      19,782 gas          0 swap         0 IL    -115,763 rebal    832 exits    832 share   0.0% BANKRUPT 2022-06-14  (0s)
+  sim tau_800                            OPTIMISTIC  final            0  fees      11,522 gas     24,043 swap         0 IL     -84,503 rebal    144 exits    143 share   0.0% BANKRUPT 2021-11-17  (0s)
+  sim tau_800                            TYPICAL     final            0  fees       5,648 gas     23,996 swap    24,507 IL     -54,310 rebal     73 exits     72 share   7.6% BANKRUPT 2021-06-01  (0s)
+  sim tau_800                            PESSIMISTIC final            0  fees       6,036 gas     22,191 swap    45,668 IL     -32,516 rebal     46 exits     46 share   8.7% BANKRUPT 2021-05-23  (0s)
+  sim tau_800                            ZERO_COST   final        1,706  fees      46,997 gas          0 swap         0 IL    -141,547 rebal    585 exits    584 share   0.0%  (1s)
+  sim tau_1600                           OPTIMISTIC  final       13,830  fees     103,743 gas      9,122 swap         0 IL    -174,776 rebal    145 exits    144 share   0.0%  (1s)
+  sim tau_1600                           TYPICAL     final        2,178  fees      33,047 gas     13,270 swap    37,237 IL     -69,863 rebal    145 exits    144 share   0.0%  (1s)
+  sim tau_1600                           PESSIMISTIC final            0  fees      15,296 gas     14,125 swap    50,245 IL     -39,601 rebal     88 exits     88 share   0.0% BANKRUPT 2024-03-20  (0s)
+  sim tau_1600                           ZERO_COST   final       17,491  fees     118,634 gas          0 swap         0 IL    -195,841 rebal    145 exits    144 share   0.0%  (1s)
+  sim tau_3200                           OPTIMISTIC  final       51,150  fees     114,742 gas      2,490 swap         0 IL    -163,774 rebal     33 exits     32 share   0.0%  (1s)
+  sim tau_3200                           TYPICAL     final       40,691  fees      93,005 gas      3,536 swap    12,892 IL    -134,516 rebal     33 exits     32 share   0.0%  (1s)
+  sim tau_3200                           PESSIMISTIC final       26,878  fees      75,798 gas      5,236 swap    24,949 IL    -117,996 rebal     37 exits     36 share   0.0%  (1s)
+  sim tau_3200                           ZERO_COST   final       53,083  fees     117,793 gas          0 swap         0 IL    -167,833 rebal     33 exits     32 share   0.0%  (1s)
+  sim tau_inf_fullrange                  OPTIMISTIC  final      109,713  fees      24,643 gas        106 swap         0 IL      -1,215 rebal      1 exits      0 share   0.0%  (1s)
+  sim tau_inf_fullrange                  TYPICAL     final      108,952  fees      24,473 gas        162 swap       637 IL      -1,207 rebal      1 exits      0 share   0.0%  (1s)
+  sim tau_inf_fullrange                  PESSIMISTIC final      108,242  fees      24,314 gas        197 swap     1,249 IL      -1,199 rebal      1 exits      0 share   0.0%  (1s)
+  sim tau_inf_fullrange                  ZERO_COST   final      109,829  fees      24,669 gas          0 swap         0 IL      -1,216 rebal      1 exits      0 share   0.0%  (0s)
+  sim cartea_PRIMARY_g5e-07_daily        OPTIMISTIC  final            0  fees      93,994 gas     56,224 swap         0 IL    -123,491 rebal   2032 exits   2007 share   3.5% noLP 47/73 d*med 1.00% BANKRUPT 2021-07-18  (0s)
+  sim cartea_PRIMARY_g5e-07_daily        TYPICAL     final            0  fees      68,197 gas     50,744 swap    19,133 IL     -86,705 rebal   1425 exits   1404 share   3.0% noLP 47/69 d*med 1.11% BANKRUPT 2021-07-14  (0s)
+  sim cartea_PRIMARY_g5e-07_daily        PESSIMISTIC final            0  fees      69,868 gas     59,625 swap    21,096 IL     -78,203 rebal   1303 exits   1282 share   3.1% noLP 47/69 d*med 1.11% BANKRUPT 2021-07-14  (0s)
+  sim cartea_PRIMARY_g5e-07_daily        ZERO_COST   final            0  fees     233,208 gas          0 swap         0 IL    -328,087 rebal  15171 exits  14939 share   0.4% noLP 170/403 d*med 1.40% BANKRUPT 2022-06-13  (2s)
+  sim cartea_g5e-07_exitonly             OPTIMISTIC  final            0  fees      93,314 gas     55,316 swap         0 IL    -123,781 rebal   2003 exits   1997 share   3.5% noLP 47/73 d*med 1.00% BANKRUPT 2021-07-18  (0s)
+  sim cartea_g5e-07_exitonly             TYPICAL     final            0  fees      67,987 gas     50,213 swap    19,064 IL     -87,196 rebal   1416 exits   1410 share   3.0% noLP 47/69 d*med 1.11% BANKRUPT 2021-07-14  (0s)
+  sim cartea_g5e-07_exitonly             PESSIMISTIC final            0  fees      69,952 gas     59,223 swap    21,148 IL     -78,619 rebal   1295 exits   1289 share   3.1% noLP 47/69 d*med 1.11% BANKRUPT 2021-07-14  (0s)
+  sim cartea_g5e-07_exitonly             ZERO_COST   final            0  fees     224,510 gas          0 swap         0 IL    -318,403 rebal  14059 exits  14000 share   0.4% noLP 170/403 d*med 1.40% BANKRUPT 2022-06-13  (2s)
+  sim cartea_g5e-07_daily_skewed         OPTIMISTIC  final            0  fees      68,683 gas     83,750 swap         0 IL     -93,261 rebal   1585 exits   1528 share   0.6% noLP 582/640 d*med 2.00% BANKRUPT 2023-02-05  (0s)
+  sim cartea_g5e-07_daily_skewed         TYPICAL     final            0  fees      45,383 gas     89,008 swap     9,210 IL     -59,521 rebal   1151 exits   1113 share   0.5% noLP 512/551 d*med 2.02% BANKRUPT 2022-11-08  (0s)
+  sim cartea_g5e-07_daily_skewed         PESSIMISTIC final            0  fees      41,433 gas     97,445 swap     9,081 IL     -51,448 rebal    916 exits    879 share   0.5% noLP 495/533 d*med 2.26% BANKRUPT 2022-10-21  (0s)
+  sim cartea_g5e-07_daily_skewed         ZERO_COST   final       30,542  fees     353,492 gas          0 swap         0 IL    -452,218 rebal   6767 exits   6451 share   1.1% noLP 1634/1950 d*med 1.55%  (1s)
+  sim bench_5050_daily_rebalanced        OPTIMISTIC  final      105,806  fees           0 gas     13,391 swap         0 IL           0 rebal      0 exits      0 share   nan%  (0s)
+  sim bench_5050_daily_rebalanced        TYPICAL     final       93,059  fees           0 gas     22,615 swap     1,755 IL           0 rebal      0 exits      0 share   nan%  (0s)
+  sim bench_5050_daily_rebalanced        PESSIMISTIC final       85,745  fees           0 gas     27,530 swap     2,952 IL           0 rebal      0 exits      0 share   nan%  (0s)
+  sim bench_5050_daily_rebalanced        ZERO_COST   final      121,492  fees           0 gas          0 swap         0 IL           0 rebal      0 exits      0 share   nan%  (0s)
+  sim bench_hold_initial_bundle          OPTIMISTIC  final       85,595  fees           0 gas         30 swap         0 IL           0 rebal      0 exits      0 share   nan%  (0s)
+  sim bench_hold_initial_bundle          TYPICAL     final       85,027  fees           0 gas         53 swap       639 IL           0 rebal      0 exits      0 share   nan%  (0s)
+  sim bench_hold_initial_bundle          PESSIMISTIC final       84,488  fees           0 gas         69 swap     1,252 IL           0 rebal      0 exits      0 share   nan%  (0s)
+  sim bench_hold_initial_bundle          ZERO_COST   final       85,620  fees           0 gas          0 swap         0 IL           0 rebal      0 exits      0 share   nan%  (0s)
+  sim cartea_g2e-06_daily                OPTIMISTIC  final            0  fees      98,221 gas     74,642 swap         0 IL    -126,991 rebal    845 exits    752 share   0.6% noLP 94/188 d*med 5.57% BANKRUPT 2021-11-11  (0s)
+  sim cartea_g2e-06_daily                TYPICAL     final            0  fees      75,571 gas     66,830 swap     9,286 IL     -97,571 rebal    707 exits    647 share   0.8% noLP 76/137 d*med 4.66% BANKRUPT 2021-09-20  (0s)
+  sim cartea_g2e-06_daily                PESSIMISTIC final            0  fees      81,711 gas     77,328 swap    10,692 IL     -93,143 rebal    687 exits    625 share   0.8% noLP 78/141 d*med 4.66% BANKRUPT 2021-09-24  (0s)
+  sim cartea_g2e-06_daily                ZERO_COST   final            0  fees     349,730 gas          0 swap         0 IL    -442,666 rebal  11774 exits  10735 share   0.2% noLP 329/1369 d*med 5.19% BANKRUPT 2025-02-03  (2s)
+  sim cartea_g1e-05_daily                OPTIMISTIC  final            0  fees      77,553 gas     75,593 swap         0 IL    -104,900 rebal    781 exits    354 share   0.1% noLP 247/675 d*med 23.33% BANKRUPT 2023-03-12  (0s)
+  sim cartea_g1e-05_daily                TYPICAL     final            0  fees      55,257 gas     91,132 swap     2,302 IL     -72,955 rebal    455 exits    195 share   0.1% noLP 207/467 d*med 25.62% BANKRUPT 2022-08-17  (0s)
+  sim cartea_g1e-05_daily                PESSIMISTIC final            0  fees      47,346 gas     99,193 swap     2,294 IL     -61,299 rebal    321 exits    114 share   0.1% noLP 165/373 d*med 31.44% BANKRUPT 2022-05-14  (0s)
+  sim cartea_g1e-05_daily                ZERO_COST   final        7,434  fees     237,134 gas          0 swap         0 IL    -324,653 rebal   3041 exits   1537 share   0.1% noLP 446/1950 d*med 25.53%  (1s)
+  sim cartea_g5e-05_daily                OPTIMISTIC  final       10,452  fees      45,438 gas     72,276 swap         0 IL     -69,619 rebal   1583 exits     79 share   0.0% noLP 446/1950 d*med 127.63%  (1s)
+  sim cartea_g5e-05_daily                TYPICAL     final            0  fees      27,628 gas     89,987 swap       592 IL     -41,954 rebal    822 exits     38 share   0.0% noLP 281/1065 d*med 128.01% BANKRUPT 2024-04-06  (0s)
+  sim cartea_g5e-05_daily                PESSIMISTIC final            0  fees      31,822 gas    104,434 swap       752 IL     -37,693 rebal   1053 exits     57 share   0.0% noLP 325/1321 d*med 132.21% BANKRUPT 2024-12-18  (0s)
+  sim cartea_g5e-05_daily                ZERO_COST   final       55,896  fees     102,640 gas          0 swap         0 IL    -157,195 rebal   1583 exits     79 share   0.0% noLP 446/1950 d*med 127.63%  (0s)
+  sim cartea_g2e-04_daily                OPTIMISTIC  final       45,637  fees      26,979 gas     65,952 swap         0 IL     -36,729 rebal   1507 exits      3 share   0.0% noLP 446/1950 d*med 510.52%  (1s)
+  sim cartea_g2e-04_daily                TYPICAL     final       20,300  fees      18,239 gas     91,606 swap       246 IL     -23,458 rebal   1507 exits      3 share   0.0% noLP 446/1950 d*med 510.52%  (1s)
+  sim cartea_g2e-04_daily                PESSIMISTIC final       16,182  fees      16,686 gas     96,589 swap       247 IL     -21,048 rebal   1507 exits      3 share   0.0% noLP 446/1950 d*med 510.52%  (1s)
+  sim cartea_g2e-04_daily                ZERO_COST   final      110,053  fees      49,803 gas          0 swap         0 IL     -71,285 rebal   1507 exits      3 share   0.0% noLP 446/1950 d*med 510.52%  (1s)
+  sim cartea_g1e-03_daily                OPTIMISTIC  final       58,149  fees      14,556 gas     63,503 swap         0 IL     -16,766 rebal   1504 exits      0 share   0.0% noLP 446/1950 d*med 2552.62%  (1s)
+  sim cartea_g1e-03_daily                TYPICAL     final       29,634  fees      10,293 gas     88,623 swap       115 IL     -12,002 rebal   1504 exits      0 share   0.0% noLP 446/1950 d*med 2552.62%  (1s)
+  sim cartea_g1e-03_daily                PESSIMISTIC final       24,252  fees       9,394 gas     93,930 swap       129 IL     -10,967 rebal   1504 exits      0 share   0.0% noLP 446/1950 d*med 2552.62%  (1s)
+  sim cartea_g1e-03_daily                ZERO_COST   final      129,870  fees      25,502 gas          0 swap         0 IL     -28,993 rebal   1504 exits      0 share   0.0% noLP 446/1950 d*med 2552.62%  (1s)
+
+  --- gate (scenario TYPICAL; PASS needs Sharpe CI low > 0 AND PF CI low > 1) ---
+  tau_200                                      n= 1950  Sharpe  -0.81 [ -1.12, -0.43]  PF  0.000 [ 0.000, 0.000]  FAIL
+  tau_400                                      n= 1950  Sharpe  -0.95 [ -1.35, -0.43]  PF  0.000 [ 0.000, 0.000]  FAIL
+  tau_800                                      n= 1950  Sharpe  -1.45 [ -2.31, -0.53]  PF  0.053 [ 0.000, 0.053]  FAIL
+  tau_1600                                     n= 1950  Sharpe  -1.16 [ -1.83, -0.06]  PF  0.507 [ 0.350, 0.982]  FAIL
+  tau_3200                                     n= 1950  Sharpe  -0.18 [ -0.93, +0.85]  PF  0.906 [ 0.789, 1.110]  FAIL
+  tau_inf_fullrange                            n= 1950  Sharpe  +0.23 [ -0.59, +1.12]  PF  1.007 [ 0.889, 1.154]  FAIL
+  cartea_PRIMARY_g5e-07_daily                  n= 1950  Sharpe  -1.18 [ -2.03, -0.65]  PF  0.014 [ 0.000, 0.028]  FAIL
+  cartea_g5e-07_exitonly                       n= 1950  Sharpe  -1.18 [ -2.04, -0.65]  PF  0.014 [ 0.000, 0.030]  FAIL
+  cartea_g5e-07_daily_skewed                   n= 1950  Sharpe  -1.21 [ -2.00, -0.66]  PF  0.617 [ 0.425, 0.850]  FAIL
+  bench_5050_daily_rebalanced                  n= 1950  Sharpe  +0.15 [ -0.67, +1.05]  PF  0.994 [ 0.877, 1.140]  FAIL
+  bench_hold_initial_bundle                    n= 1950  Sharpe  +0.06 [ -0.77, +0.96]  PF  0.984 [ 0.868, 1.133]  FAIL
+  cartea_g2e-06_daily                          n= 1950  Sharpe  -1.03 [ -1.71, -0.41]  PF  0.264 [ 0.075, 0.650]  FAIL
+  cartea_g1e-05_daily                          n= 1950  Sharpe  -1.69 [ -2.64, -1.04]  PF  0.603 [ 0.358, 0.910]  FAIL
+  cartea_g5e-05_daily                          n= 1950  Sharpe  -1.76 [ -2.68, -0.88]  PF  0.751 [ 0.572, 0.963]  FAIL
+  cartea_g2e-04_daily                          n= 1950  Sharpe  -0.66 [ -1.58, +0.21]  PF  0.867 [ 0.736, 1.020]  FAIL
+  cartea_g1e-03_daily                          n= 1950  Sharpe  -0.47 [ -1.36, +0.39]  PF  0.892 [ 0.765, 1.039]  FAIL
+  bench_aave_usdc                              n= 1950  Sharpe +25.21 [+21.51,+30.64]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+
+  --- cost-scenario ladder (final equity from 100,000) ---
+  bench_5050_daily_rebalanced       OPTI     105,806  TYPI      93,059  PESS      85,745  ZERO     121,492
+  bench_aave_usdc                   OPTI     122,660  TYPI     122,638  PESS     122,623  ZERO     122,702
+  bench_hold_initial_bundle         OPTI      85,595  TYPI      85,027  PESS      84,488  ZERO      85,620
+  cartea_PRIMARY_g5e-07_daily       OPTI           0  TYPI           0  PESS           0  ZERO           0
+  cartea_g1e-03_daily               OPTI      58,149  TYPI      29,634  PESS      24,252  ZERO     129,870
+  cartea_g1e-05_daily               OPTI           0  TYPI           0  PESS           0  ZERO       7,434
+  cartea_g2e-04_daily               OPTI      45,637  TYPI      20,300  PESS      16,182  ZERO     110,053
+  cartea_g2e-06_daily               OPTI           0  TYPI           0  PESS           0  ZERO           0
+  cartea_g5e-05_daily               OPTI      10,452  TYPI           0  PESS           0  ZERO      55,896
+  cartea_g5e-07_daily_skewed        OPTI           0  TYPI           0  PESS           0  ZERO      30,542
+  cartea_g5e-07_exitonly            OPTI           0  TYPI           0  PESS           0  ZERO           0
+  tau_1600                          OPTI      13,830  TYPI       2,178  PESS           0  ZERO      17,491
+  tau_200                           OPTI           0  TYPI           0  PESS           0  ZERO           0
+  tau_3200                          OPTI      51,150  TYPI      40,691  PESS      26,878  ZERO      53,083
+  tau_400                           OPTI           0  TYPI           0  PESS           0  ZERO           0
+  tau_800                           OPTI           0  TYPI           0  PESS           0  ZERO       1,706
+  tau_inf_fullrange                 OPTI     109,713  TYPI     108,952  PESS     108,242  ZERO     109,829
+
+  OOS by calendar year -- cartea_PRIMARY_g5e-07_daily [TYPICAL]
+    2021: n=238 net    -100,000 (-100.0%) Sharpe -3.41 PF  0.01  fees     68,197 gas    50,744 swap   19,133 IL    -86,705 rebal   1425 inpos  21 noLP  46
+    2022: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2023: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2024: n=366 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2025: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2026: n=251 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+
+  OOS by calendar year -- cartea_g5e-07_exitonly [TYPICAL]
+    2021: n=238 net    -100,000 (-100.0%) Sharpe -3.43 PF  0.01  fees     67,987 gas    50,213 swap   19,064 IL    -87,196 rebal   1416 inpos  21 noLP  46
+    2022: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2023: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2024: n=366 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2025: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2026: n=251 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+
+  OOS by calendar year -- tau_inf_fullrange [TYPICAL]
+    2021: n=238 net      +7,592 (  +7.6%) Sharpe +0.48 PF  1.03  fees      4,813 gas       162 swap      637 IL        -45 rebal      1 inpos 238 noLP   0
+    2022: n=365 net     -41,118 ( -38.2%) Sharpe -0.91 PF  0.84  fees      5,945 gas         0 swap        0 IL     -8,475 rebal      0 inpos 365 noLP   0
+    2023: n=365 net     +27,060 ( +40.7%) Sharpe +1.59 PF  1.24  fees      1,758 gas         0 swap        0 IL      6,724 rebal      0 inpos 365 noLP   0
+    2024: n=366 net     +24,734 ( +26.4%) Sharpe +0.87 PF  1.10  fees      4,338 gas         0 swap        0 IL      1,776 rebal      0 inpos 366 noLP   0
+    2025: n=365 net      -1,532 (  -1.3%) Sharpe +0.16 PF  0.99  fees      5,580 gas         0 swap        0 IL       -283 rebal      0 inpos 365 noLP   0
+    2026: n=251 net      -7,784 (  -6.7%) Sharpe -0.16 PF  0.95  fees      2,040 gas         0 swap        0 IL       -903 rebal      0 inpos 251 noLP   0
+
+  OOS by calendar year -- tau_200 [TYPICAL]
+    2021: n=238 net    -100,000 (-100.0%) Sharpe -2.34 PF  0.00  fees      5,140 gas    71,617 swap   11,587 IL    -28,620 rebal     71 inpos   6 noLP   0
+    2022: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2023: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2024: n=366 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2025: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2026: n=251 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+
+  OOS by calendar year -- tau_400 [TYPICAL]
+    2021: n=238 net    -100,000 (-100.0%) Sharpe -2.74 PF  0.00  fees      7,074 gas    46,125 swap   15,682 IL    -47,697 rebal     82 inpos  12 noLP   0
+    2022: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2023: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2024: n=366 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2025: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2026: n=251 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+
+  OOS by calendar year -- tau_800 [TYPICAL]
+    2021: n=238 net    -100,000 (-100.0%) Sharpe -4.23 PF  0.05  fees      5,648 gas    23,996 swap   24,507 IL    -54,310 rebal     73 inpos  25 noLP   0
+    2022: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2023: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2024: n=366 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2025: n=365 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+    2026: n=251 net          +0 (  +0.0%) Sharpe  +nan PF   nan  fees          0 gas         0 swap        0 IL          0 rebal      0 inpos   0 noLP   0
+
+  OOS by calendar year -- tau_1600 [TYPICAL]
+    2021: n=238 net     -80,677 ( -80.7%) Sharpe -2.07 PF  0.39  fees     15,625 gas     7,157 swap   37,091 IL    -44,741 rebal     31 inpos 238 noLP   0
+    2022: n=365 net     -14,793 ( -76.6%) Sharpe -2.38 PF  0.61  fees      9,856 gas     3,120 swap       85 IL    -15,162 rebal     43 inpos 365 noLP   0
+    2023: n=365 net      +1,691 ( +37.3%) Sharpe +1.56 PF  1.25  fees      1,722 gas       392 swap        9 IL     -1,451 rebal      8 inpos 365 noLP   0
+    2024: n=366 net      -2,411 ( -38.8%) Sharpe -1.12 PF  0.79  fees      2,814 gas     2,275 swap       27 IL     -4,396 rebal     24 inpos 366 noLP   0
+    2025: n=365 net      -1,227 ( -32.2%) Sharpe -0.74 PF  0.84  fees      2,346 gas       315 swap       19 IL     -3,190 rebal     28 inpos 365 noLP   0
+    2026: n=251 net        -404 ( -15.6%) Sharpe -0.55 PF  0.87  fees        683 gas        11 swap        5 IL       -922 rebal     11 inpos 251 noLP   0
+
+  OOS by calendar year -- tau_3200 [TYPICAL]
+    2021: n=238 net     -15,020 ( -15.0%) Sharpe +0.04 PF  0.92  fees     24,427 gas     1,250 swap   12,541 IL    -28,765 rebal      5 inpos 238 noLP   0
+    2022: n=365 net     -56,854 ( -66.9%) Sharpe -1.81 PF  0.63  fees     22,784 gas     1,912 swap      165 IL    -54,274 rebal     13 inpos 365 noLP   0
+    2023: n=365 net     +11,795 ( +41.9%) Sharpe +1.98 PF  1.31  fees      5,532 gas        78 swap       18 IL     -5,949 rebal      2 inpos 365 noLP   0
+    2024: n=366 net     +13,346 ( +33.4%) Sharpe +1.07 PF  1.14  fees     14,586 gas       182 swap       42 IL    -11,620 rebal      3 inpos 366 noLP   0
+    2025: n=365 net      -5,758 ( -10.8%) Sharpe -0.15 PF  0.95  fees     18,763 gas       110 swap       95 IL    -23,253 rebal      7 inpos 365 noLP   0
+    2026: n=251 net      -6,819 ( -14.4%) Sharpe -0.54 PF  0.87  fees      6,914 gas         4 swap       31 IL    -10,655 rebal      3 inpos 251 noLP   0
+  FLUKE cartea_PRIMARY_g5e-07_daily excl 2022  n= 1585  Sharpe  -1.31 [ -2.24, -0.72]  PF  0.014 [ 0.000, 0.029]  FAIL
+  bankrupt (equity < 0.5% of capital, stopped) under TYPICAL: tau_200 on 2021-05-14, tau_400 on 2021-05-20, tau_800 on 2021-06-01, cartea_PRIMARY_g5e-07_daily on 2021-07-14, cartea_g5e-07_exitonly on 2021-07-14, cartea_g5e-07_daily_skewed on 2022-11-08, cartea_g2e-06_daily on 2021-09-20, cartea_g1e-05_daily on 2022-08-17, cartea_g5e-05_daily on 2024-04-06
+
+  --- primary vs pre-registered benchmarks (TYPICAL): mean daily excess return, annualised, 95% block-bootstrap CI ---
+  vs bench_hold_initial_bundle      n= 1950  excess  -79.13% p.a. [-224.84, +10.43]  does NOT beat
+  vs bench_5050_daily_rebalanced    n= 1950  excess  -82.90% p.a. [-227.95,  +8.82]  does NOT beat
+  vs tau_inf_fullrange              n= 1950  excess  -85.88% p.a. [-231.17,  +5.83]  does NOT beat
+  vs bench_aave_usdc                n= 1950  excess  -81.26% p.a. [-223.74,  -3.64]  does NOT beat
+
+  [BUG-CLASS 5 / cross-check] pool price vs Binance 00:00 open: n=1912 median |rel diff| 0.0004611640583175215, p99 0.003940521631558975, max 0.04452413324978179; 1-min RV pool vs Binance: n=730 corr 0.947433753180328 median ratio 0.6922114154977093 (pool med daily vol 2.5796929939143296% vs binance 3.0842294281847424%)
+  [short-variance kinship] primary daily returns vs -r^2: corr 0.05963912283851422; vs short DVOL variance-swap daily P&L: corr 0.036599728813455044 (n=1950/1935)
+  [PL vs theory] in-position days n=21: realised IL mean -4,128 USD/day vs theoretical -sigma^2/(2 delta) V mean -4,696 USD/day; ratio 0.879168915041488, corr 0.567
+
+  [BUG-CLASS 2/3/6 sensitivities on the primary arm, TYPICAL]
+    closed_interval_in_range (WRONG variant)      final            0 (base            0)  fees      68,642 (base      68,197, +0.7%)
+    denominator_L_active_only (WRONG variant)     final            0 (base            0)  fees      76,618 (base      68,197, +12.3%)
+    pre_swap_tick_in_range (diagnostic)           final            0 (base            0)  fees      78,371 (base      68,197, +14.9%)
+    path_fraction_fee_weight (diagnostic)         final            0 (base            0)  fees      74,469 (base      68,197, +9.2%)
+    look-ahead placebo (next-day pi/sigma fed to the solver)  final            0 vs causal            0
+    primary at capital 10,000                    n= 1950  Sharpe  -0.96 [ -1.75, -0.56]  PF  0.000 [ 0.000, 0.000]  FAIL  final 0
+    primary at capital 1,000,000                 n= 1950  Sharpe  -1.34 [ -2.26, -0.72]  PF  0.014 [ 0.000, 0.041]  FAIL  final 0
+
+  [gamma sweep, TYPICAL -- secondary arm, NOT the pre-registered gate]
+    cartea_g2e-06_daily d*med 4.66% rebal 707    n= 1950  Sharpe  -1.03 [ -1.71, -0.41]  PF  0.264 [ 0.075, 0.650]  FAIL
+    cartea_g1e-05_daily d*med 25.62% rebal 455   n= 1950  Sharpe  -1.69 [ -2.64, -1.04]  PF  0.603 [ 0.358, 0.910]  FAIL
+    cartea_g5e-05_daily d*med 128.01% rebal 822  n= 1950  Sharpe  -1.76 [ -2.68, -0.88]  PF  0.751 [ 0.572, 0.963]  FAIL
+    cartea_g2e-04_daily d*med 510.52% rebal 1507 n= 1950  Sharpe  -0.66 [ -1.58, +0.21]  PF  0.867 [ 0.736, 1.020]  FAIL
+    cartea_g1e-03_daily d*med 2552.62% rebal 1504 n= 1950  Sharpe  -0.47 [ -1.36, +0.39]  PF  0.892 [ 0.765, 1.039]  FAIL
+  [cost sign] ZERO >= OPT >= TYP >= PESS final equity for every arm (tol 0.5% of capital): True 
+  cartea_PRIMARY_g5e-07_daily [OPTIMISTIC]     n= 1950  Sharpe  -1.18 [ -2.00, -0.61]  PF  0.048 [ 0.000, 0.128]  FAIL
+  cartea_PRIMARY_g5e-07_daily [PESSIMISTIC]    n= 1950  Sharpe  -1.12 [ -1.95, -0.59]  PF  0.023 [ 0.000, 0.036]  FAIL
+
+==============================================================================================================
+VERDICT (primary arm, TYPICAL): gate FAIL; fluke FAIL; beats all four benchmarks: False  ->  NOT CONFIRMED
+arms passing gate 4 across all pools (before fluke/benchmarks): []
+total runtime 0.9 min

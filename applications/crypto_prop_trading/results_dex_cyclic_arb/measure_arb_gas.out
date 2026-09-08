@@ -1,0 +1,15 @@
+[measure-arb-gas] re-summarising 126 receipts already on disk (2026-09-08T06:27:54.745421+00:00)
+  [PURE 2-hop (<=10 logs)]
+    2021: n= 13 gasUsed p25/med/p75 184,788/204,331/222,217  logs med 6  prio paid median 1.00 gwei (ordinary r50 at same times 2.35); ~zero-priority (private channel) 46%  contracts 11
+    2022: n= 17 gasUsed p25/med/p75 186,776/202,910/238,267  logs med 6  prio paid median 5.00 gwei (ordinary r50 at same times 1.90); ~zero-priority (private channel) 12%  contracts 9
+    2023: n= 14 gasUsed p25/med/p75 186,109/214,550/266,130  logs med 6  prio paid median 58.87 gwei (ordinary r50 at same times 0.93); ~zero-priority (private channel) 21%  contracts 11
+    2024: n=  6 gasUsed p25/med/p75 211,922/280,942/365,567  logs med 6  prio paid median 2.10 gwei (ordinary r50 at same times 0.74); ~zero-priority (private channel) 17%  contracts 5
+    2025: n=  6 gasUsed p25/med/p75 228,467/263,534/365,852  logs med 6  prio paid median 3.64 gwei (ordinary r50 at same times 0.53); ~zero-priority (private channel) 33%  contracts 6
+    2026: n=  8 gasUsed p25/med/p75 235,332/274,602/355,400  logs med 8  prio paid median 0.00 gwei (ordinary r50 at same times 0.61); ~zero-priority (private channel) 75%  contracts 7
+  [ALL txs touching both pools]
+    2021: n= 16 gasUsed p25/med/p75 187,640/213,796/274,913  logs med 6  prio paid median 1.00 gwei (ordinary r50 at same times 3.85); ~zero-priority (private channel) 44%  contracts 13
+    2022: n= 19 gasUsed p25/med/p75 189,479/209,121/313,684  logs med 6  prio paid median 5.00 gwei (ordinary r50 at same times 1.80); ~zero-priority (private channel) 11%  contracts 11
+    2023: n= 19 gasUsed p25/med/p75 195,931/243,078/314,205  logs med 6  prio paid median 21.67 gwei (ordinary r50 at same times 0.93); ~zero-priority (private channel) 26%  contracts 15
+    2024: n= 18 gasUsed p25/med/p75 333,231/488,056/1,126,932  logs med 15  prio paid median 1.61 gwei (ordinary r50 at same times 0.67); ~zero-priority (private channel) 39%  contracts 14
+    2025: n= 22 gasUsed p25/med/p75 399,090/1,073,336/1,581,184  logs med 34  prio paid median 0.66 gwei (ordinary r50 at same times 0.79); ~zero-priority (private channel) 50%  contracts 17
+    2026: n= 32 gasUsed p25/med/p75 500,621/2,853,056/5,595,793  logs med 52  prio paid median 0.00 gwei (ordinary r50 at same times 0.30); ~zero-priority (private channel) 72%  contracts 24

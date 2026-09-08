@@ -1,0 +1,7 @@
+[controls] start 2026-09-08T02:28:45Z
+[controls] WBTC done 2026-09-08T02:43:50Z; starting USDC_USDT_001
+[controls] primary done 2026-09-08T04:01:08Z; starting USDC_WETH_030
+[controls] all fetches finished 2026-09-08T04:16:43Z
+[controls] USDC_USDT_001 fetch did not consolidate
+[table WBTC_WETH_030/table] 403,670 swaps 2021-05-04 .. 2026-09-07
+[table USDC_WETH_030/table] 980,389 swaps 2021-05-05 .. 2026-09-08

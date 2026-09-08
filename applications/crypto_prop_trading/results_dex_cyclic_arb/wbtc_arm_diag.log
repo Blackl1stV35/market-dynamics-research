@@ -1,0 +1,24 @@
+[mint/burn proxy] USDC_WETH_005: L changed between consecutive same-cell swaps in 2.62% of cases; |dL/L| median 87.911% p90 6505.24%
+[mint/burn proxy] USDC_WETH_030: L changed between consecutive same-cell swaps in 9.42% of cases; |dL/L| median 0.025% p90 96.51%
+[mint/burn proxy] WBTC_WETH_030: L changed between consecutive same-cell swaps in 9.24% of cases; |dL/L| median 0.031% p90 83.24%
+[mint/burn proxy] WBTC_USDC_030: L changed between consecutive same-cell swaps in 7.52% of cases; |dL/L| median 0.148% p90 511.25%
+
+[pre-registered (spacing cap)] TYPICAL net $46,118; successes 586
+   WBTC-pool state age   0-  1 blocks: attempts  4394 successes  232 net $   +24,156  (success net $   +40,536)
+   WBTC-pool state age   2-  5 blocks: attempts  2908 successes  136 net $   +13,766  (success net $   +19,347)
+   WBTC-pool state age   6- 20 blocks: attempts  4120 successes  103 net $    +4,281  (success net $   +10,350)
+   WBTC-pool state age  21-100 blocks: attempts  4967 successes   78 net $      +229  (success net $    +6,633)
+   WBTC-pool state age 101-inf blocks: attempts  2793 successes   37 net $    +3,685  (success net $    +6,548)
+   causal fresh-state filter (all states <= 2 blocks old at signal): attempts 1236 successes 268 net $37,303  Sharpe +1.53 [+1.24,+1.94] PF 7.24 [3.74,13.12] PASS | fluke ex2022 Sharpe [+1.00,+1.74] PF [3.20,11.29] PASS
+   success net by year: {2021: 13507, 2022: 42662, 2023: 6505, 2024: 12521, 2025: 7858, 2026: 360}
+   direction split of successes: {'usdc_weth_wbtc': 324, 'usdc_wbtc_weth': 262}
+
+[strict cell cap] TYPICAL net $15,827; successes 438
+   WBTC-pool state age   0-  1 blocks: attempts  4394 successes  183 net $    +8,189  (success net $   +21,020)
+   WBTC-pool state age   2-  5 blocks: attempts  2908 successes   93 net $    +4,561  (success net $    +8,283)
+   WBTC-pool state age   6- 20 blocks: attempts  4120 successes   74 net $      +201  (success net $    +4,418)
+   WBTC-pool state age  21-100 blocks: attempts  4967 successes   57 net $      +191  (success net $    +3,877)
+   WBTC-pool state age 101-inf blocks: attempts  2793 successes   31 net $    +2,685  (success net $    +4,591)
+   causal fresh-state filter (all states <= 2 blocks old at signal): attempts 1074 successes 204 net $15,948  Sharpe +1.05 [+0.72,+1.54] PF 3.90 [1.76,7.90] PASS | fluke ex2022 Sharpe [+0.51,+1.52] PF [1.46,5.36] PASS
+   success net by year: {2021: 5955, 2022: 23235, 2023: 2369, 2024: 6980, 2025: 3399, 2026: 252}
+   direction split of successes: {'usdc_weth_wbtc': 234, 'usdc_wbtc_weth': 204}

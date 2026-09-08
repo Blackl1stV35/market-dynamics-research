@@ -1,0 +1,46 @@
+[pipeline] start 2026-09-08T02:26:08Z
+[pipeline] fetch+consolidate done 2026-09-08T04:01:09Z
+[table USDC_WETH_005/table] 11,599,763 swaps 2021-05-05 .. 2026-09-08
+[feeHistory] 7809 targets, 6935 to fetch
+  feeHistory 20/6935
+  feeHistory 220/6935
+  feeHistory 420/6935
+  feeHistory 620/6935
+  feeHistory 820/6935
+  feeHistory 1020/6935
+  feeHistory 1220/6935
+  feeHistory 1420/6935
+  feeHistory 1620/6935
+  feeHistory 1820/6935
+  feeHistory 2020/6935
+  feeHistory 2220/6935
+  feeHistory 2420/6935
+  feeHistory 2620/6935
+  feeHistory 2820/6935
+  feeHistory 3020/6935
+  feeHistory 3220/6935
+  feeHistory 3420/6935
+  feeHistory 3620/6935
+  feeHistory 3820/6935
+  feeHistory 4020/6935
+  feeHistory 4220/6935
+  feeHistory 4420/6935
+  feeHistory 4620/6935
+  feeHistory 4820/6935
+  feeHistory 5020/6935
+  feeHistory 5220/6935
+  feeHistory 5420/6935
+  feeHistory 5620/6935
+  feeHistory 5820/6935
+  feeHistory 6020/6935
+  feeHistory 6220/6935
+  feeHistory 6420/6935
+  feeHistory 6620/6935
+  feeHistory 6820/6935
+[aave v2] 642 days, 423 to fetch
+[pipeline] running primary 2026-09-08T04:10:22Z
+[pipeline] chained job start 2026-09-08T05:07:44Z
+[pipeline] chained job v2 start 2026-09-08T05:21:19Z
+[pipeline] primary done 2026-09-08T05:22:17Z exit 0
+[pipeline] diag done 2026-09-08T05:23:01Z exit 0
+[pipeline] controls done 2026-09-08T05:24:25Z exit 0

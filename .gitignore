@@ -23,6 +23,11 @@ data/crypto_whalealert/
 # cross-sectional factor candidates' raw Binance klines (151 MB); regenerate with
 # applications/crypto_prop_trading/fetch_vision_xsec.py
 data/crypto_xsec_vision/
+# raw Uniswap v3 pool/tick/swap data for the concentrated-liquidity LP and DEX cyclic-arbitrage
+# candidates (3.1 GB); regenerate with the fetch stage of
+# applications/crypto_prop_trading/paper_candidate_concentrated_liquidity_optimal_range_lp.py
+# and .../paper_candidate_dex_cross_pool_cyclic_arbitrage.py
+data/uniswap_v3_lp/
 # transient run state + regenerable model checkpoints
 research/problem8_synthetic_transport/results/*.lock
 research/problem8_synthetic_transport/results/*_models.pt

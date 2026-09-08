@@ -1,0 +1,5594 @@
+{
+ "run_utc": "2026-09-08T06:55:09.381993+00:00",
+ "capital": 100000.0,
+ "cost_scenarios": {
+  "ZERO_COST": {
+   "units": null,
+   "prio": null,
+   "revert_frac": 0.0,
+   "latency": 1
+  },
+  "OPTIMISTIC": {
+   "units": "p25",
+   "prio": 25,
+   "revert_frac": 0.0,
+   "latency": 1
+  },
+  "TYPICAL": {
+   "units": "median",
+   "prio": 50,
+   "revert_frac": 0.5,
+   "latency": 1
+  },
+  "PESSIMISTIC": {
+   "units": "p75",
+   "prio": 75,
+   "revert_frac": 1.0,
+   "latency": 2
+  }
+ },
+ "router_overhead": 30000,
+ "gate_scenario": "TYPICAL",
+ "arms": {
+  "primary": {
+   "arm": "primary",
+   "label": "USDC/WETH 0.05% vs 0.30% cross-fee-tier cycle (PRIMARY, gate arm)",
+   "opts": {
+    "cap_mode": "spacing",
+    "size_at": "fill",
+    "reentry": "episode",
+    "same_block_placebo": false,
+    "gas_model": "measured",
+    "revert_frac": null,
+    "latency": null
+   },
+   "n_state_blocks": 7041956,
+   "n_opp_blocks": 47167,
+   "n_entries": 21657,
+   "start_block": 12376891,
+   "end_block": 25929238,
+   "persistence": {
+    "n": 21657,
+    "state_blocks_median": 1.0,
+    "state_blocks_p90": 4.0,
+    "block_span_median": 1.0,
+    "block_span_p90": 8.0,
+    "share_single_block": 0.6336519370180542,
+    "share_span_gt_10": 0.07909682781548691
+   },
+   "scenarios": {
+    "ZERO_COST": {
+     "n_submitted": 21657,
+     "n_success": 10515,
+     "n_revert": 11142,
+     "gross_success": 207534.431973369,
+     "gas_success": 0.0,
+     "revert_tax": 0.0,
+     "net_total": 207534.43197336898,
+     "gross_signal_submitted": 836299.2849416563,
+     "gas_median_usd": 0.0,
+     "closed_at_fill_rate": 0.5144756891536224,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 80656.89371563416,
+       "ret_pct": 122.44611992401518,
+       "sharpe": 9.108827273034487,
+       "pf": 1000000.0,
+       "n_trades": 7463
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 92045.7753135447,
+       "ret_pct": 145.1160989530842,
+       "sharpe": 4.1655463068363074,
+       "pf": 1000000.0,
+       "n_trades": 2002
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 4402.926603241365,
+       "ret_pct": 4.479782182288794,
+       "sharpe": 2.170072776912388,
+       "pf": 1000000.0,
+       "n_trades": 149
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 23061.025116239496,
+       "ret_pct": 24.48244688037149,
+       "sharpe": 1.4422451941630423,
+       "pf": 1000000.0,
+       "n_trades": 561
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 5529.134535410829,
+       "ret_pct": 5.649464566167595,
+       "sharpe": 2.134263330172575,
+       "pf": 1000000.0,
+       "n_trades": 268
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1838.286947148348,
+       "ret_pct": 1.848900470953052,
+       "sharpe": 1.9798972116475064,
+       "pf": 1000000.0,
+       "n_trades": 70
+      }
+     },
+     "gate": {
+      "sharpe_point": 2.9875440784919607,
+      "sharpe_lo": 2.1837989818814223,
+      "sharpe_hi": 4.035217019485048,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 2.749986432426066,
+      "sharpe_lo": 1.7067435569046017,
+      "sharpe_hi": 4.898781134793754,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "gradeable": false,
+     "n_days": 1952,
+     "breakeven_auction_share": 1.0,
+     "fill_state_staleness_blocks": {
+      "USDC_WETH_005": {
+       "median": 1.0,
+       "p90": 8.0,
+       "share_gt_100": 0.002757964812173086
+      },
+      "USDC_WETH_030": {
+       "median": 1.0,
+       "p90": 17.0,
+       "share_gt_100": 0.008083689966714217
+      }
+     }
+    },
+    "OPTIMISTIC": {
+     "n_submitted": 3924,
+     "n_success": 635,
+     "n_revert": 3289,
+     "gross_success": 108264.71201330717,
+     "gas_success": 24125.474410767332,
+     "revert_tax": 0.0,
+     "net_total": 84139.23760253984,
+     "gross_signal_submitted": 657862.5132506093,
+     "gas_median_usd": 43.918811427799724,
+     "closed_at_fill_rate": 0.7178899082568807,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 13612.57643448342,
+       "ret_pct": 14.514549077520966,
+       "sharpe": 4.99515472684181,
+       "pf": 1000000.0,
+       "n_trades": 207
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 46034.59910285722,
+       "ret_pct": 57.45213554795639,
+       "sharpe": 4.095663460052533,
+       "pf": 1000000.0,
+       "n_trades": 271
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 2055.5689345771243,
+       "ret_pct": 2.0706232990682416,
+       "sharpe": 1.8645165745858725,
+       "pf": 1000000.0,
+       "n_trades": 11
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 17256.91079832246,
+       "ret_pct": 17.681983349060747,
+       "sharpe": 1.1801078557850517,
+       "pf": 1000000.0,
+       "n_trades": 42
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 3441.594529494636,
+       "ret_pct": 3.4860908872233587,
+       "sharpe": 1.9935649517528342,
+       "pf": 1000000.0,
+       "n_trades": 69
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1737.9878028049834,
+       "ret_pct": 1.7470018827451694,
+       "sharpe": 1.9016532379689308,
+       "pf": 1000000.0,
+       "n_trades": 35
+      }
+     },
+     "gate": {
+      "sharpe_point": 1.919436813429153,
+      "sharpe_lo": 1.3911619793039183,
+      "sharpe_hi": 3.0665759655045566,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 1.2044779039170652,
+      "sharpe_lo": 0.9455551067024875,
+      "sharpe_hi": 3.2629359641728413,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "gradeable": false,
+     "n_days": 1952,
+     "breakeven_auction_share": 0.7771621615009516,
+     "fill_state_staleness_blocks": {
+      "USDC_WETH_005": {
+       "median": 0.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      },
+      "USDC_WETH_030": {
+       "median": 1.0,
+       "p90": 9.0,
+       "share_gt_100": 0.004724409448818898
+      }
+     }
+    },
+    "TYPICAL": {
+     "n_submitted": 3480,
+     "n_success": 528,
+     "n_revert": 2952,
+     "gross_success": 102257.80543099775,
+     "gas_success": 22309.26510220246,
+     "revert_tax": 52543.852323408166,
+     "net_total": 27404.68800538715,
+     "gross_signal_submitted": 638954.8276554563,
+     "gas_median_usd": 51.46583839078173,
+     "closed_at_fill_rate": 0.7241379310344828,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -7232.726640625897,
+       "ret_pct": -7.0021987558183,
+       "sharpe": -3.9294932857640212,
+       "pf": 0.41615548349246834,
+       "n_trades": 156
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 18782.849641809767,
+       "ret_pct": 20.39060911596746,
+       "sharpe": 2.8040353838848087,
+       "pf": 3.178096479319883,
+       "n_trades": 248
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 50.91004151861392,
+       "ret_pct": 0.047555225219464425,
+       "sharpe": 0.06185746853713388,
+       "pf": 1.038889832776865,
+       "n_trades": 11
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 13224.511359138032,
+       "ret_pct": 13.149993148937721,
+       "sharpe": 0.9591468177567467,
+       "pf": 6.411715259022552,
+       "n_trades": 42
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 1193.8135969164073,
+       "ret_pct": 1.1950831441910559,
+       "sharpe": 1.1047878953731405,
+       "pf": 2.4573226022110295,
+       "n_trades": 50
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1385.3300066302202,
+       "ret_pct": 1.3891506630440587,
+       "sharpe": 1.5564489921416764,
+       "pf": 9.14148934277762,
+       "n_trades": 21
+      }
+     },
+     "gate": {
+      "sharpe_point": 0.759661732446051,
+      "sharpe_lo": -0.09357014566881569,
+      "sharpe_hi": 1.5789755145071596,
+      "pf_point": 2.0641057850756748,
+      "pf_lo": 0.9551075686563374,
+      "pf_hi": 4.226499289414807,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": 0.2938725016564969,
+      "sharpe_lo": -1.7631659302788092,
+      "sharpe_hi": 0.8235254268374571,
+      "pf_point": 1.5033119094948275,
+      "pf_lo": 0.46325235029415607,
+      "pf_hi": 4.032705876802764,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     },
+     "gradeable": true,
+     "n_days": 1952,
+     "breakeven_auction_share": 0.7818331323640966,
+     "fill_state_staleness_blocks": {
+      "USDC_WETH_005": {
+       "median": 0.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      },
+      "USDC_WETH_030": {
+       "median": 1.0,
+       "p90": 7.0,
+       "share_gt_100": 0.005681818181818182
+      }
+     }
+    },
+    "PESSIMISTIC": {
+     "n_submitted": 2818,
+     "n_success": 132,
+     "n_revert": 2686,
+     "gross_success": 33316.83244411517,
+     "gas_success": 5080.97649697905,
+     "revert_tax": 126793.47198570329,
+     "net_total": -98557.61603856717,
+     "gross_signal_submitted": 605694.8716938632,
+     "gas_median_usd": 69.98039474182086,
+     "closed_at_fill_rate": 0.872249822569198,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -37947.359351998784,
+       "ret_pct": -31.692316060686554,
+       "sharpe": -8.975151391136082,
+       "pf": 0.011914342247861103,
+       "n_trades": 18
+      },
+      "2022": {
+       "n_days": 365,
+       "net": -53904.35298744909,
+       "ret_pct": -42.66680179703049,
+       "sharpe": -3.0427378026561205,
+       "pf": 0.07329887253858064,
+       "n_trades": 44
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -4894.229740369076,
+       "ret_pct": -4.787878346013841,
+       "sharpe": -3.2028282289207013,
+       "pf": 0.044570601149957305,
+       "n_trades": 3
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 806.1039041427248,
+       "ret_pct": 0.5686524744310528,
+       "sharpe": 0.11377170142094471,
+       "pf": 1.13134474994682,
+       "n_trades": 36
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -2775.763374096677,
+       "ret_pct": -2.7534069314895993,
+       "sharpe": -1.5481636383988193,
+       "pf": 0.30425173088302176,
+       "n_trades": 19
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 157.98551120372906,
+       "ret_pct": 0.15744328060092183,
+       "sharpe": 0.5208406793227297,
+       "pf": 1.4144366181530714,
+       "n_trades": 12
+      }
+     },
+     "gate": {
+      "sharpe_point": -2.1178883167519076,
+      "sharpe_lo": -3.783913545813314,
+      "sharpe_hi": -1.257872743355705,
+      "pf_point": 0.12161808252228017,
+      "pf_lo": 0.0304108572165905,
+      "pf_hi": 0.34550373708383125,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -2.5343079184008652,
+      "sharpe_lo": -4.416936004200539,
+      "sharpe_hi": -1.9997215855433008,
+      "pf_point": 0.06319227063211849,
+      "pf_lo": 0.023206916858590172,
+      "pf_hi": 0.14375203389338212,
+      "n": 1586,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2024
+     },
+     "gradeable": true,
+     "n_days": 1952,
+     "breakeven_auction_share": 0.8474952111518478,
+     "fill_state_staleness_blocks": {
+      "USDC_WETH_005": {
+       "median": 0.0,
+       "p90": 2.0,
+       "share_gt_100": 0.0
+      },
+      "USDC_WETH_030": {
+       "median": 0.0,
+       "p90": 3.0,
+       "share_gt_100": 0.007575757575757576
+      }
+     }
+    }
+   },
+   "signal_stats": {
+    "n_zero_liquidity_states": 0,
+    "gross_uncapped_sum": 3458724.716820361,
+    "gross_capped_sum": 836299.2849416563,
+    "truncated_by_caps": 2622425.4318787055,
+    "cap_leg_binding_rate": 0.20168998476243247,
+    "cap_capital_binding_rate": 0.10929491619337858,
+    "delta_star_median_usd": 15043.001191010533,
+    "delta_exec_median_usd": 13580.296917941325,
+    "gross_median_usd": 2.6698909423713686,
+    "gross_p90_usd": 78.17745631080328,
+    "gross_max_usd": 6967.719762541199
+   },
+   "delta_star_crosscheck": {
+    "buy_in_030_sell_in_005": {
+     "n": 10269,
+     "n_noise_floor_excluded": 7,
+     "max_rel_diff_bisection": 2.8409651742222763e-08,
+     "max_rel_diff_direct": 6.661338147750939e-16,
+     "all_delta_star_positive": true,
+     "gross_usd_of_excluded": 2.703569784340276e-11
+    },
+    "buy_in_005_sell_in_030": {
+     "n": 11375,
+     "n_noise_floor_excluded": 6,
+     "max_rel_diff_bisection": 4.9043006766780195e-08,
+     "max_rel_diff_direct": 6.661338147750939e-16,
+     "all_delta_star_positive": true,
+     "gross_usd_of_excluded": 4.398335422703403e-10
+    }
+   },
+   "capture_control": {
+    "n_entries": 21657,
+    "atomic_pair_in_b1": 0.08029736343907282,
+    "atomic_pair_in_b1_or_b2": 0.11732926998199196,
+    "any_swap_in_b1": 0.739529944128919,
+    "gap_closed_at_b1": 0.5144756891536224,
+    "gap_closed_by_b2": 0.6892459712794939,
+    "submitted_n": 3480,
+    "submitted_atomic_pair_in_b1": 0.24310344827586206,
+    "submitted_gap_closed_at_b1": 0.7241379310344828,
+    "submitted_success_rate": 0.15172413793103448,
+    "success_with_atomic_pair_in_b1": 0.10795454545454546
+   },
+   "sensitivities": {
+    "strict cell cap (no uninitialised-tick assumption)": {
+     "opts": {
+      "cap_mode": "cell"
+     },
+     "n_submitted": 2861,
+     "n_success": 379,
+     "net_total": 7761.90802553348,
+     "gate": {
+      "sharpe_point": 0.335218085884275,
+      "sharpe_lo": -1.1782501297697419,
+      "sharpe_hi": 0.9714926525195433,
+      "pf_point": 1.3522292969164567,
+      "pf_lo": 0.5950051623749372,
+      "pf_hi": 2.7936684020776146,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -0.09025341259099919,
+      "sharpe_lo": -1.6697342302764617,
+      "sharpe_hi": 1.2407183559583885,
+      "pf_point": 0.9620577516795656,
+      "pf_lo": 0.5032831923475735,
+      "pf_hi": 1.7494780647918182,
+      "n": 1586,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2024
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -7364.136049918178,
+       "ret_pct": -7.1098681861621715,
+       "sharpe": -6.409984497553472,
+       "pf": 0.23167772670155953,
+       "n_trades": 95
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 5958.1643931932895,
+       "ret_pct": 6.075058580424519,
+       "sharpe": 1.7145210818938021,
+       "pf": 1.7586374206411564,
+       "n_trades": 188
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -465.513020644141,
+       "ret_pct": -0.4678571219241534,
+       "sharpe": -0.5597344087133855,
+       "pf": 0.6928336455722064,
+       "n_trades": 9
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 8524.320429139432,
+       "ret_pct": 8.467928396229784,
+       "sharpe": 0.9296389498269954,
+       "pf": 5.388330407164517,
+       "n_trades": 30
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -102.5933476260239,
+       "ret_pct": -0.10477361771116245,
+       "sharpe": -0.15310512204698223,
+       "pf": 0.8936544221355212,
+       "n_trades": 38
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1211.665621389105,
+       "ret_pct": 1.2144609657646521,
+       "sharpe": 1.5344834969767218,
+       "pf": 7.910741888086596,
+       "n_trades": 19
+      }
+     },
+     "pessimistic_net": -74978.94429840975,
+     "pessimistic_clears": false
+    },
+    "non-atomic sizing (size fixed at signal, pushed through fill)": {
+     "opts": {
+      "size_at": "signal"
+     },
+     "n_submitted": 3480,
+     "n_success": 500,
+     "net_total": 23523.593039912885,
+     "gate": {
+      "sharpe_point": 0.7484017442760966,
+      "sharpe_lo": -0.1822352362344607,
+      "sharpe_hi": 1.5325769964661347,
+      "pf_point": 1.912739100292981,
+      "pf_lo": 0.9143821238901935,
+      "pf_hi": 3.826483125391731,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": 0.21777047110939474,
+      "sharpe_lo": -1.97226079352818,
+      "sharpe_hi": 0.7810844070288248,
+      "pf_point": 1.3133715443636254,
+      "pf_lo": 0.4316387428629381,
+      "pf_hi": 3.4332316433791163,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -7344.394391506416,
+       "ret_pct": -7.105984494945094,
+       "sharpe": -3.9932255373209307,
+       "pf": 0.4103464764017012,
+       "n_trades": 147
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 18133.049624141757,
+       "ret_pct": 19.62065389995944,
+       "sharpe": 2.756005703771536,
+       "pf": 3.1156868086157714,
+       "n_trades": 242
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -9.435006702993405,
+       "ret_pct": -0.012755512090267818,
+       "sharpe": -0.0115407037041435,
+       "pf": 0.9928134230226447,
+       "n_trades": 9
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 10980.851605243486,
+       "ret_pct": 10.915988064691184,
+       "sharpe": 0.9494858183644956,
+       "pf": 5.493568085454898,
+       "n_trades": 41
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 1029.4368586312091,
+       "ret_pct": 1.0288648951781942,
+       "sharpe": 0.9510984069730145,
+       "pf": 2.239517174219305,
+       "n_trades": 45
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 734.0843501058317,
+       "ret_pct": 0.7351914432904838,
+       "sharpe": 1.573671456848493,
+       "pf": 5.609285479205597,
+       "n_trades": 16
+      }
+     },
+     "pessimistic_net": -104711.4988520334,
+     "pessimistic_clears": false
+    },
+    "revert tax 0% (private bundles)": {
+     "opts": {
+      "revert_frac": 0.0
+     },
+     "n_submitted": 3480,
+     "n_success": 528,
+     "net_total": 79948.5403287953,
+     "gate": {
+      "sharpe_point": 1.8603021487116462,
+      "sharpe_lo": 1.3387430243961418,
+      "sharpe_hi": 2.996080702252329,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 1.1456114317975277,
+      "sharpe_lo": 0.911863018794953,
+      "sharpe_hi": 3.1622208698125056,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 11989.022388698002,
+       "ret_pct": 12.680919284364656,
+       "sharpe": 4.78329169037519,
+       "pf": 1000000.0,
+       "n_trades": 156
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 43963.279306321434,
+       "ret_pct": 54.30439481709723,
+       "sharpe": 4.084113883980752,
+       "pf": 1000000.0,
+       "n_trades": 248
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 2007.5516881927833,
+       "ret_pct": 2.0219258784711425,
+       "sharpe": 1.8670817085853912,
+       "pf": 1000000.0,
+       "n_trades": 11
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 17199.398788720522,
+       "ret_pct": 17.618159303693993,
+       "sharpe": 1.1782207166230123,
+       "pf": 1000000.0,
+       "n_trades": 42
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 3090.1664826572232,
+       "ret_pct": 3.126239984129775,
+       "sharpe": 2.0122954084756812,
+       "pf": 1000000.0,
+       "n_trades": 50
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1699.1216742053348,
+       "ret_pct": 1.7075411441316302,
+       "sharpe": 1.8704676536524514,
+       "pf": 1000000.0,
+       "n_trades": 21
+      }
+     },
+     "pessimistic_net": 28235.855947136122,
+     "pessimistic_clears": true
+    },
+    "revert tax 100%": {
+     "opts": {
+      "revert_frac": 1.0
+     },
+     "n_submitted": 3480,
+     "n_success": 528,
+     "net_total": -25139.164318021012,
+     "gate": {
+      "sharpe_point": -0.6728927096416739,
+      "sharpe_lo": -2.716055528689287,
+      "sharpe_hi": 0.36799484547668004,
+      "pf_point": 0.6203129733112418,
+      "pf_lo": 0.25540931256930943,
+      "pf_hi": 1.408957926721266,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -1.7221992396666108,
+      "sharpe_lo": -3.2415573045312684,
+      "sharpe_hi": -0.23507080224664764,
+      "pf_point": 0.4359833106492296,
+      "pf_lo": 0.20750957886625374,
+      "pf_hi": 0.890622697581156,
+      "n": 1586,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2024
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -26454.475669949796,
+       "ret_pct": -23.303345613339623,
+       "sharpe": -9.261236750703434,
+       "pf": 0.08622960354377968,
+       "n_trades": 156
+      },
+      "2022": {
+       "n_days": 365,
+       "net": -6397.580022701906,
+       "ret_pct": -6.546977006663313,
+       "sharpe": -0.743785416160213,
+       "pf": 0.7596435630158845,
+       "n_trades": 248
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -1905.7316051555554,
+       "ret_pct": -1.8914203199384305,
+       "sharpe": -2.1933121260138773,
+       "pf": 0.34330630207267826,
+       "n_trades": 11
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 9249.623929555557,
+       "ret_pct": 8.84018266620117,
+       "sharpe": 0.7106230865669422,
+       "pf": 2.765531451408417,
+       "n_trades": 42
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -702.5392888244091,
+       "ret_pct": -0.7066918352018892,
+       "sharpe": -0.6088656246740751,
+       "pf": 0.6643292542557785,
+       "n_trades": 50
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1071.538339055105,
+       "ret_pct": 1.071318729217552,
+       "sharpe": 1.1844596299953998,
+       "pf": 3.624262989360245,
+       "n_trades": 21
+      }
+     },
+     "pessimistic_net": -98557.61603856717,
+     "pessimistic_clears": false
+    },
+    "latency 2 blocks": {
+     "opts": {
+      "latency": 2
+     },
+     "n_submitted": 3480,
+     "n_success": 173,
+     "net_total": -30254.768015462254,
+     "gate": {
+      "sharpe_point": -1.0941329274905214,
+      "sharpe_lo": -2.665975182501407,
+      "sharpe_hi": 0.07754027978661494,
+      "pf_point": 0.40887531932821014,
+      "pf_lo": 0.13081023541342296,
+      "pf_hi": 1.0826102800056083,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -1.9760711458056492,
+      "sharpe_lo": -3.1493842884298826,
+      "sharpe_hi": -0.9633630377606152,
+      "pf_point": 0.255343402545369,
+      "pf_lo": 0.09876785061524579,
+      "pf_hi": 0.5864361369037967,
+      "n": 1586,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2024
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -19842.94506540944,
+       "ret_pct": -18.036104743219294,
+       "sharpe": -8.884443585022222,
+       "pf": 0.04562779165533933,
+       "n_trades": 29
+      },
+      "2022": {
+       "n_days": 365,
+       "net": -17239.538923460925,
+       "ret_pct": -16.12359673643975,
+       "sharpe": -2.120300281648669,
+       "pf": 0.31043907511861507,
+       "n_trades": 54
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -1318.947111575767,
+       "ret_pct": -1.3118240511360235,
+       "sharpe": -2.3797664262915648,
+       "pf": 0.2447633414557702,
+       "n_trades": 4
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 5935.790703045192,
+       "ret_pct": 5.786489747042034,
+       "sharpe": 0.7325165762781957,
+       "pf": 3.2994729051739022,
+       "n_trades": 40
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 1257.832024417454,
+       "ret_pct": 1.2590637226091994,
+       "sharpe": 1.0909429634863845,
+       "pf": 2.234975395073522,
+       "n_trades": 29
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 953.0403575212316,
+       "ret_pct": 0.9556248888293428,
+       "sharpe": 1.8412994917165382,
+       "pf": 23.13584386487648,
+       "n_trades": 17
+      }
+     },
+     "pessimistic_net": -98557.61603856717,
+     "pessimistic_clears": false
+    },
+    "specialist gas model 21k + 90k/leg + 20k (ASSUMED units)": {
+     "opts": {
+      "gas_model": "specialist"
+     },
+     "n_submitted": 5022,
+     "n_success": 943,
+     "net_total": 50789.01083016222,
+     "gate": {
+      "sharpe_point": 1.2663839524242337,
+      "sharpe_lo": 0.7589306467174604,
+      "sharpe_hi": 2.2437078500546903,
+      "pf_point": 3.5539912556485462,
+      "pf_lo": 1.8091371925816835,
+      "pf_hi": 7.188987343835888,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 0.6689324999985344,
+      "sharpe_lo": -0.1422511164172442,
+      "sharpe_hi": 1.4676627302108836,
+      "pf_point": 2.560966428829815,
+      "pf_lo": 0.9335561571622051,
+      "pf_hi": 6.841510912146015,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 356.9421811748557,
+       "ret_pct": 0.27705779109186146,
+       "sharpe": 0.10880126151005844,
+       "pf": 1.0337683855176278,
+       "n_trades": 398
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 29677.659834142567,
+       "ret_pct": 34.07241846424493,
+       "sharpe": 3.534704441196005,
+       "pf": 5.665129037505046,
+       "n_trades": 356
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 691.5791710848423,
+       "ret_pct": 0.6895966755599892,
+       "sharpe": 0.7397171302448927,
+       "pf": 1.6953675667525168,
+       "n_trades": 15
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 15854.972683710846,
+       "ret_pct": 16.068805670375696,
+       "sharpe": 1.0968081593237111,
+       "pf": 10.973343331353592,
+       "n_trades": 65
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 2596.2568102474233,
+       "ret_pct": 2.618318233862249,
+       "sharpe": 1.6999250934183816,
+       "pf": 8.282340511944643,
+       "n_trades": 74
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1611.6001498016853,
+       "ret_pct": 1.6186666581684106,
+       "sharpe": 1.7885237392727198,
+       "pf": 120.98750584478978,
+       "n_trades": 35
+      }
+     },
+     "pessimistic_net": -79973.94757279601,
+     "pessimistic_clears": false
+    },
+    "REAL pure 2-hop arb tx gasUsed (receipts, per-year median), r50 priority": {
+     "opts": {
+      "gas_model": "measured_arb_units"
+     },
+     "n_submitted": 5096,
+     "n_success": 979,
+     "net_total": 53572.336391918194,
+     "gate": {
+      "sharpe_point": 1.3367934923056413,
+      "sharpe_lo": 0.8353733867942931,
+      "sharpe_hi": 2.320519774687868,
+      "pf_point": 3.8823816823379804,
+      "pf_lo": 1.983821140521137,
+      "pf_hi": 7.743653649465009,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 0.7107919379424934,
+      "sharpe_lo": -0.002347083402892591,
+      "sharpe_hi": 1.5840753108960155,
+      "pf_point": 2.7278851468133185,
+      "pf_lo": 0.9986458985420289,
+      "pf_hi": 7.035714858795813,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 2142.8724309973863,
+       "ret_pct": 2.0772118074200208,
+       "sharpe": 0.6274657810273577,
+       "pf": 1.21942757059886,
+       "n_trades": 430
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 31420.717846185325,
+       "ret_pct": 36.394674349845914,
+       "sharpe": 3.61423838976308,
+       "pf": 6.449252986190507,
+       "n_trades": 370
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 677.6404597415126,
+       "ret_pct": 0.6755490835923972,
+       "sharpe": 0.7236480081999529,
+       "pf": 1.6696077458577208,
+       "n_trades": 15
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 15369.422761145112,
+       "ret_pct": 15.541095538126438,
+       "sharpe": 1.0809080921945229,
+       "pf": 10.504519741852574,
+       "n_trades": 60
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 2381.146158189834,
+       "ret_pct": 2.3991132196544696,
+       "sharpe": 1.651910733051685,
+       "pf": 7.03206808151679,
+       "n_trades": 72
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1580.5367356590111,
+       "ret_pct": 1.5871413006729895,
+       "sharpe": 1.759099683094863,
+       "pf": 52.773511862731894,
+       "n_trades": 32
+      }
+     },
+     "pessimistic_net": -85632.68820059899,
+     "pessimistic_clears": false
+    },
+    "REAL pure 2-hop arb gasUsed + receipt priority (LOWER bound on bid)": {
+     "opts": {
+      "gas_model": "measured_arb"
+     },
+     "n_submitted": 8151,
+     "n_success": 3397,
+     "net_total": 73557.07859755786,
+     "gate": {
+      "sharpe_point": 1.7879187881537726,
+      "sharpe_lo": 0.9656397244171019,
+      "sharpe_hi": 2.988570680516029,
+      "pf_point": 4.895742051644963,
+      "pf_lo": 2.2647969421349097,
+      "pf_hi": 8.734986434502806,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 1.3214723740067615,
+      "sharpe_lo": 0.3211554350396522,
+      "sharpe_hi": 2.936127500497965,
+      "pf_point": 4.341594891834783,
+      "pf_lo": 1.223125241893338,
+      "pf_hi": 9.24220942983418,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 25045.61951159975,
+       "ret_pct": 28.2154582740866,
+       "sharpe": 5.125344421830475,
+       "pf": 3.945650066709838,
+       "n_trades": 2885
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 30851.933082255982,
+       "ret_pct": 35.621962520831694,
+       "sharpe": 3.5503583026196277,
+       "pf": 6.056421892932686,
+       "n_trades": 355
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -1001.459076435289,
+       "ret_pct": -0.9993807881319983,
+       "sharpe": -1.3031950485890502,
+       "pf": 0.4886376922188232,
+       "n_trades": 6
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 15160.116314527677,
+       "ret_pct": 15.314365554265352,
+       "sharpe": 1.0740047003550566,
+       "pf": 9.971672207498003,
+       "n_trades": 57
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 1893.0486469530124,
+       "ret_pct": 1.9017381977932235,
+       "sharpe": 1.3949300235141986,
+       "pf": 4.079190644068989,
+       "n_trades": 57
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1607.8201186567183,
+       "ret_pct": 1.6148269561850448,
+       "sharpe": 1.7845162070606064,
+       "pf": 113.32920299109806,
+       "n_trades": 37
+      }
+     },
+     "pessimistic_net": -64383.22976428678,
+     "pessimistic_clears": false
+    },
+    "PLACEBO bug-class i: same-block fill = free top-of-block (NOT gradeable)": {
+     "opts": {
+      "same_block_placebo": true
+     },
+     "n_submitted": 3480,
+     "n_success": 3480,
+     "net_total": 511694.7421659445,
+     "gate": {
+      "sharpe_point": 3.64922178442679,
+      "sharpe_lo": 3.174285098991477,
+      "sharpe_hi": 4.44406821379639,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 3.510992476206028,
+      "sharpe_lo": 2.7478538014741547,
+      "sharpe_hi": 4.990252246866924,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 65792.29041477756,
+       "ret_pct": 92.1682319965464,
+       "sharpe": 9.171341482369403,
+       "pf": 1000000.0,
+       "n_trades": 815
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 234397.25764702767,
+       "ret_pct": 838.7649108284213,
+       "sharpe": 5.017939604452291,
+       "pf": 1000000.0,
+       "n_trades": 1280
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 32401.494628888584,
+       "ret_pct": 37.536941705713225,
+       "sharpe": 3.113254087182938,
+       "pf": 1000000.0,
+       "n_trades": 183
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 77677.82960477498,
+       "ret_pct": 109.64107516897887,
+       "sharpe": 2.724082676682118,
+       "pf": 1000000.0,
+       "n_trades": 352
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 56765.541946731515,
+       "ret_pct": 74.19753724005894,
+       "sharpe": 3.5197891489368227,
+       "pf": 1000000.0,
+       "n_trades": 530
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 44660.327923744255,
+       "ret_pct": 54.934430729061525,
+       "sharpe": 4.0745709324982835,
+       "pf": 1000000.0,
+       "n_trades": 320
+      }
+     },
+     "pessimistic_net": 474047.80231084634,
+     "pessimistic_clears": true
+    },
+    "refresh re-entry rule (re-fire once every pool has swapped since our fill)": {
+     "opts": {
+      "reentry": "refresh"
+     },
+     "n_entries": 24523,
+     "n_submitted": 3586,
+     "n_success": 557,
+     "net_total": 31086.639382168207,
+     "gate": {
+      "sharpe_point": 0.7905048723474309,
+      "sharpe_lo": -0.025550361595323846,
+      "sharpe_hi": 1.5960344836846811,
+      "pf_point": 2.226368048210291,
+      "pf_lo": 0.9885792592477802,
+      "pf_hi": 4.656906031382214,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": 0.32160978016665576,
+      "sharpe_lo": -1.6891383737330716,
+      "sharpe_hi": 0.8351542908951669,
+      "pf_point": 1.6081986575951854,
+      "pf_lo": 0.47676248859715176,
+      "pf_hi": 4.388157299099314,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     }
+    }
+   },
+   "verdict": {
+    "clears_full": false,
+    "clears_fluke": false,
+    "CONFIRMED": false,
+    "pessimistic_clears": false
+   }
+  },
+  "triangle": {
+   "arm": "triangle",
+   "label": "USDC -> WETH -> USDT -> USDC triangle (0.05% + 0.05% + 0.01%)",
+   "opts": {
+    "cap_mode": "spacing",
+    "size_at": "fill",
+    "reentry": "episode",
+    "same_block_placebo": false,
+    "gas_model": "measured",
+    "revert_frac": null,
+    "latency": null
+   },
+   "n_state_blocks": 8146154,
+   "n_opp_blocks": 216200,
+   "n_entries": 109488,
+   "start_block": 13614020,
+   "end_block": 25929238,
+   "persistence": {
+    "n": 109488,
+    "state_blocks_median": 1.0,
+    "state_blocks_p90": 4.0,
+    "block_span_median": 1.0,
+    "block_span_p90": 5.0,
+    "share_single_block": 0.6025591845681718,
+    "share_span_gt_10": 0.025829314628087095
+   },
+   "scenarios": {
+    "ZERO_COST": {
+     "n_submitted": 109348,
+     "n_success": 53078,
+     "n_revert": 56270,
+     "gross_success": 448156.521156548,
+     "gas_success": 0.0,
+     "revert_tax": 0.0,
+     "net_total": 448156.52115654794,
+     "gross_signal_submitted": 1180397.265945694,
+     "gas_median_usd": 0.0,
+     "closed_at_fill_rate": 0.514595603028862,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": 141061.08362242632,
+       "ret_pct": 294.90207473802894,
+       "sharpe": 20.47478580212692,
+       "pf": 1000000.0,
+       "n_trades": 7074
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 243386.6920561119,
+       "ret_pct": 995.148438255745,
+       "sharpe": 9.303151841409358,
+       "pf": 1000000.0,
+       "n_trades": 35626
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 18671.02905999282,
+       "ret_pct": 20.475700384929716,
+       "sharpe": 6.703142541398759,
+       "pf": 1000000.0,
+       "n_trades": 3200
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 30045.535081039903,
+       "ret_pct": 34.61331447653511,
+       "sharpe": 3.740931394146821,
+       "pf": 1000000.0,
+       "n_trades": 4801
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 12466.987815040366,
+       "ret_pct": 13.149664438383013,
+       "sharpe": 2.617871983267983,
+       "pf": 1000000.0,
+       "n_trades": 1632
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 2157.0665404061474,
+       "ret_pct": 2.1783020653396434,
+       "sharpe": 4.042477885561627,
+       "pf": 1000000.0,
+       "n_trades": 711
+      }
+     },
+     "gate": {
+      "sharpe_point": 5.07621496959688,
+      "sharpe_lo": 3.9718128158068615,
+      "sharpe_hi": 6.3314236645941335,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 3.5799866490954764,
+      "sharpe_lo": 2.7000934456772905,
+      "sharpe_hi": 4.901424622688539,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1394,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "gradeable": false,
+     "n_days": 1759,
+     "breakeven_auction_share": 1.0,
+     "fill_state_staleness_blocks": {
+      "USDC_USDT_001": {
+       "median": 4.0,
+       "p90": 21.0,
+       "share_gt_100": 0.004728889558762576
+      },
+      "USDC_WETH_005": {
+       "median": 0.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      },
+      "USDT_WETH_005": {
+       "median": 1.0,
+       "p90": 4.0,
+       "share_gt_100": 0.0
+      }
+     }
+    },
+    "OPTIMISTIC": {
+     "n_submitted": 9396,
+     "n_success": 1156,
+     "n_revert": 8240,
+     "gross_success": 76426.45613920488,
+     "gas_success": 27409.027949174564,
+     "revert_tax": 0.0,
+     "net_total": 49017.42819003032,
+     "gross_signal_submitted": 545771.8736445253,
+     "gas_median_usd": 31.98110225027726,
+     "closed_at_fill_rate": 0.7540442741592167,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": 5866.859701291292,
+       "ret_pct": 6.019252470093739,
+       "sharpe": 8.44660356614051,
+       "pf": 1000000.0,
+       "n_trades": 35
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 26824.154031747734,
+       "ret_pct": 30.646085091655518,
+       "sharpe": 6.573986102410857,
+       "pf": 1000000.0,
+       "n_trades": 531
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 4365.838290343941,
+       "ret_pct": 4.456350855603031,
+       "sharpe": 4.090179568738601,
+       "pf": 1000000.0,
+       "n_trades": 74
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 6198.1840930506305,
+       "ret_pct": 6.324003315090998,
+       "sharpe": 1.6880475751095925,
+       "pf": 1000000.0,
+       "n_trades": 83
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 4524.041428266058,
+       "ret_pct": 4.617646958368549,
+       "sharpe": 3.2605259753840286,
+       "pf": 1000000.0,
+       "n_trades": 232
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1238.350645330656,
+       "ret_pct": 1.2454000450075053,
+       "sharpe": 4.259388626632248,
+       "pf": 1000000.0,
+       "n_trades": 201
+      }
+     },
+     "gate": {
+      "sharpe_point": 3.601564654341578,
+      "sharpe_lo": 2.7047971503996013,
+      "sharpe_hi": 4.765434589683188,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 2.4860040380222386,
+      "sharpe_lo": 1.7367665547857754,
+      "sharpe_hi": 3.84452484098922,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1394,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "gradeable": false,
+     "n_days": 1759,
+     "breakeven_auction_share": 0.6413672786390732,
+     "fill_state_staleness_blocks": {
+      "USDC_USDT_001": {
+       "median": 1.0,
+       "p90": 9.0,
+       "share_gt_100": 0.0017301038062283738
+      },
+      "USDC_WETH_005": {
+       "median": 0.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      },
+      "USDT_WETH_005": {
+       "median": 1.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      }
+     }
+    },
+    "TYPICAL": {
+     "n_submitted": 7698,
+     "n_success": 907,
+     "n_revert": 6791,
+     "gross_success": 69098.48715253727,
+     "gas_success": 25461.90523973492,
+     "revert_tax": 62216.73976754563,
+     "net_total": -18580.157854743273,
+     "gross_signal_submitted": 516150.6582958865,
+     "gas_median_usd": 36.063854677966916,
+     "closed_at_fill_rate": 0.7459080280592362,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": -4470.980411730457,
+       "ret_pct": -4.386432206070046,
+       "sharpe": -7.834753270860534,
+       "pf": 0.20680689777314085,
+       "n_trades": 26
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 1427.5860995939383,
+       "ret_pct": 1.363296996135599,
+       "sharpe": 0.3705370507765618,
+       "pf": 1.1044214830205485,
+       "n_trades": 474
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -6945.588454505632,
+       "ret_pct": -6.717003279563205,
+       "sharpe": -5.869253056661687,
+       "pf": 0.23966098138454678,
+       "n_trades": 63
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -5081.276697998136,
+       "ret_pct": -4.975620651445311,
+       "sharpe": -2.405536188675936,
+       "pf": 0.3562576749638103,
+       "n_trades": 71
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -3732.796017829499,
+       "ret_pct": -3.6697516259684537,
+       "sharpe": -3.468501805024387,
+       "pf": 0.21108071721605293,
+       "n_trades": 155
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 222.8976277265159,
+       "ret_pct": 0.22222756391512277,
+       "sharpe": 0.6269332620844184,
+       "pf": 1.4111017449273198,
+       "n_trades": 118
+      }
+     },
+     "gate": {
+      "sharpe_point": -1.6947733204339164,
+      "sharpe_lo": -3.164929176747663,
+      "sharpe_hi": -0.406732343707726,
+      "pf_point": 0.553468849680018,
+      "pf_lo": 0.35535383836749007,
+      "pf_hi": 0.8575019109395459,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -3.2320550822875047,
+      "sharpe_lo": -5.076957194600015,
+      "sharpe_hi": -1.423786090120063,
+      "pf_point": 0.2838675821428601,
+      "pf_lo": 0.16036273018568442,
+      "pf_hi": 0.5387908301154049,
+      "n": 1394,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     },
+     "gradeable": true,
+     "n_days": 1759,
+     "breakeven_auction_share": 0.6315128407438662,
+     "fill_state_staleness_blocks": {
+      "USDC_USDT_001": {
+       "median": 1.0,
+       "p90": 9.0,
+       "share_gt_100": 0.002205071664829107
+      },
+      "USDC_WETH_005": {
+       "median": 0.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      },
+      "USDT_WETH_005": {
+       "median": 1.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      }
+     }
+    },
+    "PESSIMISTIC": {
+     "n_submitted": 5158,
+     "n_success": 275,
+     "n_revert": 4883,
+     "gross_success": 24730.719515908877,
+     "gas_success": 7754.585132468612,
+     "revert_tax": 141202.8520298842,
+     "net_total": -124226.71764644393,
+     "gross_signal_submitted": 457585.16260606656,
+     "gas_median_usd": 52.16975344478726,
+     "closed_at_fill_rate": 0.8202791779759597,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": -22646.79371253262,
+       "ret_pct": -20.409415823760035,
+       "sharpe": -12.570842255824992,
+       "pf": 0.0,
+       "n_trades": 3
+      },
+      "2022": {
+       "n_days": 365,
+       "net": -45647.16697303535,
+       "ret_pct": -36.719776007548234,
+       "sharpe": -11.142973330655929,
+       "pf": 0.0448038712066344,
+       "n_trades": 84
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -24229.45537217056,
+       "ret_pct": -21.550200309352775,
+       "sharpe": -9.353082783123629,
+       "pf": 0.03129838154022842,
+       "n_trades": 21
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -17624.78129411079,
+       "ret_pct": -16.19134223319376,
+       "sharpe": -6.728910609641972,
+       "pf": 0.00014668935260693058,
+       "n_trades": 53
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -12432.687371431846,
+       "ret_pct": -11.717985309811475,
+       "sharpe": -5.212560505205616,
+       "pf": 0.057093314212274995,
+       "n_trades": 66
+      },
+      "2026": {
+       "n_days": 251,
+       "net": -1645.8329231627504,
+       "ret_pct": -1.6341773424818462,
+       "sharpe": -3.3139325842365275,
+       "pf": 0.18668412286586572,
+       "n_trades": 48
+      }
+     },
+     "gate": {
+      "sharpe_point": -6.681583638313097,
+      "sharpe_lo": -8.424993780080275,
+      "sharpe_hi": -5.72563302560446,
+      "pf_point": 0.03162603303359515,
+      "pf_lo": 0.012143278578486027,
+      "pf_hi": 0.06595058563703216,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -7.199014622000186,
+      "sharpe_lo": -9.124664243607807,
+      "sharpe_hi": -6.244130694250749,
+      "pf_point": 0.029140872825868767,
+      "pf_lo": 0.009836352078164235,
+      "pf_hi": 0.06323758617591753,
+      "n": 1508,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2026
+     },
+     "gradeable": true,
+     "n_days": 1759,
+     "breakeven_auction_share": 0.686439162132739,
+     "fill_state_staleness_blocks": {
+      "USDC_USDT_001": {
+       "median": 0.0,
+       "p90": 3.0,
+       "share_gt_100": 0.007272727272727273
+      },
+      "USDC_WETH_005": {
+       "median": 0.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      },
+      "USDT_WETH_005": {
+       "median": 0.0,
+       "p90": 2.0,
+       "share_gt_100": 0.0
+      }
+     }
+    }
+   },
+   "signal_stats": {
+    "n_zero_liquidity_states": 140,
+    "gross_uncapped_sum": 3007724.6987564648,
+    "gross_capped_sum": 1180397.2659456942,
+    "truncated_by_caps": 1827327.4328107708,
+    "cap_leg_binding_rate": 0.16748867455794242,
+    "cap_capital_binding_rate": 0.02063239807102148,
+    "delta_star_median_usd": 6448.535400207917,
+    "delta_exec_median_usd": 5708.037787139411,
+    "gross_median_usd": 1.071359794260025,
+    "gross_p90_usd": 22.915703758001335,
+    "gross_max_usd": 5089.570882136337
+   },
+   "delta_star_crosscheck": {
+    "usdc_weth_usdt": {
+     "n": 54348,
+     "n_noise_floor_excluded": 29,
+     "max_rel_diff_bisection": 3.8585137529523195e-08,
+     "max_rel_diff_direct": 9.992007221626409e-16,
+     "all_delta_star_positive": false,
+     "gross_usd_of_excluded": 1.1930753604799671e-10
+    },
+    "usdc_usdt_weth": {
+     "n": 54940,
+     "n_noise_floor_excluded": 31,
+     "max_rel_diff_bisection": 4.32274951389644e-08,
+     "max_rel_diff_direct": 8.881784197001252e-16,
+     "all_delta_star_positive": false,
+     "gross_usd_of_excluded": 5.228643135957167e-11
+    }
+   },
+   "capture_control": {
+    "n_entries": 109488,
+    "atomic_pair_in_b1": 0.01992912465293,
+    "atomic_pair_in_b1_or_b2": 0.031199766184422037,
+    "any_swap_in_b1": 0.8219165570656145,
+    "gap_closed_at_b1": 0.5142116030980564,
+    "gap_closed_by_b2": 0.7061869793950022,
+    "submitted_n": 7698,
+    "submitted_atomic_pair_in_b1": 0.09366069108859444,
+    "submitted_gap_closed_at_b1": 0.7459080280592362,
+    "submitted_success_rate": 0.11782281111977137,
+    "success_with_atomic_pair_in_b1": 0.06835722160970231
+   },
+   "sensitivities": {
+    "strict cell cap (no uninitialised-tick assumption)": {
+     "opts": {
+      "cap_mode": "cell"
+     },
+     "n_submitted": 5433,
+     "n_success": 509,
+     "net_total": -15337.696854435195,
+     "gate": {
+      "sharpe_point": -2.33881481807115,
+      "sharpe_lo": -4.0053565568178655,
+      "sharpe_hi": -1.0037937903881058,
+      "pf_point": 0.42233184649315936,
+      "pf_lo": 0.25766145068997,
+      "pf_hi": 0.6767088369314126,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -2.5020703918427145,
+      "sharpe_lo": -4.38356774220225,
+      "sharpe_hi": -1.0537143233574604,
+      "pf_point": 0.4208632062156563,
+      "pf_lo": 0.2473893547271785,
+      "pf_hi": 0.6831590291288205,
+      "n": 1508,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2026
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": -3170.172682151319,
+       "ret_pct": -3.1311596806573694,
+       "sharpe": -6.191581800283163,
+       "pf": 0.25472401111748255,
+       "n_trades": 11
+      },
+      "2022": {
+       "n_days": 365,
+       "net": -484.5616030821491,
+       "ret_pct": -0.5047059863198311,
+       "sharpe": -0.23325425138801317,
+       "pf": 0.937228026721365,
+       "n_trades": 224
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -5925.0453485285725,
+       "ret_pct": -5.756543548330139,
+       "sharpe": -7.228478104261639,
+       "pf": 0.1421875714786171,
+       "n_trades": 34
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -2872.1563089136835,
+       "ret_pct": -2.8385017436804882,
+       "sharpe": -2.364756698931318,
+       "pf": 0.32828051399094016,
+       "n_trades": 36
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -2704.310160175456,
+       "ret_pct": -2.6693428983877387,
+       "sharpe": -5.50122116332081,
+       "pf": 0.10285162403775101,
+       "n_trades": 108
+      },
+      "2026": {
+       "n_days": 251,
+       "net": -181.45075158401633,
+       "ret_pct": -0.18141037702243956,
+       "sharpe": -1.388655065519038,
+       "pf": 0.5233053512969339,
+       "n_trades": 96
+      }
+     },
+     "pessimistic_net": -64870.29983925228,
+     "pessimistic_clears": false
+    },
+    "non-atomic sizing (size fixed at signal, pushed through fill)": {
+     "opts": {
+      "size_at": "signal"
+     },
+     "n_submitted": 7698,
+     "n_success": 865,
+     "net_total": -18788.082473513798,
+     "gate": {
+      "sharpe_point": -1.7310180948573886,
+      "sharpe_lo": -3.2388785561916884,
+      "sharpe_hi": -0.4269897330146436,
+      "pf_point": 0.5489170208632193,
+      "pf_lo": 0.351918457178351,
+      "pf_hi": 0.8539312767674051,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -3.0350697337731316,
+      "sharpe_lo": -5.085947759294279,
+      "sharpe_hi": -1.1883513334145155,
+      "pf_point": 0.28852960919374315,
+      "pf_lo": 0.1539222975905171,
+      "pf_hi": 0.5734264335737781,
+      "n": 1394,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": -4473.19191467432,
+       "ret_pct": -4.38854946842887,
+       "sharpe": -7.838372496445941,
+       "pf": 0.20672579077174422,
+       "n_trades": 26
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 1306.9252849331315,
+       "ret_pct": 1.2507049075358045,
+       "sharpe": 0.3638377819825474,
+       "pf": 1.097482839613827,
+       "n_trades": 474
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -6998.111609784644,
+       "ret_pct": -6.766400402692529,
+       "sharpe": -5.737486094268424,
+       "pf": 0.24046749078945043,
+       "n_trades": 61
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -4931.067414401433,
+       "ret_pct": -4.838847069576202,
+       "sharpe": -2.0525321409592943,
+       "pf": 0.3882912439045666,
+       "n_trades": 67
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -3745.907512270404,
+       "ret_pct": -3.6828632627480262,
+       "sharpe": -3.3397832323107064,
+       "pf": 0.22023258218710962,
+       "n_trades": 141
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 53.27069268387222,
+       "ret_pct": 0.05257887100649228,
+       "sharpe": 0.17073259019800274,
+       "pf": 1.101137767864325,
+       "n_trades": 96
+      }
+     },
+     "pessimistic_net": -124377.1778685888,
+     "pessimistic_clears": false
+    },
+    "revert tax 0% (private bundles)": {
+     "opts": {
+      "revert_frac": 0.0
+     },
+     "n_submitted": 7698,
+     "n_success": 907,
+     "net_total": 43636.58191280236,
+     "gate": {
+      "sharpe_point": 3.4047341235329185,
+      "sharpe_lo": 2.5771469629935178,
+      "sharpe_hi": 4.564590010076342,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 2.271975356953565,
+      "sharpe_lo": 1.5955104399102171,
+      "sharpe_hi": 3.751221118664431,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1394,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": 4798.343849899893,
+       "ret_pct": 4.896807070126408,
+       "sharpe": 7.548134853919553,
+       "pf": 1000000.0,
+       "n_trades": 26
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 25149.677757150414,
+       "ret_pct": 28.48299978894586,
+       "sharpe": 6.309172537396914,
+       "pf": 1000000.0,
+       "n_trades": 474
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 3970.823307225295,
+       "ret_pct": 4.0452115166045965,
+       "sharpe": 3.9320482367689733,
+       "pf": 1000000.0,
+       "n_trades": 63
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 5832.70149994167,
+       "ret_pct": 5.943274170272517,
+       "sharpe": 1.6774704714360689,
+       "pf": 1000000.0,
+       "n_trades": 71
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 2872.3961030417195,
+       "ret_pct": 2.910343834765916,
+       "sharpe": 3.4306410118479493,
+       "pf": 1000000.0,
+       "n_trades": 155
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1012.639395543364,
+       "ret_pct": 1.0172372070935243,
+       "sharpe": 3.7736297544015125,
+       "pf": 1000000.0,
+       "n_trades": 118
+      }
+     },
+     "pessimistic_net": 16976.134383440265,
+     "pessimistic_clears": true
+    },
+    "revert tax 100%": {
+     "opts": {
+      "revert_frac": 1.0
+     },
+     "n_submitted": 7698,
+     "n_success": 907,
+     "net_total": -80796.89762228889,
+     "gate": {
+      "sharpe_point": -5.146388431894666,
+      "sharpe_lo": -6.208653521503495,
+      "sharpe_hi": -4.141985516794038,
+      "pf_point": 0.15535585044510855,
+      "pf_lo": 0.09259753351110284,
+      "pf_hi": 0.25233983398770277,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -5.575541279327955,
+      "sharpe_lo": -6.7351490548618145,
+      "sharpe_hi": -4.486144233888213,
+      "pf_point": 0.1504291171182137,
+      "pf_lo": 0.08766835063989681,
+      "pf_hi": 0.2511386776251295,
+      "n": 1508,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2026
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": -13740.304673360806,
+       "ret_pct": -12.902252624206623,
+       "sharpe": -11.654918901695535,
+       "pf": 0.025912489254834567,
+       "n_trades": 26
+      },
+      "2022": {
+       "n_days": 365,
+       "net": -22294.505557962537,
+       "ret_pct": -20.072979421033367,
+       "sharpe": -4.872510520659691,
+       "pf": 0.32898735707809973,
+       "n_trades": 474
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -17862.000216236556,
+       "ret_pct": -16.378367673409766,
+       "sharpe": -8.839424929837136,
+       "pf": 0.08304944405230333,
+       "n_trades": 63
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -15995.254895937944,
+       "ret_pct": -14.809086725042576,
+       "sharpe": -6.6650270517909185,
+       "pf": 0.04275531053432869,
+       "n_trades": 71
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -10337.988138700719,
+       "ret_pct": -9.849576097830258,
+       "sharpe": -4.262641810796976,
+       "pf": 0.052909168256335445,
+       "n_trades": 155
+      },
+      "2026": {
+       "n_days": 251,
+       "net": -566.8441400903322,
+       "ret_pct": -0.5676093880587096,
+       "sharpe": -0.9909996533863945,
+       "pf": 0.5361115513441788,
+       "n_trades": 118
+      }
+     },
+     "pessimistic_net": -124226.71764644393,
+     "pessimistic_clears": false
+    },
+    "latency 2 blocks": {
+     "opts": {
+      "latency": 2
+     },
+     "n_submitted": 7698,
+     "n_success": 459,
+     "net_total": -46149.32484695478,
+     "gate": {
+      "sharpe_point": -4.008247956415987,
+      "sharpe_lo": -5.755971888160919,
+      "sharpe_hi": -2.31836830533396,
+      "pf_point": 0.20914869119648705,
+      "pf_lo": 0.11037955698164686,
+      "pf_hi": 0.39750206725613835,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -4.383193658038733,
+      "sharpe_lo": -6.212438926194328,
+      "sharpe_hi": -2.559913895567082,
+      "pf_point": 0.19797054914529316,
+      "pf_lo": 0.10365367818254378,
+      "pf_hi": 0.3859768098994715,
+      "n": 1508,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2026
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": -11527.839808679442,
+       "ret_pct": -10.931103456784342,
+       "sharpe": -12.254784374671068,
+       "pf": 0.0,
+       "n_trades": 4
+      },
+      "2022": {
+       "n_days": 365,
+       "net": -22023.190588291858,
+       "ret_pct": -19.801253361368186,
+       "sharpe": -8.143504114322326,
+       "pf": 0.12449418860400167,
+       "n_trades": 129
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -5682.688011949134,
+       "ret_pct": -5.544653723185089,
+       "sharpe": -2.7501170526662064,
+       "pf": 0.4042451386504345,
+       "n_trades": 41
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -6079.478828470921,
+       "ret_pct": -5.922935697101883,
+       "sharpe": -2.669283769455957,
+       "pf": 0.27103730475466475,
+       "n_trades": 75
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -1123.7965122645878,
+       "ret_pct": -1.1214466658107325,
+       "sharpe": -1.2602162967193673,
+       "pf": 0.6633489646898671,
+       "n_trades": 126
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 287.66890270115124,
+       "ret_pct": 0.2874626237466815,
+       "sharpe": 0.9855471311755915,
+       "pf": 1.6327650458374872,
+       "n_trades": 84
+      }
+     },
+     "pessimistic_net": -124226.71764644393,
+     "pessimistic_clears": false
+    },
+    "specialist gas model 21k + 90k/leg + 20k (ASSUMED units)": {
+     "opts": {
+      "gas_model": "specialist"
+     },
+     "n_submitted": 12517,
+     "n_success": 1796,
+     "net_total": -2499.805970000373,
+     "gate": {
+      "sharpe_point": -0.18016112897983758,
+      "sharpe_lo": -1.2269340225893306,
+      "sharpe_hi": 1.0653103840081597,
+      "pf_point": 0.9372173577745496,
+      "pf_lo": 0.6718241028171911,
+      "pf_hi": 1.5376235529623283,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -0.8825930299801003,
+      "sharpe_lo": -2.1977391367329635,
+      "sharpe_hi": 0.4818437924168411,
+      "pf_point": 0.6847826384777308,
+      "pf_lo": 0.4675402895736636,
+      "pf_hi": 1.3152562609894616,
+      "n": 1394,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": -4369.4591230813185,
+       "ret_pct": -4.305993934157549,
+       "sharpe": -4.9251410764560335,
+       "pf": 0.4579192566016868,
+       "n_trades": 124
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 5403.412415369904,
+       "ret_pct": 5.452914977510881,
+       "sharpe": 1.243632678411419,
+       "pf": 1.3664684162163265,
+       "n_trades": 922
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -4227.869839357372,
+       "ret_pct": -4.146104007186047,
+       "sharpe": -3.73302813472948,
+       "pf": 0.4155777014556015,
+       "n_trades": 102
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -1104.8332870696872,
+       "ret_pct": -1.1531120223908897,
+       "sharpe": -0.32984704051208147,
+       "pf": 0.8432016786257831,
+       "n_trades": 148
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 936.7658936312728,
+       "ret_pct": 0.9309917702233106,
+       "sharpe": 0.6580423013182033,
+       "pf": 1.3686016640281935,
+       "n_trades": 293
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 862.1779705068266,
+       "ret_pct": 0.8652846848041351,
+       "sharpe": 2.9922647998417244,
+       "pf": 5.54095645195194,
+       "n_trades": 207
+      }
+     },
+     "pessimistic_net": -134599.91691103135,
+     "pessimistic_clears": false
+    },
+    "REAL pure 2-hop arb tx gasUsed (receipts, per-year median), r50 priority": {
+     "opts": {
+      "gas_model": "measured_arb_units"
+     },
+     "n_submitted": 15709,
+     "n_success": 2629,
+     "net_total": 15094.487502003018,
+     "gate": {
+      "sharpe_point": 0.9837186872507827,
+      "sharpe_lo": 0.09205035964508355,
+      "sharpe_hi": 2.1384162399984077,
+      "pf_point": 1.4345039225166092,
+      "pf_lo": 1.0315129553743598,
+      "pf_hi": 2.3254812628625086,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 0.048932356936005963,
+      "sharpe_lo": -0.9859582869856095,
+      "sharpe_hi": 1.2113155162611207,
+      "pf_point": 1.0214778312023627,
+      "pf_lo": 0.7006925824347802,
+      "pf_hi": 1.8393525414320868,
+      "n": 1394,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": -496.0691052238518,
+       "ret_pct": -0.5429028728950902,
+       "sharpe": -0.43953612932989716,
+       "pf": 0.9339256624723883,
+       "n_trades": 237
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 14605.825500427929,
+       "ret_pct": 15.595052970940415,
+       "sharpe": 3.0901425636279978,
+       "pf": 2.218404673624119,
+       "n_trades": 1550
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -1557.2873294316946,
+       "ret_pct": -1.5533131434716796,
+       "sharpe": -1.2146566410071535,
+       "pf": 0.7345811958084423,
+       "n_trades": 142
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -715.9190257981575,
+       "ret_pct": -0.7712298680874752,
+       "sharpe": -0.20749160397930452,
+       "pf": 0.8966168335132728,
+       "n_trades": 162
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 2123.7081028318685,
+       "ret_pct": 2.132498011663375,
+       "sharpe": 1.2845436847870404,
+       "pf": 1.923016840972095,
+       "n_trades": 324
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1134.229359196923,
+       "ret_pct": 1.1397670086278788,
+       "sharpe": 3.2457514759388206,
+       "pf": 8.50367471670265,
+       "n_trades": 214
+      }
+     },
+     "pessimistic_net": -145056.5493625957,
+     "pessimistic_clears": false
+    },
+    "REAL pure 2-hop arb gasUsed + receipt priority (LOWER bound on bid)": {
+     "opts": {
+      "gas_model": "measured_arb"
+     },
+     "n_submitted": 13037,
+     "n_success": 2227,
+     "net_total": 1506.708766723228,
+     "gate": {
+      "sharpe_point": 0.10198655174784685,
+      "sharpe_lo": -1.1158996272392343,
+      "sharpe_hi": 1.3755065080196027,
+      "pf_point": 1.036049406265245,
+      "pf_lo": 0.683089438654773,
+      "pf_hi": 1.6627484272578978,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -1.1693905966654976,
+      "sharpe_lo": -3.7233596313943975,
+      "sharpe_hi": 0.2754269291803991,
+      "pf_point": 0.6208292159776976,
+      "pf_lo": 0.3008111145874476,
+      "pf_hi": 1.1342349524277489,
+      "n": 1394,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": -347.71503906367684,
+       "ret_pct": -0.39258607028158643,
+       "sharpe": -0.31672787057614515,
+       "pf": 0.9532182964525006,
+       "n_trades": 252
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 12456.711741999074,
+       "ret_pct": 13.140759487208076,
+       "sharpe": 2.663523765834235,
+       "pf": 1.9643772004042475,
+       "n_trades": 1348
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -9072.038876743878,
+       "ret_pct": -8.680025836543347,
+       "sharpe": -7.7158134224024595,
+       "pf": 0.14949773246809805,
+       "n_trades": 49
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -1323.0605438593275,
+       "ret_pct": -1.367463319312634,
+       "sharpe": -0.39931184191775426,
+       "pf": 0.8162056839427797,
+       "n_trades": 145
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -1469.8694282512827,
+       "ret_pct": -1.4648081331260054,
+       "sharpe": -1.367988300757332,
+       "pf": 0.5809961851056132,
+       "n_trades": 196
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 1262.68091264232,
+       "ret_pct": 1.2697763619481162,
+       "sharpe": 3.6469823541461017,
+       "pf": 18.341223886697524,
+       "n_trades": 237
+      }
+     },
+     "pessimistic_net": -166891.21022042457,
+     "pessimistic_clears": false
+    },
+    "PLACEBO bug-class i: same-block fill = free top-of-block (NOT gradeable)": {
+     "opts": {
+      "same_block_placebo": true
+     },
+     "n_submitted": 7698,
+     "n_success": 7698,
+     "net_total": 366329.68502219336,
+     "gate": {
+      "sharpe_point": 6.661515385770306,
+      "sharpe_lo": 5.52162661771292,
+      "sharpe_hi": 8.133022995538383,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 6.13802567709101,
+      "sharpe_lo": 4.9319196625433745,
+      "sharpe_hi": 7.916878995828628,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1394,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 47,
+       "net": 19051.149340542877,
+       "ret_pct": 20.787125983165254,
+       "sharpe": 10.29169314398251,
+       "pf": 1000000.0,
+       "n_trades": 98
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 100906.80745208851,
+       "ret_pct": 172.12248132320588,
+       "sharpe": 8.648460695211954,
+       "pf": 1000000.0,
+       "n_trades": 2244
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 93960.95969790377,
+       "ret_pct": 153.74656624151748,
+       "sharpe": 7.65805879200758,
+       "pf": 1000000.0,
+       "n_trades": 929
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 67277.55297220603,
+       "ret_pct": 93.74769211463044,
+       "sharpe": 4.448759993932274,
+       "pf": 1000000.0,
+       "n_trades": 763
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 69283.92836837511,
+       "ret_pct": 99.09364137332028,
+       "sharpe": 8.104361883235335,
+       "pf": 1000000.0,
+       "n_trades": 2095
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 15849.287191077088,
+       "ret_pct": 17.140206370233855,
+       "sharpe": 8.65522512774942,
+       "pf": 1000000.0,
+       "n_trades": 1569
+      }
+     },
+     "pessimistic_net": 308788.9574845634,
+     "pessimistic_clears": true
+    },
+    "refresh re-entry rule (re-fire once every pool has swapped since our fill)": {
+     "opts": {
+      "reentry": "refresh"
+     },
+     "n_entries": 117111,
+     "n_submitted": 8014,
+     "n_success": 990,
+     "net_total": -14614.36995831907,
+     "gate": {
+      "sharpe_point": -1.1049592040489318,
+      "sharpe_lo": -2.5697231934349967,
+      "sharpe_hi": 0.03807529729037123,
+      "pf_point": 0.6587101187510858,
+      "pf_lo": 0.42451780589543897,
+      "pf_hi": 1.0157023216977263,
+      "n": 1759,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -2.0088837471896284,
+      "sharpe_lo": -4.41268391914588,
+      "sharpe_hi": -0.4318892859970746,
+      "pf_point": 0.4083342616126523,
+      "pf_lo": 0.202392724725905,
+      "pf_hi": 0.7860361508719216,
+      "n": 1394,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     }
+    }
+   },
+   "verdict": {
+    "clears_full": false,
+    "clears_fluke": false,
+    "CONFIRMED": false,
+    "pessimistic_clears": false
+   }
+  },
+  "usdt_tier": {
+   "arm": "usdt_tier",
+   "label": "USDT/WETH 0.05% vs 0.30% cross-fee-tier cycle (independent second pair)",
+   "opts": {
+    "cap_mode": "spacing",
+    "size_at": "fill",
+    "reentry": "episode",
+    "same_block_placebo": false,
+    "gas_model": "measured",
+    "revert_frac": null,
+    "latency": null
+   },
+   "n_state_blocks": 5445617,
+   "n_opp_blocks": 57978,
+   "n_entries": 26558,
+   "start_block": 12376933,
+   "end_block": 25929235,
+   "persistence": {
+    "n": 26558,
+    "state_blocks_median": 1.0,
+    "state_blocks_p90": 4.0,
+    "block_span_median": 1.0,
+    "block_span_p90": 8.0,
+    "share_single_block": 0.6352888018676105,
+    "share_span_gt_10": 0.0715791851796069
+   },
+   "scenarios": {
+    "ZERO_COST": {
+     "n_submitted": 26558,
+     "n_success": 14553,
+     "n_revert": 12005,
+     "gross_success": 133308.27854086427,
+     "gas_success": 0.0,
+     "revert_tax": 0.0,
+     "net_total": 133308.27854086424,
+     "gross_signal_submitted": 397455.9233721214,
+     "gas_median_usd": 0.0,
+     "closed_at_fill_rate": 0.45202952029520294,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 81169.06157003294,
+       "ret_pct": 124.00022209860384,
+       "sharpe": 11.26564714990122,
+       "pf": 1000000.0,
+       "n_trades": 9290
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 36218.06739779465,
+       "ret_pct": 43.39785409401982,
+       "sharpe": 6.455397125552164,
+       "pf": 1000000.0,
+       "n_trades": 3978
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 3680.103962075268,
+       "ret_pct": 3.7265852082964734,
+       "sharpe": 1.7783446990840086,
+       "pf": 1000000.0,
+       "n_trades": 317
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 6633.673080349552,
+       "ret_pct": 6.8233956539774265,
+       "sharpe": 2.5838187993802775,
+       "pf": 1000000.0,
+       "n_trades": 615
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 4870.45171406765,
+       "ret_pct": 4.952489982154118,
+       "sharpe": 1.7914306724898492,
+       "pf": 1000000.0,
+       "n_trades": 262
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 734.5729363551226,
+       "ret_pct": 0.736672212871814,
+       "sharpe": 2.5712971329504986,
+       "pf": 1000000.0,
+       "n_trades": 84
+      }
+     },
+     "gate": {
+      "sharpe_point": 4.697692410235956,
+      "sharpe_lo": 3.5340900143832292,
+      "sharpe_hi": 5.715563652497898,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 3.339415786592434,
+      "sharpe_lo": 2.4012728879013436,
+      "sharpe_hi": 4.0522408068582,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1712,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2021
+     },
+     "gradeable": false,
+     "n_days": 1952,
+     "breakeven_auction_share": 1.0,
+     "fill_state_staleness_blocks": {
+      "USDT_WETH_005": {
+       "median": 1.0,
+       "p90": 2.0,
+       "share_gt_100": 0.008245722531436817
+      },
+      "USDT_WETH_030": {
+       "median": 2.0,
+       "p90": 27.0,
+       "share_gt_100": 0.012093726379440665
+      }
+     }
+    },
+    "OPTIMISTIC": {
+     "n_submitted": 2590,
+     "n_success": 416,
+     "n_revert": 2174,
+     "gross_success": 39304.290006953015,
+     "gas_success": 11111.565437298905,
+     "revert_tax": 0.0,
+     "net_total": 28192.724569654114,
+     "gross_signal_submitted": 231980.45768357906,
+     "gas_median_usd": 41.237496285096114,
+     "closed_at_fill_rate": 0.7181467181467182,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 12134.40017615414,
+       "ret_pct": 12.793448476550594,
+       "sharpe": 3.435789819950961,
+       "pf": 1000000.0,
+       "n_trades": 122
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 8222.85382134606,
+       "ret_pct": 8.543366690663735,
+       "sharpe": 3.734325423718571,
+       "pf": 1000000.0,
+       "n_trades": 133
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 1222.325905063617,
+       "ret_pct": 1.2267121207094611,
+       "sharpe": 1.5578904421303854,
+       "pf": 1000000.0,
+       "n_trades": 19
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 3518.4235702420574,
+       "ret_pct": 3.5620330784866594,
+       "sharpe": 1.8313350709645735,
+       "pf": 1000000.0,
+       "n_trades": 37
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 2544.2432828957612,
+       "ret_pct": 2.5691666995477647,
+       "sharpe": 2.0776812575916637,
+       "pf": 1000000.0,
+       "n_trades": 76
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 550.4778139524813,
+       "ret_pct": 0.5515014870207002,
+       "sharpe": 2.1243195273659796,
+       "pf": 1000000.0,
+       "n_trades": 29
+      }
+     },
+     "gate": {
+      "sharpe_point": 2.2232775050683586,
+      "sharpe_lo": 1.703428916938443,
+      "sharpe_hi": 3.0642032031919473,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 2.255103422036,
+      "sharpe_lo": 1.8218126675081372,
+      "sharpe_hi": 2.7993370830534183,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1712,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2021
+     },
+     "gradeable": false,
+     "n_days": 1952,
+     "breakeven_auction_share": 0.717293826314297,
+     "fill_state_staleness_blocks": {
+      "USDT_WETH_005": {
+       "median": 1.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      },
+      "USDT_WETH_030": {
+       "median": 1.0,
+       "p90": 10.5,
+       "share_gt_100": 0.004807692307692308
+      }
+     }
+    },
+    "TYPICAL": {
+     "n_submitted": 2209,
+     "n_success": 342,
+     "n_revert": 1867,
+     "gross_success": 36083.42479147503,
+     "gas_success": 10245.386951980227,
+     "revert_tax": 19779.631313850863,
+     "net_total": 6058.406525643943,
+     "gross_signal_submitted": 222091.03609045534,
+     "gas_median_usd": 48.798074623237255,
+     "closed_at_fill_rate": 0.7111815301041196,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 3843.458774556652,
+       "ret_pct": 3.8338802093909496,
+       "sharpe": 1.164443248587227,
+       "pf": 1.8046036229803053,
+       "n_trades": 92
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 3079.6604923306604,
+       "ret_pct": 3.1051721693603707,
+       "sharpe": 1.4743165417224116,
+       "pf": 1.9103445019568697,
+       "n_trades": 118
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -1984.0569942370535,
+       "ret_pct": -1.9685423467628582,
+       "sharpe": -2.2021653328881223,
+       "pf": 0.1532968172173365,
+       "n_trades": 17
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 99.99843443788427,
+       "ret_pct": 0.08747821891676999,
+       "sharpe": 0.06277763220005006,
+       "pf": 1.0388310079059067,
+       "n_trades": 35
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 733.451434622218,
+       "ret_pct": 0.7346700201836143,
+       "sharpe": 1.3544402017539239,
+       "pf": 2.4320105570246415,
+       "n_trades": 55
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 285.89438393358,
+       "ret_pct": 0.285848390759158,
+       "sharpe": 1.1432510493726833,
+       "pf": 3.2927581030438637,
+       "n_trades": 25
+      }
+     },
+     "gate": {
+      "sharpe_point": 0.5275439279213582,
+      "sharpe_lo": -0.27367690158130986,
+      "sharpe_hi": 1.0202453311068558,
+      "pf_point": 1.4417303696235377,
+      "pf_lo": 0.8619821503793009,
+      "pf_hi": 2.1072557513579917,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": 0.3591731861128615,
+      "sharpe_lo": -0.5594787501747487,
+      "sharpe_hi": 0.9640888898239384,
+      "pf_point": 1.2478032082331387,
+      "pf_lo": 0.7210194138423779,
+      "pf_hi": 1.923738386844686,
+      "n": 1712,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2021
+     },
+     "gradeable": true,
+     "n_days": 1952,
+     "breakeven_auction_share": 0.7160638988347698,
+     "fill_state_staleness_blocks": {
+      "USDT_WETH_005": {
+       "median": 1.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      },
+      "USDT_WETH_030": {
+       "median": 1.0,
+       "p90": 9.0,
+       "share_gt_100": 0.005847953216374269
+      }
+     }
+    },
+    "PESSIMISTIC": {
+     "n_submitted": 1655,
+     "n_success": 94,
+     "n_revert": 1561,
+     "gross_success": 9490.680888869498,
+     "gas_success": 2967.5207856811803,
+     "revert_tax": 48936.122847868704,
+     "net_total": -42412.962744680386,
+     "gross_signal_submitted": 206209.7262130158,
+     "gas_median_usd": 66.52722818711752,
+     "closed_at_fill_rate": 0.8429003021148036,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -14068.895997288639,
+       "ret_pct": -13.15531589892922,
+       "sharpe": -6.870873794501102,
+       "pf": 0.10491879771482157,
+       "n_trades": 17
+      },
+      "2022": {
+       "n_days": 365,
+       "net": -10014.386004805718,
+       "ret_pct": -9.543632286329185,
+       "sharpe": -5.879914174046779,
+       "pf": 0.09695750142886267,
+       "n_trades": 23
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -8088.027265032802,
+       "ret_pct": -7.8350494163660915,
+       "sharpe": -2.183173907599533,
+       "pf": 0.0,
+       "n_trades": 4
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -5909.1033608098105,
+       "ret_pct": -5.748457777647187,
+       "sharpe": -4.031218264135583,
+       "pf": 0.06255851389932528,
+       "n_trades": 24
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -3957.344320489217,
+       "ret_pct": -3.8903600811697414,
+       "sharpe": -2.73614664540129,
+       "pf": 0.009563297061404841,
+       "n_trades": 10
+      },
+      "2026": {
+       "n_days": 251,
+       "net": -375.205796254209,
+       "ret_pct": -0.375014348617031,
+       "sharpe": -1.4138190750479578,
+       "pf": 0.29383260496649194,
+       "n_trades": 16
+      }
+     },
+     "gate": {
+      "sharpe_point": -3.480602267685801,
+      "sharpe_lo": -5.038368738792904,
+      "sharpe_hi": -2.6579835615006453,
+      "pf_point": 0.07245338536265501,
+      "pf_lo": 0.01973827672283411,
+      "pf_hi": 0.12490694987500442,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -3.7101748888652897,
+      "sharpe_lo": -5.381760120135962,
+      "sharpe_hi": -2.860997398780204,
+      "pf_point": 0.0698507589638896,
+      "pf_lo": 0.01772428698795087,
+      "pf_hi": 0.12011948832147776,
+      "n": 1701,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2026
+     },
+     "gradeable": true,
+     "n_days": 1952,
+     "breakeven_auction_share": 0.6873226673165846,
+     "fill_state_staleness_blocks": {
+      "USDT_WETH_005": {
+       "median": 0.0,
+       "p90": 2.0,
+       "share_gt_100": 0.0
+      },
+      "USDT_WETH_030": {
+       "median": 0.0,
+       "p90": 2.0,
+       "share_gt_100": 0.0
+      }
+     }
+    }
+   },
+   "signal_stats": {
+    "n_zero_liquidity_states": 0,
+    "gross_uncapped_sum": 1526423.154224613,
+    "gross_capped_sum": 397455.9233721214,
+    "truncated_by_caps": 1128967.2308524915,
+    "cap_leg_binding_rate": 0.2714059793659161,
+    "cap_capital_binding_rate": 0.01637924542510731,
+    "delta_star_median_usd": 6400.714945809921,
+    "delta_exec_median_usd": 5347.073273685672,
+    "gross_median_usd": 1.5746262228002548,
+    "gross_p90_usd": 29.747090024454874,
+    "gross_max_usd": 6309.946170257843
+   },
+   "delta_star_crosscheck": {
+    "buy_in_030_sell_in_005": {
+     "n": 12788,
+     "n_noise_floor_excluded": 4,
+     "max_rel_diff_bisection": 2.4413949972768023e-08,
+     "max_rel_diff_direct": 6.661338147750939e-16,
+     "all_delta_star_positive": true,
+     "gross_usd_of_excluded": 3.549938121238938e-20
+    },
+    "buy_in_005_sell_in_030": {
+     "n": 13754,
+     "n_noise_floor_excluded": 12,
+     "max_rel_diff_bisection": 4.7580705153649205e-08,
+     "max_rel_diff_direct": 6.661338147750939e-16,
+     "all_delta_star_positive": true,
+     "gross_usd_of_excluded": 1.2361969676244477e-11
+    }
+   },
+   "capture_control": {
+    "n_entries": 26558,
+    "atomic_pair_in_b1": 0.029143760825363355,
+    "atomic_pair_in_b1_or_b2": 0.04435574967994578,
+    "any_swap_in_b1": 0.6485428119587319,
+    "gap_closed_at_b1": 0.45206717373296185,
+    "gap_closed_by_b2": 0.6247458392951276,
+    "submitted_n": 2209,
+    "submitted_atomic_pair_in_b1": 0.14305115436849253,
+    "submitted_gap_closed_at_b1": 0.7116342236306021,
+    "submitted_success_rate": 0.15482118605703937,
+    "success_with_atomic_pair_in_b1": 0.049707602339181284
+   },
+   "sensitivities": {
+    "strict cell cap (no uninitialised-tick assumption)": {
+     "opts": {
+      "cap_mode": "cell"
+     },
+     "n_submitted": 1621,
+     "n_success": 222,
+     "net_total": 1940.2977841302677,
+     "gate": {
+      "sharpe_point": 0.20088711289375202,
+      "sharpe_lo": -1.0396356583328372,
+      "sharpe_hi": 0.6898405297703483,
+      "pf_point": 1.2090593107129628,
+      "pf_lo": 0.5571331582924497,
+      "pf_hi": 2.2218755901260208,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -0.6377311242057487,
+      "sharpe_lo": -1.5865874544326295,
+      "sharpe_hi": 0.11657968446282854,
+      "pf_point": 0.6866903043547656,
+      "pf_lo": 0.3676377137785253,
+      "pf_hi": 1.073909700516448,
+      "n": 1712,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2021
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 3997.3833142518874,
+       "ret_pct": 4.00086234046384,
+       "sharpe": 1.263834781012958,
+       "pf": 2.4721018705592726,
+       "n_trades": 53
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 502.6524939767794,
+       "ret_pct": 0.49808473593981883,
+       "sharpe": 0.46538502830383227,
+       "pf": 1.206008241317663,
+       "n_trades": 74
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -1896.1002399384404,
+       "ret_pct": -1.8806136495785108,
+       "sharpe": -2.754766855860017,
+       "pf": 0.00839507043483639,
+       "n_trades": 11
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -417.90533720460076,
+       "ret_pct": -0.4194551706556582,
+       "sharpe": -0.5973497693321891,
+       "pf": 0.7194768297825312,
+       "n_trades": 27
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -356.92683467662494,
+       "ret_pct": -0.3565409862283153,
+       "sharpe": -1.5958026980663347,
+       "pf": 0.4258273503969357,
+       "n_trades": 34
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 111.19438772126772,
+       "ret_pct": 0.11107816626707567,
+       "sharpe": 0.7096284901353829,
+       "pf": 2.088288379919613,
+       "n_trades": 23
+      }
+     },
+     "pessimistic_net": -27380.004622779852,
+     "pessimistic_clears": false
+    },
+    "non-atomic sizing (size fixed at signal, pushed through fill)": {
+     "opts": {
+      "size_at": "signal"
+     },
+     "n_submitted": 2209,
+     "n_success": 330,
+     "net_total": 5226.542699124124,
+     "gate": {
+      "sharpe_point": 0.4710189952199662,
+      "sharpe_lo": -0.37362119150725326,
+      "sharpe_hi": 0.9735851237417767,
+      "pf_point": 1.3794098439801667,
+      "pf_lo": 0.824259527912585,
+      "pf_hi": 2.0164664660598053,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": 0.25165921823982407,
+      "sharpe_lo": -0.6602973238926866,
+      "sharpe_hi": 0.918174963554969,
+      "pf_point": 1.1540210112318323,
+      "pf_lo": 0.6902231819168201,
+      "pf_hi": 1.7282193044249412,
+      "n": 1712,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2021
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 3840.5171005363522,
+       "ret_pct": 3.8308271893019663,
+       "sharpe": 1.163558135408255,
+       "pf": 1.804041644668713,
+       "n_trades": 90
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 2522.7349096779712,
+       "ret_pct": 2.5398355122739247,
+       "sharpe": 1.4745067538689203,
+       "pf": 1.742593560693627,
+       "n_trades": 116
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -2047.564199732573,
+       "ret_pct": -2.0307245830480936,
+       "sharpe": -2.289737090354049,
+       "pf": 0.13721520627760753,
+       "n_trades": 14
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -4.000105932879251,
+       "ret_pct": -0.015711019729269804,
+       "sharpe": -0.0026008341215145183,
+       "pf": 0.9984545991430344,
+       "n_trades": 34
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 676.3639758543557,
+       "ret_pct": 0.6771491191505108,
+       "sharpe": 1.2357805267824329,
+       "pf": 2.2935904313061317,
+       "n_trades": 51
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 238.4910187208959,
+       "ret_pct": 0.2384438499342556,
+       "sharpe": 1.1167148808137295,
+       "pf": 3.0333756472828264,
+       "n_trades": 25
+      }
+     },
+     "pessimistic_net": -42827.37418410582,
+     "pessimistic_clears": false
+    },
+    "revert tax 0% (private bundles)": {
+     "opts": {
+      "revert_frac": 0.0
+     },
+     "n_submitted": 2209,
+     "n_success": 342,
+     "net_total": 25838.037839494806,
+     "gate": {
+      "sharpe_point": 2.1107019191245686,
+      "sharpe_lo": 1.628208535131417,
+      "sharpe_hi": 2.927115426900336,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 2.2242975400426364,
+      "sharpe_lo": 1.7956789617032605,
+      "sharpe_hi": 2.7764144652261407,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1712,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2021
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 10680.904377107023,
+       "ret_pct": 11.172344069709418,
+       "sharpe": 3.1116437838140216,
+       "pf": 1000000.0,
+       "n_trades": 92
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 7921.527825670742,
+       "ret_pct": 8.217531981410687,
+       "sharpe": 3.6448608890065985,
+       "pf": 1000000.0,
+       "n_trades": 118
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 1128.1543402087655,
+       "ret_pct": 1.1319496905542348,
+       "sharpe": 1.5758595038159329,
+       "pf": 1000000.0,
+       "n_trades": 17
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 3410.124300101271,
+       "ret_pct": 3.451232048012076,
+       "sharpe": 1.8392106668383965,
+       "pf": 1000000.0,
+       "n_trades": 35
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 2194.951477116426,
+       "ret_pct": 2.2136809763028342,
+       "sharpe": 2.114062032810229,
+       "pf": 1000000.0,
+       "n_trades": 55
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 502.37551929058077,
+       "ret_pct": 0.5031757172085705,
+       "sharpe": 1.9993172936867623,
+       "pf": 1000000.0,
+       "n_trades": 25
+      }
+     },
+     "pessimistic_net": 6523.160103188318,
+     "pessimistic_clears": true
+    },
+    "revert tax 100%": {
+     "opts": {
+      "revert_frac": 1.0
+     },
+     "n_submitted": 2209,
+     "n_success": 342,
+     "net_total": -13721.22478820692,
+     "gate": {
+      "sharpe_point": -1.0783822625726471,
+      "sharpe_lo": -2.375495255361881,
+      "sharpe_hi": -0.29796180731669375,
+      "pf_point": 0.5502820071641321,
+      "pf_lo": 0.3058478355092981,
+      "pf_hi": 0.8303245680572999,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -1.1635957910312766,
+      "sharpe_lo": -2.4837254706686585,
+      "sharpe_hi": -0.32296997389412563,
+      "pf_point": 0.5429687605196709,
+      "pf_lo": 0.3071332435708513,
+      "pf_hi": 0.8307966464318081,
+      "n": 1701,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2026
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -2993.986827993716,
+       "ret_pct": -3.0297206793083897,
+       "sharpe": -0.9006503867272869,
+       "pf": 0.7208204033903887,
+       "n_trades": 92
+      },
+      "2022": {
+       "n_days": 365,
+       "net": -1762.2068410094203,
+       "ret_pct": -1.769945441492493,
+       "sharpe": -0.8088401032194982,
+       "pf": 0.7650932794004325,
+       "n_trades": 118
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -5096.268328682872,
+       "ret_pct": -4.995307966066442,
+       "sharpe": -2.175564601692161,
+       "pf": 0.05840706943094229,
+       "n_trades": 17
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -3210.127431225502,
+       "ret_pct": -3.173484637595203,
+       "sharpe": -1.8697762646421958,
+       "pf": 0.38627487161195845,
+       "n_trades": 35
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -728.0486078719899,
+       "ret_pct": -0.7264763170758748,
+       "sharpe": -1.5696455435179666,
+       "pf": 0.4423106638973914,
+       "n_trades": 55
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 69.4132485765792,
+       "ret_pct": 0.06884235688722207,
+       "sharpe": 0.2421522260836524,
+       "pf": 1.2063763792304,
+       "n_trades": 25
+      }
+     },
+     "pessimistic_net": -42412.962744680386,
+     "pessimistic_clears": false
+    },
+    "latency 2 blocks": {
+     "opts": {
+      "latency": 2
+     },
+     "n_submitted": 2209,
+     "n_success": 134,
+     "net_total": -15208.61339591142,
+     "gate": {
+      "sharpe_point": -2.3181300015321322,
+      "sharpe_lo": -4.060535909831838,
+      "sharpe_hi": -1.290007383589825,
+      "pf_point": 0.25008821611017,
+      "pf_lo": 0.08368906354002272,
+      "pf_hi": 0.4556282786297771,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -2.54046266813012,
+      "sharpe_lo": -4.432063581436899,
+      "sharpe_hi": -1.54472498021122,
+      "pf_point": 0.23374824806488942,
+      "pf_lo": 0.07341482342398546,
+      "pf_hi": 0.40635003671008985,
+      "n": 1701,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2026
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -6492.635748688265,
+       "ret_pct": -6.297170452907697,
+       "sharpe": -5.469201057487344,
+       "pf": 0.2089007926541157,
+       "n_trades": 22
+      },
+      "2022": {
+       "n_days": 365,
+       "net": -3864.198510739885,
+       "ret_pct": -3.7970183819521663,
+       "sharpe": -3.360580914095447,
+       "pf": 0.27618585723825373,
+       "n_trades": 30
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -3004.208758725641,
+       "ret_pct": -2.972019374271684,
+       "sharpe": -1.8889161089787843,
+       "pf": 0.010704685546353407,
+       "n_trades": 5
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -1285.872903773568,
+       "ret_pct": -1.2862595993326842,
+       "sharpe": -0.9689604133176634,
+       "pf": 0.5093414714088551,
+       "n_trades": 31
+      },
+      "2025": {
+       "n_days": 365,
+       "net": -856.134834702644,
+       "ret_pct": -0.8532489282059297,
+       "sharpe": -2.187397116991081,
+       "pf": 0.16809669647386163,
+       "n_trades": 23
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 294.4373607185844,
+       "ret_pct": 0.29469399945432073,
+       "sharpe": 1.893227807434966,
+       "pf": 7.106571485506122,
+       "n_trades": 23
+      }
+     },
+     "pessimistic_net": -42412.962744680386,
+     "pessimistic_clears": false
+    },
+    "specialist gas model 21k + 90k/leg + 20k (ASSUMED units)": {
+     "opts": {
+      "gas_model": "specialist"
+     },
+     "n_submitted": 3501,
+     "n_success": 646,
+     "net_total": 12977.742018808414,
+     "gate": {
+      "sharpe_point": 1.008306172485505,
+      "sharpe_lo": 0.4030645242661377,
+      "sharpe_hi": 1.552039494073922,
+      "pf_point": 1.9338076192341385,
+      "pf_lo": 1.2301555549047085,
+      "pf_hi": 2.8181033966564497,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 1.055048974919295,
+      "sharpe_lo": 0.40086651287599284,
+      "sharpe_hi": 1.568399185463874,
+      "pf_point": 2.0514998804174303,
+      "pf_lo": 1.268465807008418,
+      "pf_hi": 3.31132858911842,
+      "n": 1712,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2021
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 5877.963674147626,
+       "ret_pct": 5.942924239935943,
+       "sharpe": 1.5701672030208322,
+       "pf": 1.8225975788147917,
+       "n_trades": 262
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 3985.403075667147,
+       "ret_pct": 4.041600932006695,
+       "sharpe": 1.8440218802232753,
+       "pf": 2.17392037074681,
+       "n_trades": 191
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -1014.9839021992927,
+       "ret_pct": -1.0107668696069938,
+       "sharpe": -2.3729490903913155,
+       "pf": 0.2865878735063634,
+       "n_trades": 25
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 1788.6741715529079,
+       "ret_pct": 1.7862852495484027,
+       "sharpe": 0.9334323055639211,
+       "pf": 2.0809880546964976,
+       "n_trades": 53
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 1875.1224356258347,
+       "ret_pct": 1.8875330415679459,
+       "sharpe": 1.8439911233484039,
+       "pf": 7.9759377203607125,
+       "n_trades": 82
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 465.56256401418995,
+       "ret_pct": 0.4661973645921025,
+       "sharpe": 1.878166194243967,
+       "pf": 43.65441984536107,
+       "n_trades": 33
+      }
+     },
+     "pessimistic_net": -44393.469903115925,
+     "pessimistic_clears": false
+    },
+    "REAL pure 2-hop arb tx gasUsed (receipts, per-year median), r50 priority": {
+     "opts": {
+      "gas_model": "measured_arb_units"
+     },
+     "n_submitted": 3602,
+     "n_success": 685,
+     "net_total": 13101.68926438488,
+     "gate": {
+      "sharpe_point": 1.022089703559425,
+      "sharpe_lo": 0.4376602194757276,
+      "sharpe_hi": 1.5406967234580984,
+      "pf_point": 1.9271640608345069,
+      "pf_lo": 1.2548493117518809,
+      "pf_hi": 2.751482382564762,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 1.0527108428549237,
+      "sharpe_lo": 0.39601015377362725,
+      "sharpe_hi": 1.5589243475820096,
+      "pf_point": 2.0099705113504465,
+      "pf_lo": 1.2572928965177297,
+      "pf_hi": 3.142431136632948,
+      "n": 1712,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2021
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 6158.045978320944,
+       "ret_pct": 6.2393371023536925,
+       "sharpe": 1.6404903874792964,
+       "pf": 1.8487027500013575,
+       "n_trades": 298
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 4366.601660825585,
+       "ret_pct": 4.438395016169716,
+       "sharpe": 1.998855601551499,
+       "pf": 2.3058696735020128,
+       "n_trades": 210
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -949.7627447811478,
+       "ret_pct": -0.946078552006413,
+       "sharpe": -2.3595281653582636,
+       "pf": 0.30201304462072814,
+       "n_trades": 25
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 1463.593324782124,
+       "ret_pct": 1.457285086325033,
+       "sharpe": 0.7934360841651491,
+       "pf": 1.8022758708245519,
+       "n_trades": 46
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 1645.7180234754778,
+       "ret_pct": 1.6550582732098862,
+       "sharpe": 1.7963751677282487,
+       "pf": 6.036202551243712,
+       "n_trades": 77
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 417.4930217619,
+       "ret_pct": 0.41792168508321126,
+       "sharpe": 1.6947263916404403,
+       "pf": 22.440553429482772,
+       "n_trades": 29
+      }
+     },
+     "pessimistic_net": -47322.908807039305,
+     "pessimistic_clears": false
+    },
+    "REAL pure 2-hop arb gasUsed + receipt priority (LOWER bound on bid)": {
+     "opts": {
+      "gas_model": "measured_arb"
+     },
+     "n_submitted": 6920,
+     "n_success": 3292,
+     "net_total": 25816.45915780778,
+     "gate": {
+      "sharpe_point": 1.6485539523552943,
+      "sharpe_lo": 0.409280375949,
+      "sharpe_hi": 2.444334304718151,
+      "pf_point": 2.6545826502152057,
+      "pf_lo": 1.2531156755189319,
+      "pf_hi": 3.7592977719784906,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 0.5436630782063624,
+      "sharpe_lo": -0.4294712420058909,
+      "sharpe_hi": 1.2425356512510373,
+      "pf_point": 1.3963193234162212,
+      "pf_lo": 0.7828077646275835,
+      "pf_hi": 2.319222323474102,
+      "n": 1712,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2021
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 22129.693576138743,
+       "ret_pct": 24.545985398939308,
+       "sharpe": 4.648236636230813,
+       "pf": 4.512198238115433,
+       "n_trades": 2951
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 3920.390495005418,
+       "ret_pct": 3.973500550418496,
+       "sharpe": 1.795753889081845,
+       "pf": 2.1016746008031117,
+       "n_trades": 194
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -3270.6507590238984,
+       "ret_pct": -3.222431644646273,
+       "sharpe": -3.3788680161470763,
+       "pf": 0.005362961758391755,
+       "n_trades": 13
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 1300.6752439861848,
+       "ret_pct": 1.2931379963783796,
+       "sharpe": 0.727044841552062,
+       "pf": 1.6885288938807488,
+       "n_trades": 45
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 1275.5650407887058,
+       "ret_pct": 1.279850706257779,
+       "sharpe": 1.45612483082295,
+       "pf": 3.294659149446862,
+       "n_trades": 56
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 460.6192714975707,
+       "ret_pct": 0.46123313746493366,
+       "sharpe": 1.8621802615334115,
+       "pf": 45.784937518668464,
+       "n_trades": 32
+      }
+     },
+     "pessimistic_net": -37413.9703024473,
+     "pessimistic_clears": false
+    },
+    "PLACEBO bug-class i: same-block fill = free top-of-block (NOT gradeable)": {
+     "opts": {
+      "same_block_placebo": true
+     },
+     "n_submitted": 2209,
+     "n_success": 2209,
+     "net_total": 172298.03643317323,
+     "gate": {
+      "sharpe_point": 3.594734989558651,
+      "sharpe_lo": 3.0222928658374886,
+      "sharpe_hi": 4.948622260789714,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 3.6767577791121284,
+      "sharpe_lo": 3.075570794846047,
+      "sharpe_hi": 4.878836891034877,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 26089.635300813257,
+       "ret_pct": 29.592811633065352,
+       "sharpe": 5.752260073606513,
+       "pf": 1000000.0,
+       "n_trades": 327
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 42663.2222206604,
+       "ret_pct": 52.1486379339223,
+       "sharpe": 3.5595721850496505,
+       "pf": 1000000.0,
+       "n_trades": 562
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 35826.5425078882,
+       "ret_pct": 42.46233265585053,
+       "sharpe": 3.8382417633497434,
+       "pf": 1000000.0,
+       "n_trades": 282
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 34893.86309008271,
+       "ret_pct": 40.86015608621383,
+       "sharpe": 3.0561863009433514,
+       "pf": 1000000.0,
+       "n_trades": 270
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 27748.428725907637,
+       "ret_pct": 31.742364801620383,
+       "sharpe": 4.712433827925834,
+       "pf": 1000000.0,
+       "n_trades": 469
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 5076.344587821031,
+       "ret_pct": 5.1955597075581395,
+       "sharpe": 4.155680115345664,
+       "pf": 1000000.0,
+       "n_trades": 299
+      }
+     },
+     "pessimistic_net": 154344.70584292806,
+     "pessimistic_clears": true
+    },
+    "refresh re-entry rule (re-fire once every pool has swapped since our fill)": {
+     "opts": {
+      "reentry": "refresh"
+     },
+     "n_entries": 30396,
+     "n_submitted": 2276,
+     "n_success": 360,
+     "net_total": 7367.132741262557,
+     "gate": {
+      "sharpe_point": 0.5936057804495122,
+      "sharpe_lo": -0.21807463479137942,
+      "sharpe_hi": 1.063842887755145,
+      "pf_point": 1.527639818600807,
+      "pf_lo": 0.8901048874871476,
+      "pf_hi": 2.2541499056206886,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": 0.43468351526816656,
+      "sharpe_lo": -0.5247214524455606,
+      "sharpe_hi": 0.9938191135442528,
+      "pf_point": 1.352126736763488,
+      "pf_lo": 0.7408803166105972,
+      "pf_hi": 2.202649615652825,
+      "n": 1712,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2021
+     }
+    }
+   },
+   "verdict": {
+    "clears_full": false,
+    "clears_fluke": false,
+    "CONFIRMED": false,
+    "pessimistic_clears": false
+   }
+  },
+  "wbtc_triangle": {
+   "arm": "wbtc_triangle",
+   "label": "USDC -> WETH -> WBTC -> USDC triangle (0.05% + 0.30% + 0.30%)",
+   "opts": {
+    "cap_mode": "spacing",
+    "size_at": "fill",
+    "reentry": "episode",
+    "same_block_placebo": false,
+    "gas_model": "measured",
+    "revert_frac": null,
+    "latency": null
+   },
+   "n_state_blocks": 7020653,
+   "n_opp_blocks": 42411,
+   "n_entries": 19182,
+   "start_block": 12376891,
+   "end_block": 25929241,
+   "persistence": {
+    "n": 19182,
+    "state_blocks_median": 1.0,
+    "state_blocks_p90": 5.0,
+    "block_span_median": 1.0,
+    "block_span_p90": 7.0,
+    "share_single_block": 0.5378479824835783,
+    "share_span_gt_10": 0.060890418100302365
+   },
+   "scenarios": {
+    "ZERO_COST": {
+     "n_submitted": 19182,
+     "n_success": 10851,
+     "n_revert": 8331,
+     "gross_success": 260350.30171379226,
+     "gas_success": 0.0,
+     "revert_tax": 0.0,
+     "net_total": 260350.3017137923,
+     "gross_signal_submitted": 697136.1088018892,
+     "gas_median_usd": 0.0,
+     "closed_at_fill_rate": 0.4343134188301533,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 106245.70185033893,
+       "ret_pct": 187.16193158727154,
+       "sharpe": 12.56781886105058,
+       "pf": 1000000.0,
+       "n_trades": 5882
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 101740.46963881493,
+       "ret_pct": 171.42072963535546,
+       "sharpe": 5.264245219341169,
+       "pf": 1000000.0,
+       "n_trades": 2873
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 17555.825236535504,
+       "ret_pct": 19.02198436710556,
+       "sharpe": 3.2932486029196752,
+       "pf": 1000000.0,
+       "n_trades": 670
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 22776.911633269436,
+       "ret_pct": 25.133764400147673,
+       "sharpe": 2.6756058109841447,
+       "pf": 1000000.0,
+       "n_trades": 1236
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 11375.99388875163,
+       "ret_pct": 11.845440344518998,
+       "sharpe": 1.8688962743211928,
+       "pf": 1000000.0,
+       "n_trades": 165
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 655.1799668275193,
+       "ret_pct": 0.6565127887464772,
+       "sharpe": 1.9641715341713293,
+       "pf": 1000000.0,
+       "n_trades": 23
+      }
+     },
+     "gate": {
+      "sharpe_point": 4.375961106447122,
+      "sharpe_lo": 3.366224482055535,
+      "sharpe_hi": 5.707864315455298,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 3.0983096077447345,
+      "sharpe_lo": 2.4131908745086803,
+      "sharpe_hi": 4.003884813374944,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1712,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2021
+     },
+     "gradeable": false,
+     "n_days": 1952,
+     "breakeven_auction_share": 1.0,
+     "fill_state_staleness_blocks": {
+      "USDC_WETH_005": {
+       "median": 0.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0018431480969495898
+      },
+      "WBTC_USDC_030": {
+       "median": 8.0,
+       "p90": 102.0,
+       "share_gt_100": 0.10146530273707492
+      },
+      "WBTC_WETH_030": {
+       "median": 4.0,
+       "p90": 90.0,
+       "share_gt_100": 0.09271034927656437
+      }
+     }
+    },
+    "OPTIMISTIC": {
+     "n_submitted": 3047,
+     "n_success": 684,
+     "n_revert": 2363,
+     "gross_success": 117116.34532999882,
+     "gas_success": 27722.21959226714,
+     "revert_tax": 0.0,
+     "net_total": 89394.1257377317,
+     "gross_signal_submitted": 520429.7932254255,
+     "gas_median_usd": 53.75026010116894,
+     "closed_at_fill_rate": 0.6153593698720052,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 15714.572496623077,
+       "ret_pct": 16.970161071225178,
+       "sharpe": 7.330070685745393,
+       "pf": 1000000.0,
+       "n_trades": 215
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 44523.31366630965,
+       "ret_pct": 55.05781011390503,
+       "sharpe": 3.861550264549877,
+       "pf": 1000000.0,
+       "n_trades": 307
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 6930.729382490477,
+       "ret_pct": 7.116685726520733,
+       "sharpe": 2.06297604801364,
+       "pf": 1000000.0,
+       "n_trades": 47
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 12637.02678306412,
+       "ret_pct": 13.181833212441774,
+       "sharpe": 1.7441150993269214,
+       "pf": 1000000.0,
+       "n_trades": 49
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 9222.514427640363,
+       "ret_pct": 9.519012714128117,
+       "sharpe": 1.793829360678244,
+       "pf": 1000000.0,
+       "n_trades": 60
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 365.9689816039968,
+       "ret_pct": 0.3661850300839209,
+       "sharpe": 1.4665661084587778,
+       "pf": 1000000.0,
+       "n_trades": 6
+      }
+     },
+     "gate": {
+      "sharpe_point": 2.5338489356135545,
+      "sharpe_lo": 2.1614079642874158,
+      "sharpe_hi": 3.3640233131966313,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 2.1793006014070464,
+      "sharpe_lo": 1.7029915715255215,
+      "sharpe_hi": 3.200261515501151,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "gradeable": false,
+     "n_days": 1952,
+     "breakeven_auction_share": 0.7632933343833926,
+     "fill_state_staleness_blocks": {
+      "USDC_WETH_005": {
+       "median": 0.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      },
+      "WBTC_USDC_030": {
+       "median": 1.0,
+       "p90": 26.40000000000009,
+       "share_gt_100": 0.033625730994152045
+      },
+      "WBTC_WETH_030": {
+       "median": 1.0,
+       "p90": 20.0,
+       "share_gt_100": 0.03216374269005848
+      }
+     }
+    },
+    "TYPICAL": {
+     "n_submitted": 2756,
+     "n_success": 586,
+     "n_revert": 2170,
+     "gross_success": 110412.50743043979,
+     "gas_success": 26998.770276341776,
+     "revert_tax": 37296.00790829868,
+     "net_total": 46117.729245799324,
+     "gross_signal_submitted": 506518.3208616525,
+     "gas_median_usd": 63.54770368415359,
+     "closed_at_fill_rate": 0.6171988388969522,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 2782.298326614464,
+       "ret_pct": 2.79402637722983,
+       "sharpe": 1.4866386422426745,
+       "pf": 1.4645573481345013,
+       "n_trades": 172
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 24890.023009978275,
+       "ret_pct": 27.606913964585345,
+       "sharpe": 2.42364855804759,
+       "pf": 4.243807697612241,
+       "n_trades": 283
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 3446.202876323762,
+       "ret_pct": 3.4526380125837086,
+       "sharpe": 1.0609035335405217,
+       "pf": 2.430749972816441,
+       "n_trades": 37
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 9203.733021736525,
+       "ret_pct": 9.403862452735412,
+       "sharpe": 1.3788881836986473,
+       "pf": 4.734591338134321,
+       "n_trades": 42
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 5706.304364851579,
+       "ret_pct": 5.805768957447799,
+       "sharpe": 1.5981944549809144,
+       "pf": 8.031647243445745,
+       "n_trades": 48
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 89.16764629472209,
+       "ret_pct": 0.08861001146476255,
+       "sharpe": 0.31045456786949066,
+       "pf": 1.3310264342622489,
+       "n_trades": 4
+      }
+     },
+     "gate": {
+      "sharpe_point": 1.4895918890284634,
+      "sharpe_lo": 0.9203765696660048,
+      "sharpe_hi": 2.0121648648411394,
+      "pf_point": 3.35099793786051,
+      "pf_lo": 1.7394583361229792,
+      "pf_hi": 6.418231355950778,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 1.190559154983971,
+      "sharpe_lo": 0.6598492959320922,
+      "sharpe_hi": 1.6681102203371065,
+      "pf_point": 2.77739635267248,
+      "pf_lo": 1.5598115822660614,
+      "pf_hi": 4.798818029137419,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "gradeable": true,
+     "n_days": 1952,
+     "breakeven_auction_share": 0.7554736242780187,
+     "fill_state_staleness_blocks": {
+      "USDC_WETH_005": {
+       "median": 0.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      },
+      "WBTC_USDC_030": {
+       "median": 1.0,
+       "p90": 23.0,
+       "share_gt_100": 0.02901023890784983
+      },
+      "WBTC_WETH_030": {
+       "median": 1.0,
+       "p90": 23.0,
+       "share_gt_100": 0.03583617747440273
+      }
+     }
+    },
+    "PESSIMISTIC": {
+     "n_submitted": 2171,
+     "n_success": 205,
+     "n_revert": 1966,
+     "gross_success": 43239.41838065835,
+     "gas_success": 8615.134177365611,
+     "revert_tax": 96106.95284917257,
+     "net_total": -61482.66864587982,
+     "gross_signal_submitted": 476592.2915283583,
+     "gas_median_usd": 85.94140955755798,
+     "closed_at_fill_rate": 0.7595578074619991,
+     "fill_gt_signal_block_all": true,
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -22506.920755192303,
+       "ret_pct": -20.241221077701134,
+       "sharpe": -6.256270265993719,
+       "pf": 0.11630073704411145,
+       "n_trades": 55
+      },
+      "2022": {
+       "n_days": 365,
+       "net": -31894.403273275635,
+       "ret_pct": -27.780577067717292,
+       "sharpe": -2.8838636227288554,
+       "pf": 0.15562131022977793,
+       "n_trades": 75
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -6235.85866691427,
+       "ret_pct": -6.058320374566972,
+       "sharpe": -3.8379151503224103,
+       "pf": 0.20201985347177212,
+       "n_trades": 11
+      },
+      "2024": {
+       "n_days": 366,
+       "net": -1694.8937389949415,
+       "ret_pct": -1.7638684420821282,
+       "sharpe": -0.4063973225112514,
+       "pf": 0.7370248746162323,
+       "n_trades": 28
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 1651.5872569180547,
+       "ret_pct": 1.6165383770839314,
+       "sharpe": 0.5292532766025885,
+       "pf": 1.4533208848560832,
+       "n_trades": 33
+      },
+      "2026": {
+       "n_days": 251,
+       "net": -802.1794684207257,
+       "ret_pct": -0.7998640219451514,
+       "sharpe": -2.2937473554172,
+       "pf": 0.0,
+       "n_trades": 3
+      }
+     },
+     "gate": {
+      "sharpe_point": -2.012185114031913,
+      "sharpe_lo": -3.1224569213238387,
+      "sharpe_hi": -1.205168537474686,
+      "pf_point": 0.24972390088791727,
+      "pf_lo": 0.107048758771036,
+      "pf_hi": 0.48971576082450535,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -2.3621662494346376,
+      "sharpe_lo": -3.756273845304577,
+      "sharpe_hi": -1.5536447297666098,
+      "pf_point": 0.1937228506595427,
+      "pf_lo": 0.07106488114400909,
+      "pf_hi": 0.40456491126448463,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2025
+     },
+     "gradeable": true,
+     "n_days": 1952,
+     "breakeven_auction_share": 0.8007573991508801,
+     "fill_state_staleness_blocks": {
+      "USDC_WETH_005": {
+       "median": 0.0,
+       "p90": 1.0,
+       "share_gt_100": 0.0
+      },
+      "WBTC_USDC_030": {
+       "median": 1.0,
+       "p90": 11.599999999999994,
+       "share_gt_100": 0.024390243902439025
+      },
+      "WBTC_WETH_030": {
+       "median": 1.0,
+       "p90": 13.599999999999994,
+       "share_gt_100": 0.02926829268292683
+      }
+     }
+    }
+   },
+   "signal_stats": {
+    "n_zero_liquidity_states": 0,
+    "gross_uncapped_sum": 1899516.8406287006,
+    "gross_capped_sum": 697136.1088018892,
+    "truncated_by_caps": 1202380.7318268113,
+    "cap_leg_binding_rate": 0.1313210301324158,
+    "cap_capital_binding_rate": 0.05301845480137629,
+    "delta_star_median_usd": 13263.162205248558,
+    "delta_exec_median_usd": 12746.146972848233,
+    "gross_median_usd": 3.1066850398311616,
+    "gross_p90_usd": 68.87370525188916,
+    "gross_max_usd": 5441.194092025833
+   },
+   "delta_star_crosscheck": {
+    "usdc_weth_wbtc": {
+     "n": 10430,
+     "n_noise_floor_excluded": 3,
+     "max_rel_diff_bisection": 8.663315509416236e-09,
+     "max_rel_diff_direct": 8.881784197001252e-16,
+     "all_delta_star_positive": true,
+     "gross_usd_of_excluded": 2.029663835401152e-11
+    },
+    "usdc_wbtc_weth": {
+     "n": 8749,
+     "n_noise_floor_excluded": 0,
+     "max_rel_diff_bisection": 1.2417709083223372e-09,
+     "max_rel_diff_direct": 8.881784197001252e-16,
+     "all_delta_star_positive": true,
+     "gross_usd_of_excluded": 0.0
+    }
+   },
+   "capture_control": {
+    "n_entries": 19182,
+    "atomic_pair_in_b1": 0.030810134501094776,
+    "atomic_pair_in_b1_or_b2": 0.047961630695443645,
+    "any_swap_in_b1": 0.7649880095923262,
+    "gap_closed_at_b1": 0.4343134188301533,
+    "gap_closed_by_b2": 0.6147429882181211,
+    "submitted_n": 2756,
+    "submitted_atomic_pair_in_b1": 0.11611030478955008,
+    "submitted_gap_closed_at_b1": 0.6171988388969522,
+    "submitted_success_rate": 0.21262699564586357,
+    "success_with_atomic_pair_in_b1": 0.03754266211604096
+   },
+   "sensitivities": {
+    "strict cell cap (no uninitialised-tick assumption)": {
+     "opts": {
+      "cap_mode": "cell"
+     },
+     "n_submitted": 2287,
+     "n_success": 438,
+     "net_total": 15826.81347089873,
+     "gate": {
+      "sharpe_point": 0.8471417164564468,
+      "sharpe_lo": -0.08902215398462929,
+      "sharpe_hi": 1.423937763724869,
+      "pf_point": 1.8945348713292447,
+      "pf_lo": 0.9582596445521074,
+      "pf_hi": 3.652525138599768,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": 0.4397196674464835,
+      "sharpe_lo": -0.6885418700654029,
+      "sharpe_hi": 1.1008491338024198,
+      "pf_point": 1.3491126867433236,
+      "pf_lo": 0.7215314453760571,
+      "pf_hi": 2.4309659810245927,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -1809.854434599437,
+       "ret_pct": -1.8085108006202444,
+       "sharpe": -1.2801396392077327,
+       "pf": 0.6962177664248195,
+       "n_trades": 111
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 11914.586634538524,
+       "ret_pct": 12.396911609727956,
+       "sharpe": 1.7398377008338723,
+       "pf": 2.8368043088754193,
+       "n_trades": 225
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -397.88958898017023,
+       "ret_pct": -0.40139350392482953,
+       "sharpe": -0.4274547346157656,
+       "pf": 0.838374860784578,
+       "n_trades": 31
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 4444.387772571121,
+       "ret_pct": 4.4766301141750064,
+       "sharpe": 1.2212109849327393,
+       "pf": 3.4250427739624634,
+       "n_trades": 31
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 1633.5091745068842,
+       "ret_pct": 1.6417737382018904,
+       "sharpe": 1.623067604707237,
+       "pf": 3.192195431406622,
+       "n_trades": 37
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 42.07391286181384,
+       "ret_pct": 0.04180850314119411,
+       "sharpe": 0.2161819114143892,
+       "pf": 1.2014968145201688,
+       "n_trades": 3
+      }
+     },
+     "pessimistic_net": -48101.97818001561,
+     "pessimistic_clears": false
+    },
+    "non-atomic sizing (size fixed at signal, pushed through fill)": {
+     "opts": {
+      "size_at": "signal"
+     },
+     "n_submitted": 2756,
+     "n_success": 543,
+     "net_total": 39533.508638436106,
+     "gate": {
+      "sharpe_point": 1.4119167761887834,
+      "sharpe_lo": 0.7519547122133614,
+      "sharpe_hi": 1.9752800687536933,
+      "pf_point": 2.9757819024519625,
+      "pf_lo": 1.5394118053772516,
+      "pf_hi": 5.653844963486235,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 1.0708083143970262,
+      "sharpe_lo": 0.46070592380628994,
+      "sharpe_hi": 1.5496285796946905,
+      "pf_point": 2.4400224663915844,
+      "pf_lo": 1.3548262275036551,
+      "pf_hi": 4.185983739215469,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 2364.5064613983113,
+       "ret_pct": 2.3662546456048705,
+       "sharpe": 1.281337411540803,
+       "pf": 1.3917582361612006,
+       "n_trades": 165
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 22029.51121827942,
+       "ret_pct": 24.130481116071035,
+       "sharpe": 2.394876430837647,
+       "pf": 3.8049919602493563,
+       "n_trades": 267
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 1818.3815437146884,
+       "ret_pct": 1.8028322689613185,
+       "sharpe": 0.7174039192926536,
+       "pf": 1.7293639948202542,
+       "n_trades": 30
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 8075.411864930755,
+       "ret_pct": 8.213003303443966,
+       "sharpe": 1.3190682467869563,
+       "pf": 4.220105677173834,
+       "n_trades": 38
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 5483.771205920766,
+       "ret_pct": 5.57197849258082,
+       "sharpe": 1.5521478729923806,
+       "pf": 7.4658767052993635,
+       "n_trades": 40
+      },
+      "2026": {
+       "n_days": 251,
+       "net": -238.07365580783147,
+       "ret_pct": -0.2379425056960871,
+       "sharpe": -1.648143306723072,
+       "pf": 0.12056705421854798,
+       "n_trades": 3
+      }
+     },
+     "pessimistic_net": -64657.243113458426,
+     "pessimistic_clears": false
+    },
+    "revert tax 0% (private bundles)": {
+     "opts": {
+      "revert_frac": 0.0
+     },
+     "n_submitted": 2756,
+     "n_success": 586,
+     "net_total": 83413.737154098,
+     "gate": {
+      "sharpe_point": 2.45093985880797,
+      "sharpe_lo": 2.091881678120327,
+      "sharpe_hi": 3.328049130143272,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 2.087993991762084,
+      "sharpe_lo": 1.636125482212615,
+      "sharpe_hi": 3.0731562519289763,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 13507.29866901202,
+       "ret_pct": 14.423609292929918,
+       "sharpe": 6.788807445771403,
+       "pf": 1000000.0,
+       "n_trades": 172
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 42662.28020768349,
+       "ret_pct": 52.24718834219531,
+       "sharpe": 3.7886873919578123,
+       "pf": 1000000.0,
+       "n_trades": 283
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 6504.640527139034,
+       "ret_pct": 6.662480627825773,
+       "sharpe": 1.9554893056395368,
+       "pf": 1000000.0,
+       "n_trades": 37
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 12521.030724013992,
+       "ret_pct": 13.05496412004441,
+       "sharpe": 1.741558393307427,
+       "pf": 1000000.0,
+       "n_trades": 42
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 7858.218631205932,
+       "ret_pct": 8.07590790488244,
+       "sharpe": 1.8196888133873148,
+       "pf": 1000000.0,
+       "n_trades": 48
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 360.2683950435283,
+       "ret_pct": 0.3604653362773158,
+       "sharpe": 1.446161504041291,
+       "pf": 1000000.0,
+       "n_trades": 4
+      }
+     },
+     "pessimistic_net": 34624.284203292744,
+     "pessimistic_clears": true
+    },
+    "revert tax 100%": {
+     "opts": {
+      "revert_frac": 1.0
+     },
+     "n_submitted": 2756,
+     "n_success": 586,
+     "net_total": 8821.721337500649,
+     "gate": {
+      "sharpe_point": 0.27347023343651033,
+      "sharpe_lo": -1.0641121250891057,
+      "sharpe_hi": 1.2328684246708779,
+      "pf_point": 1.1803215625838541,
+      "pf_lo": 0.582848284195463,
+      "pf_hi": 2.368398832127525,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": 0.09949935627484377,
+      "sharpe_lo": -1.18814868303989,
+      "sharpe_hi": 0.8859658593783862,
+      "pf_point": 1.0629362118634682,
+      "pf_lo": 0.5763008989046496,
+      "pf_hi": 1.9126952199010623,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -7942.702015783092,
+       "ret_pct": -7.679068401408506,
+       "sharpe": -3.230238753062267,
+       "pf": 0.4612070400732976,
+       "n_trades": 172
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 7117.765812273065,
+       "ret_pct": 6.712691767678569,
+       "sharpe": 0.6308054659286743,
+       "pf": 1.325788087036373,
+       "n_trades": 283
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 387.7652255084913,
+       "ret_pct": 0.33704529659484006,
+       "sharpe": 0.11991357621931086,
+       "pf": 1.074658228770564,
+       "n_trades": 37
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 5886.435319459052,
+       "ret_pct": 5.862870952299226,
+       "sharpe": 0.9436362274770693,
+       "pf": 2.1866512402115004,
+       "n_trades": 42
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 3554.3900984972233,
+       "ret_pct": 3.574703241726307,
+       "sharpe": 1.2156719692107687,
+       "pf": 3.168281447497151,
+       "n_trades": 48
+      },
+      "2026": {
+       "n_days": 251,
+       "net": -181.93310245408418,
+       "ret_pct": -0.18280380279888098,
+       "sharpe": -0.4807840983684225,
+       "pf": 0.6624532187403807,
+       "n_trades": 4
+      }
+     },
+     "pessimistic_net": -61482.66864587982,
+     "pessimistic_clears": false
+    },
+    "latency 2 blocks": {
+     "opts": {
+      "latency": 2
+     },
+     "n_submitted": 2756,
+     "n_success": 296,
+     "net_total": -5555.565391049926,
+     "gate": {
+      "sharpe_point": -0.22405686972547503,
+      "sharpe_lo": -1.3262066800044257,
+      "sharpe_hi": 0.7361504303311621,
+      "pf_point": 0.844353041579956,
+      "pf_lo": 0.36291731902347296,
+      "pf_hi": 1.7933326928174111,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false
+     },
+     "fluke": {
+      "sharpe_point": -0.6059125511291622,
+      "sharpe_lo": -1.9229328023053676,
+      "sharpe_hi": 0.4584024429685276,
+      "pf_point": 0.6408331879017735,
+      "pf_lo": 0.23463109870114443,
+      "pf_hi": 1.413769738396526,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": false,
+      "gate_pf": false,
+      "clears": false,
+      "excluded_year": 2025
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": -5671.580291933302,
+       "ret_pct": -5.542661933304127,
+       "sharpe": -2.8481985637385794,
+       "pf": 0.44451073230597915,
+       "n_trades": 89
+      },
+      "2022": {
+       "n_days": 365,
+       "net": -10643.965556537387,
+       "ret_pct": -10.348833576811645,
+       "sharpe": -1.4356914687004898,
+       "pf": 0.44221949953092987,
+       "n_trades": 105
+      },
+      "2023": {
+       "n_days": 365,
+       "net": -889.7596956714923,
+       "ret_pct": -0.8917174820891383,
+       "sharpe": -0.8137764547518948,
+       "pf": 0.7142637211701601,
+       "n_trades": 19
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 4666.16257955445,
+       "ret_pct": 4.595777926179756,
+       "sharpe": 0.7773853354730234,
+       "pf": 2.9800028503913074,
+       "n_trades": 35
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 6972.894791858293,
+       "ret_pct": 7.134908820012997,
+       "sharpe": 1.7185719291222932,
+       "pf": 9.594015889163561,
+       "n_trades": 44
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 10.68278167950628,
+       "ret_pct": 0.01059136194851984,
+       "sharpe": 0.09477001090544915,
+       "pf": 1.0900212334649295,
+       "n_trades": 4
+      }
+     },
+     "pessimistic_net": -61482.66864587982,
+     "pessimistic_clears": false
+    },
+    "specialist gas model 21k + 90k/leg + 20k (ASSUMED units)": {
+     "opts": {
+      "gas_model": "specialist"
+     },
+     "n_submitted": 3973,
+     "n_success": 1028,
+     "net_total": 76649.79032576163,
+     "gate": {
+      "sharpe_point": 2.204158552222173,
+      "sharpe_lo": 1.8136513104813503,
+      "sharpe_hi": 2.8702457102795345,
+      "pf_point": 6.449913163986558,
+      "pf_lo": 3.685264137373538,
+      "pf_hi": 12.028255541861332,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 1.9118547862575483,
+      "sharpe_lo": 1.4155012302692545,
+      "sharpe_hi": 2.72786859436958,
+      "pf_point": 5.523411704880467,
+      "pf_lo": 3.1608256893239646,
+      "pf_hi": 9.818944635803748,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 13768.365875562007,
+       "ret_pct": 14.706130453631827,
+       "sharpe": 5.691232733878989,
+       "pf": 3.714484319057123,
+       "n_trades": 379
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 36942.35408280105,
+       "ret_pct": 43.799753572304965,
+       "sharpe": 3.297840020502974,
+       "pf": 7.988451064623282,
+       "n_trades": 448
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 6030.455680924792,
+       "ret_pct": 6.146666643067156,
+       "sharpe": 1.6557982659976507,
+       "pf": 4.652216835147437,
+       "n_trades": 73
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 11065.891759776398,
+       "ret_pct": 11.423839760916387,
+       "sharpe": 1.5439161273671955,
+       "pf": 7.991129005726936,
+       "n_trades": 59
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 8589.045926443561,
+       "ret_pct": 8.832500688146872,
+       "sharpe": 1.700722712329157,
+       "pf": 24.54359583372127,
+       "n_trades": 62
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 253.67700025379614,
+       "ret_pct": 0.2535226995309836,
+       "sharpe": 0.9908409054687889,
+       "pf": 3.366796624340743,
+       "n_trades": 7
+      }
+     },
+     "pessimistic_net": -33520.625081580925,
+     "pessimistic_clears": false
+    },
+    "REAL pure 2-hop arb tx gasUsed (receipts, per-year median), r50 priority": {
+     "opts": {
+      "gas_model": "measured_arb_units"
+     },
+     "n_submitted": 4826,
+     "n_success": 1376,
+     "net_total": 96554.79187507277,
+     "gate": {
+      "sharpe_point": 2.580237628295332,
+      "sharpe_lo": 2.1353162091716444,
+      "sharpe_hi": 3.401391568588553,
+      "pf_point": 9.78630694333261,
+      "pf_lo": 5.84378841288274,
+      "pf_hi": 17.83943880087919,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 2.282447586961114,
+      "sharpe_lo": 1.6566743524918428,
+      "sharpe_hi": 3.344705684687841,
+      "pf_point": 8.067476124845982,
+      "pf_lo": 4.599843862664426,
+      "pf_hi": 14.388496861307754,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 22032.380923145098,
+       "ret_pct": 24.557922698459755,
+       "sharpe": 7.6618114730213716,
+       "pf": 6.3261975023233905,
+       "n_trades": 554
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 45282.51089285892,
+       "ret_pct": 56.15736883823803,
+       "sharpe": 3.778555225734255,
+       "pf": 13.125277685675432,
+       "n_trades": 588
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 8718.921410910616,
+       "ret_pct": 8.99119720220578,
+       "sharpe": 1.8459282051243575,
+       "pf": 8.149575252424606,
+       "n_trades": 96
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 11244.559416261918,
+       "ret_pct": 11.620017698617069,
+       "sharpe": 1.5601371448078618,
+       "pf": 8.551356914650718,
+       "n_trades": 64
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 9009.35037399907,
+       "ret_pct": 9.275673986663936,
+       "sharpe": 1.690818242184495,
+       "pf": 29.557012142464963,
+       "n_trades": 66
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 267.0688578971685,
+       "ret_pct": 0.266954594194857,
+       "sharpe": 1.0490304436054205,
+       "pf": 3.8409181971779325,
+       "n_trades": 8
+      }
+     },
+     "pessimistic_net": -27235.865779438558,
+     "pessimistic_clears": false
+    },
+    "REAL pure 2-hop arb gasUsed + receipt priority (LOWER bound on bid)": {
+     "opts": {
+      "gas_model": "measured_arb"
+     },
+     "n_submitted": 6444,
+     "n_success": 2746,
+     "net_total": 106604.1520579684,
+     "gate": {
+      "sharpe_point": 2.845435674632307,
+      "sharpe_lo": 2.090204407230295,
+      "sharpe_hi": 3.8782206788784457,
+      "pf_point": 9.82411368619449,
+      "pf_lo": 5.392886792254361,
+      "pf_hi": 16.65542818188525,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 2.7669580270522505,
+      "sharpe_lo": 1.5593861901710064,
+      "sharpe_hi": 4.092699616410978,
+      "pf_point": 8.463726203568056,
+      "pf_lo": 3.9360811798897357,
+      "pf_hi": 14.790941528805183,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 39625.87901627929,
+       "ret_pct": 48.401438611883464,
+       "sharpe": 9.989372725905845,
+       "pf": 12.359048361962305,
+       "n_trades": 2054
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 44809.790538324385,
+       "ret_pct": 55.40415175172664,
+       "sharpe": 3.7084723944118108,
+       "pf": 12.786737183759062,
+       "n_trades": 537
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 2463.811546646931,
+       "ret_pct": 2.4455369356716217,
+       "sharpe": 0.7899080311727386,
+       "pf": 1.940337677726561,
+       "n_trades": 29
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 11028.663046567446,
+       "ret_pct": 11.384614339484678,
+       "sharpe": 1.5451519492431183,
+       "pf": 8.00946069268416,
+       "n_trades": 60
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 8391.378054552239,
+       "ret_pct": 8.616426131310707,
+       "sharpe": 1.6540497803418455,
+       "pf": 17.124162829105973,
+       "n_trades": 57
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 284.6298555981084,
+       "ret_pct": 0.28456800596916576,
+       "sharpe": 1.123004436424921,
+       "pf": 4.7036585911841975,
+       "n_trades": 9
+      }
+     },
+     "pessimistic_net": -11884.275021957881,
+     "pessimistic_clears": false
+    },
+    "PLACEBO bug-class i: same-block fill = free top-of-block (NOT gradeable)": {
+     "opts": {
+      "same_block_placebo": true
+     },
+     "n_submitted": 2756,
+     "n_success": 2756,
+     "net_total": 405089.7540112121,
+     "gate": {
+      "sharpe_point": 3.914593273513782,
+      "sharpe_lo": 3.4090212818258174,
+      "sharpe_hi": 5.163757797470161,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 3.8043188792356992,
+      "sharpe_lo": 3.04676589989155,
+      "sharpe_hi": 5.473639569305878,
+      "pf_point": 1000000.0,
+      "pf_lo": 1000000.0,
+      "pf_hi": 1000000.0,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     },
+     "by_year": {
+      "2021": {
+       "n_days": 240,
+       "net": 51851.190647543684,
+       "ret_pct": 67.4958845071548,
+       "sharpe": 9.637375567457404,
+       "pf": 1000000.0,
+       "n_trades": 522
+      },
+      "2022": {
+       "n_days": 365,
+       "net": 173919.3953147113,
+       "ret_pct": 438.75766640829755,
+       "sharpe": 5.189342242452658,
+       "pf": 1000000.0,
+       "n_trades": 1107
+      },
+      "2023": {
+       "n_days": 365,
+       "net": 37907.97592408609,
+       "ret_pct": 45.67309985247279,
+       "sharpe": 5.111629415082016,
+       "pf": 1000000.0,
+       "n_trades": 249
+      },
+      "2024": {
+       "n_days": 366,
+       "net": 50915.91041423583,
+       "ret_pct": 63.80257639966595,
+       "sharpe": 2.7739769508668837,
+       "pf": 1000000.0,
+       "n_trades": 280
+      },
+      "2025": {
+       "n_days": 365,
+       "net": 60713.47940995321,
+       "ret_pct": 80.73472993779778,
+       "sharpe": 3.406308340531818,
+       "pf": 1000000.0,
+       "n_trades": 413
+      },
+      "2026": {
+       "n_days": 251,
+       "net": 29781.802300681964,
+       "ret_pct": 34.04067155854813,
+       "sharpe": 3.659106815494173,
+       "pf": 1000000.0,
+       "n_trades": 185
+      }
+     },
+     "pessimistic_net": 372173.5376394129,
+     "pessimistic_clears": true
+    },
+    "refresh re-entry rule (re-fire once every pool has swapped since our fill)": {
+     "opts": {
+      "reentry": "refresh"
+     },
+     "n_entries": 20446,
+     "n_submitted": 2943,
+     "n_success": 636,
+     "net_total": 50979.947554882434,
+     "gate": {
+      "sharpe_point": 1.3313329793268127,
+      "sharpe_lo": 0.852195105908561,
+      "sharpe_hi": 1.827827645137484,
+      "pf_point": 3.4205266367145586,
+      "pf_lo": 1.680854701060549,
+      "pf_hi": 6.814509591294241,
+      "n": 1952,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true
+     },
+     "fluke": {
+      "sharpe_point": 1.145985211232813,
+      "sharpe_lo": 0.5599597334160522,
+      "sharpe_hi": 1.6275422362549037,
+      "pf_point": 2.7073310142395557,
+      "pf_lo": 1.4586401197301577,
+      "pf_hi": 4.911710103493061,
+      "n": 1587,
+      "L": 30,
+      "B": 5000,
+      "gate_sharpe": true,
+      "gate_pf": true,
+      "clears": true,
+      "excluded_year": 2022
+     }
+    }
+   },
+   "verdict": {
+    "clears_full": true,
+    "clears_fluke": true,
+    "CONFIRMED": true,
+    "pessimistic_clears": false
+   }
+  }
+ },
+ "smoke": {
+  "alignment": {
+   "n_aligned": 767695,
+   "gap_p25_pct": -0.24258332378819247,
+   "gap_median_pct": -0.017232093238672697,
+   "gap_p75_pct": 0.24126400594189912,
+   "gap_positive_share": 0.49046300939826365,
+   "n_abs_gap_gt_floor": 13310,
+   "n_ratio_gt_floor": 13540,
+   "n_gt_0p5pct": 4621,
+   "n_gt_1pct": 1094,
+   "floor_pct": 0.3510782472479823
+  }
+ },
+ "recon": {
+  "USDC_USDT_001": {
+   "n": 1898666,
+   "fee": 0.0001,
+   "median_rel_err_all": 0.0001000000411295332,
+   "share_within_1e3_all": 0.9789683804146597,
+   "p99_all": 0.17104403674602509,
+   "share_at_fee_1e5_all": 0.9743235378542292,
+   "cell_cross_share": 0.0279222506339981,
+   "median_rel_err_nocross": 0.00010000003385357559,
+   "p99_nocross": 0.00010114846372744069,
+   "share_within_1e3_nocross": 0.999575217403083,
+   "share_at_fee_1e5_nocross": 0.9962549779210577,
+   "output_side_median_rel_err_nocross": 1.8831389780871177e-09,
+   "tick_identity_mismatch_share": 1.2640460534112127e-05,
+   "fee_convention_ok": true
+  },
+  "USDC_WETH_005": {
+   "n": 11599763,
+   "fee": 0.0005,
+   "median_rel_err_all": 0.0005000000237487257,
+   "share_within_1e3_all": 0.944685934073475,
+   "p99_all": 0.06358560174703598,
+   "share_at_fee_1e5_all": 0.8967231396644173,
+   "cell_cross_share": 0.1413579864828261,
+   "median_rel_err_nocross": 0.0005000000237487257,
+   "p99_nocross": 0.000500846654176712,
+   "share_within_1e3_nocross": 0.9994970905246092,
+   "share_at_fee_1e5_nocross": 0.997612359705676,
+   "output_side_median_rel_err_nocross": 3.825806338397797e-11,
+   "tick_identity_mismatch_share": 0.0011581272098513745,
+   "fee_convention_ok": true
+  },
+  "USDC_WETH_030": {
+   "n": 980389,
+   "fee": 0.003,
+   "median_rel_err_all": 0.003000000026077032,
+   "share_within_1e3_all": 0.004104497403068989,
+   "p99_all": 0.05440450459718704,
+   "share_at_fee_1e5_all": 0.9219655891340979,
+   "cell_cross_share": 0.07467859663724974,
+   "median_rel_err_nocross": 0.003000000026077032,
+   "p99_nocross": 0.0030061702709645033,
+   "share_within_1e3_nocross": 1.4330216694922914e-05,
+   "share_at_fee_1e5_nocross": 0.9935888815155637,
+   "output_side_median_rel_err_nocross": 7.626399511906357e-12,
+   "tick_identity_mismatch_share": 0.0008588436414970399,
+   "fee_convention_ok": true
+  },
+  "USDT_WETH_005": {
+   "n": 6943414,
+   "fee": 0.0005,
+   "median_rel_err_all": 0.0005000000237487257,
+   "share_within_1e3_all": 0.9631913008775368,
+   "p99_all": 0.03590068221092224,
+   "share_at_fee_1e5_all": 0.929571235356445,
+   "cell_cross_share": 0.22032579654990997,
+   "median_rel_err_nocross": 0.0005000000237487257,
+   "p99_nocross": 0.0005003848928026855,
+   "share_within_1e3_nocross": 0.9995758829614305,
+   "share_at_fee_1e5_nocross": 0.9980053938229644,
+   "output_side_median_rel_err_nocross": 2.6576074674267147e-11,
+   "tick_identity_mismatch_share": 0.0016209607580594731,
+   "fee_convention_ok": true
+  },
+  "USDT_WETH_030": {
+   "n": 1325266,
+   "fee": 0.003,
+   "median_rel_err_all": 0.003000000026077032,
+   "share_within_1e3_all": 0.002407065756659989,
+   "p99_all": 0.029638728126883507,
+   "share_at_fee_1e5_all": 0.9412502405179342,
+   "cell_cross_share": 0.055370812629926845,
+   "median_rel_err_nocross": 0.003000000026077032,
+   "p99_nocross": 0.0030086522456258535,
+   "share_within_1e3_nocross": 3.0354250074288034e-05,
+   "share_at_fee_1e5_nocross": 0.9910870336229235,
+   "output_side_median_rel_err_nocross": 3.0395241878977686e-11,
+   "tick_identity_mismatch_share": 0.0008511505246120587,
+   "fee_convention_ok": true
+  },
+  "WBTC_USDC_030": {
+   "n": 423537,
+   "fee": 0.003,
+   "median_rel_err_all": 0.0030000004917383194,
+   "share_within_1e3_all": 0.003973688187072646,
+   "p99_all": 1.0,
+   "share_at_fee_1e5_all": 0.8812474028181784,
+   "cell_cross_share": 0.10823873295304295,
+   "median_rel_err_nocross": 0.0030000002589076757,
+   "p99_nocross": 1.0,
+   "share_within_1e3_nocross": 0.0,
+   "share_at_fee_1e5_nocross": 0.9601316413065638,
+   "output_side_median_rel_err_nocross": 1.8083889941067355e-10,
+   "tick_identity_mismatch_share": 0.0017802500849986777,
+   "fee_convention_ok": true
+  },
+  "WBTC_WETH_030": {
+   "n": 403670,
+   "fee": 0.003,
+   "median_rel_err_all": 0.0030000002589076757,
+   "share_within_1e3_all": 0.002571413707765521,
+   "p99_all": 0.04128162935376167,
+   "share_at_fee_1e5_all": 0.8887306184027012,
+   "cell_cross_share": 0.0499344760187183,
+   "median_rel_err_nocross": 0.003000000026077032,
+   "p99_nocross": 0.007092231884598732,
+   "share_within_1e3_nocross": 0.0,
+   "share_at_fee_1e5_nocross": 0.9337256722084315,
+   "output_side_median_rel_err_nocross": 2.8183255729175016e-10,
+   "tick_identity_mismatch_share": 0.0011643202723023072,
+   "fee_convention_ok": true
+  }
+ }
+}

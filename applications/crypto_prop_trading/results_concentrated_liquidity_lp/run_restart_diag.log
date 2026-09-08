@@ -1,0 +1,137 @@
+Annual-restart diagnostic (fresh capital each Jan 1; injections netted out)  2026-09-08 05:27 UTC
+
+cartea_PRIMARY_g5e-07_daily [TYPICAL] restart n= 1950  Sharpe  -2.72 [ -3.50, -1.93]  PF  0.056 [ 0.027, 0.107]  FAIL  (2s) bankrupt-years ['2021-07-14', '2022-01-06', '2023-03-11', '2024-02-10', '2025-01-19']
+    2021: n=238 net    -100,000 (-100.0%) Sharpe -3.41 PF  0.01  fees     68,197 gas    50,744 swap   19,133 IL    -86,705 rebal   1425 inpos  21 noLP  46
+    2022: n=365 net    -100,000 (-100.0%) Sharpe -1.95 PF  0.00  fees     12,864 gas    95,738 swap    4,437 IL    -14,116 rebal    337 inpos   4 noLP   0
+    2023: n=365 net    -100,000 (-100.0%) Sharpe -2.53 PF  0.10  fees    105,943 gas    76,241 swap   24,588 IL   -119,027 rebal   2092 inpos  64 noLP   5
+    2024: n=366 net    -100,000 (-100.0%) Sharpe -3.06 PF  0.05  fees     55,283 gas    75,954 swap   15,767 IL    -65,665 rebal   1362 inpos  37 noLP   3
+    2025: n=365 net    -100,000 (-100.0%) Sharpe -1.67 PF  0.04  fees     74,504 gas    73,552 swap   23,355 IL    -77,091 rebal   1446 inpos  17 noLP   1
+    2026: n=251 net     -98,607 ( -98.6%) Sharpe -4.44 PF  0.12  fees     82,535 gas     4,381 swap   43,217 IL   -126,882 rebal   5420 inpos 184 noLP  66
+
+cartea_PRIMARY_g5e-07_daily [PESSIMISTIC] restart n= 1950  Sharpe  -2.84 [ -3.66, -2.00]  PF  0.055 [ 0.028, 0.109]  FAIL  (2s) bankrupt-years ['2021-07-14', '2022-01-06', '2023-03-11', '2024-02-06', '2025-01-19']
+    2021: n=238 net    -100,000 (-100.0%) Sharpe -3.25 PF  0.02  fees     69,868 gas    59,625 swap   21,096 IL    -78,203 rebal   1303 inpos  21 noLP  46
+    2022: n=365 net    -100,000 (-100.0%) Sharpe -1.92 PF  0.00  fees     13,601 gas   100,214 swap    4,141 IL    -10,284 rebal    293 inpos   4 noLP   0
+    2023: n=365 net    -100,000 (-100.0%) Sharpe -2.75 PF  0.10  fees    101,139 gas    80,092 swap   22,118 IL   -112,742 rebal   1818 inpos  64 noLP   5
+    2024: n=366 net    -100,000 (-100.0%) Sharpe -3.33 PF  0.03  fees     50,709 gas    78,818 swap   14,513 IL    -58,106 rebal   1164 inpos  33 noLP   3
+    2025: n=365 net    -100,000 (-100.0%) Sharpe -1.75 PF  0.03  fees     68,176 gas    77,074 swap   22,025 IL    -69,018 rebal   1221 inpos  17 noLP   1
+    2026: n=251 net     -98,388 ( -98.4%) Sharpe -4.99 PF  0.13  fees     84,537 gas     8,628 swap   53,555 IL   -114,163 rebal   4501 inpos 184 noLP  66
+
+cartea_PRIMARY_g5e-07_daily [OPTIMISTIC] restart n= 1950  Sharpe  -2.27 [ -2.97, -1.55]  PF  0.122 [ 0.067, 0.222]  FAIL  (3s) bankrupt-years ['2021-07-18', '2022-01-06', '2023-03-11', '2024-02-21', '2025-02-03']
+    2021: n=238 net    -100,000 (-100.0%) Sharpe -3.41 PF  0.05  fees     93,994 gas    56,224 swap        0 IL   -123,491 rebal   2032 inpos  25 noLP  46
+    2022: n=365 net    -100,000 (-100.0%) Sharpe -1.63 PF  0.00  fees     16,855 gas    98,940 swap        0 IL    -18,987 rebal    366 inpos   4 noLP   0
+    2023: n=365 net    -100,000 (-100.0%) Sharpe -1.59 PF  0.17  fees    154,396 gas    93,956 swap        0 IL   -175,437 rebal   2504 inpos  64 noLP   5
+    2024: n=366 net    -100,000 (-100.0%) Sharpe -2.58 PF  0.08  fees     95,536 gas    92,813 swap        0 IL   -107,728 rebal   2088 inpos  47 noLP   4
+    2025: n=365 net    -100,000 (-100.0%) Sharpe -1.96 PF  0.13  fees    131,317 gas    80,618 swap        0 IL   -146,637 rebal   3107 inpos  30 noLP   3
+    2026: n=251 net     -87,592 ( -87.6%) Sharpe -2.88 PF  0.27  fees    132,680 gas     2,065 swap        0 IL   -208,898 rebal   5420 inpos 184 noLP  66
+
+cartea_PRIMARY_g5e-07_daily [ZERO_COST] restart n= 1950  Sharpe  -2.78 [ -3.46, -2.16]  PF  0.377 [ 0.268, 0.547]  FAIL  (11s) bankrupt-years ['2022-08-26', '2025-11-21']
+    2021: n=238 net     -92,612 ( -92.6%) Sharpe -4.23 PF  0.31  fees    220,260 gas         0 swap        0 IL   -309,456 rebal   7169 inpos 125 noLP 112
+    2022: n=365 net    -100,445 (-100.0%) Sharpe -3.29 PF  0.19  fees    159,963 gas         0 swap        0 IL   -243,977 rebal  12602 inpos 138 noLP 100
+    2023: n=365 net     -48,925 ( -48.9%) Sharpe -1.53 PF  0.68  fees    466,500 gas         0 swap        0 IL   -545,046 rebal   8735 inpos 332 noLP  32
+    2024: n=366 net     -99,161 ( -99.0%) Sharpe -2.34 PF  0.45  fees    487,230 gas         0 swap        0 IL   -604,248 rebal  15841 inpos 314 noLP  52
+    2025: n=365 net     -99,931 (-100.0%) Sharpe -3.17 PF  0.26  fees    269,962 gas         0 swap        0 IL   -356,568 rebal  24191 inpos 272 noLP  53
+    2026: n=251 net     -86,574 ( -86.6%) Sharpe -2.80 PF  0.28  fees    135,421 gas         0 swap        0 IL   -212,706 rebal   5420 inpos 184 noLP  66
+
+cartea_g5e-07_exitonly [TYPICAL] restart     n= 1950  Sharpe  -2.83 [ -3.59, -2.04]  PF  0.070 [ 0.036, 0.133]  FAIL  (3s) bankrupt-years ['2021-07-14', '2022-01-06', '2023-05-06', '2024-02-12', '2025-01-19']
+    2021: n=238 net    -100,000 (-100.0%) Sharpe -3.43 PF  0.01  fees     67,987 gas    50,213 swap   19,064 IL    -87,196 rebal   1416 inpos  21 noLP  46
+    2022: n=365 net    -100,000 (-100.0%) Sharpe -1.94 PF  0.00  fees     12,838 gas    95,505 swap    4,448 IL    -14,245 rebal    334 inpos   4 noLP   0
+    2023: n=365 net    -100,000 (-100.0%) Sharpe -3.12 PF  0.17  fees    108,349 gas    77,528 swap   24,060 IL   -124,727 rebal   1816 inpos 106 noLP  19
+    2024: n=366 net    -100,000 (-100.0%) Sharpe -3.21 PF  0.05  fees     56,515 gas    76,063 swap   15,865 IL    -66,618 rebal   1369 inpos  39 noLP   3
+    2025: n=365 net    -100,000 (-100.0%) Sharpe -1.63 PF  0.04  fees     72,721 gas    73,682 swap   22,459 IL    -76,194 rebal   1388 inpos  17 noLP   1
+    2026: n=251 net     -98,276 ( -98.3%) Sharpe -4.22 PF  0.12  fees     79,925 gas     4,149 swap   42,059 IL   -124,863 rebal   5064 inpos 184 noLP  66
+
+tau_3200 [TYPICAL] restart                   n= 1950  Sharpe  -0.03 [ -0.74, +1.00]  PF  0.983 [ 0.865, 1.168]  FAIL  (1s) bankrupt-years []
+    2021: n=238 net     -15,020 ( -15.0%) Sharpe +0.04 PF  0.92  fees     24,427 gas     1,250 swap   12,541 IL    -28,765 rebal      5 inpos 238 noLP   0
+    2022: n=365 net     -52,395 ( -52.2%) Sharpe -1.15 PF  0.77  fees     34,789 gas     1,022 swap      188 IL    -46,786 rebal     10 inpos 365 noLP   0
+    2023: n=365 net     +41,062 ( +40.9%) Sharpe +1.90 PF  1.32  fees     19,422 gas       116 swap      103 IL    -20,838 rebal      3 inpos 365 noLP   0
+    2024: n=366 net     +32,850 ( +32.9%) Sharpe +1.20 PF  1.17  fees     36,472 gas       156 swap      165 IL    -28,986 rebal      4 inpos 366 noLP   0
+    2025: n=365 net     -10,472 ( -10.4%) Sharpe -0.14 PF  0.95  fees     35,571 gas       147 swap      274 IL    -43,515 rebal      8 inpos 365 noLP   0
+    2026: n=251 net     -14,391 ( -14.4%) Sharpe -0.46 PF  0.88  fees     14,456 gas         3 swap      102 IL    -22,668 rebal      4 inpos 251 noLP   0
+
+tau_1600 [TYPICAL] restart                   n= 1950  Sharpe  -0.93 [ -1.60, +0.28]  PF  0.847 [ 0.735, 1.054]  FAIL  (1s) bankrupt-years []
+    2021: n=238 net     -80,677 ( -80.7%) Sharpe -2.07 PF  0.39  fees     15,625 gas     7,157 swap   37,091 IL    -44,741 rebal     31 inpos 238 noLP   0
+    2022: n=365 net     -74,887 ( -74.8%) Sharpe -2.25 PF  0.62  fees     51,201 gas     5,753 swap      616 IL    -89,162 rebal     48 inpos 365 noLP   0
+    2023: n=365 net     +41,950 ( +41.7%) Sharpe +1.76 PF  1.30  fees     38,139 gas       421 swap      280 IL    -36,410 rebal      9 inpos 365 noLP   0
+    2024: n=366 net      -6,003 (  -5.9%) Sharpe -0.04 PF  0.97  fees     60,781 gas     1,104 swap      824 IL    -90,110 rebal     23 inpos 366 noLP   0
+    2025: n=365 net     -27,050 ( -27.0%) Sharpe -0.58 PF  0.87  fees     64,287 gas       383 swap      988 IL    -89,717 rebal     29 inpos 365 noLP   0
+    2026: n=251 net      -7,568 (  -7.6%) Sharpe -0.17 PF  0.94  fees     28,443 gas        12 swap      309 IL    -29,458 rebal      9 inpos 251 noLP   0
+
+tau_inf_fullrange [TYPICAL] restart          n= 1950  Sharpe  +0.24 [ -0.57, +1.13]  PF  1.025 [ 0.909, 1.171]  FAIL  (1s) bankrupt-years []
+    2021: n=238 net      +7,592 (  +7.6%) Sharpe +0.48 PF  1.03  fees      4,813 gas       162 swap      637 IL        -45 rebal      1 inpos 238 noLP   0
+    2022: n=365 net     -38,745 ( -38.5%) Sharpe -0.91 PF  0.84  fees      5,824 gas       425 swap       32 IL     -9,158 rebal      1 inpos 365 noLP   0
+    2023: n=365 net     +41,807 ( +41.7%) Sharpe +1.61 PF  1.24  fees      3,028 gas        16 swap       27 IL     -7,429 rebal      1 inpos 365 noLP   0
+    2024: n=366 net     +26,617 ( +26.7%) Sharpe +0.89 PF  1.11  fees      5,413 gas        36 swap       28 IL     -2,139 rebal      1 inpos 366 noLP   0
+    2025: n=365 net        -238 (  -0.1%) Sharpe +0.18 PF  1.00  fees      5,760 gas        38 swap       31 IL        -61 rebal      1 inpos 365 noLP   0
+    2026: n=251 net      -6,037 (  -6.0%) Sharpe -0.13 PF  0.95  fees      2,230 gas         0 swap       27 IL       -355 rebal      1 inpos 251 noLP   0
+
+bench_hold_initial_bundle [TYPICAL] restart  n= 1950  Sharpe  +0.19 [ -0.63, +1.10]  PF  1.019 [ 0.901, 1.166]  FAIL  (0s) bankrupt-years []
+    2021: n=238 net      +2,330 (  +2.3%) Sharpe +0.31 PF  1.01  fees          0 gas        53 swap      639 IL          0 rebal      0 inpos   0 noLP   0
+    2022: n=365 net     -34,245 ( -34.1%) Sharpe -1.29 PF  0.81  fees          0 gas       104 swap       32 IL          0 rebal      0 inpos   0 noLP   0
+    2023: n=365 net     +45,780 ( +45.7%) Sharpe +1.48 PF  1.22  fees          0 gas         3 swap       27 IL          0 rebal      0 inpos   0 noLP   0
+    2024: n=366 net     +23,075 ( +23.1%) Sharpe +0.75 PF  1.08  fees          0 gas         9 swap       28 IL          0 rebal      0 inpos   0 noLP   0
+    2025: n=365 net      -6,012 (  -5.9%) Sharpe -0.00 PF  0.97  fees          0 gas        10 swap       31 IL          0 rebal      0 inpos   0 noLP   0
+    2026: n=251 net      -8,107 (  -8.1%) Sharpe -0.33 PF  0.92  fees          0 gas         0 swap       27 IL          0 rebal      0 inpos   0 noLP   0
+
+bench_5050_daily_rebalanced [TYPICAL] restart n= 1950  Sharpe  +0.16 [ -0.66, +1.06]  PF  1.013 [ 0.898, 1.158]  FAIL  (1s) bankrupt-years []
+    2021: n=238 net      -1,162 (  -1.2%) Sharpe +0.22 PF  0.99  fees          0 gas    11,243 swap    1,377 IL          0 rebal      0 inpos   0 noLP   0
+    2022: n=365 net     -42,144 ( -41.9%) Sharpe -1.03 PF  0.82  fees          0 gas     6,065 swap      127 IL          0 rebal      0 inpos   0 noLP   0
+    2023: n=365 net     +40,535 ( +40.4%) Sharpe +1.57 PF  1.23  fees          0 gas     1,471 swap      102 IL          0 rebal      0 inpos   0 noLP   0
+    2024: n=366 net     +23,624 ( +23.7%) Sharpe +0.81 PF  1.10  fees          0 gas     3,241 swap      134 IL          0 rebal      0 inpos   0 noLP   0
+    2025: n=365 net         +33 (  +0.1%) Sharpe +0.19 PF  1.00  fees          0 gas       587 swap      140 IL          0 rebal      0 inpos   0 noLP   0
+    2026: n=251 net      -5,369 (  -5.4%) Sharpe -0.09 PF  0.96  fees          0 gas        81 swap       79 IL          0 rebal      0 inpos   0 noLP   0
+
+cartea_g2e-06_daily [TYPICAL] restart        n= 1950  Sharpe  -2.10 [ -2.78, -1.37]  PF  0.211 [ 0.123, 0.376]  FAIL  (2s) bankrupt-years ['2021-09-20', '2022-01-08', '2023-03-16', '2024-03-15', '2025-02-03']
+    2021: n=238 net    -100,000 (-100.0%) Sharpe -2.98 PF  0.26  fees     75,571 gas    66,830 swap    9,286 IL    -97,571 rebal    707 inpos  60 noLP  75
+    2022: n=365 net    -100,000 (-100.0%) Sharpe -1.59 PF  0.00  fees     21,607 gas    96,750 swap    2,552 IL    -17,382 rebal    281 inpos   6 noLP   1
+    2023: n=365 net    -100,000 (-100.0%) Sharpe -2.39 PF  0.25  fees     98,264 gas    89,168 swap   17,992 IL   -106,659 rebal   1952 inpos  69 noLP   5
+    2024: n=366 net    -100,000 (-100.0%) Sharpe -2.25 PF  0.21  fees     85,579 gas   101,343 swap   10,229 IL    -95,585 rebal    753 inpos  68 noLP   6
+    2025: n=365 net    -100,000 (-100.0%) Sharpe -1.41 PF  0.13  fees     71,664 gas    43,551 swap   13,188 IL   -106,015 rebal   1096 inpos  30 noLP   3
+    2026: n=251 net     -76,194 ( -76.2%) Sharpe -2.25 PF  0.36  fees     63,820 gas       973 swap   24,631 IL   -104,815 rebal   1190 inpos 184 noLP  66
+
+cartea_g1e-05_daily [TYPICAL] restart        n= 1950  Sharpe  -1.74 [ -2.46, -0.99]  PF  0.678 [ 0.542, 0.839]  FAIL  (1s) bankrupt-years []
+    2021: n=238 net     -40,442 ( -40.4%) Sharpe -1.57 PF  0.77  fees     40,366 gas    42,813 swap    1,620 IL    -56,380 rebal    169 inpos 125 noLP 112
+    2022: n=365 net     -94,169 ( -91.7%) Sharpe -3.10 PF  0.44  fees     45,763 gas    52,163 swap    2,092 IL    -60,155 rebal    458 inpos 236 noLP 129
+    2023: n=365 net      +1,153 (  +0.9%) Sharpe +0.15 PF  1.01  fees     82,844 gas    30,832 swap    6,723 IL    -81,013 rebal    612 inpos 333 noLP  32
+    2024: n=366 net     -78,012 ( -77.8%) Sharpe -1.60 PF  0.61  fees     88,308 gas    44,061 swap    8,375 IL   -126,458 rebal    763 inpos 314 noLP  52
+    2025: n=365 net     -70,125 ( -70.2%) Sharpe -1.72 PF  0.59  fees     88,272 gas     9,297 swap    7,305 IL   -131,507 rebal    767 inpos 311 noLP  54
+    2026: n=251 net     -36,315 ( -36.3%) Sharpe -1.41 PF  0.70  fees     27,339 gas       319 swap    4,879 IL    -49,166 rebal    272 inpos 185 noLP  66
+
+cartea_g5e-05_daily [TYPICAL] restart        n= 1950  Sharpe  -0.61 [ -1.44, +0.30]  PF  0.898 [ 0.773, 1.039]  FAIL  (1s) bankrupt-years []
+    2021: n=238 net     -14,084 ( -14.1%) Sharpe -0.37 PF  0.92  fees     10,501 gas    33,796 swap      221 IL    -13,736 rebal    126 inpos 125 noLP 112
+    2022: n=365 net     -71,972 ( -71.6%) Sharpe -1.82 PF  0.64  fees     14,913 gas    25,520 swap      322 IL    -28,439 rebal    244 inpos 236 noLP 129
+    2023: n=365 net     +19,413 ( +19.2%) Sharpe +0.87 PF  1.11  fees     21,730 gas    18,196 swap      678 IL    -22,942 rebal    350 inpos 333 noLP  32
+    2024: n=366 net     -17,751 ( -17.6%) Sharpe -0.34 PF  0.92  fees     29,400 gas    20,433 swap    1,342 IL    -48,823 rebal    344 inpos 314 noLP  52
+    2025: n=365 net     -18,308 ( -18.3%) Sharpe -0.35 PF  0.92  fees     38,332 gas     2,833 swap    1,319 IL    -52,238 rebal    330 inpos 311 noLP  54
+    2026: n=251 net     -11,140 ( -11.1%) Sharpe -0.38 PF  0.91  fees      8,147 gas       261 swap      401 IL    -12,695 rebal    189 inpos 185 noLP  66
+
+cartea_g2e-04_daily [TYPICAL] restart        n= 1950  Sharpe  -0.27 [ -1.17, +0.63]  PF  0.952 [ 0.831, 1.090]  FAIL  (1s) bankrupt-years []
+    2021: n=238 net      -9,614 (  -9.6%) Sharpe -0.19 PF  0.95  fees      3,885 gas    31,620 swap       83 IL     -5,384 rebal    125 inpos 125 noLP 112
+    2022: n=365 net     -55,966 ( -55.5%) Sharpe -1.60 PF  0.73  fees      5,689 gas    23,681 swap       98 IL     -5,726 rebal    236 inpos 236 noLP 129
+    2023: n=365 net     +25,116 ( +25.0%) Sharpe +1.07 PF  1.15  fees      6,948 gas    16,344 swap       92 IL     -5,758 rebal    333 inpos 333 noLP  32
+    2024: n=366 net      +8,211 (  +8.3%) Sharpe +0.41 PF  1.04  fees     10,220 gas    16,905 swap      135 IL    -11,491 rebal    315 inpos 314 noLP  52
+    2025: n=365 net     -15,864 ( -15.8%) Sharpe -0.24 PF  0.93  fees     11,821 gas     2,490 swap      201 IL    -25,269 rebal    313 inpos 311 noLP  54
+    2026: n=251 net      -6,828 (  -6.8%) Sharpe -0.17 PF  0.94  fees      2,872 gas       200 swap       72 IL     -3,483 rebal    185 inpos 185 noLP  66
+
+cartea_g1e-03_daily [TYPICAL] restart        n= 1950  Sharpe  -0.16 [ -1.04, +0.73]  PF  0.969 [ 0.850, 1.105]  FAIL  (1s) bankrupt-years []
+    2021: n=238 net      -7,552 (  -7.6%) Sharpe -0.10 PF  0.96  fees      2,487 gas    31,481 swap       65 IL     -3,512 rebal    125 inpos 125 noLP 112
+    2022: n=365 net     -54,083 ( -53.7%) Sharpe -1.53 PF  0.75  fees      2,854 gas    22,553 swap       59 IL     -3,110 rebal    236 inpos 236 noLP 129
+    2023: n=365 net     +24,178 ( +24.0%) Sharpe +1.04 PF  1.14  fees      3,162 gas    15,836 swap       41 IL     -3,218 rebal    333 inpos 333 noLP  32
+    2024: n=366 net      +9,858 (  +9.9%) Sharpe +0.45 PF  1.04  fees      4,726 gas    15,668 swap       49 IL     -5,243 rebal    314 inpos 314 noLP  52
+    2025: n=365 net      -2,041 (  -2.0%) Sharpe +0.13 PF  0.99  fees      5,755 gas     2,096 swap       51 IL     -6,151 rebal    311 inpos 311 noLP  54
+    2026: n=251 net      -6,663 (  -6.7%) Sharpe -0.16 PF  0.95  fees      1,617 gas       186 swap       35 IL     -2,108 rebal    185 inpos 185 noLP  66
+
+  primary (restart, TYPICAL) vs benchmarks (restart): annualised mean daily excess, 95% block-bootstrap CI
+  vs bench_hold_initial_bundle      n= 1950  excess -360.62% p.a. [-589.76,-182.99]  does NOT beat
+  vs bench_5050_daily_rebalanced    n= 1950  excess -359.77% p.a. [-589.35,-183.71]  does NOT beat
+  vs tau_inf_fullrange              n= 1950  excess -362.85% p.a. [-593.45,-186.18]  does NOT beat
+  vs bench_aave_usdc                n= 1950  excess -357.86% p.a. [-585.34,-177.61]  does NOT beat
+  [short-variance kinship, restart TYPICAL] primary daily returns vs -r^2: corr 0.04808605908166494; vs short DVOL variance-swap daily P&L: corr 0.05164424605724065 (n=1950/1935)
+  [short-variance kinship, restart ZERO_COST] primary daily returns vs -r^2: corr 0.19963424502279142; vs short DVOL variance-swap daily P&L: corr 0.1952091187539915 (n=1950/1935)
+
+  primary (restart, TYPICAL) per-year 95% block-bootstrap gate:
+      2021                                     n=  238  Sharpe  -3.41 [ -5.37, -1.97]  PF  0.014 [ 0.002, 0.033]  FAIL
+      2022                                     n=  365  Sharpe  -1.95 [ -2.77, -1.00]  PF  0.000 [ 0.000, 0.000]  FAIL
+      2023                                     n=  365  Sharpe  -2.53 [ -6.13, -1.55]  PF  0.100 [ 0.006, 0.208]  FAIL
+      2024                                     n=  366  Sharpe  -3.06 [ -4.98, -1.67]  PF  0.049 [ 0.000, 0.071]  FAIL
+      2025                                     n=  365  Sharpe  -1.67 [ -2.87, -1.06]  PF  0.042 [ 0.000, 0.093]  FAIL
+      2026                                     n=  251  Sharpe  -4.44 [ -6.28, -2.99]  PF  0.118 [ 0.030, 0.528]  FAIL

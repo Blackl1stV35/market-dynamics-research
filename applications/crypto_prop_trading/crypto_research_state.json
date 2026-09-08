@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-08T08:15:00Z",
+  "last_updated": "2026-09-08T08:50:00Z",
   "cycles_run": 4,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -125,7 +125,7 @@
   "cycle_4_workflow_id": "wf_63366cb5-592",
   "cycle_4_status": "complete",
   "cycle_5_workflow_id": "wf_1dcb6970-11d",
-  "cycle_5_status": "retrying now (task wj2iv36kl, resumed on run wf_1dcb6970-11d) after user confirmed the connection loss was on their end (\"my mistakes\") and said to resume",
+  "cycle_5_status": "Workflow crashed (StructuredOutput failure in one subagent), but 3 real candidates recovered by hand from disk. 2 clean rejects. 1 pending candidate (wbtc_triangle DEX cyclic arbitrage) never reached adversarial verification before the crash -- verification launched manually (Agent tool, outside the crashed Workflow). Script hardened (safeAgent wrapper) to prevent this failure mode going forward.",
   "coverage_audit_2026_09_08": "User asked whether full crypto-ecosystem exploration (swap chains, other third parties) was complete. Answer at the time: NO -- MEV-adjacent (AMM/swap) and cross-chain-arbitrage angles were surveyed in cycles 2-3 but never produced a TESTED candidate (triage picked other things both times), and oracle-lag / DEX-internal-triangular-arbitrage were never surveyed at all. Cycle 5 launched specifically to close these named gaps.",
   "queued_angle_cycle6": {
     "label": "Smart-contract mechanics modeling for legitimate edges",
@@ -141,5 +141,13 @@
       "source_file": "D:\\Temp\\claude\\d--xauusd-system\\9c564d34-654f-4a6b-bd23-31779955c95a\\scratchpad\\crypto_edge_scan.html",
       "added": "2026-09-08, user request"
     }
+  },
+  "pending_manual_verification": {
+    "candidate": "DEX Cross-Pool Cyclic Arbitrage -- wbtc_triangle arm (USDC->WETH->WBTC->USDC, 0.05%+0.30%+0.30% fee tiers)",
+    "script": "applications/crypto_prop_trading/paper_candidate_dex_cross_pool_cyclic_arbitrage.py",
+    "self_reported_typical": "Sharpe=1.490 CI[0.920,2.012], PF=3.351 CI[1.739,6.418], clears=true, fluke check also passes",
+    "self_reported_pessimistic": "Sharpe=-2.012 CI[-3.122,-1.205], PF=0.250 CI[0.107,0.490] -- complete inversion",
+    "key_open_question": "Is TYPICAL scenario revert_frac=0.5 (vs PESSIMISTIC 1.0) a defensible assumption for a competitive on-chain MEV race, or overly optimistic about winning contested arbitrage opportunities against specialized searchers?",
+    "status": "verification agent launched manually 2026-09-08 (not yet returned)"
   }
 }
