@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-08T05:00:00Z",
+  "last_updated": "2026-09-08T05:10:00Z",
   "cycles_run": 4,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -126,5 +126,11 @@
   "cycle_4_status": "complete",
   "cycle_5_workflow_id": "wf_1dcb6970-11d",
   "cycle_5_status": "running",
-  "coverage_audit_2026_09_08": "User asked whether full crypto-ecosystem exploration (swap chains, other third parties) was complete. Answer at the time: NO -- MEV-adjacent (AMM/swap) and cross-chain-arbitrage angles were surveyed in cycles 2-3 but never produced a TESTED candidate (triage picked other things both times), and oracle-lag / DEX-internal-triangular-arbitrage were never surveyed at all. Cycle 5 launched specifically to close these named gaps."
+  "coverage_audit_2026_09_08": "User asked whether full crypto-ecosystem exploration (swap chains, other third parties) was complete. Answer at the time: NO -- MEV-adjacent (AMM/swap) and cross-chain-arbitrage angles were surveyed in cycles 2-3 but never produced a TESTED candidate (triage picked other things both times), and oracle-lag / DEX-internal-triangular-arbitrage were never surveyed at all. Cycle 5 launched specifically to close these named gaps.",
+  "queued_angle_cycle6": {
+    "label": "Smart-contract mechanics modeling for legitimate edges",
+    "hint": "Deeply model/formalize a specific protocol's deterministic on-chain logic (interest-rate curves, liquidation math, AMM pricing formulas, vault rebalancing/harvest triggers, or similar) well enough to predict its behavior ahead of a public state change, then find a real, backtestable statistical/economic edge from that prediction -- the same category as the already-confirmed Aave/Compound rate-rotation and the AMM-LP angle. SCOPE BOUNDARY, explicit and non-negotiable: this is NOT security-vulnerability/exploit research -- do not search for bugs, reentrancy flaws, or any mechanism whose profit comes from breaking a contract's intended behavior rather than trading around its PUBLIC, INTENDED design. If a candidate under this angle turns out to require exploiting a flaw rather than modeling intended mechanics, reject it on that basis alone, regardless of profitability.",
+    "model_authorization": "User explicitly authorized model:fable as the default for this angle (both survey and test/verify), with discretion to downgrade to opus/sonnet per-candidate if that tier is judged sufficient -- apply the existing difficulty-tag mechanism (modelForCandidate) but default this angles own candidates to tough unless a specific one is clearly simple enough to downgrade.",
+    "queued_by": "user request 2026-09-08, queued for cycle 6 since cycle 5 (wf_1dcb6970-11d) was still running -- do not launch concurrently, respect the RAM/sequential-workflow constraint."
+  }
 }
