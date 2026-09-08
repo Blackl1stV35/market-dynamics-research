@@ -66,6 +66,21 @@ state file, log a KPI row.
 - angles_covered vs. angles_remaining
 - rounds_run_this_cycle
 
+## Standing practice: visualization (added 2026-09-08, user request)
+
+After every cycle completes and its results are reviewed, the orchestrating session updates the
+**Crypto Edge Scan** chart (all candidates plotted by Sharpe vs. profit factor, confirmed ones
+ringed and labeled) with that cycle's newly-tested candidates -- real PF/Sharpe point estimates
+pulled from the actual results JSON/log files, never estimated -- and republishes it to the SAME
+artifact URL each time (an evolving dashboard, not a new chart per round):
+
+- Artifact: https://claude.ai/code/artifact/fb2522cb-fd93-4d82-81d4-8efe16fcf609
+- Source file: `D:\Temp\claude\d--xauusd-system\9c564d34-654f-4a6b-bd23-31779955c95a\scratchpad\crypto_edge_scan.html`
+
+This is a session-orchestrator responsibility, not something the Workflow script itself does --
+workflow scripts have no filesystem or Artifact-tool access (see the comment above `MAX_ROUNDS` in
+the workflow script for the same note at the point it matters).
+
 ## Status
 
 Round 1 (all 8 angles, comprehensive first pass) launched 2026-09-07 as Workflow `wf_3ff9b554-189`.
