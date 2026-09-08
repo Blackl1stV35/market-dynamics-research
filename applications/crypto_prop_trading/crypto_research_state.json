@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-08T08:10:00Z",
+  "last_updated": "2026-09-08T08:15:00Z",
   "cycles_run": 4,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -125,7 +125,7 @@
   "cycle_4_workflow_id": "wf_63366cb5-592",
   "cycle_4_status": "complete",
   "cycle_5_workflow_id": "wf_1dcb6970-11d",
-  "cycle_5_status": "RETRYING (first attempt hit a genuine network/DNS outage -- 9/14 agents failed with ENOTFOUND, zero actual research signal produced, not a real negative result). Retrying via Workflow resumeFromRunId on the same run wf_1dcb6970-11d.",
+  "cycle_5_status": "retrying now (task wj2iv36kl, resumed on run wf_1dcb6970-11d) after user confirmed the connection loss was on their end (\"my mistakes\") and said to resume",
   "coverage_audit_2026_09_08": "User asked whether full crypto-ecosystem exploration (swap chains, other third parties) was complete. Answer at the time: NO -- MEV-adjacent (AMM/swap) and cross-chain-arbitrage angles were surveyed in cycles 2-3 but never produced a TESTED candidate (triage picked other things both times), and oracle-lag / DEX-internal-triangular-arbitrage were never surveyed at all. Cycle 5 launched specifically to close these named gaps.",
   "queued_angle_cycle6": {
     "label": "Smart-contract mechanics modeling for legitimate edges",
