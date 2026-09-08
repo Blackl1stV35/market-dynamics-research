@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-08T09:00:00Z",
+  "last_updated": "2026-09-08T09:10:00Z",
   "cycles_run": 4,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -156,5 +156,7 @@
       "self_reported": "Sharpe=1.49 CI[0.92,2.01], PF=3.35 CI[1.74,6.42], clears=true (but on a non-pre-registered arm, per the gate-flag violation found)",
       "verdict": "REFUTED -- see cycle_5 KPI row 5c for full reasoning"
     }
-  ]
+  ],
+  "cycle_6_workflow_id": "wpz7zt7i2",
+  "cycle_6_status": "running"
 }
