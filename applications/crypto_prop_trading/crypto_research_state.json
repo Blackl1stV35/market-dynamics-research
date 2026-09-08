@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-08T08:50:00Z",
+  "last_updated": "2026-09-08T09:00:00Z",
   "cycles_run": 4,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -111,7 +111,7 @@
     "note": "Opus default, Fable for triage-flagged tough candidates only. Cycle 1 ran fully on the pre-escalation policy (all opus, no tiering) since both revisions landed after it launched."
   },
   "cycle_1_summary": "38 agents, 5.3M tokens, ~9.8h. 8 angles, 3 sub-rounds (fresh literature each), 72 papers surveyed, 11 candidates tested, 0 confirmed (0 even reached Verify -- none cleared the initial CI gate). Highest-quality near-misses: (1) BTC/ETH DVOL variance risk premium -- portfolio Sharpe 0.733 CI[0.113,1.58] PF 1.902 CI[1.102,3.954] failed the fluke check (2021-concentrated); BTC-alone would have cleared but was correctly refused as ex-post asset selection after ETH failed. (2) Order-book depth imbalance (Gould-Bonart queue imbalance) -- the true-tick effect is REAL (OOS AUC 0.858) but economically unreachable: the only affordable historical proxy (Binance's public bookDepth archive, 1% band) retains only -4% to 8% of the true signal's power, and even the true signal's ~0.8bp edge is far below the 12.5-14.7bp real round-trip cost. (3) Funding-rate carry -- the harvestable premium structurally disappeared after 2021 (BTC funding prints >3bp/yr: 329 in 2021 vs 0-73 in 2022-2026). Real bugs caught and fixed during testing: a broken AUC implementation (would have reported zero predictive power for a signal that has real power), an off-by-one in funding-settlement timing, a same-bar stop/re-entry bug, a funding-carry construction artifact (BNB's zero-funding tie-break choice flipping a placebo's sign).",
-  "next_cycle_notes": "STOPPED for user input again -- this confirmation is meaningfully stronger/more robust than cycles 2-3s, and raises a real question (pursue toward paper-trade vs continue broadening) that is the users call, not a mechanical continue like cycle 3 was. Emerging pattern worth flagging: all 3 confirmed candidates are economically modest once benchmarked properly (thin excess-over-venue, decaying, or cash-competitive) -- cryptos well-known carry/basis premia appear substantially arbitraged or never much above the risk-free alternative once real costs and real opportunity-cost benchmarks are used.",
+  "next_cycle_notes": "Cycle 6: (1) PRIORITY -- Aave/Compound protocol-mechanics deepening (already queued, user-reconfirmed interest): more lending protocols, more asset pairs, predictive rate-curve modeling using the deterministic utilization formula. (2) Genuine remaining gap from cycle 5: cross-chain-bridge arbitrage and oracle price-feed lag arbitrage have NEVER reached an actual test after 2 full attempts (both killed by infra failures before getting there, not by a real negative finding) -- carry these forward as real open angles, not closed ones. (3) The DEX-internal-triangular-arbitrage angle IS now genuinely closed (thoroughly tested and REFUTED with concrete, well-evidenced reasons) -- do not re-propose this mechanism without a materially different design (e.g. real tick-liquidity data + an explicit MEV-auction cost model, though the assumption-free cap already failed even before that).",
   "cycle_2_workflow_id": "wf_493d359a-351",
   "cycle_2_status": "complete",
   "cycle_3_workflow_id": "wf_56bc98a9-bff",
@@ -125,7 +125,7 @@
   "cycle_4_workflow_id": "wf_63366cb5-592",
   "cycle_4_status": "complete",
   "cycle_5_workflow_id": "wf_1dcb6970-11d",
-  "cycle_5_status": "Workflow crashed (StructuredOutput failure in one subagent), but 3 real candidates recovered by hand from disk. 2 clean rejects. 1 pending candidate (wbtc_triangle DEX cyclic arbitrage) never reached adversarial verification before the crash -- verification launched manually (Agent tool, outside the crashed Workflow). Script hardened (safeAgent wrapper) to prevent this failure mode going forward.",
+  "cycle_5_status": "COMPLETE. 2 clean rejects (concentrated-liquidity LP, delta-hedged LP+perp incomplete/never finished). DEX cyclic arbitrage wbtc_triangle arm REFUTED after thorough independent verification (see pending_manual_verification, now resolved). Real gap: cross-chain-bridge and oracle-lag angles never reached an actual test after 2 full attempts (both killed by infra failures before getting there) -- carry these forward to cycle 6.",
   "coverage_audit_2026_09_08": "User asked whether full crypto-ecosystem exploration (swap chains, other third parties) was complete. Answer at the time: NO -- MEV-adjacent (AMM/swap) and cross-chain-arbitrage angles were surveyed in cycles 2-3 but never produced a TESTED candidate (triage picked other things both times), and oracle-lag / DEX-internal-triangular-arbitrage were never surveyed at all. Cycle 5 launched specifically to close these named gaps.",
   "queued_angle_cycle6": {
     "label": "Smart-contract mechanics modeling for legitimate edges",
@@ -148,6 +148,13 @@
     "self_reported_typical": "Sharpe=1.490 CI[0.920,2.012], PF=3.351 CI[1.739,6.418], clears=true, fluke check also passes",
     "self_reported_pessimistic": "Sharpe=-2.012 CI[-3.122,-1.205], PF=0.250 CI[0.107,0.490] -- complete inversion",
     "key_open_question": "Is TYPICAL scenario revert_frac=0.5 (vs PESSIMISTIC 1.0) a defensible assumption for a competitive on-chain MEV race, or overly optimistic about winning contested arbitrage opportunities against specialized searchers?",
-    "status": "verification agent launched manually 2026-09-08 (not yet returned)"
-  }
+    "status": "RESOLVED 2026-09-08: REFUTED. Numbers reproduce exactly (no arithmetic bug) but 4 concrete disqualifying issues found: (1) size cap extrapolates into unobserved tick-liquidity ranges, assumption-free variant fails; (2) /usr/bin/bash charged for the MEV builder-auction bid needed to actually win a contested arb; (3) revert_frac=0.5 was never measured -- real on-chain measurement (114k receipts) puts the breakeven at ~0.72, landing on the failing side; (4) extreme concentration (top 25/586 trades = 78.7% of 5yr net). Also found a real pre-registration violation: the scripts own gate config flag was never enforced in code, so a non-pre-registered arm (wbtc_triangle) got the CONFIRMED label instead of the actual pre-registered primary arm (which failed). No second verification needed -- dispositive."
+  },
+  "confirmed_candidates_refuted_on_reverify": [
+    {
+      "name": "DEX Cross-Pool Cyclic Arbitrage -- wbtc_triangle arm",
+      "self_reported": "Sharpe=1.49 CI[0.92,2.01], PF=3.35 CI[1.74,6.42], clears=true (but on a non-pre-registered arm, per the gate-flag violation found)",
+      "verdict": "REFUTED -- see cycle_5 KPI row 5c for full reasoning"
+    }
+  ]
 }
