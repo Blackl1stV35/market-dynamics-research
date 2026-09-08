@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-08T04:15:00Z",
+  "last_updated": "2026-09-08T05:00:00Z",
   "cycles_run": 4,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -11,7 +11,23 @@
     "On-chain / network-activity-derived signals",
     "Crypto-specific momentum/trend-following",
     "Options skew / term-structure relative-value trades",
-    "Order-book-depth / short-horizon microstructure strategies"
+    "Order-book-depth / short-horizon microstructure strategies",
+    "DeFi lending-rate / yield arbitrage",
+    "Stablecoin depeg mean-reversion",
+    "Cross-chain / bridge price arbitrage (surveyed, never tested -- gap)",
+    "BTC-specific volatility risk premium replication",
+    "DeFi liquidation-cascade / cascade-timing strategies",
+    "MEV-adjacent searcher-observable strategies (surveyed, never tested -- gap)",
+    "Cross-sectional crypto factor strategies",
+    "Order-book microstructure -- richer data source check",
+    "Crypto closed-end-fund / ETF premium-discount arbitrage",
+    "Futures term-structure / calendar-spread trades",
+    "Crypto-vs-traditional-market lead-lag",
+    "Crypto-specific weekend / session-time seasonality",
+    "AMM/DEX liquidity-provision strategy (cycle 5)",
+    "Cross-chain bridge arbitrage retry (cycle 5)",
+    "Oracle price-feed lag arbitrage (cycle 5)",
+    "DEX-internal triangular/cross-pool arbitrage (cycle 5)"
   ],
   "candidates_tried_names": [
     "Delta-Neutral Perpetual Funding Carry",
@@ -107,5 +123,8 @@
     "Order-book microstructure -- richer data source check"
   ],
   "cycle_4_workflow_id": "wf_63366cb5-592",
-  "cycle_4_status": "complete"
+  "cycle_4_status": "complete",
+  "cycle_5_workflow_id": "wf_1dcb6970-11d",
+  "cycle_5_status": "running",
+  "coverage_audit_2026_09_08": "User asked whether full crypto-ecosystem exploration (swap chains, other third parties) was complete. Answer at the time: NO -- MEV-adjacent (AMM/swap) and cross-chain-arbitrage angles were surveyed in cycles 2-3 but never produced a TESTED candidate (triage picked other things both times), and oracle-lag / DEX-internal-triangular-arbitrage were never surveyed at all. Cycle 5 launched specifically to close these named gaps."
 }
