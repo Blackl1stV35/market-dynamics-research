@@ -1,0 +1,291 @@
+==============================================================================================================
+Chainlink Staleness-Window Capture on an Oracle-Priced Venue -- measurement + realism gate + bounded P&L
+run started 2026-09-09 02:00:05 UTC   argv=[]
+[PRE-REGISTRATION] {"span": ["2024-01-01", "2026-09-08"], "theta_documented": {"arbitrum/ETH": 0.0005, "arbitrum/BTC": 0.0005, "optimism/ETH": 0.0015, "optimism/BTC": 0.001, "base/ETH": 0.0015, "base/BTC": 0.001}, "theta_sweep": [0.0005, 0.001, 0.0025, 0.005, 0.01], "latencies_s": [0, 15, 60], "notional_usd": 10000.0, "fee_side": 0.001, "spread_side": 0.0, "borrow_per_hour": 0.0001, "exec_fee_eth": [[0, 0.00018], [1751328000, 2e-05]], "headline_scenario": "TYPICAL", "headline_latency_s": 15, "boot_block_days": 1, "boot_block_days_robust": 30, "boot_B": 5000, "seed": 20260909, "ppy": 365}
+==============================================================================================================
+
+[REALISM GATE] -- resolved BEFORE any P&L.  Venue must execute at the on-chain aggregator answer over the traded sample.
+  Candidate venue: GMX v1 on Arbitrum One (Vault 0x489ee077994B6658eAfA855C308275EAd8097C4A, VaultPriceFeed 0x2d68011bca022ed0e474264145f46cc4de96a002, PositionRouter 0xb87a436B93fFE9D75c5cFA7bAcFff96430b09868).
+  Reads the SAME public proxies used here: VaultPriceFeed.priceFeeds(WETH) = 0x639fe6ab55c921f74e7fac1ee960c0b6293ba612, priceFeeds(WBTC) = 0x6ce185860a4963106506c203335a2910413708e9 (live read 2026-09-08T21:37:29Z).
+  Execution-price mechanism (gmx-io/gmx-contracts VaultPriceFeed.sol + FastPriceFeed.sol, GitHub master fetched 2026-09-09):
+    VaultPriceFeed.getPrice -> getPrimaryPrice (Chainlink) then, if isSecondaryPriceEnabled, FastPriceFeed.getPrice(token, ref, max):
+      * keeper price fresher than priceDuration (300 s) and within maxDeviationBasisPoints -> returns the KEEPER price (fresh multi-CEX median)
+      * keeper price older than priceDuration -> Chainlink ref +/- spreadBasisPointsIfInactive; older than maxPriceUpdateDelay -> +/- spreadBasisPointsIfChainError
+    Keepers call setPricesWith*AndExecute: fresh prices are written and pending PositionRouter requests executed IN THE SAME TX.
+  On-chain regime history (gmx_v1_regime.json, eth_call at dated heights; gmx_v1_position_router_probe.json):
+    2024-01-01T21:39:42  isSecondaryPriceEnabled=1  isSwapEnabled=1  keeper lastUpdatedAt age=96 s (priceDuration=300, spreadIfInactive=20 bps)
+    2024-06-29T16:13:28  isSecondaryPriceEnabled=1  isSwapEnabled=1  keeper lastUpdatedAt age=22 s (priceDuration=300, spreadIfInactive=20 bps)
+    2025-01-01T21:54:22  isSecondaryPriceEnabled=1  isSwapEnabled=1  keeper lastUpdatedAt age=136 s (priceDuration=300, spreadIfInactive=20 bps)
+    2025-07-04T01:25:08  isSecondaryPriceEnabled=1  isSwapEnabled=1  keeper lastUpdatedAt age=62 s (priceDuration=300, spreadIfInactive=20 bps)
+    2025-07-18T12:56:48  isSecondaryPriceEnabled=1  isSwapEnabled=0  keeper lastUpdatedAt age=42 s (priceDuration=300, spreadIfInactive=20 bps)
+    2025-08-16T10:36:33  isSecondaryPriceEnabled=1  isSwapEnabled=0  keeper lastUpdatedAt age=87 s (priceDuration=300, spreadIfInactive=20 bps)
+    2025-10-01T16:32:33  isSecondaryPriceEnabled=1  isSwapEnabled=0  keeper lastUpdatedAt age=87 s (priceDuration=300, spreadIfInactive=20 bps)
+    2025-12-30T06:48:37  isSecondaryPriceEnabled=0  isSwapEnabled=0  keeper lastUpdatedAt age=743376 s (priceDuration=300, spreadIfInactive=20 bps)
+    2026-03-29T20:41:23  isSecondaryPriceEnabled=0  isSwapEnabled=0  keeper lastUpdatedAt age=3446041 s (priceDuration=300, spreadIfInactive=20 bps)
+    2026-06-30T17:46:34  isSecondaryPriceEnabled=0  isSwapEnabled=0  keeper lastUpdatedAt age=1129145 s (priceDuration=300, spreadIfInactive=20 bps)
+    2026-08-30T16:17:06  isSecondaryPriceEnabled=0  isSwapEnabled=0  keeper lastUpdatedAt age=6394177 s (priceDuration=300, spreadIfInactive=20 bps)
+    secondary (keeper) feed DISABLED at block 411148886 = 2025-12-16T06:14:53+00:00 -> only from then on does the vault price at the raw Chainlink answer.
+    PositionRouter @ 2024-01-01                  : increase requests processed = 762,420  decrease = 475,417  minExecutionFee = 1.8e-04 ETH  minBlockDelayKeeper = 0  minTimeDelayPublic = 180 s  Vault.isSwapEnabled = 1  marginFeeBps(at rest) = 40
+    PositionRouter @ 2025-07-01                  : increase requests processed = 842,049  decrease = 533,401  minExecutionFee = 2.0e-05 ETH  minBlockDelayKeeper = 0  minTimeDelayPublic = 180 s  Vault.isSwapEnabled = 1  marginFeeBps(at rest) = 40
+    PositionRouter @ secondary_disabled_2025-12-16: increase requests processed = 842,538  decrease = 533,811  minExecutionFee = 2.0e-05 ETH  minBlockDelayKeeper = 0  minTimeDelayPublic = 180 s  Vault.isSwapEnabled = 0  marginFeeBps(at rest) = 10
+    PositionRouter @ 2026-03-01                  : increase requests processed = 842,645  decrease = 539,297  minExecutionFee = 2.0e-05 ETH  minBlockDelayKeeper = 0  minTimeDelayPublic = 180 s  Vault.isSwapEnabled = 0  marginFeeBps(at rest) = 10
+    PositionRouter @ 2026-06-01                  : increase requests processed = 842,739  decrease = 539,340  minExecutionFee = 2.0e-05 ETH  minBlockDelayKeeper = 0  minTimeDelayPublic = 180 s  Vault.isSwapEnabled = 0  marginFeeBps(at rest) = 10
+    PositionRouter @ head                        : increase requests processed = 842,754  decrease = 539,340  minExecutionFee = 2.0e-05 ETH  minBlockDelayKeeper = 0  minTimeDelayPublic = 180 s  Vault.isSwapEnabled = 0  marginFeeBps(at rest) = 10
+    -> increase-position requests: 79,629 in 2024-01-01..2025-07-01 (~146/day), 489 in 2025-07-01..2025-12-16, 216 in 2025-12-16..2026-09-08 (~0.8/day).
+  Public record: GMX disabled V1 trading and GLP mint/redeem on Arbitrum and Avalanche after the 2025-07-09 GLP exploit (GMX_IO, X, 2025-07-10, https://x.com/GMX_IO/status/1943336664102756471; The Block 2025-07-09 'Hacker drains $42 million'); on-chain Vault.isSwapEnabled 1 -> 0 between 2025-07-04 and 2025-07-18 agrees.
+  VERDICT: no documented 2024-2026 period on any of the three chains in which a trader could execute at the stale on-chain answer:
+    regime A (2024-01-01..2025-12-16): the vault executed at the KEEPER price, not the stale answer  -> fails the gate;
+    regime B (2025-12-16..2026-09-08): priced at raw Chainlink, but trading disabled and effectively dead   -> fails the gate.
+  => monetisation is NOT_TESTABLE.  Everything below is (i) the MEASUREMENT of staleness deviations / durations / gross capturable gap,
+     and (ii) a BOUNDING exercise on a HYPOTHETICAL stale-answer venue with GMX v1's documented fee schedule -- NOT a tradeable P&L.
+
+[1] Data
+  USDC/USDT hourly reference: 63,711 bars 2018-12-15 03:59:59 .. 2026-09-07 16:59:59
+  Binance ETHUSDT 1m: 1,413,414 bars 2024-01-01 00:00:00 .. 2026-09-08 12:53:00 (contiguous, asserted)
+  Binance BTCUSDT 1m: 1,413,414 bars 2024-01-01 00:00:00 .. 2026-09-08 12:53:00 (contiguous, asserted)
+  arbitrum/ETH: proxy 0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612  812,808 AnswerUpdated  2024-01-01 00:03:04 .. 2026-09-08 12:47:55  phases [1, 2]
+      phase 2 switch @ block 448719146 = 2026-04-03 20:17:32: proxy answer jump +1.30 bps (new aggregator's last pre-switch answer (round 11266, 2026-04-03 20:15:58))
+  arbitrum/BTC: proxy 0x6ce185860a4963106506C203335A2910413708e9  582,067 AnswerUpdated  2024-01-01 00:00:59 .. 2026-09-08 12:48:33  phases [1, 2]
+      phase 2 switch @ block 453161771 = 2026-04-16 17:07:32: proxy answer jump -1.73 bps (new aggregator's last pre-switch answer (round 937, 2026-04-16 17:07:07))
+  optimism/ETH: proxy 0x13e3Ee699D1909E989722E753853AE30b17e08c5  288,397 AnswerUpdated  2024-01-01 00:04:25 .. 2026-09-08 12:41:31  phases [1, 2]
+      phase 2 switch @ block 154915107 = 2026-07-30 16:29:51: proxy answer jump -0.21 bps (new aggregator's last pre-switch answer (round 2826, 2026-07-30 16:20:43))
+  optimism/BTC: proxy 0xD702DD976Fb76Fffc2D3963D037dfDae5b04E593  322,345 AnswerUpdated  2024-01-01 00:01:13 .. 2026-09-08 12:41:21  phases [1, 2]
+      phase 2 switch @ block 154915315 = 2026-07-30 16:36:47: proxy answer jump +3.21 bps (new aggregator's last pre-switch answer (round 3029, 2026-07-30 16:21:39))
+  base    /ETH: proxy 0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70  234,866 AnswerUpdated  2024-01-01 00:03:55 .. 2026-09-08 13:22:09  phases [1, 2, 3]
+      phase 2 switch @ block 44229243 = 2026-04-03 20:23:53: proxy answer jump -1.41 bps (new aggregator's last pre-switch answer (round 3190, 2026-04-03 20:08:23))
+      phase 3 switch @ block 50530334 = 2026-08-27 17:00:15: proxy answer jump +12.05 bps (new aggregator's last pre-switch answer (round 222, 2026-08-27 16:49:01))
+  base    /BTC: proxy 0x64c911996d3c6ac71f9b455b1e8e7266bcbd848f  226,386 AnswerUpdated  2024-04-17 16:09:07 .. 2026-09-08 13:21:35  phases [1, 2, 3]
+      phase 2 switch @ block 44229243 = 2026-04-03 20:23:53: proxy answer jump +1.44 bps (new aggregator's last pre-switch answer (round 4219, 2026-04-03 20:03:57))
+      phase 3 switch @ block 50530334 = 2026-08-27 17:00:15: proxy answer jump -2.07 bps (new aggregator's last pre-switch answer (round 272, 2026-08-27 16:56:45))
+
+[2] MEASUREMENT -- update cadence, measured vs documented threshold, minute-grid deviation of Binance (USD-deflated) vs stale answer
+  arbitrum/ETH: updates 812,808  gap median 60s p90 211s  heartbeat~751s | threshold measured 5.13 bps vs documented 5 bps  by-year {2024: 5.10, 2025: 5.14, 2026: 5.15}
+             minute grid 1,413,404 min: |d_usd| p50 4.16 p90 11.16 p99 24.14 max 711.4 bps; minutes >= theta_doc: 41.90% (raw USDT: 55.53%); staleness age p50 66s p90 294s; USDT basis |1/q-1| mean 4.26 bps p90 9.09 max 44.2; mean d raw -1.41 -> usd -2.23 bps
+  arbitrum/BTC: updates 582,067  gap median 90s p90 330s  heartbeat~1231s | threshold measured 5.07 bps vs documented 5 bps  by-year {2024: 5.07, 2025: 5.05, 2026: 5.10}
+             minute grid 1,413,408 min: |d_usd| p50 3.77 p90 9.53 p99 18.89 max 337.4 bps; minutes >= theta_doc: 37.14% (raw USDT: 53.66%); staleness age p50 100s p90 488s; USDT basis |1/q-1| mean 4.26 bps p90 9.09 max 44.2; mean d raw -1.46 -> usd -2.28 bps
+  optimism/ETH: updates 288,397  gap median 154s p90 854s  heartbeat~1212s | threshold measured 15.14 bps vs documented 15 bps  by-year {2024: 15.13, 2025: 15.15, 2026: 15.14}
+             minute grid 1,413,397 min: |d_usd| p50 5.61 p90 13.67 p99 21.52 max 1167.3 bps; minutes >= theta_doc: 7.01% (raw USDT: 11.89%); staleness age p50 239s p90 837s; USDT basis |1/q-1| mean 4.26 bps p90 9.09 max 44.2; mean d raw -1.35 -> usd -2.17 bps
+  optimism/BTC: updates 322,345  gap median 132s p90 750s  heartbeat~1212s | threshold measured 10.10 bps vs documented 10 bps  by-year {2024: 10.10, 2025: 10.09, 2026: 10.11}
+             minute grid 1,413,400 min: |d_usd| p50 4.28 p90 10.38 p99 16.45 max 293.5 bps; minutes >= theta_doc: 11.31% (raw USDT: 21.95%); staleness age p50 221s p90 819s; USDT basis |1/q-1| mean 4.26 bps p90 9.09 max 44.2; mean d raw -1.43 -> usd -2.25 bps
+  base    /ETH: updates 234,866  gap median 210s p90 1050s  heartbeat~1232s | threshold measured 15.22 bps vs documented 15 bps  by-year {2024: 15.22, 2025: 15.23, 2026: 15.22}
+             minute grid 1,413,411 min: |d_usd| p50 6.20 p90 15.72 p99 28.68 max 876.7 bps; minutes >= theta_doc: 11.52% (raw USDT: 15.92%); staleness age p50 263s p90 871s; USDT basis |1/q-1| mean 4.26 bps p90 9.09 max 44.2; mean d raw -1.40 -> usd -2.22 bps
+  base    /BTC: updates 226,386  gap median 180s p90 960s  heartbeat~1232s | threshold measured 10.16 bps vs documented 10 bps  by-year {2024: 10.16, 2025: 10.14, 2026: 10.17}
+             minute grid 1,258,365 min: |d_usd| p50 4.71 p90 11.83 p99 21.23 max 491.9 bps; minutes >= theta_doc: 16.00% (raw USDT: 25.18%); staleness age p50 249s p90 861s; USDT basis |1/q-1| mean 4.18 bps p90 9.01 max 44.2; mean d raw -1.45 -> usd -2.49 bps
+
+[3] RULE RUNS -- gross capturable gap per latency arm (measurement) and net P&L per cost scenario (hypothetical venue)
+  arbitrum/ETH|theta=5bps|L=0              trades 439,405 (cand  592,265, straddle 2) gross mean +6.53 med +6.99 bps win 82.6% hold p50 31s updWithinL 0% | fresh-fill gross -0.72 | OPTIMISTIC: net -13.47bps Sh -58.42 PF 0.000
+  arbitrum/ETH|theta=5bps|L=15             trades 380,742 (cand  592,265, straddle 2) gross mean +4.21 med +6.27 bps win 70.9% hold p50 54s updWithinL 26% | fresh-fill gross -0.75 | TYPICAL: net -16.46bps Sh -55.22 PF 0.000  PESSIMISTIC: net -21.43bps Sh -54.30 PF 0.000
+  arbitrum/ETH|theta=5bps|L=60             trades 243,873 (cand  592,265, straddle 0) gross mean +0.77 med +1.33 bps win 53.0% hold p50 113s updWithinL 68% | fresh-fill gross -0.02 | 
+  arbitrum/ETH|theta=10bps|L=0             trades 175,310 (cand  184,890, straddle 0) gross mean +10.63 med +9.21 bps win 94.0% hold p50 16s updWithinL 0% | fresh-fill gross -0.46 | OPTIMISTIC: net -9.37bps Sh -26.26 PF 0.000
+  arbitrum/ETH|theta=10bps|L=15            trades 158,839 (cand  184,890, straddle 0) gross mean +6.10 med +7.36 bps win 74.2% hold p50 39s updWithinL 46% | fresh-fill gross -0.79 | TYPICAL: net -14.59bps Sh -28.47 PF 0.000  PESSIMISTIC: net -21.48bps Sh -28.52 PF 0.000
+  arbitrum/ETH|theta=10bps|L=60            trades 115,977 (cand  184,890, straddle 0) gross mean +0.81 med +0.59 bps win 51.5% hold p50 102s updWithinL 90% | fresh-fill gross +0.03 | 
+  arbitrum/ETH|theta=15bps|L=0             trades  61,629 (cand   62,409, straddle 0) gross mean +15.84 med +13.50 bps win 97.7% hold p50 13s updWithinL 0% | fresh-fill gross -0.23 | OPTIMISTIC: net -4.16bps Sh -11.13 PF 0.055
+  arbitrum/ETH|theta=15bps|L=15            trades  58,112 (cand   62,409, straddle 0) gross mean +8.37 med +9.22 bps win 73.9% hold p50 37s updWithinL 58% | fresh-fill gross -0.79 | TYPICAL: net -12.34bps Sh -17.88 PF 0.001  PESSIMISTIC: net -21.50bps Sh -18.41 PF 0.000
+  arbitrum/ETH|theta=15bps|L=60            trades  45,796 (cand   62,409, straddle 0) gross mean +1.05 med +0.41 bps win 51.0% hold p50 92s updWithinL 97% | fresh-fill gross +0.28 | 
+  arbitrum/ETH|theta=25bps|L=0             trades  12,523 (cand   12,648, straddle 0) gross mean +27.57 med +23.90 bps win 98.9% hold p50 11s updWithinL 0% | fresh-fill gross -0.16 | OPTIMISTIC: net +7.57bps Sh +7.11 PF 32.132
+  arbitrum/ETH|theta=25bps|L=15            trades  12,170 (cand   12,648, straddle 0) gross mean +13.77 med +13.36 bps win 73.5% hold p50 36s updWithinL 66% | fresh-fill gross -0.89 | TYPICAL: net -6.91bps Sh -7.71 PF 0.143  PESSIMISTIC: net -21.57bps Sh -11.73 PF 0.000
+  arbitrum/ETH|theta=25bps|L=60            trades  10,169 (cand   12,648, straddle 0) gross mean +1.98 med +0.38 bps win 50.8% hold p50 80s updWithinL 99% | fresh-fill gross +0.67 | 
+  arbitrum/ETH|theta=50bps|L=0             trades   1,357 (cand    1,384, straddle 0) gross mean +57.22 med +50.20 bps win 98.7% hold p50 11s updWithinL 0% | fresh-fill gross -0.39 | OPTIMISTIC: net +37.22bps Sh +5.19 PF 311.913
+  arbitrum/ETH|theta=50bps|L=15            trades   1,324 (cand    1,384, straddle 0) gross mean +29.62 med +25.66 bps win 74.4% hold p50 35s updWithinL 64% | fresh-fill gross -1.58 | TYPICAL: net +8.94bps Sh +1.95 PF 2.355  PESSIMISTIC: net -22.26bps Sh -6.26 PF 0.010
+  arbitrum/ETH|theta=50bps|L=60            trades   1,134 (cand    1,384, straddle 0) gross mean +4.18 med -0.33 bps win 49.7% hold p50 76s updWithinL 98% | fresh-fill gross +1.14 | 
+  arbitrum/ETH|theta=100bps|L=0            trades     187 (cand      190, straddle 0) gross mean +111.10 med +96.86 bps win 98.4% hold p50 12s updWithinL 0% | fresh-fill gross -0.77 | OPTIMISTIC: net +91.10bps Sh +2.92 PF inf
+  arbitrum/ETH|theta=100bps|L=15           trades     182 (cand      190, straddle 0) gross mean +64.86 med +58.90 bps win 76.9% hold p50 34s updWithinL 57% | fresh-fill gross -4.25 | TYPICAL: net +44.15bps Sh +1.90 PF 5.007  PESSIMISTIC: net -24.96bps Sh -2.96 PF 0.030
+  arbitrum/ETH|theta=100bps|L=60           trades     152 (cand      190, straddle 0) gross mean +1.18 med -1.41 bps win 48.0% hold p50 79s updWithinL 97% | fresh-fill gross -9.40 | 
+  arbitrum/BTC|theta=5bps|L=0              trades 325,207 (cand  524,917, straddle 1) gross mean +5.55 med +6.45 bps win 81.0% hold p50 40s updWithinL 0% | fresh-fill gross -0.71 | OPTIMISTIC: net -14.45bps Sh -47.99 PF 0.000
+  arbitrum/BTC|theta=5bps|L=15             trades 285,458 (cand  524,917, straddle 1) gross mean +3.71 med +5.93 bps win 71.1% hold p50 67s updWithinL 22% | fresh-fill gross -0.67 | TYPICAL: net -16.99bps Sh -46.12 PF 0.000  PESSIMISTIC: net -21.37bps Sh -44.78 PF 0.000
+  arbitrum/BTC|theta=5bps|L=60             trades 196,440 (cand  524,917, straddle 1) gross mean +0.90 med +2.72 bps win 54.9% hold p50 134s updWithinL 58% | fresh-fill gross -0.05 | 
+  arbitrum/BTC|theta=10bps|L=0             trades 112,640 (cand  122,494, straddle 1) gross mean +9.37 med +8.36 bps win 93.8% hold p50 17s updWithinL 0% | fresh-fill gross -0.49 | OPTIMISTIC: net -10.63bps Sh -22.53 PF 0.000
+  arbitrum/BTC|theta=10bps|L=15            trades 102,217 (cand  122,494, straddle 1) gross mean +5.41 med +6.79 bps win 75.0% hold p50 42s updWithinL 43% | fresh-fill gross -0.74 | TYPICAL: net -15.32bps Sh -23.95 PF 0.000  PESSIMISTIC: net -21.48bps Sh -23.67 PF 0.000
+  arbitrum/BTC|theta=10bps|L=60            trades  78,617 (cand  122,494, straddle 1) gross mean +0.73 med +1.14 bps win 52.5% hold p50 113s updWithinL 87% | fresh-fill gross -0.06 | 
+  arbitrum/BTC|theta=15bps|L=0             trades  31,729 (cand   32,210, straddle 0) gross mean +14.60 med +12.77 bps win 97.7% hold p50 13s updWithinL 0% | fresh-fill gross -0.22 | OPTIMISTIC: net -5.40bps Sh -10.74 PF 0.020
+  arbitrum/BTC|theta=15bps|L=15            trades  29,997 (cand   32,210, straddle 0) gross mean +7.53 med +8.57 bps win 74.4% hold p50 38s updWithinL 59% | fresh-fill gross -0.75 | TYPICAL: net -13.24bps Sh -14.12 PF 0.000  PESSIMISTIC: net -21.52bps Sh -14.35 PF 0.000
+  arbitrum/BTC|theta=15bps|L=60            trades  24,583 (cand   32,210, straddle 0) gross mean +0.90 med +0.67 bps win 51.5% hold p50 97s updWithinL 97% | fresh-fill gross +0.09 | 
+  arbitrum/BTC|theta=25bps|L=0             trades   5,064 (cand    5,105, straddle 0) gross mean +26.18 med +23.32 bps win 98.8% hold p50 11s updWithinL 0% | fresh-fill gross -0.12 | OPTIMISTIC: net +6.18bps Sh +5.74 PF 12.193
+  arbitrum/BTC|theta=25bps|L=15            trades   4,923 (cand    5,105, straddle 0) gross mean +12.33 med +12.13 bps win 73.5% hold p50 36s updWithinL 65% | fresh-fill gross -1.02 | TYPICAL: net -8.44bps Sh -6.68 PF 0.094  PESSIMISTIC: net -21.79bps Sh -8.57 PF 0.000
+  arbitrum/BTC|theta=25bps|L=60            trades   4,199 (cand    5,105, straddle 0) gross mean +2.26 med +1.45 bps win 52.8% hold p50 82s updWithinL 99% | fresh-fill gross +1.10 | 
+  arbitrum/BTC|theta=50bps|L=0             trades     466 (cand      471, straddle 0) gross mean +53.55 med +48.02 bps win 98.5% hold p50 12s updWithinL 0% | fresh-fill gross -0.16 | OPTIMISTIC: net +33.55bps Sh +4.57 PF 253.565
+  arbitrum/BTC|theta=50bps|L=15            trades     456 (cand      471, straddle 0) gross mean +23.36 med +21.82 bps win 71.7% hold p50 35s updWithinL 62% | fresh-fill gross -2.15 | TYPICAL: net +2.59bps Sh +0.74 PF 1.332  PESSIMISTIC: net -22.92bps Sh -5.04 PF 0.008
+  arbitrum/BTC|theta=50bps|L=60            trades     374 (cand      471, straddle 0) gross mean +2.32 med -0.27 bps win 49.5% hold p50 75s updWithinL 98% | fresh-fill gross -0.02 | 
+  arbitrum/BTC|theta=100bps|L=0            trades      64 (cand       65, straddle 0) gross mean +97.17 med +95.18 bps win 100.0% hold p50 13s updWithinL 0% | fresh-fill gross -0.43 | OPTIMISTIC: net +77.17bps Sh +2.57 PF 224.062
+  arbitrum/BTC|theta=100bps|L=15           trades      62 (cand       65, straddle 0) gross mean +30.10 med +25.38 bps win 62.9% hold p50 35s updWithinL 65% | fresh-fill gross -0.12 | TYPICAL: net +9.41bps Sh +0.59 PF 1.544  PESSIMISTIC: net -20.81bps Sh -1.55 PF 0.204
+  arbitrum/BTC|theta=100bps|L=60           trades      55 (cand       65, straddle 0) gross mean +14.61 med +8.45 bps win 58.2% hold p50 73s updWithinL 96% | fresh-fill gross -4.00 | 
+  optimism/ETH|theta=5bps|L=0              trades 225,645 (cand  773,588, straddle 2) gross mean +7.44 med +15.71 bps win 70.6% hold p50 135s updWithinL 0% | fresh-fill gross -2.38 | OPTIMISTIC: net -12.56bps Sh -46.33 PF 0.000
+  optimism/ETH|theta=5bps|L=15             trades 206,288 (cand  773,588, straddle 2) gross mean +5.48 med +15.45 bps win 65.4% hold p50 161s updWithinL 12% | fresh-fill gross -1.71 | TYPICAL: net -15.24bps Sh -42.07 PF 0.000  PESSIMISTIC: net -22.43bps Sh -44.66 PF 0.000
+  optimism/ETH|theta=5bps|L=60             trades 159,794 (cand  773,588, straddle 2) gross mean +3.18 med +15.02 bps win 59.0% hold p50 237s updWithinL 29% | fresh-fill gross -0.09 | 
+  optimism/ETH|theta=10bps|L=0             trades 161,850 (cand  326,731, straddle 2) gross mean +11.03 med +16.04 bps win 81.0% hold p50 75s updWithinL 0% | fresh-fill gross -2.82 | OPTIMISTIC: net -8.97bps Sh -42.01 PF 0.000
+  optimism/ETH|theta=10bps|L=15            trades 145,016 (cand  326,731, straddle 2) gross mean +7.21 med +15.60 bps win 70.5% hold p50 131s updWithinL 22% | fresh-fill gross -2.01 | TYPICAL: net -13.52bps Sh -37.46 PF 0.000  PESSIMISTIC: net -22.73bps Sh -44.42 PF 0.000
+  optimism/ETH|theta=10bps|L=60            trades 116,896 (cand  326,731, straddle 2) gross mean +3.82 med +15.07 bps win 60.7% hold p50 217s updWithinL 44% | fresh-fill gross +0.01 | 
+  optimism/ETH|theta=15bps|L=0             trades  75,118 (cand   99,095, straddle 0) gross mean +14.26 med +16.48 bps win 88.8% hold p50 25s updWithinL 0% | fresh-fill gross -2.48 | OPTIMISTIC: net -5.74bps Sh -23.87 PF 0.001
+  optimism/ETH|theta=15bps|L=15            trades  68,277 (cand   99,095, straddle 0) gross mean +6.87 med +15.60 bps win 68.9% hold p50 105s updWithinL 41% | fresh-fill gross -1.86 | TYPICAL: net -13.86bps Sh -28.79 PF 0.000  PESSIMISTIC: net -22.59bps Sh -31.12 PF 0.000
+  optimism/ETH|theta=15bps|L=60            trades  59,707 (cand   99,095, straddle 0) gross mean +3.05 med +14.66 bps win 57.9% hold p50 199s updWithinL 64% | fresh-fill gross +0.11 | 
+  optimism/ETH|theta=25bps|L=0             trades   5,752 (cand    5,995, straddle 0) gross mean +24.50 med +22.41 bps win 96.6% hold p50 5s updWithinL 0% | fresh-fill gross -0.81 | OPTIMISTIC: net +4.50bps Sh +7.28 PF 9.775
+  optimism/ETH|theta=25bps|L=15            trades   5,575 (cand    5,995, straddle 0) gross mean +3.31 med +15.04 bps win 52.9% hold p50 65s updWithinL 89% | fresh-fill gross -1.95 | TYPICAL: net -17.43bps Sh -11.40 PF 0.018  PESSIMISTIC: net -22.69bps Sh -10.76 PF 0.002
+  optimism/ETH|theta=25bps|L=60            trades   5,127 (cand    5,995, straddle 0) gross mean +1.30 med -0.05 bps win 49.9% hold p50 113s updWithinL 96% | fresh-fill gross +0.65 | 
+  optimism/ETH|theta=50bps|L=0             trades     356 (cand      459, straddle 0) gross mean +50.47 med +48.50 bps win 94.4% hold p50 5s updWithinL 0% | fresh-fill gross -3.84 | OPTIMISTIC: net +30.47bps Sh +4.75 PF 64.677
+  optimism/ETH|theta=50bps|L=15            trades     347 (cand      459, straddle 0) gross mean +14.57 med +15.56 bps win 54.8% hold p50 33s updWithinL 83% | fresh-fill gross -6.30 | TYPICAL: net -6.08bps Sh -0.93 PF 0.648  PESSIMISTIC: net -26.95bps Sh -3.63 PF 0.048
+  optimism/ETH|theta=50bps|L=60            trades     303 (cand      459, straddle 0) gross mean +0.41 med -2.74 bps win 46.9% hold p50 79s updWithinL 94% | fresh-fill gross -6.27 | 
+  optimism/ETH|theta=100bps|L=0            trades      79 (cand      126, straddle 0) gross mean +69.94 med +76.04 bps win 89.9% hold p50 9s updWithinL 0% | fresh-fill gross -16.34 | OPTIMISTIC: net +49.94bps Sh +2.60 PF 283.590
+  optimism/ETH|theta=100bps|L=15           trades      73 (cand      126, straddle 0) gross mean +46.51 med +37.84 bps win 72.6% hold p50 33s updWithinL 63% | fresh-fill gross -19.44 | TYPICAL: net +25.87bps Sh +0.98 PF 2.906  PESSIMISTIC: net -40.08bps Sh -1.52 PF 0.039
+  optimism/ETH|theta=100bps|L=60           trades      58 (cand      126, straddle 0) gross mean +16.69 med +5.83 bps win 55.2% hold p50 79s updWithinL 79% | fresh-fill gross -12.31 | 
+  optimism/BTC|theta=5bps|L=0              trades 219,427 (cand  607,957, straddle 0) gross mean +5.48 med +10.56 bps win 72.6% hold p50 103s updWithinL 0% | fresh-fill gross -1.64 | OPTIMISTIC: net -14.52bps Sh -42.39 PF 0.000
+  optimism/BTC|theta=5bps|L=15             trades 197,839 (cand  607,957, straddle 0) gross mean +3.72 med +10.32 bps win 65.6% hold p50 139s updWithinL 16% | fresh-fill gross -1.20 | TYPICAL: net -17.02bps Sh -40.27 PF 0.000  PESSIMISTIC: net -21.93bps Sh -42.53 PF 0.000
+  optimism/BTC|theta=5bps|L=60             trades 152,492 (cand  607,957, straddle 0) gross mean +1.98 med +9.83 bps win 58.3% hold p50 213s updWithinL 35% | fresh-fill gross -0.07 | 
+  optimism/BTC|theta=10bps|L=0             trades 101,431 (cand  159,926, straddle 0) gross mean +8.48 med +10.92 bps win 84.5% hold p50 39s updWithinL 0% | fresh-fill gross -1.81 | OPTIMISTIC: net -11.52bps Sh -29.17 PF 0.000
+  optimism/BTC|theta=10bps|L=15            trades  92,721 (cand  159,926, straddle 0) gross mean +4.58 med +10.42 bps win 69.2% hold p50 105s updWithinL 33% | fresh-fill gross -1.37 | TYPICAL: net -16.17bps Sh -29.53 PF 0.000  PESSIMISTIC: net -22.11bps Sh -31.76 PF 0.000
+  optimism/BTC|theta=10bps|L=60            trades  78,159 (cand  159,926, straddle 1) gross mean +2.14 med +10.02 bps win 58.7% hold p50 189s updWithinL 56% | fresh-fill gross -0.04 | 
+  optimism/BTC|theta=15bps|L=0             trades  22,388 (cand   24,544, straddle 0) gross mean +11.90 med +12.00 bps win 92.7% hold p50 9s updWithinL 0% | fresh-fill gross -1.07 | OPTIMISTIC: net -8.10bps Sh -11.56 PF 0.001
+  optimism/BTC|theta=15bps|L=15            trades  20,995 (cand   24,544, straddle 0) gross mean +3.08 med +10.32 bps win 61.1% hold p50 83s updWithinL 68% | fresh-fill gross -1.02 | TYPICAL: net -17.75bps Sh -15.15 PF 0.000  PESSIMISTIC: net -21.85bps Sh -14.71 PF 0.000
+  optimism/BTC|theta=15bps|L=60            trades  18,839 (cand   24,544, straddle 0) gross mean +1.05 med +2.10 bps win 53.0% hold p50 145s updWithinL 85% | fresh-fill gross +0.06 | 
+  optimism/BTC|theta=25bps|L=0             trades   1,478 (cand    1,588, straddle 0) gross mean +21.84 med +20.43 bps win 95.0% hold p50 5s updWithinL 0% | fresh-fill gross -0.89 | OPTIMISTIC: net +1.84bps Sh +1.30 PF 1.915
+  optimism/BTC|theta=25bps|L=15            trades   1,439 (cand    1,588, straddle 0) gross mean +2.61 med +2.30 bps win 51.2% hold p50 37s updWithinL 89% | fresh-fill gross -1.97 | TYPICAL: net -18.23bps Sh -5.88 PF 0.019  PESSIMISTIC: net -22.82bps Sh -5.75 PF 0.005
+  optimism/BTC|theta=25bps|L=60            trades   1,277 (cand    1,588, straddle 0) gross mean +1.60 med +0.60 bps win 51.7% hold p50 89s updWithinL 96% | fresh-fill gross +0.75 | 
+  optimism/BTC|theta=50bps|L=0             trades     146 (cand      191, straddle 0) gross mean +36.89 med +41.17 bps win 87.0% hold p50 7s updWithinL 0% | fresh-fill gross -5.80 | OPTIMISTIC: net +16.89bps Sh +3.02 PF 8.071
+  optimism/BTC|theta=50bps|L=15            trades     142 (cand      191, straddle 0) gross mean +9.02 med +0.04 bps win 50.0% hold p50 29s updWithinL 75% | fresh-fill gross -8.47 | TYPICAL: net -11.76bps Sh -1.66 PF 0.299  PESSIMISTIC: net -29.24bps Sh -2.07 PF 0.012
+  optimism/BTC|theta=50bps|L=60            trades     118 (cand      191, straddle 0) gross mean -5.62 med -0.86 bps win 49.2% hold p50 79s updWithinL 86% | fresh-fill gross -16.79 | 
+  optimism/BTC|theta=100bps|L=0            trades      21 (cand       34, straddle 0) gross mean +44.99 med +53.39 bps win 81.0% hold p50 11s updWithinL 0% | fresh-fill gross -40.61 | OPTIMISTIC: net +24.99bps Sh +1.72 PF 62.535
+  optimism/BTC|theta=100bps|L=15           trades      21 (cand       34, straddle 0) gross mean +15.51 med -0.51 bps win 47.6% hold p50 29s updWithinL 52% | fresh-fill gross -44.40 | TYPICAL: net -5.06bps Sh -0.28 PF 0.665  PESSIMISTIC: net -64.97bps Sh -0.95 PF 0.000
+  optimism/BTC|theta=100bps|L=60           trades      17 (cand       34, straddle 0) gross mean -10.68 med +16.78 bps win 58.8% hold p50 81s updWithinL 76% | fresh-fill gross -54.16 | 
+  base/ETH|theta=5bps|L=0                  trades 212,408 (cand  826,583, straddle 3) gross mean +9.17 med +16.30 bps win 72.5% hold p50 163s updWithinL 0% | fresh-fill gross -1.95 | OPTIMISTIC: net -10.83bps Sh -58.12 PF 0.000
+  base/ETH|theta=5bps|L=15                 trades 196,499 (cand  826,583, straddle 4) gross mean +7.66 med +16.01 bps win 69.3% hold p50 185s updWithinL 7% | fresh-fill gross -1.28 | TYPICAL: net -13.06bps Sh -51.87 PF 0.000  PESSIMISTIC: net -22.00bps Sh -44.06 PF 0.000
+  base/ETH|theta=5bps|L=60                 trades 153,667 (cand  826,583, straddle 3) gross mean +4.33 med +15.18 bps win 61.2% hold p50 267s updWithinL 25% | fresh-fill gross -0.05 | 
+  base/ETH|theta=10bps|L=0                 trades 180,592 (cand  401,432, straddle 1) gross mean +13.35 med +16.96 bps win 83.2% hold p50 83s updWithinL 0% | fresh-fill gross -2.15 | OPTIMISTIC: net -6.65bps Sh -47.01 PF 0.003
+  base/ETH|theta=10bps|L=15                trades 161,872 (cand  401,432, straddle 2) gross mean +10.51 med +16.48 bps win 76.6% hold p50 123s updWithinL 14% | fresh-fill gross -1.46 | TYPICAL: net -10.21bps Sh -43.73 PF 0.000  PESSIMISTIC: net -22.17bps Sh -42.42 PF 0.000
+  base/ETH|theta=10bps|L=60                trades 123,357 (cand  401,432, straddle 1) gross mean +5.04 med +15.28 bps win 62.9% hold p50 235s updWithinL 42% | fresh-fill gross +0.08 | 
+  base/ETH|theta=15bps|L=0                 trades 117,400 (cand  162,888, straddle 1) gross mean +17.36 med +17.96 bps win 91.3% hold p50 31s updWithinL 0% | fresh-fill gross -1.81 | OPTIMISTIC: net -2.64bps Sh -16.46 PF 0.080
+  base/ETH|theta=15bps|L=15                trades 102,612 (cand  162,888, straddle 1) gross mean +12.11 med +16.97 bps win 78.9% hold p50 75s updWithinL 26% | fresh-fill gross -1.48 | TYPICAL: net -8.61bps Sh -32.37 PF 0.000  PESSIMISTIC: net -22.19bps Sh -33.75 PF 0.000
+  base/ETH|theta=15bps|L=60                trades  80,567 (cand  162,888, straddle 1) gross mean +4.00 med +15.13 bps win 59.0% hold p50 219s updWithinL 65% | fresh-fill gross +0.05 | 
+  base/ETH|theta=25bps|L=0                 trades  23,984 (cand   24,621, straddle 0) gross mean +27.08 med +24.23 bps win 98.3% hold p50 13s updWithinL 0% | fresh-fill gross -0.61 | OPTIMISTIC: net +7.08bps Sh +10.79 PF 105.890
+  base/ETH|theta=25bps|L=15                trades  21,909 (cand   24,621, straddle 0) gross mean +14.54 med +19.60 bps win 74.7% hold p50 53s updWithinL 55% | fresh-fill gross -1.40 | TYPICAL: net -6.17bps Sh -12.20 PF 0.091  PESSIMISTIC: net -22.12bps Sh -15.80 PF 0.000
+  base/ETH|theta=25bps|L=60                trades  18,972 (cand   24,621, straddle 0) gross mean +2.52 med +3.58 bps win 52.4% hold p50 153s updWithinL 95% | fresh-fill gross +0.40 | 
+  base/ETH|theta=50bps|L=0                 trades   1,718 (cand    1,791, straddle 0) gross mean +54.95 med +49.44 bps win 98.7% hold p50 11s updWithinL 0% | fresh-fill gross -0.21 | OPTIMISTIC: net +34.95bps Sh +6.47 PF 1097.298
+  base/ETH|theta=50bps|L=15                trades   1,660 (cand    1,791, straddle 0) gross mean +29.39 med +30.21 bps win 75.1% hold p50 37s updWithinL 63% | fresh-fill gross -3.89 | TYPICAL: net +8.73bps Sh +3.24 PF 2.657  PESSIMISTIC: net -24.56bps Sh -6.81 PF 0.011
+  base/ETH|theta=50bps|L=60                trades   1,451 (cand    1,791, straddle 0) gross mean +3.05 med -1.47 bps win 48.7% hold p50 93s updWithinL 98% | fresh-fill gross +0.64 | 
+  base/ETH|theta=100bps|L=0                trades     189 (cand      195, straddle 0) gross mean +106.56 med +91.80 bps win 98.4% hold p50 13s updWithinL 0% | fresh-fill gross -1.07 | OPTIMISTIC: net +86.56bps Sh +3.38 PF 390.244
+  base/ETH|theta=100bps|L=15               trades     184 (cand      195, straddle 0) gross mean +60.23 med +61.16 bps win 78.8% hold p50 35s updWithinL 56% | fresh-fill gross -13.40 | TYPICAL: net +39.53bps Sh +2.69 PF 5.964  PESSIMISTIC: net -34.11bps Sh -3.34 PF 0.005
+  base/ETH|theta=100bps|L=60               trades     158 (cand      195, straddle 0) gross mean +0.35 med -2.10 bps win 48.1% hold p50 85s updWithinL 99% | fresh-fill gross +3.60 | 
+  base/BTC|theta=5bps|L=0                  trades 190,613 (cand  596,826, straddle 1) gross mean +6.93 med +11.07 bps win 75.2% hold p50 123s updWithinL 0% | fresh-fill gross -1.24 | OPTIMISTIC: net -13.07bps Sh -49.13 PF 0.000
+  base/BTC|theta=5bps|L=15                 trades 172,845 (cand  596,826, straddle 0) gross mean +5.51 med +10.80 bps win 70.5% hold p50 153s updWithinL 10% | fresh-fill gross -0.81 | TYPICAL: net -15.16bps Sh -45.71 PF 0.000  PESSIMISTIC: net -21.48bps Sh -42.27 PF 0.000
+  base/BTC|theta=5bps|L=60                 trades 132,311 (cand  596,826, straddle 0) gross mean +2.71 med +10.08 bps win 60.3% hold p50 239s updWithinL 32% | fresh-fill gross -0.01 | 
+  base/BTC|theta=10bps|L=0                 trades 120,324 (cand  201,359, straddle 1) gross mean +10.61 med +11.87 bps win 87.5% hold p50 43s updWithinL 0% | fresh-fill gross -1.31 | OPTIMISTIC: net -9.39bps Sh -36.39 PF 0.000
+  base/BTC|theta=10bps|L=15                trades 107,196 (cand  201,359, straddle 0) gross mean +7.58 med +11.25 bps win 77.3% hold p50 93s updWithinL 21% | fresh-fill gross -1.04 | TYPICAL: net -13.10bps Sh -34.12 PF 0.000  PESSIMISTIC: net -21.71bps Sh -33.42 PF 0.000
+  base/BTC|theta=10bps|L=60                trades  83,807 (cand  201,359, straddle 0) gross mean +2.89 med +10.14 bps win 60.5% hold p50 205s updWithinL 55% | fresh-fill gross -0.06 | 
+  base/BTC|theta=15bps|L=0                 trades  47,927 (cand   53,239, straddle 1) gross mean +14.58 med +13.61 bps win 95.5% hold p50 19s updWithinL 0% | fresh-fill gross -0.79 | OPTIMISTIC: net -5.42bps Sh -17.20 PF 0.006
+  base/BTC|theta=15bps|L=15                trades  43,084 (cand   53,239, straddle 0) gross mean +8.56 med +11.97 bps win 76.6% hold p50 61s updWithinL 42% | fresh-fill gross -1.03 | TYPICAL: net -12.15bps Sh -20.82 PF 0.000  PESSIMISTIC: net -21.74bps Sh -20.14 PF 0.000
+  base/BTC|theta=15bps|L=60                trades  35,898 (cand   53,239, straddle 0) gross mean +1.63 med +5.61 bps win 54.5% hold p50 175s updWithinL 85% | fresh-fill gross +0.02 | 
+  base/BTC|theta=25bps|L=0                 trades   6,268 (cand    6,424, straddle 0) gross mean +24.76 med +22.41 bps win 98.8% hold p50 11s updWithinL 0% | fresh-fill gross -0.26 | OPTIMISTIC: net +4.76bps Sh +5.53 PF 11.819
+  base/BTC|theta=25bps|L=15                trades   5,943 (cand    6,424, straddle 0) gross mean +12.71 med +15.15 bps win 75.1% hold p50 41s updWithinL 62% | fresh-fill gross -1.26 | TYPICAL: net -8.00bps Sh -8.53 PF 0.069  PESSIMISTIC: net -21.96bps Sh -9.57 PF 0.000
+  base/BTC|theta=25bps|L=60                trades   5,230 (cand    6,424, straddle 0) gross mean +2.57 med +3.60 bps win 54.0% hold p50 113s updWithinL 97% | fresh-fill gross +1.23 | 
+  base/BTC|theta=50bps|L=0                 trades     451 (cand      483, straddle 0) gross mean +49.01 med +46.38 bps win 97.6% hold p50 11s updWithinL 0% | fresh-fill gross -0.29 | OPTIMISTIC: net +29.01bps Sh +4.08 PF 408.433
+  base/BTC|theta=50bps|L=15                trades     437 (cand      483, straddle 0) gross mean +24.10 med +24.94 bps win 74.1% hold p50 37s updWithinL 63% | fresh-fill gross -2.24 | TYPICAL: net +3.47bps Sh +1.01 PF 1.473  PESSIMISTIC: net -22.87bps Sh -4.17 PF 0.020
+  base/BTC|theta=50bps|L=60                trades     374 (cand      483, straddle 0) gross mean +1.36 med -1.22 bps win 49.5% hold p50 83s updWithinL 97% | fresh-fill gross +0.30 | 
+  base/BTC|theta=100bps|L=0                trades      43 (cand       44, straddle 0) gross mean +89.45 med +83.59 bps win 97.7% hold p50 13s updWithinL 0% | fresh-fill gross -2.48 | OPTIMISTIC: net +69.45bps Sh +2.04 PF 304.519
+  base/BTC|theta=100bps|L=15               trades      43 (cand       44, straddle 0) gross mean +36.71 med +33.00 bps win 76.7% hold p50 33s updWithinL 63% | fresh-fill gross -5.04 | TYPICAL: net +16.15bps Sh +1.02 PF 2.467  PESSIMISTIC: net -25.60bps Sh -2.26 PF 0.000
+  base/BTC|theta=100bps|L=60               trades      39 (cand       44, straddle 0) gross mean -13.89 med -11.34 bps win 41.0% hold p50 73s updWithinL 97% | fresh-fill gross -30.26 | 
+
+[4] PRIMARY (pre-registered): documented theta per feed; headline = TYPICAL scenario (L = 15 s); block bootstrap block = 1 day, B = 5000
+  --- scenario OPTIMISTIC (stale-answer fill, L = 0 s)
+  arbitrum/ETH theta=5bps                                    Sh -58.424 CI[-61.643,-55.416]  PF  0.000 CI[0.000, 0.000]  total $   -5913910  gate4=FAIL
+  arbitrum/BTC theta=5bps                                    Sh -47.986 CI[-50.377,-45.808]  PF  0.000 CI[0.000, 0.000]  total $   -4696755  gate4=FAIL
+  optimism/ETH theta=15bps                                   Sh -23.875 CI[-26.385,-21.679]  PF  0.001 CI[0.000, 0.004]  total $    -431082  gate4=FAIL
+  optimism/BTC theta=10bps                                   Sh -29.169 CI[-31.766,-26.780]  PF  0.000 CI[0.000, 0.000]  total $   -1167752  gate4=FAIL
+  base/ETH theta=15bps                                       Sh -16.457 CI[-19.574,-13.949]  PF  0.080 CI[0.049, 0.117]  total $    -309978  gate4=FAIL
+  base/BTC theta=10bps                                       Sh -36.392 CI[-39.024,-33.860]  PF  0.000 CI[0.000, 0.000]  total $   -1129320  gate4=FAIL
+  PORTFOLIO (6 feeds, equal notional) [OPTIMISTIC]           Sh -48.143 CI[-51.140,-45.249]  PF  0.000 CI[0.000, 0.000]  total $  -13649171  gate4=FAIL
+  PORTFOLIO robustness block=30d [OPTIMISTIC]                Sh -48.143 CI[-58.113,-42.045]  PF  0.000 CI[0.000, 0.000]  total $  -13649171  gate4=FAIL
+      2024: days 365  Sh -45.277  PF 0.000  total $-5327352
+      2025: days 365  Sh -62.192  PF 0.000  total $-5365406
+      2026 (partial to 09-08): days 251  Sh -42.369  PF 0.000  total $-2956413
+      fluke (drop best year 2026): Sh -51.820 CI[-56.122,-48.035]  PF 0.000 CI[0.000,0.000]  gate4 after drop = FAIL
+    chain arbitrum [OPTIMISTIC]                              Sh -55.382 CI[-58.327,-52.610]  PF  0.000 CI[0.000, 0.000]  total $  -10610665  gate4=FAIL
+    chain optimism [OPTIMISTIC]                              Sh -28.651 CI[-31.478,-26.089]  PF  0.000 CI[0.000, 0.000]  total $   -1598834  gate4=FAIL
+    chain base [OPTIMISTIC]                                  Sh -29.535 CI[-31.845,-27.292]  PF  0.004 CI[0.001, 0.008]  total $   -1439673  gate4=FAIL
+    asset ETH [OPTIMISTIC]                                   Sh -52.219 CI[-55.557,-49.051]  PF  0.000 CI[0.000, 0.000]  total $   -6654970  gate4=FAIL
+    asset BTC [OPTIMISTIC]                                   Sh -41.631 CI[-44.079,-39.280]  PF  0.000 CI[0.000, 0.000]  total $   -6994201  gate4=FAIL
+  --- scenario TYPICAL (stale-answer fill, L = 15 s)
+  arbitrum/ETH theta=5bps                                    Sh -55.219 CI[-57.924,-52.719]  PF  0.000 CI[0.000, 0.000]  total $   -6264993  gate4=FAIL
+  arbitrum/BTC theta=5bps                                    Sh -46.124 CI[-48.397,-44.074]  PF  0.000 CI[0.000, 0.000]  total $   -4847745  gate4=FAIL
+  optimism/ETH theta=15bps                                   Sh -28.785 CI[-30.743,-27.083]  PF  0.000 CI[0.000, 0.000]  total $    -945817  gate4=FAIL
+  optimism/BTC theta=10bps                                   Sh -29.530 CI[-31.794,-27.504]  PF  0.000 CI[0.000, 0.000]  total $   -1498259  gate4=FAIL
+  base/ETH theta=15bps                                       Sh -32.366 CI[-34.419,-30.503]  PF  0.000 CI[0.000, 0.000]  total $    -882898  gate4=FAIL
+  base/BTC theta=10bps                                       Sh -34.123 CI[-36.334,-32.241]  PF  0.000 CI[0.000, 0.000]  total $   -1403227  gate4=FAIL
+  PORTFOLIO (6 feeds, equal notional) [TYPICAL]              Sh -45.248 CI[-47.833,-42.893]  PF  0.000 CI[0.000, 0.000]  total $  -15843577  gate4=FAIL
+  PORTFOLIO robustness block=30d [TYPICAL]                   Sh -45.248 CI[-51.888,-41.048]  PF  0.000 CI[0.000, 0.000]  total $  -15843577  gate4=FAIL
+      2024: days 365  Sh -45.059  PF 0.000  total $-6191274
+      2025: days 365  Sh -52.968  PF 0.000  total $-6239605
+      2026 (partial to 09-08): days 251  Sh -39.861  PF 0.000  total $-3412698
+      fluke (drop best year 2026): Sh -48.565 CI[-51.831,-45.702]  PF 0.000 CI[0.000,0.000]  gate4 after drop = FAIL
+    chain arbitrum [TYPICAL]                                 Sh -52.737 CI[-55.382,-50.356]  PF  0.000 CI[0.000, 0.000]  total $  -11112738  gate4=FAIL
+    chain optimism [TYPICAL]                                 Sh -30.267 CI[-32.579,-28.228]  PF  0.000 CI[0.000, 0.000]  total $   -2444077  gate4=FAIL
+    chain base [TYPICAL]                                     Sh -32.544 CI[-34.463,-30.856]  PF  0.000 CI[0.000, 0.000]  total $   -2286762  gate4=FAIL
+    asset ETH [TYPICAL]                                      Sh -48.540 CI[-51.063,-46.200]  PF  0.000 CI[0.000, 0.000]  total $   -8093708  gate4=FAIL
+    asset BTC [TYPICAL]                                      Sh -39.782 CI[-42.111,-37.700]  PF  0.000 CI[0.000, 0.000]  total $   -7749869  gate4=FAIL
+  --- scenario PESSIMISTIC (fresh-price fill, L = 15 s)
+  arbitrum/ETH theta=5bps                                    Sh -54.296 CI[-56.985,-51.917]  PF  0.000 CI[0.000, 0.000]  total $   -8152926  gate4=FAIL
+  arbitrum/BTC theta=5bps                                    Sh -44.779 CI[-47.114,-42.756]  PF  0.000 CI[0.000, 0.000]  total $   -6097433  gate4=FAIL
+  optimism/ETH theta=15bps                                   Sh -31.121 CI[-33.501,-29.105]  PF  0.000 CI[0.000, 0.000]  total $   -1541569  gate4=FAIL
+  optimism/BTC theta=10bps                                   Sh -31.762 CI[-34.033,-29.750]  PF  0.000 CI[0.000, 0.000]  total $   -2049072  gate4=FAIL
+  base/ETH theta=15bps                                       Sh -33.750 CI[-35.892,-31.862]  PF  0.000 CI[0.000, 0.000]  total $   -2276274  gate4=FAIL
+  base/BTC theta=10bps                                       Sh -33.424 CI[-35.631,-31.479]  PF  0.000 CI[0.000, 0.000]  total $   -2325677  gate4=FAIL
+  PORTFOLIO (6 feeds, equal notional) [PESSIMISTIC]          Sh -43.770 CI[-46.373,-41.486]  PF  0.000 CI[0.000, 0.000]  total $  -22444724  gate4=FAIL
+  PORTFOLIO robustness block=30d [PESSIMISTIC]               Sh -43.770 CI[-49.459,-40.270]  PF  0.000 CI[0.000, 0.000]  total $  -22444724  gate4=FAIL
+      2024: days 365  Sh -45.488  PF 0.000  total $-8697876
+      2025: days 365  Sh -48.791  PF 0.000  total $-8865416
+      2026 (partial to 09-08): days 251  Sh -37.802  PF 0.000  total $-4881433
+      fluke (drop best year 2026): Sh -47.069 CI[-50.415,-44.416]  PF 0.000 CI[0.000,0.000]  gate4 after drop = FAIL
+    chain arbitrum [PESSIMISTIC]                             Sh -51.467 CI[-54.076,-49.163]  PF  0.000 CI[0.000, 0.000]  total $  -14250360  gate4=FAIL
+    chain optimism [PESSIMISTIC]                             Sh -32.551 CI[-34.970,-30.397]  PF  0.000 CI[0.000, 0.000]  total $   -3590642  gate4=FAIL
+    chain base [PESSIMISTIC]                                 Sh -32.665 CI[-34.803,-30.818]  PF  0.000 CI[0.000, 0.000]  total $   -4603723  gate4=FAIL
+    asset ETH [PESSIMISTIC]                                  Sh -45.750 CI[-48.278,-43.514]  PF  0.000 CI[0.000, 0.000]  total $  -11970770  gate4=FAIL
+    asset BTC [PESSIMISTIC]                                  Sh -39.147 CI[-41.572,-37.101]  PF  0.000 CI[0.000, 0.000]  total $  -10473954  gate4=FAIL
+
+[4b] Closest-to-real sub-window: Arbitrum ETH+BTC, 2025-12-16 06:14:53 .. end (GMX v1 priced at raw Chainlink; trading disabled -- see gate), TYPICAL
+  Arbitrum ETH+BTC post-2025-12-16 [TYPICAL]                 Sh -44.615 CI[-48.575,-41.357]  PF  0.000 CI[0.000, 0.000]  total $   -2522572  gate4=FAIL
+
+[5] SECONDARY SWEEP (pre-registered, every cell reported): 6-feed portfolio per theta x scenario -- bootstrap block = 1 day
+  theta=5bps [OPTIMISTIC] (1,612,705 trades)                 Sh -53.309 CI[-56.238,-50.610]  PF  0.000 CI[0.000, 0.000]  total $  -21417952  gate4=FAIL
+        by year: 2024: Sh -51.21 PF 0.00  2025: Sh -63.42 PF 0.00  2026: Sh -47.60 PF 0.00 | fluke drop 2026: Sh -56.48 CI[-60.32,-53.11] PF 0.000 CI[0.000,0.000] -> FAIL
+  theta=5bps [TYPICAL] (1,439,671 trades)                    Sh -49.657 CI[-52.381,-47.194]  PF  0.000 CI[0.000, 0.000]  total $  -22804782  gate4=FAIL
+        by year: 2024: Sh -49.90 PF 0.00  2025: Sh -55.86 PF 0.00  2026: Sh -44.54 PF 0.00 | fluke drop 2026: Sh -52.66 CI[-56.12,-49.80] PF 0.000 CI[0.000,0.000] -> FAIL
+  theta=5bps [PESSIMISTIC] (1,439,671 trades)                Sh -48.449 CI[-51.272,-46.033]  PF  0.000 CI[0.000, 0.000]  total $  -31244186  gate4=FAIL
+        by year: 2024: Sh -51.36 PF 0.00  2025: Sh -51.54 PF 0.00  2026: Sh -42.91 PF 0.00 | fluke drop 2026: Sh -51.39 CI[-54.86,-48.58] PF 0.000 CI[0.000,0.000] -> FAIL
+  theta=10bps [OPTIMISTIC] (852,147 trades)                  Sh -33.520 CI[-36.219,-30.939]  PF  0.000 CI[0.000, 0.000]  total $   -7787017  gate4=FAIL
+        by year: 2024: Sh -29.36 PF 0.00  2025: Sh -46.24 PF 0.00  2026: Sh -32.98 PF 0.00 | fluke drop 2024: Sh -38.87 CI[-41.15,-36.92] PF 0.000 CI[0.000,0.000] -> FAIL
+  theta=10bps [TYPICAL] (767,861 trades)                     Sh -33.367 CI[-35.486,-31.452]  PF  0.000 CI[0.000, 0.000]  total $  -10395696  gate4=FAIL
+        by year: 2024: Sh -31.69 PF 0.00  2025: Sh -39.84 PF 0.00  2026: Sh -30.77 PF 0.00 | fluke drop 2026: Sh -35.13 CI[-37.78,-32.87] PF 0.000 CI[0.000,0.000] -> FAIL
+  theta=10bps [PESSIMISTIC] (767,861 trades)                 Sh -35.104 CI[-37.320,-33.150]  PF  0.000 CI[0.000, 0.000]  total $  -16863303  gate4=FAIL
+        by year: 2024: Sh -35.29 PF 0.00  2025: Sh -39.33 PF 0.00  2026: Sh -31.29 PF 0.00 | fluke drop 2026: Sh -37.19 CI[-39.95,-34.96] PF 0.000 CI[0.000,0.000] -> FAIL
+  theta=25bps [OPTIMISTIC] (55,069 trades)                   Sh  +8.861 CI[ +7.532,+11.135]  PF 38.094 CI[19.787,91.566]  total $    +354454  gate4=PASS
+        by year: 2024: Sh +6.19 PF 11.19  2025: Sh +11.23 PF 828.86  2026: Sh +9.79 PF 4231.07 | fluke drop 2025: Sh +7.60 CI[+6.20,+10.79] PF 21.894 CI[11.220,56.014] -> PASS
+  theta=25bps [TYPICAL] (51,959 trades)                      Sh -12.131 CI[-14.313,-10.614]  PF  0.020 CI[0.011, 0.033]  total $    -431754  gate4=FAIL
+        by year: 2024: Sh -11.16 PF 0.01  2025: Sh -15.48 PF 0.03  2026: Sh -11.78 PF 0.04 | fluke drop 2024: Sh -13.92 CI[-15.44,-12.73] PF 0.030 CI[0.013,0.052] -> FAIL
+  theta=25bps [PESSIMISTIC] (51,959 trades)                  Sh -12.721 CI[-15.114,-10.914]  PF  0.000 CI[0.000, 0.000]  total $   -1144145  gate4=FAIL
+        by year: 2024: Sh -11.61 PF 0.00  2025: Sh -14.85 PF 0.00  2026: Sh -12.30 PF 0.00 | fluke drop 2024: Sh -13.78 CI[-15.70,-12.42] PF 0.000 CI[0.000,0.000] -> FAIL
+  theta=50bps [OPTIMISTIC] (4,494 trades)                    Sh  +5.973 CI[ +4.940, +8.293]  PF 895.222 CI[281.428,30297.455]  total $    +152568  gate4=PASS
+        by year: 2024: Sh +4.75 PF 326.51  2025: Sh +6.91 PF 4992.40  2026: Sh +7.25 PF inf | fluke drop 2026: Sh +5.75 CI[+4.74,+8.68] PF 689.752 CI[218.607,23630.313] -> PASS
+  theta=50bps [TYPICAL] (4,366 trades)                       Sh  +2.578 CI[ +1.913, +3.459]  PF  2.585 CI[1.831, 3.594]  total $     +25251  gate4=PASS
+        by year: 2024: Sh +1.95 PF 1.69  2025: Sh +2.88 PF 3.22  2026: Sh +3.86 PF 2.98 | fluke drop 2026: Sh +2.40 CI[+1.58,+3.32] PF 2.493 CI[1.645,3.662] -> PASS
+  theta=50bps [PESSIMISTIC] (4,366 trades)                   Sh  -6.330 CI[ -8.654, -5.300]  PF  0.002 CI[0.001, 0.004]  total $    -104182  gate4=FAIL
+        by year: 2024: Sh -5.63 PF 0.00  2025: Sh -6.86 PF 0.00  2026: Sh -7.48 PF 0.00 | fluke drop 2024: Sh -6.87 CI[-9.18,-5.86] PF 0.003 CI[0.001,0.006] -> FAIL
+  theta=100bps [OPTIMISTIC] (583 trades)                     Sh  +3.397 CI[ +2.938, +4.801]  PF 883.851 CI[239.394,26455.807]  total $     +45791  gate4=PASS
+        by year: 2024: Sh +3.22 PF 8305.66  2025: Sh +3.51 PF inf  2026: Sh +4.24 PF 168.95 | fluke drop 2026: Sh +3.36 CI[+2.89,+4.94] PF 18403.907 CI[4562.856,25291.462] -> PASS
+  theta=100bps [TYPICAL] (565 trades)                        Sh  +2.414 CI[ +1.928, +3.184]  PF  6.947 CI[3.736,13.255]  total $     +18368  gate4=PASS
+        by year: 2024: Sh +2.30 PF 3.05  2025: Sh +2.81 PF 13.32  2026: Sh +2.98 PF 7.03 | fluke drop 2026: Sh +2.39 CI[+1.79,+3.20] PF 6.929 CI[3.320,15.094] -> PASS
+  theta=100bps [PESSIMISTIC] (565 trades)                    Sh  -3.074 CI[ -4.261, -2.617]  PF  0.001 CI[0.000, 0.004]  total $     -17499  gate4=FAIL
+        by year: 2024: Sh -3.53 PF 0.00  2025: Sh -3.13 PF 0.00  2026: Sh -3.00 PF 0.01 | fluke drop 2026: Sh -3.14 CI[-4.82,-2.66] PF 0.000 CI[0.000,0.000] -> FAIL
+
+[BUG-CLASS CHECKS]
+  (a) USDT != USD: CEX close deflated by the causal hourly USDC/USDT close; trigger minutes raw vs deflated at theta_doc: arbitrum/ETH 784,798->592,265 (basis = 53% of median |d|); arbitrum/BTC 758,376->524,917 (basis = 55% of median |d|); optimism/ETH 168,118->99,095 (basis = 46% of median |d|); optimism/BTC 310,193->159,926 (basis = 53% of median |d|); base/ETH 225,034->162,888 (basis = 42% of median |d|); base/BTC 316,828->201,359 (basis = 50% of median |d|)
+  (a') residual offset after deflation (mean d_usd ~ -2 bps): causal previous-day-median re-centring changes trigger minutes / L=0 gross to: arbitrum/ETH 459,905 min, 401,339 trades, gross +6.53 -> +8.04 bps; arbitrum/BTC 354,676 min, 293,352 trades, gross +5.55 -> +7.07 bps; optimism/ETH 62,139 min, 56,755 trades, gross +14.26 -> +16.22 bps; optimism/BTC 85,569 min, 73,725 trades, gross +8.48 -> +10.30 bps; base/ETH 130,038 min, 111,882 trades, gross +17.36 -> +18.84 bps; base/BTC 135,301 min, 111,664 trades, gross +10.61 -> +12.37 bps
+  (b) look-ahead: asserted updatedAt(P_o(t)) <= t for every grid minute; decision at open+60 s.  Deliberate misalignments (L=0, gross bps / win-rate): arbitrum/ETH causal +6.53/83% | bar-open mislabel +7.44/88% (537,153 tr) | next-bar +2.79; arbitrum/BTC causal +5.55/81% | bar-open mislabel +6.59/88% (400,094 tr) | next-bar +2.92; optimism/ETH causal +14.26/89% | bar-open mislabel +17.02/96% (175,484 tr) | next-bar +11.23; optimism/BTC causal +8.48/85% | bar-open mislabel +10.84/93% (197,509 tr) | next-bar +6.48; base/ETH causal +17.36/91% | bar-open mislabel +18.61/95% (168,096 tr) | next-bar +14.06; base/BTC causal +10.61/88% | bar-open mislabel +11.87/92% (161,032 tr) | next-bar +8.19
+  (c) exit round strictly after the fill: asserted per trade; same-second consecutive updates (resolved by (block, logIndex) chain order): {'arbitrum/ETH': 1052, 'arbitrum/BTC': 569, 'optimism/ETH': 164, 'optimism/BTC': 195, 'base/ETH': 278, 'base/BTC': 363}
+  (d) sign: long when Binance(USD) > stale answer, short when below; mirrored run is the exact negative: arbitrum/ETH +6.53/-6.53 bps mirror=True; arbitrum/BTC +5.55/-5.55 bps mirror=True; optimism/ETH +14.26/-14.26 bps mirror=True; optimism/BTC +8.48/-8.48 bps mirror=True; base/ETH +17.36/-17.36 bps mirror=True; base/BTC +10.61/-10.61 bps mirror=True.  Funding/borrow: GMX v1 charges the borrow fee to BOTH sides (no sign), applied as a pure cost.
+  (e) phase stitching: proxy switches from real phaseAggregators/phaseId binary search; roundId resets are never read as price moves; answer jump at each switch and straddling trades dropped: arbitrum/ETH ['+1.30bps']; arbitrum/BTC ['-1.73bps']; optimism/ETH ['-0.21bps']; optimism/BTC ['+3.21bps']; base/ETH ['-1.41bps', '+12.05bps']; base/BTC ['+1.44bps', '-2.07bps']
+  (f) cherry-picking: every chain/asset/theta/latency/scenario cell is reported in results.json; the primary cell was fixed in PREREG before any run.
+
+[VERDICT]
+  Realism gate: NOT_TESTABLE -- no documented stale-answer-executing venue in 2024-2026 (GMX v1: keeper-priced until 2025-12-16, then closed).
+  Hypothetical-venue headline (TYPICAL, 6-feed portfolio): Sharpe -45.248 CI[-47.833,-42.893]  PF 0.000 CI[0.000,0.000]  gate4=FAIL  fluke=FAIL
+  Hypothetical-venue OPTIMISTIC bound (L=0, stale fill, fees only): Sharpe -48.143 CI[-51.140,-45.249]  PF 0.000 CI[0.000,0.000]
+  clears_bar = False
+
+wrote D:\market-dynamics-research\applications\crypto_prop_trading\results_chainlink_staleness_window_capture\results.json and D:\market-dynamics-research\applications\crypto_prop_trading\results_chainlink_staleness_window_capture\trades_primary_theta_doc_L15.csv; elapsed 97s

@@ -31,6 +31,12 @@ data/uniswap_v3_lp/
 # raw cross-chain oracle-update/liquidation event data (1.6 GB); regenerate with
 # applications/crypto_prop_trading/fetch_binance_1m_fill_crosschain_oev.py
 data/crosschain_oev/
+# cycle-6 raw caches: cross-rollup DEX gap-arb tick/swap data (1.4 GB), regenerate
+# with the fetch stage of paper_candidate_crossrollup_nonatomic_dex_price_gap_arb.py
+data/crosschain_dex_gap/
+# cycle-6 oversized per-trade CSV (176 MB); regenerate by re-running
+# applications/crypto_prop_trading/paper_candidate_chainlink_staleness_window_capture.py
+applications/crypto_prop_trading/results_chainlink_staleness_window_capture/trades_primary_theta_doc_L15.csv
 # transient run state + regenerable model checkpoints
 research/problem8_synthetic_transport/results/*.lock
 research/problem8_synthetic_transport/results/*_models.pt

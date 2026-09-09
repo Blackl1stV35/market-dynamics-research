@@ -1,0 +1,12 @@
+{
+ "wstETH": {
+  "address": "0x109830a1aaad605bbf02a9dfa7b0b92ec2fb7daa",
+  "token0": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+  "fee": 100
+ },
+ "weETH": {
+  "address": "0x7a415b19932c0105c82fdb6b720bb01b0cc2cae3",
+  "token0": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+  "fee": 500
+ }
+}

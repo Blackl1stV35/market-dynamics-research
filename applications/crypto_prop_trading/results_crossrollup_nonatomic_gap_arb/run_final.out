@@ -1,0 +1,122 @@
+=== Non-atomic cross-rollup DEX price-gap arbitrage -- full-rigor test  2026-09-09 05:04Z ===
+[PRE-REGISTRATION] {"sample_start": "2023-10-01T00:00:00+00:00", "stride_days": 3, "warmup_s": 1800, "inv_usdc": 50000.0, "inv_weth_usd": 50000.0, "band": [0.3, 0.7], "transit_lock_s": {"OPTIMISTIC": 30, "TYPICAL": 60, "PESSIMISTIC": 300}, "lat_floor_s": 1.0, "guard_frac": 0.5, "cost_scenarios": {"ZERO_COST": {"units": null, "prio": null, "revert_frac": 0.0, "latency": 1, "bridge_mult": 0.0, "rho_mult": 1.0, "carry": false}, "OPTIMISTIC": {"units": "p25", "prio": 25, "revert_frac": 0.0, "latency": 1, "bridge_mult": 1.0, "rho_mult": 1.0, "carry": false}, "TYPICAL": {"units": "median", "prio": 50, "revert_frac": 0.5, "latency": 1, "bridge_mult": 1.0, "rho_mult": 1.0, "carry": true}, "PESSIMISTIC": {"units": "p75", "prio": 75, "revert_frac": 1.0, "latency": 2, "bridge_mult": 2.0, "rho_mult": 0.5, "carry": true}}, "gate": "TYPICAL", "primary_arm": "portfolio of all 6 venue pairs", "boot_L_sampled_days": 10, "boot_B": 5000, "perp_taker": 0.0005, "in_episode_evaluation": "every event, first P>0 fires, one trade per episode", "one_leg_policy": "hedge residual delta on the Binance perp at fill mid (2x taker)"}
+[BUG HARNESS] {"two_segment_continuous_rel": 9.958262392473216e-07, "two_segment_equals_cpmm_inside_rel": 0.0, "two_segment_monotone": true, "rho_half_gives_less_beyond_edge": true, "inverse_roundtrip_inside_rel": 0.0, "inverse_roundtrip_beyond_rel": 0.0, "land_mainnet_mod12": [11, 11, 11], "land_mainnet_gt_t": true, "land_base_parity_ok": true, "land_base_gt_t": true, "land_arbitrum_lag_s": [1, 1, 1], "land_lat2_later_than_lat1": true, "state_idx_semantics": [-1, 1, 1, 4, 4, 5, 5], "price_decode_token_order_rel": 0.0, "price_decode_value": 2500.0, "log_excess_cheap_to_rich_positive": true, "log_excess_value": 0.0029917711861706664, "log_excess_expected": 0.002991771186172971, "log_excess_matches_expected_rel": 7.702727344849336e-13, "log_excess_reverse_negative": true}
+[bridge] Across suggested-fees quoted 2026-09-09T03:16:28.447720+00:00: mainnet->arbitrum:weth 0.0076%/29s, mainnet->arbitrum:usdc 0.0100%/21s, mainnet->optimism:weth 0.0075%/29s, mainnet->optimism:usdc 0.0100%/900s, mainnet->base:weth 0.0076%/29s, mainnet->base:usdc 0.0100%/21s, arbitrum->mainnet:weth 0.0101%/10s, arbitrum->mainnet:usdc 0.0101%/7s, arbitrum->optimism:weth 0.0100%/2s, arbitrum->optimism:usdc 0.0100%/900s, arbitrum->base:weth 0.0101%/2s, arbitrum->base:usdc 0.0100%/1s, optimism->mainnet:weth 0.0101%/10s, optimism->mainnet:usdc 0.0101%/7s, optimism->arbitrum:weth 0.0101%/2s, optimism->arbitrum:usdc 0.0100%/1s, optimism->base:weth 0.0101%/2s, optimism->base:usdc 0.0100%/1s, base->mainnet:weth 0.0101%/10s, base->mainnet:usdc 0.0101%/7s, base->arbitrum:weth 0.0101%/2s, base->arbitrum:usdc 0.0100%/1s, base->optimism:weth 0.0100%/2s, base->optimism:usdc 0.0100%/900s
+[data] pre-registered sampled days 358 (20231001..20260906); on disk for all 3 L2s: 358; missing: 0
+[data] venue-days usable (has an own swap before 00:00): {'mainnet': 358, 'arbitrum': 358, 'optimism': 356, 'base': 358}
+[bug-class v] arbitrum: fee-convention reconstruction median rel err over 358 days = 5.000000e-04 (fee 5.0e-4) -> OK
+[bug-class v] optimism: fee-convention reconstruction median rel err over 356 days = 5.000001e-04 (fee 5.0e-4) -> OK
+[bug-class v] base: fee-convention reconstruction median rel err over 358 days = 5.000001e-04 (fee 5.0e-4) -> OK
+[bug-class v] cross-venue max/min price at 00:00 over 358 days: median 2.7 bp, p95 11.4 bp, max 24.2 bp
+  [state @00:00] mainnet   2023: staleness median 1 s p90 13 s, virtual reserve median $960,388,557, swaps/day median 4,692, rho median 1.00; 2024: staleness median 13 s p90 37 s, virtual reserve median $524,725,786, swaps/day median 6,060, rho median 1.00; 2025: staleness median 13 s p90 61 s, virtual reserve median $167,508,081, swaps/day median 5,711, rho median 1.00; 2026: staleness median 13 s p90 97 s, virtual reserve median $244,362,177, swaps/day median 5,145, rho median 1.00
+  [state @00:00] arbitrum  2023: staleness median 18 s p90 76 s, virtual reserve median $195,347,330, swaps/day median 8,057, rho median 1.00; 2024: staleness median 8 s p90 55 s, virtual reserve median $281,881,787, swaps/day median 25,825, rho median 1.00; 2025: staleness median 12 s p90 65 s, virtual reserve median $370,435,900, swaps/day median 37,264, rho median 1.00; 2026: staleness median 19 s p90 124 s, virtual reserve median $175,812,063, swaps/day median 28,781, rho median 1.00
+  [state @00:00] optimism  2023: staleness median 95 s p90 679 s, virtual reserve median $10,078,301, swaps/day median 1,598, rho median 1.00; 2024: staleness median 23 s p90 107 s, virtual reserve median $15,939,784, swaps/day median 7,454, rho median 1.00; 2025: staleness median 19 s p90 97 s, virtual reserve median $6,463,762, swaps/day median 13,476, rho median 1.00; 2026: staleness median 45 s p90 188 s, virtual reserve median $1,469,446, swaps/day median 9,861, rho median 1.00
+  [state @00:00] base      2023: staleness median 77 s p90 483 s, virtual reserve median $678,359, swaps/day median 1,499, rho median 1.00; 2024: staleness median 9 s p90 62 s, virtual reserve median $149,784,709, swaps/day median 15,480, rho median 1.00; 2025: staleness median 3 s p90 17 s, virtual reserve median $174,186,463, swaps/day median 42,394, rho median 1.00; 2026: staleness median 5 s p90 27 s, virtual reserve median $54,108,061, swaps/day median 25,026, rho median 1.00
+[gas] L2 receipts on disk: arbitrum 4296, optimism 4296, base 4296; mainnet feeHistory samples 7809
+  arbitrum: pure gas (gasUsed*baseFee+l1Fee) median 2.9 uETH p75 12.6 uETH; priority (gasUsed*tip) median 0.00 uETH p75 0.00 uETH
+  optimism: pure gas (gasUsed*baseFee+l1Fee) median 0.1 uETH p75 7.1 uETH; priority (gasUsed*tip) median 0.56 uETH p75 5.89 uETH
+  base: pure gas (gasUsed*baseFee+l1Fee) median 2.6 uETH p75 16.7 uETH; priority (gasUsed*tip) median 1.61 uETH p75 13.74 uETH
+
+[ZERO_COST  ] entries 318438 submitted 272258 both-fill 102837 one-leg 167087 both-revert  2334 rebalances 3514 | gross(signal, submitted+not) $924,754.71 gross(both-fill) $51,218.60 gas+prio $435,937.39 | trade net $-661,715.61 bridge $0.00 carry USDC $24,169.59 funding-cost $4,947.27 | NET $-661,715.61 on capital $1,200,000
+    portfolio ZERO_COST full [NOT gradeable, diagnostic] n=  358  Sharpe -13.19 [-17.35,-11.18]  PF  0.000 [ 0.000, 0.000]  FAIL
+    portfolio ZERO_COST fluke (ex 2023) [NOT gradeable, diagnostic] n=  327  Sharpe -13.54 [-17.82,-11.37]  PF  0.000 [ 0.000, 0.000]  FAIL
+    2023: n= 31 sampled days  net  -21,512.33 ( -1.778%)  Sharpe -14.10  PF  0.005
+    2024: n=122 sampled days  net -312,454.85 (-22.981%)  Sharpe -14.94  PF  0.000
+    2025: n=122 sampled days  net -255,045.75 (-19.189%)  Sharpe -14.29  PF  0.000
+    2026: n= 83 sampled days  net  -72,702.68 ( -5.884%)  Sharpe -15.06  PF  0.000
+    quarters: 2023Q4:-21,512  2024Q1:-49,501  2024Q2:-88,606  2024Q3:-81,270  2024Q4:-93,078  2025Q1:-108,300  2025Q2:-64,881  2025Q3:-38,221  2025Q4:-43,643  2026Q1:-45,206  2026Q2:-18,751  2026Q3:-8,745
+    episode persistence (s): median 4 p90 23 share <= 30 s 92%; |gap| over all events: median 1.3 bp p90 5.3 bp p99 19.3 bp; locked-out entries 20568, no-inventory entries 121343
+
+[OPTIMISTIC ] entries 318438 submitted 117038 both-fill  32388 one-leg 83717 both-revert   933 rebalances 3318 | gross(signal, submitted+not) $1,004,586.91 gross(both-fill) $54,638.22 gas+prio $416,686.82 | trade net $-616,694.47 bridge $28,718.15 carry USDC $25,053.26 funding-cost $4,902.33 | NET $-645,412.62 on capital $1,200,000
+    portfolio OPTIMISTIC full [NOT gradeable, diagnostic] n=  358  Sharpe -14.78 [-18.32,-13.15]  PF  0.000 [ 0.000, 0.000]  FAIL
+    portfolio OPTIMISTIC fluke (ex 2023) [NOT gradeable, diagnostic] n=  327  Sharpe -15.27 [-19.02,-13.60]  PF  0.000 [ 0.000, 0.000]  FAIL
+    2023: n= 31 sampled days  net  -20,809.03 ( -1.721%)  Sharpe -12.05  PF  0.000
+    2024: n=122 sampled days  net -251,627.30 (-18.955%)  Sharpe -14.93  PF  0.000
+    2025: n=122 sampled days  net -286,245.37 (-21.263%)  Sharpe -17.44  PF  0.000
+    2026: n= 83 sampled days  net  -86,730.92 ( -6.980%)  Sharpe -15.80  PF  0.000
+    quarters: 2023Q4:-20,809  2024Q1:-21,350  2024Q2:-83,260  2024Q3:-84,694  2024Q4:-62,324  2025Q1:-107,448  2025Q2:-81,889  2025Q3:-45,220  2025Q4:-51,689  2026Q1:-52,270  2026Q2:-25,030  2026Q3:-9,431
+    episode persistence (s): median 4 p90 23 share <= 30 s 92%; |gap| over all events: median 1.3 bp p90 5.3 bp p99 19.3 bp; locked-out entries 11094, no-inventory entries 80238
+
+[TYPICAL    ] entries 318438 submitted 100743 both-fill  26814 one-leg 73140 both-revert   789 rebalances 3168 | gross(signal, submitted+not) $1,020,308.02 gross(both-fill) $56,594.78 gas+prio $437,317.24 | trade net $-630,116.18 bridge $28,106.89 carry USDC $25,237.77 funding-cost $4,904.95 | NET $-688,365.78 on capital $1,200,000
+    portfolio TYPICAL full                       n=  358  Sharpe -13.95 [-18.71,-11.95]  PF  0.000 [ 0.000, 0.000]  FAIL
+    portfolio TYPICAL fluke (ex 2023)            n=  327  Sharpe -14.32 [-19.08,-12.22]  PF  0.000 [ 0.000, 0.000]  FAIL
+    2023: n= 31 sampled days  net  -22,880.62 ( -1.890%)  Sharpe -15.11  PF  0.000
+    2024: n=122 sampled days  net -276,163.64 (-20.608%)  Sharpe -13.71  PF  0.000
+    2025: n=122 sampled days  net -300,696.35 (-22.212%)  Sharpe -16.50  PF  0.000
+    2026: n= 83 sampled days  net  -88,625.17 ( -7.126%)  Sharpe -18.02  PF  0.000
+    quarters: 2023Q4:-22,881  2024Q1:-25,468  2024Q2:-89,995  2024Q3:-94,138  2024Q4:-66,562  2025Q1:-118,570  2025Q2:-87,289  2025Q3:-45,960  2025Q4:-48,878  2026Q1:-49,797  2026Q2:-27,995  2026Q3:-10,834
+    episode persistence (s): median 4 p90 23 share <= 30 s 92%; |gap| over all events: median 1.3 bp p90 5.3 bp p99 19.3 bp; locked-out entries 14584, no-inventory entries 69044
+
+[PESSIMISTIC] entries 318438 submitted  71824 both-fill  15317 one-leg 55693 both-revert   814 rebalances 2738 | gross(signal, submitted+not) $1,072,049.43 gross(both-fill) $47,857.37 gas+prio $438,797.63 | trade net $-622,517.30 bridge $44,183.45 carry USDC $25,315.27 funding-cost $4,876.62 | NET $-696,892.64 on capital $1,200,000
+    portfolio PESSIMISTIC full                   n=  358  Sharpe -14.34 [-19.58,-12.13]  PF  0.000 [ 0.000, 0.000]  FAIL
+    portfolio PESSIMISTIC fluke (ex 2023)        n=  327  Sharpe -14.75 [-20.14,-12.44]  PF  0.000 [ 0.000, 0.000]  FAIL
+    2023: n= 31 sampled days  net  -21,761.54 ( -1.798%)  Sharpe -18.85  PF  0.000
+    2024: n=122 sampled days  net -283,137.12 (-21.070%)  Sharpe -13.97  PF  0.000
+    2025: n=122 sampled days  net -289,204.84 (-21.459%)  Sharpe -16.66  PF  0.000
+    2026: n= 83 sampled days  net -102,789.14 ( -8.218%)  Sharpe -17.90  PF  0.000
+    quarters: 2023Q4:-21,762  2024Q1:-29,900  2024Q2:-92,016  2024Q3:-93,328  2024Q4:-67,893  2025Q1:-117,460  2025Q2:-87,237  2025Q3:-41,636  2025Q4:-42,872  2026Q1:-58,157  2026Q2:-30,685  2026Q3:-13,947
+    episode persistence (s): median 4 p90 23 share <= 30 s 92%; |gap| over all events: median 1.3 bp p90 5.3 bp p99 19.3 bp; locked-out entries 27143, no-inventory entries 51579
+
+[bug-class iii] cost monotonicity on each scenario's OWN submitted set ZERO_COST >= OPTIMISTIC >= TYPICAL >= PESSIMISTIC: [-661715.61, -645412.62, -688365.78, -696892.64] -> NOT monotone (not guaranteed in a NON-ATOMIC model: cheaper costs submit more marginal trades that can then be one-legged)
+[bug-class iii] cost monotonicity on the SAME (TYPICAL-decided) trade set, same latency/lock/bridge/rho, trade net only: [-574899.01, -596418.18, -630116.18, -724932.56] -> OK
+
+[fill diagnostics, TYPICAL] submitted 100743: outcome both-fill 26.6%  buy-leg-only 39.8%  sell-leg-only 32.8%  both-revert 0.8%
+    signal |gap| median 14.5 bp (p10 11.3, p90 28.2); guard tol median 7.3 bp; size median $2,165 p90 $13,025; signal gross median $0.62 p90 $7.25
+    buy-leg realised/expected -1: median -0.2 bp p10 -20.9 p90 +3.1 | sell-leg: median -3.3 bp p10 -21.6 p90 +2.6
+    arbitrum>base          n=12963 both  27.8% buy-only  66.6% sell-only   4.9% | buy-leg short median   +0.0 bp  sell-leg short median  -10.3 bp | |gap| med 13.1 bp tol med 6.5 bp
+    arbitrum>mainnet       n=12483 both  18.7% buy-only  78.9% sell-only   1.9% | buy-leg short median   +0.0 bp  sell-leg short median  -13.4 bp | |gap| med 13.8 bp tol med 6.9 bp
+    arbitrum>optimism      n=12712 both  23.8% buy-only  71.1% sell-only   4.6% | buy-leg short median   +0.0 bp  sell-leg short median  -10.9 bp | |gap| med 14.1 bp tol med 7.1 bp
+    base>arbitrum          n=11634 both  26.9% buy-only   2.6% sell-only  69.6% | buy-leg short median  -10.6 bp  sell-leg short median   +0.0 bp | |gap| med 13.0 bp tol med 6.5 bp
+    base>mainnet           n= 9129 both  22.6% buy-only  71.1% sell-only   5.4% | buy-leg short median   +0.0 bp  sell-leg short median  -13.2 bp | |gap| med 14.9 bp tol med 7.4 bp
+    base>optimism          n= 6096 both  48.1% buy-only  31.9% sell-only  18.9% | buy-leg short median   -0.0 bp  sell-leg short median   -2.3 bp | |gap| med 16.1 bp tol med 8.1 bp
+    mainnet>arbitrum       n= 6769 both  21.0% buy-only   1.2% sell-only  77.4% | buy-leg short median  -14.2 bp  sell-leg short median   +0.0 bp | |gap| med 15.0 bp tol med 7.5 bp
+    mainnet>base           n= 6752 both  25.6% buy-only   3.6% sell-only  69.9% | buy-leg short median  -13.7 bp  sell-leg short median   +0.0 bp | |gap| med 15.5 bp tol med 7.8 bp
+    mainnet>optimism       n= 2543 both  20.7% buy-only  11.3% sell-only  66.0% | buy-leg short median  -17.8 bp  sell-leg short median   -0.0 bp | |gap| med 23.1 bp tol med 11.6 bp
+    optimism>arbitrum      n=10179 both  23.7% buy-only   2.7% sell-only  72.9% | buy-leg short median  -11.4 bp  sell-leg short median   +0.0 bp | |gap| med 14.3 bp tol med 7.1 bp
+    optimism>base          n= 6189 both  48.2% buy-only  14.8% sell-only  35.9% | buy-leg short median   -3.6 bp  sell-leg short median   +0.0 bp | |gap| med 16.1 bp tol med 8.0 bp
+    optimism>mainnet       n= 3294 both  19.6% buy-only  63.4% sell-only  15.5% | buy-leg short median   -0.1 bp  sell-leg short median  -15.6 bp | |gap| med 20.8 bp tol med 10.4 bp
+    net by outcome one_leg     : n=73140 total $-656,858.88 median $-3.56 mean $-8.98
+    net by outcome both        : n=26814 total $+27,056.48 median $-0.01 mean $+1.01
+    net by outcome both_revert : n=  789 total $-313.78 median $-0.03 mean $-0.40
+
+[per pair, TYPICAL] daily net summed over sampled days:
+    pair mainnet-arbitrum                        n=  358  Sharpe -12.07 [-15.68,-10.33]  PF  0.000 [ 0.000, 0.000]  FAIL  net $-266,038.21
+    pair mainnet-optimism                        n=  358  Sharpe  -9.73 [-13.81, -7.50]  PF  0.011 [ 0.001, 0.030]  FAIL  net $-18,160.91
+    pair mainnet-base                            n=  358  Sharpe -12.50 [-15.49,-10.88]  PF  0.000 [ 0.000, 0.000]  FAIL  net $-184,572.16
+    pair arbitrum-optimism                       n=  358  Sharpe -10.35 [-13.82, -8.14]  PF  0.004 [ 0.000, 0.010]  FAIL  net $-27,291.63
+    pair arbitrum-base                           n=  358  Sharpe -12.21 [-16.33,-10.14]  PF  0.000 [ 0.000, 0.001]  FAIL  net $-150,060.20
+    pair optimism-base                           n=  358  Sharpe  -8.21 [-11.66, -6.24]  PF  0.006 [ 0.002, 0.014]  FAIL  net $-12,099.96
+    L2-only (3 pairs)                            n=  358  Sharpe -13.17 [-18.08,-10.76]  PF  0.000 [ 0.000, 0.000]  FAIL  net $-205,625.76 (trade -178,012.65 bridge 11,439.14 carry 16,173.97)
+    mainnet-involving (3 pairs)                  n=  358  Sharpe -13.40 [-17.21,-11.87]  PF  0.000 [ 0.000, 0.000]  FAIL  net $-482,740.03 (trade -452,103.53 bridge 16,667.75 carry 13,968.74)
+
+[sensitivities, TYPICAL]
+  no inventory carry at all                                      submitted 100743 both-fill  26814 one-leg 73140 NET $-658,223.07  Sharpe -13.37 [-17.85,-11.47] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  bootstrap block L = 30 sampled days                            submitted 100743 both-fill  26814 one-leg 73140 NET $-688,365.78  Sharpe -13.95 [-18.78,-12.29] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  signal size may extend one spacing (constant-L assumption)     submitted  98975 both-fill  27103 one-leg 71038 NET $-793,620.31  Sharpe -11.59 [-17.50,-9.45] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  revert tax 0                                                   submitted 100743 both-fill  26814 one-leg 73140 NET $-660,881.92  Sharpe -14.36 [-18.95,-12.52] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  revert tax 100%                                                submitted 100743 both-fill  26814 one-leg 73140 NET $-715,849.65  Sharpe -13.55 [-18.48,-11.41] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  latency 2 blocks                                               submitted 100842 both-fill  22777 one-leg 76856 NET $-715,312.72  Sharpe -13.72 [-18.58,-11.60] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  evaluate P only at each episode's FIRST event (weaker reading of rule 5) submitted  82055 both-fill  21090 one-leg 60245 NET $-557,544.85  Sharpe -16.01 [-20.79,-13.93] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  one-legged fills unwound on the OTHER DEX one latency later (instead of perp-hedged at mid) submitted  96280 both-fill  25670 one-leg 69786 NET $-445,303.04  Sharpe -11.01 [-16.59,-8.75] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+D:\market-dynamics-research\applications\crypto_prop_trading\paper_candidate_crossrollup_nonatomic_dex_price_gap_arb.py:960: RuntimeWarning: invalid value encountered in multiply
+  ok1 = q_fill >= q_sig * (1.0 - tol); ok2 = out2_fill >= out2_sig * (1.0 - tol)
+  NO min-out guard (both legs always fill at the landing-block state) submitted  96994 both-fill  96994 one-leg     0 NET $-409,042.01  Sharpe -11.68 [-17.74,-9.50] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  guard tolerance = full |gap|                                   submitted 104784 both-fill  71454 one-leg 33229 NET $-533,403.75  Sharpe -12.25 [-18.33,-10.20] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  size = 50% of the optimum (margin inside the gap)              submitted 100191 both-fill  26057 one-leg 73410 NET $-463,627.70  Sharpe -15.61 [-20.46,-13.85] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  size = 25% of the optimum                                      submitted  94191 both-fill  23787 one-leg 69759 NET $-285,833.45  Sharpe -16.55 [-20.61,-14.60] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  size 50% AND no guard                                          submitted 101075 both-fill 101075 one-leg     0 NET $-308,122.11  Sharpe -12.65 [-18.69,-10.17] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  require P > USD 5 per trade (post-hoc threshold, not the rule) submitted  20960 both-fill   5106 one-leg 15728 NET $-451,044.53  Sharpe -14.71 [-19.06,-12.59] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+  require P > USD 25 per trade (post-hoc threshold, not the rule) submitted   6597 both-fill   1603 one-leg  4960 NET $-228,272.83  Sharpe -16.02 [-19.16,-14.08] PF 0.006 [0.001,0.015] FAIL | fluke ex2023 FAIL
+  require P > USD 25 AND no guard                                submitted   5148 both-fill   5148 one-leg     0 NET $-139,121.29  Sharpe -14.45 [-17.01,-12.70] PF 0.032 [0.009,0.069] FAIL | fluke ex2023 FAIL
+  PLACEBO same-block fill (latency 0, NOT gradeable)             submitted 114866 both-fill  65539 one-leg 49327 NET $-543,247.16  Sharpe -15.00 [-18.97,-13.10] PF 0.009 [0.000,0.026] FAIL | fluke ex2023 FAIL
+  DIAGNOSTIC first-in-landing-block fill (win every ordering race, NOT gradeable) submitted 114866 both-fill  65539 one-leg 49327 NET $-543,247.16  Sharpe -15.00 [-18.97,-13.10] PF 0.009 [0.000,0.026] FAIL | fluke ex2023 FAIL
+  DIAGNOSTIC first-in-landing-block + PESSIMISTIC p75 priority bid submitted  99780 both-fill  57100 one-leg 42680 NET $-549,445.98  Sharpe -14.66 [-18.62,-12.78] PF 0.010 [0.000,0.028] FAIL | fluke ex2023 FAIL
+  PLACEBO wrong direction (trade against the gap)                submitted      0 both-fill      0 one-leg     0 NET $ -34,277.42  Sharpe -29.42 [-40.38,-25.00] PF 0.000 [0.000,0.000] FAIL | fluke ex2023 FAIL
+
+[UPPER BOUND, assumption-free: zero cost, same-block fill, strict in-cell size, no carry] NET $-467,374.12 over 358 sampled days ($-1,305.51 per sampled day on $1,200,000 capital = -39.71% p.a.); upper bound                                  n=  358  Sharpe -12.35 [-16.51,-10.03]  PF  0.046 [ 0.003, 0.109]  FAIL
+[GROSS CEILING, signal-state execution, zero cost] $1,020,308.02 over 358 sampled days = +86.69% p.a. on $1,200,000; of it: gas+priority 43%, bridge 3%, carry 3%, realised both-fill gross 6% -> the rest is lost to latency >= 1 block (gap gone / one-legged fills)
+    ceiling by year (% p.a.): 2023: +33.37%, 2024: +126.83%, 2025: +91.16%, 2026: +41.02%
+[bug-class i] every leg landing time > signal time asserted inside the engine for all gradeable scenarios (latency >= 1); gas percentiles use only receipts with ts <= t; feeHistory uses the last sample <= t; pool states use only swaps with ts <= t
+
+VERDICT: TYPICAL full FAIL, fluke FAIL -> NOT confirmed; PESSIMISTIC FAIL; assumption-free upper bound NON-POSITIVE and does NOT clear the gate
+[done] 2351 s

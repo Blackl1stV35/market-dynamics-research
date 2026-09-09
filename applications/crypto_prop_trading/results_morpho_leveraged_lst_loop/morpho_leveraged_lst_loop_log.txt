@@ -1,0 +1,299 @@
+======================================================================================================================
+Closed-Form Leveraged LST Loop on Morpho Blue -- Baude/Danos/El Khalloufi arXiv:2601.14005
+run 2026-09-09 06:30:01.872512+00:00   pre-registered: K_ACC=7 H_HOLD=30.0 SAFETY=0.9 HF_BUF=0.03 DL_MIN=0.5 LIQ_FRAC=0.95 capital=100.0 ETH  boot L=30 B=5000 seed=20260909  headline=wst94_a/typical
+======================================================================================================================
+[F] IRM constants (steepness 4, speed 50/yr, target 0.9, initial 4%, min 0.1%, max 200%) and Morpho liquidation constants (cursor 0.3, max LIF 1.15, oracle scale 1e36) asserted against the Sourcify exact-match sources: OK
+[markets] wst94_a: lltv 0.945 LIF 1.0168 L_max 6.69 oracle 0x2a01eb94 created blk 18919623; wst94_b: lltv 0.945 LIF 1.0168 L_max 6.69 oracle 0xbd60a677 created blk 19513577; wst965_a: lltv 0.965 LIF 1.0106 L_max 7.60 oracle 0x3a7bb36e created blk 19434011; wst965_b: lltv 0.965 LIF 1.0106 L_max 7.60 oracle 0xbd60a677 created blk 19434096; wst94_c: lltv 0.945 LIF 1.0168 L_max 6.69 oracle 0xcbd5323d created blk 23665199; weeth86_a: lltv 0.860 LIF 1.0438 L_max 4.42 oracle 0x3fa58b74 created blk 19119855; weeth86_b: lltv 0.860 LIF 1.0438 L_max 4.42 oracle 0xf0b45bf9 created blk 19118627; weeth945: lltv 0.945 LIF 1.0168 L_max 6.69 oracle 0xbdd2f2d4 created blk 20815597; wstusdc86: lltv 0.860 LIF 1.0438 L_max 4.42 oracle 0x48f7e36e created blk 18925910
+
+[1] fresh on-chain series (stEthPerToken, weETH getRate, market() incl. borrow shares, rateAtTarget, oracle price(), DEX slot0)
+  quoter grid @ block 25937948 (2026-09-09T06:13:23+00:00); UIP USDC->WETH grid reused (block 25936953, fee 0.0005)
+
+[2] real lever/delever bundle receipts
+  lever          n= 163 p25    376537 p50    952280 p75   2076005  
+  delever        n= 103 p25    230803 p50   1050772 p75   2160210  
+  simple_borrow  n=  73 p25    204372 p50    217639 p75    358823  
+  simple_repay   n=  60 p25    160750 p50    167874 p75    198205  
+  receipt classes: {'delever': 103, 'lever': 163, 'simple_borrow': 73, 'simple_repay': 60}; direct-to-Morpho share among lever: 0.00
+
+[3] assembly + panel cross-check
+  panel cross-check morpho_wstETH/WETH_lltv94   : 950 common days, max rel|dS| 2.41e-16, max rel|dB| 2.36e-16, max rel|dS_raw| 0.00e+00, max|d borrow_apr| 0.00e+00, max|d rateAtTarget| 0.00e+00
+  panel cross-check morpho_weETH/WETH_lltv86    : 950 common days, max rel|dS| 2.62e-16, max rel|dB| 6.56e-16, max rel|dS_raw| 0.00e+00, max|d borrow_apr| 0.00e+00, max|d rateAtTarget| 0.00e+00
+  panel cross-check morpho_wstETH/USDC_lltv86   : 950 common days, max rel|dS| 0.00e+00, max rel|dB| 0.00e+00, max rel|dS_raw| 0.00e+00, max|d borrow_apr| 0.00e+00, max|d rateAtTarget| 0.00e+00
+  wstETH stEthPerToken: 1.152187 -> 1.243482; daily log-growth: mean 2.840%/yr, min 0.560 bp, max 3.223 bp, negative days 0, zero days 0
+  weETH getRate: 1.027904 -> 1.103182; daily log-growth mean 2.632%/yr, negative days 0
+  DEX wstETH/WETH pool price vs redemption rate: coverage 981/981 days (0 days beyond +/-5% dropped as uninitialised-pool prices), discount mean -5.77 bp, p1 -29.70 bp, min -62.04 bp, max +0.73 bp
+  DEX weETH/WETH pool price vs redemption rate: coverage 976/981 days (1 days beyond +/-5% dropped as uninitialised-pool prices), discount mean -8.59 bp, p1 -54.33 bp, min -86.93 bp, max +247.35 bp
+  [G] oracle wst94_a    0x2a01eb94: price()/redemption-rate ratio mean 0.999312 sd 0.000918 min 0.99177 max 1.01110 exactly-1 on 0/980 days -> market-linked oracle (Chainlink-type: discount CAN liquidate)
+  [G] oracle wst94_b    0xbd60a677: price()/redemption-rate ratio mean 1.000000 sd 0.000000 min 1.00000 max 1.00000 exactly-1 on 897/897 days -> EXCHANGE-RATE oracle (== redemption rate every day: an LST discount cannot liquidate)
+  [G] oracle wst965_b   0xbd60a677: price()/redemption-rate ratio mean 1.000000 sd 0.000000 min 1.00000 max 1.00000 exactly-1 on 908/908 days -> EXCHANGE-RATE oracle (== redemption rate every day: an LST discount cannot liquidate)
+  [G] oracle wst94_c    0xcbd5323d: price()/redemption-rate ratio mean 0.998762 sd 0.005753 min 0.97977 max 1.04604 exactly-1 on 0/316 days -> market-linked oracle (Chainlink-type: discount CAN liquidate)
+  [G] oracle weeth86_a  0x3fa58b74: price()/redemption-rate ratio mean 0.998975 sd 0.001085 min 0.98934 max 1.00031 exactly-1 on 0/952 days -> market-linked oracle (Chainlink-type: discount CAN liquidate)
+  [G] oracle weeth86_b  0xf0b45bf9: price()/redemption-rate ratio mean 2840.649502 sd 758.335066 min 1466.67957 max 4821.52028 exactly-1 on 0/952 days -> different quote/scale (unused market)
+  [G] oracle weeth945   0xbdd2f2d4: price()/redemption-rate ratio mean 1.000000 sd 0.000000 min 1.00000 max 1.00000 exactly-1 on 715/715 days -> EXCHANGE-RATE oracle (== redemption rate every day: an LST discount cannot liquidate)
+  [G] oracle wstusdc86  0x48f7e36e: price()/redemption-rate ratio mean 1.053349 sd 0.280597 min 0.54342 max 1.79147 exactly-1 on 1/979 days -> different quote/scale (unused market) [USDC oracle: normalised by median, shows ETH/USD variation]
+
+[4] market summary and paper-window (2025-01-01..2025-04-01) replication
+  wst94_a    wstETH/WETH lltv94.5 (panel, paper's market) live days  950 S median        640.1 last      15.71  borrow APR mean  3.09%  accrual mean  2.82% | paper window: staking 3.06% borrow 5.60% -> L_max 6.7 gross levered -11.39% (paper: 3.1% -> 6.2%)
+  wst94_b    wstETH/WETH lltv94.5 (b)                     live days  897 S median      6,602.7 last  11,667.86  borrow APR mean  2.06%  accrual mean  2.78% | paper window: staking 3.06% borrow 2.15% -> L_max 6.7 gross levered +8.23% (paper: 3.1% -> 6.2%)
+  wst965_a   wstETH/WETH lltv96.5 (a)                     live days  908 S median          0.0 last       0.00  borrow APR mean  0.03%  accrual mean  2.79% | paper window: staking 3.06% borrow 0.02% -> L_max 7.6 gross levered +23.09% (paper: 3.1% -> 6.2%)
+  wst965_b   wstETH/WETH lltv96.5 (b)                     live days  908 S median     32,697.0 last  34,689.25  borrow APR mean  2.24%  accrual mean  2.79% | paper window: staking 3.06% borrow 2.70% -> L_max 7.6 gross levered +5.45% (paper: 3.1% -> 6.2%)
+  wst94_c    wstETH/WETH lltv94.5 (c, Oct-2025)           live days  316 S median          0.0 last       0.00  borrow APR mean  1.46%  accrual mean  2.44%
+  weeth86_a  weETH/WETH lltv86 (panel)                    live days  950 S median         32.2 last       1.09  borrow APR mean 12.13%  accrual mean  2.63% | paper window: staking 2.76% borrow 34.41% -> L_max 4.4 gross levered -105.66% (paper: 3.1% -> 6.2%)
+  weeth86_b  weETH/WETH lltv86 (b)                        live days  950 S median          0.0 last       0.00  borrow APR mean  0.03%  accrual mean  2.63% | paper window: staking 2.76% borrow 0.02% -> L_max 4.4 gross levered +12.11% (paper: 3.1% -> 6.2%)
+  weeth945   weETH/WETH lltv94.5                          live days  715 S median     18,090.1 last   7,354.85  borrow APR mean  2.38%  accrual mean  2.59% | paper window: staking 2.76% borrow 2.30% -> L_max 6.7 gross levered +5.34% (paper: 3.1% -> 6.2%)
+  wstusdc86  wstETH/USDC lltv86 (stable loan)             live days  950 S median 44,327,915.5 last 27,100,618.97  borrow APR mean  5.73%  accrual mean  2.82% | paper window: staking 3.06% borrow 6.89% -> L_max 4.4 gross levered -10.06% (paper: 3.1% -> 6.2%)
+
+[4b] infinitesimal-position gross spread y_stake - r_borrow(observed), by quarter (%, and share of days > 0)
+  wst94_a    24Q1:+1.25(0.90) 24Q2:+0.88(0.88) 24Q3:+0.65(0.95) 24Q4:-0.32(0.65) 25Q1:-2.54(0.10) 25Q2:-1.62(0.19) 25Q3:-1.09(0.22) 25Q4:+0.34(0.85) 26Q1:-0.22(0.38) 26Q2:-0.04(0.62) 26Q3:+0.29(0.90)
+  wst965_b   24Q1:+2.92(1.00) 24Q2:+1.88(0.95) 24Q3:+0.55(0.86) 24Q4:+0.52(0.90) 25Q1:+0.36(0.82) 25Q2:+0.52(0.91) 25Q3:+0.00(0.76) 25Q4:+0.60(0.89) 26Q1:-0.01(0.60) 26Q2:+0.27(0.92) 26Q3:+0.25(0.88)
+  wst94_b    24Q1:+2.46(1.00) 24Q2:+2.10(0.97) 24Q3:+0.69(0.89) 24Q4:+0.51(0.87) 25Q1:+0.91(0.90) 25Q2:+0.78(0.93) 25Q3:+0.43(0.88) 25Q4:+0.83(0.91) 26Q1:+0.13(0.76) 26Q2:+0.26(0.90) 26Q3:+0.30(0.93)
+  weeth945   24Q3:+1.00(0.88) 24Q4:+0.42(0.78) 25Q1:+0.46(0.78) 25Q2:+0.35(0.71) 25Q3:-0.17(0.64) 25Q4:+0.33(0.82) 26Q1:-0.02(0.60) 26Q2:-0.18(0.68) 26Q3:+0.46(0.91)
+  weeth86_a  24Q1:-15.32(0.03) 24Q2:-9.04(0.00) 24Q3:-1.08(0.36) 24Q4:-2.63(0.05) 25Q1:-31.65(0.02) 25Q2:-19.18(0.00) 25Q3:-21.39(0.03) 25Q4:-10.12(0.16) 26Q1:+1.96(0.92) 26Q2:+2.39(1.00) 26Q3:+2.33(1.00)
+
+[5] pre-registered loop, all scenarios (capital 100 ETH; USDC arm: 100 ETH-equivalent in USDC at day-1 price)
+
+  --- scenario optimistic: {'units_q': 0.25, 'basefee': 'day', 'tip_gwei': 0.0, 'impact_frac': 0.5, 'self_frac': 0.5}
+  wst94_a [optimistic] cap 100 WETH                              Sh  -0.846 CI[ -2.435, +0.252]  PF  0.693 CI[0.301, 1.118]  ann    -1.089 WETH  total    -2.833 WETH  gate4=FAIL
+      opens 46 closes 46 adjusts 21 liquidations 0 forced 0 days held 204/950 gas 0.8388 WETH swap 3.6170 WETH mean L held 3.5457354361008115 self-mult 1.0727515308982
+      P&L decomposition: accrual +4.389 discount -0.136 interest -2.630 costs -4.456 WETH
+      spells: 2024-02-01->2024-02-02 exit; 2024-02-05->2024-02-07 exit; 2024-02-08->2024-02-16 exit; 2024-02-20->2024-02-23 exit; 2024-03-02->2024-03-04 exit; 2024-03-05->2024-03-07 exit; 2024-03-11->2024-03-13 exit; 2024-03-14->2024-03-30 exit; 2024-03-31->2024-04-02 exit; 2024-04-05->2024-04-10 exit; 2024-04-11->2024-04-14 exit; 2024-04-16->2024-04-18 exit ...
+  wst965_b [optimistic] cap 100 WETH                             Sh  -3.207 CI[ -4.714, -1.986]  PF  0.443 CI[0.299, 0.614]  ann    -5.306 WETH  total   -13.809 WETH  gate4=FAIL
+      opens 90 closes 90 adjusts 96 liquidations 0 forced 0 days held 449/950 gas 0.3440 WETH swap 14.5023 WETH mean L held 5.276466563735058 self-mult 1.08896680449573
+      P&L decomposition: accrual +13.657 discount -1.784 interest -10.835 costs -14.847 WETH
+      spells: 2024-04-12->2024-04-26 exit; 2024-04-27->2024-04-29 exit; 2024-04-30->2024-05-09 exit; 2024-05-10->2024-05-15 exit; 2024-05-16->2024-05-25 exit; 2024-05-29->2024-05-31 exit; 2024-06-06->2024-06-07 exit; 2024-06-09->2024-06-12 exit; 2024-06-13->2024-06-16 exit; 2024-06-17->2024-06-18 exit; 2024-06-19->2024-06-22 exit; 2024-06-23->2024-06-25 exit ...
+  wst94_b [optimistic] cap 100 WETH                              Sh  -2.802 CI[ -4.938, -1.457]  PF  0.504 CI[0.331, 0.694]  ann    -4.656 WETH  total   -12.118 WETH  gate4=FAIL
+      opens 156 closes 155 adjusts 128 liquidations 0 forced 0 days held 540/950 gas 0.5999 WETH swap 16.1033 WETH mean L held 3.7626219929942155 self-mult 1.1397486191361728
+      P&L decomposition: accrual +10.966 discount +1.135 interest -7.515 costs -16.704 WETH
+      spells: 2024-04-02->2024-04-21 exit; 2024-04-22->2024-04-27 exit; 2024-04-28->2024-05-01 exit; 2024-05-02->2024-05-11 exit; 2024-05-12->2024-05-25 exit; 2024-05-26->2024-05-29 exit; 2024-05-30->2024-06-03 exit; 2024-06-05->2024-06-06 exit; 2024-06-07->2024-06-10 exit; 2024-06-11->2024-06-18 exit; 2024-06-19->2024-06-20 exit; 2024-06-21->2024-06-30 exit ...
+  weeth945 [optimistic] cap 100 WETH                             Sh  -1.020 CI[ -1.673, -0.658]  PF  0.164 CI[0.117, 0.732]  ann    -0.349 WETH  total    -0.909 WETH  gate4=FAIL
+      opens 2 closes 2 adjusts 0 liquidations 0 forced 0 days held 4/950 gas 0.0006 WETH swap 0.9905 WETH mean L held 5.040034864841819 self-mult 1.0509496644928569
+      P&L decomposition: accrual +0.089 discount +0.077 interest -0.084 costs -0.991 WETH
+      spells: 2025-03-16->2025-03-18 exit; 2025-04-12->2025-04-14 exit
+  weeth86_a [optimistic] cap 100 WETH                            Sh  +0.096 CI[ -0.379, +1.385]  PF  1.084 CI[0.674, 2.235]  ann    +0.000 WETH  total    +0.001 WETH  gate4=FAIL
+      opens 2 closes 2 adjusts 0 liquidations 0 forced 0 days held 100/950 gas 0.0001 WETH swap 0.0021 WETH mean L held 1.0099936414323736 self-mult 11.154878708535747
+      P&L decomposition: accrual +0.007 discount -0.003 interest -0.001 costs -0.002 WETH
+      spells: 2026-01-25->2026-03-18 exit; 2026-03-19->2026-05-06 exit
+  wstusdc86 [optimistic] cap 230,711 USDC                        Sh    +nan CI[   +nan,   +nan]  PF    nan CI[  nan,   nan]  ann    +0.000 USDC  total    +0.000 USDC  gate4=FAIL
+      opens 0 closes 0 adjusts 0 liquidations 0 forced 0 days held 0/950 gas 0.0000 USDC swap 0.0000 USDC mean L held None self-mult None
+      P&L decomposition: accrual +0.000 discount +0.000 interest +0.000 costs +0.000 USDC
+
+  --- scenario typical: {'units_q': 0.5, 'basefee': 'day', 'tip_gwei': 1.0, 'impact_frac': 1.0, 'self_frac': 1.0}
+  wst94_a [typical] cap 100 WETH                                 Sh  -1.129 CI[ -2.636, +0.043]  PF  0.606 CI[0.243, 1.018]  ann    -1.433 WETH  total    -3.729 WETH  gate4=FAIL
+      opens 31 closes 31 adjusts 19 liquidations 0 forced 0 days held 129/950 gas 0.9773 WETH swap 4.3252 WETH mean L held 4.555518122472302 self-mult 1.0747980150703536
+      P&L decomposition: accrual +3.774 discount +0.067 interest -2.267 costs -5.303 WETH
+      spells: 2024-02-01->2024-02-02 exit; 2024-02-05->2024-02-07 exit; 2024-02-08->2024-02-16 exit; 2024-02-20->2024-02-22 exit; 2024-03-02->2024-03-04 exit; 2024-03-11->2024-03-13 exit; 2024-03-14->2024-03-30 exit; 2024-03-31->2024-04-01 exit; 2024-04-05->2024-04-10 exit; 2024-04-13->2024-04-14 exit; 2024-04-16->2024-04-18 exit; 2024-04-21->2024-05-08 exit ...
+  wst965_b [typical] cap 100 WETH                                Sh  -4.286 CI[ -5.850, -3.184]  PF  0.239 CI[0.139, 0.380]  ann    -5.481 WETH  total   -14.265 WETH  gate4=FAIL
+      opens 71 closes 71 adjusts 52 liquidations 0 forced 0 days held 261/950 gas 0.7377 WETH swap 13.0914 WETH mean L held 4.914449325191639 self-mult 1.1051863426840625
+      P&L decomposition: accrual +6.907 discount -1.776 interest -5.565 costs -13.831 WETH
+      spells: 2024-04-12->2024-04-13 exit; 2024-04-19->2024-04-29 exit; 2024-04-30->2024-05-09 exit; 2024-05-10->2024-05-15 exit; 2024-05-16->2024-06-01 exit; 2024-06-06->2024-06-07 exit; 2024-06-11->2024-06-12 exit; 2024-06-14->2024-06-16 exit; 2024-06-17->2024-06-18 exit; 2024-06-19->2024-06-21 exit; 2024-06-24->2024-06-25 exit; 2024-06-27->2024-06-29 exit ...
+  wst94_b [typical] cap 100 WETH                                 Sh  -3.876 CI[ -5.982, -2.533]  PF  0.350 CI[0.204, 0.502]  ann    -5.838 WETH  total   -15.195 WETH  gate4=FAIL
+      opens 138 closes 138 adjusts 74 liquidations 0 forced 0 days held 409/950 gas 1.1825 WETH swap 15.9247 WETH mean L held 3.678070440536566 self-mult 1.2005790989609015
+      P&L decomposition: accrual +7.717 discount -0.443 interest -5.360 costs -17.109 WETH
+      spells: 2024-04-03->2024-04-20 exit; 2024-04-21->2024-04-27 exit; 2024-04-28->2024-04-30 exit; 2024-05-01->2024-05-07 exit; 2024-05-08->2024-05-12 exit; 2024-05-13->2024-05-16 exit; 2024-05-17->2024-05-25 exit; 2024-05-26->2024-05-29 exit; 2024-05-30->2024-06-03 exit; 2024-06-05->2024-06-06 exit; 2024-06-07->2024-06-10 exit; 2024-06-11->2024-06-12 exit ...
+  weeth945 [typical] cap 100 WETH                                Sh  -0.908 CI[ -1.771, -0.537]  PF  0.065 CI[0.015, 0.788]  ann    -0.118 WETH  total    -0.307 WETH  gate4=FAIL
+      opens 1 closes 1 adjusts 0 liquidations 0 forced 0 days held 1/950 gas 0.0038 WETH swap 0.2913 WETH mean L held 3.363405120231745 self-mult 1.0513839337233855
+      P&L decomposition: accrual +0.004 discount +0.002 interest -0.018 costs -0.295 WETH
+      spells: 2025-04-13->2025-04-14 exit
+  weeth86_a [typical] cap 100 WETH                               Sh    +nan CI[   +nan,   +nan]  PF    nan CI[  nan,   nan]  ann    +0.000 WETH  total    +0.000 WETH  gate4=FAIL
+      opens 0 closes 0 adjusts 0 liquidations 0 forced 0 days held 0/950 gas 0.0000 WETH swap 0.0000 WETH mean L held None self-mult None
+      P&L decomposition: accrual +0.000 discount +0.000 interest +0.000 costs +0.000 WETH
+  wstusdc86 [typical] cap 230,711 USDC                           Sh    +nan CI[   +nan,   +nan]  PF    nan CI[  nan,   nan]  ann    +0.000 USDC  total    +0.000 USDC  gate4=FAIL
+      opens 0 closes 0 adjusts 0 liquidations 0 forced 0 days held 0/950 gas 0.0000 USDC swap 0.0000 USDC mean L held None self-mult None
+      P&L decomposition: accrual +0.000 discount +0.000 interest +0.000 costs +0.000 USDC
+
+  --- scenario pessimistic: {'units_q': 0.75, 'basefee': 'p90_30d', 'tip_gwei': 2.0, 'impact_frac': 2.0, 'self_frac': 1.0}
+  wst94_a [pessimistic] cap 100 WETH                             Sh  -1.550 CI[ -2.481, -0.294]  PF  0.497 CI[0.240, 0.869]  ann    -1.995 WETH  total    -5.192 WETH  gate4=FAIL
+      opens 20 closes 20 adjusts 12 liquidations 0 forced 0 days held 78/950 gas 1.4164 WETH swap 5.5558 WETH mean L held 5.959089071216155 self-mult 1.0751349160186863
+      P&L decomposition: accrual +3.001 discount +0.538 interest -1.758 costs -6.973 WETH
+      spells: 2024-02-01->2024-02-02 exit; 2024-02-05->2024-02-07 exit; 2024-02-08->2024-02-16 exit; 2024-02-21->2024-02-22 exit; 2024-03-03->2024-03-04 exit; 2024-03-11->2024-03-13 exit; 2024-03-17->2024-03-30 exit; 2024-03-31->2024-04-01 exit; 2024-04-05->2024-04-10 exit; 2024-04-13->2024-04-14 exit; 2024-04-16->2024-04-18 exit; 2024-04-24->2024-05-08 exit ...
+  wst965_b [pessimistic] cap 100 WETH                            Sh  -2.697 CI[ -4.059, -1.499]  PF  0.281 CI[0.077, 0.538]  ann    -2.251 WETH  total    -5.858 WETH  gate4=FAIL
+      opens 28 closes 28 adjusts 19 liquidations 0 forced 0 days held 108/950 gas 0.6944 WETH swap 6.0284 WETH mean L held 4.485518430533148 self-mult 1.118496521685916
+      P&L decomposition: accrual +2.560 discount +0.307 interest -2.002 costs -6.724 WETH
+      spells: 2024-04-12->2024-04-13 exit; 2024-04-19->2024-04-29 exit; 2024-05-08->2024-05-09 exit; 2024-05-14->2024-05-15 exit; 2024-05-21->2024-05-26 exit; 2024-06-06->2024-06-07 exit; 2024-06-11->2024-06-12 exit; 2024-06-19->2024-06-21 exit; 2024-06-24->2024-06-25 exit; 2024-06-27->2024-06-29 exit; 2024-07-02->2024-07-03 exit; 2024-07-13->2024-07-14 exit ...
+  wst94_b [pessimistic] cap 100 WETH                             Sh  -4.188 CI[ -6.500, -2.570]  PF  0.251 CI[0.110, 0.436]  ann    -6.418 WETH  total   -16.705 WETH  gate4=FAIL
+      opens 87 closes 87 adjusts 46 liquidations 0 forced 0 days held 246/950 gas 1.9921 WETH swap 16.7348 WETH mean L held 4.000950394254365 self-mult 1.2276413011145029
+      P&L decomposition: accrual +4.919 discount +0.443 interest -3.338 costs -18.730 WETH
+      spells: 2024-04-09->2024-04-21 exit; 2024-04-24->2024-04-27 exit; 2024-04-28->2024-04-30 exit; 2024-05-01->2024-05-07 exit; 2024-05-13->2024-05-25 exit; 2024-05-27->2024-05-29 exit; 2024-05-30->2024-06-03 exit; 2024-06-05->2024-06-06 exit; 2024-06-07->2024-06-10 exit; 2024-06-11->2024-06-12 exit; 2024-06-13->2024-06-18 exit; 2024-06-19->2024-06-20 exit ...
+  weeth945 [pessimistic] cap 100 WETH                            Sh    +nan CI[   +nan,   +nan]  PF    nan CI[  nan,   nan]  ann    +0.000 WETH  total    +0.000 WETH  gate4=FAIL
+      opens 0 closes 0 adjusts 0 liquidations 0 forced 0 days held 0/950 gas 0.0000 WETH swap 0.0000 WETH mean L held None self-mult None
+      P&L decomposition: accrual +0.000 discount +0.000 interest +0.000 costs +0.000 WETH
+  weeth86_a [pessimistic] cap 100 WETH                           Sh    +nan CI[   +nan,   +nan]  PF    nan CI[  nan,   nan]  ann    +0.000 WETH  total    +0.000 WETH  gate4=FAIL
+      opens 0 closes 0 adjusts 0 liquidations 0 forced 0 days held 0/950 gas 0.0000 WETH swap 0.0000 WETH mean L held None self-mult None
+      P&L decomposition: accrual +0.000 discount +0.000 interest +0.000 costs +0.000 WETH
+  wstusdc86 [pessimistic] cap 230,711 USDC                       Sh    +nan CI[   +nan,   +nan]  PF    nan CI[  nan,   nan]  ann    +0.000 USDC  total    +0.000 USDC  gate4=FAIL
+      opens 0 closes 0 adjusts 0 liquidations 0 forced 0 days held 0/950 gas 0.0000 USDC swap 0.0000 USDC mean L held None self-mult None
+      P&L decomposition: accrual +0.000 discount +0.000 interest +0.000 costs +0.000 USDC
+
+[6] HEADLINE  wst94_a / typical
+  by quarter:
+    2024Q1: days  60 held  34  total  -2.8920 ETH  Sh  -4.82  PF  0.362
+    2024Q2: days  91 held  61  total  +0.1009 ETH  Sh  +0.15  PF  1.028
+    2024Q3: days  92 held  33  total  -0.7840 ETH  Sh  -4.82  PF  0.174
+    2024Q4: days  92 held   0  total  -0.0267 ETH  Sh  -8.05  PF  0.304
+    2025Q1: days  90 held   0  total  -0.0276 ETH  Sh  -4.27  PF  0.500
+    2025Q2: days  91 held   0  total  -0.0263 ETH  Sh  -6.36  PF  0.323
+    2025Q3: days  92 held   1  total  +0.0118 ETH  Sh  +0.50  PF  1.164
+    2025Q4: days  92 held   0  total  -0.0246 ETH  Sh  -7.28  PF  0.294
+    2026Q1: days  90 held   0  total  -0.0225 ETH  Sh  -8.37  PF  0.301
+    2026Q2: days  91 held   0  total  -0.0226 ETH  Sh  -2.19  PF  0.552
+    2026Q3: days  69 held   0  total  -0.0156 ETH  Sh -18.90  PF  0.088
+  by year:
+    2024: days 335 held 128  total  -3.6018 ETH  Sh  -1.84  PF  0.607
+    2025: days 365 held   1  total  -0.0667 ETH  Sh  -1.33  PF  0.667
+    2026: days 250 held   0  total  -0.0608 ETH  Sh  -3.43  PF  0.391
+  decomposition by quarter (accrual / discount / interest / costs, ETH):
+    2024Q1: accrual +1.459 discount -1.291 interest -0.830 costs -2.231 ETH
+    2024Q2: accrual +2.239 discount +1.526 interest -1.193 costs -2.470 ETH
+    2024Q3: accrual +0.261 discount -0.221 interest -0.241 costs -0.583 ETH
+    2024Q4: accrual -0.027 discount +0.000 interest +0.000 costs +0.000 ETH
+    2025Q1: accrual -0.027 discount -0.000 interest +0.000 costs +0.000 ETH
+    2025Q2: accrual -0.026 discount -0.000 interest +0.000 costs +0.000 ETH
+    2025Q3: accrual -0.020 discount +0.054 interest -0.003 costs -0.019 ETH
+    2025Q4: accrual -0.024 discount -0.000 interest +0.000 costs +0.000 ETH
+    2026Q1: accrual -0.022 discount -0.000 interest +0.000 costs +0.000 ETH
+    2026Q2: accrual -0.023 discount +0.000 interest +0.000 costs +0.000 ETH
+    2026Q3: accrual -0.016 discount -0.000 interest +0.000 costs +0.000 ETH
+  fluke (drop best quarter 2024Q2): Sh -1.604 CI[-2.756,-0.880] PF 0.342 CI[0.155,0.510] gate4=FAIL
+  fluke (drop best year 2026): Sh -1.294 CI[-2.939,+0.062] PF 0.608 CI[0.251,1.027] gate4=FAIL
+  context: unlevered wstETH benchmark on 100 ETH earned +7.603 ETH over 2.60 yr (+2.92%/yr, mark-to-market); strategy absolute = benchmark + graded excess -3.729 ETH -> +1.49%/yr
+
+[7] benchmarks (typical scenario): always-on constant leverage (no timing) and equal-weight pooling
+  wst94_a always L=3.00 rebalanced (no timing) [pre-registered self-impact] Sh  -7.338 CI[-10.520, -5.443]  PF  0.052 CI[0.019, 0.171]  ann   -41.342 ETH  total  -107.603 ETH  gate4=FAIL
+      liq 1 forced 0 rebal 64 held 691 mean L 3.1888217781208206  accrual -1.905 discount -0.078 interest -105.092 costs -0.527 ETH | fluke drop 2026Q3: PF 0.052 CI[0.018,0.167] Sh CI[-11.011,-5.599] FAIL; drop 2026: PF CI[0.013,0.147] FAIL
+  wst94_a always L=3.00 rebalanced (no timing) [OBSERVED rates, no self-impact (paper-style)] Sh  -0.993 CI[ -2.579, +0.141]  PF  0.802 CI[0.572, 1.032]  ann    -0.845 ETH  total    -2.199 ETH  gate4=FAIL
+      liq 0 forced 0 rebal 62 held 949 mean L 2.029176637878655  accrual +8.273 discount -0.552 interest -8.721 costs -1.199 ETH | fluke drop 2024Q2: PF 0.662 CI[0.481,0.863] Sh CI[-3.185,-0.633] FAIL; drop 2024: PF CI[0.291,0.641] FAIL
+  wst94_a always L=6.69 rebalanced (no timing) [pre-registered self-impact] Sh  -6.399 CI[ -8.963, -4.515]  PF  0.045 CI[0.019, 0.133]  ann   -41.344 ETH  total  -107.607 ETH  gate4=FAIL
+      liq 0 forced 2 rebal 82 held 264 mean L 6.922928956315475  accrual -0.702 discount -0.368 interest -105.503 costs -1.035 ETH | fluke drop 2026Q3: PF 0.045 CI[0.019,0.134] Sh CI[-9.437,-4.726] FAIL; drop 2026: PF CI[0.015,0.100] FAIL
+  wst94_a always L=6.69 rebalanced (no timing) [OBSERVED rates, no self-impact (paper-style)] Sh  -0.891 CI[ -2.974, +0.218]  PF  0.788 CI[0.474, 1.057]  ann    -1.730 ETH  total    -4.504 ETH  gate4=FAIL
+      liq 0 forced 0 rebal 128 held 949 mean L 2.721327464574396  accrual +14.065 discount -0.841 interest -13.070 costs -4.658 ETH | fluke drop 2024Q2: PF 0.572 CI[0.359,0.789] Sh CI[-3.771,-0.857] FAIL; drop 2024: PF CI[0.191,0.698] FAIL
+  wst965_b always L=3.00 rebalanced (no timing) [pre-registered self-impact] Sh  -6.004 CI[ -9.874, -4.570]  PF  0.032 CI[0.011, 0.135]  ann   -41.165 ETH  total  -107.141 ETH  gate4=FAIL
+      liq 1 forced 0 rebal 81 held 623 mean L 3.124557936869065  accrual -4.850 discount -0.047 interest -101.304 costs -0.940 ETH | fluke drop 2024Q1: PF 0.032 CI[0.010,0.127] Sh CI[-10.323,-4.686] FAIL; drop 2026: PF CI[0.007,0.101] FAIL
+  wst965_b always L=3.00 rebalanced (no timing) [OBSERVED rates, no self-impact (paper-style)] Sh  +0.545 CI[ -0.131, +1.387]  PF  1.125 CI[0.972, 1.316]  ann    +0.656 ETH  total    +1.708 ETH  gate4=FAIL
+      liq 0 forced 0 rebal 27 held 878 mean L 2.9059946976179325  accrual +13.227 discount +0.317 interest -11.246 costs -0.589 ETH | fluke drop 2026Q2: PF 1.110 CI[0.969,1.282] Sh CI[-0.172,+1.357] FAIL; drop 2025: PF CI[0.911,1.432] FAIL
+  wst965_b always L=7.60 rebalanced (no timing) [pre-registered self-impact] Sh  -3.517 CI[ -6.398, -2.626]  PF  0.041 CI[0.013, 0.356]  ann   -41.165 ETH  total  -107.141 ETH  gate4=FAIL
+      liq 2 forced 0 rebal 96 held 171 mean L 5.9527774692829105  accrual -5.361 discount -0.276 interest -100.121 costs -1.383 ETH | fluke drop 2024Q1: PF 0.041 CI[0.012,0.352] Sh CI[-6.766,-2.603] FAIL; drop 2026: PF CI[0.010,0.332] FAIL
+  wst965_b always L=7.60 rebalanced (no timing) [OBSERVED rates, no self-impact (paper-style)] Sh  +0.306 CI[ -0.398, +1.179]  PF  1.073 CI[0.909, 1.276]  ann    +1.146 ETH  total    +2.984 ETH  gate4=FAIL
+      liq 0 forced 0 rebal 74 held 878 mean L 6.552019581267397  accrual +37.788 discount +0.735 interest -32.763 costs -2.776 ETH | fluke drop 2025Q4: PF 1.050 CI[0.879,1.280] Sh CI[-0.549,+1.204] FAIL; drop 2025: PF CI[0.760,1.371] FAIL
+  wst94_b always L=3.00 rebalanced (no timing) [pre-registered self-impact] Sh  -7.186 CI[-10.609, -5.504]  PF  0.036 CI[0.013, 0.119]  ann   -41.232 ETH  total  -107.316 ETH  gate4=FAIL
+      liq 1 forced 0 rebal 76 held 633 mean L 3.135784152364607  accrual -4.543 discount +0.158 interest -102.216 costs -0.715 ETH | fluke drop 2024Q1: PF 0.036 CI[0.011,0.107] Sh CI[-11.152,-5.623] FAIL; drop 2026: PF CI[0.008,0.092] FAIL
+  wst94_b always L=3.00 rebalanced (no timing) [OBSERVED rates, no self-impact (paper-style)] Sh  +0.911 CI[ +0.130, +1.827]  PF  1.196 CI[1.026, 1.400]  ann    +1.017 ETH  total    +2.646 ETH  gate4=PASS
+      liq 0 forced 0 rebal 65 held 892 mean L 2.827053112414418  accrual +13.120 discount +0.389 interest -9.757 costs -1.106 ETH | fluke drop 2024Q2: PF 1.164 CI[0.985,1.393] Sh CI[-0.072,+1.800] FAIL; drop 2025: PF CI[0.974,1.502] FAIL
+  wst94_b always L=6.69 rebalanced (no timing) [pre-registered self-impact] Sh  -3.810 CI[ -6.419, -2.865]  PF  0.053 CI[0.016, 0.341]  ann   -41.235 ETH  total  -107.325 ETH  gate4=FAIL
+      liq 0 forced 1 rebal 88 held 192 mean L 5.799360062435366  accrual -4.994 discount +0.052 interest -101.099 costs -1.285 ETH | fluke drop 2024Q1: PF 0.053 CI[0.015,0.319] Sh CI[-6.866,-2.976] FAIL; drop 2026: PF CI[0.013,0.330] FAIL
+  wst94_b always L=6.69 rebalanced (no timing) [OBSERVED rates, no self-impact (paper-style)] Sh  +0.268 CI[ -0.508, +1.024]  PF  1.054 CI[0.905, 1.217]  ann    +0.711 ETH  total    +1.852 ETH  gate4=FAIL
+      liq 0 forced 0 rebal 225 held 892 mean L 5.346326376898124  accrual +30.877 discount +1.139 interest -22.740 costs -7.423 ETH | fluke drop 2026Q2: PF 1.015 CI[0.879,1.166] Sh CI[-0.664,+0.816] FAIL; drop 2024: PF CI[0.810,1.264] FAIL
+  weeth945 always L=3.00 rebalanced (no timing) [pre-registered self-impact] Sh  -5.411 CI[ -8.403, -3.379]  PF  0.059 CI[0.017, 0.246]  ann   -40.399 ETH  total  -105.148 ETH  gate4=FAIL
+      liq 2 forced 0 rebal 65 held 645 mean L 3.089173237072487  accrual -3.777 discount +0.054 interest -100.815 costs -0.610 ETH | fluke drop 2024Q1: PF 0.059 CI[0.018,0.244] Sh CI[-8.714,-3.614] FAIL; drop 2026: PF CI[0.007,0.201] FAIL
+  weeth945 always L=3.00 rebalanced (no timing) [OBSERVED rates, no self-impact (paper-style)] Sh  -0.165 CI[ -0.786, +0.335]  PF  0.937 CI[0.758, 1.134]  ann    -0.510 ETH  total    -1.327 ETH  gate4=FAIL
+      liq 0 forced 0 rebal 21 held 710 mean L 2.801026391243715  accrual +9.146 discount -0.639 interest -8.448 costs -1.387 ETH | fluke drop 2026Q3: PF 0.925 CI[0.727,1.122] Sh CI[-0.888,+0.300] FAIL; drop 2025: PF CI[0.528,1.289] FAIL
+  weeth945 always L=6.69 rebalanced (no timing) [pre-registered self-impact] Sh  -3.631 CI[ -5.945, -1.525]  PF  0.066 CI[0.018, 0.545]  ann   -40.399 ETH  total  -105.148 ETH  gate4=FAIL
+      liq 1 forced 0 rebal 94 held 222 mean L 6.2938909011666855  accrual -4.146 discount +0.138 interest -99.286 costs -1.854 ETH | fluke drop 2024Q1: PF 0.066 CI[0.018,0.550] Sh CI[-6.150,-1.609] FAIL; drop 2026: PF CI[0.009,0.540] FAIL
+  weeth945 always L=6.69 rebalanced (no timing) [OBSERVED rates, no self-impact (paper-style)] Sh  -0.587 CI[ -1.599, -0.021]  PF  0.795 CI[0.586, 0.991]  ann    -4.503 ETH  total   -11.719 ETH  gate4=FAIL
+      liq 0 forced 0 rebal 91 held 710 mean L 5.533315086119872  accrual +20.623 discount -0.858 interest -19.424 costs -12.059 ETH | fluke drop 2026Q3: PF 0.780 CI[0.556,0.984] Sh CI[-1.793,-0.040] FAIL; drop 2024: PF CI[0.616,1.021] FAIL
+  weeth86_a always L=3.00 rebalanced (no timing) [pre-registered self-impact] Sh  -6.571 CI[ -9.258, -4.537]  PF  0.070 CI[0.026, 0.206]  ann   -41.194 ETH  total  -107.218 ETH  gate4=FAIL
+      liq 2 forced 0 rebal 69 held 495 mean L 3.110119528763401  accrual -5.418 discount -1.241 interest -98.530 costs -2.030 ETH | fluke drop 2026Q3: PF 0.069 CI[0.024,0.204] Sh CI[-9.685,-4.722] FAIL; drop 2026: PF CI[0.014,0.158] FAIL
+  weeth86_a always L=3.00 rebalanced (no timing) [OBSERVED rates, no self-impact (paper-style)] Sh  -2.621 CI[ -6.813, -1.175]  PF  0.349 CI[0.124, 0.619]  ann    -7.704 ETH  total   -20.051 ETH  gate4=FAIL
+      liq 0 forced 0 rebal 62 held 949 mean L 1.8438720587437991  accrual +4.484 discount +0.686 interest -20.588 costs -4.632 ETH | fluke drop 2026Q2: PF 0.347 CI[0.118,0.626] Sh CI[-7.175,-1.222] FAIL; drop 2026: PF CI[0.121,0.616] FAIL
+  weeth86_a always L=4.42 rebalanced (no timing) [pre-registered self-impact] Sh  -5.351 CI[ -7.635, -3.469]  PF  0.073 CI[0.026, 0.279]  ann   -41.194 ETH  total  -107.218 ETH  gate4=FAIL
+      liq 2 forced 0 rebal 71 held 287 mean L 4.2004742579387395  accrual -5.644 discount +0.296 interest -99.363 costs -2.507 ETH | fluke drop 2026Q3: PF 0.072 CI[0.025,0.279] Sh CI[-7.970,-3.539] FAIL; drop 2026: PF CI[0.016,0.219] FAIL
+  weeth86_a always L=4.42 rebalanced (no timing) [OBSERVED rates, no self-impact (paper-style)] Sh  -2.861 CI[ -6.041, -1.351]  PF  0.367 CI[0.166, 0.610]  ann    -9.871 ETH  total   -25.692 ETH  gate4=FAIL
+      liq 0 forced 0 rebal 93 held 949 mean L 2.0677630365269644  accrual +5.492 discount +2.082 interest -25.258 costs -8.008 ETH | fluke drop 2026Q3: PF 0.368 CI[0.162,0.607] Sh CI[-6.331,-1.396] FAIL; drop 2026: PF CI[0.158,0.615] FAIL
+  equal-weight wst94_a + weeth86_a [typical] (diagnostic)        Sh  -1.129 CI[ -2.636, +0.043]  PF  0.606 CI[0.243, 1.018]  ann    -0.716 ETH  total    -1.865 ETH  gate4=FAIL
+
+[8] sensitivity (typical scenario)
+  wstETH/WETH LARGEST-market-at-decision (switching) [typical]   Sh  -3.800 CI[ -5.565, -2.390]  PF  0.362 CI[0.209, 0.543]  ann    -6.919 ETH  total   -18.009 ETH  gate4=FAIL
+      chosen spells: 2024-02-01->2024-02-02 wst94_a exit; 2024-02-05->2024-02-07 wst94_a exit; 2024-02-08->2024-02-16 wst94_a exit; 2024-02-20->2024-02-22 wst94_a exit; 2024-03-02->2024-03-04 wst94_a exit; 2024-03-11->2024-03-13 wst94_a exit; 2024-03-14->2024-03-30 wst94_a exit; 2024-03-31->2024-04-01 wst94_a exit; 2024-04-05->2024-04-10 wst94_a exit; 2024-04-13->2024-04-14 wst94_a exit; 2024-04-16->2024-04-18 wst94_a exit; 2024-04-21->2024-05-08 wst94_a exit; 2024-05-09->2024-05-13 wst94_a exit; 2024-05-14->2024-05-22 wst94_a exit; 2024-05-23->2024-05-24 wst94_a exit
+  weETH/WETH LARGEST-market-at-decision (switching) [typical]    Sh  -0.877 CI[ -1.760, -0.620]  PF  0.000 CI[0.000, 0.000]  ann    -0.114 ETH  total    -0.296 ETH  gate4=FAIL
+  wst94_a K_ACC=30 [typical]                                     Sh  -1.161 CI[ -2.715, +0.026]  PF  0.598 CI[0.229, 1.011]  ann    -1.475 ETH  total    -3.839 ETH  gate4=FAIL
+  wst94_a fixed-u drift projection [typical]                     Sh  -1.714 CI[ -3.778, -0.480]  PF  0.511 CI[0.191, 0.833]  ann    -2.255 ETH  total    -5.869 ETH  gate4=FAIL
+  weeth86_a K_ACC=30 [typical]                                   Sh    +nan CI[   +nan,   +nan]  PF    nan CI[  nan,   nan]  ann    +0.000 ETH  total    +0.000 ETH  gate4=FAIL
+  weeth86_a fixed-u drift projection [typical]                   Sh  -0.819 CI[ -2.309, -0.407]  PF  0.156 CI[0.136, 0.853]  ann    -0.123 ETH  total    -0.320 ETH  gate4=FAIL
+  --- self-impact / holding-period variants (typical costs):
+  wst94_a drift=persist (no crowd-out ever)                      Sh  -1.256 CI[ -2.141, -0.260]  PF  0.547 CI[0.282, 0.882]  ann    -1.437 ETH  total    -3.740 ETH  gate4=FAIL
+      opens 18 adj 11 liq 0 forced 0 held 75  accrual +3.009 discount -0.307 interest -2.117 costs -4.325 ETH
+  wst94_a drift=none (instantaneous step only)                   Sh  -1.111 CI[ -2.617, +0.064]  PF  0.611 CI[0.245, 1.028]  ann    -1.412 ETH  total    -3.674 ETH  gate4=FAIL
+      opens 31 adj 19 liq 0 forced 0 held 129  accrual +3.788 discount +0.065 interest -2.214 costs -5.312 ETH
+  wst94_a self_frac=0 (observed rates, paper-style)              Sh  -0.090 CI[ -0.770, +0.596]  PF  0.972 CI[0.767, 1.198]  ann    -0.177 ETH  total    -0.462 ETH  gate4=FAIL
+      opens 15 adj 2 liq 0 forced 0 held 331  accrual +13.095 discount -0.574 interest -9.407 costs -3.576 ETH
+  wst94_a min_hold=30d                                           Sh  -3.647 CI[ -5.390, -1.743]  PF  0.178 CI[0.045, 0.523]  ann   -12.050 ETH  total   -31.363 ETH  gate4=FAIL
+      opens 8 adj 1 liq 0 forced 0 held 264  accrual +4.929 discount -0.466 interest -34.611 costs -1.215 ETH
+  wst94_a cadence=7d                                             Sh  -0.840 CI[ -2.083, -0.039]  PF  0.631 CI[0.273, 0.980]  ann    -0.931 ETH  total    -2.422 ETH  gate4=FAIL
+      opens 8 adj 1 liq 0 forced 0 held 105  accrual +3.057 discount -1.226 interest -2.881 costs -1.372 ETH
+  wst94_a min_hold=30d + drift=none                              Sh  -0.199 CI[ -1.944, +0.946]  PF  0.925 CI[0.420, 1.462]  ann    -0.308 ETH  total    -0.803 ETH  gate4=FAIL
+      opens 8 adj 1 liq 0 forced 0 held 248  accrual +6.855 discount +1.516 interest -7.768 costs -1.406 ETH
+  wst94_a min_hold=30d + self_frac=0                             Sh  +0.190 CI[ -0.487, +0.868]  PF  1.055 CI[0.865, 1.274]  ann    +0.419 ETH  total    +1.091 ETH  gate4=FAIL
+      opens 7 adj 1 liq 0 forced 0 held 388  accrual +15.626 discount +0.181 interest -13.093 costs -1.622 ETH
+  wst94_a cadence=30d + self_frac=0                              Sh  +0.477 CI[ -0.249, +1.171]  PF  1.145 CI[0.930, 1.388]  ann    +0.980 ETH  total    +2.550 ETH  gate4=FAIL
+      opens 2 adj 0 liq 0 forced 0 held 420  accrual +16.501 discount -0.284 interest -13.370 costs -0.296 ETH
+  wst965_b drift=persist (no crowd-out ever)                     Sh  -1.127 CI[ -3.918, -0.837]  PF  0.095 CI[0.045, 0.397]  ann    -0.393 ETH  total    -1.023 ETH  gate4=FAIL
+      opens 7 adj 3 liq 0 forced 0 held 24  accrual +0.104 discount -0.478 interest -0.060 costs -0.589 ETH
+  wst965_b drift=none (instantaneous step only)                  Sh  -4.248 CI[ -5.810, -3.118]  PF  0.242 CI[0.140, 0.388]  ann    -5.436 ETH  total   -14.148 ETH  gate4=FAIL
+      opens 70 adj 54 liq 0 forced 0 held 263  accrual +6.976 discount -1.762 interest -5.561 costs -13.802 ETH
+  wst965_b self_frac=0 (observed rates, paper-style)             Sh  -0.538 CI[ -1.346, +0.376]  PF  0.881 CI[0.719, 1.086]  ann    -1.285 ETH  total    -3.343 ETH  gate4=FAIL
+      opens 24 adj 9 liq 0 forced 0 held 488  accrual +23.680 discount -1.512 interest -17.607 costs -7.904 ETH
+  wst965_b min_hold=30d                                          Sh  -1.598 CI[ -3.208, -0.482]  PF  0.673 CI[0.468, 0.885]  ann    -2.496 ETH  total    -6.496 ETH  gate4=FAIL
+      opens 18 adj 3 liq 0 forced 0 held 565  accrual +13.736 discount +1.363 interest -18.592 costs -3.003 ETH
+  wst965_b cadence=7d                                            Sh  -1.221 CI[ -2.153, -0.385]  PF  0.590 CI[0.328, 0.869]  ann    -2.008 ETH  total    -5.227 ETH  gate4=FAIL
+      opens 16 adj 7 liq 0 forced 0 held 273  accrual +7.493 discount -1.447 interest -7.636 costs -3.637 ETH
+  wst965_b min_hold=30d + drift=none                             Sh  -0.563 CI[ -1.406, +0.322]  PF  0.857 CI[0.666, 1.083]  ann    -1.116 ETH  total    -2.905 ETH  gate4=FAIL
+      opens 18 adj 7 liq 0 forced 0 held 581  accrual +15.336 discount +0.556 interest -15.256 costs -3.541 ETH
+  wst965_b min_hold=30d + self_frac=0                            Sh  -0.349 CI[ -1.062, +0.684]  PF  0.904 CI[0.678, 1.160]  ann    -1.121 ETH  total    -2.918 ETH  gate4=FAIL
+      opens 15 adj 4 liq 0 forced 0 held 633  accrual +27.835 discount -3.938 interest -21.755 costs -5.060 ETH
+  wst965_b cadence=30d + self_frac=0                             Sh  +0.365 CI[ -0.317, +1.387]  PF  1.094 CI[0.920, 1.348]  ann    +1.355 ETH  total    +3.528 ETH  gate4=FAIL
+      opens 2 adj 4 liq 0 forced 0 held 780  accrual +34.054 discount +0.036 interest -29.857 costs -0.706 ETH
+  wst94_b drift=persist (no crowd-out ever)                      Sh  -0.137 CI[ -4.423, +0.289]  PF  0.879 CI[0.078, 1.278]  ann    -0.121 ETH  total    -0.315 ETH  gate4=FAIL
+      opens 6 adj 5 liq 0 forced 0 held 28  accrual +0.678 discount +0.022 interest -0.229 costs -0.786 ETH
+  wst94_b drift=none (instantaneous step only)                   Sh  -3.485 CI[ -5.901, -1.936]  PF  0.381 CI[0.208, 0.577]  ann    -5.601 ETH  total   -14.577 ETH  gate4=FAIL
+      opens 137 adj 73 liq 0 forced 0 held 408  accrual +7.946 discount -0.020 interest -5.256 costs -17.247 ETH
+  wst94_b self_frac=0 (observed rates, paper-style)              Sh  -0.124 CI[ -1.274, +0.896]  PF  0.976 CI[0.779, 1.185]  ann    -0.340 ETH  total    -0.886 ETH  gate4=FAIL
+      opens 40 adj 15 liq 0 forced 0 held 702  accrual +29.508 discount -0.498 interest -20.018 costs -9.878 ETH
+  wst94_b min_hold=30d                                           Sh  -4.754 CI[ -6.321, -3.434]  PF  0.254 CI[0.154, 0.401]  ann   -12.919 ETH  total   -33.624 ETH  gate4=FAIL
+      opens 24 adj 1 liq 0 forced 0 held 747  accrual +12.750 discount +0.453 interest -44.316 costs -2.511 ETH
+  wst94_b cadence=7d                                             Sh  -1.116 CI[ -2.542, -0.156]  PF  0.677 CI[0.414, 0.946]  ann    -1.777 ETH  total    -4.625 ETH  gate4=FAIL
+      opens 25 adj 12 liq 0 forced 0 held 371  accrual +7.567 discount +0.924 interest -9.786 costs -3.331 ETH
+  wst94_b min_hold=30d + drift=none                              Sh  -1.180 CI[ -2.012, -0.406]  PF  0.711 CI[0.553, 0.897]  ann    -2.084 ETH  total    -5.423 ETH  gate4=FAIL
+      opens 23 adj 17 liq 0 forced 0 held 745  accrual +10.834 discount +0.416 interest -13.676 costs -2.997 ETH
+  wst94_b min_hold=30d + self_frac=0                             Sh  +0.444 CI[ -0.310, +1.249]  PF  1.090 CI[0.942, 1.268]  ann    +1.113 ETH  total    +2.896 ETH  gate4=FAIL
+      opens 15 adj 9 liq 0 forced 0 held 813  accrual +29.415 discount -0.703 interest -21.909 costs -3.908 ETH
+  wst94_b cadence=30d + self_frac=0                              Sh  +0.872 CI[ +0.132, +1.972]  PF  1.210 CI[1.031, 1.460]  ann    +2.949 ETH  total    +7.677 ETH  gate4=PASS
+      opens 1 adj 2 liq 0 forced 0 held 840  accrual +36.278 discount +0.064 interest -28.419 costs -0.246 ETH
+  weeth945 drift=persist (no crowd-out ever)                     Sh  -0.908 CI[ -1.771, -0.537]  PF  0.065 CI[0.015, 0.788]  ann    -0.118 ETH  total    -0.307 ETH  gate4=FAIL
+      opens 1 adj 0 liq 0 forced 0 held 1  accrual +0.004 discount +0.002 interest -0.018 costs -0.295 ETH
+  weeth945 drift=none (instantaneous step only)                  Sh  -0.908 CI[ -1.771, -0.537]  PF  0.065 CI[0.015, 0.788]  ann    -0.118 ETH  total    -0.307 ETH  gate4=FAIL
+      opens 1 adj 0 liq 0 forced 0 held 1  accrual +0.004 discount +0.002 interest -0.018 costs -0.295 ETH
+  weeth945 self_frac=0 (observed rates, paper-style)             Sh  -0.825 CI[ -1.518, -0.138]  PF  0.602 CI[0.235, 0.926]  ann    -0.667 ETH  total    -1.737 ETH  gate4=FAIL
+      opens 3 adj 1 liq 0 forced 0 held 66  accrual +2.716 discount +0.377 interest -2.263 costs -2.566 ETH
+  weeth945 min_hold=30d                                          Sh  -2.448 CI[ -4.206, -0.645]  PF  0.110 CI[0.058, 0.745]  ann    -1.661 ETH  total    -4.324 ETH  gate4=FAIL
+      opens 1 adj 0 liq 0 forced 0 held 30  accrual +0.401 discount +0.051 interest -4.476 costs -0.301 ETH
+  weeth945 cadence=7d                                            Sh    +nan CI[   +nan,   +nan]  PF    nan CI[  nan,   nan]  ann    +0.000 ETH  total    +0.000 ETH  gate4=FAIL
+      opens 0 adj 0 liq 0 forced 0 held 0  accrual +0.000 discount +0.000 interest +0.000 costs +0.000 ETH
+  weeth945 min_hold=30d + drift=none                             Sh  -1.450 CI[ -2.432, -0.567]  PF  0.301 CI[0.181, 0.741]  ann    -0.406 ETH  total    -1.058 ETH  gate4=FAIL
+      opens 1 adj 0 liq 0 forced 0 held 31  accrual +0.526 discount +0.020 interest -1.308 costs -0.296 ETH
+  weeth945 min_hold=30d + self_frac=0                            Sh  -0.352 CI[ -1.176, +0.276]  PF  0.808 CI[0.380, 1.172]  ann    -0.246 ETH  total    -0.641 ETH  gate4=FAIL
+      opens 2 adj 1 liq 0 forced 0 held 92  accrual +2.735 discount +0.503 interest -2.176 costs -1.704 ETH
+  weeth945 cadence=30d + self_frac=0                             Sh    +nan CI[   +nan,   +nan]  PF    nan CI[  nan,   nan]  ann    +0.000 ETH  total    +0.000 ETH  gate4=FAIL
+      opens 0 adj 0 liq 0 forced 0 held 0  accrual +0.000 discount +0.000 interest +0.000 costs +0.000 ETH
+  wst965_a stand-alone [typical]                                 Sh    +nan CI[   +nan,   +nan]  PF    nan CI[  nan,   nan]  ann    +0.000 ETH  total    +0.000 ETH  gate4=FAIL
+  wst94_c stand-alone [typical]                                  Sh    +nan CI[   +nan,   +nan]  PF    nan CI[  nan,   nan]  ann    +0.000 ETH  total    +0.000 ETH  gate4=FAIL
+
+[9] size sweep (typical scenario, headline arm) -- the paper flags strong size dependence
+  wst94_a capital 10 ETH (returns as fraction of capital)        Sh  -1.115 CI[ -2.521, -0.070]  PF  0.650 CI[0.324, 0.974]  ann    -0.015 frac  total    -0.040 frac  gate4=FAIL
+  wst94_a capital 30 ETH (returns as fraction of capital)        Sh  -0.897 CI[ -2.482, +0.220]  PF  0.698 CI[0.337, 1.094]  ann    -0.012 frac  total    -0.031 frac  gate4=FAIL
+  wst94_a capital 100 ETH (returns as fraction of capital)       Sh  -1.129 CI[ -2.636, +0.043]  PF  0.606 CI[0.243, 1.018]  ann    -0.014 frac  total    -0.037 frac  gate4=FAIL
+  wst94_a capital 300 ETH (returns as fraction of capital)       Sh  -0.672 CI[ -6.176, -0.665]  PF  0.054 CI[0.022, 0.487]  ann    -0.689 frac  total    -1.792 frac  gate4=FAIL
+  wst94_a capital 1,000 ETH (returns as fraction of capital)     Sh  -0.887 CI[ -5.348, -0.686]  PF  0.045 CI[0.015, 0.465]  ann    -0.696 frac  total    -1.810 frac  gate4=FAIL
+
+[10] bug-class checks
+  (A) look-ahead: decisions/P&L up to the injection day unchanged after perturbing later state: True; peeking variant differs from causal run by 10.6556 ETH (peek total -6.1643 vs causal -3.7293)
+  (B) wst94_a: realised borrow-index APR 3.160% vs start-of-day instantaneous 3.095% (corr 0.792); min daily index growth 1.00002751
+  (B) weeth86_a: realised borrow-index APR 12.086% vs start-of-day instantaneous 12.138% (corr 0.912); min daily index growth 1.00000089
+  (B) wstusdc86: realised borrow-index APR 5.737% vs start-of-day instantaneous 5.729% (corr 0.874); min daily index growth 1.00006856
+  (C) signs: stEthPerToken daily growth >= 0 on 980 days (<0 on 0); borrow index monotone True; never-lever run excess |sum| 0.00e+00 ETH (must be ~0); costs non-negative True
+  (D) headline market = the spec's primary (the sibling's supply-ranked selection at 2024-06-01, fixed before this run); all 3 scenarios x 6 arms reported incl. the paper's actual largest markets, every other wstETH/weETH-WETH market reported stand-alone, size sweep reported, K/H/SAFETY/DL_MIN fixed in the pre-registration block; the only chosen quantity (L*) is chosen by the rule itself each day; post-hoc variants are labelled as such and never used for the verdict
+  (E) float curve_mult(err(u))*rateAtTarget vs exact integer borrow rate: max |diff| 3.15e-11 APR
+  (H) self-impact multiplier on the realised borrow index while held: mean 1.0748, max 1.2685
+  (J) grid optimiser vs closed form at H->0 (u0=0.821, S=10,523, rAT=1.59%, y=3.5%): L_grid 6.68 vs L_closed_form 6.68
+
+======================================================================================================================
+VERDICT  headline wst94_a/typical: gate4 FAIL, fluke FAIL -> DOES NOT CLEAR BAR   Sh -1.1285560675034663 CI [-2.6361903834688936, 0.0427626236723117]  PF 0.6057744832317439 CI [0.2429434108563344, 1.0184142007339025]  days held 129
+elapsed 96s

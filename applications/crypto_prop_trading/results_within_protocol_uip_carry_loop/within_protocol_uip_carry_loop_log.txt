@@ -1,0 +1,294 @@
+====================================================================================================
+Within-Protocol Cross-Asset UIP Carry Loop -- Aave v3 Ethereum (borrow side), Spark / Fluid replications
+run started 2026-09-09 03:00:13 UTC   argv=['--stage', 'run']
+PRE-REGISTERED: W_DRIFT=30 (variants (60, 90))  SIG_WIN=90/min30  H_HOLD=30  Z_BUF=2.5  H_BUF=30  SAFETY=0.9  K_MAX=6  L_CAP=5.0  WARMUP=30d  BOOT_L=30  BOOT_B=5000  SEED=20260909  headline = venue aave_v3 / W 30 / scenario typical  decision at the 23:00 UTC block, execute same block (lag-1 variant reported)
+====================================================================================================
+
+[1] Grid: 1310 days 2023-02-06 .. 2026-09-07; blocks 16572890 .. 25928623
+  panel aave_v3    USDC : ok days 1310  r_borrow>0 1310  mean r_supply 4.72%  mean r_borrow 6.17%
+  panel aave_v3    USDT : ok days 1303  r_borrow>0 1303  mean r_supply 4.52%  mean r_borrow 6.11%
+  panel aave_v3    DAI  : ok days 1310  r_borrow>0 1310  mean r_supply 4.47%  mean r_borrow 6.67%
+  panel aave_v3    WETH : ok days 1310  r_borrow>0 1310  mean r_supply 1.86%  mean r_borrow 2.79%
+  panel sparklend  DAI  : ok days 1259  r_borrow>0 1259  mean r_supply 4.85%  mean r_borrow 5.89%
+  panel sparklend  USDT : ok days 1055  r_borrow>0 1053  mean r_supply 5.20%  mean r_borrow 6.41%
+  panel sparklend  WETH : ok days 1259  r_borrow>0 1259  mean r_supply 1.62%  mean r_borrow 2.34%
+  panel fluid      USDC : ok days 932  r_borrow>0 932  mean r_supply 5.81%  mean r_borrow 7.84%
+  panel fluid      USDT : ok days 932  r_borrow>0 932  mean r_supply 5.47%  mean r_borrow 7.56%
+
+[2] Fetch stage (all cached under data/defi_uip_loop; on-chain via mevblocker archive)
+  gas units (successful receipts only):
+    aave_supply    pooled n=  68 p25   160385 p50   172314 p75   190363 | by year (n,p50): 2023=(7,178049), 2024=(8,204158), 2025=(14,172326), 2026=(39,160388)  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+    aave_withdraw  pooled n= 131 p25   166210 p50   183126 p75   259384 | by year (n,p50): 2023=(13,302172), 2024=(3,206905), 2025=(7,194738), 2026=(108,177389)  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+    swap           pooled n=  47 p25   136872 p50   151798 p75   172890 | by year (n,p50): 2023=(25,164426), 2024=(11,147224), 2025=(7,129397), 2026=(4,152432)  [REUSED: data/defi_nvenue univ3_stable_swap measured receipts]
+    aave_borrow    pooled n= 286 p25   292966 p50   315221 p75   365536 | by year (n,p50): 2023=(65,307734), 2024=(61,326317), 2025=(80,314660), 2026=(80,300848)  [MEASURED HERE: direct Pool.borrow/repay receipts via Borrow/Repay event logs]
+    aave_repay     pooled n= 214 p25   154407 p50   162947 p75   180211 | by year (n,p50): 2023=(27,192513), 2024=(27,182465), 2025=(80,163614), 2026=(80,155920)  [MEASURED HERE: direct Pool.borrow/repay receipts via Borrow/Repay event logs]
+    spark_borrow   pooled n=  26 p25   277665 p50   317291 p75   389740 | by year (n,p50): 2023=(3,256984), 2024=(12,286801), 2025=(3,362209), 2026=(8,396928)  [MEASURED HERE: direct Pool.borrow/repay receipts via Borrow/Repay event logs]
+    spark_repay    pooled n=  29 p25   184377 p50   196414 p75   204523 | by year (n,p50): 2024=(11,179613), 2025=(10,205446), 2026=(8,198872)  [MEASURED HERE: direct Pool.borrow/repay receipts via Borrow/Repay event logs]
+    approve        pooled n= 170 p25    55534 p50    55534 p75    55567 | by year (n,p50): 2023=(14,59975), 2024=(8,55744), 2025=(114,55534), 2026=(34,55558)  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+  DEX: fee() read at block 25936953 (2026-09-09T02:53:35+00:00): USDC_USDT=1.0bp, USDC_WETH=5.0bp; PSM tin/tout by block: {"MCD_PSM_USDC_A": {"16572890": {"tin": 0.0, "tout": 0.0}, "18915705": {"tin": 0.0, "tout": 0.0}, "21532757": {"tin": 0.0, "tout": 0.0}, "24142916": {"tin": 0.0, "tout": 0.0}, "25936953": {"tin": 0.0, "tout": 0.0}}, "LitePSM": {"16572890": {"tin": null, "tout": null}, "18915705": {"tin": null, "tout": null}, "21532757": {"tin": 0.0, "tout": 0.0}, "24142916": {"tin": 0.0, "tout": 0.0}, "25936953": {"tin": 0.0, "tout": 0.0}}}
+  QuoterV2 single-pool impact (bps vs $1k) at block 25936953 (ETH $2496): sizes [1000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000, 2000000, 3000000, 5000000]
+    USDC->USDT      0.00    0.00    0.01    0.02    0.03    0.08    0.15    0.31    0.82    1.43    2.68
+    USDT->USDC      0.00    0.00    0.01    0.02    0.03    0.08    0.15    0.29    0.51    0.72    1.12
+    USDC->WETH      0.00    0.35    0.93    1.89    3.82    9.56   19.08   38.03   76.04  116.36  202.78
+    WETH->USDC      0.00    0.35    0.93    1.89    3.82    9.58   19.15   38.25   76.71  115.31  191.96
+
+[3] Reserve configuration read from chain every day (LTV / LT / bonus / caps)
+  aave_v3    DAI  : ok 1310d  LTV range [0.000,0.770]  LT range [0.770,0.800]  bonus [0.040,0.050]  days LTV=0: 259  frozen days 0  borrowing-disabled days 0
+  aave_v3    USDC : ok 1310d  LTV range [0.740,0.770]  LT range [0.760,0.800]  bonus [0.045,0.045]  days LTV=0: 0  frozen days 0  borrowing-disabled days 0
+  aave_v3    USDT : ok 1310d  LTV range [0.000,0.770]  LT range [0.000,0.800]  bonus [-1.000,0.045]  days LTV=0: 162  frozen days 0  borrowing-disabled days 7
+  aave_v3    WETH : ok 1310d  LTV range [0.000,0.805]  LT range [0.825,0.830]  bonus [0.050,0.050]  days LTV=0: 27  frozen days 2  borrowing-disabled days 0
+  sparklend  DAI  : ok 1281d  LTV range [0.000,0.740]  LT range [0.000,0.760]  bonus [0.045,0.045]  days LTV=0: 1022  frozen days 0  borrowing-disabled days 0
+  sparklend  USDT : ok 1281d  LTV range [0.000,0.000]  LT range [0.000,0.000]  bonus [-1.000,-1.000]  days LTV=0: 1281  frozen days 0  borrowing-disabled days 226
+  sparklend  WETH : ok 1281d  LTV range [0.800,0.850]  LT range [0.825,0.860]  bonus [0.050,0.050]  days LTV=0: 0  frozen days 0  borrowing-disabled days 0
+  Fluid: NO on-chain collateral config in our data -> Aave USDC LTV/LT/bonus ASSUMED for the Fluid replication (disclosed)
+
+[4] Prices: Aave oracle hourly (the protocol's own liquidation price), 4 tokens
+  USDC : h0 series n=1310  first 0.9999 last 0.9999 min 0.9555 max 1.0011  hourly min 0.8833 (day 2023-03-10)
+  USDT : h0 series n=1303  first nan last 0.9999 min 0.9973 max 1.0097  hourly min 0.9973 (day 2023-06-14)
+  DAI  : h0 series n=1310  first 0.9998 last 0.9996 min 0.9627 max 1.0027  hourly min 0.8946 (day 2023-03-10)
+  WETH : h0 series n=1310  first 1633.3700 last 2478.1382 min 1429.0550 max 4817.6908  hourly min 1380.5211 (day 2023-03-09)
+  cross-check WETH oracle vs Binance ETHUSDT 23:00 open: n=1272  median diff -0.8bp  p95 |diff| 36.5bp  corr of daily log returns 0.9976
+  cross-check oracle USDC/USDT vs Binance USDCUSDT 23:00 open: n=1276 (Binance series has a hole 2022-09-26..2023-03-11)  median diff +0.05bp  p95 |diff| 6.00bp
+  Spark oracle: stables fixed at 1.0 on 953 days; WETH vs Aave oracle median |diff| 0.41bp
+
+[5] Realised accrual indices vs quoted rates (bug check B: alignment / off-by-one)
+  USDC : supply idx growth vs r_obs/365 -> corr fwd 0.857 / bwd 0.835, mean ratio 0.998;  borrow: corr fwd 0.858, mean ratio 0.996;  idx monotone: supply True debt True
+  USDT : supply idx growth vs r_obs/365 -> corr fwd 0.749 / bwd 0.836, mean ratio 0.997;  borrow: corr fwd 0.756, mean ratio 0.997;  idx monotone: supply True debt True
+  DAI  : supply idx growth vs r_obs/365 -> corr fwd 0.790 / bwd 0.753, mean ratio 0.993;  borrow: corr fwd 0.795, mean ratio 0.992;  idx monotone: supply True debt True
+  WETH : supply idx growth vs r_obs/365 -> corr fwd 0.765 / bwd 0.713, mean ratio 1.013;  borrow: corr fwd 0.911, mean ratio 1.002;  idx monotone: supply True debt True
+
+[6] Raw pair economics (Aave v3, full span, unlevered spread; the honest prior)
+  borrow USDC / supply USDT: days 1303  spread mean -1.67% pa  pos   7.0%  max +67.2%  | realised dln(Pi/Pj) mean +0.0% pa  sd 0.173%/d
+  borrow USDC / supply DAI : days 1310  spread mean -1.70% pa  pos   9.5%  max +40.5%  | realised dln(Pi/Pj) mean +0.0% pa  sd 0.040%/d
+  borrow USDC / supply WETH: days 1310  spread mean -4.31% pa  pos   1.1%  max +3.5%  | realised dln(Pi/Pj) mean -11.6% pa  sd 3.327%/d
+  borrow USDT / supply USDC: days 1303  spread mean -1.38% pa  pos  10.1%  max +10.7%  | realised dln(Pi/Pj) mean -0.0% pa  sd 0.173%/d
+  borrow USDT / supply DAI : days 1303  spread mean -1.63% pa  pos  11.6%  max +37.4%  | realised dln(Pi/Pj) mean -0.0% pa  sd 0.154%/d
+  borrow USDT / supply WETH: days 1303  spread mean -4.25% pa  pos   0.8%  max +2.0%  | realised dln(Pi/Pj) mean -14.2% pa  sd 3.327%/d
+  borrow DAI  / supply USDC: days 1310  spread mean -1.95% pa  pos   7.9%  max +36.5%  | realised dln(Pi/Pj) mean -0.0% pa  sd 0.040%/d
+  borrow DAI  / supply USDT: days 1303  spread mean -2.17% pa  pos   8.5%  max +67.2%  | realised dln(Pi/Pj) mean +0.0% pa  sd 0.154%/d
+  borrow DAI  / supply WETH: days 1310  spread mean -4.81% pa  pos   2.1%  max +2.6%  | realised dln(Pi/Pj) mean -11.6% pa  sd 3.325%/d
+  borrow WETH / supply USDC: days 1310  spread mean +1.94% pa  pos  75.3%  max +38.6%  | realised dln(Pi/Pj) mean +11.6% pa  sd 3.327%/d
+  borrow WETH / supply USDT: days 1303  spread mean +1.74% pa  pos  72.3%  max +64.2%  | realised dln(Pi/Pj) mean +14.2% pa  sd 3.327%/d
+  borrow WETH / supply DAI : days 1310  spread mean +1.69% pa  pos  75.0%  max +47.3%  | realised dln(Pi/Pj) mean +11.6% pa  sd 3.325%/d
+
+[7] Paper eq. 18 UIP regressions on this panel (HAC lags 5): y = dln(P_i/P_j)(t->t+1), x = (r_j - r_i)/365 at t
+  borrow_USDC/supply_USDT  n=1302  alpha +11.91%pa  beta    +7.11 (se 3.25)  p(beta=1) 0.060  Wald strict p 0.008  mean carry -1.67%pa  mean dlog +0.0%pa
+  borrow_USDC/supply_DAI   n=1309  alpha -0.00%pa  beta    -0.01 (se 0.08)  p(beta=1) 0.000  Wald strict p 0.000  mean carry -1.70%pa  mean dlog +0.0%pa
+  borrow_USDC/supply_WETH  n=1309  alpha -25.34%pa  beta    -3.18 (se 8.91)  p(beta=1) 0.639  Wald strict p 0.871  mean carry -4.31%pa  mean dlog -11.6%pa
+  borrow_USDT/supply_USDC  n=1302  alpha +9.28%pa  beta    +6.75 (se 3.04)  p(beta=1) 0.058  Wald strict p 0.159  mean carry -1.38%pa  mean dlog -0.0%pa
+  borrow_USDT/supply_DAI   n=1302  alpha +6.14%pa  beta    +3.78 (se 2.37)  p(beta=1) 0.241  Wald strict p 0.209  mean carry -1.63%pa  mean dlog -0.0%pa
+  borrow_USDT/supply_WETH  n=1302  alpha +22.51%pa  beta    +8.63 (se 10.14)  p(beta=1) 0.452  Wald strict p 0.730  mean carry -4.25%pa  mean dlog -14.2%pa
+  borrow_DAI/supply_USDC   n=1309  alpha -0.06%pa  beta    -0.03 (se 0.06)  p(beta=1) 0.000  Wald strict p 0.000  mean carry -1.95%pa  mean dlog -0.0%pa
+  borrow_DAI/supply_USDT   n=1302  alpha +7.07%pa  beta    +3.25 (se 2.26)  p(beta=1) 0.319  Wald strict p 0.024  mean carry -2.17%pa  mean dlog +0.0%pa
+  borrow_DAI/supply_WETH   n=1309  alpha -52.00%pa  beta    -8.40 (se 9.23)  p(beta=1) 0.309  Wald strict p 0.566  mean carry -4.81%pa  mean dlog -11.6%pa
+  borrow_WETH/supply_USDC  n=1309  alpha +16.97%pa  beta    -2.77 (se 9.88)  p(beta=1) 0.703  Wald strict p 0.885  mean carry +1.94%pa  mean dlog +11.6%pa
+  borrow_WETH/supply_USDT  n=1302  alpha -5.32%pa  beta   +11.24 (se 11.06)  p(beta=1) 0.355  Wald strict p 0.622  mean carry +1.74%pa  mean dlog +14.2%pa
+  borrow_WETH/supply_DAI   n=1309  alpha +26.20%pa  beta    -8.64 (se 11.13)  p(beta=1) 0.386  Wald strict p 0.634  mean carry +1.69%pa  mean dlog +11.6%pa
+
+[8] HEADLINE ARM: Aave v3, 12 ordered pairs, W=30 -- three cost scenarios (loop increment over unlevered supply of j, USD/day)
+  aave_v3 W=30 optimistic (C=$1,000,000)                     Sh  +0.635 CI[ -0.438, +1.488]  PF  1.104 CI[0.934, 1.262]  ann $   +475597  total $  +1667845  gate4=FAIL
+    OOS by year: 2023: Sh +0.40 PF 1.07 $+256,594 (pos 284d, gas $7065, swap $180370, liq $0); 2024: Sh -0.41 PF 0.94 $-330,250 (pos 360d, gas $4487, swap $114222, liq $0); 2025: Sh +1.81 PF 1.32 $+1,276,905 (pos 360d, gas $968, swap $60510, liq $0); 2026: Sh +1.01 PF 1.17 $+464,597 (pos 247d, gas $13, swap $72515, liq $0)
+    fluke (drop best year 2025): Sh +0.204 CI[-1.151,+1.254]  PF 1.033 CI[0.834,1.217] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 113  exits 112  forced-deleverage 0  days in position 1251  mean L 2.17  gas $12,532  swap $427,617  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=437, borrow_USDT/supply_WETH=272, borrow_USDC/supply_WETH=242, borrow_WETH/supply_USDT=145, borrow_DAI/supply_WETH=103, borrow_WETH/supply_DAI=46
+  aave_v3 W=30 typical (C=$250,000)                          Sh  +0.583 CI[ -0.493, +1.449]  PF  1.096 CI[0.926, 1.255]  ann $   +109701  total $   +384705  gate4=FAIL
+    OOS by year: 2023: Sh +0.55 PF 1.09 $+87,652 (pos 289d, gas $7485, swap $26151, liq $0); 2024: Sh -0.64 PF 0.91 $-131,222 (pos 362d, gas $5646, swap $19686, liq $0); 2025: Sh +1.78 PF 1.32 $+313,563 (pos 362d, gas $1289, swap $10463, liq $0); 2026: Sh +1.00 PF 1.17 $+114,712 (pos 247d, gas $183, swap $12823, liq $0)
+    fluke (drop best year 2025): Sh +0.147 CI[-1.222,+1.184]  PF 1.023 CI[0.826,1.204] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 112  exits 111  forced-deleverage 0  days in position 1260  mean L 2.15  gas $14,603  swap $69,123  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=359, borrow_USDC/supply_WETH=270, borrow_USDT/supply_WETH=199, borrow_WETH/supply_USDT=198, borrow_DAI/supply_WETH=156, borrow_WETH/supply_DAI=75
+  aave_v3 W=30 pessimistic (C=$50,000)                       Sh  +0.574 CI[ -0.541, +1.468]  PF  1.094 CI[0.919, 1.258]  ann $    +21493  total $    +75373  gate4=FAIL
+    OOS by year: 2023: Sh +0.35 PF 1.06 $+11,326 (pos 278d, gas $10282, swap $3347, liq $0); 2024: Sh -0.51 PF 0.92 $-20,543 (pos 353d, gas $9114, swap $2729, liq $0); 2025: Sh +1.74 PF 1.31 $+61,236 (pos 362d, gas $1068, swap $1550, liq $0); 2026: Sh +1.02 PF 1.17 $+23,355 (pos 247d, gas $390, swap $1807, liq $0)
+    fluke (drop best year 2025): Sh +0.147 CI[-1.268,+1.247]  PF 1.024 CI[0.819,1.217] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 110  exits 109  forced-deleverage 0  days in position 1240  mean L 2.13  gas $20,855  swap $9,433  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=576, borrow_USDC/supply_WETH=327, borrow_USDT/supply_WETH=181, borrow_DAI/supply_WETH=109, borrow_WETH/supply_USDT=43, borrow_WETH/supply_DAI=4
+  diagnostic: TOTAL position of a USD investor (loop increment + base capital's own yield and price exposure in j; no base conversion cost):
+  typical TOTAL position (diag, incl. base ETH beta when j=WETH) Sh  +0.737 CI[ -0.372, +1.607]  PF  1.132 CI[0.939, 1.312]  ann $   +224563  total $   +787509  gate4=FAIL
+
+  >>> HEADLINE (aave_v3, W=30, typical): Sharpe +0.583 CI[-0.493,+1.449]  PF 1.096 CI[0.926,1.255]  gate4 FAIL  fluke FAIL  -> clears_bar = False
+  headline trades (111):
+    2023-03-08 -> 2023-03-11 (  3d) borrow WETH/supply USDC L=2.13  pnl $     +628  signal
+    2023-03-11 -> 2023-03-12 (  1d) borrow USDC/supply DAI  L=2.31  pnl $    -3072  signal
+    2023-03-12 -> 2023-05-01 ( 50d) borrow DAI /supply WETH L=2.17  pnl $   +41481  signal
+    2023-05-02 -> 2023-05-04 (  2d) borrow USDT/supply WETH L=2.27  pnl $    -1955  signal
+    2023-05-05 -> 2023-05-08 (  3d) borrow USDC/supply WETH L=2.25  pnl $   -24747  signal
+    2023-05-09 -> 2023-05-23 ( 14d) borrow WETH/supply USDC L=2.04  pnl $    -2458  signal
+    2023-05-24 -> 2023-05-28 (  4d) borrow WETH/supply USDC L=2.12  pnl $   -17089  signal
+    2023-05-29 -> 2023-05-30 (  1d) borrow WETH/supply USDC L=2.12  pnl $    -2790  signal
+    2023-05-30 -> 2023-06-01 (  2d) borrow USDC/supply WETH L=2.35  pnl $    -7731  signal
+    2023-06-03 -> 2023-06-04 (  1d) borrow USDC/supply WETH L=2.36  pnl $    +1459  signal
+    2023-06-04 -> 2023-06-08 (  4d) borrow WETH/supply USDC L=2.13  pnl $    +7462  signal
+    2023-06-10 -> 2023-06-21 ( 11d) borrow WETH/supply DAI  L=2.20  pnl $   -24675  signal
+    2023-06-21 -> 2023-06-27 (  6d) borrow USDT/supply WETH L=2.48  pnl $    -2449  signal
+    2023-06-27 -> 2023-06-30 (  3d) borrow WETH/supply DAI  L=2.39  pnl $    -9656  signal
+    2023-06-30 -> 2023-07-06 (  6d) borrow USDT/supply WETH L=2.49  pnl $   -14350  signal
+    2023-07-06 -> 2023-07-07 (  1d) borrow WETH/supply USDC L=2.34  pnl $    -1415  signal
+    2023-07-07 -> 2023-07-21 ( 14d) borrow USDC/supply WETH L=2.51  pnl $    +3514  signal
+    2023-07-22 -> 2023-07-23 (  1d) borrow USDC/supply WETH L=2.61  pnl $    -1144  signal
+    2023-07-23 -> 2023-07-26 (  3d) borrow WETH/supply DAI  L=2.45  pnl $    +1014  signal
+    2023-07-26 -> 2023-07-27 (  1d) borrow USDC/supply WETH L=2.62  pnl $    -4472  signal
+    2023-07-27 -> 2023-07-28 (  1d) borrow WETH/supply USDC L=2.43  pnl $    -4842  signal
+    2023-07-28 -> 2023-07-30 (  2d) borrow USDT/supply WETH L=2.62  pnl $    -6029  signal
+    2023-07-30 -> 2023-09-30 ( 62d) borrow WETH/supply USDT L=2.32  pnl $   +31519  signal
+    2023-09-30 -> 2023-10-05 (  5d) borrow USDC/supply WETH L=2.97  pnl $   -18889  signal
+    2023-10-05 -> 2023-10-06 (  1d) borrow WETH/supply USDT L=2.51  pnl $    -8154  signal
+    2023-10-06 -> 2023-10-07 (  1d) borrow DAI /supply WETH L=2.90  pnl $    -4393  signal
+    2023-10-07 -> 2023-10-11 (  4d) borrow WETH/supply USDT L=2.50  pnl $   +14871  signal
+    2023-10-11 -> 2023-10-12 (  1d) borrow USDT/supply WETH L=2.99  pnl $   -10018  signal
+    2023-10-12 -> 2023-10-21 (  9d) borrow WETH/supply DAI  L=2.80  pnl $   -28226  signal
+    2023-10-21 -> 2024-01-03 ( 74d) borrow USDC/supply WETH L=2.93  pnl $  +162917  signal
+    2024-01-03 -> 2024-01-05 (  2d) borrow WETH/supply USDC L=2.28  pnl $    -5828  signal
+    2024-01-05 -> 2024-01-06 (  1d) borrow DAI /supply USDC L=3.01  pnl $     -215  signal
+    2024-01-06 -> 2024-01-10 (  4d) borrow WETH/supply USDC L=2.28  pnl $   -45324  signal
+    2024-01-10 -> 2024-01-22 ( 12d) borrow USDC/supply WETH L=2.33  pnl $   -31717  signal
+    2024-01-23 -> 2024-01-29 (  6d) borrow WETH/supply USDC L=2.18  pnl $   -12162  signal
+    2024-01-29 -> 2024-01-31 (  2d) borrow DAI /supply WETH L=2.28  pnl $    -4940  signal
+    2024-01-31 -> 2024-02-02 (  2d) borrow WETH/supply USDC L=2.17  pnl $    -3512  signal
+    2024-02-02 -> 2024-02-09 (  7d) borrow USDT/supply WETH L=2.28  pnl $   +24164  signal
+    2024-02-09 -> 2024-02-12 (  3d) borrow WETH/supply USDT L=2.24  pnl $   -21740  signal
+    2024-02-12 -> 2024-04-02 ( 50d) borrow USDC/supply WETH L=2.33  pnl $   +74252  signal
+    2024-04-02 -> 2024-05-17 ( 45d) borrow WETH/supply USDC L=2.04  pnl $   +17497  signal
+    2024-05-17 -> 2024-05-19 (  2d) borrow USDC/supply WETH L=2.07  pnl $    -2123  signal
+    2024-05-19 -> 2024-05-20 (  1d) borrow WETH/supply DAI  L=1.93  pnl $   -41407  signal
+    2024-05-20 -> 2024-06-19 ( 30d) borrow USDC/supply WETH L=1.97  pnl $    -5782  signal
+    2024-06-19 -> 2024-07-21 ( 32d) borrow WETH/supply USDC L=1.99  pnl $    +2228  signal
+    2024-07-22 -> 2024-07-23 (  1d) borrow WETH/supply USDC L=2.08  pnl $    -2057  signal
+    2024-07-23 -> 2024-07-24 (  1d) borrow USDC/supply WETH L=2.25  pnl $   -13485  signal
+    2024-07-24 -> 2024-09-04 ( 42d) borrow WETH/supply USDC L=2.08  pnl $   +70283  signal
+    2024-09-04 -> 2024-09-05 (  1d) borrow USDT/supply WETH L=2.10  pnl $   -11195  signal
+    2024-09-05 -> 2024-09-26 ( 21d) borrow WETH/supply DAI  L=1.95  pnl $   -27125  signal
+    2024-09-26 -> 2024-10-02 (  6d) borrow USDT/supply WETH L=2.05  pnl $   -26543  signal
+    2024-10-02 -> 2024-10-05 (  3d) borrow WETH/supply USDC L=1.92  pnl $    -3737  signal
+    2024-10-05 -> 2024-10-09 (  4d) borrow DAI /supply WETH L=2.06  pnl $    -5444  signal
+    2024-10-09 -> 2024-10-10 (  1d) borrow USDT/supply WETH L=2.06  pnl $     +424  signal
+    2024-10-10 -> 2024-10-11 (  1d) borrow WETH/supply USDC L=1.94  pnl $    -6983  signal
+    2024-10-11 -> 2024-10-23 ( 12d) borrow USDT/supply WETH L=2.06  pnl $    +5578  signal
+    2024-10-23 -> 2024-10-30 (  7d) borrow WETH/supply USDC L=1.93  pnl $   -13810  signal
+    2024-10-30 -> 2024-11-04 (  5d) borrow USDT/supply WETH L=2.06  pnl $   -24304  signal
+    2024-11-05 -> 2024-11-06 (  1d) borrow WETH/supply DAI  L=2.01  pnl $   -32842  signal
+    2024-11-06 -> 2024-12-21 ( 45d) borrow DAI /supply WETH L=2.21  pnl $   +59741  signal
+    ... 51 more
+
+[9] Pre-declared robustness variants (typical scenario unless stated)
+  W=60 drift window                                          Sh  +0.718 CI[ -0.260, +1.589]  PF  1.122 CI[0.959, 1.287]  ann $   +137207  total $   +481165  gate4=FAIL
+    OOS by year: 2023: Sh -0.12 PF 0.98 $-17,408 (pos 258d, gas $6008, swap $18993, liq $0); 2024: Sh +0.77 PF 1.13 $+183,139 (pos 358d, gas $3397, swap $14707, liq $0); 2025: Sh +1.42 PF 1.24 $+241,607 (pos 362d, gas $1053, swap $3412, liq $0); 2026: Sh +0.67 PF 1.11 $+73,828 (pos 249d, gas $118, swap $6439, liq $0)
+    fluke (drop best year 2025): Sh +0.481 CI[-0.653,+1.541]  PF 1.082 CI[0.900,1.279] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 69  exits 68  forced-deleverage 0  days in position 1227  mean L 2.24  gas $10,576  swap $43,551  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=374, borrow_USDC/supply_WETH=335, borrow_USDT/supply_WETH=181, borrow_DAI/supply_WETH=138, borrow_WETH/supply_DAI=96, borrow_WETH/supply_USDT=95
+  W=90 drift window                                          Sh  +0.279 CI[ -0.643, +1.364]  PF  1.050 CI[0.894, 1.258]  ann $    +60886  total $   +213518  gate4=FAIL
+    OOS by year: 2023: Sh -0.48 PF 0.91 $-58,691 (pos 223d, gas $7617, swap $15780, liq $0); 2024: Sh +0.80 PF 1.14 $+254,419 (pos 358d, gas $1149, swap $9307, liq $0); 2025: Sh +0.14 PF 1.02 $+26,707 (pos 360d, gas $106, swap $2715, liq $0); 2026: Sh -0.09 PF 0.98 $-8,917 (pos 236d, gas $92, swap $3714, liq $0)
+    fluke (drop best year 2024): Sh -0.101 CI[-1.194,+1.039]  PF 0.984 CI[0.822,1.182] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 52  exits 51  forced-deleverage 0  days in position 1177  mean L 2.32  gas $8,964  swap $31,516  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=481, borrow_USDC/supply_WETH=340, borrow_DAI/supply_WETH=169, borrow_WETH/supply_USDT=97, borrow_USDT/supply_WETH=58, borrow_WETH/supply_DAI=18
+  lag-1 execution (decide at t, execute at t+1)              Sh  +0.604 CI[ -0.388, +1.507]  PF  1.100 CI[0.941, 1.271]  ann $   +106261  total $   +372642  gate4=FAIL
+    OOS by year: 2023: Sh +0.05 PF 1.01 $+6,462 (pos 273d, gas $6102, swap $19864, liq $0); 2024: Sh -0.01 PF 1.00 $-2,771 (pos 343d, gas $2876, swap $13696, liq $0); 2025: Sh +1.53 PF 1.27 $+266,826 (pos 348d, gas $306, swap $7308, liq $0); 2026: Sh +0.93 PF 1.16 $+102,126 (pos 230d, gas $148, swap $10203, liq $0)
+    fluke (drop best year 2025): Sh +0.239 CI[-1.006,+1.322]  PF 1.039 CI[0.854,1.235] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 82  exits 81  forced-deleverage 0  days in position 1194  mean L 2.14  gas $9,432  swap $51,071  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=379, borrow_USDC/supply_WETH=279, borrow_DAI/supply_WETH=173, borrow_USDT/supply_WETH=138, borrow_WETH/supply_USDT=136, borrow_WETH/supply_DAI=87
+  gas x3                                                     Sh  +0.624 CI[ -0.452, +1.477]  PF  1.103 CI[0.931, 1.259]  ann $   +117206  total $   +411023  gate4=FAIL
+    OOS by year: 2023: Sh +0.45 PF 1.08 $+73,257 (pos 284d, gas $20963, swap $25821, liq $0); 2024: Sh -0.43 PF 0.94 $-87,902 (pos 360d, gas $15307, swap $18635, liq $0); 2025: Sh +1.76 PF 1.31 $+311,321 (pos 362d, gas $3714, swap $10470, liq $0); 2026: Sh +1.00 PF 1.17 $+114,346 (pos 247d, gas $549, swap $12823, liq $0)
+    fluke (drop best year 2025): Sh +0.207 CI[-1.140,+1.259]  PF 1.033 CI[0.836,1.218] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 110  exits 109  forced-deleverage 0  days in position 1253  mean L 2.15  gas $40,532  swap $67,749  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=451, borrow_USDC/supply_WETH=287, borrow_USDT/supply_WETH=182, borrow_DAI/supply_WETH=152, borrow_WETH/supply_USDT=144, borrow_WETH/supply_DAI=34
+  no utilisation self-impact                                 Sh  +0.663 CI[ -0.416, +1.536]  PF  1.110 CI[0.937, 1.274]  ann $   +124258  total $   +435753  gate4=FAIL
+    OOS by year: 2023: Sh +0.55 PF 1.10 $+88,373 (pos 289d, gas $7450, swap $26040, liq $0); 2024: Sh -0.40 PF 0.94 $-80,916 (pos 363d, gas $5987, swap $18802, liq $0); 2025: Sh +1.78 PF 1.32 $+313,582 (pos 362d, gas $1289, swap $10463, liq $0); 2026: Sh +1.00 PF 1.17 $+114,715 (pos 247d, gas $183, swap $12823, liq $0)
+    fluke (drop best year 2025): Sh +0.255 CI[-1.111,+1.309]  PF 1.041 CI[0.841,1.227] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 112  exits 111  forced-deleverage 0  days in position 1261  mean L 2.16  gas $14,908  swap $68,128  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=313, borrow_USDC/supply_WETH=271, borrow_WETH/supply_USDT=198, borrow_USDT/supply_WETH=193, borrow_DAI/supply_WETH=157, borrow_WETH/supply_DAI=120
+  fixed capital $250k, optimistic costs                      Sh  +0.606 CI[ -0.461, +1.469]  PF  1.100 CI[0.932, 1.259]  ann $   +114119  total $   +400199  gate4=FAIL
+    OOS by year: 2023: Sh +0.66 PF 1.11 $+104,953 (pos 290d, gas $7218, swap $18068, liq $0); 2024: Sh -0.62 PF 0.91 $-127,477 (pos 362d, gas $5529, swap $15152, liq $0); 2025: Sh +1.73 PF 1.30 $+304,851 (pos 364d, gas $1278, swap $8660, liq $0); 2026: Sh +1.03 PF 1.17 $+117,871 (pos 247d, gas $183, swap $9694, liq $0)
+    fluke (drop best year 2025): Sh +0.197 CI[-1.154,+1.223]  PF 1.032 CI[0.834,1.211] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 112  exits 111  forced-deleverage 0  days in position 1263  mean L 2.13  gas $14,209  swap $51,575  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=361, borrow_USDC/supply_WETH=266, borrow_USDT/supply_WETH=199, borrow_WETH/supply_USDT=199, borrow_DAI/supply_WETH=162, borrow_WETH/supply_DAI=75
+  sub-universes (diagnostic; NOT the pre-registered arm):
+  stable-stable pairs only                                   Sh  -6.202 CI[ -8.010, -5.045]  PF  0.099 CI[0.061, 0.156]  ann $    -24650  total $    -86445  gate4=FAIL
+    OOS by year: 2023: Sh -7.25 PF 0.08 $-31,082 (pos 82d, gas $22435, swap $3902, liq $0); 2024: Sh -8.80 PF 0.08 $-45,151 (pos 98d, gas $36992, swap $6035, liq $0); 2025: Sh -3.76 PF 0.16 $-4,396 (pos 27d, gas $1058, swap $2069, liq $0); 2026: Sh -4.76 PF 0.26 $-5,816 (pos 69d, gas $465, swap $2322, liq $0)
+    fluke (drop best year 2025): Sh -7.154 CI[-9.456,-5.776]  PF 0.095 CI[0.057,0.158] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 171  exits 171  forced-deleverage 0  days in position 276  mean L 2.86  gas $60,951  swap $14,327  liq penalty $0
+    pair-days: borrow_USDT/supply_USDC=135, borrow_USDC/supply_USDT=55, borrow_DAI/supply_USDT=30, borrow_USDT/supply_DAI=23, borrow_DAI/supply_USDC=21, borrow_USDC/supply_DAI=12
+  WETH pairs only (borrow WETH or supply WETH)               Sh  +0.600 CI[ -0.502, +1.451]  PF  1.098 CI[0.925, 1.255]  ann $   +113267  total $   +397209  gate4=FAIL
+    OOS by year: 2023: Sh +0.65 PF 1.11 $+105,593 (pos 289d, gas $6912, swap $26179, liq $0); 2024: Sh -0.64 PF 0.91 $-132,868 (pos 362d, gas $5529, swap $20529, liq $0); 2025: Sh +1.76 PF 1.31 $+309,772 (pos 362d, gas $1266, swap $10851, liq $0); 2026: Sh +1.00 PF 1.17 $+114,712 (pos 247d, gas $183, swap $12823, liq $0)
+    fluke (drop best year 2025): Sh +0.180 CI[-1.222,+1.189]  PF 1.029 CI[0.827,1.205] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 111  exits 110  forced-deleverage 0  days in position 1260  mean L 2.13  gas $13,890  swap $70,382  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=359, borrow_USDC/supply_WETH=321, borrow_USDT/supply_WETH=199, borrow_WETH/supply_USDT=199, borrow_DAI/supply_WETH=107, borrow_WETH/supply_DAI=75
+  borrow-WETH pairs only (levered short ETH)                 Sh  -0.009 CI[ -1.003, +0.961]  PF  0.998 CI[0.795, 1.210]  ann $      -890  total $     -3123  gate4=FAIL
+    OOS by year: 2023: Sh -0.69 PF 0.84 $-43,811 (pos 121d, gas $2920, swap $11141, liq $0); 2024: Sh -1.16 PF 0.77 $-134,995 (pos 179d, gas $2682, swap $9290, liq $0); 2025: Sh +1.18 PF 1.24 $+124,547 (pos 224d, gas $730, swap $5049, liq $0); 2026: Sh +0.82 PF 1.20 $+51,136 (pos 109d, gas $83, swap $5614, liq $0)
+    fluke (drop best year 2025): Sh -0.519 CI[-1.835,+0.728]  PF 0.887 CI[0.628,1.168] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 55  exits 55  forced-deleverage 0  days in position 633  mean L 2.06  gas $6,415  swap $31,094  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=359, borrow_WETH/supply_USDT=199, borrow_WETH/supply_DAI=75
+  supply-WETH pairs only (levered long ETH)                  Sh  +0.716 CI[ -0.470, +1.571]  PF  1.167 CI[0.898, 1.396]  ann $   +114157  total $   +400332  gate4=FAIL
+    OOS by year: 2023: Sh +1.01 PF 1.23 $+149,404 (pos 168d, gas $3992, swap $15037, liq $0); 2024: Sh +0.01 PF 1.00 $+2,127 (pos 183d, gas $2847, swap $11240, liq $0); 2025: Sh +1.31 PF 1.39 $+185,225 (pos 138d, gas $536, swap $5802, liq $0); 2026: Sh +0.66 PF 1.15 $+63,576 (pos 138d, gas $100, swap $7208, liq $0)
+    fluke (drop best year 2025): Sh +0.516 CI[-0.916,+1.495]  PF 1.112 CI[0.818,1.362] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 56  exits 55  forced-deleverage 0  days in position 627  mean L 2.21  gas $7,475  swap $39,288  liq penalty $0
+    pair-days: borrow_USDC/supply_WETH=321, borrow_USDT/supply_WETH=199, borrow_DAI/supply_WETH=107
+  mechanism diagnostics:
+  carry-only signal (drift term ignored)                     Sh  -0.157 CI[ -1.235, +0.910]  PF  0.952 CI[0.652, 1.321]  ann $    -12303  total $    -43143  gate4=FAIL
+    OOS by year: 2023: Sh -0.62 PF 0.76 $-21,382 (pos 59d, gas $15025, swap $14693, liq $0); 2024: Sh -0.52 PF 0.90 $-68,237 (pos 199d, gas $18921, swap $29212, liq $0); 2025: Sh +0.87 PF 1.37 $+47,228 (pos 48d, gas $1044, swap $4429, liq $0); 2026: Sh -3.21 PF 0.14 $-752 (pos 11d, gas $132, swap $706, liq $0)
+    fluke (drop best year 2025): Sh -0.418 CI[-1.620,+0.794]  PF 0.884 CI[0.596,1.259] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 120  exits 120  forced-deleverage 0  days in position 317  mean L 2.41  gas $35,121  swap $49,040  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=174, borrow_WETH/supply_USDT=54, borrow_WETH/supply_DAI=28, borrow_USDT/supply_USDC=22, borrow_USDC/supply_USDT=19, borrow_USDC/supply_DAI=7
+  LITERAL brief sign (Signal = carry + drift_i_minus_j - tau; sign-error diagnostic) Sh  -1.256 CI[ -2.147, -0.191]  PF  0.827 CI[0.721, 0.972]  ann $   -211696  total $   -742385  gate4=FAIL
+    OOS by year: 2023: Sh -1.03 PF 0.85 $-134,106 (pos 289d, gas $7928, swap $31160, liq $13758); 2024: Sh -0.66 PF 0.91 $-121,435 (pos 360d, gas $6779, swap $19607, liq $10122); 2025: Sh -2.05 PF 0.74 $-344,680 (pos 362d, gas $1467, swap $11343, liq $14697); 2026: Sh -1.30 PF 0.82 $-142,164 (pos 243d, gas $178, swap $12041, liq $0)
+    fluke (drop best year 2024): Sh -1.524 CI[-2.394,-0.384]  PF 0.792 CI[0.689,0.944] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 119  exits 118  forced-deleverage 4  days in position 1254  mean L 2.19  gas $16,352  swap $74,152  liq penalty $38,578
+    pair-days: borrow_WETH/supply_USDC=350, borrow_USDC/supply_WETH=281, borrow_WETH/supply_USDT=190, borrow_USDT/supply_WETH=174, borrow_DAI/supply_WETH=157, borrow_WETH/supply_DAI=96
+  exit rule: carry - drift <= 0 (sunk-cost aware)            Sh  +0.646 CI[ -0.390, +1.508]  PF  1.106 CI[0.941, 1.265]  ann $   +122130  total $   +428291  gate4=FAIL
+    OOS by year: 2023: Sh +0.79 PF 1.14 $+127,502 (pos 292d, gas $5340, swap $24043, liq $0); 2024: Sh -0.63 PF 0.91 $-130,708 (pos 362d, gas $5568, swap $19089, liq $0); 2025: Sh +1.81 PF 1.32 $+319,235 (pos 363d, gas $1234, swap $9977, liq $0); 2026: Sh +0.98 PF 1.16 $+112,263 (pos 249d, gas $183, swap $12823, liq $0)
+    fluke (drop best year 2025): Sh +0.225 CI[-1.108,+1.231]  PF 1.036 CI[0.841,1.214] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 107  exits 106  forced-deleverage 0  days in position 1266  mean L 2.15  gas $12,326  swap $65,932  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=361, borrow_USDC/supply_WETH=268, borrow_WETH/supply_USDT=199, borrow_USDT/supply_WETH=196, borrow_DAI/supply_WETH=164, borrow_WETH/supply_DAI=75
+  no liquidation model (assumed away; diagnostic of bug-class (d)) Sh  +0.583 CI[ -0.493, +1.449]  PF  1.096 CI[0.926, 1.255]  ann $   +109701  total $   +384705  gate4=FAIL
+    OOS by year: 2023: Sh +0.55 PF 1.09 $+87,652 (pos 289d, gas $7485, swap $26151, liq $0); 2024: Sh -0.64 PF 0.91 $-131,222 (pos 362d, gas $5646, swap $19686, liq $0); 2025: Sh +1.78 PF 1.32 $+313,563 (pos 362d, gas $1289, swap $10463, liq $0); 2026: Sh +1.00 PF 1.17 $+114,712 (pos 247d, gas $183, swap $12823, liq $0)
+    fluke (drop best year 2025): Sh +0.147 CI[-1.222,+1.184]  PF 1.023 CI[0.826,1.204] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 112  exits 111  forced-deleverage 0  days in position 1260  mean L 2.15  gas $14,603  swap $69,123  liq penalty $0
+    pair-days: borrow_WETH/supply_USDC=359, borrow_USDC/supply_WETH=270, borrow_USDT/supply_WETH=199, borrow_WETH/supply_USDT=198, borrow_DAI/supply_WETH=156, borrow_WETH/supply_DAI=75
+  cost-free (diagnostic only, never a headline)              Sh  +0.728 CI[ -0.280, +1.569]  PF  1.120 CI[0.958, 1.278]  ann $   +137013  total $   +480485  gate4=FAIL
+    OOS by year: 2023: Sh +0.86 PF 1.15 $+138,811 (pos 298d, gas $0, swap $0, liq $0); 2024: Sh -0.51 PF 0.93 $-103,867 (pos 364d, gas $0, swap $0, liq $0); 2025: Sh +1.82 PF 1.32 $+320,018 (pos 365d, gas $0, swap $0, liq $0); 2026: Sh +1.10 PF 1.19 $+125,523 (pos 249d, gas $0, swap $0, liq $0)
+    fluke (drop best year 2025): Sh +0.332 CI[-0.953,+1.331]  PF 1.054 CI[0.862,1.234] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 113  exits 112  forced-deleverage 0  days in position 1276  mean L 2.14  gas $0  swap $0  liq penalty $0
+    pair-days: borrow_USDT/supply_WETH=350, borrow_WETH/supply_USDC=333, borrow_WETH/supply_USDT=203, borrow_USDC/supply_WETH=174, borrow_DAI/supply_WETH=107, borrow_WETH/supply_DAI=106
+
+[10] Independent venue replications (same rule, same costs)
+  SparkLend (DAI, USDT, WETH; only WETH is collateral on-chain) typical Sh  +0.694 CI[ -0.446, +1.614]  PF  1.171 CI[0.898, 1.429]  ann $   +108259  total $   +379647  gate4=FAIL
+    OOS by year: 2023: Sh +0.93 PF 1.27 $+121,962 (pos 120d, gas $2472, swap $13579, liq $0); 2024: Sh +0.04 PF 1.01 $+6,329 (pos 181d, gas $2800, swap $9356, liq $0); 2025: Sh +1.28 PF 1.37 $+181,336 (pos 138d, gas $638, swap $6363, liq $0); 2026: Sh +0.67 PF 1.15 $+70,020 (pos 138d, gas $114, swap $8266, liq $0)
+    fluke (drop best year 2025): Sh +0.491 CI[-0.859,+1.541]  PF 1.114 CI[0.822,1.398] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 53  exits 52  forced-deleverage 0  days in position 577  mean L 2.22  gas $6,023  swap $37,564  liq penalty $0
+    pair-days: borrow_DAI/supply_WETH=367, borrow_USDT/supply_WETH=199, borrow_WETH/supply_DAI=11
+  Fluid (USDC, USDT; Aave-USDC collateral params ASSUMED) typical Sh  -2.602 CI[ -3.346, -1.814]  PF  0.351 CI[0.239, 0.487]  ann $     -5521  total $    -19363  gate4=FAIL
+    OOS by year: 2023: Sh +nan PF nan $+0 (pos 0d, gas $0, swap $0, liq $0); 2024: Sh -3.87 PF 0.30 $-13,002 (pos 60d, gas $14071, swap $3381, liq $0); 2025: Sh -2.01 PF 0.42 $-3,253 (pos 37d, gas $2009, swap $1867, liq $0); 2026: Sh -2.91 PF 0.46 $-3,108 (pos 65d, gas $415, swap $2473, liq $0)
+    fluke (drop best year 2025): Sh -2.805 CI[-3.746,-1.800]  PF 0.337 CI[0.203,0.498] -> FAIL;  L=10: FAIL  L=60: FAIL
+    entries 76  exits 76  forced-deleverage 0  days in position 162  mean L 2.89  gas $16,494  swap $7,720  liq penalty $0
+    pair-days: borrow_USDT/supply_USDC=113, borrow_USDC/supply_USDT=49
+
+[11] Signal / feasibility diagnostics (typical)
+  days with any Signal>0: 112 / 1280; median best signal when >0: +20.82% pa
+  borrow USDC/supply USDT: feasible 1144d  mean carry -2.11%  mean drift(i-j) +0.0%  mean tau 0.75%  signal>0 on   68d  mean L 2.88
+  borrow USDC/supply DAI : feasible 1021d  mean carry -2.55%  mean drift(i-j) -0.0%  mean tau 0.84%  signal>0 on   31d  mean L 2.48
+  borrow USDC/supply WETH: feasible 1252d  mean carry -4.50%  mean drift(i-j) -7.4%  mean tau 3.80%  signal>0 on  599d  mean L 2.19
+  borrow USDT/supply USDC: feasible 1268d  mean carry -1.47%  mean drift(i-j) -0.1%  mean tau 0.82%  signal>0 on  146d  mean L 2.91
+  borrow USDT/supply DAI : feasible 1014d  mean carry -2.37%  mean drift(i-j) -0.1%  mean tau 1.29%  signal>0 on   50d  mean L 2.48
+  borrow USDT/supply WETH: feasible 1245d  mean carry -4.30%  mean drift(i-j) -7.7%  mean tau 4.14%  signal>0 on  595d  mean L 2.19
+  borrow DAI /supply USDC: feasible 1279d  mean carry -2.83%  mean drift(i-j) -0.0%  mean tau 0.56%  signal>0 on   43d  mean L 2.91
+  borrow DAI /supply USDT: feasible 1147d  mean carry -3.26%  mean drift(i-j) +0.0%  mean tau 0.86%  signal>0 on   54d  mean L 2.88
+  borrow DAI /supply WETH: feasible 1252d  mean carry -5.38%  mean drift(i-j) -7.5%  mean tau 3.89%  signal>0 on  598d  mean L 2.19
+  borrow WETH/supply USDC: feasible 1268d  mean carry +1.92%  mean drift(i-j) +8.3%  mean tau 3.58%  signal>0 on  629d  mean L 2.05
+  borrow WETH/supply USDT: feasible 1136d  mean carry +1.97%  mean drift(i-j) +4.2%  mean tau 3.83%  signal>0 on  587d  mean L 2.01
+  borrow WETH/supply DAI : feasible 1021d  mean carry +1.57%  mean drift(i-j) +22.6%  mean tau 3.97%  signal>0 on  515d  mean L 2.05
+  infeasible-day reasons (top): USDC/DAI:ltv_zero=258, USDT/DAI:ltv_zero=258, WETH/DAI:ltv_zero=256, USDC/USDT:ltv_zero=132, DAI/USDT:ltv_zero=132, WETH/USDT:ltv_zero=132, USDC/WETH:ltv_zero=25, USDT/WETH:ltv_zero=25, DAI/WETH:ltv_zero=25, WETH/USDC:insufficient_liquidity=9
+
+[12] Bug-class checks
+  A. synthetic +50% ETH shock injected at day 431: all decisions at days <= 430 unchanged -> PASS
+  A. peek variant (drift window shifted one day INTO the future): total $+1,792,694 vs causal $+384,705  (different -> yes, the causal run does not already contain the peek)
+  C. cost sign: cost-free total $+480,485 >= with-cost total $+384,705 -> PASS;  gas True swap True liq True all charged as >= 0 amounts
+  C'. sign: borrow-WETH/supply-USDC loop, ETH +10% -> loop equity -245 -> -25,245 (LOSS, correct); drift term for that pair at day 230 = mean dln(P_WETH) - dln(P_USDC) = -47.8% pa, entered as a COST in Signal
+  C'. literal-brief-sign variant total $-742,385 vs consistent-sign $+384,705
+  D. forced deleverages in headline: 0; liquidation penalties charged $0; no-liquidation-model total $+384,705 vs with $+384,705
+  D. March-2023 USDC depeg: hourly oracle min on 2023-03-10/11 window USDC 0.8833 DAI 0.8946; headline in position on those days: True
+  E. reserve factor: supply accrual = on-chain liquidity index growth (RF already netted); no separate RF subtraction anywhere in the engine -> PASS by construction
+  F. leverage in headline trades: min 1.70 max 3.01; HF_0 = L*LT/(L-1) > 1 requires L < 1/(1-LT): checked in decide() via SAFETY*LTV < LT
+  I. capital and cost tiers vary together in the scenario table (sibling convention); the fixed-capital cost-only sweep is 'fixed capital $250k, optimistic costs' above
+
+[13] Verdict
+  headline clears_bar = False  (gate4 False, fluke False)
+  runs clearing gate4+fluke: none
+
+run finished in 0.5 min

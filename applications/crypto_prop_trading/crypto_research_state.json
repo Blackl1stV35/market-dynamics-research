@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-09T00:30:00Z",
-  "cycles_run": 4,
+  "last_updated": "2026-09-09T01:00:00Z",
+  "cycles_run": 6,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
     "Statistical arbitrage / cointegration among crypto assets",
@@ -27,7 +27,10 @@
     "AMM/DEX liquidity-provision strategy (cycle 5)",
     "Cross-chain bridge arbitrage retry (cycle 5)",
     "Oracle price-feed lag arbitrage (cycle 5)",
-    "DEX-internal triangular/cross-pool arbitrage (cycle 5)"
+    "DEX-internal triangular/cross-pool arbitrage (cycle 5)",
+    "Aave/Compound-style lending-rate mechanics -- deepen the confirmed lead (cycle 6)",
+    "Cross-chain / bridge price arbitrage -- second retry (cycle 6, GENUINELY CLOSED)",
+    "Oracle price-feed lag / staleness arbitrage -- second attempt (cycle 6, GENUINELY CLOSED)"
   ],
   "candidates_tried_names": [
     "Delta-Neutral Perpetual Funding Carry",
@@ -47,7 +50,16 @@
     "Amihud-Illiquidity x Momentum Double Sort",
     "Cross-Sectional Low-Volatility Anomaly",
     "Reactive Liquidation-Cascade Fade (post-forced-flow liquidity-provision premium) -- CONFIRMED but no demonstrated mechanism + decaying, see state file",
-    "Dated-Quarterly Futures Cash-and-Carry Convergence (dislocation-conditional) -- CONFIRMED, strongest so far but competes with cash, see state file"
+    "Dated-Quarterly Futures Cash-and-Carry Convergence (dislocation-conditional) -- CONFIRMED, strongest so far but competes with cash, see state file",
+    "Forward-Projected Adaptive-Curve Lending Rate (Morpho Blue AdaptiveCurveIRM)",
+    "n-Venue Optimal Lending Allocation with Own-Deposit Self-Impact -- SPLIT VERDICT, see split_verdict_candidates",
+    "Cross-Chain Chainlink Oracle Lead into Aave Liquidation OEV",
+    "Kinked-Curve Kink-Proximity Rate Anticipation",
+    "Utilization Reaction-Speed Rate Forecast",
+    "Chainlink Staleness-Window Capture",
+    "Within-Protocol Cross-Asset UIP Carry Loop",
+    "Non-Atomic Cross-Rollup DEX Price-Gap Arbitrage",
+    "Closed-Form Leveraged LST Loop on Morpho Blue"
   ],
   "confirmed_candidates": [
     {
@@ -158,7 +170,17 @@
     }
   ],
   "cycle_6_workflow_id": "wpz7zt7i2",
-  "cycle_6_status": "RESUMED after an involuntary interruption (VS Code process closed, killing the extension host mid-run -- not a graceful stop, no completion record). Salvaged 5 real candidates from the pre-interruption progress: 4 clean rejects (Aave kinked-curve, Morpho adaptive-curve, crosschain-oracle-lead-OEV, utilization-reaction-speed), 1 self-reported pass pending scrutiny (N-venue lending allocation w/ self-impact, clears_bar=true but only at M+ capital tiers). Resumed via Workflow(resumeFromRunId=wf_83346c93-e90), new task wf1ibz104.",
-  "loop_status": "PAUSE-AFTER-CYCLE-6 requested again by user (\"take a break when done the cycle 6\") -- when cycle 6 (currently task wf1ibz104, run wf_83346c93-e90) completes: record/report its results as usual, update state+KPI, but do NOT launch cycle 7 and do NOT re-arm the autonomous loop (ScheduleWakeup stop:true). Stop and wait for the user to explicitly resume.",
-  "headroom_check_2026_09_09": "User believed closing other projects freed headroom for concurrent heavy tasks; checked directly (Get-CimInstance Win32_OperatingSystem): only ~1.08GB free of 7.34GB total, NOT more headroom. Still-running consumers: VS Code (4 procs, ~674MB), Claude Code (4 procs, ~822MB), Windows Defender (271MB), Memory Compression active (135MB, itself a sign of real memory pressure). Recommendation given: keep sequential (not concurrent) execution for heavy test/verify stages on this machine; did not relax feedback-sequential-workflows-ram -- the standing caution still applies."
+  "cycle_6_status": "COMPLETE (23 agents, clean finish, no crash -- hardening worked). 9 candidates, 0 confirmed. n-Venue Lending Allocation self-reported a strong pass but got a genuine SPLIT verify verdict (REFUTED: found an undisclosed benchmark bug; CONFIRMED: reproduces but explicitly agrees it is a benchmark artifact, not a real edge) -- both substantively agree not to promote it. Cross-chain-bridge and oracle-lag gap angles are now genuinely closed (tested to completion, both negative) after 3 prior attempts killed by infra failures.",
+  "loop_status": "STOPPED per user request (\"take a break when done the cycle 6\"). Cycle 6 is fully complete and recorded. Waiting for the user to explicitly resume before launching cycle 7.",
+  "headroom_check_2026_09_09": "User believed closing other projects freed headroom for concurrent heavy tasks; checked directly (Get-CimInstance Win32_OperatingSystem): only ~1.08GB free of 7.34GB total, NOT more headroom. Still-running consumers: VS Code (4 procs, ~674MB), Claude Code (4 procs, ~822MB), Windows Defender (271MB), Memory Compression active (135MB, itself a sign of real memory pressure). Recommendation given: keep sequential (not concurrent) execution for heavy test/verify stages on this machine; did not relax feedback-sequential-workflows-ram -- the standing caution still applies.",
+  "split_verdict_candidates": [
+    {
+      "name": "n-Venue Optimal Lending Allocation with Own-Deposit Self-Impact (Baude, Danos & El Khalloufi 2026, arXiv:2608.24206)",
+      "script": "applications/crypto_prop_trading/paper_candidate_n_venue_lending_allocation_self_impact.py",
+      "self_reported": "clears_bar=true, PF=13.607 CI wide, Sharpe=11.992 at $1M+ capital tiers",
+      "verify1": "REFUTED -- found an undisclosed real bug: withdraw-feasibility check excludes the lender's own deposit from available liquidity, trapping the naive benchmark in an illiquid ($0.06M) SparkLend-USDT pool for 447 days at near-zero yield. Fixing it: Sharpe 12.0->7.55, PF 13.6->5.1 at $1M (still technically clears the raw gate, but the headline number itself was wrong).",
+      "verify2": "CONFIRMED -- numbers reproduce as coded (ran out of time to fully re-verify sections 6-11), but explicitly agrees the result is a benchmark artifact: the naive comparison strategy parks $1M into a ~$100k pool and gets graded near-zero, which measures \"avoid parking money in a tiny pool\" not a real rate-chasing edge. Also flags a minor warm-up-day asymmetry.",
+      "net_reading": "Both reviewers substantively agree this is NOT a promotable edge despite the formal REFUTED/CONFIRMED split -- the unanimous-confirmation rule correctly blocked it either way. A genuinely interesting example of the verification discipline working as intended even when the two reviewers frame their conclusion differently."
+    }
+  ]
 }
