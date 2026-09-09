@@ -1,0 +1,192 @@
+================================================================================================================
+Cross-Chain Chainlink Oracle Lead -> Aave v3 Liquidation OEV  (run 2026-09-08T18:47:30.563212+00:00)
+================================================================================================================
+[PRE-REGISTRATION] {"trigger": "theta_Y - theta_X if theta_X < theta_Y else theta_Y (measured p05 thresholds); STRICT theta_Y reported as sensitivity only", "bid_quantile": 0.9, "bid_trailing_n": 50, "bid_min_obs": 10, "spam_rate": "one liquidationCall per block from the trigger until the lagging update lands or the causal spam window expires", "spam_window": "trailing p90 of realised leads (200 obs, HORIZON_S until 20 obs), clipped to [2 s, HORIZON_S]", "false_prediction_attempt_rate": "MEASURED: fraction of lagging updates with >= 1 attributed liquidation (per chain/feed)", "capital_usd_per_chain": 100000.0, "disposal_fee": {"OPTIMISTIC": 0.0005, "TYPICAL": 0.001, "PESSIMISTIC": 0.0015}, "mark_delay_s": {"OPTIMISTIC": 0, "TYPICAL": 0, "PESSIMISTIC": 60}, "latency_mult": {"OPTIMISTIC": 0.5, "TYPICAL": 1.0, "PESSIMISTIC": 2.0}, "gate": "TYPICAL scenario, CROSS-CHAIN MEASURED-competition series; upper bound / reactive-only are diagnostics only"}
+[PRE-REGISTRATION] HORIZON_S=120 W_S=60.0 SPAM_K={'arbitrum': 8, 'optimism': 3, 'base': 3} bootstrap L=30 B=5000 seed=12345
+[arbitrum] AnswerUpdated 1,786,316  LiquidationCall 48,036  enriched 2,389  scanned 337.2M blocks in 1 range(s) of [165788861, 503026572]
+   BTC/aave           n= 157,252  2025-12-02 .. 2026-09-08
+   BTC/aave_relevant  n= 582,662  2024-01-01 .. 2026-09-08
+   BTC/public         n= 583,100  2024-01-01 .. 2026-09-08
+   ETH/aave           n= 217,273  2025-11-20 .. 2026-09-08
+   ETH/aave_relevant  n= 820,589  2024-01-01 .. 2026-09-08
+   ETH/public         n= 828,691  2024-01-01 .. 2026-09-08
+[optimism] AnswerUpdated 618,704  LiquidationCall 35,140  enriched 2,388  scanned 42.4M blocks in 1 range(s) of [114234212, 156636429]
+   BTC/aave_relevant  n= 326,480  2024-01-01 .. 2026-09-08
+   BTC/public         n= 326,480  2024-01-01 .. 2026-09-08
+   ETH/aave_relevant  n= 292,224  2024-01-01 .. 2026-09-08
+   ETH/public         n= 292,224  2024-01-01 .. 2026-09-08
+[base] AnswerUpdated 641,352  LiquidationCall 45,453  enriched 2,257  scanned 42.4M blocks in 1 range(s) of [8638927, 51042206]
+   BTC/aave           n=  89,508  2025-09-27 .. 2026-09-08
+   BTC/aave_relevant  n= 229,090  2024-04-17 .. 2026-09-08
+   BTC/public         n= 233,210  2024-04-17 .. 2026-09-08
+   ETH/aave           n=  78,471  2025-09-26 .. 2026-09-08
+   ETH/aave_relevant  n= 236,816  2024-01-01 .. 2026-09-08
+   ETH/public         n= 240,163  2024-01-01 .. 2026-09-08
+
+[SPAN] ETH: common span across the three chains 2024-01-01 00:04 .. 2026-09-08 12:41 (981.5 days) -- that feed is clipped to it
+
+[SPAN] BTC: common span across the three chains 2024-04-17 16:09 .. 2026-09-08 12:41 (873.9 days) -- that feed is clipped to it
+[RTT] desktop -> public endpoint round trip (s): {"arbitrum": {"n": 15, "min": 0.375, "median": 0.39, "p90": 0.411}, "optimism": {"n": 15, "min": 0.425, "median": 0.458, "p90": 0.756}, "base": {"n": 15, "min": 0.286, "median": 0.305, "p90": 0.319}}
+[RTT] measured live 2026-09-08 to the ACTUAL sequencer endpoints (eth_chainId, 8 calls, median): arb1-sequencer.arbitrum.io 0.813 s (2.1x the public RPC), mainnet-sequencer.optimism.io 0.468 s (= public), mainnet-sequencer.base.org 0.324 s (403 on reads, TCP+TLS round trip only). The public-endpoint RTT is therefore a LOWER bound on this desktop's reaction latency; PESSIMISTIC (2x) matches the real Arbitrum sequencer RTT.
+
+[THRESHOLDS] measured per chain/feed/source: |dp/p| between consecutive non-heartbeat updates (p05 = threshold estimate)
+   arbitrum  BTC/aave           n= 157,249 gap med     90s p90    330s hb~  1470s | dev p05 0.0514% p25 0.0582% med 0.0705%
+   arbitrum  BTC/aave_relevant  n= 507,393 gap med     90s p90    330s hb~  1231s | dev p05 0.0507% p25 0.0573% med 0.0694%
+   arbitrum  BTC/public         n= 507,831 gap med     90s p90    330s hb~  1261s | dev p05 0.0506% p25 0.0572% med 0.0693%
+   arbitrum  ETH/aave           n= 217,271 gap med     60s p90    241s hb~   960s | dev p05 0.0518% p25 0.0601% med 0.0756%
+   arbitrum  ETH/aave_relevant  n= 820,585 gap med     60s p90    211s hb~   750s | dev p05 0.0510% p25 0.0596% med 0.0751%
+   arbitrum  ETH/public         n= 828,687 gap med     60s p90    211s hb~   750s | dev p05 0.0506% p25 0.0593% med 0.0747%
+   optimism  BTC/aave_relevant  n= 281,774 gap med    132s p90    772s hb~  1212s | dev p05 0.1006% p25 0.1057% med 0.1150%
+   optimism  BTC/public         n= 281,774 gap med    132s p90    772s hb~  1212s | dev p05 0.1006% p25 0.1057% med 0.1150%
+   optimism  ETH/aave_relevant  n= 292,224 gap med    154s p90    838s hb~  1212s | dev p05 0.1509% p25 0.1582% med 0.1715%
+   optimism  ETH/public         n= 292,224 gap med    154s p90    838s hb~  1212s | dev p05 0.1509% p25 0.1582% med 0.1715%
+   base      BTC/aave           n=  89,504 gap med    180s p90    990s hb~  1232s | dev p05 0.1017% p25 0.1100% med 0.1250%
+   base      BTC/aave_relevant  n= 229,086 gap med    180s p90    960s hb~  1232s | dev p05 0.1011% p25 0.1091% med 0.1235%
+   base      BTC/public         n= 233,207 gap med    180s p90    930s hb~  1232s | dev p05 0.1003% p25 0.1083% med 0.1227%
+   base      ETH/aave           n=  78,467 gap med    210s p90   1202s hb~  1232s | dev p05 0.1523% p25 0.1643% med 0.1860%
+   base      ETH/aave_relevant  n= 236,811 gap med    210s p90   1050s hb~  1232s | dev p05 0.1518% p25 0.1631% med 0.1835%
+   base      ETH/public         n= 240,158 gap med    210s p90   1020s hb~  1232s | dev p05 0.1508% p25 0.1621% med 0.1825%
+
+[LEAD] per Y-interval: first X update deviating >= trigger from Y's last answer; realised = Y updates within 120s same direction; lead = t_Y - t_trigger (s)
+   [prereg] ETH optimism ->arbitrum  trig 0.051%: Y updates 820,585 triggers 201,392 realised 190,747 (precision  94.7%, recall of Y updates  23.2%) lead med   16.0s p10   4.0 p90   32.0 frac>RTT_Y 100.0%
+   [prereg] ETH base     ->arbitrum  trig 0.051%: Y updates 820,585 triggers 101,200 realised  91,160 (precision  90.1%, recall of Y updates  11.1%) lead med   11.0s p10   2.0 p90   34.0 frac>RTT_Y 100.0%
+   [strict] ETH optimism ->arbitrum  trig 0.051%: Y updates 820,585 triggers 201,392 realised 190,747 (precision  94.7%, recall of Y updates  23.2%) lead med   16.0s p10   4.0 p90   32.0 frac>RTT_Y 100.0%
+   [strict] ETH base     ->arbitrum  trig 0.051%: Y updates 820,585 triggers 101,200 realised  91,160 (precision  90.1%, recall of Y updates  11.1%) lead med   11.0s p10   2.0 p90   34.0 frac>RTT_Y 100.0%
+   [prereg] BTC optimism ->arbitrum  trig 0.051%: Y updates 507,393 triggers 168,428 realised 159,517 (precision  94.7%, recall of Y updates  31.4%) lead med   16.0s p10   4.0 p90   32.0 frac>RTT_Y 100.0%
+   [prereg] BTC base     ->arbitrum  trig 0.051%: Y updates 507,393 triggers  75,186 realised  68,261 (precision  90.8%, recall of Y updates  13.5%) lead med   10.0s p10   2.0 p90   34.0 frac>RTT_Y 100.0%
+   [strict] BTC optimism ->arbitrum  trig 0.051%: Y updates 507,393 triggers 168,428 realised 159,517 (precision  94.7%, recall of Y updates  31.4%) lead med   16.0s p10   4.0 p90   32.0 frac>RTT_Y 100.0%
+   [strict] BTC base     ->arbitrum  trig 0.051%: Y updates 507,393 triggers  75,186 realised  68,261 (precision  90.8%, recall of Y updates  13.5%) lead med   10.0s p10   2.0 p90   34.0 frac>RTT_Y 100.0%
+   [prereg] ETH arbitrum ->optimism  trig 0.100%: Y updates 292,224 triggers 119,986 realised  71,218 (precision  59.4%, recall of Y updates  24.4%) lead med   22.0s p10   3.0 p90   84.0 frac>RTT_Y 100.0%
+   [prereg] ETH base     ->optimism  trig 0.000%: Y updates 292,224 triggers 194,375 realised  62,628 (precision  32.2%, recall of Y updates  21.4%) lead med   38.0s p10   6.0 p90   98.0 frac>RTT_Y 100.0%
+   [strict] ETH arbitrum ->optimism  trig 0.151%: Y updates 292,224 triggers  10,390 realised   6,524 (precision  62.8%, recall of Y updates   2.2%) lead med   15.0s p10   2.0 p90   72.0 frac>RTT_Y 100.0%
+   [strict] ETH base     ->optimism  trig 0.151%: Y updates 292,224 triggers   6,445 realised   3,845 (precision  59.7%, recall of Y updates   1.3%) lead med   16.0s p10   4.0 p90   70.0 frac>RTT_Y 100.0%
+   [prereg] BTC arbitrum ->optimism  trig 0.050%: Y updates 281,774 triggers 143,534 realised  77,191 (precision  53.8%, recall of Y updates  27.4%) lead med   25.0s p10   4.0 p90   87.0 frac>RTT_Y 100.0%
+   [prereg] BTC base     ->optimism  trig 0.000%: Y updates 281,774 triggers 184,756 realised  62,801 (precision  34.0%, recall of Y updates  22.3%) lead med   36.0s p10   6.0 p90   96.0 frac>RTT_Y 100.0%
+   [strict] BTC arbitrum ->optimism  trig 0.101%: Y updates 281,774 triggers   8,873 realised   5,649 (precision  63.7%, recall of Y updates   2.0%) lead med   13.0s p10   2.0 p90   69.0 frac>RTT_Y 100.0%
+   [strict] BTC base     ->optimism  trig 0.101%: Y updates 281,774 triggers   6,534 realised   3,788 (precision  58.0%, recall of Y updates   1.3%) lead med   16.0s p10   4.0 p90   72.0 frac>RTT_Y 100.0%
+   [prereg] ETH arbitrum ->base      trig 0.101%: Y updates 236,811 triggers 179,903 realised 123,182 (precision  68.5%, recall of Y updates  52.0%) lead med   22.0s p10   5.0 p90   78.0 frac>RTT_Y 100.0%
+   [prereg] ETH optimism ->base      trig 0.001%: Y updates 236,811 triggers 197,119 realised 128,870 (precision  65.4%, recall of Y updates  54.4%) lead med   26.0s p10   8.0 p90   78.0 frac>RTT_Y 100.0%
+   [strict] ETH arbitrum ->base      trig 0.152%: Y updates 236,811 triggers  89,109 realised  81,315 (precision  91.3%, recall of Y updates  34.3%) lead med   12.0s p10   3.0 p90   39.0 frac>RTT_Y 100.0%
+   [strict] ETH optimism ->base      trig 0.152%: Y updates 236,811 triggers 115,300 realised 106,984 (precision  92.8%, recall of Y updates  45.2%) lead med   18.0s p10   6.0 p90   38.0 frac>RTT_Y 100.0%
+   [prereg] BTC arbitrum ->base      trig 0.051%: Y updates 229,086 triggers 185,700 realised 115,078 (precision  62.0%, recall of Y updates  50.2%) lead med   25.0s p10   5.0 p90   83.0 frac>RTT_Y 100.0%
+   [prereg] BTC optimism ->base      trig 0.001%: Y updates 229,086 triggers 190,576 realised 129,279 (precision  67.8%, recall of Y updates  56.4%) lead med   26.0s p10   8.0 p90   76.0 frac>RTT_Y 100.0%
+   [strict] BTC arbitrum ->base      trig 0.101%: Y updates 229,086 triggers  82,289 realised  76,231 (precision  92.6%, recall of Y updates  33.3%) lead med   10.0s p10   2.0 p90   33.0 frac>RTT_Y 100.0%
+   [strict] BTC optimism ->base      trig 0.101%: Y updates 229,086 triggers 115,595 realised 107,981 (precision  93.4%, recall of Y updates  47.1%) lead med   18.0s p10   6.0 p90   38.0 frac>RTT_Y 100.0%
+
+[LIQUIDATIONS] feed-priced liquidations attached to the last same-feed Aave-relevant update before them
+   arbitrum : all 48,036  feed-priced in span 29,085  attributed (<= 60s) 23,425  enriched 4,398  other-feed-contaminated (enriched) 2,369  gross bonus attributed $5,962,223
+             HEALTH-FACTOR (rule 3, on-chain, 4,398 rows = $5,492,950 bonus): FLIPPED by the update 3,553 ($4,150,092) | already liquidatable BEFORE it 229 ($435,432) | not liquidatable after it 616 ($907,426) | HF_before median 1.0023
+             RIVALS (address-based 2nd pass, 4,398 rows): RACE-set rival addresses (tx in [update block, winner block], used in P(win)) mean 71.56 / median 42 / p90 187, contested 96.7% | full-window addresses mean 90.43 / median 51 | rival txs mean 208.28 / median 69, rival txs BEFORE the update block (blind spam) mean 97.48 / median 0, reverted among sampled rival receipts 634/2109
+             (collateral-kind, debt-kind) mix of ALL liquidations: [(('ETH', 'USD'), 24659), (('OTHER', 'USD'), 8226), (('USD', 'USD'), 6147), (('BTC', 'USD'), 2867), (('ETH', 'OTHER'), 1657), (('USD', 'ETH'), 1301)]
+             seconds from update to liquidation: p25 0.3 p50 5.5 p75 41.4 p90 145.0; same block 16.7%  <= 60s 80.5%
+             realised bonus %: p10 4.44 med 4.50 p90 6.23 | debt size USD: med 158 p90 6,872 max 2,509,316
+   optimism : all 35,140  feed-priced in span 16,624  attributed (<= 60s) 7,784  enriched 3,415  other-feed-contaminated (enriched) 3,140  gross bonus attributed $917,282
+             HEALTH-FACTOR (rule 3, on-chain, 3,415 rows = $908,579 bonus): FLIPPED by the update 1,796 ($750,098) | already liquidatable BEFORE it 1,458 ($97,959) | not liquidatable after it 161 ($60,522) | HF_before median 1.0005
+             RIVALS (address-based 2nd pass, 3,415 rows): RACE-set rival addresses (tx in [update block, winner block], used in P(win)) mean 34.26 / median 15 / p90 105, contested 72.7% | full-window addresses mean 39.11 / median 16 | rival txs mean 89.20 / median 30, rival txs BEFORE the update block (blind spam) mean 21.18 / median 0, reverted among sampled rival receipts 0/0
+             (collateral-kind, debt-kind) mix of ALL liquidations: [(('ETH', 'USD'), 14402), (('OTHER', 'USD'), 6207), (('USD', 'USD'), 4441), (('OTHER', 'OTHER'), 3840), (('USD', 'ETH'), 1440), (('ETH', 'OTHER'), 1177)]
+             seconds from update to liquidation: p25 8.0 p50 78.0 p75 442.0 p90 873.4; same block 6.1%  <= 60s 46.8%
+             realised bonus %: p10 4.45 med 4.49 p90 4.65 | debt size USD: med 2 p90 4,340 max 947,107
+   base     : all 45,453  feed-priced in span 35,427  attributed (<= 60s) 17,968  enriched 2,765  other-feed-contaminated (enriched) 2,071  gross bonus attributed $3,788,287
+             HEALTH-FACTOR (rule 3, on-chain, 2,765 rows = $3,620,544 bonus): FLIPPED by the update 2,281 ($3,161,925) | already liquidatable BEFORE it 94 ($147,978) | not liquidatable after it 390 ($310,642) | HF_before median 1.0022
+             RIVALS (address-based 2nd pass, 2,765 rows): RACE-set rival addresses (tx in [update block, winner block], used in P(win)) mean 123.41 / median 107 / p90 257, contested 99.6% | full-window addresses mean 136.26 / median 115 | rival txs mean 351.33 / median 198, rival txs BEFORE the update block (blind spam) mean 106.85 / median 0, reverted among sampled rival receipts 141/777
+             (collateral-kind, debt-kind) mix of ALL liquidations: [(('ETH', 'USD'), 32428), (('ETH', 'OTHER'), 5343), (('BTC', 'USD'), 1616), (('USD', 'USD'), 1349), (('USD', 'ETH'), 1194), (('OTHER', 'USD'), 1088)]
+             seconds from update to liquidation: p25 4.0 p50 56.0 p75 330.0 p90 554.0; same block 10.8%  <= 60s 50.7%
+             realised bonus %: p10 4.47 med 4.49 p90 4.67 | debt size USD: med 35 p90 3,398 max 1,389,941
+
+[COMPETITION] measured from real receipts (winner block; spam scan on a subsample)
+   arbitrum : n=2351 | rivals in winner block: mean 0.00, contested 0.0% | winner tip gwei med 0.0000 p90 0.0000 | winner total gas ETH med 0.001670 p90 0.022201 | transmit same block 39.2% (liq ordered after it 100.0%) | distinct winners 1009, top-3 share 13.6%
+             spam scan (388 opps, 8 blocks before the transmit .. winner block): rival spam txs mean 0.00 (p90 0), distinct rival spammers mean 0.00, any-spam 0.0%
+             slow-winner diagnostic: 28 'fast' bots (median gap <= 1 block, >= 3 wins); of 1507 opportunities won >= 2 blocks after the transmit, 624 (41.4%, $721,837 of $2,694,213 bonus) were won by a fast bot arriving late -- those slow wins are queueing/choice, not latency
+   optimism : n=2364 | rivals in winner block: mean 0.00, contested 0.0% | winner tip gwei med 0.1625 p90 62.9529 | winner total gas ETH med 0.000391 p90 0.060077 | transmit same block 30.2% (liq ordered after it 100.0%) | distinct winners 557, top-3 share 22.2%
+             spam scan (389 opps, 3 blocks before the transmit .. winner block): rival spam txs mean 0.00 (p90 0), distinct rival spammers mean 0.00, any-spam 0.0%
+             slow-winner diagnostic: 54 'fast' bots (median gap <= 1 block, >= 3 wins); of 1874 opportunities won >= 2 blocks after the transmit, 385 (20.5%, $71,602 of $171,579 bonus) were won by a fast bot arriving late -- those slow wins are queueing/choice, not latency
+   base     : n=2257 | rivals in winner block: mean 0.00, contested 0.4% | winner tip gwei med 0.0990 p90 133.4156 | winner total gas ETH med 0.000532 p90 0.093813 | transmit same block 57.3% (liq ordered after it 100.0%) | distinct winners 1079, top-3 share 7.8%
+             spam scan (385 opps, 3 blocks before the transmit .. winner block): rival spam txs mean 0.00 (p90 0), distinct rival spammers mean 0.00, any-spam 0.0%
+             measured revert gas (reverted liquidationCall receipts) ETH: med 0.000087  n=9
+             slow-winner diagnostic: 109 'fast' bots (median gap <= 1 block, >= 3 wins); of 462 opportunities won >= 2 blocks after the transmit, 302 (65.4%, $336,038 of $677,044 bonus) were won by a fast bot arriving late -- those slow wins are queueing/choice, not latency
+
+[MARK] Binance 1m fill present: ETH True BTC True
+
+[P&L] scenario OPTIMISTIC
+   arbitrum  lat 0.20s: opps 21,513 (unprofitable at oracle price, skipped 10,173; per-block capital exhausted 930) attempted x-chain 4,559 (blind-spam mode 2,277) | E[wins] xchain 2,071.3 reactive 6,590.0 | XCHAIN $360,488 (spam $292,655)  REACTIVE-only $903,209  UPPER $2,694,352
+   optimism  lat 0.23s: opps 5,839 (unprofitable at oracle price, skipped 5,131; per-block capital exhausted 3) attempted x-chain 131 (blind-spam mode 98) | E[wins] xchain 29.8 reactive 200.6 | XCHAIN $-1,012 (spam $4,049)  REACTIVE-only $15,054  UPPER $349,681
+   base      lat 0.15s: opps 16,688 (unprofitable at oracle price, skipped 12,743; per-block capital exhausted 293) attempted x-chain 2,494 (blind-spam mode 1,613) | E[wins] xchain 782.6 reactive 1,367.2 | XCHAIN $52,228 (spam $18,162)  REACTIVE-only $50,058  UPPER $1,184,653
+   spam-tax arbitrum  ETH: triggers 246,771 false 18,235 x attempt-rate 0.725% x (causal spam window / 0.2508s) reverts x 0.000835 ETH = $42,976
+   spam-tax arbitrum  BTC: triggers 196,422 false 13,737 x attempt-rate 0.279% x (causal spam window / 0.2508s) reverts x 0.000835 ETH = $11,995
+   spam-tax optimism  ETH: triggers 223,853 false 142,826 x attempt-rate 1.124% x (causal spam window / 2.0s) reverts x 0.000196 ETH = $42,060
+   spam-tax optimism  BTC: triggers 219,560 false 137,550 x attempt-rate 0.181% x (causal spam window / 2.0s) reverts x 0.000196 ETH = $6,375
+   spam-tax base      ETH: triggers 224,629 false 90,733 x attempt-rate 1.894% x (causal spam window / 2.0s) reverts x 0.000087 ETH = $17,837
+   spam-tax base      BTC: triggers 218,071 false 93,182 x attempt-rate 0.403% x (causal spam window / 2.0s) reverts x 0.000087 ETH = $3,940
+   daily series 2024-01-01..2026-09-08 n=982 capital $300,000
+   OPTIMISTIC CROSS-CHAIN MEASURED (GATE)               n=  982  Sharpe  +1.63 [ +0.60, +2.41]  PF  3.231 [ 1.357, 6.128]  PASS
+   OPTIMISTIC CROSS-CHAIN MEASURED fluke (drop 2026)    n=  731  Sharpe  +1.27 [ -0.22, +2.35]  PF  1.991 [ 0.935, 3.449]  FAIL
+   OPTIMISTIC CROSS-CHAIN MEASURED drop best day (diag) n=  981  Sharpe  +1.58 [ +0.55, +2.37]  PF  2.731 [ 1.316, 4.759]  PASS
+   OPTIMISTIC CROSS-CHAIN MEASURED drop best 5 days (diag) n=  977  Sharpe  +1.27 [ -0.29, +2.36]  PF  1.573 [ 0.910, 2.394]  FAIL
+   top-5 days of the cross-chain series: [('2026-02-05', 64148), ('2024-08-05', 51927), ('2026-01-31', 46502), ('2026-02-06', 25331), ('2026-06-05', 25002)]  (share of positive total: 51.3%)
+   OPTIMISTIC cross-chain INCREMENT over reactive (diag) n=  982  Sharpe  -2.57 [ -4.99, -2.03]  PF  0.058 [ 0.013, 0.144]  FAIL
+   OPTIMISTIC REACTIVE-only, no cross-chain info (diag) n=  982  Sharpe  +2.31 [ +1.76, +3.47]  PF 96.444 [37.816,310.161]  PASS
+   OPTIMISTIC UPPER BOUND win every race (diag)         n=  982  Sharpe  +3.55 [ +3.00, +4.55]  PF 2380.069 [599.619,75832817.726]  PASS
+      2024: n=366 XCHAIN net $   +73,690 Sharpe +1.34 PF  2.54 | REACTIVE $  +358,742 | UPPER $+1,098,283 Sharpe +3.08 PF 1000000.00
+      2025: n=365 XCHAIN net $   +38,103 Sharpe +1.33 PF  1.59 | REACTIVE $  +376,510 | UPPER $+2,040,467 Sharpe +5.08 PF 1148.97
+      2026: n=251 XCHAIN net $  +174,728 Sharpe +2.42 PF 12.18 | REACTIVE $  +233,068 | UPPER $+1,089,937 Sharpe +2.69 PF 1000000.00
+      pre-2026-03-29 (public feeds everywhere): n=818 XCHAIN net $  +249,480 PF  3.07 | UPPER $+4,147,422 PF 2334.35
+      post-2026-03-29 (Aave-facing feeds on Arbitrum/Base): n=164 XCHAIN net $   +37,041 PF  5.67 | UPPER $   +81,265 PF 1000000.00
+
+[P&L] scenario TYPICAL
+   arbitrum  lat 0.39s: opps 21,513 (unprofitable at oracle price, skipped 10,184; per-block capital exhausted 930) attempted x-chain 4,545 (blind-spam mode 2,854) | E[wins] xchain 1,639.3 reactive 5,195.5 | XCHAIN $128,269 (spam $291,477)  REACTIVE-only $562,667  UPPER $2,663,524
+   optimism  lat 0.46s: opps 5,839 (unprofitable at oracle price, skipped 5,139; per-block capital exhausted 3) attempted x-chain 130 (blind-spam mode 97) | E[wins] xchain 29.8 reactive 197.6 | XCHAIN $-1,088 (spam $4,049)  REACTIVE-only $15,309  UPPER $345,571
+   base      lat 0.30s: opps 16,688 (unprofitable at oracle price, skipped 12,756; per-block capital exhausted 293) attempted x-chain 2,487 (blind-spam mode 1,610) | E[wins] xchain 779.0 reactive 1,362.8 | XCHAIN $51,360 (spam $18,140)  REACTIVE-only $48,513  UPPER $1,168,855
+   spam-tax arbitrum  ETH: triggers 246,771 false 18,235 x attempt-rate 0.725% x (causal spam window / 0.2508s) reverts x 0.000835 ETH = $42,976
+   spam-tax arbitrum  BTC: triggers 196,422 false 13,737 x attempt-rate 0.279% x (causal spam window / 0.2508s) reverts x 0.000835 ETH = $11,995
+   spam-tax optimism  ETH: triggers 223,853 false 142,826 x attempt-rate 1.124% x (causal spam window / 2.0s) reverts x 0.000196 ETH = $42,060
+   spam-tax optimism  BTC: triggers 219,560 false 137,550 x attempt-rate 0.181% x (causal spam window / 2.0s) reverts x 0.000196 ETH = $6,375
+   spam-tax base      ETH: triggers 224,629 false 90,733 x attempt-rate 1.894% x (causal spam window / 2.0s) reverts x 0.000087 ETH = $17,837
+   spam-tax base      BTC: triggers 218,071 false 93,182 x attempt-rate 0.403% x (causal spam window / 2.0s) reverts x 0.000087 ETH = $3,940
+   daily series 2024-01-01..2026-09-08 n=982 capital $300,000
+   TYPICAL CROSS-CHAIN MEASURED (GATE)                  n=  982  Sharpe  +0.45 [ -2.24, +1.65]  PF  1.307 [ 0.419, 2.825]  FAIL
+   TYPICAL CROSS-CHAIN MEASURED fluke (drop 2026)       n=  731  Sharpe  -1.13 [ -4.55, +0.24]  PF  0.578 [ 0.215, 1.143]  FAIL
+   TYPICAL CROSS-CHAIN MEASURED drop best day (diag)    n=  981  Sharpe  +0.16 [ -2.37, +1.30]  PF  1.095 [ 0.408, 2.193]  FAIL
+   TYPICAL CROSS-CHAIN MEASURED drop best 5 days (diag) n=  977  Sharpe  -2.25 [ -4.07, -0.81]  PF  0.475 [ 0.243, 0.782]  FAIL
+   top-5 days of the cross-chain series: [('2026-02-05', 36871), ('2024-08-05', 34863), ('2026-01-31', 33408), ('2026-06-05', 24710), ('2026-02-06', 14989)]  (share of positive total: 63.7%)
+   TYPICAL cross-chain INCREMENT over reactive (diag)   n=  982  Sharpe  -2.55 [ -4.85, -2.01]  PF  0.076 [ 0.019, 0.172]  FAIL
+   TYPICAL REACTIVE-only, no cross-chain info (diag)    n=  982  Sharpe  +1.88 [ +1.38, +3.06]  PF 42.265 [16.445,109.949]  PASS
+   TYPICAL UPPER BOUND win every race (diag)            n=  982  Sharpe  +3.55 [ +3.00, +4.55]  PF 2296.626 [581.773,55549843.976]  PASS
+      2024: n=366 XCHAIN net $    +5,940 Sharpe +0.16 PF  1.10 | REACTIVE $  +243,198 | UPPER $+1,083,634 Sharpe +3.08 PF 1000000.00
+      2025: n=365 XCHAIN net $   -72,724 Sharpe -3.65 PF  0.25 | REACTIVE $  +212,951 | UPPER $+2,015,685 Sharpe +5.08 PF 1108.54
+      2026: n=251 XCHAIN net $  +120,143 Sharpe +2.50 PF  8.56 | REACTIVE $  +170,339 | UPPER $+1,078,631 Sharpe +2.69 PF 1000000.00
+      pre-2026-03-29 (public feeds everywhere): n=818 XCHAIN net $   +16,885 PF  1.10 | UPPER $+4,097,597 PF 2252.48
+      post-2026-03-29 (Aave-facing feeds on Arbitrum/Base): n=164 XCHAIN net $   +36,474 PF  5.59 | UPPER $   +80,353 PF 1000000.00
+
+[P&L] scenario PESSIMISTIC
+   arbitrum  lat 0.78s: opps 21,513 (unprofitable at oracle price, skipped 10,202; per-block capital exhausted 930) attempted x-chain 4,529 (blind-spam mode 3,296) | E[wins] xchain 1,329.2 reactive 4,052.5 | XCHAIN $-51,646 (spam $290,013)  REACTIVE-only $302,028  UPPER $2,544,065
+   optimism  lat 0.92s: opps 5,839 (unprofitable at oracle price, skipped 5,145; per-block capital exhausted 3) attempted x-chain 130 (blind-spam mode 97) | E[wins] xchain 29.8 reactive 197.6 | XCHAIN $-280 (spam $4,049)  REACTIVE-only $19,035  UPPER $351,045
+   base      lat 0.61s: opps 16,688 (unprofitable at oracle price, skipped 12,768; per-block capital exhausted 293) attempted x-chain 2,483 (blind-spam mode 1,610) | E[wins] xchain 775.4 reactive 1,356.5 | XCHAIN $50,487 (spam $18,047)  REACTIVE-only $27,981  UPPER $1,145,271
+   spam-tax arbitrum  ETH: triggers 246,771 false 18,235 x attempt-rate 0.725% x (causal spam window / 0.2508s) reverts x 0.000835 ETH = $42,976
+   spam-tax arbitrum  BTC: triggers 196,422 false 13,737 x attempt-rate 0.279% x (causal spam window / 0.2508s) reverts x 0.000835 ETH = $11,995
+   spam-tax optimism  ETH: triggers 223,853 false 142,826 x attempt-rate 1.124% x (causal spam window / 2.0s) reverts x 0.000196 ETH = $42,060
+   spam-tax optimism  BTC: triggers 219,560 false 137,550 x attempt-rate 0.181% x (causal spam window / 2.0s) reverts x 0.000196 ETH = $6,375
+   spam-tax base      ETH: triggers 224,629 false 90,733 x attempt-rate 1.894% x (causal spam window / 2.0s) reverts x 0.000087 ETH = $17,837
+   spam-tax base      BTC: triggers 218,071 false 93,182 x attempt-rate 0.403% x (causal spam window / 2.0s) reverts x 0.000087 ETH = $3,940
+   daily series 2024-01-01..2026-09-08 n=982 capital $300,000
+   PESSIMISTIC CROSS-CHAIN MEASURED (GATE)              n=  982  Sharpe  -1.18 [ -3.02, +0.43]  PF  0.495 [ 0.101, 1.263]  FAIL
+   PESSIMISTIC CROSS-CHAIN MEASURED fluke (drop 2026)   n=  731  Sharpe  -2.80 [ -6.35, -2.38]  PF  0.118 [ 0.038, 0.242]  FAIL
+   PESSIMISTIC CROSS-CHAIN MEASURED drop best day (diag) n=  981  Sharpe  -1.51 [ -3.41, +0.04]  PF  0.399 [ 0.095, 1.023]  FAIL
+   PESSIMISTIC CROSS-CHAIN MEASURED drop best 5 days (diag) n=  977  Sharpe  -2.40 [ -5.14, -1.80]  PF  0.177 [ 0.061, 0.375]  FAIL
+   top-5 days of the cross-chain series: [('2026-06-05', 24116), ('2026-02-05', 20882), ('2026-01-31', 18973), ('2026-02-06', 9149), ('2025-11-21', 6616)]  (share of positive total: 64.2%)
+   PESSIMISTIC cross-chain INCREMENT over reactive (diag) n=  982  Sharpe  -2.55 [ -4.83, -2.00]  PF  0.082 [ 0.021, 0.187]  FAIL
+   PESSIMISTIC REACTIVE-only, no cross-chain info (diag) n=  982  Sharpe  +1.94 [ +1.37, +2.94]  PF 18.757 [ 7.328,45.097]  PASS
+   PESSIMISTIC UPPER BOUND win every race (diag)        n=  982  Sharpe  +3.59 [ +3.05, +4.56]  PF 2296.227 [595.929,1000000.000]  PASS
+      2024: n=366 XCHAIN net $   -87,372 Sharpe -2.65 PF  0.14 | REACTIVE $  +120,333 | UPPER $+1,012,760 Sharpe +3.50 PF 31080.78
+      2025: n=365 XCHAIN net $  -119,535 Sharpe -2.95 PF  0.10 | REACTIVE $  +106,168 | UPPER $+1,938,408 Sharpe +5.01 PF 1122.92
+      2026: n=251 XCHAIN net $   +80,286 Sharpe +2.48 PF  5.97 | REACTIVE $  +122,542 | UPPER $+1,089,214 Sharpe +2.69 PF 1000000.00
+      pre-2026-03-29 (public feeds everywhere): n=818 XCHAIN net $  -161,588 PF  0.33 | UPPER $+3,961,755 PF 2251.56
+      post-2026-03-29 (Aave-facing feeds on Arbitrum/Base): n=164 XCHAIN net $   +34,967 PF  5.39 | UPPER $   +78,627 PF 1000000.00
+
+[BUG-CLASS CHECKS]
+   1 timestamps: OP-stack formula ts verified vs live headers at fetch; all chains aligned on the event's own updatedAt; oracle-vs-Binance-1m gap at the same wall clock (bp): {"arbitrum/ETH": {"updatedAt_monotone_in_chain_order": true, "median_abs_gap_vs_binance_1m_bp": 6.49, "n": 3000}, "arbitrum/BTC": {"updatedAt_monotone_in_chain_order": true, "median_abs_gap_vs_binance_1m_bp": 5.92, "n": 3000}, "optimism/ETH": {"updatedAt_monotone_in_chain_order": true, "median_abs_gap_vs_binance_1m_bp": 6.92, "n": 3000}, "optimism/BTC": {"updatedAt_monotone_in_chain_order": true, "median_abs_gap_vs_binance_1m_bp": 5.94, "n": 3000}, "base/ETH": {"updatedAt_monotone_in_chain_order": true, "median_abs_gap_vs_binance_1m_bp": 7.1, "n": 3000}, "base/BTC": {"updatedAt_monotone_in_chain_order": true, "median_abs_gap_vs_binance_1m_bp": 6.17, "n": 3000}}
+   2 lead direction tested both ways for every pair (realised count, precision, median lead): {"ETH:arbitrum->optimism|optimism->arbitrum": {"realised": [71218, 190747], "precision": [0.594, 0.947], "lead_med": [22.0, 16.0]}, "ETH:arbitrum->base|base->arbitrum": {"realised": [123182, 91160], "precision": [0.685, 0.901], "lead_med": [22.0, 11.0]}, "ETH:base->optimism|optimism->base": {"realised": [62628, 128870], "precision": [0.322, 0.654], "lead_med": [38.0, 26.0]}, "BTC:arbitrum->optimism|optimism->arbitrum": {"realised": [77191, 159517], "precision": [0.538, 0.947], "lead_med": [25.0, 16.0]}, "BTC:arbitrum->base|base->arbitrum": {"realised": [115078, 68261], "precision": [0.62, 0.908], "lead_med": [25.0, 10.0]}, "BTC:base->optimism|optimism->base": {"realised": [62801, 129279], "precision": [0.34, 0.678], "lead_med": [36.0, 26.0]}}
+   3 survivorship: every leading trigger enumerated and charged (spam tax rows above): {"arbitrum": {"lagging_updates": 1327978, "leading_triggers_enumerated": 443193, "attributed_liquidations": 23425, "liq_per_1000_updates": 17.64}, "optimism": {"lagging_updates": 573998, "leading_triggers_enumerated": 443413, "attributed_liquidations": 7784, "liq_per_1000_updates": 13.56}, "base": {"lagging_updates": 465897, "leading_triggers_enumerated": 442700, "attributed_liquidations": 17968, "liq_per_1000_updates": 38.57}}
+   4 other-feed AnswerUpdated between the attributed update and the liquidation: any feed (reported) vs a USD-stable feed = the position's other leg (EXCLUDED from P&L; non-enriched small rows cannot be checked): {"arbitrum": {"enriched": 4398, "any_other_feed_in_window": 2369, "usd_stable_feed_in_window_EXCLUDED": 413}, "optimism": {"enriched": 3415, "any_other_feed_in_window": 3140, "usd_stable_feed_in_window_EXCLUDED": 541}, "base": {"enriched": 2765, "any_other_feed_in_window": 2071, "usd_stable_feed_in_window_EXCLUDED": 299}}
+   5 cost signs: gas, tip, spam, disposal fee all subtract; upper bound >= measured in every scenario: {"OPTIMISTIC": {"upper_ge_xchain": true}, "TYPICAL": {"upper_ge_xchain": true}, "PESSIMISTIC": {"upper_ge_xchain": true}}; mark sources used: ETH {'1m': 1758237, '1h': 0, 'none': 0} BTC {'1m': 22242, '1h': 0, 'none': 0}
+   6 window: span fixed a priori (2024-01-01 .. fetch head) then clipped per feed to the common span {"ETH": ["2024-01-01", "2026-09-08"], "BTC": ["2024-04-17", "2026-09-08"]}; no sub-window or arm selection; gate = TYPICAL / cross-chain measured as pre-registered
+   7 Aave source switch 2026-03-29 (Arbitrum, Base): Aave-facing aggregators scanned and attributed separately; pre/post rows above

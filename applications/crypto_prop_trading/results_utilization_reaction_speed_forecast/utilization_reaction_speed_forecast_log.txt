@@ -1,0 +1,263 @@
+======================================================================================================================
+PAPER CANDIDATE: Utilization Reaction-Speed Rate Forecast (fitted flow response)
+  Bertucci et al., Math. Finance 2025 / SSRN 4802776 (PRIMARY reaction speed)
+  Baude, Challet, Muni Toke, arXiv:2502.19862 (SECONDARY, pre-registered as secondary: rate gap)
+  SIMPLIFICATION: only the reduced-form empirical regularity is implemented.  Neither paper's
+  optimal-control / Riccati / deep-learning apparatus is reproduced.  A negative result here
+  falsifies the TRADEABILITY of the reduced-form regularity, not the papers' own theorems.
+  DISTINCT FROM the closed Morpho candidate: Morpho projected the IRM's OWN DETERMINISTIC drift
+  (rateAtTarget adapting at fixed u); here the curves are STATIC and what is forecast is the
+  STOCHASTIC state u itself.  The Morpho version returned clears_bar=FALSE -> prior UNFAVOURABLE.
+======================================================================================================================
+run_utc = 2026-09-08 21:19:12.182381+00:00
+
+PRE-REGISTERED (fixed before the first run): UBAR_WIN=60(minp 45) FIT_MIN_PAIRS=90 H_FCST=3 PHI_CLIP=(-1.0, 1.0) K_MEAN=7 H_HOLD=30 DECISION_LAG=1
+                 TIERS=[50000.0, 250000.0, 1000000.0, 5000000.0, 25000000.0] HEADLINE=ARM_G/typical/$1,000,000 BOOT L=30 B=5000 SEED=20260909  OOS=calendar year
+
+[1] loading real on-disk data (no panel refetch) ...
+    grid 2023-02-06 .. 2026-09-07  n=1310 days  venues=10
+      aave_v3_USDC       live  1310d  first=2023-02-06 u med 0.861  r_obs med 3.82%  curve=aave_V2
+      aave_v3_USDT       live  1303d  first=2023-02-13 u med 0.800  r_obs med 3.62%  curve=aave_V2
+      aave_v3_DAI        live  1310d  first=2023-02-06 u med 0.831  r_obs med 3.48%  curve=aave_V2
+      sparklend_USDT     live  1055d  first=2023-10-19 u med 0.821  r_obs med 3.62%  curve=aave_V1
+      sparklend_DAI      live  1259d  first=2023-03-29 u med 0.863  r_obs med 4.12%  curve=aave_V1
+      compound_v3_USDC   live  1310d  first=2023-02-06 u med 0.893  r_obs med 3.79%  curve=comet_supply_curve
+      compound_v3_USDT   live   794d  first=2024-07-06 u med 0.859  r_obs med 3.23%  curve=comet_supply_curve
+      fluid_USDC         live   932d  first=2024-02-19 u med 0.809  r_obs med 4.70%  curve=fluid_v2
+      fluid_USDT         live   932d  first=2024-02-19 u med 0.782  r_obs med 4.30%  curve=fluid_v2
+      euler_v2_USDC      live   348d  first=2025-09-25 u med 0.810  r_obs med 3.59%  curve=euler_linear_kink
+    token USD price ranges: USDC[0.9928,1.0100]  USDT[0.9959,1.0090]  DAI[0.9669,1.0040]
+
+[2] REAL cost model ...
+    on-chain swap fees read 2026-09-08 21:19:13.654948+00:00 via https://rpc.mevblocker.io:
+      Uniswap v3 USDC/USDT pool 0x3416cF6C708Da44DB2624D63ea0AAef7113527C6 fee() -> 1.00 bp
+      Curve 3pool               0xbEbc44782C7dB0a1A60Cb6fe97d0b483032FF1C7 fee() -> 1.50 bp
+      units aave_supply      n=  68  p25=  160,385 p50=  172,314 p75=  190,363   REUSED: confirmed rotation candidate's measured mainnet receipts (real
+      units aave_withdraw    n= 131  p25=  166,210 p50=  183,126 p75=  259,384   REUSED: confirmed rotation candidate's measured mainnet receipts (real
+      units comet_supply     n=  16  p25=   94,370 p50=   99,532 p75=  111,314   REUSED: confirmed rotation candidate's measured mainnet receipts (real
+      units comet_withdraw   n=  21  p25=  106,516 p50=  150,498 p75=  174,096   REUSED: confirmed rotation candidate's measured mainnet receipts (real
+      units approve          n= 170  p25=   55,534 p50=   55,534 p75=   55,567   REUSED: confirmed rotation candidate's measured mainnet receipts (real
+      units swap             n=  47  p25=  136,872 p50=  151,798 p75=  172,890   FRESH: measured mainnet receipts, single-hop Uniswap v3 USDC/USDT 0.01
+    base fee gwei: median 3.135  p90 31.206  max 172.4   ETH $1,424..$4,812
+      optimistic   median 2-leg rotation gas $   3.33   swap gas $  1.24
+      typical      median 2-leg rotation gas $   4.74   swap gas $  1.74
+      pessimistic  median 2-leg rotation gas $  12.72   swap gas $  4.45
+
+[3] fitting the reaction speed (STRICTLY CAUSAL expanding OLS) ...
+    PER-VENUE FITTED REACTION SPEED b_v (full sample, DIAGNOSTIC -- the backtest uses causal fits)
+      venue                  n       b_v     NW t                 95% CI  half-life  reliably<0
+      aave_v3_USDC        1265   -0.0298    -3.12 [  -0.0567,  -0.0121]      22.9d  YES
+      aave_v3_USDT        1258   -0.0954    -5.31 [  -0.1485,  -0.0575]       6.9d  YES
+      aave_v3_DAI         1265   -0.0978    -5.07 [  -0.1557,  -0.0624]       6.7d  YES
+      sparklend_USDT      1010   -0.3130    -7.75 [  -0.3991,  -0.2510]       1.8d  YES
+      sparklend_DAI       1214   -0.0180    -0.62 [  -0.1072,  +0.0134]      38.2d  no
+      compound_v3_USDC    1265   -0.0119    -1.60 [  -0.0333,  +0.0007]      58.0d  no
+      compound_v3_USDT     749   -0.0415    -2.57 [  -0.0948,  -0.0123]      16.4d  YES
+      fluid_USDC           887   -0.1321    -7.42 [  -0.1800,  -0.0995]       4.9d  YES
+      fluid_USDT           887   -0.1025    -5.90 [  -0.1481,  -0.0707]       6.4d  YES
+      euler_v2_USDC        303   -0.2038    -1.77 [  -0.4959,  -0.0155]       3.0d  YES
+    -> 8/10 venues have a RELIABLY NEGATIVE b_v
+    BAUDE REGULARITY CHECK -- realised net flows regressed on the cross-venue rate gap:
+      delta_u        pooled slope -0.360437 (n=10543)  reliably-negative venues 10/10
+      delta_S_frac   pooled slope -1500.843297 (n=10543)  reliably-negative venues 1/10
+      delta_B_frac   pooled slope -23.644991 (n=10536)  reliably-negative venues 7/10
+
+[4] building signals ...
+    PRIMARY forecast used on 9,203/10,553 venue-days (87.2%); plug-in fallback elsewhere (fit not yet available)
+    bug check (c) phi clip: raw phi=1+b outside (-1.0, 1.0) on 0/9,203 fitted venue-days (0.000%)
+    phi used: median 0.8958  p5 0.6869  p95 0.9815  -> implied median 1-day mean reversion 10.42%/day
+    SECONDARY (Baude gap) forecast used on 9,643/10,553 venue-days
+    OOS 1-day utilisation forecast quality (causal fits only, pooled n=9193): R2 vs random-walk +0.08843  corr +0.2979  sign-acc 0.5576
+        aave_v3_USDC       n= 1174  R2vsRW +0.00573  corr +0.0903  sign 0.552
+        aave_v3_USDT       n= 1167  R2vsRW +0.02245  corr +0.1834  sign 0.555
+        aave_v3_DAI        n= 1174  R2vsRW +0.04162  corr +0.2128  sign 0.529
+        sparklend_USDT     n=  919  R2vsRW +0.14398  corr +0.3799  sign 0.595
+        sparklend_DAI      n= 1123  R2vsRW +0.01002  corr +0.1010  sign 0.597
+        compound_v3_USDC   n= 1174  R2vsRW +0.00121  corr +0.0737  sign 0.528
+        compound_v3_USDT   n=  658  R2vsRW +0.01248  corr +0.1328  sign 0.581
+        fluid_USDC         n=  796  R2vsRW +0.04079  corr +0.2089  sign 0.546
+        fluid_USDT         n=  796  R2vsRW +0.03849  corr +0.2016  sign 0.565
+        euler_v2_USDC      n=  212  R2vsRW +0.00861  corr +0.2601  sign 0.495
+
+[5] running the rotation engines ...
+    ARM_B books: USDC=['aave_v3_USDC', 'compound_v3_USDC', 'fluid_USDC', 'euler_v2_USDC']; USDT=['aave_v3_USDT', 'sparklend_USDT', 'compound_v3_USDT', 'fluid_USDT']; DAI=['aave_v3_DAI', 'sparklend_DAI']
+
+----------------------------------------------------------------------------------------------------------------------
+### ARM_G: GLOBAL cross-token (10 venues) -- literal spec, HEADLINE
+----------------------------------------------------------------------------------------------------------------------
+  [ARM_G/optimistic] FORECAST minus REACTIVE across capital tiers:
+      $      50,000  Sh   -2.638 CI[  -4.084,  -1.461]  PF   0.380 CI[ 0.240,   0.600]  ann $      -617  gate4 FAIL  fluke FAIL
+      $     250,000  Sh   -2.614 CI[  -3.822,  -1.279]  PF   0.433 CI[ 0.273,   0.689]  ann $     -1055  gate4 FAIL  fluke FAIL
+      $   1,000,000  Sh   -2.536 CI[  -3.996,  -1.134]  PF   0.470 CI[ 0.305,   0.710]  ann $     -2665  gate4 FAIL  fluke FAIL
+      $   5,000,000  Sh   -1.832 CI[  -3.329,  -0.440]  PF   0.607 CI[ 0.401,   0.882]  ann $     -7509  gate4 FAIL  fluke FAIL
+      $  25,000,000  Sh   -1.724 CI[  -3.580,  -0.058]  PF   0.447 CI[ 0.160,   0.972]  ann $    -18894  gate4 FAIL  fluke FAIL
+
+  ===== HEADLINE CELL: typical, $1,000,000 =====
+  rotations: forecast 189 (swaps 103), reactive 68 (swaps 46), plugin 242, gap 195
+  best static venue (ex post) = compound_v3_USDC
+  absolute annualised yield on $1,000,000: forecast +2.128%  reactive +2.547%  plugin +1.838%  equal +4.498%  best-static +4.643%
+  ARM_G typical $1,000,000: FORECAST minus REACTIVE (i) [PRIMARY]  Sh   -2.764 CI[  -3.987,  -1.409]  PF   0.423 CI[ 0.285,   0.633]  ann $      -4187  tot $     -14934  gate4=FAIL
+    OOS by year: 2023: Sh -4.94 PF 0.32 $-10,269; 2024: Sh +nan PF nan $+0; 2025: Sh -3.21 PF 0.40 $-4,368; 2026: Sh -0.33 PF 0.91 $-297
+    fluke (drop best year 2026): Sh -3.273 CI[-4.519,-1.817]  PF 0.347 CI[0.235,0.535] -> FAIL;  L=10: FAIL  L=60: FAIL
+  ARM_G typical $1,000,000: FORECAST minus PLUG-IN (ii)            Sh   +2.856 CI[  +1.688,  +4.065]  PF   3.686 CI[ 2.205,   8.246]  ann $      +2904  tot $     +10359  gate4=PASS
+    OOS by year: 2023: Sh +2.80 PF 2.93 $+3,176; 2024: Sh +nan PF nan $+0; 2025: Sh +3.32 PF 5.15 $+3,049; 2026: Sh +4.32 PF 3.80 $+4,134
+    fluke (drop best year 2026): Sh +2.404 CI[+0.946,+3.721]  PF 3.615 CI[1.670,12.384] -> PASS;  L=10: PASS  L=60: PASS
+  ARM_G typical $1,000,000: FORECAST minus BEST-STATIC (iii)       Sh  -10.721 CI[ -15.251,  -6.951]  PF   0.190 CI[ 0.099,   0.337]  ann $     -25147  tot $     -89701  gate4=FAIL
+    OOS by year: 2023: Sh -7.97 PF 0.19 $-17,163; 2024: Sh -40.82 PF 0.00 $-66,472; 2025: Sh -7.13 PF 0.37 $-12,361; 2026: Sh +6.61 PF 2.78 $+6,295
+    fluke (drop best year 2026): Sh -14.325 CI[-20.530,-10.231]  PF 0.105 CI[0.040,0.196] -> FAIL;  L=10: FAIL  L=60: FAIL
+  ARM_G typical $1,000,000: FORECAST minus EQUAL-WEIGHT (iv)       Sh  -10.910 CI[ -15.599,  -7.054]  PF   0.205 CI[ 0.115,   0.349]  ann $     -23699  tot $     -84538  gate4=FAIL
+    OOS by year: 2023: Sh -6.93 PF 0.29 $-14,003; 2024: Sh -53.46 PF 0.00 $-64,286; 2025: Sh -6.93 PF 0.38 $-11,444; 2026: Sh +5.86 PF 2.42 $+5,196
+    fluke (drop best year 2026): Sh -14.425 CI[-20.924,-10.188]  PF 0.126 CI[0.058,0.220] -> FAIL;  L=10: FAIL  L=60: FAIL
+  ARM_G typical $1,000,000: GAP-SECONDARY minus REACTIVE (i)       Sh   -2.779 CI[  -5.466,  +0.405]  PF   0.534 CI[ 0.255,   1.089]  ann $      -4979  tot $     -17761  gate4=FAIL
+    OOS by year: 2023: Sh -6.58 PF 0.24 $-14,479; 2024: Sh +nan PF nan $+0; 2025: Sh +0.12 PF 1.02 $+248; 2026: Sh -3.98 PF 0.46 $-3,530
+    fluke (drop best year 2025): Sh -4.251 CI[-5.956,-2.289]  PF 0.295 CI[0.178,0.484] -> FAIL;  L=10: FAIL  L=60: FAIL
+  ARM_G typical $1,000,000: GAP-SECONDARY minus PRIMARY forecast   Sh   -0.498 CI[  -3.284,  +2.509]  PF   0.890 CI[ 0.438,   1.779]  ann $       -793  tot $      -2827  gate4=FAIL
+    OOS by year: 2023: Sh -2.32 PF 0.56 $-4,210; 2024: Sh +nan PF nan $+0; 2025: Sh +2.31 PF 1.47 $+4,616; 2026: Sh -3.60 PF 0.49 $-3,233
+    fluke (drop best year 2025): Sh -2.088 CI[-4.171,-0.023]  PF 0.533 CI[0.259,0.992] -> FAIL;  L=10: FAIL  L=60: FAIL
+  ARM_G typical $1,000,000: REACTIVE minus BEST-STATIC (context)   Sh   -9.111 CI[ -13.928,  -5.200]  PF   0.230 CI[ 0.116,   0.420]  ann $     -20960  tot $     -74767  gate4=FAIL
+    OOS by year: 2023: Sh -3.51 PF 0.45 $-6,894; 2024: Sh -40.82 PF 0.00 $-66,472; 2025: Sh -4.96 PF 0.49 $-7,993; 2026: Sh +7.98 PF 3.62 $+6,592
+    fluke (drop best year 2026): Sh -12.085 CI[-18.459,-7.813]  PF 0.140 CI[0.052,0.270] -> FAIL;  L=10: FAIL  L=60: FAIL
+  [ARM_G/typical] FORECAST minus REACTIVE across capital tiers:
+      $      50,000  Sh   -3.037 CI[  -4.404,  -1.907]  PF   0.358 CI[ 0.242,   0.533]  ann $      -806  gate4 FAIL  fluke FAIL
+      $     250,000  Sh   -3.357 CI[  -4.427,  -2.241]  PF   0.346 CI[ 0.231,   0.498]  ann $     -1750  gate4 FAIL  fluke FAIL
+      $   1,000,000  Sh   -2.764 CI[  -3.987,  -1.409]  PF   0.423 CI[ 0.285,   0.633]  ann $     -4187  gate4 FAIL  fluke FAIL
+      $   5,000,000  Sh   -2.174 CI[  -3.368,  -0.937]  PF   0.520 CI[ 0.361,   0.735]  ann $    -14204  gate4 FAIL  fluke FAIL
+      $  25,000,000  Sh   -1.175 CI[  -2.491,  +0.139]  PF   0.531 CI[ 0.198,   1.091]  ann $    -19621  gate4 FAIL  fluke FAIL
+  [ARM_G/pessimistic] FORECAST minus REACTIVE across capital tiers:
+      $      50,000  Sh   -3.563 CI[  -4.795,  -2.133]  PF   0.318 CI[ 0.206,   0.513]  ann $     -1326  gate4 FAIL  fluke FAIL
+      $     250,000  Sh   -2.436 CI[  -3.687,  -0.709]  PF   0.445 CI[ 0.294,   0.775]  ann $     -2283  gate4 FAIL  fluke FAIL
+      $   1,000,000  Sh   -1.069 CI[  -2.530,  +1.179]  PF   0.707 CI[ 0.414,   1.473]  ann $     -3431  gate4 FAIL  fluke FAIL
+      $   5,000,000  Sh   -2.033 CI[  -3.083,  -0.405]  PF   0.449 CI[ 0.284,   0.843]  ann $    -29384  gate4 FAIL  fluke FAIL
+      $  25,000,000  Sh   -0.887 CI[  -1.865,  +0.700]  PF   0.556 CI[ 0.212,   1.776]  ann $    -35204  gate4 FAIL  fluke FAIL
+
+----------------------------------------------------------------------------------------------------------------------
+### ARM_B: PER-BOOK: 3 independent within-token rotations, tier/3 each -- swap-free
+----------------------------------------------------------------------------------------------------------------------
+  [ARM_B/optimistic] FORECAST minus REACTIVE across capital tiers:
+      $      50,000  Sh   -2.982 CI[  -4.158,  -1.909]  PF   0.242 CI[ 0.137,   0.417]  ann $      -565  gate4 FAIL  fluke FAIL
+      $     250,000  Sh   -3.901 CI[  -5.350,  -2.580]  PF   0.238 CI[ 0.165,   0.351]  ann $     -1089  gate4 FAIL  fluke FAIL
+      $   1,000,000  Sh   -3.324 CI[  -5.109,  -1.725]  PF   0.409 CI[ 0.266,   0.617]  ann $     -1381  gate4 FAIL  fluke FAIL
+      $   5,000,000  Sh   -0.053 CI[  -1.913,  +1.469]  PF   0.987 CI[ 0.629,   1.464]  ann $       -71  gate4 FAIL  fluke FAIL
+      $  25,000,000  Sh   +1.246 CI[  -0.748,  +2.876]  PF   1.353 CI[ 0.834,   2.058]  ann $     +7727  gate4 FAIL  fluke FAIL
+
+  ===== HEADLINE CELL: typical, $1,000,000 =====
+  rotations: forecast 510 (swaps 0), reactive 190 (swaps 0), plugin 658, gap 636
+  best static venue (ex post) = _best_per_book
+  absolute annualised yield on $1,000,000: forecast +4.386%  reactive +4.539%  plugin +4.322%  equal +4.554%  best-static +4.490%
+  ARM_B typical $1,000,000: FORECAST minus REACTIVE (i) [PRIMARY]  Sh   -3.553 CI[  -5.285,  -2.026]  PF   0.384 CI[ 0.254,   0.563]  ann $      -1526  tot $      -5415  gate4=FAIL
+    OOS by year: 2023: Sh -7.37 PF 0.13 $-2,915; 2024: Sh -3.92 PF 0.39 $-2,375; 2025: Sh -1.11 PF 0.76 $-274; 2026: Sh +1.11 PF 1.35 $+149
+    fluke (drop best year 2026): Sh -4.169 CI[-6.088,-2.530]  PF 0.335 CI[0.217,0.502] -> FAIL;  L=10: FAIL  L=60: FAIL
+  ARM_B typical $1,000,000: FORECAST minus PLUG-IN (ii)            Sh   +2.092 CI[  +0.718,  +3.503]  PF   2.061 CI[ 1.290,   3.298]  ann $       +645  tot $      +2287  gate4=PASS
+    OOS by year: 2023: Sh +3.30 PF 2.68 $+744; 2024: Sh +2.99 PF 2.36 $+1,417; 2025: Sh +3.86 PF 3.45 $+407; 2026: Sh -1.73 PF 0.44 $-281
+    fluke (drop best year 2025): Sh +2.065 CI[+0.328,+3.814]  PF 1.945 CI[1.124,3.333] -> PASS;  L=10: PASS  L=60: PASS
+  ARM_B typical $1,000,000: FORECAST minus BEST-STATIC (iii)       Sh   -1.170 CI[  -4.886,  +3.532]  PF   0.812 CI[ 0.414,   1.818]  ann $      -1037  tot $      -3678  gate4=FAIL
+    OOS by year: 2023: Sh -7.86 PF 0.11 $-4,713; 2024: Sh -8.17 PF 0.24 $-9,879; 2025: Sh +9.48 PF 5.74 $+4,760; 2026: Sh +21.56 PF 27.10 $+6,154
+    fluke (drop best year 2026): Sh -3.723 CI[-7.643,+0.574]  PF 0.493 CI[0.228,1.113] -> FAIL;  L=10: FAIL  L=60: FAIL
+  ARM_B typical $1,000,000: FORECAST minus EQUAL-WEIGHT (iv)       Sh   -2.483 CI[  -6.260,  +1.519]  PF   0.653 CI[ 0.334,   1.288]  ann $      -1682  tot $      -5967  gate4=FAIL
+    OOS by year: 2023: Sh -4.52 PF 0.44 $-2,150; 2024: Sh -16.34 PF 0.03 $-11,956; 2025: Sh +6.53 PF 4.08 $+2,877; 2026: Sh +17.87 PF 44.19 $+5,261
+    fluke (drop best year 2026): Sh -5.825 CI[-9.581,-2.247]  PF 0.342 CI[0.168,0.678] -> FAIL;  L=10: FAIL  L=60: FAIL
+  ARM_B typical $1,000,000: GAP-SECONDARY minus REACTIVE (i)       Sh   -5.823 CI[  -7.702,  -3.947]  PF   0.254 CI[ 0.162,   0.396]  ann $      -2643  tot $      -9376  gate4=FAIL
+    OOS by year: 2023: Sh -7.74 PF 0.11 $-2,984; 2024: Sh -7.00 PF 0.24 $-4,451; 2025: Sh -2.47 PF 0.62 $-610; 2026: Sh -5.99 PF 0.26 $-1,331
+    fluke (drop best year 2025): Sh -6.790 CI[-9.197,-4.473]  PF 0.201 CI[0.117,0.335] -> FAIL;  L=10: FAIL  L=60: FAIL
+  ARM_B typical $1,000,000: GAP-SECONDARY minus PRIMARY forecast   Sh   -2.464 CI[  -4.586,  -0.330]  PF   0.577 CI[ 0.363,   0.926]  ann $      -1116  tot $      -3961  gate4=FAIL
+    OOS by year: 2023: Sh -0.21 PF 0.96 $-69; 2024: Sh -3.16 PF 0.54 $-2,076; 2025: Sh -1.07 PF 0.73 $-336; 2026: Sh -6.78 PF 0.23 $-1,480
+    fluke (drop best year 2023): Sh -3.054 CI[-5.616,-0.631]  PF 0.498 CI[0.276,0.861] -> FAIL;  L=10: FAIL  L=60: FAIL
+  ARM_B typical $1,000,000: REACTIVE minus BEST-STATIC (context)   Sh   +0.694 CI[  -3.400,  +6.141]  PF   1.120 CI[ 0.570,   2.635]  ann $       +490  tot $      +1737  gate4=FAIL
+    OOS by year: 2023: Sh -4.30 PF 0.35 $-1,798; 2024: Sh -7.79 PF 0.30 $-7,504; 2025: Sh +13.01 PF 7.70 $+5,034; 2026: Sh +21.47 PF 28.54 $+6,006
+    fluke (drop best year 2026): Sh -2.063 CI[-6.400,+2.918]  PF 0.700 CI[0.325,1.630] -> FAIL;  L=10: FAIL  L=60: FAIL
+  [ARM_B/typical] FORECAST minus REACTIVE across capital tiers:
+      $      50,000  Sh   -3.056 CI[  -4.191,  -2.012]  PF   0.250 CI[ 0.139,   0.430]  ann $      -626  gate4 FAIL  fluke FAIL
+      $     250,000  Sh   -4.244 CI[  -5.716,  -2.970]  PF   0.215 CI[ 0.150,   0.313]  ann $     -1264  gate4 FAIL  fluke FAIL
+      $   1,000,000  Sh   -3.553 CI[  -5.285,  -2.026]  PF   0.384 CI[ 0.254,   0.563]  ann $     -1526  gate4 FAIL  fluke FAIL
+      $   5,000,000  Sh   -0.161 CI[  -2.008,  +1.345]  PF   0.961 CI[ 0.615,   1.417]  ann $      -218  gate4 FAIL  fluke FAIL
+      $  25,000,000  Sh   +1.226 CI[  -0.771,  +2.853]  PF   1.346 CI[ 0.831,   2.046]  ann $     +7608  gate4 FAIL  fluke FAIL
+  [ARM_B/pessimistic] FORECAST minus REACTIVE across capital tiers:
+      $      50,000  Sh   -2.394 CI[  -3.787,  -0.861]  PF   0.360 CI[ 0.208,   0.690]  ann $      -642  gate4 FAIL  fluke FAIL
+      $     250,000  Sh   -4.715 CI[  -6.520,  -3.272]  PF   0.194 CI[ 0.118,   0.301]  ann $     -1863  gate4 FAIL  fluke FAIL
+      $   1,000,000  Sh   -4.640 CI[  -6.573,  -3.011]  PF   0.280 CI[ 0.178,   0.424]  ann $     -2398  gate4 FAIL  fluke FAIL
+      $   5,000,000  Sh   -0.485 CI[  -2.326,  +0.971]  PF   0.890 CI[ 0.573,   1.279]  ann $      -677  gate4 FAIL  fluke FAIL
+      $  25,000,000  Sh   +1.170 CI[  -0.815,  +2.801]  PF   1.327 CI[ 0.824,   2.000]  ann $     +7248  gate4 FAIL  fluke FAIL
+
+======================================================================================================================
+BUG-CLASS CHECKS (what was specifically checked, and what it found)
+======================================================================================================================
+(a) LOOK-AHEAD injection (+0.25 u on aave_v3_DAI from 2025-06-02 onward):
+      positions on/before the injection day identical: True   position-days changed after: 440
+      -> PASS -- the signal cannot see the future
+(a2) cumulative-moment expanding OLS vs naive refit at t=800, venue aave_v3_USDC: -0.033559009719 vs -0.033559009719  diff 5.55e-17 -> PASS
+(b) OFF-BY-ONE: delta_u[t] == u[t+1]-u[t] : True;  ret[t] == index[t+1]/index[t]-1 : True
+      at decision t=900 the newest fitted pair's TARGET sits at index 899 (<= 899 required): True
+      control: shifting realised returns 1 day EARLIER gives excess Sh -2.731 PF 0.439 (a genuine off-by-one would IMPROVE, not degrade, the headline)
+(c) PHI EXPLOSION CLIP: raw phi=1+b ranged [+0.6606,+0.9896]; clipped on 0 of 9203 fitted venue-days (0.000%)
+(d) SURVIVORSHIP: argmax universe is date-conditional.  Fluid enters at day index 378 (2024-02-19), Euler at 962 (2025-09-25); live venues/day range 3..10
+      venue-days held BEFORE a venue's first live date: NONE -> PASS
+(e) COST SIGN: turning gas OFF raises P&L by $24,580.72, exactly the $24,580.72 charged (match: True).  Scenario totals optimistic $15,119 <= typical $24,581 <= pessimistic $44,011: True
+(f) CHERRY-PICKED WINDOW: excess vs reactive, headline cell
+      start-year subsamples: 2023+: Sh -2.76 PF 0.42 FAIL; 2024+: Sh -1.62 PF 0.57 FAIL; 2025+: Sh -2.05 PF 0.57 FAIL
+      drop-one-year:         -2023: Sh -1.62 PF 0.57 FAIL; -2024: Sh -3.27 PF 0.42 FAIL; -2025: Sh -2.62 PF 0.43 FAIL; -2026: Sh -3.27 PF 0.35 FAIL
+(g) LAG SWEEP (excess vs reactive; lag=1 is the pre-registered rule, lag=0 peeks at the same-day block):
+      lag=0: Sh   -2.426  PF   0.454  ann $    -3790  FAIL
+      lag=1: Sh   -2.764  PF   0.423  ann $    -4187  FAIL   <-- pre-registered
+      lag=2: Sh   -2.658  PF   0.446  ann $    -3975  FAIL
+      lag=3: Sh   -2.657  PF   0.453  ann $    -3882  FAIL
+(h) PLACEBO: 20 random-signal rotations vs the SAME reactive control -> excess Sharpe mean -13.318, max -12.774; headline -2.764 (above every placebo)
+(i) SWAP PRICE-IMPACT SENSITIVITY (the ONLY non-measured cost number; typical = 1.0 bp):
+      impact   0.0 bp: Sh   -2.557  PF   0.468  ann $    -2709  swaps  112  FAIL
+      impact   1.0 bp: Sh   -2.764  PF   0.423  ann $    -4187  swaps  103  FAIL
+      impact   2.0 bp: Sh   -1.280  PF   0.707  ann $    -2681  swaps   94  FAIL
+      impact   5.0 bp: Sh   -1.215  PF   0.673  ann $    -3784  swaps   67  FAIL
+      impact  10.0 bp: Sh   -1.480  PF   0.521  ann $    -7077  swaps   45  FAIL
+      impact  25.0 bp: Sh   -0.286  PF   0.849  ann $    -2036  swaps   15  FAIL
+(j) GRADING VARIANTS: no self-impact haircut -> Sh -2.505 PF 0.445 FAIL;  self-impact-AWARE signal -> Sh +7.849 PF 3.834 PASS
+(k) SIGNAL DISTINCTNESS: forecast holds the same venue as the plug-in on 90.3% of days, same as reactive on 78.2%; corr(rhat, r_obs) = 0.925052; mean |rhat - r_obs| = 39.03 bp APR
+(l) GRADING-WINDOW TRUNCATION (a real bug this script had in run 1, now fixed):
+      buggy window   2025-09-26 .. , 346 days (26.4% of panel): Sh -0.484 PF 0.872 FAIL
+      corrected      2023-02-13 .. 2026-09-06, 1302 days (99.5% of panel): Sh -2.764 PF 0.423 FAIL
+      -> the headline below is the CORRECTED full-span number; both are reported so the
+         correction is auditable and the buggy number cannot be mistaken for the result.
+(m) WHY IT LOSES -- signal quality vs turnover cost (headline cell):
+      COST-FREE excess vs reactive: Sh -0.524 PF 0.809 total $-1,055  FAIL
+      WITH-COST excess vs reactive: Sh -2.764 PF 0.423 total $-14,934  FAIL
+      rotations: forecast 189 (gas $24,581) vs reactive 68 (gas $10,691);  extra churn costs $13,889 = 93.0% of the shortfall
+(n) POST-HOC (not the pre-registered rule, does NOT set clears_bar): apply the SAME trailing-K7
+      smoothing to the forecast -> Sh +4.321 CI[+1.903,+6.890] PF 5.125 CI[2.258,13.822] rotations 48  gate4 PASS fluke PASS
+(o) ATTRIBUTION of the self-impact-aware PASS seen in check (j):
+      aware PLUG-IN (NO forecast) vs reactive: Sh +5.773 PF 2.567 PASS
+      aware FORECAST              vs reactive: Sh +7.849 PF 3.834 PASS
+      -> the forecast adds +2.076 Sharpe on top of the self-impact
+         channel.  The self-impact channel is candidate 1's ALREADY-CONFIRMED result, not this
+         candidate's mechanism, so (j) must NOT be read as a win for the reaction-speed forecast.
+(p) MECHANISM-LEVEL signal quality (engine- and cost-free): rank venues at t by the REALISED
+    next-3-day return; mean cross-sectional Spearman and top-1 hit rate
+      forecast_rhat    days  1306  mean Spearman +0.6228  top-1 hit 0.5306 (random 0.1345)
+      reactive_K7      days  1300  mean Spearman +0.6086  top-1 hit 0.5177 (random 0.1345)
+      plugin_r_obs     days  1306  mean Spearman +0.6339  top-1 hit 0.5314 (random 0.1345)
+      gap_secondary    days  1306  mean Spearman +0.5823  top-1 hit 0.4418 (random 0.1345)
+(q) ELIGIBILITY-MATCHED: the forecast is eligible on 60 venue-days where the K7 reactive
+      control is not.  Masking both to the SAME eligible set: Sh -2.753 PF 0.424 FAIL  vs unmatched Sh -2.764 PF 0.423 -> no confound, verdict unchanged
+(r) STRUCTURAL ZEROS: 940/1302 graded days (72.2%) have EXACTLY zero excess
+      cause: both arms hold the SAME venue and neither rotates on 1018 days.  All of 2024
+      is one such run (both parked in sparklend_USDT, 0 rotations by either arm) -- agreement, not a
+      dead signal.  Per year zero-days: 2023:171/322, 2024:366/366, 2025:235/365, 2026:168/249
+      ACTIVE days only (362d): Sh -5.390 CI[-7.736,-3.265] PF 0.423 CI[0.299,0.593] gate4 FAIL fluke FAIL
+
+======================================================================================================================
+HEADLINE (pre-registered cell: ARM_G global cross-token, typical costs, $1,000,000)
+======================================================================================================================
+  GRADED SERIES = forecast rotation NET minus trailing-K7 REACTIVE rotation NET (control (i)),
+  daily USD, 1302 days 2023-02-13 .. 2026-09-06 (99.5% of the full 1310-day panel)
+    Sharpe -2.7639  95% CI [-3.9867, -1.4088]
+    PF     0.4231  95% CI [0.2853, 0.6328]
+    ann P&L $-4,187  total $-14,934  on $1,000,000
+    gate4 FAIL   fluke(drop 2026) FAIL
+  OTHER CONTROLS at the headline cell:
+    excess_vs_plugin             Sh   +2.856 CI[  +1.688,  +4.065]  PF   3.686 CI[ 2.205,   8.246]  gate4 PASS fluke PASS
+    excess_vs_best_static        Sh  -10.721 CI[ -15.251,  -6.951]  PF   0.190 CI[ 0.099,   0.337]  gate4 FAIL fluke FAIL
+    excess_vs_equal              Sh  -10.910 CI[ -15.599,  -7.054]  PF   0.205 CI[ 0.115,   0.349]  gate4 FAIL fluke FAIL
+    secondary_gap_vs_reactive    Sh   -2.779 CI[  -5.466,  +0.405]  PF   0.534 CI[ 0.255,   1.089]  gate4 FAIL fluke FAIL
+    secondary_gap_vs_forecast    Sh   -0.498 CI[  -3.284,  +2.509]  PF   0.890 CI[ 0.438,   1.779]  gate4 FAIL fluke FAIL
+  ARM_B (per-book, swap-free) same cell: Sh -3.553 CI[-5.285,-2.026]  PF 0.384 CI[0.254,0.563]  gate4 FAIL fluke FAIL
+
+  ***  clears_bar = False  ***   (gate 4 AND gate 5 on the PRIMARY graded series)
+  The reaction-speed forecast does NOT beat the reactive rotation after real costs.
+  runtime 215s

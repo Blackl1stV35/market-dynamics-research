@@ -1,0 +1,28 @@
+[panel] daily 23:00 UTC block grid
+  1310 days 2023-02-06 .. 2026-09-07; blocks 16572890 .. 25928623; |lag| max 109s
+[panel] on-chain daily state + curve constants for all venues
+  sampling 17030 (day, venue) states via batched archive eth_call (https://rpc.mevblocker.io) ...
+    6/1310 days  2s
+    66/1310 days  23s
+    126/1310 days  43s
+    186/1310 days  72s
+    246/1310 days  100s
+    306/1310 days  127s
+    366/1310 days  156s
+    426/1310 days  242s
+    486/1310 days  326s
+    546/1310 days  348s
+    606/1310 days  431s
+    666/1310 days  452s
+    726/1310 days  473s
+    786/1310 days  493s
+    846/1310 days  526s
+    906/1310 days  553s
+    966/1310 days  581s
+    1026/1310 days  608s
+    1086/1310 days  637s
+    1146/1310 days  660s
+    1206/1310 days  690s
+    1266/1310 days  706s
+    1310/1310 days  720s
+  ok days per venue: aave_v3_DAI=1310, aave_v3_USDC=1310, aave_v3_USDT=1303, aave_v3_WETH=1310, compound_v3_USDC=1310, compound_v3_USDT=794, compound_v3_WETH=1310, euler_v2_USDC=348, fluid_USDC=932, fluid_USDT=932, sparklend_DAI=1259, sparklend_USDT=1055, sparklend_WETH=1259

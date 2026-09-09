@@ -1,0 +1,40 @@
+====================================================================================================
+post-hoc diagnostics  2026-09-08 11:44 UTC
+====================================================================================================
+
+[1] Attribution of the graded excess at $1M (typical): per book x year, USD
+  USDC: 2023: G_ii -1,018 G_iii -1,299 G_iib -1,376 | 2024: G_ii -2,065 G_iii -1,918 G_iib -1,801 | 2025: G_ii -321 G_iii +1,172 G_iib -251 | 2026: G_ii +352 G_iii +1,335 G_iib +225
+  USDT: 2023: G_ii +6,854 G_iii +5,027 G_iib -33 | 2024: G_ii +57,812 G_iii +21,121 G_iib -2,385 | 2025: G_ii +12,057 G_iii +4,759 G_iib -485 | 2026: G_ii +33 G_iii +2,409 G_iib +32
+  DAI: 2023: G_ii -927 G_iii +1,428 G_iib -1,488 | 2024: G_ii -483 G_iii +5,210 G_iib -1,995 | 2025: G_ii +140 G_iii +6,273 G_iib +175 | 2026: G_ii +464 G_iii +3,168 G_iib +464
+  WETH: 2023: G_ii +651 G_iii +2,664 G_iib +333 | 2024: G_ii +185 G_iii +1,806 G_iib -194 | 2025: G_ii +56 G_iii +2,009 G_iib -231 | 2026: G_ii +974 G_iii +1,953 G_iib +931
+  G_ii total +74,763; top book-years: USDT-2024 +57,812 (77%), USDT-2025 +12,057 (16%), USDT-2023 +6,854 (9%), USDC-2024 -2,065 (-3%)
+  G_iii total +57,117; top book-years: USDT-2024 +21,121 (37%), DAI-2025 +6,273 (11%), DAI-2024 +5,210 (9%), USDT-2023 +5,027 (9%)
+  USDC: NAIVE's venue on its worst-5% days (n=15): {'aave_v3_USDC': 0.26666666666666666, 'compound_v3_USDC': 0.4666666666666667}; median pool size then $493.3M; G_ii share of those days 147061953449891%
+  USDT: NAIVE's venue on its worst-5% days (n=35): {'aave_v3_USDT': 0.0, 'sparklend_USDT': 1.0, 'compound_v3_USDT': 0.0}; median pool size then $0.1M; G_ii share of those days 15%
+  DAI: NAIVE's venue on its worst-5% days (n=8): {'aave_v3_DAI': 0.875, 'sparklend_DAI': 0.125}; median pool size then $130.1M; G_ii share of those days 130202299252321%
+  WETH: NAIVE's venue on its worst-5% days (n=16): {'aave_v3_WETH': 0.625, 'sparklend_WETH': 0.0625, 'compound_v3_WETH': 0.25}; median pool size then $5,168.1M; G_ii share of those days 106%
+
+[2] Venue-eligibility variants (applied to EVERY policy identically; typical costs)
+  S >= $50M ever (launch-phase excluded)   $  1.0M G_ii : Sh   -0.12 CI[-1.90,+1.31] PF   0.97 CI[0.67,1.39] gate4=FAIL fluke(drop 2026)=FAIL  total $-404
+  S >= $50M ever (launch-phase excluded)   $  1.0M G_iii: Sh   +6.67 CI[+3.28,+10.90] PF   3.00 CI[1.67,5.99] gate4=PASS fluke(drop 2025)=PASS  total $+24,860
+  S >= $50M ever (launch-phase excluded)   $  1.0M G_iib: Sh   -1.70 CI[-4.03,+0.08] PF   0.66 CI[0.41,1.02] gate4=FAIL fluke(drop 2026)=FAIL  total $-5,307
+                                                   ann net: OPT +4.147%  NAIVE +4.150%  AWARE +4.184%  EQUAL +3.974%;  live days 1308; venue live days {'USDC': {'aave_v3_USDC': 1291, 'compound_v3_USDC': 1309}, 'USDT': {'aave_v3_USDT': 1261, 'sparklend_USDT': 391, 'compound_v3_USDT': 760}, 'DAI': {'aave_v3_DAI': 1103, 'sparklend_DAI': 1128}, 'WETH': {'aave_v3_WETH': 1310, 'sparklend_WETH': 1097, 'compound_v3_WETH': 1281}}
+  S >= $50M ever (launch-phase excluded)   $ 25.0M G_ii : Sh  +13.66 CI[+11.68,+16.58] PF  58.16 CI[31.50,112.75] gate4=PASS fluke(drop 2024)=PASS  total $+1,934,638
+  S >= $50M ever (launch-phase excluded)   $ 25.0M G_iii: Sh  +16.68 CI[+14.42,+20.37] PF  40.50 CI[24.27,74.76] gate4=PASS fluke(drop 2024)=PASS  total $+1,280,708
+  S >= $50M ever (launch-phase excluded)   $ 25.0M G_iib: Sh   +6.12 CI[+4.71,+7.37] PF   4.54 CI[3.13,5.94] gate4=PASS fluke(drop 2026)=PASS  total $+181,870
+                                                   ann net: OPT +3.729%  NAIVE +3.189%  AWARE +3.678%  EQUAL +3.371%;  live days 1308; venue live days {'USDC': {'aave_v3_USDC': 1291, 'compound_v3_USDC': 1309}, 'USDT': {'aave_v3_USDT': 1261, 'sparklend_USDT': 391, 'compound_v3_USDT': 760}, 'DAI': {'aave_v3_DAI': 1103, 'sparklend_DAI': 1128}, 'WETH': {'aave_v3_WETH': 1310, 'sparklend_WETH': 1097, 'compound_v3_WETH': 1281}}
+  S >= 20 x xi (relative, latched)         $  1.0M G_ii : Sh   -0.15 CI[-2.00,+1.31] PF   0.97 CI[0.65,1.40] gate4=FAIL fluke(drop 2026)=FAIL  total $-567
+  S >= 20 x xi (relative, latched)         $  1.0M G_iii: Sh   +6.74 CI[+3.32,+10.95] PF   2.98 CI[1.67,5.90] gate4=PASS fluke(drop 2025)=PASS  total $+25,580
+  S >= 20 x xi (relative, latched)         $  1.0M G_iib: Sh   -1.67 CI[-4.13,+0.15] PF   0.66 CI[0.39,1.04] gate4=FAIL fluke(drop 2026)=FAIL  total $-5,564
+                                                   ann net: OPT +4.225%  NAIVE +4.229%  AWARE +4.264%  EQUAL +4.047%;  live days 1308; venue live days {'USDC': {'aave_v3_USDC': 1309, 'compound_v3_USDC': 1309}, 'USDT': {'aave_v3_USDT': 1277, 'sparklend_USDT': 420, 'compound_v3_USDT': 784}, 'DAI': {'aave_v3_DAI': 1277, 'sparklend_DAI': 1177}, 'WETH': {'aave_v3_WETH': 1310, 'sparklend_WETH': 1117, 'compound_v3_WETH': 1310}}
+  S >= 20 x xi (relative, latched)         $ 25.0M G_ii : Sh   +6.90 CI[+5.34,+8.39] PF   9.01 CI[5.70,13.58] gate4=PASS fluke(drop 2025)=PASS  total $+299,998
+  S >= 20 x xi (relative, latched)         $ 25.0M G_iii: Sh   +9.60 CI[+7.60,+12.79] PF  10.80 CI[7.39,16.60] gate4=PASS fluke(drop 2025)=PASS  total $+338,113
+  S >= 20 x xi (relative, latched)         $ 25.0M G_iib: Sh   +3.05 CI[+1.84,+3.91] PF   3.71 CI[1.81,6.83] gate4=PASS fluke(drop 2024)=PASS  total $+94,557
+                                                   ann net: OPT +3.321%  NAIVE +3.233%  AWARE +3.293%  EQUAL +3.221%;  live days 1237; venue live days {'USDC': {'aave_v3_USDC': 982, 'compound_v3_USDC': 909}, 'USDT': {'aave_v3_USDT': 977, 'sparklend_USDT': 349, 'compound_v3_USDT': 0}, 'DAI': {'aave_v3_DAI': 0, 'sparklend_DAI': 1010}, 'WETH': {'aave_v3_WETH': 1239, 'sparklend_WETH': 983, 'compound_v3_WETH': 0}}
+
+[3] Grading with NO self-impact (pure rate-chasing content), typical, by tier: OPT minus each benchmark
+  $ 0.05M: G_ii: Sh -5.56 CI[-7.14,-4.29] PF 0.14  G_iii: Sh -4.06 CI[-6.02,-2.23] PF 0.28  G_iib: Sh -4.92 CI[-6.47,-3.65] PF 0.15
+  $ 1.00M: G_ii: Sh -4.64 CI[-6.77,-2.76] PF 0.34  G_iii: Sh +4.69 CI[+1.62,+8.46] PF 2.16  G_iib: Sh -2.68 CI[-5.17,-0.66] PF 0.52
+  $25.00M: G_ii: Sh -5.35 CI[-7.29,-3.28] PF 0.30  G_iii: Sh +0.24 CI[-2.87,+5.03] PF 1.04  G_iib: Sh -4.55 CI[-7.15,-1.82] PF 0.29
+
+done in 1731s

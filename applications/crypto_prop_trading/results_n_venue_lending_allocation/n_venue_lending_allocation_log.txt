@@ -1,0 +1,186 @@
+==============================================================================================================
+n-Venue Optimal Lending Allocation with Own-Deposit Self-Impact -- Aave v3 / Compound v3 / SparkLend (+Euler v2, Fluid)
+run started 2026-09-08 10:53:09 UTC   argv=[]
+PRE-REGISTERED: lag=1d  H_GAIN_DAYS=30  tiers=[50000, 250000, 1000000, 5000000, 25000000]  headline tier=$1,000,000 scenario=typical  benchmark(ii) K=7 H_MIN=30  BOOT_L=30 B=5000 SEED=20260908  OOS=calendar YEAR (core) / QUARTER (Euler-Fluid variant)  graded = strategy NET minus benchmark NET (ii-naive AND iii)
+==============================================================================================================
+
+[1] Daily 23:00 UTC block grid + base fee
+  1310 days 2023-02-06 .. 2026-09-07; |lag to 23:00| max 109s; base fee gwei p10/p50/p90 = 0.07/3.14/31.21
+  ETH 23:00 UTC: first $1633 last $2472; stablecoin USD price min/max: USDC 0.9928/1.0100, USDT 0.9959/1.0090, DAI 0.9669/1.0040
+
+[2] On-chain daily panel (archive eth_call: state + curve constants at every 23:00 UTC block)
+  aave_v3_USDC       1310 live days 2023-02-06..2026-09-07  supply APR mean  4.72% max  41.22%  u mean 0.830  S last 2,308,325,998 USDC  fee/RF last 0.10  cap last 3,000,000,000  curves {'aave_V2': 773, 'aave_V1': 537}
+  aave_v3_USDT       1303 live days 2023-02-13..2026-09-07  supply APR mean  4.52% max  68.37%  u mean 0.792  S last 2,963,285,479 USDT  fee/RF last 0.10  cap last 3,480,000,000  curves {'aave_V2': 773, 'aave_V1': 530}
+  aave_v3_DAI        1310 live days 2023-02-06..2026-09-07  supply APR mean  4.47% max  50.02%  u mean 0.808  S last 131,645,841 DAI  fee/RF last 0.25  cap last 200,000,000  curves {'aave_V2': 773, 'aave_V1': 537}
+  aave_v3_WETH       1310 live days 2023-02-06..2026-09-07  supply APR mean  1.86% max   7.10%  u mean 0.793  S last 2,157,276 WETH  fee/RF last 0.15  cap last 2,700,000  curves {'aave_V2': 773, 'aave_V1': 537}
+  sparklend_DAI      1259 live days 2023-03-29..2026-09-07  supply APR mean  4.85% max  14.39%  u mean 0.791  S last 308,394,989 DAI  fee/RF last 0.10  cap last 0  curves {'aave_V1': 953, 'fallback_flat_observed_borrow': 306}
+  sparklend_USDT     1055 live days 2023-10-19..2026-09-07  supply APR mean  5.20% max  31.53%  u mean 0.803  S last 391,819,835 USDT  fee/RF last 0.10  cap last 68,719,476,735  curves {'aave_V1': 1055}
+  sparklend_WETH     1259 live days 2023-03-29..2026-09-07  supply APR mean  1.62% max  73.20%  u mean 0.717  S last 500,616 WETH  fee/RF last 0.05  cap last 584,873  curves {'aave_V1': 1259}
+  compound_v3_USDC   1310 live days 2023-02-06..2026-09-07  supply APR mean  4.83% max  29.42%  u mean 0.854  S last 374,307,213 USDC  fee/RF last 0.00  cap last 0  curves {'comet_supply_curve': 1310}
+  compound_v3_USDT    794 live days 2024-07-06..2026-09-07  supply APR mean  4.23% max  41.39%  u mean 0.812  S last 185,305,499 USDT  fee/RF last 0.00  cap last 0  curves {'comet_supply_curve': 794}
+  compound_v3_WETH   1310 live days 2023-02-06..2026-09-07  supply APR mean  1.91% max  17.22%  u mean 0.747  S last 50,378 WETH  fee/RF last 0.00  cap last 0  curves {'comet_supply_curve': 1310}
+  fluid_USDC          932 live days 2024-02-19..2026-09-07  supply APR mean  5.81% max  26.28%  u mean 0.796  S last 186,261,770 USDC  fee/RF last 0.10  cap last 0  curves {'fluid_v2': 791, 'fluid_v1': 141}
+  fluid_USDT          932 live days 2024-02-19..2026-09-07  supply APR mean  5.47% max  31.13%  u mean 0.771  S last 171,889,419 USDT  fee/RF last 0.10  cap last 0  curves {'fluid_v2': 791, 'fluid_v1': 141}
+  euler_v2_USDC       348 live days 2025-09-25..2026-09-07  supply APR mean  4.15% max  20.22%  u mean 0.794  S last 34,928,588 USDC  fee/RF last 0.10  cap last 0  curves {'euler_linear_kink': 348}
+
+[3] Gas units (REAL receipts, reused) and cost scenarios
+  aave_supply          n=  68 p25   160385 p50   172314 p75   190363  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+  aave_withdraw        n= 131 p25   166210 p50   183126 p75   259384  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+  comet_supply         n=  16 p25    94370 p50    99532 p75   111314  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+  comet_withdraw       n=  21 p25   106516 p50   150498 p75   174096  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+  aave_supply_weth     n= 361 p25   144000 p50   144046 p75   152299  [REUSED: Morpho script's measured WETH direct-call receipts]
+  aave_withdraw_weth   n= 243 p25   172644 p50   234481 p75   294496  [REUSED: Morpho script's measured WETH direct-call receipts]
+  comet_withdraw_weth  n=  23 p25    95496 p50    95862 p75   130853  [REUSED: Morpho script's measured WETH direct-call receipts]
+  comet_supply_weth    n=  16 p25    94370 p50    99532 p75   111314  [FALLBACK: comet USDC receipts (WETH direct calls too sparse)]
+  approve              n= 170 p25    55534 p50    55534 p75    55567  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+  optimistic   {'units_q': 0.25, 'basefee': 'day', 'tip_gwei': 0.0}  one Aave withdraw+supply leg pair USD: median $3.33  p90 $30.36  max $180.75
+  typical      {'units_q': 0.5, 'basefee': 'day', 'tip_gwei': 1.0}  one Aave withdraw+supply leg pair USD: median $4.74  p90 $31.94  max $189.35
+  pessimistic  {'units_q': 0.75, 'basefee': 'p90_30d', 'tip_gwei': 2.0}  one Aave withdraw+supply leg pair USD: median $12.72  p90 $59.92  max $150.89
+
+[4] Books (core, 3.5-year span): USDC: ['aave_v3_USDC', 'compound_v3_USDC']; USDT: ['aave_v3_USDT', 'sparklend_USDT', 'compound_v3_USDT']; DAI: ['aave_v3_DAI', 'sparklend_DAI']; WETH: ['aave_v3_WETH', 'sparklend_WETH', 'compound_v3_WETH']
+    short-span variant (Euler/Fluid, reported separately): USDC: ['aave_v3_USDC', 'compound_v3_USDC', 'fluid_USDC', 'euler_v2_USDC']; USDT: ['aave_v3_USDT', 'sparklend_USDT', 'compound_v3_USDT', 'fluid_USDT']
+    USDC: live days per venue {'aave_v3_USDC': 1310, 'compound_v3_USDC': 1310}; days with >=2 live venues 1310
+    USDT: live days per venue {'aave_v3_USDT': 1303, 'sparklend_USDT': 1055, 'compound_v3_USDT': 794}; days with >=2 live venues 1055
+    DAI: live days per venue {'aave_v3_DAI': 1310, 'sparklend_DAI': 1259}; days with >=2 live venues 1259
+    WETH: live days per venue {'aave_v3_WETH': 1310, 'sparklend_WETH': 1259, 'compound_v3_WETH': 1310}; days with >=2 live venues 1310
+
+[5] Closed form (Cardano + bisection) vs brute-force grid on random (book, tier, day) triples
+  240 triples (m=1: 9, m=2: 134, m=3: 97); interior (>=2 venues funded) in 58
+  NAIVE Lagrangian (single bisection, unrestricted best response) vs grid: max rel gap 2.10e-01, cases >0.2%: 1  <- the kink makes the best response jump in lambda
+  REGIME-ENUMERATED closed form (paper's algorithm) vs grid: rel gap (grid - closed)/grid  median 0.00e+00  max 0.00e+00  (>0.2% = closed-form worse than grid) count 0;  engine (closed + SLSQP polish) vs grid max 0.00e+00
+  Cardano root-selection audit (per type-A segment, positive root vs numpy.roots): {'cardano_1real': [741, 0], 'trig_3real': [1, 0]}  [kind: (n, mismatches)]
+
+[6] Strategy runs.  Policies: OPT = n-venue self-impact-aware optimum; NAIVE = confirmed rotation verbatim (n venues); AWARE = rotation with self-impacted signal; EQ = equal weight over live venues; STATIC = best ex-post single venue
+  [optimistic done in 1345s]
+
+  --- typical tier $50,000 per book: 1308 live days; ann net return on capital: optimal +3.354%  naive_rot +4.103%  aware_rot +4.317%  equal +4.083%  static_best +4.234%;  rebalances/rotations {'optimal': 865, 'naive_rot': 233, 'aware_rot': 234, 'equal': 8};  total gas {'optimal': 8330, 'naive_rot': 1656, 'aware_rot': 1420, 'equal': 151}
+      best static venue per book: {'USDC': 'compound_v3_USDC', 'USDT': 'aave_v3_USDT', 'DAI': 'sparklend_DAI', 'WETH': 'compound_v3_WETH'}
+  typical $0.05M: OPT minus NAIVE rotation (G_ii, graded)      Sh  -4.634 CI[ -6.166, -3.413]  PF  0.219 CI[0.139, 0.314]  ann $     -1498  total $     -5369  gate4=FAIL
+    OOS by year: 2023: Sh -5.24 PF 0.24 $-1,208; 2024: Sh -6.93 PF 0.19 $-3,373; 2025: Sh -3.33 PF 0.17 $-832; 2026: Sh +1.33 PF 1.44 $+44
+    fluke (drop best year 2026): Sh -5.243 CI[-6.922,-3.997]  PF 0.202 CI[0.123,0.287] -> FAIL;  L=10: FAIL  L=60: FAIL
+  typical $0.05M: OPT minus EQUAL weight (G_iii, graded)       Sh  -3.996 CI[ -5.975, -2.177]  PF  0.289 CI[0.177, 0.502]  ann $     -1458  total $     -5226  gate4=FAIL
+    OOS by year: 2023: Sh -4.18 PF 0.39 $-987; 2024: Sh -8.58 PF 0.12 $-4,141; 2025: Sh -1.44 PF 0.45 $-554; 2026: Sh +8.72 PF 13.43 $+457
+    fluke (drop best year 2026): Sh -4.904 CI[-7.034,-3.216]  PF 0.223 CI[0.139,0.365] -> FAIL;  L=10: FAIL  L=60: FAIL
+    OPT minus AWARE rotation (diag): Sh -5.211 CI[-6.924,-3.858] PF 0.121 CI[0.076,0.182];  OPT minus best-static: Sh -4.747 PF 0.214
+    per-book net P&L USD: USDC: optimal=+6,118 naive_rot=+8,472 aware_rot=+8,409 equal=+8,532; USDT: optimal=+6,477 naive_rot=+6,563 aware_rot=+8,146 equal=+7,489; DAI: optimal=+6,793 naive_rot=+9,087 aware_rot=+9,084 equal=+8,141; WETH: optimal=+4,651 naive_rot=+5,287 aware_rot=+5,302 equal=+5,103
+
+  --- typical tier $250,000 per book: 1308 live days; ann net return on capital: optimal +4.137%  naive_rot +3.970%  aware_rot +4.384%  equal +3.989%  static_best +4.208%;  rebalances/rotations {'optimal': 1078, 'naive_rot': 277, 'aware_rot': 273, 'equal': 8};  total gas {'optimal': 11344, 'naive_rot': 2332, 'aware_rot': 2490, 'equal': 151}
+      best static venue per book: {'USDC': 'compound_v3_USDC', 'USDT': 'aave_v3_USDT', 'DAI': 'sparklend_DAI', 'WETH': 'aave_v3_WETH'}
+  typical $0.25M: OPT minus NAIVE rotation (G_ii, graded)      Sh  +3.465 CI[ +1.013, +5.966]  PF  2.034 CI[1.234, 3.302]  ann $     +1663  total $     +5960  gate4=PASS
+    OOS by year: 2023: Sh -1.92 PF 0.66 $-751; 2024: Sh +8.89 PF 3.74 $+6,107; 2025: Sh +0.52 PF 1.13 $+140; 2026: Sh +2.96 PF 3.04 $+465
+    fluke (drop best year 2024): Sh -0.173 CI[-2.601,+1.927]  PF 0.958 CI[0.519,1.613] -> FAIL;  L=10: PASS  L=60: PASS
+  typical $0.25M: OPT minus EQUAL weight (G_iii, graded)       Sh  +2.952 CI[ +0.144, +6.454]  PF  1.720 CI[1.027, 3.188]  ann $     +1477  total $     +5293  gate4=PASS
+    OOS by year: 2023: Sh +0.69 PF 1.13 $+266; 2024: Sh +0.28 PF 1.04 $+190; 2025: Sh +5.62 PF 3.79 $+2,306; 2026: Sh +10.09 PF 32.41 $+2,530
+    fluke (drop best year 2026): Sh +1.821 CI[-0.961,+5.274]  PF 1.380 CI[0.843,2.394] -> FAIL;  L=10: PASS  L=60: FAIL
+    OPT minus AWARE rotation (diag): Sh -5.031 CI[-6.989,-3.232] PF 0.241 CI[0.138,0.398];  OPT minus best-static: Sh -1.263 PF 0.768
+    per-book net P&L USD: USDC: optimal=+40,419 naive_rot=+43,531 aware_rot=+43,247 equal=+42,569; USDT: optimal=+39,039 naive_rot=+26,024 aware_rot=+41,198 equal=+34,287; DAI: optimal=+41,683 naive_rot=+45,331 aware_rot=+45,173 equal=+40,472; WETH: optimal=+27,102 naive_rot=+27,397 aware_rot=+27,478 equal=+25,622
+
+  --- typical tier $1,000,000 per book: 1308 live days; ann net return on capital: optimal +4.234%  naive_rot +3.713%  aware_rot +4.291%  equal +3.836%  static_best +4.137%;  rebalances/rotations {'optimal': 1393, 'naive_rot': 290, 'aware_rot': 255, 'equal': 8};  total gas {'optimal': 14874, 'naive_rot': 2647, 'aware_rot': 2276, 'equal': 149}
+      best static venue per book: {'USDC': 'compound_v3_USDC', 'USDT': 'aave_v3_USDT', 'DAI': 'sparklend_DAI', 'WETH': 'aave_v3_WETH'}
+  typical $1M: OPT minus NAIVE rotation (G_ii, graded)         Sh +11.992 CI[ +9.034,+15.443]  PF 13.607 CI[7.736,24.730]  ann $    +20863  total $    +74763  gate4=PASS
+    OOS by year: 2023: Sh +5.06 PF 3.23 $+5,560; 2024: Sh +29.86 PF 61.83 $+55,450; 2025: Sh +12.09 PF 8.02 $+11,931; 2026: Sh +3.24 PF 3.21 $+1,823
+    fluke (drop best year 2024): Sh +7.080 CI[+3.635,+10.421]  PF 4.848 CI[2.214,9.522] -> PASS;  L=10: PASS  L=60: PASS
+  typical $1M: OPT minus EQUAL weight (G_iii, graded)          Sh +13.614 CI[+10.355,+18.008]  PF  9.663 CI[5.412,20.348]  ann $    +15939  total $    +57117  gate4=PASS
+    OOS by year: 2023: Sh +9.64 PF 4.49 $+7,820; 2024: Sh +18.23 PF 9.51 $+26,220; 2025: Sh +18.57 PF 15.63 $+14,213; 2026: Sh +10.27 PF 30.57 $+8,864
+    fluke (drop best year 2025): Sh +12.850 CI[+9.220,+17.697]  PF 8.632 CI[4.436,20.273] -> PASS;  L=10: PASS  L=60: PASS
+    OPT minus AWARE rotation (diag): Sh -2.461 CI[-4.840,-0.644] PF 0.546 CI[0.329,0.841];  OPT minus best-static: Sh +3.127 PF 1.803
+    per-book net P&L USD: USDC: optimal=+167,178 naive_rot=+170,230 aware_rot=+170,382 equal=+167,888; USDT: optimal=+156,306 naive_rot=+79,550 aware_rot=+159,177 equal=+122,990; DAI: optimal=+173,529 naive_rot=+174,335 aware_rot=+176,373 equal=+157,450; WETH: optimal=+109,931 naive_rot=+108,065 aware_rot=+109,092 equal=+101,499
+
+  --- typical tier $5,000,000 per book: 1308 live days; ann net return on capital: optimal +4.078%  naive_rot +3.360%  aware_rot +4.062%  equal +3.532%  static_best +3.927%;  rebalances/rotations {'optimal': 1841, 'naive_rot': 290, 'aware_rot': 152, 'equal': 8};  total gas {'optimal': 19396, 'naive_rot': 2778, 'aware_rot': 1146, 'equal': 150}
+      best static venue per book: {'USDC': 'aave_v3_USDC', 'USDT': 'aave_v3_USDT', 'DAI': 'sparklend_DAI', 'WETH': 'aave_v3_WETH'}
+  typical $5M: OPT minus NAIVE rotation (G_ii, graded)         Sh +14.321 CI[+11.557,+18.053]  PF 34.899 CI[18.438,73.844]  ann $   +143601  total $   +514602  gate4=PASS
+    OOS by year: 2023: Sh +8.59 PF 7.63 $+50,113; 2024: Sh +32.85 PF 194.21 $+348,830; 2025: Sh +17.49 PF 33.71 $+105,065; 2026: Sh +5.49 PF 5.07 $+10,592
+    fluke (drop best year 2024): Sh +10.960 CI[+7.922,+14.444]  PF 13.394 CI[6.309,29.159] -> PASS;  L=10: PASS  L=60: PASS
+  typical $5M: OPT minus EQUAL weight (G_iii, graded)          Sh +19.178 CI[+16.523,+23.044]  PF 40.528 CI[21.224,95.203]  ann $   +109259  total $   +391535  gate4=PASS
+    OOS by year: 2023: Sh +14.93 PF 9.56 $+42,984; 2024: Sh +39.35 PF 125.29 $+213,406; 2025: Sh +22.32 PF 56.80 $+101,782; 2026: Sh +12.04 PF 25.81 $+33,362
+    fluke (drop best year 2024): Sh +16.336 CI[+13.382,+21.102]  PF 22.754 CI[11.230,58.555] -> PASS;  L=10: PASS  L=60: PASS
+    OPT minus AWARE rotation (diag): Sh +1.460 CI[-0.561,+2.478] PF 1.391 CI[0.891,1.810];  OPT minus best-static: Sh +9.321 PF 4.761
+    per-book net P&L USD: USDC: optimal=+806,544 naive_rot=+764,616 aware_rot=+791,397 equal=+788,047; USDT: optimal=+719,580 naive_rot=+320,485 aware_rot=+722,594 equal=+515,507; DAI: optimal=+856,033 naive_rot=+810,712 aware_rot=+857,405 equal=+736,515; WETH: optimal=+540,590 naive_rot=+512,333 aware_rot=+539,778 equal=+491,143
+
+  --- typical tier $25,000,000 per book: 1308 live days; ann net return on capital: optimal +3.709%  naive_rot +2.681%  aware_rot +3.639%  equal +3.147%  static_best +3.638%;  rebalances/rotations {'optimal': 2634, 'naive_rot': 182, 'aware_rot': 103, 'equal': 8};  total gas {'optimal': 24380, 'naive_rot': 1470, 'aware_rot': 615, 'equal': 141}
+      best static venue per book: {'USDC': 'aave_v3_USDC', 'USDT': 'aave_v3_USDT', 'DAI': 'sparklend_DAI', 'WETH': 'aave_v3_WETH'}
+  typical $25M: OPT minus NAIVE rotation (G_ii, graded)        Sh +18.211 CI[+15.622,+22.418]  PF 166.755 CI[84.447,414.709]  ann $  +1027802  total $  +3683192  gate4=PASS
+    OOS by year: 2023: Sh +18.75 PF 54.14 $+453,284; 2024: Sh +36.13 PF 1520.03 $+2,221,232; 2025: Sh +29.73 PF 137.83 $+890,972; 2026: Sh +12.48 PF 21.59 $+117,703
+    fluke (drop best year 2024): Sh +19.111 CI[+15.498,+24.504]  PF 71.427 CI[36.165,183.795] -> PASS;  L=10: PASS  L=60: PASS
+  typical $25M: OPT minus EQUAL weight (G_iii, graded)         Sh +18.602 CI[+16.062,+22.682]  PF 63.844 CI[33.941,145.292]  ann $   +562028  total $  +2014062  gate4=PASS
+    OOS by year: 2023: Sh +19.88 PF 19.32 $+224,727; 2024: Sh +32.67 PF 108.02 $+1,059,713; 2025: Sh +24.28 PF 121.72 $+608,974; 2026: Sh +9.14 PF 25.95 $+120,649
+    fluke (drop best year 2024): Sh +16.554 CI[+13.974,+21.300]  PF 44.092 CI[23.205,101.785] -> PASS;  L=10: PASS  L=60: PASS
+    OPT minus AWARE rotation (diag): Sh +4.940 CI[+0.668,+9.019] PF 2.652 CI[1.134,7.258];  OPT minus best-static: Sh +4.904 PF 2.171
+    per-book net P&L USD: USDC: optimal=+3,666,235 naive_rot=+3,364,265 aware_rot=+3,584,561 equal=+3,445,211; USDT: optimal=+3,050,679 naive_rot=+1,153,651 aware_rot=+3,204,354 equal=+2,201,522; DAI: optimal=+4,000,948 naive_rot=+2,974,046 aware_rot=+3,717,441 equal=+3,329,585; WETH: optimal=+2,573,773 naive_rot=+2,116,482 aware_rot=+2,532,953 equal=+2,301,257
+  [typical done in 1414s]
+  [pessimistic done in 1482s]
+
+[7] CAPITAL CURVE (typical): edge of OPT over each benchmark by tier -- claim: the edge over the confirmed rotation GROWS with xi
+  tier         | OPT ann%  NAIVE ann%  AWARE ann%  EQ ann%  STATIC ann% | G_ii Sh   PF   clears | G_iii Sh   PF   clears | G_ii ann$  G_iii ann$
+  $ 0.05M      |  +3.354     +4.103     +4.317   +4.083     +4.234   |  -4.63  0.22 FAIL   |  -4.00  0.29 FAIL   |      -1498      -1458
+  $ 0.25M      |  +4.137     +3.970     +4.384   +3.989     +4.208   |  +3.47  2.03 FAIL   |  +2.95  1.72 FAIL   |      +1663      +1477
+  $ 1.00M      |  +4.234     +3.713     +4.291   +3.836     +4.137   | +11.99 13.61 PASS   | +13.61  9.66 PASS   |     +20863     +15939
+  $ 5.00M      |  +4.078     +3.360     +4.062   +3.532     +3.927   | +14.32 34.90 PASS   | +19.18 40.53 PASS   |    +143601    +109259
+  $25.00M      |  +3.709     +2.681     +3.639   +3.147     +3.638   | +18.21 166.75 PASS   | +18.60 63.84 PASS   |   +1027802    +562028
+  edge over NAIVE rotation (pct-points p.a.) by tier: [np.float64(-0.749), np.float64(0.166), np.float64(0.522), np.float64(0.718), np.float64(1.028)] -> monotone non-decreasing: True
+  edge over EQUAL weight (pct-points p.a.) by tier:   [np.float64(-0.729), np.float64(0.148), np.float64(0.398), np.float64(0.546), np.float64(0.562)]
+
+[8] SHORT-SPAN VARIANT: USDC/USDT books with Euler v2 + Fluid added (never spliced into the core series)
+  tier $1,000,000: 931 live days from 2024-02-19; ann net: optimal +5.592%  naive_rot +4.186%  aware_rot +5.681%  equal +4.722%
+    variant $1M: OPT minus NAIVE (quarterly OOS)               Sh +14.360 CI[+10.595,+18.978]  PF 33.256 CI[15.481,72.187]  ann $    +28135  total $    +71764  gate4=PASS
+    OOS by quarter: 2024Q1: Sh +39.63 PF inf $+10,128; 2024Q2: Sh +78.20 PF inf $+23,706; 2024Q3: Sh +75.26 PF inf $+10,829; 2024Q4: Sh +39.09 PF inf $+13,873; 2025Q1: Sh +27.84 PF 35.62 $+9,012; 2025Q2: Sh +18.08 PF 21.64 $+2,983; 2025Q3: Sh +2.07 PF 1.44 $+285; 2025Q4: Sh -0.56 PF 0.90 $-55; 2026Q1: Sh +7.42 PF 4.89 $+360; 2026Q2: Sh +2.95 PF 3.79 $+525; 2026Q3: Sh +1.54 PF 1.32 $+118
+    fluke (drop best quarter 2024Q2): Sh +12.901 CI[+9.170,+17.623]  PF 22.600 CI[10.077,47.215] -> PASS;  L=10: PASS  L=60: PASS
+    variant $1M: OPT minus EQUAL (quarterly OOS)               Sh +14.381 CI[+11.149,+17.948]  PF 13.859 CI[6.377,36.237]  ann $    +17400  total $    +44383  gate4=PASS
+    OOS by quarter: 2024Q1: Sh +16.03 PF 9.83 $+4,028; 2024Q2: Sh +49.24 PF inf $+14,454; 2024Q3: Sh +33.23 PF 157.21 $+3,415; 2024Q4: Sh -0.45 PF 0.94 $-109; 2025Q1: Sh +8.34 PF 4.31 $+2,022; 2025Q2: Sh +26.57 PF 37.56 $+2,504; 2025Q3: Sh +12.88 PF 10.71 $+1,763; 2025Q4: Sh +25.55 PF 23.30 $+4,081; 2026Q1: Sh +40.73 PF inf $+2,804; 2026Q2: Sh +17.87 PF 123.13 $+5,627; 2026Q3: Sh +54.84 PF inf $+3,795
+    fluke (drop best quarter 2026Q3): Sh +13.716 CI[+10.417,+16.926]  PF 12.759 CI[5.786,32.452] -> PASS;  L=10: PASS  L=60: PASS
+  tier $25,000,000: 931 live days from 2024-02-19; ann net: optimal +4.449%  naive_rot +2.526%  aware_rot +4.260%  equal +3.637%
+    variant $25M: OPT minus NAIVE (quarterly OOS)              Sh +22.477 CI[+18.043,+29.559]  PF 294.729 CI[107.615,1584.634]  ann $   +961235  total $  +2451808  gate4=PASS
+    OOS by quarter: 2024Q1: Sh +36.54 PF inf $+176,004; 2024Q2: Sh +122.15 PF inf $+522,374; 2024Q3: Sh +95.78 PF inf $+370,172; 2024Q4: Sh +61.08 PF inf $+461,662; 2025Q1: Sh +44.95 PF inf $+341,095; 2025Q2: Sh +81.83 PF inf $+209,544; 2025Q3: Sh +37.55 PF 927.13 $+185,950; 2025Q4: Sh +19.35 PF 27.30 $+45,344; 2026Q1: Sh +31.37 PF 99.50 $+45,458; 2026Q2: Sh +7.91 PF 14.64 $+75,045; 2026Q3: Sh +17.47 PF 42.80 $+19,161
+    fluke (drop best quarter 2024Q2): Sh +21.145 CI[+16.634,+27.918]  PF 232.148 CI[83.009,1213.984] -> PASS;  L=10: PASS  L=60: PASS
+    variant $25M: OPT minus EQUAL (quarterly OOS)              Sh +23.143 CI[+19.129,+30.288]  PF 93.262 CI[51.017,473.070]  ann $   +405792  total $  +1035047  gate4=PASS
+    OOS by quarter: 2024Q1: Sh +19.38 PF 9.62 $+28,598; 2024Q2: Sh +95.25 PF inf $+167,327; 2024Q3: Sh +88.68 PF inf $+149,429; 2024Q4: Sh +45.22 PF inf $+200,012; 2025Q1: Sh +55.34 PF inf $+192,194; 2025Q2: Sh +37.05 PF 531.46 $+101,860; 2025Q3: Sh +31.33 PF inf $+65,521; 2025Q4: Sh +17.43 PF 7.85 $+37,078; 2026Q1: Sh +21.48 PF 22.73 $+13,431; 2026Q2: Sh +11.73 PF 29.07 $+47,153; 2026Q3: Sh +70.87 PF inf $+32,444
+    fluke (drop best quarter 2024Q2): Sh +21.339 CI[+17.676,+28.152]  PF 78.347 CI[42.090,377.606] -> PASS;  L=10: PASS  L=60: PASS
+
+[9] Diagnostics (typical, $1,000,000)
+  oracle (day-d state, peek) minus NAIVE: $+87,951; OPT minus NAIVE $+74,763 = 85.0% of the oracle's
+  USDC: mean weights {'aave_v3_USDC': 0.489, 'compound_v3_USDC': 0.511}; days with >=2 venues funded 206/1308; rebalances 456 legs 911; gas $5,215; idle mean 0.00%
+  USDT: mean weights {'aave_v3_USDT': 0.686, 'sparklend_USDT': 0.103, 'compound_v3_USDT': 0.21}; days with >=2 venues funded 440/1302; rebalances 371 legs 841; gas $2,321; idle mean 0.64%
+  DAI: mean weights {'aave_v3_DAI': 0.315, 'sparklend_DAI': 0.685}; days with >=2 venues funded 148/1309; rebalances 214 legs 427; gas $4,916; idle mean 0.00%
+  WETH: mean weights {'aave_v3_WETH': 0.514, 'sparklend_WETH': 0.232, 'compound_v3_WETH': 0.255}; days with >=2 venues funded 162/1309; rebalances 352 legs 743; gas $2,422; idle mean 0.00%
+  robustness variants (typical, headline tier) -- G_ii = OPT minus NAIVE | G_iii = OPT minus EQUAL:
+    snapshot-rate accrual proxy (confirmed script's) G_ii Sh +9.43 CI[+6.51,+13.48] PF 12.06 CI[7.07,20.98] PASS | G_iii Sh +11.42 CI[+8.63,+16.95] PF 10.21 CI[6.08,20.13] PASS
+    decision lag 0 (state at the period-start block) G_ii Sh +13.17 CI[+10.14,+16.75] PF 25.28 CI[12.89,52.49] PASS | G_iii Sh +17.44 CI[+14.28,+22.25] PF 24.16 CI[13.06,57.44] PASS
+    gas x3                                           G_ii Sh +10.76 CI[+7.76,+14.14] PF 8.89 CI[5.04,16.17] PASS | G_iii Sh +10.54 CI[+7.41,+14.55] PF 5.66 CI[3.30,11.10] PASS
+    gas x10                                          G_ii Sh +5.47 CI[+2.82,+8.66] PF 3.00 CI[1.82,5.18] FAIL | G_iii Sh +3.31 CI[+0.72,+7.00] PF 1.84 CI[1.15,3.43] FAIL
+    H_GAIN 7 days                                    G_ii Sh +12.23 CI[+9.32,+15.67] PF 15.78 CI[8.90,28.88] PASS | G_iii Sh +14.24 CI[+11.01,+18.62] PF 11.31 CI[6.19,25.31] PASS
+    H_GAIN 90 days                                   G_ii Sh +11.85 CI[+8.86,+15.27] PF 12.38 CI[7.10,22.30] PASS | G_iii Sh +13.19 CI[+10.00,+17.52] PF 8.80 CI[5.05,18.06] PASS
+    rewards credited on ALL venues (COMP/Fluid, diluted) G_ii Sh +12.17 CI[+9.16,+15.66] PF 14.09 CI[7.95,25.60] PASS | G_iii Sh +13.42 CI[+10.18,+17.73] PF 9.32 CI[5.34,19.18] PASS
+  self-impact model robustness (bug check K): optimiser keeps the on-chain curve, GRADING model varies:
+    grade: curve slopes x0.5 (impact under-stated)   G_ii Sh +10.98 CI[+8.11,+14.11] PF 10.90 CI[6.23,19.45] PASS | G_iii Sh +13.25 CI[+10.36,+17.46] PF 9.62 CI[5.73,18.60] PASS
+    grade: curve slopes x2 (impact over-stated)      G_ii Sh +13.24 CI[+10.24,+16.84] PF 19.73 CI[11.20,34.93] PASS | G_iii Sh +14.92 CI[+11.79,+18.77] PF 12.53 CI[7.09,24.84] PASS
+    grade: confirmed script's (L/(L+C))^2 heuristic  G_ii Sh +8.60 CI[+5.90,+11.78] PF 4.94 CI[3.13,8.37] PASS | G_iii Sh +10.86 CI[+7.54,+15.03] PF 5.45 CI[3.20,10.60] PASS
+    grade: NO self-impact at all                     G_ii Sh -4.64 CI[-6.77,-2.76] PF 0.34 CI[0.20,0.52] FAIL | G_iii Sh +4.69 CI[+1.62,+8.46] PF 2.16 CI[1.29,4.17] FAIL
+
+[10] BUG-CLASS CHECKS
+  (A) on-chain supply APR (ray/1e27, wad-per-s x SPY, 1e2, ray-per-s x 2^32) vs DeFiLlama apyBase, same day: aave_v3_USDC: corr 0.985 med|d| 0.000pp; compound_v3_USDC: corr 0.966 med|d| 0.000pp; aave_v3_USDT: corr 0.935 med|d| 0.000pp; sparklend_USDT: corr 0.808 med|d| 0.000pp; compound_v3_USDT: corr 0.853 med|d| 0.000pp; aave_v3_DAI: corr 0.857 med|d| 0.000pp; sparklend_DAI: corr 1.000 med|d| 0.000pp; aave_v3_WETH: corr 1.000 med|d| 0.000pp; sparklend_WETH: corr 0.265 med|d| 0.000pp; fluid_USDC: corr 0.840 med|d| 0.000pp; euler_v2_USDC: corr 0.999 med|d| 0.104pp; fluid_USDT: corr 0.776 med|d| 0.000pp
+  (B) DataProvider.totalAToken vs aToken.totalSupply on 159 sampled (day, venue): max rel diff 9.86e-15
+  (C) curve consistency (invert own curve on observed rate -> implied u vs on-chain B/S; anchor = observed/curve rate): aave_v3_USDC: |du| med 0.0001 p90 0.0002, anchor med 1.000 [0.996,1.000]; compound_v3_USDC: |du| med 0.0001 p90 0.0002, anchor med 1.000 [1.000,1.000]; aave_v3_USDT: |du| med 0.0001 p90 0.0002, anchor med 1.000 [0.998,1.000]; sparklend_USDT: |du| med 0.0093 p90 0.1305, anchor med 0.988 [0.768,1.360]; compound_v3_USDT: |du| med 0.0001 p90 0.0002, anchor med 1.000 [1.000,1.000]; aave_v3_DAI: |du| med 0.0001 p90 0.0003, anchor med 1.000 [0.994,1.000]; sparklend_DAI: |du| med 0.0007 p90 0.0772, anchor med 0.999 [0.811,1.000]; aave_v3_WETH: |du| med 0.0001 p90 0.0006, anchor med 1.000 [1.000,1.000]; sparklend_WETH: |du| med 0.0075 p90 0.0519, anchor med 0.999 [0.889,1.020]; compound_v3_WETH: |du| med 0.0001 p90 0.0002, anchor med 1.000 [1.000,1.000]; fluid_USDC: |du| med 0.0008 p90 0.0018, anchor med 0.998 [0.994,1.002]; euler_v2_USDC: |du| med 0.0001 p90 0.0002, anchor med 1.000 [1.000,1.000]; fluid_USDT: |du| med 0.0008 p90 0.0019, anchor med 0.998 [0.994,1.001]
+  (D) closed form vs brute-force grid: 240 triples, closed-form objective below grid by >0.2% in 0 cases; engine max gap 0.00e+00; root audit {'cardano_1real': [741, 0], 'trig_3real': [1, 0]}
+  (E) Corollary 1: funded (day, venue) positions 6282, landing within 1e-6 of a kink utilisation: 0
+  (F) look-ahead injection (+25pp on compound_v3_USDC from day 500): positions first differ on day 502 (must be >= 501); Compound weight two days after: 1.000 -> OK
+  (G) OPT net, decision lag -1: total $+619,404  Sh +42.721   <- PEEK (uses the period-END block; bug-check only)
+  (G) OPT net, decision lag +0: total $+620,757  Sh +42.993
+  (G) OPT net, decision lag +1: total $+606,944  Sh +43.853
+  (G) OPT net, decision lag +2: total $+602,817  Sh +44.123
+      peek > causal: True (a peek that is NOT better would make the timing suspect)
+  (H) cost sign: gas min 0.0000; only on rebalance days True; >0 on every rebalance True; net<=gross every day True; cost-free total $+622,180 vs costed $+607,306
+  (I) reward contamination (apy != apyBase days, mean reward pp): compound_v3_USDC: 1141d 0.36pp; compound_v3_USDT: 699d 0.60pp; fluid_USDC: 625d 1.69pp; fluid_USDT: 625d 1.94pp  -> base-only on ALL venues in the headline; 'rewards credited on ALL venues' variant above
+  (J) depeg: USDC min 0.9928, DAI min 0.9669, USDT min 0.9959; Llama USDC/USDT vs Binance USDCUSDT 23:00: median |dev| 0.00023, max 0.0364; interest converted at market price every day (principal exposure common to all strategies)
+  (L) full window 2023-02-06..2026-09-07 (1310 days); capital-curve monotone (edge over NAIVE non-decreasing in xi): True
+  (M) independent P&L recompute from the raw panel: engine $+607,306.49 vs recomputed $+606,942.41 (rel diff 5.99e-04; snapshot-fallback days explain any residual)
+
+[11] VERDICT
+  HEADLINE (typical, $1,000,000 per book, 4 books): G_ii OPT minus NAIVE rotation: Sharpe +11.992 CI[+9.034,+15.443]  PF 13.607 CI[7.736,24.730]  gate4=PASS fluke=PASS
+           G_iii OPT minus EQUAL weight: Sharpe +13.614 CI[+10.355,+18.008]  PF 9.663 CI[5.412,20.348]  gate4=PASS fluke=PASS
+  ECONOMICS (headline): OPT +4.234% p.a. vs NAIVE +3.713% vs AWARE +4.291% vs EQUAL +3.836% vs best-static +4.137%
+  optimistic  : G_ii Sh +12.225 CI[+9.261,+15.694] PF 14.764 PASS | G_iii Sh +14.269 PF 10.819 PASS
+  pessimistic : G_ii Sh +10.787 CI[+7.818,+14.106] PF 9.562 PASS | G_iii Sh +10.355 PF 5.305 PASS
+  CAPITAL CURVE: edge over NAIVE by tier [np.float64(-0.749), np.float64(0.166), np.float64(0.522), np.float64(0.718), np.float64(1.028)] pct p.a. (monotone: True); edge over EQUAL [np.float64(-0.729), np.float64(0.148), np.float64(0.398), np.float64(0.546), np.float64(0.562)]
+  CLEARS BAR (gate 4 AND fluke on BOTH G_ii and G_iii, typical, $1,000,000): True
+
+run finished in 2946s

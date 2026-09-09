@@ -1,0 +1,226 @@
+==============================================================================================================
+Forward-Projected Adaptive-Curve Lending-Rate Allocation -- Morpho Blue AdaptiveCurveIRM vs Aave v3 vs Compound v3
+run started 2026-09-08 09:49:23 UTC   argv=[]
+PRE-REGISTERED: N_USDC=3 N_WETH=2 H_SET=(3, 5, 7, 14) (walk-forward, expanding, min 60d, default 7)  benchmark(ii) K=7 H_MIN=30  decision lag=0 (period-start block)  BOOT_L=30 B=5000 SEED=20260908  headline=typical  OOS=calendar QUARTER
+==============================================================================================================
+
+[0] IRM constants: asserted against the Sourcify exact-match verified source of the deployed contract
+  CURVE_STEEPNESS          = 4 ether
+  ADJUSTMENT_SPEED         = 50 ether / int256(365 days)
+  TARGET_UTILIZATION       = 0.9 ether
+  INITIAL_RATE_AT_TARGET   = 0.04 ether / int256(365 days)
+  MIN_RATE_AT_TARGET       = 0.001 ether / int256(365 days)
+  MAX_RATE_AT_TARGET       = 2.0 ether / int256(365 days)
+  LN_2_INT                 = 0.693147180559945309 ether
+  LN_WEI_INT               = -41.446531673892822312 ether
+  WEXP_UPPER_BOUND         = 93.859467695000404319 ether
+  per-second WAD integers used: ADJUSTMENT_SPEED=1585489599188 INITIAL=1268391679 MIN=31709791 MAX=63419583967  (x31536000/1e18 -> 4.00% / 0.10% / 200% APR)
+
+[1] Daily 23:00 UTC block grid + base fee (seeded from the confirmed script's cache, re-resolved where stale)
+  950 days 2024-02-01 .. 2026-09-07; blocks 19136718 .. 25928625; |lag to 23:00| max 109s; base fee gwei p10/p50/p90 = 0.05/0.64/15.57
+  ETH 23:00 UTC: first $2297 last $2472 min $1467 max $4812
+
+[2] Morpho markets (CreateMarket logs) and the pre-registered start-of-sample selection
+  1761 markets created since block 18883124; AdaptiveCurve IRM: 1688; USDC-loan: 686; WETH-loan: 95
+  SELECTION DATE 2024-06-01 (block 20000120) -- fixed for the whole sample:
+    morpho_wstETH/USDC_lltv86                supply  46,710,695.71 USDC  borrow  42,590,158.45  u 0.912  fee 0.000  id 0xb323495f7e41
+    morpho_WBTC/USDC_lltv86                  supply  17,289,209.29 USDC  borrow  15,739,072.92  u 0.910  fee 0.000  id 0x3a85e6197511
+    morpho_mTBILL/USDC_lltv98                supply   1,267,180.76 USDC  borrow     837,325.64  u 0.661  fee 0.000  id 0xbe4c211adca4
+    morpho_wstETH/WETH_lltv94                supply      11,690.48 WETH  borrow       9,760.24  u 0.835  fee 0.000  id 0xc54d7acf14de
+    morpho_weETH/WETH_lltv86                 supply       6,480.78 WETH  borrow       3,850.17  u 0.594  fee 0.000  id 0x698fe98247a4
+    (not selected, weth: morpho_wstETH/WETH_lltv94 3,206, morpho_ezETH/WETH_lltv86 3,144, morpho_sDAI/WETH_lltv86 2,493, morpho_wstETH/WETH_lltv96 1,829, morpho_ezETH/WETH_lltv62 650, morpho_osETH/WETH_lltv86 517)
+  venue set (9): morpho_wstETH/USDC_lltv86, morpho_WBTC/USDC_lltv86, morpho_mTBILL/USDC_lltv98, aave_v3_USDC, compound_v3_USDC, morpho_wstETH/WETH_lltv94, morpho_weETH/WETH_lltv86, aave_v3_WETH, compound_v3_WETH
+
+[3] Daily as-of-block state (archive eth_call, exact accrual to the block timestamp)
+  morpho_wstETH/USDC_lltv86                 950 live days from 2024-02-01; supply APR mean   5.01% max  25.65%; u mean 0.867; stale (block - lastUpdate) median    1572s p90     8060s; S last 27,100,619 USDC; fee 0.000; rAT mean 5.16%
+  morpho_WBTC/USDC_lltv86                   950 live days from 2024-02-01; supply APR mean   4.90% max  23.46%; u mean 0.857; stale (block - lastUpdate) median    1596s p90    19489s; S last 124,209,751 USDC; fee 0.000; rAT mean 5.08%
+  morpho_mTBILL/USDC_lltv98                 909 live days from 2024-03-13; supply APR mean  44.67% max 799.99%; u mean 0.888; stale (block - lastUpdate) median 8842368s p90 29509267s; S last 3 USDC; fee 0.000; rAT mean 16.94%
+  aave_v3_USDC                              950 live days from 2024-02-01; supply APR mean   4.98% max  41.22%; u mean 0.830; stale (block - lastUpdate) median      84s p90      480s; S last 2,308,326,061 USDC
+  compound_v3_USDC                          950 live days from 2024-02-01; supply APR mean   5.17% max  29.42%; u mean 0.853; stale (block - lastUpdate) median     720s p90     2988s; S last 374,306,864 USDC
+  morpho_wstETH/WETH_lltv94                 950 live days from 2024-02-01; supply APR mean   2.69% max  21.40%; u mean 0.850; stale (block - lastUpdate) median   14478s p90    94680s; S last 16 WETH; fee 0.000; rAT mean 2.74%
+  morpho_weETH/WETH_lltv86                  950 live days from 2024-02-01; supply APR mean  10.48% max 169.02%; u mean 0.625; stale (block - lastUpdate) median   23442s p90   298603s; S last 1 WETH; fee 0.000; rAT mean 8.57%
+  aave_v3_WETH                              950 live days from 2024-02-01; supply APR mean   1.86% max   7.10%; u mean 0.846; stale (block - lastUpdate) median      96s p90      492s; S last 2,157,276 WETH
+  compound_v3_WETH                          950 live days from 2024-02-01; supply APR mean   2.02% max  17.22%; u mean 0.809; stale (block - lastUpdate) median    3870s p90    16632s; S last 50,378 WETH
+
+[4] Gas units: fresh direct-call receipts (Morpho, Aave-WETH, Comet-WETH) + reused USDC receipts
+  morpho_supply_USDC       n=  79  p25    99773  p50   112091  p75   116946  |  by year (n,p50): 2025=(30,104610)*, 2026=(49,112224)*  [token-specific]
+  morpho_supply_WETH       n= 129  p25    95249  p50   107173  p75   116879  |  by year (n,p50): 2024=(4,116846), 2025=(60,99902)*, 2026=(65,112224)*
+  morpho_withdraw_USDC     n= 149  p25    94849  p50    99704  p75   111949  |  by year (n,p50): 2025=(71,99559)*, 2026=(78,111870)*  [token-specific]
+  morpho_withdraw_WETH     n= 220  p25    94837  p50    99716  p75   111949  |  by year (n,p50): 2024=(2,97793), 2025=(116,99571)*, 2026=(102,111816)*
+  aave_supply_weth         n= 361  p25   144000  p50   144046  p75   152299  |  by year (n,p50): 2024=(40,170230)*, 2025=(130,145622)*, 2026=(191,144012)*
+  aave_withdraw_weth       n= 243  p25   172644  p50   234481  p75   294496  |  by year (n,p50): 2024=(26,233948)*, 2025=(61,228280)*, 2026=(156,234690)*
+  comet_supply_weth        n=  16  p25    94370  p50    99532  p75   111314  |  by year (n,p50): 2023=(4,93469), 2024=(1,94560), 2025=(1,111311), 2026=(10,100419)*  [FALLBACK: Comet-USDC direct-call sample (WETH Comet direct calls too sparse)]
+  comet_withdraw_weth      n=  23  p25    95496  p50    95862  p75   130853  |  by year (n,p50): 2025=(11,130853)*, 2026=(12,95862)*
+  aave_supply_USDC         n=  68  p25   160385  p50   172314  p75   190363  |  by year (n,p50): 2023=(7,178049)*, 2024=(8,204158)*, 2025=(14,172326)*, 2026=(39,160388)*  [REUSED from confirmed rotation script (USDC direct-call receipts)]
+  aave_withdraw_USDC       n= 131  p25   166210  p50   183126  p75   259384  |  by year (n,p50): 2023=(13,302172)*, 2024=(3,206905), 2025=(7,194738)*, 2026=(108,177389)*  [REUSED from confirmed rotation script (USDC direct-call receipts)]
+  comet_supply_USDC        n=  16  p25    94370  p50    99532  p75   111314  |  by year (n,p50): 2023=(4,93469), 2024=(1,94560), 2025=(1,111311), 2026=(10,100419)*  [REUSED from confirmed rotation script (USDC direct-call receipts)]
+  comet_withdraw_USDC      n=  21  p25   106516  p50   150498  p75   174096  |  by year (n,p50): 2023=(6,150498)*, 2024=(2,162868), 2025=(4,155773), 2026=(9,109319)*  [REUSED from confirmed rotation script (USDC direct-call receipts)]
+  approve                  n= 170  p25    55534  p50    55534  p75    55567  |  by year (n,p50): 2023=(14,59975)*, 2024=(8,55744)*, 2025=(114,55534)*, 2026=(34,55558)*  [REUSED from confirmed rotation script (USDC direct-call receipts)]
+
+[5] Books, cost scenarios, strategies
+  USDC book: 5 venues, 950 days; realised daily return coverage per venue: morpho_wstETH/USDC_lltv86=949, morpho_WBTC/USDC_lltv86=949, morpho_mTBILL/USDC_lltv98=908, aave_v3_USDC=949, compound_v3_USDC=949
+    mean realised supply APR (share-price growth x365): morpho_wstETH/USDC_lltv86=5.02%, morpho_WBTC/USDC_lltv86=4.90%, morpho_mTBILL/USDC_lltv98=40.42%, aave_v3_USDC=5.02%, compound_v3_USDC=5.17%
+  WETH book: 4 venues, 950 days; realised daily return coverage per venue: morpho_wstETH/WETH_lltv94=949, morpho_weETH/WETH_lltv86=949, aave_v3_WETH=949, compound_v3_WETH=949
+    mean realised supply APR (share-price growth x365): morpho_wstETH/WETH_lltv94=2.76%, morpho_weETH/WETH_lltv86=10.45%, aave_v3_WETH=1.88%, compound_v3_WETH=2.00%
+
+  --- optimistic: C=$1,000,000  units q=0.25  basefee=day +0.0gwei  morpho self-impact=True  gamma=0.0
+  [USDC] 828 live days from 2024-06-01; projection-WF: 330 rotations, gas $791, thin-liquidity days held (observed free liquidity < C) 5; reactive(ii): 117 rotations, gas $180, thin days 4; H chosen: H3=752d, H5=0d, H7=76d, H14=0d
+       time in venue (WF): morpho_wstETH/USDC_lltv86=7%, morpho_WBTC/USDC_lltv86=25%, morpho_mTBILL/USDC_lltv98=0%, aave_v3_USDC=31%, compound_v3_USDC=36%
+       annualised NET return on C: projection-WF +4.903%  reactive(ii) +4.862%  best-static(i, ex post = compound_v3_USDC) +4.630%  Morpho-B&H(iii) +0.160%  fixed-H: H3=+4.912%, H5=+4.911%, H7=+4.905%, H14=+4.891%
+  optimistic [USDC] projection-WF MINUS reactive(ii)  (GRADED) Sh  +0.998 CI[ -0.510, +3.183]  PF  1.334 CI[0.858, 2.335]  ann $     +404  total $     +916  gate4=FAIL
+  optimistic [USDC] projection-WF MINUS best-static(i)       Sh  +4.350 CI[ +2.576, +6.814]  PF  3.042 CI[1.875, 6.389]  ann $    +2727  total $    +6187  gate4=PASS
+  optimistic [USDC] projection-WF MINUS Morpho-B&H(iii)      Sh +41.915 CI[   +nan,   +nan]  PF    inf CI[  nan,   nan]  ann $   +47425  total $  +107583  gate4=FAIL
+  optimistic [USDC] projection-WF excess over EW venues (timing) Sh +23.058 CI[+19.794,+31.360]  PF 105.253 CI[55.635,646.324]  ann $   +13973  total $   +31698  gate4=PASS
+  optimistic [USDC] reactive(ii) excess over EW venues (timing) Sh +22.151 CI[+19.279,+29.711]  PF 270.416 CI[109.187,2363.890]  ann $   +13569  total $   +30782  gate4=PASS
+  optimistic [USDC] reactive(ii) MINUS best-static(i)        Sh  +3.802 CI[ +1.726, +6.118]  PF  2.757 CI[1.582, 5.505]  ann $    +2324  total $    +5271  gate4=PASS
+       fixed-H MINUS reactive: H3: Sh +1.30 PF 1.44  H5: Sh +1.26 PF 1.42  H7: Sh +1.04 PF 1.35  H14: Sh +0.69 PF 1.22
+       fluke: drop best quarter 2024Q3: Sh +0.556 CI[-0.902,+2.654] PF 1.173 CI[0.767,2.017] -> FAIL;  drop best year 2026: Sh +0.616 CI[-1.066,+2.950] PF 1.184 CI[0.744,2.176] -> FAIL
+  [WETH] 828 live days from 2024-06-01; projection-WF: 191 rotations, gas $583, thin-liquidity days held (observed free liquidity < C) 119; reactive(ii): 93 rotations, gas $249, thin days 120; H chosen: H3=88d, H5=0d, H7=716d, H14=24d
+       time in venue (WF): morpho_wstETH/WETH_lltv94=7%, morpho_weETH/WETH_lltv86=17%, aave_v3_WETH=34%, compound_v3_WETH=42%
+       annualised NET return on C: projection-WF +2.543%  reactive(ii) +2.423%  best-static(i, ex post = compound_v3_WETH) +2.090%  Morpho-B&H(iii) +0.052%  fixed-H: H3=+2.549%, H5=+2.535%, H7=+2.564%, H14=+2.513%
+  optimistic [WETH] projection-WF MINUS reactive(ii)  (GRADED) Sh  +1.660 CI[ +0.478, +4.387]  PF  1.986 CI[1.249, 3.861]  ann $    +1206  total $    +2736  gate4=PASS
+  optimistic [WETH] projection-WF MINUS best-static(i)       Sh  +4.377 CI[ +2.585, +6.829]  PF  7.675 CI[2.626,18.196]  ann $    +4535  total $   +10289  gate4=PASS
+  optimistic [WETH] projection-WF MINUS Morpho-B&H(iii)      Sh +22.964 CI[+16.928,+44.121]  PF 134881.974 CI[35676.349,152990.866]  ann $   +24915  total $   +56520  gate4=PASS
+  optimistic [WETH] projection-WF excess over EW venues (timing) Sh +11.709 CI[ +7.972,+22.290]  PF 14.549 CI[7.974,36.806]  ann $    +9167  total $   +20794  gate4=PASS
+  optimistic [WETH] reactive(ii) excess over EW venues (timing) Sh +10.034 CI[ +6.425,+19.248]  PF  8.310 CI[4.485,20.884]  ann $    +7960  total $   +18058  gate4=PASS
+  optimistic [WETH] reactive(ii) MINUS best-static(i)        Sh  +3.112 CI[ +1.190, +4.951]  PF  4.393 CI[1.522, 8.432]  ann $    +3329  total $    +7552  gate4=PASS
+       fixed-H MINUS reactive: H3: Sh +1.75 PF 2.15  H5: Sh +1.58 PF 2.00  H7: Sh +1.75 PF 2.17  H14: Sh +0.89 PF 1.54
+       fluke: drop best quarter 2025Q1: Sh +2.295 CI[+0.059,+5.283] PF 1.944 CI[1.020,4.102] -> PASS;  drop best year 2025: Sh +2.699 CI[-0.084,+6.716] PF 1.992 CI[0.975,4.620] -> FAIL
+  optimistic [COMBINED 50/50 books] projection-WF MINUS reactive(ii)  (HEADLINE) Sh  +1.929 CI[ +0.511, +4.341]  PF  1.757 CI[1.165, 2.842]  ann $     +805  total $    +1826  gate4=PASS
+       OOS by calendar quarter (combined excess over reactive):
+         2024Q2: days  30  Sh  +4.826  PF  1.888  total $  +101.92
+         2024Q3: days  92  Sh +11.439  PF  7.117  total $  +659.15
+         2024Q4: days  92  Sh  -1.270  PF  0.782  total $  -185.11
+         2025Q1: days  90  Sh  +2.573  PF  1.848  total $  +650.09
+         2025Q2: days  91  Sh  +4.385  PF  2.227  total $  +145.57
+         2025Q3: days  92  Sh  +0.549  PF  1.114  total $   +21.33
+         2025Q4: days  92  Sh  +2.025  PF  1.795  total $  +104.75
+         2026Q1: days  90  Sh  +3.432  PF  2.089  total $   +80.77
+         2026Q2: days  91  Sh  +5.639  PF  3.671  total $  +137.63
+         2026Q3: days  68  Sh  +8.737  PF 14.061  total $  +110.16
+       OOS by calendar year: 2024: Sh +2.30 PF 1.54 $+576; 2025: Sh +1.73 PF 1.76 $+922; 2026: Sh +5.36 PF 3.45 $+329
+       fluke (combined): drop best quarter 2024Q3: Sh +1.334 CI[+0.036,+3.279] PF 1.506 CI[1.010,2.419] -> PASS;  drop best year 2025: Sh +2.395 CI[-0.328,+6.441] PF 1.749 CI[0.923,3.877] -> FAIL
+       bootstrap L=10: Sh CI[+0.511,+4.119]  PF CI[1.170,2.808]  gate4=PASS
+       bootstrap L=60: Sh CI[+0.583,+4.031]  PF CI[1.178,2.679]  gate4=PASS
+
+  --- typical: C=$250,000  units q=0.5  basefee=day +1.0gwei  morpho self-impact=True  gamma=0.0
+  [USDC] 828 live days from 2024-06-01; projection-WF: 323 rotations, gas $1,102, thin-liquidity days held (observed free liquidity < C) 4; reactive(ii): 123 rotations, gas $423, thin days 3; H chosen: H3=390d, H5=378d, H7=60d, H14=0d
+       time in venue (WF): morpho_wstETH/USDC_lltv86=12%, morpho_WBTC/USDC_lltv86=31%, morpho_mTBILL/USDC_lltv98=0%, aave_v3_USDC=26%, compound_v3_USDC=31%
+       annualised NET return on C: projection-WF +4.853%  reactive(ii) +4.845%  best-static(i, ex post = compound_v3_USDC) +4.630%  Morpho-B&H(iii) +0.927%  fixed-H: H3=+4.865%, H5=+4.859%, H7=+4.821%, H14=+4.835%
+  typical [USDC] projection-WF MINUS reactive(ii)  (GRADED)  Sh  +0.136 CI[ -1.820, +2.136]  PF  1.036 CI[0.625, 1.786]  ann $      +19  total $      +43  gate4=FAIL
+  typical [USDC] projection-WF MINUS best-static(i)          Sh  +3.104 CI[ +0.402, +6.202]  PF  1.976 CI[1.089, 4.465]  ann $     +557  total $    +1265  gate4=PASS
+  typical [USDC] projection-WF MINUS Morpho-B&H(iii)         Sh +45.096 CI[+37.432,+62.349]  PF 622.861 CI[188.385,681.166]  ann $    +9816  total $   +22268  gate4=PASS
+  typical [USDC] projection-WF excess over EW venues (timing) Sh +21.411 CI[+17.809,+28.519]  PF 36.172 CI[19.426,140.612]  ann $    +3056  total $    +6933  gate4=PASS
+  typical [USDC] reactive(ii) excess over EW venues (timing) Sh +21.734 CI[+18.954,+29.671]  PF 73.823 CI[44.805,331.065]  ann $    +3037  total $    +6890  gate4=PASS
+  typical [USDC] reactive(ii) MINUS best-static(i)           Sh  +3.321 CI[ +1.196, +6.161]  PF  2.122 CI[1.306, 4.173]  ann $     +539  total $    +1222  gate4=PASS
+       fixed-H MINUS reactive: H3: Sh +0.36 PF 1.10  H5: Sh +0.24 PF 1.06  H7: Sh -0.38 PF 0.89  H14: Sh -0.20 PF 0.95
+       fluke: drop best quarter 2024Q2: Sh -0.169 CI[-1.922,+1.958] PF 0.955 CI[0.605,1.736] -> FAIL;  drop best year 2026: Sh -0.557 CI[-2.738,+1.486] PF 0.876 CI[0.518,1.412] -> FAIL
+  [WETH] 828 live days from 2024-06-01; projection-WF: 167 rotations, gas $590, thin-liquidity days held (observed free liquidity < C) 105; reactive(ii): 84 rotations, gas $293, thin days 95; H chosen: H3=754d, H5=0d, H7=74d, H14=0d
+       time in venue (WF): morpho_wstETH/WETH_lltv94=14%, morpho_weETH/WETH_lltv86=25%, aave_v3_WETH=26%, compound_v3_WETH=35%
+       annualised NET return on C: projection-WF +3.050%  reactive(ii) +2.809%  best-static(i, ex post = compound_v3_WETH) +2.090%  Morpho-B&H(iii) +0.263%  fixed-H: H3=+3.057%, H5=+3.055%, H7=+3.051%, H14=+3.039%
+  typical [WETH] projection-WF MINUS reactive(ii)  (GRADED)  Sh  +1.918 CI[ +1.160, +4.050]  PF  2.508 CI[1.504, 4.338]  ann $     +602  total $    +1365  gate4=PASS
+  typical [WETH] projection-WF MINUS best-static(i)          Sh  +4.828 CI[ +3.478, +7.953]  PF 10.598 CI[3.579,29.154]  ann $    +2399  total $    +5443  gate4=PASS
+  typical [WETH] projection-WF MINUS Morpho-B&H(iii)         Sh +13.979 CI[+11.321,+36.221]  PF 361.453 CI[176.293,3424.118]  ann $    +6966  total $   +15802  gate4=PASS
+  typical [WETH] projection-WF excess over EW venues (timing) Sh  +7.720 CI[ +6.150,+17.537]  PF  8.998 CI[5.295,19.000]  ann $    +2634  total $    +5975  gate4=PASS
+  typical [WETH] reactive(ii) excess over EW venues (timing) Sh  +7.235 CI[ +4.792,+15.983]  PF  5.427 CI[3.074,11.311]  ann $    +2032  total $    +4610  gate4=PASS
+  typical [WETH] reactive(ii) MINUS best-static(i)           Sh  +4.309 CI[ +2.624, +7.158]  PF  6.917 CI[2.425,15.138]  ann $    +1797  total $    +4077  gate4=PASS
+       fixed-H MINUS reactive: H3: Sh +1.98 PF 2.63  H5: Sh +1.97 PF 2.60  H7: Sh +1.81 PF 2.57  H14: Sh +1.72 PF 2.37
+       fluke: drop best quarter 2025Q1: Sh +2.193 CI[+0.718,+4.653] PF 1.761 CI[1.214,3.262] -> PASS;  drop best year 2025: Sh +1.686 CI[-0.290,+5.292] PF 1.525 CI[0.926,3.701] -> FAIL
+  typical [COMBINED 50/50 books] projection-WF MINUS reactive(ii)  (HEADLINE) Sh  +1.829 CI[ -0.050, +3.816]  PF  1.816 CI[0.988, 3.153]  ann $     +310  total $     +704  gate4=FAIL
+       OOS by calendar quarter (combined excess over reactive):
+         2024Q2: days  30  Sh  +1.190  PF  1.168  total $    +8.57
+         2024Q3: days  92  Sh  +7.135  PF  3.913  total $  +105.46
+         2024Q4: days  92  Sh  -2.400  PF  0.698  total $  -110.25
+         2025Q1: days  90  Sh  +4.248  PF  3.172  total $  +466.94
+         2025Q2: days  91  Sh  +5.889  PF  2.546  total $   +86.88
+         2025Q3: days  92  Sh  +3.949  PF  1.992  total $   +43.72
+         2025Q4: days  92  Sh  -0.156  PF  0.947  total $    -3.13
+         2026Q1: days  90  Sh  +2.913  PF  1.788  total $   +16.42
+         2026Q2: days  91  Sh  +3.393  PF  5.111  total $   +54.18
+         2026Q3: days  68  Sh  +8.693  PF 14.603  total $   +35.30
+       OOS by calendar year: 2024: Sh +0.05 PF 1.01 $+4; 2025: Sh +2.57 PF 2.59 $+594; 2026: Sh +3.63 PF 3.89 $+106
+       fluke (combined): drop best quarter 2025Q1: Sh +1.390 CI[-0.788,+4.122] PF 1.366 CI[0.834,2.513] -> FAIL;  drop best year 2025: Sh +0.912 CI[-2.063,+4.808] PF 1.225 CI[0.641,3.188] -> FAIL
+       bootstrap L=10: Sh CI[+0.463,+3.572]  PF CI[1.133,2.952]  gate4=PASS
+       bootstrap L=60: Sh CI[-0.058,+3.527]  PF CI[0.988,3.251]  gate4=FAIL
+
+  --- pessimistic: C=$50,000  units q=0.75  basefee=p90_30d +2.0gwei  morpho self-impact=True  gamma=2.0
+  [USDC] 828 live days from 2024-06-01; projection-WF: 127 rotations, gas $740, thin-liquidity days held (observed free liquidity < C) 5; reactive(ii): 94 rotations, gas $505, thin days 2; H chosen: H3=768d, H5=0d, H7=60d, H14=0d
+       time in venue (WF): morpho_wstETH/USDC_lltv86=20%, morpho_WBTC/USDC_lltv86=29%, morpho_mTBILL/USDC_lltv98=0%, aave_v3_USDC=21%, compound_v3_USDC=29%
+       annualised NET return on C: projection-WF +4.386%  reactive(ii) +4.504%  best-static(i, ex post = compound_v3_USDC) +4.621%  Morpho-B&H(iii) +3.111%  fixed-H: H3=+4.443%, H5=+4.127%, H7=+3.850%, H14=+3.327%
+  pessimistic [USDC] projection-WF MINUS reactive(ii)  (GRADED) Sh  -0.762 CI[ -1.893, +0.877]  PF  0.788 CI[0.523, 1.288]  ann $      -59  total $     -134  gate4=FAIL
+  pessimistic [USDC] projection-WF MINUS best-static(i)      Sh  -1.452 CI[ -3.134, +1.753]  PF  0.662 CI[0.374, 1.483]  ann $     -118  total $     -267  gate4=FAIL
+  pessimistic [USDC] projection-WF MINUS Morpho-B&H(iii)     Sh  +8.466 CI[ +5.379,+18.362]  PF  4.213 CI[2.593,14.297]  ann $     +637  total $    +1445  gate4=PASS
+  pessimistic [USDC] projection-WF excess over EW venues (timing) Sh  +4.639 CI[ +2.204,+12.051]  PF  2.492 CI[1.571, 6.564]  ann $     +338  total $     +767  gate4=PASS
+  pessimistic [USDC] reactive(ii) excess over EW venues (timing) Sh  +6.648 CI[ +4.461,+12.581]  PF  3.597 CI[2.457, 7.274]  ann $     +397  total $     +902  gate4=PASS
+  pessimistic [USDC] reactive(ii) MINUS best-static(i)       Sh  -0.897 CI[ -2.536, +1.706]  PF  0.777 CI[0.452, 1.485]  ann $      -58  total $     -133  gate4=FAIL
+       fixed-H MINUS reactive: H3: Sh -0.42 PF 0.88  H5: Sh -2.02 PF 0.53  H7: Sh -2.94 PF 0.40  H14: Sh -4.58 PF 0.25
+       fluke: drop best quarter 2025Q1: Sh -1.035 CI[-2.122,+0.747] PF 0.718 CI[0.471,1.248] -> FAIL;  drop best year 2026: Sh -1.083 CI[-2.377,+0.729] PF 0.737 CI[0.476,1.210] -> FAIL
+  [WETH] 828 live days from 2024-06-01; projection-WF: 74 rotations, gas $353, thin-liquidity days held (observed free liquidity < C) 112; reactive(ii): 50 rotations, gas $186, thin days 102; H chosen: H3=768d, H5=0d, H7=60d, H14=0d
+       time in venue (WF): morpho_wstETH/WETH_lltv94=11%, morpho_weETH/WETH_lltv86=31%, aave_v3_WETH=16%, compound_v3_WETH=41%
+       annualised NET return on C: projection-WF +4.027%  reactive(ii) +3.601%  best-static(i, ex post = compound_v3_WETH) +2.081%  Morpho-B&H(iii) +0.872%  fixed-H: H3=+4.090%, H5=+3.917%, H7=+3.864%, H14=+3.540%
+  pessimistic [WETH] projection-WF MINUS reactive(ii)  (GRADED) Sh  +1.876 CI[ -0.620, +3.616]  PF  2.167 CI[0.813, 5.135]  ann $     +213  total $     +483  gate4=FAIL
+  pessimistic [WETH] projection-WF MINUS best-static(i)      Sh  +5.494 CI[ +3.894, +7.613]  PF 10.468 CI[3.838,29.285]  ann $     +973  total $    +2208  gate4=PASS
+  pessimistic [WETH] projection-WF MINUS Morpho-B&H(iii)     Sh  +9.142 CI[ +8.009,+16.252]  PF 25.059 CI[11.616,122.409]  ann $    +1578  total $    +3579  gate4=PASS
+  pessimistic [WETH] projection-WF excess over EW venues (timing) Sh  +5.809 CI[ +4.936, +8.906]  PF  6.529 CI[3.526,13.565]  ann $     +730  total $    +1656  gate4=PASS
+  pessimistic [WETH] reactive(ii) excess over EW venues (timing) Sh  +6.503 CI[ +4.554, +9.893]  PF  4.559 CI[2.751, 8.383]  ann $     +517  total $    +1173  gate4=PASS
+  pessimistic [WETH] reactive(ii) MINUS best-static(i)       Sh  +6.291 CI[ +3.965, +8.720]  PF  9.323 CI[3.537,22.174]  ann $     +760  total $    +1725  gate4=PASS
+       fixed-H MINUS reactive: H3: Sh +2.20 PF 2.62  H5: Sh +1.35 PF 1.64  H7: Sh +1.11 PF 1.49  H14: Sh -0.23 PF 0.93
+       fluke: drop best quarter 2025Q1: Sh +0.341 CI[-1.859,+2.564] PF 1.114 CI[0.519,2.251] -> FAIL;  drop best year 2025: Sh -0.971 CI[-3.106,+1.815] PF 0.685 CI[0.247,2.115] -> FAIL
+  pessimistic [COMBINED 50/50 books] projection-WF MINUS reactive(ii)  (HEADLINE) Sh  +1.097 CI[ -1.151, +3.256]  PF  1.361 CI[0.743, 2.901]  ann $      +77  total $     +175  gate4=FAIL
+       OOS by calendar quarter (combined excess over reactive):
+         2024Q2: days  30  Sh  -7.665  PF  0.321  total $   -74.34
+         2024Q3: days  92  Sh  +0.896  PF  1.200  total $    +6.27
+         2024Q4: days  92  Sh  -2.161  PF  0.633  total $   -52.47
+         2025Q1: days  90  Sh  +6.226  PF  4.309  total $  +236.50
+         2025Q2: days  91  Sh  +0.033  PF  1.005  total $    +0.22
+         2025Q3: days  92  Sh  +4.257  PF  2.274  total $   +49.44
+         2025Q4: days  92  Sh  -0.907  PF  0.849  total $    -2.91
+         2026Q1: days  90  Sh  -1.164  PF  0.798  total $    -2.27
+         2026Q2: days  91  Sh  +3.953  PF  3.045  total $   +12.13
+         2026Q3: days  68  Sh  +1.794  PF  1.382  total $    +2.05
+       OOS by calendar year: 2024: Sh -2.55 PF 0.58 $-121; 2025: Sh +3.38 PF 2.60 $+283; 2026: Sh +1.84 PF 1.53 $+12
+       fluke (combined): drop best quarter 2025Q1: Sh -0.632 CI[-2.038,+1.614] PF 0.850 CI[0.578,1.481] -> FAIL;  drop best year 2025: Sh -1.538 CI[-3.034,+1.016] PF 0.646 CI[0.430,1.367] -> FAIL
+       bootstrap L=10: Sh CI[-1.058,+2.752]  PF CI[0.765,2.364]  gate4=FAIL
+       bootstrap L=60: Sh CI[-1.053,+3.671]  PF CI[0.763,3.358]  gate4=FAIL
+
+[6] Diagnostics (typical scenario)
+  [USDC] oracle (perfect foresight, gas paid): $28,924; projection-WF captures 95.2%, reactive 95.0%
+  [USDC] placebo (200 random rotation schedules, 323 rotations, same engine, minus reactive): Sharpe median -10.881 p95 -9.900; projection-WF minus reactive +0.136 at percentile 100.0
+  [USDC] forecast MAE of next-H-day realised supply APR (pp), projection vs trailing-7d vs current-APR: H3: 1.93 vs 2.36 vs 2.03; H5: 1.93 vs 2.46 vs 2.07; H7: 1.93 vs 2.55 vs 2.12; H14: 2.14 vs 2.94 vs 2.50
+  [WETH] oracle (perfect foresight, gas paid): $21,413; projection-WF captures 80.8%, reactive 74.4%
+  [WETH] placebo (200 random rotation schedules, 167 rotations, same engine, minus reactive): Sharpe median -6.079 p95 -4.673; projection-WF minus reactive +1.918 at percentile 100.0
+  [WETH] forecast MAE of next-H-day realised supply APR (pp), projection vs trailing-7d vs current-APR: H3: 1.60 vs 1.79 vs 1.37; H5: 2.16 vs 1.85 vs 1.70; H7: 2.67 vs 1.86 vs 1.90; H14: 4.55 vs 1.90 vs 2.13
+  robustness variants (combined excess over reactive):
+    typical, gas x3                                  Sh +0.378 CI[-1.857,+2.450]  PF 1.102 CI[0.645,1.965]  total $+136  gate4=FAIL
+    typical, gas x10                                 Sh -0.513 CI[-2.436,+1.589]  PF 0.860 CI[0.496,1.705]  total $-303  gate4=FAIL
+    typical, decision lag 1 day (both rules)         Sh +0.414 CI[-2.077,+2.238]  PF 1.150 CI[0.573,2.504]  total $+187  gate4=FAIL
+    typical, no gas at all (both rules, diag)        Sh +3.089 CI[+2.295,+6.515]  PF 3.517 CI[2.275,5.557]  total $+1,200  gate4=PASS
+    typical, NAIVE reactive (no self-impact awareness) Sh +13.191 CI[+8.556,+20.644]  PF 9.360 CI[4.853,24.537]  total $+7,228  gate4=PASS
+    typical, harsh liquidity block (double-count, diag) Sh +1.733 CI[-0.522,+5.072]  PF 1.586 CI[0.875,3.427]  total $+534  gate4=FAIL
+    optimistic $1M, NAIVE reactive                   Sh +17.736 CI[+12.287,+24.678]  PF 16.924 CI[7.748,54.210]  total $+29,521  gate4=PASS
+
+[7] BUG-CLASS CHECKS
+  (A) rate units: real event @24500002 rateAtTarget=1339907534 -> 4.2255% APR (expected 4.2255%) OK; all instantaneous supply APRs in [0, 800%]: True; realised daily share-price growth <= cap 2.216%/day on fresh (<2d stale) days: True (max fresh 0.6519%/day; max on stale dead markets 3.051%/day = the contract's own growing-window Simpson accrual, never held by any strategy)
+  (B) event replication: 189 real BorrowRateUpdate events across 5 tracked markets; from state at block E-1 accrued to ts(E): rateAtTarget exact integer matches 189/189, avgBorrowRate exact 189/189 (max rel err 0.00e+00)
+      path (a) events vs path (b) market(): utilisation implied by successive rateAtTarget via the update law vs market() at E-1: median |du| 8.10e-08, max 5.94e-04 over 187 pairs;  OFF-BY-ONE detector (same comparison against the POST-event block E): median |du| 4.33e-04, 57% of pairs disagree by >1e-4 (151 events' txs moved the balances);  ADJUSTMENT_SPEED re-derived by regression from events: 49.941/yr (contract: 50, n=138)
+  (C) clamp inside projection: closed form vs per-minute stepping, max rel diff 4.28e-05 over 5 cases (incl. MAX-bound hit from 190%/u=0.995 and MIN-bound hit from 0.11%/u=0.05) -> OK; e.g. rAT 4%, u 0.99, H14 -> path-mean supply APR 39.20% vs endpoint-only 82.32%
+  (D) fee sign: fee>0 on 0 market-days ([]); realised share-price APR vs start-of-day instantaneous supply APR (=borrow*u*(1-fee)): morpho_wstETH/USDC_lltv86: real 5.02% vs impl 5.01% (corr 0.854); morpho_WBTC/USDC_lltv86: real 4.90% vs impl 4.90% (corr 0.868); morpho_mTBILL/USDC_lltv98: real 40.42% vs impl 43.84% (corr 0.980); morpho_wstETH/WETH_lltv94: real 2.76% vs impl 2.69% (corr 0.766); morpho_weETH/WETH_lltv86: real 10.45% vs impl 10.49% (corr 0.894)
+  (E) look-ahead injection: venue-1 signal +25pp from day 321: first day held = 321 (expected 321, i.e. the period STARTING at the block where the signal appears; day 320 not in venue 1: True) -> OK
+  (E) projection-WF NET, decision lag -1: Sh +29.981 PF 2582.363 total $+23,118   <- PEEK (uses the period-END block state; bug-check only)
+  (E) projection-WF NET, decision lag +0: Sh +33.694 PF 2314.889 total $+22,409
+  (E) projection-WF NET, decision lag +1: Sh +28.739 PF 265.725 total $+21,735
+      peek > causal: True (a peek that is NOT better would make the causal timing suspect)
+  (F) cost sign (USDC, typical): gas min 0.0000; only on rotation days True; >0 on every rotation True; net<=gross every day True; mean gas/rotation $3.41
+  (G) lastUpdate staleness at the sampled blocks (s): aave_v3_USDC: med 84 max 1860; aave_v3_WETH: med 96 max 2280; compound_v3_USDC: med 720 max 10980; compound_v3_WETH: med 3870 max 70368; morpho_WBTC/USDC_lltv86: med 1596 max 681828; morpho_mTBILL/USDC_lltv98: med 8842368 max 37354416; morpho_weETH/WETH_lltv86: med 23442 max 2367288; morpho_wstETH/USDC_lltv86: med 1572 max 36600; morpho_wstETH/WETH_lltv94: med 14478 max 1066608
+  (H) full window 2024-02-01..2026-09-07; venue set fixed at 2024-06-01 by supply then; H walk-forward (no fixed-H headline); both books mandatory in the headline
+  (I) on-chain instantaneous supply APR vs DeFiLlama apyBase (same day): aave_v3_USDC: corr 0.996, med |diff| 0.000pp; compound_v3_USDC: corr 0.959, med |diff| 0.000pp
+
+[8] VERDICT
+  HEADLINE (typical, combined books, projection-WF MINUS reactive(ii)): Sharpe +1.829 CI[-0.050,+3.816]  PF 1.816 CI[0.988,3.153]  gate4=FAIL  fluke(quarter)=FAIL  fluke(year)=FAIL
+  [USDC] excess over reactive: Sh +0.136 CI[-1.820,+2.136] PF 1.036 CI[0.625,1.786] gate4=FAIL fluke=FAIL; ann net: WF +4.853% react +4.845% best-static +4.630% B&H +0.927%
+  [WETH] excess over reactive: Sh +1.918 CI[+1.160,+4.050] PF 2.508 CI[1.504,4.338] gate4=PASS fluke=PASS; ann net: WF +3.050% react +2.809% best-static +2.090% B&H +0.263%
+  optimistic   combined: Sh +1.929 CI[+0.511,+4.341] PF 1.757 CI[1.165,2.842] gate4=PASS fluke=PASS
+  pessimistic  combined: Sh +1.097 CI[-1.151,+3.256] PF 1.361 CI[0.743,2.901] gate4=FAIL fluke=FAIL
+  CLEARS BAR (gate 4 AND fluke on the pre-registered graded series = EXCESS over benchmark ii, headline scenario): False
+
+run finished in 39s

@@ -1,0 +1,213 @@
+======================================================================================================================
+Kinked-Curve Kink-Proximity Rate Anticipation -- Aave v3 / SparkLend / Compound v3 (USD headline; WETH + Fluid/Euler secondary)
+run started 2026-09-08 20:37:26 UTC   argv=[]
+PRE-REGISTERED: lag=1  LAMBDA=1.0  SIGMA_WIN=30 (min 10 obs)  H_HOLD=30  control(ii) K=7 H=30  tiers=[50000, 250000, 1000000, 5000000, 25000000] per book  headline=$1,000,000 typical ($50,000 alongside)  PRIMARY graded series = G_i_kink_minus_spot_k1  BOOT_L=30 B=5000 SEED=20260909
+======================================================================================================================
+
+[1] Grid, prices, panel (all on disk)
+  1310 days 2023-02-06 .. 2026-09-07; ETH 23:00 UTC first $1633 last $2472; base fee gwei p10/p50/p90 0.07/3.14/31.21
+  panel rows 17030; ok rows per venue: aave_v3_DAI=1310, aave_v3_USDC=1310, aave_v3_USDT=1303, aave_v3_WETH=1310, compound_v3_USDC=1310, compound_v3_USDT=794, compound_v3_WETH=1310, euler_v2_USDC=348, fluid_USDC=932, fluid_USDT=932, sparklend_DAI=1259, sparklend_USDT=1055, sparklend_WETH=1259
+
+[2] Gas units (REAL receipts, reused from the sibling measurement CSVs) and cost scenarios
+  aave_supply          n=  68 p25   160385 p50   172314 p75   190363  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+  aave_withdraw        n= 131 p25   166210 p50   183126 p75   259384  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+  comet_supply         n=  16 p25    94370 p50    99532 p75   111314  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+  comet_withdraw       n=  21 p25   106516 p50   150498 p75   174096  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+  aave_supply_weth     n= 361 p25   144000 p50   144046 p75   152299  [REUSED: Morpho script's measured WETH direct-call receipts]
+  aave_withdraw_weth   n= 243 p25   172644 p50   234481 p75   294496  [REUSED: Morpho script's measured WETH direct-call receipts]
+  comet_withdraw_weth  n=  23 p25    95496 p50    95862 p75   130853  [REUSED: Morpho script's measured WETH direct-call receipts]
+  comet_supply_weth    n=  16 p25    94370 p50    99532 p75   111314  [FALLBACK: comet USDC receipts (WETH direct calls too sparse)]
+  approve              n= 170 p25    55534 p50    55534 p75    55567  [REUSED: confirmed rotation script's measured USDC direct-call receipts]
+  optimistic   {'units_q': 0.25, 'basefee': 'day', 'tip_gwei': 0.0}  Aave withdraw+supply USD: median $3.33  p90 $30.36  max $180.75; approve median $0.40
+  typical      {'units_q': 0.5, 'basefee': 'day', 'tip_gwei': 1.0}  Aave withdraw+supply USD: median $4.74  p90 $31.94  max $189.35; approve median $0.66
+  pessimistic  {'units_q': 0.75, 'basefee': 'p90_30d', 'tip_gwei': 2.0}  Aave withdraw+supply USD: median $12.72  p90 $59.92  max $150.89; approve median $1.50
+
+[3] Books: contract-exact rate r_v(u), slope s_v(u), sigma_v -- from the AS-OF-DATE on-chain curve
+  aave_v3_USDC       1310d 2023-02-06..2026-09-07  curves 32 {'aave_V2': 773, 'aave_V1': 537}  u med 0.861  above-kink 0.211  r_curve med 3.82%  slope med 0.096 p90 4.984  sigma med 0.0194  penalty med 0.25pp p90 5.27pp  anchor r_obs/r_curve med 1.000 [0.996,1.000] off>5% 0.00
+  compound_v3_USDC   1310d 2023-02-06..2026-09-07  curves 10 {'comet_supply_curve': 1310}  u med 0.893  above-kink 0.405  r_curve med 3.79%  slope med 0.054 p90 3.400  sigma med 0.0149  penalty med 0.13pp p90 4.34pp  anchor r_obs/r_curve med 1.000 [1.000,1.000] off>5% 0.00
+  aave_v3_USDT       1303d 2023-02-13..2026-09-07  curves 36 {'aave_V2': 773, 'aave_V1': 530}  u med 0.800  above-kink 0.164  r_curve med 3.62%  slope med 0.090 p90 2.834  sigma med 0.0313  penalty med 0.34pp p90 8.85pp  anchor r_obs/r_curve med 1.000 [0.998,1.000] off>5% 0.00
+  sparklend_USDT     1055d 2023-10-19..2026-09-07  curves  7 {'aave_V1': 1055}  u med 0.821  above-kink 0.113  r_curve med 3.67%  slope med 0.088 p90 2.655  sigma med 0.0722  penalty med 0.86pp p90 10.34pp  anchor r_obs/r_curve med 0.988 [0.768,1.360] off>5% 0.47
+  compound_v3_USDT    794d 2024-07-06..2026-09-07  curves  6 {'comet_supply_curve': 794}  u med 0.859  above-kink 0.253  r_curve med 3.23%  slope med 0.039 p90 3.196  sigma med 0.0256  penalty med 0.12pp p90 9.96pp  anchor r_obs/r_curve med 1.000 [1.000,1.000] off>5% 0.00
+  aave_v3_DAI        1310d 2023-02-06..2026-09-07  curves 18 {'aave_V2': 773, 'aave_V1': 537}  u med 0.831  above-kink 0.187  r_curve med 3.48%  slope med 0.082 p90 6.195  sigma med 0.0272  penalty med 0.27pp p90 11.30pp  anchor r_obs/r_curve med 1.000 [0.994,1.000] off>5% 0.00
+  sparklend_DAI      1259d 2023-03-29..2026-09-07  curves 19 {'aave_V1': 953, 'fallback_flat_observed_borrow': 306}  u med 0.863  above-kink 0.029  r_curve med 4.21%  slope med 0.085 p90 0.120  sigma med 0.0099  penalty med 0.08pp p90 0.32pp  anchor r_obs/r_curve med 0.999 [0.811,1.000] off>5% 0.40
+  aave_v3_WETH       1310d 2023-02-06..2026-09-07  curves 29 {'aave_V2': 773, 'aave_V1': 537}  u med 0.820  above-kink 0.047  r_curve med 1.82%  slope med 0.044 p90 0.058  sigma med 0.0141  penalty med 0.06pp p90 0.23pp  anchor r_obs/r_curve med 1.000 [1.000,1.000] off>5% 0.00
+  sparklend_WETH     1259d 2023-03-29..2026-09-07  curves 10 {'aave_V1': 1259}  u med 0.790  above-kink 0.011  r_curve med 1.75%  slope med 0.043 p90 0.051  sigma med 0.0282  penalty med 0.12pp p90 0.36pp  anchor r_obs/r_curve med 0.999 [0.889,1.020] off>5% 0.34
+  compound_v3_WETH   1310d 2023-02-06..2026-09-07  curves  7 {'comet_supply_curve': 1310}  u med 0.799  above-kink 0.145  r_curve med 1.71%  slope med 0.022 p90 1.125  sigma med 0.0449  penalty med 0.12pp p90 2.96pp  anchor r_obs/r_curve med 1.000 [1.000,1.000] off>5% 0.00
+  fluid_USDC          932d 2024-02-19..2026-09-07  curves 27 {'fluid_v2': 791, 'fluid_v1': 141}  u med 0.809  above-kink 0.354  r_curve med 4.70%  slope med 0.122 p90 0.499  sigma med 0.0397  penalty med 0.51pp p90 2.07pp  anchor r_obs/r_curve med 0.998 [0.994,1.002] off>5% 0.00
+  euler_v2_USDC       348d 2025-09-25..2026-09-07  curves  5 {'euler_linear_kink': 348}  u med 0.810  above-kink 0.057  r_curve med 3.59%  slope med 0.099 p90 0.154  sigma med 0.0176  penalty med 0.19pp p90 1.97pp  anchor r_obs/r_curve med 1.000 [1.000,1.000] off>5% 0.00
+  fluid_USDT          932d 2024-02-19..2026-09-07  curves 27 {'fluid_v2': 791, 'fluid_v1': 141}  u med 0.782  above-kink 0.265  r_curve med 4.31%  slope med 0.112 p90 0.480  sigma med 0.0393  penalty med 0.46pp p90 1.92pp  anchor r_obs/r_curve med 0.998 [0.994,1.001] off>5% 0.00
+  book start (first period where BOTH kink and reactive signals are finite): USDC 2023-02-17, USDT 2023-02-24, DAI 2023-02-17; WETH 2023-02-17
+
+[4] USD books -- scenarios x tiers.  Arms: KINK (score) | SPOT K=1 (primary control) | REACT K=7 | EQUAL | best STATIC
+  [optimistic done, 25s]
+
+  --- typical  $50,000 per book ---
+  typical $0.05M: G_i_kink_minus_spot_k1                         Sh  +2.332 CI[ +1.015, +3.621]  PF  2.183 CI[1.362, 3.280]  ann $      +720  total $     +2559  gate4=PASS
+    OOS by year: 2023: Sh +0.96 PF 1.26 $+239; 2024: Sh +5.55 PF 3.52 $+1,867; 2025: Sh +1.84 PF 4.53 $+708; 2026: Sh -7.48 PF 0.13 $-254
+    fluke (drop best year 2024): Sh +0.921 CI[-1.044,+2.080]  PF 1.487 CI[0.725,2.677] -> FAIL; L=10: PASS  L=60: PASS
+  typical $0.05M: G_ii_kink_minus_react7                         Sh  -3.967 CI[ -5.595, -2.508]  PF  0.272 CI[0.174, 0.420]  ann $      -904  total $     -3216  gate4=FAIL
+    OOS by year: 2023: Sh -6.33 PF 0.12 $-1,367; 2024: Sh -4.59 PF 0.32 $-1,416; 2025: Sh -0.67 PF 0.73 $-118; 2026: Sh -10.11 PF 0.09 $-315
+    fluke (drop best year 2025): Sh -4.982 CI[-6.790,-3.553]  PF 0.222 CI[0.137,0.337] -> FAIL; L=10: FAIL  L=60: FAIL
+  typical $0.05M: G_iii_kink_minus_static_best                   Sh  -5.281 CI[ -7.461, -3.356]  PF  0.193 CI[0.103, 0.355]  ann $     -1140  total $     -4053  gate4=FAIL
+    OOS by year: 2023: Sh -5.37 PF 0.23 $-1,168; 2024: Sh -8.96 PF 0.06 $-2,716; 2025: Sh -5.75 PF 0.30 $-341; 2026: Sh +3.29 PF 2.58 $+171
+    fluke (drop best year 2026): Sh -6.285 CI[-8.717,-4.374]  PF 0.141 CI[0.071,0.260] -> FAIL; L=10: FAIL  L=60: FAIL
+  typical $0.05M: G_iv_kink_minus_equal                          Sh  -4.391 CI[ -6.461, -2.459]  PF  0.272 CI[0.158, 0.490]  ann $      -911  total $     -3238  gate4=FAIL
+    OOS by year: 2023: Sh -5.65 PF 0.19 $-1,197; 2024: Sh -7.38 PF 0.13 $-2,170; 2025: Sh +1.48 PF 1.27 $+80; 2026: Sh +1.07 PF 1.28 $+48
+    fluke (drop best year 2025): Sh -5.426 CI[-7.984,-3.146]  PF 0.200 CI[0.109,0.379] -> FAIL; L=10: FAIL  L=60: FAIL
+  typical $0.05M: control SPOT(K=1) minus REACT(K=7)             Sh  -5.343 CI[ -6.771, -4.068]  PF  0.103 CI[0.068, 0.159]  ann $     -1624  total $     -5775  gate4=FAIL
+  typical $0.05M: control SPOT(K=1) minus best static            Sh  -5.168 CI[ -7.295, -3.296]  PF  0.160 CI[0.083, 0.309]  ann $     -1859  total $     -6613  gate4=FAIL
+    ann NET return on capital: kink +3.900%  spot +3.420%  react +4.503%  equal +4.507%  static_best +4.660%;  rotations {'kink': 394, 'spot': 597, 'react': 160, 'equal': 6};  gas $ {'kink': 3380, 'spot': 6728, 'react': 1280, 'equal': 91}
+    best static venue per book {'USDC': 'compound_v3_USDC', 'USDT': 'aave_v3_USDT', 'DAI': 'sparklend_DAI'};  kink & spot in the same venue: USDC 0.679, USDT 0.748, DAI 0.834
+
+  --- typical  $1,000,000 per book ---
+  typical $1M: G_i_kink_minus_spot_k1                            Sh  +1.125 CI[ -0.764, +3.226]  PF  1.297 CI[0.836, 2.082]  ann $      +934  total $     +3320  gate4=FAIL
+    OOS by year: 2023: Sh +2.00 PF 1.49 $+1,133; 2024: Sh +3.56 PF 2.20 $+3,929; 2025: Sh +3.26 PF 2.14 $+1,792; 2026: Sh -6.30 PF 0.12 $-3,534
+    fluke (drop best year 2024): Sh -0.349 CI[-2.762,+2.645]  PF 0.923 CI[0.500,1.791] -> FAIL; L=10: FAIL  L=60: FAIL
+  typical $1M: G_ii_kink_minus_react7                            Sh  -3.056 CI[ -4.798, -1.125]  PF  0.527 CI[0.365, 0.790]  ann $     -2667  total $     -9486  gate4=FAIL
+    OOS by year: 2023: Sh -5.68 PF 0.29 $-4,417; 2024: Sh -0.68 PF 0.87 $-787; 2025: Sh -0.80 PF 0.85 $-441; 2026: Sh -8.15 PF 0.16 $-3,840
+    fluke (drop best year 2024): Sh -4.656 CI[-6.772,-2.131]  PF 0.369 CI[0.228,0.642] -> FAIL; L=10: FAIL  L=60: FAIL
+  typical $1M: G_iii_kink_minus_static_best                      Sh  -9.735 CI[-14.212, -6.137]  PF  0.171 CI[0.079, 0.321]  ann $    -20332  total $    -72306  gate4=FAIL
+    OOS by year: 2023: Sh -3.50 PF 0.53 $-5,180; 2024: Sh -33.79 PF 0.00 $-61,869; 2025: Sh -8.46 PF 0.21 $-10,153; 2026: Sh +5.14 PF 4.75 $+4,896
+    fluke (drop best year 2026): Sh -12.915 CI[-18.293,-9.259]  PF 0.101 CI[0.039,0.194] -> FAIL; L=10: FAIL  L=60: FAIL
+  typical $1M: G_iv_kink_minus_equal                             Sh  -6.623 CI[-10.167, -3.246]  PF  0.299 CI[0.160, 0.558]  ann $     -9395  total $    -33412  gate4=FAIL
+    OOS by year: 2023: Sh -3.69 PF 0.54 $-3,774; 2024: Sh -20.53 PF 0.00 $-31,714; 2025: Sh -0.18 PF 0.97 $-143; 2026: Sh +2.69 PF 1.88 $+2,220
+    fluke (drop best year 2026): Sh -8.737 CI[-12.679,-5.168]  PF 0.211 CI[0.102,0.413] -> FAIL; L=10: FAIL  L=60: FAIL
+  typical $1M: control SPOT(K=1) minus REACT(K=7)                Sh  -4.186 CI[ -6.166, -2.186]  PF  0.337 CI[0.208, 0.559]  ann $     -3601  total $    -12806  gate4=FAIL
+  typical $1M: control SPOT(K=1) minus best static               Sh  -9.273 CI[-13.792, -5.582]  PF  0.192 CI[0.087, 0.369]  ann $    -21266  total $    -75626  gate4=FAIL
+    ann NET return on capital: kink +3.869%  spot +3.837%  react +3.957%  equal +4.182%  static_best +4.546%;  rotations {'kink': 428, 'spot': 606, 'react': 188, 'equal': 6};  gas $ {'kink': 4606, 'spot': 7769, 'react': 1845, 'equal': 89}
+    best static venue per book {'USDC': 'compound_v3_USDC', 'USDT': 'aave_v3_USDT', 'DAI': 'sparklend_DAI'};  kink & spot in the same venue: USDC 0.704, USDT 0.830, DAI 0.845
+  [typical done, 46s]
+  [pessimistic done, 67s]
+
+[5] CAPITAL CURVE (typical): KINK minus each control by tier
+  tier      | KINK ann%  SPOT ann%  REACT ann%  EQ ann%  STATIC ann% | G_i Sh  PF  clears | G_ii Sh  PF  clears | rot kink/spot/react
+  $ 0.05M   |   +3.900    +3.420     +4.503   +4.507     +4.660   |  +2.33  2.18 FAIL   |  -3.97  0.27 FAIL   | 394/597/160
+  $ 0.25M   |   +4.028    +3.968     +4.288   +4.377     +4.638   |  +1.14  1.34 FAIL   |  -5.48  0.28 FAIL   | 430/610/183
+  $ 1.00M   |   +3.869    +3.837     +3.957   +4.182     +4.546   |  +1.13  1.30 FAIL   |  -3.06  0.53 FAIL   | 428/606/188
+  $ 5.00M   |   +3.597    +3.485     +3.539   +3.807     +4.280   |  +4.02  2.76 PASS   |  +1.95  1.51 FAIL   | 418/585/188
+  $25.00M   |   +2.858    +2.705     +2.796   +3.356     +3.933   |  +4.38  4.34 FAIL   |  +1.66  1.49 FAIL   | 286/380/143
+  other scenarios at the headline tier: optimistic: G_i Sh +1.03 PF 1.27 FAIL; typical: G_i Sh +1.13 PF 1.30 FAIL; pessimistic: G_i Sh +1.76 PF 1.48 FAIL
+
+[6] SECONDARY: WETH book (typical, $1,000,000 and $50,000) -- reported separately
+  WETH typical $1M: G_i_kink_minus_spot_k1                       Sh  -0.441 CI[ -1.611, +1.152]  PF  0.852 CI[0.512, 1.434]  ann $      -166  total $      -591  gate4=FAIL
+    OOS by year: 2023: Sh +0.77 PF 1.27 $+158; 2024: Sh -0.10 PF 0.97 $-43; 2025: Sh -1.58 PF 0.50 $-714; 2026: Sh +0.04 PF 1.02 $+7
+    fluke (drop best year 2023): Sh -0.676 CI[-1.788,+0.826]  PF 0.780 CI[0.468,1.294] -> FAIL
+  WETH typical $1M: G_ii_kink_minus_react7                       Sh  +0.124 CI[ -1.137, +1.228]  PF  1.048 CI[0.669, 1.638]  ann $       +71  total $      +252  gate4=FAIL
+    OOS by year: 2023: Sh +1.11 PF 1.72 $+406; 2024: Sh +0.38 PF 1.14 $+312; 2025: Sh -2.30 PF 0.45 $-1,122; 2026: Sh +2.59 PF 2.81 $+656
+    fluke (drop best year 2026): Sh -0.230 CI[-1.620,+0.862]  PF 0.918 CI[0.584,1.430] -> FAIL
+  WETH typical $1M: G_iii_kink_minus_static_best                 Sh  +1.907 CI[ -0.963, +4.302]  PF  1.697 CI[0.762, 3.015]  ann $      +671  total $     +2386  gate4=FAIL
+    OOS by year: 2023: Sh +0.69 PF 1.38 $+244; 2024: Sh -3.46 PF 0.40 $-927; 2025: Sh +3.79 PF 2.33 $+1,271; 2026: Sh +7.01 PF 7.28 $+1,799
+    fluke (drop best year 2026): Sh +0.599 CI[-3.216,+2.724]  PF 1.187 CI[0.384,2.085] -> FAIL
+  WETH typical $1M: G_iv_kink_minus_equal                        Sh  +4.124 CI[ +2.041, +7.330]  PF  2.452 CI[1.578, 3.969]  ann $     +1976  total $     +7026  gate4=PASS
+    OOS by year: 2023: Sh +4.89 PF 3.12 $+2,672; 2024: Sh +3.40 PF 2.00 $+1,906; 2025: Sh +2.70 PF 1.60 $+820; 2026: Sh +8.02 PF 6.28 $+1,628
+    fluke (drop best year 2026): Sh +3.663 CI[+1.359,+6.825]  PF 2.192 CI[1.344,3.502] -> PASS
+  WETH typical $1M: control SPOT(K=1) minus REACT(K=7)           Sh  +0.473 CI[ -0.994, +1.583]  PF  1.218 CI[0.709, 1.939]  ann $      +237  total $      +843  gate4=FAIL
+  WETH typical $1M: control SPOT(K=1) minus best static          Sh  +1.763 CI[ -0.778, +3.760]  PF  1.589 CI[0.811, 2.634]  ann $      +837  total $     +2978  gate4=FAIL
+    ann NET return on capital: kink +3.015%  spot +3.032%  react +3.008%  equal +2.818%  static_best +2.948%;  rotations {'kink': 211, 'spot': 272, 'react': 102, 'equal': 2};  gas $ {'kink': 1750, 'spot': 1901, 'react': 801, 'equal': 50}
+    best static venue per book {'WETH': 'aave_v3_WETH'};  kink & spot in the same venue: WETH 0.751
+  WETH typical $0.05M: G_i_kink_minus_spot_k1                    Sh  +1.362 CI[ -0.195, +2.902]  PF  1.779 CI[0.910, 3.159]  ann $      +126  total $      +449  gate4=FAIL
+    OOS by year: 2023: Sh +0.53 PF 1.26 $+24; 2024: Sh +3.78 PF 3.45 $+500; 2025: Sh -0.67 PF 0.72 $-67; 2026: Sh -0.59 PF 0.82 $-8
+    fluke (drop best year 2024): Sh -0.283 CI[-1.431,+1.488]  PF 0.864 CI[0.409,1.849] -> FAIL
+  WETH typical $0.05M: G_ii_kink_minus_react7                    Sh  -1.214 CI[ -2.200, -0.235]  PF  0.602 CI[0.369, 0.916]  ann $       -93  total $      -330  gate4=FAIL
+    OOS by year: 2023: Sh -1.78 PF 0.46 $-103; 2024: Sh -0.54 PF 0.85 $-46; 2025: Sh -2.02 PF 0.33 $-194; 2026: Sh +0.87 PF 1.31 $+13
+    fluke (drop best year 2026): Sh -1.418 CI[-2.479,-0.310]  PF 0.563 CI[0.333,0.889] -> FAIL
+  WETH typical $0.05M: G_iii_kink_minus_static_best              Sh  -1.678 CI[ -3.072, -0.238]  PF  0.586 CI[0.382, 0.933]  ann $      -116  total $      -414  gate4=FAIL
+    OOS by year: 2023: Sh +0.11 PF 1.03 $+6; 2024: Sh -1.85 PF 0.67 $-135; 2025: Sh -3.13 PF 0.16 $-288; 2026: Sh +0.15 PF 1.04 $+3
+    fluke (drop best year 2026): Sh -1.907 CI[-3.467,-0.327]  PF 0.548 CI[0.347,0.910] -> FAIL
+  WETH typical $0.05M: G_iv_kink_minus_equal                     Sh  -0.570 CI[ -1.940, +0.979]  PF  0.821 CI[0.499, 1.326]  ann $       -38  total $      -135  gate4=FAIL
+    OOS by year: 2023: Sh -0.26 PF 0.93 $-17; 2024: Sh -1.15 PF 0.75 $-64; 2025: Sh -1.33 PF 0.48 $-117; 2026: Sh +4.82 PF 2.55 $+63
+    fluke (drop best year 2026): Sh -0.937 CI[-2.462,+0.547]  PF 0.722 CI[0.417,1.174] -> FAIL
+  WETH typical $0.05M: control SPOT(K=1) minus REACT(K=7)        Sh  -2.498 CI[ -3.656, -1.335]  PF  0.381 CI[0.234, 0.615]  ann $      -219  total $      -779  gate4=FAIL
+  WETH typical $0.05M: control SPOT(K=1) minus best static       Sh  -3.008 CI[ -4.841, -1.274]  PF  0.383 CI[0.227, 0.680]  ann $      -243  total $      -863  gate4=FAIL
+    ann NET return on capital: kink +2.757%  spot +2.505%  react +2.943%  equal +2.833%  static_best +2.990%;  rotations {'kink': 133, 'spot': 221, 'react': 73, 'equal': 2};  gas $ {'kink': 621, 'spot': 1233, 'react': 371, 'equal': 50}
+    best static venue per book {'WETH': 'compound_v3_WETH'};  kink & spot in the same venue: WETH 0.733
+
+[7] SHORT-SPAN VARIANT: USDC/USDT books with Fluid + Euler v2 added (quarterly OOS; typical; from the first short-venue day)
+  start 2024-02-20 (first day a Fluid/Euler venue exists + lag)
+  variant typical $1M: G_i_kink_minus_spot_k1                    Sh  -0.384 CI[ -1.818, +2.353]  PF  0.909 CI[0.636, 1.761]  ann $      -262  total $      -666  gate4=FAIL
+    OOS by quarter: 2024Q1: Sh -6.56 PF 0.34 $-1,388; 2024Q2: Sh +2.44 PF 3.02 $+315; 2024Q3: Sh -4.67 PF 0.24 $-144; 2024Q4: Sh +0.82 PF 1.16 $+182; 2025Q1: Sh +5.57 PF 7.07 $+616; 2025Q2: Sh +7.54 PF 10.01 $+496; 2025Q3: Sh +4.68 PF 2.33 $+799; 2025Q4: Sh -3.32 PF 0.58 $-500; 2026Q1: Sh -7.44 PF 0.12 $-553; 2026Q2: Sh -5.51 PF 0.13 $-907; 2026Q3: Sh +5.26 PF 3.87 $+419
+    fluke (drop best quarter 2025Q2): Sh -0.712 CI[-2.226,+2.010]  PF 0.840 CI[0.583,1.611] -> FAIL
+  variant typical $1M: G_ii_kink_minus_react7                    Sh  -1.652 CI[ -2.595, +0.639]  PF  0.666 CI[0.526, 1.152]  ann $     -1182  total $     -3012  gate4=FAIL
+    OOS by quarter: 2024Q1: Sh -10.11 PF 0.16 $-2,246; 2024Q2: Sh -3.86 PF 0.00 $-178; 2024Q3: Sh -5.22 PF 0.22 $-276; 2024Q4: Sh -0.97 PF 0.84 $-240; 2025Q1: Sh +0.58 PF 1.14 $+68; 2025Q2: Sh +8.37 PF 6.57 $+564; 2025Q3: Sh +1.84 PF 1.35 $+295; 2025Q4: Sh -4.91 PF 0.39 $-682; 2026Q1: Sh -2.34 PF 0.65 $-210; 2026Q2: Sh -2.11 PF 0.56 $-412; 2026Q3: Sh +4.05 PF 2.29 $+305
+    fluke (drop best quarter 2025Q2): Sh -2.087 CI[-3.020,+0.049]  PF 0.599 CI[0.474,1.011] -> FAIL
+  variant typical $1M: G_iii_kink_minus_static_best              Sh  -9.726 CI[-15.539, -5.368]  PF  0.187 CI[0.070, 0.390]  ann $    -22273  total $    -56750  gate4=FAIL
+    OOS by quarter: 2024Q1: Sh -7.95 PF 0.34 $-3,335; 2024Q2: Sh -85.67 PF 0.00 $-24,896; 2024Q3: Sh -68.56 PF 0.00 $-11,561; 2024Q4: Sh -39.08 PF 0.00 $-16,795; 2025Q1: Sh -25.39 PF 0.00 $-8,416; 2025Q2: Sh +2.31 PF 1.40 $+377; 2025Q3: Sh -0.91 PF 0.82 $-146; 2025Q4: Sh +20.92 PF 20.47 $+4,477; 2026Q1: Sh +12.95 PF 5.76 $+2,233; 2026Q2: Sh +4.74 PF 5.26 $+1,524; 2026Q3: Sh -4.53 PF 0.00 $-212
+    fluke (drop best quarter 2025Q4): Sh -11.689 CI[-18.075,-7.682]  PF 0.120 CI[0.039,0.236] -> FAIL
+  variant typical $1M: G_iv_kink_minus_equal                     Sh  -6.592 CI[-12.502, -1.253]  PF  0.397 CI[0.177, 0.844]  ann $    -11170  total $    -28460  gate4=FAIL
+    OOS by quarter: 2024Q1: Sh -28.29 PF 0.05 $-6,368; 2024Q2: Sh -51.80 PF 0.00 $-9,446; 2024Q3: Sh -88.84 PF 0.00 $-7,698; 2024Q4: Sh -42.57 PF 0.00 $-14,238; 2025Q1: Sh -26.33 PF 0.02 $-6,932; 2025Q2: Sh +0.60 PF 1.08 $+83; 2025Q3: Sh +12.81 PF 8.51 $+1,773; 2025Q4: Sh +18.50 PF 11.24 $+3,455; 2026Q1: Sh +30.67 PF 39.12 $+2,235; 2026Q2: Sh +13.70 PF 17.71 $+4,692; 2026Q3: Sh +71.48 PF inf $+3,984
+    fluke (drop best quarter 2026Q3): Sh -8.147 CI[-14.687,-3.015]  PF 0.313 CI[0.128,0.641] -> FAIL
+  variant typical $1M: control SPOT(K=1) minus REACT(K=7)        Sh  -1.543 CI[ -2.862, +0.089]  PF  0.677 CI[0.485, 1.025]  ann $      -921  total $     -2346  gate4=FAIL
+  variant typical $1M: control SPOT(K=1) minus best static       Sh  -9.275 CI[-15.538, -5.158]  PF  0.220 CI[0.078, 0.425]  ann $    -22011  total $    -56084  gate4=FAIL
+    ann NET return on capital: kink +4.164%  spot +4.177%  react +4.223%  equal +4.722%  static_best +5.278%;  rotations {'kink': 335, 'spot': 398, 'react': 119, 'equal': 4};  gas $ {'kink': 1930, 'spot': 2345, 'react': 671, 'equal': 232}
+    best static venue per book {'USDC': 'fluid_USDC', 'USDT': 'fluid_USDT'};  kink & spot in the same venue: USDC 0.755, USDT 0.774
+  variant typical $25M: G_i_kink_minus_spot_k1                   Sh -10.621 CI[-16.424, -6.057]  PF  0.135 CI[0.034, 0.313]  ann $   -264603  total $   -674194  gate4=FAIL
+    OOS by quarter: 2024Q1: Sh -6.37 PF 0.43 $-17,481; 2024Q2: Sh -101.88 PF 0.00 $-216,772; 2024Q3: Sh -89.42 PF 0.00 $-166,957; 2024Q4: Sh -34.72 PF 0.00 $-208,249; 2025Q1: Sh -17.30 PF 0.01 $-126,280; 2025Q2: Sh +4.16 PF 5.71 $+4,992; 2025Q3: Sh +14.26 PF 18.19 $+53,598; 2025Q4: Sh +1.50 PF 1.35 $+2,709; 2026Q1: Sh -2.11 PF 0.60 $-2,121; 2026Q2: Sh -5.01 PF 0.23 $-8,795; 2026Q3: Sh +7.61 PF 18.47 $+11,162
+    fluke (drop best quarter 2025Q3): Sh -13.068 CI[-19.060,-9.107]  PF 0.062 CI[0.017,0.118] -> FAIL
+  variant typical $25M: G_ii_kink_minus_react7                   Sh  +1.117 CI[ -1.102, +5.844]  PF  1.342 CI[0.729, 4.686]  ann $    +11979  total $    +30521  gate4=FAIL
+    OOS by quarter: 2024Q1: Sh -11.67 PF 0.07 $-38,098; 2024Q2: Sh +nan PF nan $+0; 2024Q3: Sh +1.99 PF 165.90 $+763; 2024Q4: Sh +nan PF nan $+0; 2025Q1: Sh +6.21 PF 4.99 $+17,472; 2025Q2: Sh +6.50 PF 5.79 $+8,469; 2025Q3: Sh +15.39 PF 10.57 $+49,970; 2025Q4: Sh -0.98 PF 0.84 $-2,194; 2026Q1: Sh +0.81 PF 1.17 $+1,058; 2026Q2: Sh -7.90 PF 0.07 $-15,643; 2026Q3: Sh +9.35 PF 16.96 $+8,725
+    fluke (drop best quarter 2025Q3): Sh -0.856 CI[-2.553,+3.178]  PF 0.769 CI[0.434,2.763] -> FAIL
+  variant typical $25M: G_iii_kink_minus_static_best             Sh -16.748 CI[-23.107,-12.119]  PF  0.054 CI[0.020, 0.116]  ann $   -826236  total $  -2105205  gate4=FAIL
+    OOS by quarter: 2024Q1: Sh -51.03 PF 0.00 $-195,250; 2024Q2: Sh -70.31 PF 0.00 $-516,263; 2024Q3: Sh -84.45 PF 0.00 $-357,682; 2024Q4: Sh -39.94 PF 0.00 $-427,452; 2025Q1: Sh -34.71 PF 0.00 $-285,093; 2025Q2: Sh -42.09 PF 0.00 $-163,482; 2025Q3: Sh -19.13 PF 0.05 $-123,355; 2025Q4: Sh -0.42 PF 0.95 $-1,529; 2026Q1: Sh -0.49 PF 0.94 $-1,138; 2026Q2: Sh -5.25 PF 0.27 $-75,415; 2026Q3: Sh +34.31 PF 57.11 $+41,455
+    fluke (drop best quarter 2026Q3): Sh -18.687 CI[-25.627,-14.172]  PF 0.035 CI[0.011,0.068] -> FAIL
+  variant typical $25M: G_iv_kink_minus_equal                    Sh -17.544 CI[-23.989,-13.233]  PF  0.049 CI[0.017, 0.103]  ann $   -625656  total $  -1594138  gate4=FAIL
+    OOS by quarter: 2024Q1: Sh -34.93 PF 0.00 $-158,582; 2024Q2: Sh -118.05 PF 0.00 $-426,283; 2024Q3: Sh -86.61 PF 0.00 $-260,654; 2024Q4: Sh -54.05 PF 0.00 $-321,492; 2025Q1: Sh -39.44 PF 0.00 $-182,098; 2025Q2: Sh -42.42 PF 0.00 $-111,342; 2025Q3: Sh -11.32 PF 0.26 $-70,604; 2025Q4: Sh -3.14 PF 0.66 $-10,480; 2026Q1: Sh -21.31 PF 0.06 $-31,002; 2026Q2: Sh -6.75 PF 0.23 $-43,579; 2026Q3: Sh +36.47 PF 55.51 $+21,979
+    fluke (drop best quarter 2026Q3): Sh -19.414 CI[-26.508,-14.957]  PF 0.036 CI[0.010,0.077] -> FAIL
+  variant typical $25M: control SPOT(K=1) minus REACT(K=7)       Sh +10.842 CI[ +7.487,+17.041]  PF  8.100 CI[4.918,32.809]  ann $   +276582  total $   +704715  gate4=PASS
+  variant typical $25M: control SPOT(K=1) minus best static      Sh -14.919 CI[-20.405,-10.761]  PF  0.080 CI[0.033, 0.163]  ann $   -561633  total $  -1431011  gate4=FAIL
+    ann NET return on capital: kink +2.575%  spot +3.104%  react +2.551%  equal +3.827%  static_best +4.228%;  rotations {'kink': 167, 'spot': 193, 'react': 76, 'equal': 4};  gas $ {'kink': 946, 'spot': 885, 'react': 321, 'equal': 231}
+    best static venue per book {'USDC': 'aave_v3_USDC', 'USDT': 'aave_v3_USDT'};  kink & spot in the same venue: USDC 0.885, USDT 0.450
+
+[8] DIAGNOSTICS (typical, $1,000,000 per book, USD books) -- never used to pick the headline
+  LAMBDA sensitivity (LAMBDA=0 is the spot control itself -> G_i identically 0):
+    LAMBDA=0.25                                          G_i Sh +2.01 CI[+0.13,+3.84] PF 1.87 CI[1.04,3.37] FAIL | G_ii Sh -2.80 CI[-4.46,-1.24] PF 0.52 FAIL | ann kink +3.880% spot +3.837% react +3.957%  rot 560/606
+    LAMBDA=0.5                                           G_i Sh +1.26 CI[-0.42,+2.99] PF 1.37 CI[0.90,2.14] FAIL | G_ii Sh -3.21 CI[-5.04,-1.28] PF 0.49 FAIL | ann kink +3.866% spot +3.837% react +3.957%  rot 502/606
+    LAMBDA=2.0                                           G_i Sh +0.17 CI[-2.19,+2.97] PF 1.04 CI[0.61,1.82] FAIL | G_ii Sh -3.40 CI[-5.12,-1.28] PF 0.49 FAIL | ann kink +3.843% spot +3.837% react +3.957%  rot 373/606
+    LAMBDA=4.0                                           G_i Sh -0.61 CI[-3.05,+2.74] PF 0.88 CI[0.48,1.63] FAIL | G_ii Sh -3.49 CI[-5.43,-1.12] PF 0.46 FAIL | ann kink +3.811% spot +3.837% react +3.957%  rot 308/606
+  H_HOLD sensitivity:
+    H_HOLD=7                                             G_i Sh +1.15 CI[-0.76,+3.23] PF 1.30 CI[0.84,2.09] FAIL | G_ii Sh -3.17 CI[-4.95,-1.26] PF 0.51 FAIL | ann kink +3.871% spot +3.839% react +3.964%  rot 418/598
+    H_HOLD=90                                            G_i Sh +1.18 CI[-0.70,+3.25] PF 1.31 CI[0.85,2.10] FAIL | G_ii Sh -3.04 CI[-4.79,-1.09] PF 0.53 FAIL | ann kink +3.868% spot +3.835% react +3.957%  rot 430/610
+  grading / cost robustness:
+    grading: NO self-impact haircut                      G_i Sh -3.09 CI[-4.67,-1.21] PF 0.47 CI[0.30,0.75] FAIL | G_ii Sh -6.34 CI[-7.97,-4.55] PF 0.22 FAIL | ann kink +4.913% spot +5.009% react +5.132%  rot 428/606
+    grading: snapshot-rate proxy (r_obs/365)             G_i Sh -0.04 CI[-1.62,+1.85] PF 0.99 CI[0.63,1.60] FAIL | G_ii Sh -2.28 CI[-3.95,-0.77] PF 0.56 FAIL | ann kink +3.861% spot +3.862% react +3.957%  rot 428/606
+    gas x3                                               G_i Sh +2.25 CI[+0.34,+4.09] PF 1.72 CI[1.08,2.73] FAIL | G_ii Sh -3.82 CI[-5.42,-2.17] PF 0.44 FAIL | ann kink +3.788% spot +3.697% react +3.929%  rot 424/602
+    gas x10                                              G_i Sh +3.07 CI[+1.37,+4.54] PF 2.48 CI[1.46,4.00] FAIL | G_ii Sh -3.82 CI[-5.03,-2.78] PF 0.34 FAIL | ann kink +3.562% spot +3.232% react +3.849%  rot 398/581
+    score level = observed r_obs (slope term unchanged)  G_i Sh +2.37 CI[+0.25,+4.69] PF 1.67 CI[1.05,2.76] FAIL | G_ii Sh -1.94 CI[-3.65,-0.06] PF 0.66 FAIL | ann kink +3.904% spot +3.837% react +3.957%  rot 417/606
+    decision lag 0 (state at the period-start block)     G_i Sh +0.53 CI[-1.48,+2.65] PF 1.13 CI[0.71,1.78] FAIL | G_ii Sh -2.68 CI[-4.64,-0.57] PF 0.58 FAIL | ann kink +3.928% spot +3.913% react +4.002%  rot 428/606
+    decision lag 2                                       G_i Sh +1.08 CI[-0.72,+3.05] PF 1.28 CI[0.85,1.98] FAIL | G_ii Sh -2.81 CI[-4.49,-0.92] PF 0.55 FAIL | ann kink +3.860% spot +3.831% react +3.949%  rot 427/604
+  mechanism: forward 30-day realised supply APR minus today's r_curve, regressed on the fragility term s*sigma (pooled USD venues):
+    n=8061 venue-days: beta = -0.241 (corr -0.478); implied LAMBDA = +0.241 vs pre-registered 1.0; mean forward 30d change: above kink -1.80pp (n=1579) vs below +0.38pp (n=6482); MAE of the 30d-forward rate: spot 1.38pp vs kink score 2.36pp
+  oracle (perfect next-day foresight, gas paid) minus SPOT: $+25,153; KINK minus SPOT $+3,320
+  cross-stable 7-venue book (NO swap cost, NO principal-price exposure; upper bound only): G_i Sh +3.60 CI[+0.28,+7.58] PF 2.88 FAIL; ann kink +2.795% spot +2.393% react +2.482%; rot {'kink': 232, 'spot': 301, 'react': 94, 'equal': 4}
+  USDC: G_i by year {2023: -248.12639486074704, 2024: -983.4479295176495, 2025: 65.45039161946312, 2026: -951.3023294007698}; time in venue KINK {'aave_v3_USDC': 0.483, 'compound_v3_USDC': 0.508} SPOT {'aave_v3_USDC': 0.463, 'compound_v3_USDC': 0.528}
+  USDT: G_i by year {2023: 410.7997174106522, 2024: 0.0, 2025: 1444.2161739837752, 2026: -1364.1117964887878}; time in venue KINK {'aave_v3_USDT': 0.339, 'sparklend_USDT': 0.473, 'compound_v3_USDT': 0.175} SPOT {'aave_v3_USDT': 0.314, 'sparklend_USDT': 0.549, 'compound_v3_USDT': 0.124}
+  DAI: G_i by year {2023: 970.7297415532132, 2024: 4912.730002451688, 2025: 282.0700645902279, 2026: -1219.0007433975486}; time in venue KINK {'aave_v3_DAI': 0.207, 'sparklend_DAI': 0.785} SPOT {'aave_v3_DAI': 0.357, 'sparklend_DAI': 0.634}
+
+[9] BUG-CLASS CHECKS
+  (a) curve look-ahead: distinct curves used == distinct in panel for every venue: True; aave_v3_USDC: 32/32 curves, score differs on 100% of days if the curve were frozen at the last day, first change 2023-05-22 slope used 0.052 = new 0.052 (old would be 0.060); compound_v3_USDC: 10/10 curves, score differs on 63% of days if the curve were frozen at the last day, first change 2023-05-31 slope used 0.034 = new 0.034 (old would be 0.032); aave_v3_USDT: 36/36 curves, score differs on 100% of days if the curve were frozen at the last day, first change 2023-05-22 slope used 0.068 = new 0.068 (old would be 0.060); sparklend_USDT: 7/7 curves, score differs on 91% of days if the curve were frozen at the last day, first change 2024-06-05 slope used 3.075 = new 3.075 (old would be 4.033); compound_v3_USDT: 6/6 curves, score differs on 38% of days if the curve were frozen at the last day, first change 2024-08-06 slope used 0.052 = new 0.052 (old would be 0.059); aave_v3_DAI: 18/18 curves, score differs on 81% of days if the curve were frozen at the last day, first change 2023-08-28 slope used 0.079 = new 0.079 (old would be 0.071); sparklend_DAI: 19/19 curves, score differs on 70% of days if the curve were frozen at the last day, first change 2023-06-19 slope used 0.034 = new 0.034 (old would be 0.011)
+  (b) off-by-one: Aave accrual identity index == liq_index_stored*(1+r_obs*(ts-last_update)/SPY) max rel err 6.7e-16 -> True; on venue-days with NO interaction between blocks the realised growth equals r_obs[t]*dt/SPY: sparklend_USDT n=126 max rel err 6.6e-04, compound_v3_USDT n=2 max rel err 5.2e-05, sparklend_DAI n=32 max rel err 9.6e-05, sparklend_WETH n=39 max rel err 1.6e-04 -> True; fwd vs bwd corr: aave_v3_USDC 0.857/0.835, compound_v3_USDC 0.923/0.890, aave_v3_USDT 0.749/0.836, sparklend_USDT 0.858/0.892, compound_v3_USDT 0.742/0.675, aave_v3_DAI 0.790/0.753, sparklend_DAI 0.999/0.996, aave_v3_WETH 0.765/0.713, sparklend_WETH 0.219/0.138, compound_v3_WETH 0.770/0.708
+  (c) ok==False rows treated as missing (u NaN, score NaN, never enters exists): True; fluid_USDC 378 rows (raw u==0 on 2), euler_v2_USDC 962 rows (raw u==0 on 1), aave_v3_USDT 7 rows (raw u==0 on 0), sparklend_USDT 255 rows (raw u==0 on 0), compound_v3_USDT 516 rows (raw u==0 on 8), fluid_USDT 378 rows (raw u==0 on 2), sparklend_DAI 51 rows (raw u==0 on 22), sparklend_WETH 51 rows (raw u==0 on 22)
+  (d) cost sign: gas min 0.0000; only on rotation days True; >0 on every rotation True; net<=gross every day True; cost-free $+417,324 >= costed $+412,718; mean gas/rotation $10.76 -> True
+  (e) control arms run and graded regardless: {'spot_k1': True, 'react7': True, 'static_best': True, 'equal': True} -> True
+  (f) look-ahead injection (+25pp on compound_v3_USDC score from day 500): positions first differ on day 501 (must be >= 501); held two days later: compound_v3_USDC -> OK
+  (g) decision lag -1: KINK net $+417,167 Sh +47.78 | G_i $-5,111 Sh -1.68 PF 0.67   <- PEEK (period-END state; bug-check only)
+  (g) decision lag +0: KINK net $+419,006 Sh +47.63 | G_i $+1,497 Sh +0.53 PF 1.13
+  (g) decision lag +1: KINK net $+412,719 Sh +48.62 | G_i $+3,320 Sh +1.13 PF 1.30
+  (g) decision lag +2: KINK net $+411,810 Sh +49.25 | G_i $+3,137 Sh +1.08 PF 1.28
+      peek > causal on the KINK net: True (a peek that is NOT better would make the timing suspect)
+  (h) independent P&L recompute from the raw panel: engine $+412,718.19 vs recomputed $+412,718.19 (rel diff 2.96e-15)
+      excess identity (G_i == sum_books kink-spot): True -> True
+  (i) grading haircut == nv.VState.haircut (max |diff| 0.0e+00); analytic slope == numerical d/du of nv.supply_eval off the kink (max rel 9.9e-11) -> True
+  (j) window 2023-02-06..2026-09-07 (1310 grid days, 1298 live headline days, years ['2023', '2024', '2025', '2026']); penalty sign: score <= rate on every day True
+
+[10] VERDICT
+  HEADLINE (typical, $1,000,000 per book, USD books, PRIMARY = G_i_kink_minus_spot_k1): Sharpe +1.125 CI[-0.764,+3.226]  PF 1.297 CI[0.836,2.082]  gate4=FAIL  fluke(drop 2024)=FAIL
+  G_ii_kink_minus_react7          : Sharpe -3.056 CI[-4.798,-1.125]  PF 0.527 CI[0.365,0.790]  gate4=FAIL fluke=FAIL
+  G_iii_kink_minus_static_best    : Sharpe -9.735 CI[-14.212,-6.137]  PF 0.171 CI[0.079,0.321]  gate4=FAIL fluke=FAIL
+  G_iv_kink_minus_equal           : Sharpe -6.623 CI[-10.167,-3.246]  PF 0.299 CI[0.160,0.558]  gate4=FAIL fluke=FAIL
+  $50,000 alongside: Sharpe +2.332 CI[+1.015,+3.621]  PF 2.183 CI[1.362,3.280]  FAIL
+  ECONOMICS (headline): KINK +3.869% p.a. net vs SPOT +3.837% vs REACT +3.957% vs EQUAL +4.182% vs best static +4.546%
+  verdict: no edge: KINK beats neither the K=1 spot control nor the K=7 reactive rule on gate 4 + fluke
+  CLEARS BAR (gate 4 AND fluke on the PRE-REGISTERED primary series G_i_kink_minus_spot_k1 at typical $1,000,000): False
+  bug-class checks: {'a_ok': True, 'b_ok': True, 'c_ok': True, 'd_ok': True, 'e_ok': True, 'f_ok': True, 'h_excess_identity_ok': True, 'h_ok': True, 'i_ok': True}
+
+run finished in 123s

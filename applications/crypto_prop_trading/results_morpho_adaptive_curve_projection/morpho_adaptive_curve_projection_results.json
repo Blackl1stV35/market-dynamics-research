@@ -1,0 +1,4095 @@
+{
+ "candidate": "Forward-Projected Adaptive-Curve Lending Rate (Morpho Blue AdaptiveCurveIRM) vs reactive trailing-7d rotation",
+ "run_utc": "2026-09-08 09:50:02.599224+00:00",
+ "preregistered": {
+  "N_USDC": 3,
+  "N_WETH": 2,
+  "H_SET": [
+   3,
+   5,
+   7,
+   14
+  ],
+  "WF_MIN_DAYS": 60,
+  "H_DEFAULT": 7,
+  "K_MEAN": 7,
+  "H_MIN_DAYS_REACTIVE": 30,
+  "DECISION_LAG": 0,
+  "BOOT_L": 30,
+  "BOOT_B": 5000,
+  "SEED": 20260908,
+  "headline": "typical",
+  "oos": "calendar quarter (secondary: year)"
+ },
+ "universe": {
+  "selection_date": "2024-06-01",
+  "selection_block": 20000120,
+  "usdc": [
+   {
+    "id": "0xb323495f7e4148be5643a4ea4a8221eef163e4bccfdedc2a6f4696baacbc86cc",
+    "block": 18925910,
+    "ts": 1704273719,
+    "loanToken": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "collateralToken": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+    "oracle": "0x48f7e36eb6b826b2df4b2e630b62cd25e89e40e2",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 860000000000000000,
+    "token": "USDC",
+    "supply": 46710695.713981,
+    "borrow": 42590158.451593,
+    "fee": 0.0,
+    "last_update": 1717273163,
+    "collateral_symbol": "wstETH",
+    "label": "morpho_wstETH/USDC_lltv86"
+   },
+   {
+    "id": "0x3a85e619751152991742810df6ec69ce473daef99e28a64ab2340d7b7ccfee49",
+    "block": 19025154,
+    "ts": 1705476971,
+    "loanToken": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "collateralToken": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+    "oracle": "0xdddd770badd886df3864029e4b377b5f6a2b6b83",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 860000000000000000,
+    "token": "USDC",
+    "supply": 17289209.292462,
+    "borrow": 15739072.92468,
+    "fee": 0.0,
+    "last_update": 1717268423,
+    "collateral_symbol": "WBTC",
+    "label": "morpho_WBTC/USDC_lltv86"
+   },
+   {
+    "id": "0xbe4c211adca4400078db69af91ea0df98401adb5959510ae99edd06fee5146f7",
+    "block": 19427703,
+    "ts": 1710351815,
+    "loanToken": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "collateralToken": "0xdd629e5241cbc5919847783e6c96b2de4754e438",
+    "oracle": "0x6e8f5b2df218443e87fe8aa9811e6956716dde88",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 980000000000000000,
+    "token": "USDC",
+    "supply": 1267180.761345,
+    "borrow": 837325.639794,
+    "fee": 0.0,
+    "last_update": 1717010099,
+    "collateral_symbol": "mTBILL",
+    "label": "morpho_mTBILL/USDC_lltv98"
+   }
+  ],
+  "weth": [
+   {
+    "id": "0xc54d7acf14de29e0e5527cabd7a576506870346a78a11a6762e2cca66322ec41",
+    "block": 18919623,
+    "ts": 1704197615,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+    "oracle": "0x2a01eb9496094da03c4e364def50f5ad1280ad72",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 945000000000000000,
+    "token": "WETH",
+    "supply": 11690.484007958405,
+    "borrow": 9760.241254217057,
+    "fee": 0.0,
+    "last_update": 1717272671,
+    "collateral_symbol": "wstETH",
+    "label": "morpho_wstETH/WETH_lltv94"
+   },
+   {
+    "id": "0x698fe98247a40c5771537b5786b2f3f9d78eb487b4ce4d75533cd0e94d88a115",
+    "block": 19119855,
+    "ts": 1706624099,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+    "oracle": "0x3fa58b74e9a8ea8768eb33c8453e9c2ed089a40a",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 860000000000000000,
+    "token": "WETH",
+    "supply": 6480.776989823147,
+    "borrow": 3850.1681579175397,
+    "fee": 0.0,
+    "last_update": 1717273979,
+    "collateral_symbol": "weETH",
+    "label": "morpho_weETH/WETH_lltv86"
+   }
+  ],
+  "all_usdc_at_selection": [
+   {
+    "id": "0xb323495f7e4148be5643a4ea4a8221eef163e4bccfdedc2a6f4696baacbc86cc",
+    "block": 18925910,
+    "ts": 1704273719,
+    "loanToken": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "collateralToken": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+    "oracle": "0x48f7e36eb6b826b2df4b2e630b62cd25e89e40e2",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 860000000000000000,
+    "token": "USDC",
+    "supply": 46710695.713981,
+    "borrow": 42590158.451593,
+    "fee": 0.0,
+    "last_update": 1717273163,
+    "collateral_symbol": "wstETH",
+    "label": "morpho_wstETH/USDC_lltv86"
+   },
+   {
+    "id": "0x3a85e619751152991742810df6ec69ce473daef99e28a64ab2340d7b7ccfee49",
+    "block": 19025154,
+    "ts": 1705476971,
+    "loanToken": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "collateralToken": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+    "oracle": "0xdddd770badd886df3864029e4b377b5f6a2b6b83",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 860000000000000000,
+    "token": "USDC",
+    "supply": 17289209.292462,
+    "borrow": 15739072.92468,
+    "fee": 0.0,
+    "last_update": 1717268423,
+    "collateral_symbol": "WBTC",
+    "label": "morpho_WBTC/USDC_lltv86"
+   },
+   {
+    "id": "0xbe4c211adca4400078db69af91ea0df98401adb5959510ae99edd06fee5146f7",
+    "block": 19427703,
+    "ts": 1710351815,
+    "loanToken": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "collateralToken": "0xdd629e5241cbc5919847783e6c96b2de4754e438",
+    "oracle": "0x6e8f5b2df218443e87fe8aa9811e6956716dde88",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 980000000000000000,
+    "token": "USDC",
+    "supply": 1267180.761345,
+    "borrow": 837325.639794,
+    "fee": 0.0,
+    "last_update": 1717010099,
+    "collateral_symbol": "mTBILL",
+    "label": "morpho_mTBILL/USDC_lltv98"
+   }
+  ],
+  "all_weth_at_selection": [
+   {
+    "id": "0xc54d7acf14de29e0e5527cabd7a576506870346a78a11a6762e2cca66322ec41",
+    "block": 18919623,
+    "ts": 1704197615,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+    "oracle": "0x2a01eb9496094da03c4e364def50f5ad1280ad72",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 945000000000000000,
+    "token": "WETH",
+    "supply": 11690.484007958405,
+    "borrow": 9760.241254217057,
+    "fee": 0.0,
+    "last_update": 1717272671,
+    "collateral_symbol": "wstETH",
+    "label": "morpho_wstETH/WETH_lltv94"
+   },
+   {
+    "id": "0x698fe98247a40c5771537b5786b2f3f9d78eb487b4ce4d75533cd0e94d88a115",
+    "block": 19119855,
+    "ts": 1706624099,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+    "oracle": "0x3fa58b74e9a8ea8768eb33c8453e9c2ed089a40a",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 860000000000000000,
+    "token": "WETH",
+    "supply": 6480.776989823147,
+    "borrow": 3850.1681579175397,
+    "fee": 0.0,
+    "last_update": 1717273979,
+    "collateral_symbol": "weETH",
+    "label": "morpho_weETH/WETH_lltv86"
+   },
+   {
+    "id": "0xd0e50cdac92fe2172043f5e0c36532c6369d24947e40968f34a5e8819ca9ec5d",
+    "block": 19513577,
+    "ts": 1711395119,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+    "oracle": "0xbd60a6770b27e084e8617335dde769241b0e71d8",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 945000000000000000,
+    "token": "WETH",
+    "supply": 3206.0568919470584,
+    "borrow": 2965.1226094625436,
+    "fee": 0.0,
+    "last_update": 1717276199,
+    "collateral_symbol": "wstETH",
+    "label": "morpho_wstETH/WETH_lltv94"
+   },
+   {
+    "id": "0x49bb2d114be9041a787432952927f6f144f05ad3e83196a7d062f374ee11d0ee",
+    "block": 19311325,
+    "ts": 1708945463,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0xbf5495efe5db9ce00f80364c8b423567e58d2110",
+    "oracle": "0x61025e2b0122ac8be4e37365a4003d87ad888cc3",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 860000000000000000,
+    "token": "WETH",
+    "supply": 3143.515199609288,
+    "borrow": 2858.6921641088566,
+    "fee": 0.0,
+    "last_update": 1717255475,
+    "collateral_symbol": "ezETH",
+    "label": "morpho_ezETH/WETH_lltv86"
+   },
+   {
+    "id": "0x1929f8139224cb7d5db8c270addc9ce366d37ad279e1135f73c0adce74b0f936",
+    "block": 19428740,
+    "ts": 1710364487,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0x83f20f44975d03b1b09e64809b757c47f942beea",
+    "oracle": "0x0f9bb760d76af1b5ca89102084e1963f6698afda",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 860000000000000000,
+    "token": "WETH",
+    "supply": 2492.545928509163,
+    "borrow": 2258.85198106853,
+    "fee": 0.0,
+    "last_update": 1716887579,
+    "collateral_symbol": "sDAI",
+    "label": "morpho_sDAI/WETH_lltv86"
+   },
+   {
+    "id": "0xb8fc70e82bc5bb53e773626fcc6a23f7eefa036918d7ef216ecfb1950a94a85e",
+    "block": 19434096,
+    "ts": 1710429719,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+    "oracle": "0xbd60a6770b27e084e8617335dde769241b0e71d8",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 965000000000000000,
+    "token": "WETH",
+    "supply": 1829.4786938737916,
+    "borrow": 1767.7791005504153,
+    "fee": 0.0,
+    "last_update": 1717227035,
+    "collateral_symbol": "wstETH",
+    "label": "morpho_wstETH/WETH_lltv96"
+   },
+   {
+    "id": "0x355c9a4c12f60a10ab3b68507bfab21bd6913182037ffe25d94dabffea45429f",
+    "block": 19625625,
+    "ts": 1712756903,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0xbf5495efe5db9ce00f80364c8b423567e58d2110",
+    "oracle": "0x61025e2b0122ac8be4e37365a4003d87ad888cc3",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 625000000000000000,
+    "token": "WETH",
+    "supply": 650.0003031989087,
+    "borrow": 599.3102433753386,
+    "fee": 0.0,
+    "last_update": 1717255475,
+    "collateral_symbol": "ezETH",
+    "label": "morpho_ezETH/WETH_lltv62"
+   },
+   {
+    "id": "0xd5211d0e3f4a30d5c98653d988585792bb7812221f04801be73a44ceecb11e89",
+    "block": 19118627,
+    "ts": 1706609279,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+    "oracle": "0x224f2f1333b45e34ffcfc3bd01ce43c73a914498",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 860000000000000000,
+    "token": "WETH",
+    "supply": 517.010018397292,
+    "borrow": 487.4924855596459,
+    "fee": 0.0,
+    "last_update": 1717171943,
+    "collateral_symbol": "osETH",
+    "label": "morpho_osETH/WETH_lltv86"
+   },
+   {
+    "id": "0x138eec0e4a1937eb92ebc70043ed539661dd7ed5a89fb92a720b341650288a40",
+    "block": 19538594,
+    "ts": 1711702403,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+    "oracle": "0xc29b3bc033640bae31ca53f8a0eb892adf68e663",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 915000000000000000,
+    "token": "WETH",
+    "supply": 446.9052640239991,
+    "borrow": 410.19756861700773,
+    "fee": 0.0,
+    "last_update": 1716821447,
+    "collateral_symbol": "WBTC",
+    "label": "morpho_WBTC/WETH_lltv92"
+   },
+   {
+    "id": "0x9ec52d7195bafeba7137fa4d707a0f674a04a6d658c9066bcdbebc6d81eb0011",
+    "block": 19760986,
+    "ts": 1714393883,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0xe72b141df173b999ae7c1adcbf60cc9833ce56a8",
+    "oracle": "0x3308fed4625e5c5b176e4b7458f20b54c26c38ed",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 860000000000000000,
+    "token": "WETH",
+    "supply": 329.99831447532796,
+    "borrow": 116.66560855562203,
+    "fee": 0.0,
+    "last_update": 1717200827,
+    "collateral_symbol": "ETH+",
+    "label": "morpho_ETH+/WETH_lltv86"
+   },
+   {
+    "id": "0x8bbd1763671eb82a75d5f7ca33a0023ffabdd9d1a3d4316f34753685ae988e80",
+    "block": 19426937,
+    "ts": 1710342419,
+    "loanToken": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "collateralToken": "0x9ba021b0a9b958b5e75ce9f6dff97c7ee52cb3e6",
+    "oracle": "0x037d67a5e6f19d0fb26a6603d2d4fe9d70ec3258",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "lltv": 860000000000000000,
+    "token": "WETH",
+    "supply": 324.8556994861721,
+    "borrow": 300.01425091292606,
+    "fee": 0.0,
+    "last_update": 1717189103,
+    "collateral_symbol": "apxETH",
+    "label": "morpho_apxETH/WETH_lltv86"
+   }
+  ]
+ },
+ "venues": [
+  {
+   "key": "morpho_wstETH/USDC_lltv86",
+   "kind": "morpho",
+   "token": "USDC",
+   "id": "0xb323495f7e4148be5643a4ea4a8221eef163e4bccfdedc2a6f4696baacbc86cc"
+  },
+  {
+   "key": "morpho_WBTC/USDC_lltv86",
+   "kind": "morpho",
+   "token": "USDC",
+   "id": "0x3a85e619751152991742810df6ec69ce473daef99e28a64ab2340d7b7ccfee49"
+  },
+  {
+   "key": "morpho_mTBILL/USDC_lltv98",
+   "kind": "morpho",
+   "token": "USDC",
+   "id": "0xbe4c211adca4400078db69af91ea0df98401adb5959510ae99edd06fee5146f7"
+  },
+  {
+   "key": "aave_v3_USDC",
+   "kind": "aave",
+   "token": "USDC",
+   "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "atoken": "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c",
+   "debt": "0x72e95b8931767c79ba4eee721354d6e99a61d004"
+  },
+  {
+   "key": "compound_v3_USDC",
+   "kind": "comet",
+   "token": "USDC",
+   "comet": "0xc3d688b66703497daa19211eedff47f25384cdc3"
+  },
+  {
+   "key": "morpho_wstETH/WETH_lltv94",
+   "kind": "morpho",
+   "token": "WETH",
+   "id": "0xc54d7acf14de29e0e5527cabd7a576506870346a78a11a6762e2cca66322ec41"
+  },
+  {
+   "key": "morpho_weETH/WETH_lltv86",
+   "kind": "morpho",
+   "token": "WETH",
+   "id": "0x698fe98247a40c5771537b5786b2f3f9d78eb487b4ce4d75533cd0e94d88a115"
+  },
+  {
+   "key": "aave_v3_WETH",
+   "kind": "aave",
+   "token": "WETH",
+   "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "atoken": "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8",
+   "debt": "0xea51d7853eefb32b6ee06b1c12e6dcca88be0ffe"
+  },
+  {
+   "key": "compound_v3_WETH",
+   "kind": "comet",
+   "token": "WETH",
+   "comet": "0xa17581a9e3356d9a858b789d68b4d866e593ae94"
+  }
+ ],
+ "irm_constants_from_verified_source": {
+  "CURVE_STEEPNESS": "4 ether",
+  "ADJUSTMENT_SPEED": "50 ether / int256(365 days)",
+  "TARGET_UTILIZATION": "0.9 ether",
+  "INITIAL_RATE_AT_TARGET": "0.04 ether / int256(365 days)",
+  "MIN_RATE_AT_TARGET": "0.001 ether / int256(365 days)",
+  "MAX_RATE_AT_TARGET": "2.0 ether / int256(365 days)",
+  "LN_2_INT": "0.693147180559945309 ether",
+  "LN_WEI_INT": "-41.446531673892822312 ether",
+  "WEXP_UPPER_BOUND": "93.859467695000404319 ether"
+ },
+ "cost_scenarios": {
+  "optimistic": {
+   "units_q": 0.25,
+   "basefee": "day",
+   "tip_gwei": 0.0,
+   "capital": 1000000.0,
+   "morpho_impact": true,
+   "gamma": 0.0
+  },
+  "typical": {
+   "units_q": 0.5,
+   "basefee": "day",
+   "tip_gwei": 1.0,
+   "capital": 250000.0,
+   "morpho_impact": true,
+   "gamma": 0.0
+  },
+  "pessimistic": {
+   "units_q": 0.75,
+   "basefee": "p90_30d",
+   "tip_gwei": 2.0,
+   "capital": 50000.0,
+   "morpho_impact": true,
+   "gamma": 2.0
+  }
+ },
+ "gas_units": {
+  "morpho_supply_USDC": {
+   "n": 79,
+   "p25": 99773.0,
+   "p50": 112091.0,
+   "p75": 116945.5,
+   "mean": 108259.79746835443,
+   "by_year": {
+    "2025": {
+     "n": 30,
+     "p25": 95124.0,
+     "p50": 104609.5,
+     "p75": 116990.75,
+     "mean": 102234.76666666666
+    },
+    "2026": {
+     "n": 49,
+     "p25": 104555.0,
+     "p50": 112224.0,
+     "p75": 116891.0,
+     "mean": 111948.59183673469
+    }
+   },
+   "token_specific": true
+  },
+  "morpho_supply_WETH": {
+   "n": 129,
+   "p25": 95249.0,
+   "p50": 107173.0,
+   "p75": 116879.0,
+   "mean": 106532.17829457365,
+   "by_year": {
+    "2024": {
+     "n": 4,
+     "p25": 111213.75,
+     "p50": 116846.0,
+     "p75": 116846.0,
+     "mean": 111213.75
+    },
+    "2025": {
+     "n": 60,
+     "p25": 90467.0,
+     "p50": 99901.5,
+     "p75": 111206.0,
+     "mean": 100563.55
+    },
+    "2026": {
+     "n": 65,
+     "p25": 101202.0,
+     "p50": 112224.0,
+     "p75": 117000.0,
+     "mean": 111753.58461538462
+    }
+   },
+   "token_specific": false
+  },
+  "morpho_withdraw_USDC": {
+   "n": 149,
+   "p25": 94849.0,
+   "p50": 99704.0,
+   "p75": 111949.0,
+   "mean": 103676.61744966442,
+   "by_year": {
+    "2025": {
+     "n": 71,
+     "p25": 94831.0,
+     "p50": 99559.0,
+     "p75": 99716.0,
+     "mean": 100117.28169014085
+    },
+    "2026": {
+     "n": 78,
+     "p25": 99529.0,
+     "p50": 111870.5,
+     "p75": 116656.0,
+     "mean": 106916.52564102564
+    }
+   },
+   "token_specific": true
+  },
+  "morpho_withdraw_WETH": {
+   "n": 220,
+   "p25": 94837.0,
+   "p50": 99716.0,
+   "p75": 111949.0,
+   "mean": 103452.7,
+   "by_year": {
+    "2024": {
+     "n": 2,
+     "p25": 93518.0,
+     "p50": 97793.0,
+     "p75": 102068.0,
+     "mean": 97793.0
+    },
+    "2025": {
+     "n": 116,
+     "p25": 94758.75,
+     "p50": 99571.0,
+     "p75": 106025.0,
+     "mean": 100475.63793103448
+    },
+    "2026": {
+     "n": 102,
+     "p25": 99547.0,
+     "p50": 111816.0,
+     "p75": 116647.0,
+     "mean": 106949.35294117648
+    }
+   },
+   "token_specific": false
+  },
+  "aave_supply_weth": {
+   "n": 361,
+   "p25": 144000.0,
+   "p50": 144046.0,
+   "p75": 152299.0,
+   "mean": 151770.75623268698,
+   "by_year": {
+    "2024": {
+     "n": 40,
+     "p25": 157673.75,
+     "p50": 170230.0,
+     "p75": 184976.0,
+     "mean": 174365.7
+    },
+    "2025": {
+     "n": 130,
+     "p25": 141466.0,
+     "p50": 145621.5,
+     "p75": 150900.0,
+     "mean": 150520.72307692308
+    },
+    "2026": {
+     "n": 191,
+     "p25": 144012.0,
+     "p50": 144012.0,
+     "p75": 147557.0,
+     "mean": 147889.6387434555
+    }
+   }
+  },
+  "aave_withdraw_weth": {
+   "n": 243,
+   "p25": 172644.0,
+   "p50": 234481.0,
+   "p75": 294496.0,
+   "mean": 240314.0781893004,
+   "by_year": {
+    "2024": {
+     "n": 26,
+     "p25": 187511.5,
+     "p50": 233948.5,
+     "p75": 321471.0,
+     "mean": 262847.92307692306
+    },
+    "2025": {
+     "n": 61,
+     "p25": 172985.0,
+     "p50": 228280.0,
+     "p75": 320391.0,
+     "mean": 250827.09836065574
+    },
+    "2026": {
+     "n": 156,
+     "p25": 166372.0,
+     "p50": 234690.0,
+     "p75": 294496.0,
+     "mean": 232447.57692307694
+    }
+   }
+  },
+  "comet_supply_weth": {
+   "n": 16,
+   "p25": 94369.75,
+   "p50": 99532.0,
+   "p75": 111314.0,
+   "mean": 101697.5,
+   "by_year": {
+    "2023": {
+     "n": 4,
+     "p25": 90659.25,
+     "p50": 93469.0,
+     "p75": 100138.0,
+     "mean": 97328.25
+    },
+    "2024": {
+     "n": 1,
+     "p25": 94560.0,
+     "p50": 94560.0,
+     "p75": 94560.0,
+     "mean": 94560.0
+    },
+    "2025": {
+     "n": 1,
+     "p25": 111311.0,
+     "p50": 111311.0,
+     "p75": 111311.0,
+     "mean": 111311.0
+    },
+    "2026": {
+     "n": 10,
+     "p25": 96092.75,
+     "p50": 100419.0,
+     "p75": 111228.5,
+     "mean": 103197.6
+    }
+   },
+   "source": "REUSED from confirmed rotation script (USDC direct-call receipts)",
+   "fallback": "FALLBACK: Comet-USDC direct-call sample (WETH Comet direct calls too sparse)"
+  },
+  "comet_withdraw_weth": {
+   "n": 23,
+   "p25": 95496.0,
+   "p50": 95862.0,
+   "p75": 130853.0,
+   "mean": 108346.91304347826,
+   "by_year": {
+    "2025": {
+     "n": 11,
+     "p25": 95496.0,
+     "p50": 130853.0,
+     "p75": 139409.0,
+     "mean": 119594.54545454546
+    },
+    "2026": {
+     "n": 12,
+     "p25": 95770.5,
+     "p50": 95862.0,
+     "p75": 95862.0,
+     "mean": 98036.58333333333
+    }
+   }
+  },
+  "aave_supply_USDC": {
+   "n": 68,
+   "p25": 160385.0,
+   "p50": 172314.0,
+   "p75": 190363.0,
+   "mean": 177142.41176470587,
+   "by_year": {
+    "2023": {
+     "n": 7,
+     "p25": 178043.0,
+     "p50": 178049.0,
+     "p75": 212507.0,
+     "mean": 193819.42857142858
+    },
+    "2024": {
+     "n": 8,
+     "p25": 197824.25,
+     "p50": 204157.5,
+     "p75": 217098.25,
+     "mean": 204035.25
+    },
+    "2025": {
+     "n": 14,
+     "p25": 168735.0,
+     "p50": 172326.0,
+     "p75": 201890.5,
+     "mean": 184537.2857142857
+    },
+    "2026": {
+     "n": 39,
+     "p25": 155588.0,
+     "p50": 160388.0,
+     "p75": 170201.0,
+     "mean": 165978.05128205128
+    }
+   },
+   "source": "REUSED from confirmed rotation script (USDC direct-call receipts)"
+  },
+  "aave_withdraw_USDC": {
+   "n": 131,
+   "p25": 166210.0,
+   "p50": 183126.0,
+   "p75": 259384.0,
+   "mean": 216774.5038167939,
+   "by_year": {
+    "2023": {
+     "n": 13,
+     "p25": 301992.0,
+     "p50": 302172.0,
+     "p75": 302172.0,
+     "mean": 279748.1538461539
+    },
+    "2024": {
+     "n": 3,
+     "p25": 198639.0,
+     "p50": 206905.0,
+     "p75": 206988.5,
+     "mean": 201450.0
+    },
+    "2025": {
+     "n": 7,
+     "p25": 183883.0,
+     "p50": 194738.0,
+     "p75": 195089.0,
+     "mean": 207095.0
+    },
+    "2026": {
+     "n": 108,
+     "p25": 166026.0,
+     "p50": 177389.0,
+     "p75": 183487.5,
+     "mean": 210247.39814814815
+    }
+   },
+   "source": "REUSED from confirmed rotation script (USDC direct-call receipts)"
+  },
+  "comet_supply_USDC": {
+   "n": 16,
+   "p25": 94369.75,
+   "p50": 99532.0,
+   "p75": 111314.0,
+   "mean": 101697.5,
+   "by_year": {
+    "2023": {
+     "n": 4,
+     "p25": 90659.25,
+     "p50": 93469.0,
+     "p75": 100138.0,
+     "mean": 97328.25
+    },
+    "2024": {
+     "n": 1,
+     "p25": 94560.0,
+     "p50": 94560.0,
+     "p75": 94560.0,
+     "mean": 94560.0
+    },
+    "2025": {
+     "n": 1,
+     "p25": 111311.0,
+     "p50": 111311.0,
+     "p75": 111311.0,
+     "mean": 111311.0
+    },
+    "2026": {
+     "n": 10,
+     "p25": 96092.75,
+     "p50": 100419.0,
+     "p75": 111228.5,
+     "mean": 103197.6
+    }
+   },
+   "source": "REUSED from confirmed rotation script (USDC direct-call receipts)"
+  },
+  "comet_withdraw_USDC": {
+   "n": 21,
+   "p25": 106516.0,
+   "p50": 150498.0,
+   "p75": 174096.0,
+   "mean": 144832.90476190476,
+   "by_year": {
+    "2023": {
+     "n": 6,
+     "p25": 150498.0,
+     "p50": 150498.0,
+     "p75": 168196.5,
+     "mean": 152041.83333333334
+    },
+    "2024": {
+     "n": 2,
+     "p25": 155194.5,
+     "p50": 162868.0,
+     "p75": 170541.5,
+     "mean": 162868.0
+    },
+    "2025": {
+     "n": 4,
+     "p25": 143451.25,
+     "p50": 155773.0,
+     "p75": 168710.0,
+     "mean": 156388.25
+    },
+    "2026": {
+     "n": 9,
+     "p25": 106150.0,
+     "p50": 109319.0,
+     "p75": 157255.0,
+     "mean": 130883.44444444444
+    }
+   },
+   "source": "REUSED from confirmed rotation script (USDC direct-call receipts)"
+  },
+  "approve": {
+   "n": 170,
+   "p25": 55534.0,
+   "p50": 55534.0,
+   "p75": 55567.0,
+   "mean": 52795.84705882353,
+   "by_year": {
+    "2023": {
+     "n": 14,
+     "p25": 59975.0,
+     "p50": 59975.0,
+     "p75": 59987.0,
+     "mean": 58626.42857142857
+    },
+    "2024": {
+     "n": 8,
+     "p25": 38806.0,
+     "p50": 55744.0,
+     "p75": 55906.0,
+     "mean": 48805.0
+    },
+    "2025": {
+     "n": 114,
+     "p25": 55534.0,
+     "p50": 55534.0,
+     "p75": 55534.0,
+     "mean": 52700.350877192985
+    },
+    "2026": {
+     "n": 34,
+     "p25": 55558.0,
+     "p50": 55558.0,
+     "p75": 55570.0,
+     "mean": 51654.23529411765
+    }
+   },
+   "source": "REUSED from confirmed rotation script (USDC direct-call receipts)"
+  }
+ },
+ "stats": {
+  "optimistic": {
+   "USDC": {
+    "excess_vs_reactive": {
+     "label": "optimistic [USDC] projection-WF MINUS reactive(ii)  (GRADED)",
+     "periods": 828,
+     "sharpe": 0.9981825140849392,
+     "sharpe_ci": [
+      -0.5099771759084286,
+      3.182907643902415
+     ],
+     "pf": 1.3336862643304443,
+     "pf_ci": [
+      0.8576215532427057,
+      2.3350751196360773
+     ],
+     "ann_pnl_usd": 403.88516821920155,
+     "total_pnl_usd": 916.2107377684902,
+     "block_len": 30,
+     "gate4": false
+    },
+    "excess_vs_best_static": {
+     "label": "optimistic [USDC] projection-WF MINUS best-static(i)",
+     "periods": 828,
+     "sharpe": 4.349830668587031,
+     "sharpe_ci": [
+      2.575523584676662,
+      6.814135319512142
+     ],
+     "pf": 3.0417608995531595,
+     "pf_ci": [
+      1.874505002861794,
+      6.388977837141217
+     ],
+     "ann_pnl_usd": 2727.3904046247817,
+     "total_pnl_usd": 6187.066452135121,
+     "block_len": 30,
+     "gate4": true
+    },
+    "excess_vs_bh": {
+     "label": "optimistic [USDC] projection-WF MINUS Morpho-B&H(iii)",
+     "periods": 828,
+     "sharpe": 41.91458312731154,
+     "sharpe_ci": [
+      null,
+      null
+     ],
+     "pf": null,
+     "pf_ci": [
+      null,
+      null
+     ],
+     "ann_pnl_usd": 47425.00420567241,
+     "total_pnl_usd": 107583.29721177195,
+     "block_len": 30,
+     "gate4": false
+    },
+    "wf_ew_excess": {
+     "label": "optimistic [USDC] projection-WF excess over EW venues (timing)",
+     "periods": 828,
+     "sharpe": 23.058099032022263,
+     "sharpe_ci": [
+      19.794086605079475,
+      31.360201247587987
+     ],
+     "pf": 105.2526934937117,
+     "pf_ci": [
+      55.63484713533613,
+      646.3237238427373
+     ],
+     "ann_pnl_usd": 13973.224346674131,
+     "total_pnl_usd": 31698.163723414193,
+     "block_len": 30,
+     "gate4": true
+    },
+    "react_ew_excess": {
+     "label": "optimistic [USDC] reactive(ii) excess over EW venues (timing)",
+     "periods": 828,
+     "sharpe": 22.150679000438174,
+     "sharpe_ci": [
+      19.278842076380673,
+      29.710619765761393
+     ],
+     "pf": 270.4160254572736,
+     "pf_ci": [
+      109.18653998615906,
+      2363.8896964671976
+     ],
+     "ann_pnl_usd": 13569.339178454928,
+     "total_pnl_usd": 30781.9529856457,
+     "block_len": 30,
+     "gate4": true
+    },
+    "react_vs_best_static": {
+     "label": "optimistic [USDC] reactive(ii) MINUS best-static(i)",
+     "periods": 828,
+     "sharpe": 3.8016940550205995,
+     "sharpe_ci": [
+      1.7255309919234232,
+      6.117720834468847
+     ],
+     "pf": 2.7574987475216277,
+     "pf_ci": [
+      1.5824942607771268,
+      5.5054276389597625
+     ],
+     "ann_pnl_usd": 2323.50523640558,
+     "total_pnl_usd": 5270.855714366631,
+     "block_len": 30,
+     "gate4": true
+    },
+    "fixed_H_vs_reactive": {
+     "3": {
+      "label": "optimistic [USDC] fixed H=3 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 1.304554950779956,
+      "sharpe_ci": [
+       -0.05452872677191748,
+       3.248995030908557
+      ],
+      "pf": 1.4439638661470495,
+      "pf_ci": [
+       0.9847527979663138,
+       2.3711841027985443
+      ],
+      "ann_pnl_usd": 498.60626794557726,
+      "total_pnl_usd": 1131.0849037231178,
+      "block_len": 30,
+      "gate4": false
+     },
+     "5": {
+      "label": "optimistic [USDC] fixed H=5 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 1.2583975764336222,
+      "sharpe_ci": [
+       -0.08351305791623592,
+       3.196310785344816
+      ],
+      "pf": 1.4247706610343591,
+      "pf_ci": [
+       0.9741096627204465,
+       2.3399934031897174
+      ],
+      "ann_pnl_usd": 481.34503661380984,
+      "total_pnl_usd": 1091.9279186746153,
+      "block_len": 30,
+      "gate4": false
+     },
+     "7": {
+      "label": "optimistic [USDC] fixed H=7 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 1.0418296845612671,
+      "sharpe_ci": [
+       -0.3872359482645758,
+       3.11876686012035
+      ],
+      "pf": 1.3498668031502932,
+      "pf_ci": [
+       0.8932494970765112,
+       2.3195668447609044
+      ],
+      "ann_pnl_usd": 425.349464528096,
+      "total_pnl_usd": 964.9023469294891,
+      "block_len": 30,
+      "gate4": false
+     },
+     "14": {
+      "label": "optimistic [USDC] fixed H=14 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 0.6917326701829457,
+      "sharpe_ci": [
+       -0.8648175981120269,
+       2.8737178709146987
+      ],
+      "pf": 1.2190482259857334,
+      "pf_ci": [
+       0.7708886691877912,
+       2.160453980285085
+      ],
+      "ann_pnl_usd": 282.37319041716995,
+      "total_pnl_usd": 640.561648398402,
+      "block_len": 30,
+      "gate4": false
+     }
+    },
+    "n_rot_wf": 330,
+    "n_rot_react": 117,
+    "gas_wf": 791.2524872270003,
+    "gas_react": 179.9604308059198,
+    "thin_days_wf": 5,
+    "thin_days_react": 4,
+    "best_static": "compound_v3_USDC",
+    "ann_net_pct": {
+     "wf": 4.902763262041606,
+     "react": 4.862374745219685,
+     "best_static": 4.630024221579128,
+     "bh": 0.16026284147436423,
+     "H3": 4.912235372014244,
+     "H5": 4.910509248881068,
+     "H7": 4.904909691672496,
+     "H14": 4.890612064261403
+    },
+    "time_in_venue": {
+     "morpho_wstETH/USDC_lltv86": 0.07367149758454106,
+     "morpho_WBTC/USDC_lltv86": 0.2536231884057971,
+     "morpho_mTBILL/USDC_lltv98": 0.0,
+     "aave_v3_USDC": 0.3103864734299517,
+     "compound_v3_USDC": 0.36231884057971014
+    },
+    "h_choice_days": {
+     "3": 752,
+     "5": 0,
+     "7": 76,
+     "14": 0
+    },
+    "live_days": 828,
+    "first_live": "2024-06-01",
+    "by_quarter": {
+     "2024Q2": {
+      "days": 30,
+      "sharpe": 1.2416485855942314,
+      "pf": 1.2993154134188867,
+      "total_pnl_usd": 33.52020542269733,
+      "ann_pnl_usd": 407.8291659761509,
+      "rot_wf": 18,
+      "rot_re": 4
+     },
+     "2024Q3": {
+      "days": 92,
+      "sharpe": 5.2884044643885115,
+      "pf": 6.372852933060067,
+      "total_pnl_usd": 455.560124575701,
+      "ann_pnl_usd": 1807.3852768492486,
+      "rot_wf": 28,
+      "rot_re": 8
+     },
+     "2024Q4": {
+      "days": 92,
+      "sharpe": -1.4199000043112504,
+      "pf": 0.7158970481973795,
+      "total_pnl_usd": -327.23245925295834,
+      "ann_pnl_usd": -1298.2592133405412,
+      "rot_wf": 42,
+      "rot_re": 10
+     },
+     "2025Q1": {
+      "days": 90,
+      "sharpe": -1.09809885435804,
+      "pf": 0.7770609286093912,
+      "total_pnl_usd": -99.12294895438478,
+      "ann_pnl_usd": -401.9986263150049,
+      "rot_wf": 35,
+      "rot_re": 7
+     },
+     "2025Q2": {
+      "days": 91,
+      "sharpe": 4.159887651955283,
+      "pf": 2.3884857146575045,
+      "total_pnl_usd": 199.0373227696959,
+      "ann_pnl_usd": 798.3365144059231,
+      "rot_wf": 41,
+      "rot_re": 15
+     },
+     "2025Q3": {
+      "days": 92,
+      "sharpe": 0.01973257132050192,
+      "pf": 1.0040912263392279,
+      "total_pnl_usd": 1.2599695225184746,
+      "ann_pnl_usd": 4.998792127383078,
+      "rot_wf": 50,
+      "rot_re": 10
+     },
+     "2025Q4": {
+      "days": 92,
+      "sharpe": 1.9183087766754094,
+      "pf": 1.7459274395978057,
+      "total_pnl_usd": 198.14964226475263,
+      "ann_pnl_usd": 786.137167680812,
+      "rot_wf": 35,
+      "rot_re": 11
+     },
+     "2026Q1": {
+      "days": 90,
+      "sharpe": 2.487560954097416,
+      "pf": 1.8811550209369152,
+      "total_pnl_usd": 109.1359596489107,
+      "ann_pnl_usd": 442.6069474650267,
+      "rot_wf": 37,
+      "rot_re": 29
+     },
+     "2026Q2": {
+      "days": 91,
+      "sharpe": 3.593427403250442,
+      "pf": 2.4653260035477165,
+      "total_pnl_usd": 139.5207497574929,
+      "ann_pnl_usd": 559.6161940822517,
+      "rot_wf": 28,
+      "rot_re": 14
+     },
+     "2026Q3": {
+      "days": 68,
+      "sharpe": 8.209698678662335,
+      "pf": 13.516900301644796,
+      "total_pnl_usd": 206.38217201406428,
+      "ann_pnl_usd": 1107.786658604904,
+      "rot_wf": 16,
+      "rot_re": 9
+     }
+    },
+    "by_year": {
+     "2024": {
+      "days": 214,
+      "sharpe": 0.4207609824304307,
+      "pf": 1.120012814336158,
+      "total_pnl_usd": 161.84787074544002,
+      "ann_pnl_usd": 276.0489384209608
+     },
+     "2025": {
+      "days": 365,
+      "sharpe": 0.9397098277210661,
+      "pf": 1.2576873437243483,
+      "total_pnl_usd": 299.3239856025823,
+      "ann_pnl_usd": 299.3239856025823
+     },
+     "2026": {
+      "days": 249,
+      "sharpe": 4.178261461801244,
+      "pf": 2.9317432749433463,
+      "total_pnl_usd": 455.0388814204679,
+      "ann_pnl_usd": 667.02486633924
+     }
+    },
+    "fluke_quarter": {
+     "dropped": "2024Q3",
+     "how": "quarter",
+     "days": 736,
+     "sharpe": 0.5559945330488159,
+     "sharpe_ci": [
+      -0.902235267424901,
+      2.654249517097848
+     ],
+     "pf": 1.1731160181234126,
+     "pf_ci": [
+      0.7670402132348317,
+      2.016524308615084
+     ],
+     "gate4_after_drop": false
+    },
+    "fluke_year": {
+     "dropped": "2026",
+     "how": "year",
+     "days": 579,
+     "sharpe": 0.6155704255803747,
+     "sharpe_ci": [
+      -1.0657702312674946,
+      2.949858895084479
+     ],
+     "pf": 1.1837216285147905,
+     "pf_ci": [
+      0.7437335466926307,
+      2.176289273069317
+     ],
+     "gate4_after_drop": false
+    }
+   },
+   "WETH": {
+    "excess_vs_reactive": {
+     "label": "optimistic [WETH] projection-WF MINUS reactive(ii)  (GRADED)",
+     "periods": 828,
+     "sharpe": 1.6597329451486034,
+     "sharpe_ci": [
+      0.47846752774219475,
+      4.386677751946318
+     ],
+     "pf": 1.985804527251754,
+     "pf_ci": [
+      1.2486438421099229,
+      3.8612007622021176
+     ],
+     "ann_pnl_usd": 1206.222643983921,
+     "total_pnl_usd": 2736.3078060785933,
+     "block_len": 30,
+     "gate4": true
+    },
+    "excess_vs_best_static": {
+     "label": "optimistic [WETH] projection-WF MINUS best-static(i)",
+     "periods": 828,
+     "sharpe": 4.377265026830382,
+     "sharpe_ci": [
+      2.5845195273938453,
+      6.829212598353633
+     ],
+     "pf": 7.67492719370455,
+     "pf_ci": [
+      2.6260508002173224,
+      18.195932882532425
+     ],
+     "ann_pnl_usd": 4535.461986554399,
+     "total_pnl_usd": 10288.664451690529,
+     "block_len": 30,
+     "gate4": true
+    },
+    "excess_vs_bh": {
+     "label": "optimistic [WETH] projection-WF MINUS Morpho-B&H(iii)",
+     "periods": 828,
+     "sharpe": 22.964493441915533,
+     "sharpe_ci": [
+      16.928329616696388,
+      44.12079172072321
+     ],
+     "pf": 134881.97367413528,
+     "pf_ci": [
+      35676.349382200475,
+      152990.86555023535
+     ],
+     "ann_pnl_usd": 24915.39451310951,
+     "total_pnl_usd": 56520.401799601845,
+     "block_len": 30,
+     "gate4": true
+    },
+    "wf_ew_excess": {
+     "label": "optimistic [WETH] projection-WF excess over EW venues (timing)",
+     "periods": 828,
+     "sharpe": 11.708517491104347,
+     "sharpe_ci": [
+      7.9723643096054575,
+      22.290360365437486
+     ],
+     "pf": 14.54938846952708,
+     "pf_ci": [
+      7.973658224211649,
+      36.80644308010979
+     ],
+     "ann_pnl_usd": 9166.577131526905,
+     "total_pnl_usd": 20794.31743809391,
+     "block_len": 30,
+     "gate4": true
+    },
+    "react_ew_excess": {
+     "label": "optimistic [WETH] reactive(ii) excess over EW venues (timing)",
+     "periods": 828,
+     "sharpe": 10.034296039869922,
+     "sharpe_ci": [
+      6.424763980659024,
+      19.248158785237276
+     ],
+     "pf": 8.310469139454739,
+     "pf_ci": [
+      4.484969538528763,
+      20.883690952982615
+     ],
+     "ann_pnl_usd": 7960.3544875429825,
+     "total_pnl_usd": 18058.009632015313,
+     "block_len": 30,
+     "gate4": true
+    },
+    "react_vs_best_static": {
+     "label": "optimistic [WETH] reactive(ii) MINUS best-static(i)",
+     "periods": 828,
+     "sharpe": 3.1116301847920838,
+     "sharpe_ci": [
+      1.1895161211612924,
+      4.951050069498613
+     ],
+     "pf": 4.3925503108841655,
+     "pf_ci": [
+      1.5221201409828002,
+      8.431842433118934
+     ],
+     "ann_pnl_usd": 3329.239342570478,
+     "total_pnl_usd": 7552.356645611934,
+     "block_len": 30,
+     "gate4": true
+    },
+    "fixed_H_vs_reactive": {
+     "3": {
+      "label": "optimistic [WETH] fixed H=3 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 1.750716006169637,
+      "sharpe_ci": [
+       0.622985563562091,
+       4.804966361876006
+      ],
+      "pf": 2.15385747559307,
+      "pf_ci": [
+       1.3564694510658613,
+       4.553538540591022
+      ],
+      "ann_pnl_usd": 1258.7861262108604,
+      "total_pnl_usd": 2855.5477054865546,
+      "block_len": 30,
+      "gate4": true
+     },
+     "5": {
+      "label": "optimistic [WETH] fixed H=5 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 1.5764323968096652,
+      "sharpe_ci": [
+       0.574347070323006,
+       4.523781860200896
+      ],
+      "pf": 2.0007487275024487,
+      "pf_ci": [
+       1.3170553378772785,
+       4.0380193808617815
+      ],
+      "ann_pnl_usd": 1122.091351171357,
+      "total_pnl_usd": 2545.4565445750236,
+      "block_len": 30,
+      "gate4": true
+     },
+     "7": {
+      "label": "optimistic [WETH] fixed H=7 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 1.749335988169041,
+      "sharpe_ci": [
+       0.6591617967147602,
+       4.467644083033114
+      ],
+      "pf": 2.165521055461257,
+      "pf_ci": [
+       1.347131593322052,
+       4.096713171197003
+      ],
+      "ann_pnl_usd": 1415.6903669851379,
+      "total_pnl_usd": 3211.483900996422,
+      "block_len": 30,
+      "gate4": true
+     },
+     "14": {
+      "label": "optimistic [WETH] fixed H=14 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 0.8936746045990858,
+      "sharpe_ci": [
+       0.011998196872388234,
+       4.100054835054365
+      ],
+      "pf": 1.5370681438438,
+      "pf_ci": [
+       1.005140882394052,
+       3.2300205920264546
+      ],
+      "ann_pnl_usd": 898.172271453365,
+      "total_pnl_usd": 2037.4976459270856,
+      "block_len": 30,
+      "gate4": true
+     }
+    },
+    "n_rot_wf": 191,
+    "n_rot_react": 93,
+    "gas_wf": 583.058578729569,
+    "gas_react": 248.8027471663585,
+    "thin_days_wf": 119,
+    "thin_days_react": 120,
+    "best_static": "compound_v3_WETH",
+    "ann_net_pct": {
+     "wf": 2.543390400913585,
+     "react": 2.422768136515193,
+     "best_static": 2.089844202258145,
+     "bh": 0.05185094960263405,
+     "H3": 2.548646749136279,
+     "H5": 2.5349772716323287,
+     "H7": 2.5643371732137066,
+     "H14": 2.5125853636605293
+    },
+    "time_in_venue": {
+     "morpho_wstETH/WETH_lltv94": 0.06884057971014493,
+     "morpho_weETH/WETH_lltv86": 0.1678743961352657,
+     "aave_v3_WETH": 0.3393719806763285,
+     "compound_v3_WETH": 0.42391304347826086
+    },
+    "h_choice_days": {
+     "3": 88,
+     "5": 0,
+     "7": 716,
+     "14": 24
+    },
+    "live_days": 828,
+    "first_live": "2024-06-01",
+    "by_quarter": {
+     "2024Q2": {
+      "days": 30,
+      "sharpe": 5.645613607810695,
+      "pf": 2.1952709800867436,
+      "total_pnl_usd": 170.32618720936478,
+      "ann_pnl_usd": 2072.3019443806047,
+      "rot_wf": 7,
+      "rot_re": 0
+     },
+     "2024Q3": {
+      "days": 92,
+      "sharpe": 10.86286203597631,
+      "pf": 5.178874617035137,
+      "total_pnl_usd": 862.7371171062304,
+      "ann_pnl_usd": 3422.81573634537,
+      "rot_wf": 26,
+      "rot_re": 14
+     },
+     "2024Q4": {
+      "days": 92,
+      "sharpe": -0.2619380927905707,
+      "pf": 0.9472724533129209,
+      "total_pnl_usd": -42.99554306504443,
+      "ann_pnl_usd": -170.58014368196976,
+      "rot_wf": 42,
+      "rot_re": 21
+     },
+     "2025Q1": {
+      "days": 90,
+      "sharpe": 2.7968656801432745,
+      "pf": 2.0294281479199707,
+      "total_pnl_usd": 1399.3040086551882,
+      "ann_pnl_usd": 5674.955146212708,
+      "rot_wf": 36,
+      "rot_re": 19
+     },
+     "2025Q2": {
+      "days": 91,
+      "sharpe": 2.2138450314221987,
+      "pf": 1.8128932437672287,
+      "total_pnl_usd": 92.11248026265906,
+      "ann_pnl_usd": 369.46214610846766,
+      "rot_wf": 29,
+      "rot_re": 16
+     },
+     "2025Q3": {
+      "days": 92,
+      "sharpe": 1.0391471357480193,
+      "pf": 1.4092497040392737,
+      "total_pnl_usd": 41.403265850705665,
+      "ann_pnl_usd": 164.26295690769095,
+      "rot_wf": 22,
+      "rot_re": 9
+     },
+     "2025Q4": {
+      "days": 92,
+      "sharpe": 5.0476882844286095,
+      "pf": null,
+      "total_pnl_usd": 11.340921172881053,
+      "ann_pnl_usd": 44.99387204458244,
+      "rot_wf": 2,
+      "rot_re": 2
+     },
+     "2026Q1": {
+      "days": 90,
+      "sharpe": 2.931719972357218,
+      "pf": 2.8747300484698814,
+      "total_pnl_usd": 52.394402258320916,
+      "ann_pnl_usd": 212.48840915874592,
+      "rot_wf": 15,
+      "rot_re": 7
+     },
+     "2026Q2": {
+      "days": 91,
+      "sharpe": 4.740591634324994,
+      "pf": 15.729151691965878,
+      "total_pnl_usd": 135.74770923989678,
+      "ann_pnl_usd": 544.4825700281574,
+      "rot_wf": 7,
+      "rot_re": 3
+     },
+     "2026Q3": {
+      "days": 68,
+      "sharpe": 5.800439919614867,
+      "pf": 37.63230975737566,
+      "total_pnl_usd": 13.937257388390698,
+      "ann_pnl_usd": 74.81027862886184,
+      "rot_wf": 5,
+      "rot_re": 2
+     }
+    },
+    "by_year": {
+     "2024": {
+      "days": 214,
+      "sharpe": 3.366840297755526,
+      "pf": 1.8502956811403841,
+      "total_pnl_usd": 990.0677612505509,
+      "ann_pnl_usd": 1688.6669759647245
+     },
+     "2025": {
+      "days": 365,
+      "sharpe": 1.5114506959696294,
+      "pf": 1.9811761742762948,
+      "total_pnl_usd": 1544.160675941434,
+      "ann_pnl_usd": 1544.1606759414337
+     },
+     "2026": {
+      "days": 249,
+      "sharpe": 3.5737004911224197,
+      "pf": 6.3824061432379064,
+      "total_pnl_usd": 202.0793688866084,
+      "ann_pnl_usd": 296.22076162093197
+     }
+    },
+    "fluke_quarter": {
+     "dropped": "2025Q1",
+     "how": "quarter",
+     "days": 738,
+     "sharpe": 2.2948678398084685,
+     "sharpe_ci": [
+      0.05906919197141739,
+      5.282926543769894
+     ],
+     "pf": 1.9439396949142953,
+     "pf_ci": [
+      1.0202630780448538,
+      4.101645968709059
+     ],
+     "gate4_after_drop": true
+    },
+    "fluke_year": {
+     "dropped": "2025",
+     "how": "year",
+     "days": 463,
+     "sharpe": 2.6985691827664966,
+     "sharpe_ci": [
+      -0.08408722477523765,
+      6.715839644368028
+     ],
+     "pf": 1.9918648339348006,
+     "pf_ci": [
+      0.9748147523868345,
+      4.6204047534623625
+     ],
+     "gate4_after_drop": false
+    }
+   },
+   "combined": {
+    "excess_vs_reactive": {
+     "label": "optimistic [COMBINED 50/50 books] projection-WF MINUS reactive(ii)  (HEADLINE)",
+     "periods": 828,
+     "sharpe": 1.9289292854144457,
+     "sharpe_ci": [
+      0.510575441420168,
+      4.340605914035872
+     ],
+     "pf": 1.7570254902497044,
+     "pf_ci": [
+      1.1648902786868183,
+      2.842457201056456
+     ],
+     "ann_pnl_usd": 805.0539061015611,
+     "total_pnl_usd": 1826.2592719235413,
+     "block_len": 30,
+     "gate4": true
+    },
+    "by_quarter": {
+     "2024Q2": {
+      "days": 30,
+      "sharpe": 4.82618675808471,
+      "pf": 1.8883164014392424,
+      "total_pnl_usd": 101.92319631603104,
+      "ann_pnl_usd": 1240.0655551783777
+     },
+     "2024Q3": {
+      "days": 92,
+      "sharpe": 11.439348287672264,
+      "pf": 7.117061271195658,
+      "total_pnl_usd": 659.1486208409658,
+      "ann_pnl_usd": 2615.10050659731
+     },
+     "2024Q4": {
+      "days": 92,
+      "sharpe": -1.2703461785585985,
+      "pf": 0.7823318440092991,
+      "total_pnl_usd": -185.1140011590014,
+      "ann_pnl_usd": -734.4196785112555
+     },
+     "2025Q1": {
+      "days": 90,
+      "sharpe": 2.573107826702926,
+      "pf": 1.8475542919133185,
+      "total_pnl_usd": 650.0905298504016,
+      "ann_pnl_usd": 2636.478259948851
+     },
+     "2025Q2": {
+      "days": 91,
+      "sharpe": 4.385116018444146,
+      "pf": 2.226927685735953,
+      "total_pnl_usd": 145.57490151617745,
+      "ann_pnl_usd": 583.8993302571952
+     },
+     "2025Q3": {
+      "days": 92,
+      "sharpe": 0.5494732383590971,
+      "pf": 1.1135636180903166,
+      "total_pnl_usd": 21.331617686612063,
+      "ann_pnl_usd": 84.63087451753698
+     },
+     "2025Q4": {
+      "days": 92,
+      "sharpe": 2.024905827848632,
+      "pf": 1.7945734474499797,
+      "total_pnl_usd": 104.74528171881684,
+      "ann_pnl_usd": 415.5655198626972
+     },
+     "2026Q1": {
+      "days": 90,
+      "sharpe": 3.4320332152451996,
+      "pf": 2.0886867647595437,
+      "total_pnl_usd": 80.7651809536158,
+      "ann_pnl_usd": 327.5476783118863
+     },
+     "2026Q2": {
+      "days": 91,
+      "sharpe": 5.638532136854059,
+      "pf": 3.6711566279779477,
+      "total_pnl_usd": 137.63422949869482,
+      "ann_pnl_usd": 552.0493820552044
+     },
+     "2026Q3": {
+      "days": 68,
+      "sharpe": 8.73679873293193,
+      "pf": 14.060807606788442,
+      "total_pnl_usd": 110.15971470122747,
+      "ann_pnl_usd": 591.2984686168827
+     }
+    },
+    "by_year": {
+     "2024": {
+      "days": 214,
+      "sharpe": 2.3023877782615614,
+      "pf": 1.5368060736492744,
+      "total_pnl_usd": 575.9578159979956,
+      "ann_pnl_usd": 982.357957192843
+     },
+     "2025": {
+      "days": 365,
+      "sharpe": 1.7338630996700137,
+      "pf": 1.7647197077188006,
+      "total_pnl_usd": 921.742330772008,
+      "ann_pnl_usd": 921.7423307720081
+     },
+     "2026": {
+      "days": 249,
+      "sharpe": 5.356726691636945,
+      "pf": 3.449259182690544,
+      "total_pnl_usd": 328.55912515353816,
+      "ann_pnl_usd": 481.6228139800861
+     }
+    },
+    "fluke_quarter": {
+     "dropped": "2024Q3",
+     "how": "quarter",
+     "days": 736,
+     "sharpe": 1.3343083914620215,
+     "sharpe_ci": [
+      0.0358760572646108,
+      3.278777230788555
+     ],
+     "pf": 1.5064136533973835,
+     "pf_ci": [
+      1.010465423280139,
+      2.419449154293421
+     ],
+     "gate4_after_drop": true
+    },
+    "fluke_year": {
+     "dropped": "2025",
+     "how": "year",
+     "days": 463,
+     "sharpe": 2.3947657187736806,
+     "sharpe_ci": [
+      -0.3278045110848899,
+      6.441202201092362
+     ],
+     "pf": 1.749342410960121,
+     "pf_ci": [
+      0.922647944067353,
+      3.876873254181114
+     ],
+     "gate4_after_drop": false
+    },
+    "live_days": 828,
+    "first_live": "2024-06-01",
+    "last_live": "2026-09-06",
+    "boot_L_sens": {
+     "10": {
+      "sharpe_ci": [
+       0.5113664841560553,
+       4.11932948197155
+      ],
+      "pf_ci": [
+       1.1699012664686939,
+       2.8082445185625433
+      ],
+      "gate4": true
+     },
+     "60": {
+      "sharpe_ci": [
+       0.5830120067520329,
+       4.030725180476359
+      ],
+      "pf_ci": [
+       1.178280943965307,
+       2.6789765896013438
+      ],
+      "gate4": true
+     }
+    }
+   }
+  },
+  "typical": {
+   "USDC": {
+    "excess_vs_reactive": {
+     "label": "typical [USDC] projection-WF MINUS reactive(ii)  (GRADED)",
+     "periods": 828,
+     "sharpe": 0.13627471360886484,
+     "sharpe_ci": [
+      -1.8202255072313058,
+      2.1359973062762125
+     ],
+     "pf": 1.0364895818474071,
+     "pf_ci": [
+      0.6249569679666404,
+      1.786318253091167
+     ],
+     "ann_pnl_usd": 18.864473833802144,
+     "total_pnl_usd": 42.79392968325527,
+     "block_len": 30,
+     "gate4": false
+    },
+    "excess_vs_best_static": {
+     "label": "typical [USDC] projection-WF MINUS best-static(i)",
+     "periods": 828,
+     "sharpe": 3.10436224690639,
+     "sharpe_ci": [
+      0.40231305433844744,
+      6.201827159266812
+     ],
+     "pf": 1.9764875241179294,
+     "pf_ci": [
+      1.089037487107058,
+      4.465175679963876
+     ],
+     "ann_pnl_usd": 557.4925590717925,
+     "total_pnl_usd": 1264.668051812176,
+     "block_len": 30,
+     "gate4": true
+    },
+    "excess_vs_bh": {
+     "label": "typical [USDC] projection-WF MINUS Morpho-B&H(iii)",
+     "periods": 828,
+     "sharpe": 45.09631435513756,
+     "sharpe_ci": [
+      37.43245722227795,
+      62.349214518148905
+     ],
+     "pf": 622.8610390774003,
+     "pf_ci": [
+      188.3847297228311,
+      681.1657890632875
+     ],
+     "ann_pnl_usd": 9816.107400159732,
+     "total_pnl_usd": 22267.772403650022,
+     "block_len": 30,
+     "gate4": true
+    },
+    "wf_ew_excess": {
+     "label": "typical [USDC] projection-WF excess over EW venues (timing)",
+     "periods": 828,
+     "sharpe": 21.411428380211284,
+     "sharpe_ci": [
+      17.809244799140107,
+      28.518870088107533
+     ],
+     "pf": 36.17223018675049,
+     "pf_ci": [
+      19.425574867184828,
+      140.61245903880032
+     ],
+     "ann_pnl_usd": 3056.2514587605983,
+     "total_pnl_usd": 6933.085500969248,
+     "block_len": 30,
+     "gate4": true
+    },
+    "react_ew_excess": {
+     "label": "typical [USDC] reactive(ii) excess over EW venues (timing)",
+     "periods": 828,
+     "sharpe": 21.734119319208848,
+     "sharpe_ci": [
+      18.953966726249213,
+      29.67084437830077
+     ],
+     "pf": 73.8234440532613,
+     "pf_ci": [
+      44.80455143298893,
+      331.0652374088729
+     ],
+     "ann_pnl_usd": 3037.386984926796,
+     "total_pnl_usd": 6890.291571285992,
+     "block_len": 30,
+     "gate4": true
+    },
+    "react_vs_best_static": {
+     "label": "typical [USDC] reactive(ii) MINUS best-static(i)",
+     "periods": 828,
+     "sharpe": 3.3213054646455635,
+     "sharpe_ci": [
+      1.1958205675766098,
+      6.161029577866538
+     ],
+     "pf": 2.1218685469099707,
+     "pf_ci": [
+      1.3064723663254048,
+      4.173364015363492
+     ],
+     "ann_pnl_usd": 538.6280852379906,
+     "total_pnl_usd": 1221.874122128921,
+     "block_len": 30,
+     "gate4": true
+    },
+    "fixed_H_vs_reactive": {
+     "3": {
+      "label": "typical [USDC] fixed H=3 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 0.3635842442257965,
+      "sharpe_ci": [
+       -1.7702894910935736,
+       2.596360692579285
+      ],
+      "pf": 1.098494286651761,
+      "pf_ci": [
+       0.6347734576046774,
+       2.0068724167497574
+      ],
+      "ann_pnl_usd": 47.836832858977296,
+      "total_pnl_usd": 108.51752769104988,
+      "block_len": 30,
+      "gate4": false
+     },
+     "5": {
+      "label": "typical [USDC] fixed H=5 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 0.23813640461897548,
+      "sharpe_ci": [
+       -1.6854730083584093,
+       2.197220591233279
+      ],
+      "pf": 1.064733135507101,
+      "pf_ci": [
+       0.6480504907458018,
+       1.8144550481322623
+      ],
+      "ann_pnl_usd": 32.8152749752322,
+      "total_pnl_usd": 74.44122651915688,
+      "block_len": 30,
+      "gate4": false
+     },
+     "7": {
+      "label": "typical [USDC] fixed H=7 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": -0.3821860222301361,
+      "sharpe_ci": [
+       -2.104954296267394,
+       1.8001330009288319
+      ],
+      "pf": 0.8948012050713614,
+      "pf_ci": [
+       0.5461857566358285,
+       1.605650153487958
+      ],
+      "ann_pnl_usd": -61.119885890849886,
+      "total_pnl_usd": -138.65004251403755,
+      "block_len": 30,
+      "gate4": false
+     },
+     "14": {
+      "label": "typical [USDC] fixed H=14 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": -0.19604129483811877,
+      "sharpe_ci": [
+       -2.1278028157570974,
+       1.7921206741327613
+      ],
+      "pf": 0.9511038545483811,
+      "pf_ci": [
+       0.5841729772508075,
+       1.6088931392351888
+      ],
+      "ann_pnl_usd": -26.49899159664024,
+      "total_pnl_usd": -60.11278093703595,
+      "block_len": 30,
+      "gate4": false
+     }
+    },
+    "n_rot_wf": 323,
+    "n_rot_react": 123,
+    "gas_wf": 1102.4030254984757,
+    "gas_react": 422.80985961080245,
+    "thin_days_wf": 4,
+    "thin_days_react": 3,
+    "best_static": "compound_v3_USDC",
+    "ann_net_pct": {
+     "wf": 4.853021245207845,
+     "react": 4.8454754556743245,
+     "best_static": 4.630024221579128,
+     "bh": 0.9265782851439527,
+     "H3": 4.864610188817915,
+     "H5": 4.858601565664418,
+     "H7": 4.8210275013179835,
+     "H14": 4.834875859035668
+    },
+    "time_in_venue": {
+     "morpho_wstETH/USDC_lltv86": 0.11956521739130435,
+     "morpho_WBTC/USDC_lltv86": 0.3079710144927536,
+     "morpho_mTBILL/USDC_lltv98": 0.0,
+     "aave_v3_USDC": 0.2632850241545894,
+     "compound_v3_USDC": 0.30917874396135264
+    },
+    "h_choice_days": {
+     "3": 390,
+     "5": 378,
+     "7": 60,
+     "14": 0
+    },
+    "live_days": 828,
+    "first_live": "2024-06-01",
+    "by_quarter": {
+     "2024Q2": {
+      "days": 30,
+      "sharpe": 6.451275922563971,
+      "pf": 2.79628673702539,
+      "total_pnl_usd": 93.11835050260277,
+      "ann_pnl_usd": 1132.9399311150005,
+      "rot_wf": 15,
+      "rot_re": 5
+     },
+     "2024Q3": {
+      "days": 92,
+      "sharpe": 2.8327551291958497,
+      "pf": 1.9557723451159033,
+      "total_pnl_usd": 66.78714363283727,
+      "ann_pnl_usd": 264.97073289114786,
+      "rot_wf": 28,
+      "rot_re": 9
+     },
+     "2024Q4": {
+      "days": 92,
+      "sharpe": -4.829810473004539,
+      "pf": 0.4085896462677306,
+      "total_pnl_usd": -347.850246677188,
+      "ann_pnl_usd": -1380.058043882322,
+      "rot_wf": 46,
+      "rot_re": 12
+     },
+     "2025Q1": {
+      "days": 90,
+      "sharpe": -0.3562373281858905,
+      "pf": 0.928048286771449,
+      "total_pnl_usd": -10.182509000443119,
+      "ann_pnl_usd": -41.29573094624154,
+      "rot_wf": 36,
+      "rot_re": 15
+     },
+     "2025Q2": {
+      "days": 91,
+      "sharpe": 2.415108914028584,
+      "pf": 1.5134296275617813,
+      "total_pnl_usd": 28.291335746824572,
+      "ann_pnl_usd": 113.47623678671394,
+      "rot_wf": 40,
+      "rot_re": 13
+     },
+     "2025Q3": {
+      "days": 92,
+      "sharpe": 2.204379681927997,
+      "pf": 1.4608194663372809,
+      "total_pnl_usd": 40.82293852514765,
+      "ann_pnl_usd": 161.96057132259665,
+      "rot_wf": 48,
+      "rot_re": 15
+     },
+     "2025Q4": {
+      "days": 92,
+      "sharpe": -0.21550725455220565,
+      "pf": 0.9270488407337386,
+      "total_pnl_usd": -8.603709571097454,
+      "ann_pnl_usd": -34.13428253750621,
+      "rot_wf": 36,
+      "rot_re": 15
+     },
+     "2026Q1": {
+      "days": 90,
+      "sharpe": 2.7349872450460997,
+      "pf": 1.8890100375427454,
+      "total_pnl_usd": 29.000577621265972,
+      "ann_pnl_usd": 117.61345368624532,
+      "rot_wf": 31,
+      "rot_re": 21
+     },
+     "2026Q2": {
+      "days": 91,
+      "sharpe": 2.6205210487525408,
+      "pf": 4.537027184130543,
+      "total_pnl_usd": 82.48163777564,
+      "ann_pnl_usd": 330.8329427264681,
+      "rot_wf": 31,
+      "rot_re": 11
+     },
+     "2026Q3": {
+      "days": 68,
+      "sharpe": 8.656641063093371,
+      "pf": 19.159096920055912,
+      "total_pnl_usd": 68.92841112766556,
+      "ann_pnl_usd": 369.983383258793,
+      "rot_wf": 12,
+      "rot_re": 7
+     }
+    },
+    "by_year": {
+     "2024": {
+      "days": 214,
+      "sharpe": -1.4991494865490498,
+      "pf": 0.7352472182931538,
+      "total_pnl_usd": -187.94475254174796,
+      "ann_pnl_usd": -320.5599751296169
+     },
+     "2025": {
+      "days": 365,
+      "sharpe": 0.4678926591916771,
+      "pf": 1.12483799300984,
+      "total_pnl_usd": 50.328055700431655,
+      "ann_pnl_usd": 50.328055700431655
+     },
+     "2026": {
+      "days": 249,
+      "sharpe": 3.1549685981400164,
+      "pf": 4.020107544267594,
+      "total_pnl_usd": 180.4106265245715,
+      "ann_pnl_usd": 264.4573441022835
+     }
+    },
+    "fluke_quarter": {
+     "dropped": "2024Q2",
+     "how": "quarter",
+     "days": 798,
+     "sharpe": -0.1688168443214973,
+     "sharpe_ci": [
+      -1.9222137277151037,
+      1.957933052423148
+     ],
+     "pf": 0.955104833179832,
+     "pf_ci": [
+      0.6048441571550048,
+      1.7361367383250725
+     ],
+     "gate4_after_drop": false
+    },
+    "fluke_year": {
+     "dropped": "2026",
+     "how": "year",
+     "days": 579,
+     "sharpe": -0.5567450709519924,
+     "sharpe_ci": [
+      -2.7377611094398913,
+      1.4862326048565784
+     ],
+     "pf": 0.8763590217654268,
+     "pf_ci": [
+      0.5176541405940771,
+      1.4121093284224486
+     ],
+     "gate4_after_drop": false
+    }
+   },
+   "WETH": {
+    "excess_vs_reactive": {
+     "label": "typical [WETH] projection-WF MINUS reactive(ii)  (GRADED)",
+     "periods": 828,
+     "sharpe": 1.9184855712860795,
+     "sharpe_ci": [
+      1.1602437616351322,
+      4.050376342076534
+     ],
+     "pf": 2.5079627550124246,
+     "pf_ci": [
+      1.504259927921806,
+      4.337569359063723
+     ],
+     "ann_pnl_usd": 601.8823681510322,
+     "total_pnl_usd": 1365.366029668643,
+     "block_len": 30,
+     "gate4": true
+    },
+    "excess_vs_best_static": {
+     "label": "typical [WETH] projection-WF MINUS best-static(i)",
+     "periods": 828,
+     "sharpe": 4.828255167638229,
+     "sharpe_ci": [
+      3.4778501158732076,
+      7.9525818322121955
+     ],
+     "pf": 10.59755336910428,
+     "pf_ci": [
+      3.579170711393241,
+      29.15434345731794
+     ],
+     "ann_pnl_usd": 2399.1784871995733,
+     "total_pnl_usd": 5442.5199654828675,
+     "block_len": 30,
+     "gate4": true
+    },
+    "excess_vs_bh": {
+     "label": "typical [WETH] projection-WF MINUS Morpho-B&H(iii)",
+     "periods": 828,
+     "sharpe": 13.979358035896148,
+     "sharpe_ci": [
+      11.321039928513203,
+      36.221073728002054
+     ],
+     "pf": 361.4527782759894,
+     "pf_ci": [
+      176.29278931403937,
+      3424.1183038168992
+     ],
+     "ann_pnl_usd": 6965.742234284729,
+     "total_pnl_usd": 15801.73854791166,
+     "block_len": 30,
+     "gate4": true
+    },
+    "wf_ew_excess": {
+     "label": "typical [WETH] projection-WF excess over EW venues (timing)",
+     "periods": 828,
+     "sharpe": 7.7202148729752045,
+     "sharpe_ci": [
+      6.150307964462755,
+      17.53707113570175
+     ],
+     "pf": 8.997682652182203,
+     "pf_ci": [
+      5.294849555240177,
+      18.999905766650734
+     ],
+     "ann_pnl_usd": 2634.1223405049245,
+     "total_pnl_usd": 5975.488487501581,
+     "block_len": 30,
+     "gate4": true
+    },
+    "react_ew_excess": {
+     "label": "typical [WETH] reactive(ii) excess over EW venues (timing)",
+     "periods": 828,
+     "sharpe": 7.235254083809706,
+     "sharpe_ci": [
+      4.792421208012259,
+      15.98267141331059
+     ],
+     "pf": 5.427469471386809,
+     "pf_ci": [
+      3.074303693900997,
+      11.31141842121363
+     ],
+     "ann_pnl_usd": 2032.2399723538922,
+     "total_pnl_usd": 4610.122457832939,
+     "block_len": 30,
+     "gate4": true
+    },
+    "react_vs_best_static": {
+     "label": "typical [WETH] reactive(ii) MINUS best-static(i)",
+     "periods": 828,
+     "sharpe": 4.309191729182543,
+     "sharpe_ci": [
+      2.6242605890048845,
+      7.157695160299147
+     ],
+     "pf": 6.9174869531995755,
+     "pf_ci": [
+      2.425313089321988,
+      15.138277335787329
+     ],
+     "ann_pnl_usd": 1797.2961190485407,
+     "total_pnl_usd": 4077.153935814224,
+     "block_len": 30,
+     "gate4": true
+    },
+    "fixed_H_vs_reactive": {
+     "3": {
+      "label": "typical [WETH] fixed H=3 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 1.982981200264862,
+      "sharpe_ci": [
+       1.19305863551869,
+       4.083084016712151
+      ],
+      "pf": 2.6320854372637523,
+      "pf_ci": [
+       1.5202691536272552,
+       4.363854665366318
+      ],
+      "ann_pnl_usd": 620.2549502842278,
+      "total_pnl_usd": 1407.0441063981934,
+      "block_len": 30,
+      "gate4": true
+     },
+     "5": {
+      "label": "typical [WETH] fixed H=5 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 1.9683063043288254,
+      "sharpe_ci": [
+       1.1655929901649946,
+       4.045455225679971
+      ],
+      "pf": 2.598667857155178,
+      "pf_ci": [
+       1.5037999033757639,
+       4.274439945166686
+      ],
+      "ann_pnl_usd": 615.7040369931956,
+      "total_pnl_usd": 1396.7203907681258,
+      "block_len": 30,
+      "gate4": true
+     },
+     "7": {
+      "label": "typical [WETH] fixed H=7 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 1.8121601030268026,
+      "sharpe_ci": [
+       1.2077298176822993,
+       4.2777083731845
+      ],
+      "pf": 2.567861753642142,
+      "pf_ci": [
+       1.5821407833534857,
+       4.341206475746629
+      ],
+      "ann_pnl_usd": 604.4205340268475,
+      "total_pnl_usd": 1371.123841573232,
+      "block_len": 30,
+      "gate4": true
+     },
+     "14": {
+      "label": "typical [WETH] fixed H=14 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 1.7225047025346043,
+      "sharpe_ci": [
+       0.9817157064101044,
+       4.097623641485463
+      ],
+      "pf": 2.374570353372317,
+      "pf_ci": [
+       1.3711853142400257,
+       4.048866993399721
+      ],
+      "ann_pnl_usd": 575.1816821446038,
+      "total_pnl_usd": 1304.795706344471,
+      "block_len": 30,
+      "gate4": true
+     }
+    },
+    "n_rot_wf": 167,
+    "n_rot_react": 84,
+    "gas_wf": 589.801975628806,
+    "gas_react": 293.42522366157084,
+    "thin_days_wf": 105,
+    "thin_days_react": 95,
+    "best_static": "compound_v3_WETH",
+    "ann_net_pct": {
+     "wf": 3.0495155971379746,
+     "react": 2.8087626498775617,
+     "best_static": 2.089844202258145,
+     "bh": 0.2632187034240827,
+     "H3": 3.056864629991253,
+     "H5": 3.05504426467484,
+     "H7": 3.0505308634883,
+     "H14": 3.0388353227354026
+    },
+    "time_in_venue": {
+     "morpho_wstETH/WETH_lltv94": 0.14251207729468598,
+     "morpho_weETH/WETH_lltv86": 0.24758454106280192,
+     "aave_v3_WETH": 0.2584541062801932,
+     "compound_v3_WETH": 0.35144927536231885
+    },
+    "h_choice_days": {
+     "3": 754,
+     "5": 0,
+     "7": 74,
+     "14": 0
+    },
+    "live_days": 828,
+    "first_live": "2024-06-01",
+    "by_quarter": {
+     "2024Q2": {
+      "days": 30,
+      "sharpe": -5.92277305223288,
+      "pf": 0.24607057432506485,
+      "total_pnl_usd": -75.97813108049537,
+      "ann_pnl_usd": -924.4005948126937,
+      "rot_wf": 9,
+      "rot_re": 0
+     },
+     "2024Q3": {
+      "days": 92,
+      "sharpe": 7.99897760221829,
+      "pf": 4.430585521585196,
+      "total_pnl_usd": 144.1253541350846,
+      "ann_pnl_usd": 571.8016767315855,
+      "rot_wf": 23,
+      "rot_re": 10
+     },
+     "2024Q4": {
+      "days": 92,
+      "sharpe": 2.5029022998316113,
+      "pf": 1.4650657015167716,
+      "total_pnl_usd": 127.34455786830162,
+      "ann_pnl_usd": 505.2256915427184,
+      "rot_wf": 35,
+      "rot_re": 17
+     },
+     "2025Q1": {
+      "days": 90,
+      "sharpe": 4.281967937186693,
+      "pf": 3.6850069112916053,
+      "total_pnl_usd": 944.0636394934941,
+      "ann_pnl_usd": 3828.702537945837,
+      "rot_wf": 22,
+      "rot_re": 11
+     },
+     "2025Q2": {
+      "days": 91,
+      "sharpe": 5.845403979302419,
+      "pf": 2.9181230172389694,
+      "total_pnl_usd": 145.4616704123881,
+      "ann_pnl_usd": 583.445161544194,
+      "rot_wf": 33,
+      "rot_re": 23
+     },
+     "2025Q3": {
+      "days": 92,
+      "sharpe": 2.5181720312234672,
+      "pf": 2.048263887674538,
+      "total_pnl_usd": 46.61837007750431,
+      "ann_pnl_usd": 184.9533160683595,
+      "rot_wf": 22,
+      "rot_re": 9
+     },
+     "2025Q4": {
+      "days": 92,
+      "sharpe": 1.952476367755695,
+      "pf": 2.356493633100427,
+      "total_pnl_usd": 2.350610806487765,
+      "ann_pnl_usd": 9.32579287356559,
+      "rot_wf": 2,
+      "rot_re": 2
+     },
+     "2026Q1": {
+      "days": 90,
+      "sharpe": 1.058695245024195,
+      "pf": 1.3792402789514802,
+      "total_pnl_usd": 3.842018465577816,
+      "ann_pnl_usd": 15.581519332621143,
+      "rot_wf": 13,
+      "rot_re": 7
+     },
+     "2026Q2": {
+      "days": 91,
+      "sharpe": 4.031026174609472,
+      "pf": 8.071989551114536,
+      "total_pnl_usd": 25.873456303449274,
+      "ann_pnl_usd": 103.7781489094394,
+      "rot_wf": 5,
+      "rot_re": 3
+     },
+     "2026Q3": {
+      "days": 68,
+      "sharpe": 2.274124408176896,
+      "pf": 2.1944422683380163,
+      "total_pnl_usd": 1.6644831868509495,
+      "ann_pnl_usd": 8.934358282361714,
+      "rot_wf": 3,
+      "rot_re": 2
+     }
+    },
+    "by_year": {
+     "2024": {
+      "days": 214,
+      "sharpe": 2.1595984485757893,
+      "pf": 1.4692456211168672,
+      "total_pnl_usd": 195.49178092289083,
+      "ann_pnl_usd": 333.4322431628745
+     },
+     "2025": {
+      "days": 365,
+      "sharpe": 2.4987583054640137,
+      "pf": 3.4036822246162473,
+      "total_pnl_usd": 1138.4942907898742,
+      "ann_pnl_usd": 1138.4942907898742
+     },
+     "2026": {
+      "days": 249,
+      "sharpe": 2.53206441899708,
+      "pf": 3.0667913198919123,
+      "total_pnl_usd": 31.37995795587804,
+      "ann_pnl_usd": 45.998733549781065
+     }
+    },
+    "fluke_quarter": {
+     "dropped": "2025Q1",
+     "how": "quarter",
+     "days": 738,
+     "sharpe": 2.1932797531968284,
+     "sharpe_ci": [
+      0.7180036642602156,
+      4.6525927980164585
+     ],
+     "pf": 1.7607045350119117,
+     "pf_ci": [
+      1.2142817278294995,
+      3.2615622093051897
+     ],
+     "gate4_after_drop": true
+    },
+    "fluke_year": {
+     "dropped": "2025",
+     "how": "year",
+     "days": 463,
+     "sharpe": 1.6860973842516982,
+     "sharpe_ci": [
+      -0.29010863108431384,
+      5.292016096745395
+     ],
+     "pf": 1.525419556805953,
+     "pf_ci": [
+      0.925673475385666,
+      3.701360624079157
+     ],
+     "gate4_after_drop": false
+    }
+   },
+   "combined": {
+    "excess_vs_reactive": {
+     "label": "typical [COMBINED 50/50 books] projection-WF MINUS reactive(ii)  (HEADLINE)",
+     "periods": 828,
+     "sharpe": 1.8294689902814698,
+     "sharpe_ci": [
+      -0.049839285485478765,
+      3.8161168686306874
+     ],
+     "pf": 1.8161341343790809,
+     "pf_ci": [
+      0.988083568029588,
+      3.153326534612318
+     ],
+     "ann_pnl_usd": 310.3734209924172,
+     "total_pnl_usd": 704.0799796759492,
+     "block_len": 30,
+     "gate4": false
+    },
+    "by_quarter": {
+     "2024Q2": {
+      "days": 30,
+      "sharpe": 1.189910013695971,
+      "pf": 1.1678187946258547,
+      "total_pnl_usd": 8.570109711053693,
+      "ann_pnl_usd": 104.26966815115325
+     },
+     "2024Q3": {
+      "days": 92,
+      "sharpe": 7.135084982107017,
+      "pf": 3.913455240462663,
+      "total_pnl_usd": 105.45624888396092,
+      "ann_pnl_usd": 418.3862048113667
+     },
+     "2024Q4": {
+      "days": 92,
+      "sharpe": -2.40010477259273,
+      "pf": 0.6976074491042608,
+      "total_pnl_usd": -110.25284440444322,
+      "ann_pnl_usd": -437.41617616980193
+     },
+     "2025Q1": {
+      "days": 90,
+      "sharpe": 4.247956700750448,
+      "pf": 3.1716039057264336,
+      "total_pnl_usd": 466.94056524652547,
+      "ann_pnl_usd": 1893.7034034997976
+     },
+     "2025Q2": {
+      "days": 91,
+      "sharpe": 5.889143251765941,
+      "pf": 2.5457922358708855,
+      "total_pnl_usd": 86.87650307960632,
+      "ann_pnl_usd": 348.46069916545395
+     },
+     "2025Q3": {
+      "days": 92,
+      "sharpe": 3.9487862069077013,
+      "pf": 1.9923247549966048,
+      "total_pnl_usd": 43.72065430132598,
+      "ann_pnl_usd": 173.45694369547806
+     },
+     "2025Q4": {
+      "days": 92,
+      "sharpe": -0.15649309930252225,
+      "pf": 0.9469597676134954,
+      "total_pnl_usd": -3.1265493823048374,
+      "ann_pnl_usd": -12.40424483197028
+     },
+     "2026Q1": {
+      "days": 90,
+      "sharpe": 2.91270756538387,
+      "pf": 1.788189352111388,
+      "total_pnl_usd": 16.421298043421892,
+      "ann_pnl_usd": 66.59748650943322
+     },
+     "2026Q2": {
+      "days": 91,
+      "sharpe": 3.3926332115344153,
+      "pf": 5.111137380828969,
+      "total_pnl_usd": 54.17754703954465,
+      "ann_pnl_usd": 217.30554581795383
+     },
+     "2026Q3": {
+      "days": 68,
+      "sharpe": 8.693449708697514,
+      "pf": 14.603471285246865,
+      "total_pnl_usd": 35.29644715725825,
+      "ann_pnl_usd": 189.45887077057736
+     }
+    },
+    "by_year": {
+     "2024": {
+      "days": 214,
+      "sharpe": 0.0489763255773181,
+      "pf": 1.0083509650508116,
+      "total_pnl_usd": 3.773514190571433,
+      "ann_pnl_usd": 6.436134016628846
+     },
+     "2025": {
+      "days": 365,
+      "sharpe": 2.5697870990030784,
+      "pf": 2.5883640391470966,
+      "total_pnl_usd": 594.4111732451529,
+      "ann_pnl_usd": 594.4111732451529
+     },
+     "2026": {
+      "days": 249,
+      "sharpe": 3.628100960043629,
+      "pf": 3.892752268631021,
+      "total_pnl_usd": 105.89529224022479,
+      "ann_pnl_usd": 155.22803882603233
+     }
+    },
+    "fluke_quarter": {
+     "dropped": "2025Q1",
+     "how": "quarter",
+     "days": 738,
+     "sharpe": 1.3902736909196203,
+     "sharpe_ci": [
+      -0.7883543919180095,
+      4.122287340621677
+     ],
+     "pf": 1.3661365561595125,
+     "pf_ci": [
+      0.8338392266670537,
+      2.51286628349684
+     ],
+     "gate4_after_drop": false
+    },
+    "fluke_year": {
+     "dropped": "2025",
+     "how": "year",
+     "days": 463,
+     "sharpe": 0.912263037213013,
+     "sharpe_ci": [
+      -2.062788733352413,
+      4.808103063344755
+     ],
+     "pf": 1.2245136631394928,
+     "pf_ci": [
+      0.6407933439809633,
+      3.188016449186099
+     ],
+     "gate4_after_drop": false
+    },
+    "live_days": 828,
+    "first_live": "2024-06-01",
+    "last_live": "2026-09-06",
+    "boot_L_sens": {
+     "10": {
+      "sharpe_ci": [
+       0.46262067273161,
+       3.5721007780254013
+      ],
+      "pf_ci": [
+       1.1325555056690817,
+       2.9522830895363796
+      ],
+      "gate4": true
+     },
+     "60": {
+      "sharpe_ci": [
+       -0.05789155067484798,
+       3.5274643048573964
+      ],
+      "pf_ci": [
+       0.9879125435077988,
+       3.2512033289128133
+      ],
+      "gate4": false
+     }
+    }
+   }
+  },
+  "pessimistic": {
+   "USDC": {
+    "excess_vs_reactive": {
+     "label": "pessimistic [USDC] projection-WF MINUS reactive(ii)  (GRADED)",
+     "periods": 828,
+     "sharpe": -0.7622695738961368,
+     "sharpe_ci": [
+      -1.8927960679633529,
+      0.8770351838685383
+     ],
+     "pf": 0.7877894302402532,
+     "pf_ci": [
+      0.5226661530351626,
+      1.2881753174493253
+     ],
+     "ann_pnl_usd": -59.11607130022791,
+     "total_pnl_usd": -134.10440283996905,
+     "block_len": 30,
+     "gate4": false
+    },
+    "excess_vs_best_static": {
+     "label": "pessimistic [USDC] projection-WF MINUS best-static(i)",
+     "periods": 828,
+     "sharpe": -1.45202342079988,
+     "sharpe_ci": [
+      -3.1340588681495287,
+      1.752824609558235
+     ],
+     "pf": 0.6622045688180537,
+     "pf_ci": [
+      0.3742400431269902,
+      1.4825855878592682
+     ],
+     "ann_pnl_usd": -117.60894438369974,
+     "total_pnl_usd": -266.7950847937079,
+     "block_len": 30,
+     "gate4": false
+    },
+    "excess_vs_bh": {
+     "label": "pessimistic [USDC] projection-WF MINUS Morpho-B&H(iii)",
+     "periods": 828,
+     "sharpe": 8.466108377515734,
+     "sharpe_ci": [
+      5.379463103894637,
+      18.362102726722473
+     ],
+     "pf": 4.213040506668783,
+     "pf_ci": [
+      2.5925909058800465,
+      14.296795693316769
+     ],
+     "ann_pnl_usd": 637.10426100712,
+     "total_pnl_usd": 1445.2666523668368,
+     "block_len": 30,
+     "gate4": true
+    },
+    "wf_ew_excess": {
+     "label": "pessimistic [USDC] projection-WF excess over EW venues (timing)",
+     "periods": 828,
+     "sharpe": 4.638610968556031,
+     "sharpe_ci": [
+      2.2041463508127093,
+      12.051100916095669
+     ],
+     "pf": 2.492122761627974,
+     "pf_ci": [
+      1.57113246682838,
+      6.5642032671194475
+     ],
+     "ann_pnl_usd": 338.3130861761529,
+     "total_pnl_usd": 767.4609187776839,
+     "block_len": 30,
+     "gate4": true
+    },
+    "react_ew_excess": {
+     "label": "pessimistic [USDC] reactive(ii) excess over EW venues (timing)",
+     "periods": 828,
+     "sharpe": 6.648064250403028,
+     "sharpe_ci": [
+      4.4605693418899826,
+      12.580731491189127
+     ],
+     "pf": 3.5972011699782036,
+     "pf_ci": [
+      2.4565248694911133,
+      7.273769747049426
+     ],
+     "ann_pnl_usd": 397.42915747638085,
+     "total_pnl_usd": 901.5653216176529,
+     "block_len": 30,
+     "gate4": true
+    },
+    "react_vs_best_static": {
+     "label": "pessimistic [USDC] reactive(ii) MINUS best-static(i)",
+     "periods": 828,
+     "sharpe": -0.8970619569359662,
+     "sharpe_ci": [
+      -2.5360652632620453,
+      1.7064260861452836
+     ],
+     "pf": 0.7772700129117943,
+     "pf_ci": [
+      0.45222851732467984,
+      1.4850589616744303
+     ],
+     "ann_pnl_usd": -58.49287308347186,
+     "total_pnl_usd": -132.6906819537389,
+     "block_len": 30,
+     "gate4": false
+    },
+    "fixed_H_vs_reactive": {
+     "3": {
+      "label": "pessimistic [USDC] fixed H=3 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": -0.4161409324601314,
+      "sharpe_ci": [
+       -1.8042520888649547,
+       0.9724374400897613
+      ],
+      "pf": 0.8766052538697539,
+      "pf_ci": [
+       0.5364786545814237,
+       1.3270533869978374
+      ],
+      "ann_pnl_usd": -30.508661682793317,
+      "total_pnl_usd": -69.20869006398046,
+      "block_len": 30,
+      "gate4": false
+     },
+     "5": {
+      "label": "pessimistic [USDC] fixed H=5 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": -2.024773266363487,
+      "sharpe_ci": [
+       -3.052767169084483,
+       -0.6533260240396821
+      ],
+      "pf": 0.5321041518521539,
+      "pf_ci": [
+       0.3756595355719019,
+       0.8315241233588491
+      ],
+      "ann_pnl_usd": -188.4214294088205,
+      "total_pnl_usd": -427.4327220561736,
+      "block_len": 30,
+      "gate4": false
+     },
+     "7": {
+      "label": "pessimistic [USDC] fixed H=7 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": -2.9393714042860983,
+      "sharpe_ci": [
+       -4.272611483155284,
+       -1.3703116699106572
+      ],
+      "pf": 0.39947749556030576,
+      "pf_ci": [
+       0.2547003351256076,
+       0.6976503131208702
+      ],
+      "ann_pnl_usd": -326.89104380882327,
+      "total_pnl_usd": -741.5500939005634,
+      "block_len": 30,
+      "gate4": false
+     },
+     "14": {
+      "label": "pessimistic [USDC] fixed H=14 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": -4.576293954858905,
+      "sharpe_ci": [
+       -5.869828761357746,
+       -3.3265713884666375
+      ],
+      "pf": 0.25047376647040104,
+      "pf_ci": [
+       0.17924049268289385,
+       0.41855687373380385
+      ],
+      "ann_pnl_usd": -588.2282828412248,
+      "total_pnl_usd": -1334.391830664477,
+      "block_len": 30,
+      "gate4": false
+     }
+    },
+    "n_rot_wf": 127,
+    "n_rot_react": 94,
+    "gas_wf": 739.8170763958617,
+    "gas_react": 505.41652018109687,
+    "thin_days_wf": 5,
+    "thin_days_react": 2,
+    "best_static": "compound_v3_USDC",
+    "ann_net_pct": {
+     "wf": 4.385707643716038,
+     "react": 4.503939786316494,
+     "best_static": 4.6209255324834375,
+     "bh": 3.1114991217017978,
+     "H3": 4.442922462950907,
+     "H5": 4.127096927498853,
+     "H7": 3.8501576986988475,
+     "H14": 3.3274832206340443
+    },
+    "time_in_venue": {
+     "morpho_wstETH/USDC_lltv86": 0.19927536231884058,
+     "morpho_WBTC/USDC_lltv86": 0.2946859903381642,
+     "morpho_mTBILL/USDC_lltv98": 0.0024154589371980675,
+     "aave_v3_USDC": 0.20893719806763286,
+     "compound_v3_USDC": 0.2946859903381642
+    },
+    "h_choice_days": {
+     "3": 768,
+     "5": 0,
+     "7": 60,
+     "14": 0
+    },
+    "live_days": 828,
+    "first_live": "2024-06-01",
+    "by_quarter": {
+     "2024Q2": {
+      "days": 30,
+      "sharpe": -2.853587407471845,
+      "pf": 0.6238058894621853,
+      "total_pnl_usd": -44.266677090587194,
+      "ann_pnl_usd": -538.5779046021441,
+      "rot_wf": 6,
+      "rot_re": 3
+     },
+     "2024Q3": {
+      "days": 92,
+      "sharpe": 0.20866258421806622,
+      "pf": 1.0556940903361602,
+      "total_pnl_usd": 2.6761347674453964,
+      "ann_pnl_usd": 10.617273805625757,
+      "rot_wf": 6,
+      "rot_re": 6
+     },
+     "2024Q4": {
+      "days": 92,
+      "sharpe": -3.2166875578507113,
+      "pf": 0.44906687825775243,
+      "total_pnl_usd": -137.13166434214529,
+      "ann_pnl_usd": -544.054972661772,
+      "rot_wf": 15,
+      "rot_re": 8
+     },
+     "2025Q1": {
+      "days": 90,
+      "sharpe": 1.2838612337033806,
+      "pf": 1.420167068283521,
+      "total_pnl_usd": 26.468253090420554,
+      "ann_pnl_usd": 107.34347086670557,
+      "rot_wf": 9,
+      "rot_re": 10
+     },
+     "2025Q2": {
+      "days": 91,
+      "sharpe": -2.0870809489033983,
+      "pf": 0.675791833433076,
+      "total_pnl_usd": -12.4396005133855,
+      "ann_pnl_usd": -49.8951009602825,
+      "rot_wf": 20,
+      "rot_re": 11
+     },
+     "2025Q3": {
+      "days": 92,
+      "sharpe": 0.418253592730385,
+      "pf": 1.0757681686028766,
+      "total_pnl_usd": 3.9606340626103402,
+      "ann_pnl_usd": 15.713385139704066,
+      "rot_wf": 17,
+      "rot_re": 11
+     },
+     "2025Q4": {
+      "days": 92,
+      "sharpe": 0.4393516571312364,
+      "pf": 1.0856165550843062,
+      "total_pnl_usd": 2.754932317588354,
+      "ann_pnl_usd": 10.92989452086684,
+      "rot_wf": 20,
+      "rot_re": 15
+     },
+     "2026Q1": {
+      "days": 90,
+      "sharpe": -1.2157873731368325,
+      "pf": 0.765655536846057,
+      "total_pnl_usd": -4.311963660343299,
+      "ann_pnl_usd": -17.487408178058935,
+      "rot_wf": 15,
+      "rot_re": 11
+     },
+     "2026Q2": {
+      "days": 91,
+      "sharpe": 3.3442564012719007,
+      "pf": 3.6716760725363127,
+      "total_pnl_usd": 19.49112333664992,
+      "ann_pnl_usd": 78.1786815151343,
+      "rot_wf": 12,
+      "rot_re": 13
+     },
+     "2026Q3": {
+      "days": 68,
+      "sharpe": 4.085551097442061,
+      "pf": 2.498547270124843,
+      "total_pnl_usd": 8.694425191777643,
+      "ann_pnl_usd": 46.66860580880647,
+      "rot_wf": 7,
+      "rot_re": 6
+     }
+    },
+    "by_year": {
+     "2024": {
+      "days": 214,
+      "sharpe": -2.2344885773842544,
+      "pf": 0.5689581033680146,
+      "total_pnl_usd": -178.7222066652871,
+      "ann_pnl_usd": -304.8299319291112
+     },
+     "2025": {
+      "days": 365,
+      "sharpe": 0.4246345381607928,
+      "pf": 1.1116394611702298,
+      "total_pnl_usd": 20.744218957233752,
+      "ann_pnl_usd": 20.744218957233752
+     },
+     "2026": {
+      "days": 249,
+      "sharpe": 1.972306409423436,
+      "pf": 1.7579522668767118,
+      "total_pnl_usd": 23.87358486808426,
+      "ann_pnl_usd": 34.99541556968175
+     }
+    },
+    "fluke_quarter": {
+     "dropped": "2025Q1",
+     "how": "quarter",
+     "days": 738,
+     "sharpe": -1.0352262506878513,
+     "sharpe_ci": [
+      -2.121518950716233,
+      0.7467570810558276
+     ],
+     "pf": 0.7177715470637611,
+     "pf_ci": [
+      0.4705529198263603,
+      1.2484278835804745
+     ],
+     "gate4_after_drop": false
+    },
+    "fluke_year": {
+     "dropped": "2026",
+     "how": "year",
+     "days": 579,
+     "sharpe": -1.0833444846397067,
+     "sharpe_ci": [
+      -2.3772733991574464,
+      0.7294781439143482
+     ],
+     "pf": 0.7368975159866662,
+     "pf_ci": [
+      0.47623283097941793,
+      1.210305313244219
+     ],
+     "gate4_after_drop": false
+    }
+   },
+   "WETH": {
+    "excess_vs_reactive": {
+     "label": "pessimistic [WETH] projection-WF MINUS reactive(ii)  (GRADED)",
+     "periods": 828,
+     "sharpe": 1.876289187462692,
+     "sharpe_ci": [
+      -0.6197095196057202,
+      3.61565019198176
+     ],
+     "pf": 2.1665343982951346,
+     "pf_ci": [
+      0.8133992285541802,
+      5.134817576030093
+     ],
+     "ann_pnl_usd": 213.08303040129445,
+     "total_pnl_usd": 483.37739499252547,
+     "block_len": 30,
+     "gate4": false
+    },
+    "excess_vs_best_static": {
+     "label": "pessimistic [WETH] projection-WF MINUS best-static(i)",
+     "periods": 828,
+     "sharpe": 5.494109150364159,
+     "sharpe_ci": [
+      3.8942586046553185,
+      7.612928071922156
+     ],
+     "pf": 10.468372701024805,
+     "pf_ci": [
+      3.8375076543316866,
+      29.284609871911535
+     ],
+     "ann_pnl_usd": 973.2951854312649,
+     "total_pnl_usd": 2207.9134617454447,
+     "block_len": 30,
+     "gate4": true
+    },
+    "excess_vs_bh": {
+     "label": "pessimistic [WETH] projection-WF MINUS Morpho-B&H(iii)",
+     "periods": 828,
+     "sharpe": 9.141999964596774,
+     "sharpe_ci": [
+      8.009362381287861,
+      16.251652553291148
+     ],
+     "pf": 25.058858585978218,
+     "pf_ci": [
+      11.615652291285945,
+      122.40859197591543
+     ],
+     "ann_pnl_usd": 1577.716115778354,
+     "total_pnl_usd": 3579.0382023684306,
+     "block_len": 30,
+     "gate4": true
+    },
+    "wf_ew_excess": {
+     "label": "pessimistic [WETH] projection-WF excess over EW venues (timing)",
+     "periods": 828,
+     "sharpe": 5.809420340632011,
+     "sharpe_ci": [
+      4.936295646693663,
+      8.90612310746211
+     ],
+     "pf": 6.528932668040399,
+     "pf_ci": [
+      3.5259955076794762,
+      13.56522820610895
+     ],
+     "ann_pnl_usd": 730.2006677589479,
+     "total_pnl_usd": 1656.4552134367366,
+     "block_len": 30,
+     "gate4": true
+    },
+    "react_ew_excess": {
+     "label": "pessimistic [WETH] reactive(ii) excess over EW venues (timing)",
+     "periods": 828,
+     "sharpe": 6.502556878610385,
+     "sharpe_ci": [
+      4.554080523843994,
+      9.893250169644965
+     ],
+     "pf": 4.559290705762043,
+     "pf_ci": [
+      2.751008570138521,
+      8.382519574890098
+     ],
+     "ann_pnl_usd": 517.1176373576534,
+     "total_pnl_usd": 1173.077818444211,
+     "block_len": 30,
+     "gate4": true
+    },
+    "react_vs_best_static": {
+     "label": "pessimistic [WETH] reactive(ii) MINUS best-static(i)",
+     "periods": 828,
+     "sharpe": 6.2909113245901676,
+     "sharpe_ci": [
+      3.9654650187839136,
+      8.720268392855782
+     ],
+     "pf": 9.323459367519227,
+     "pf_ci": [
+      3.5371052387045245,
+      22.17417033992481
+     ],
+     "ann_pnl_usd": 760.2121550299705,
+     "total_pnl_usd": 1724.5360667529194,
+     "block_len": 30,
+     "gate4": true
+    },
+    "fixed_H_vs_reactive": {
+     "3": {
+      "label": "pessimistic [WETH] fixed H=3 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 2.20331912205396,
+      "sharpe_ci": [
+       -0.008631809155779933,
+       3.702716110818321
+      ],
+      "pf": 2.6215301812207112,
+      "pf_ci": [
+       0.9970390766485603,
+       5.39823621352338
+      ],
+      "ann_pnl_usd": 244.5318577668365,
+      "total_pnl_usd": 554.7188444683305,
+      "block_len": 30,
+      "gate4": false
+     },
+     "5": {
+      "label": "pessimistic [WETH] fixed H=5 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 1.3469353524322105,
+      "sharpe_ci": [
+       -1.5946021179677088,
+       3.31817532663627
+      ],
+      "pf": 1.6426069607634868,
+      "pf_ci": [
+       0.6177979372378329,
+       3.9773619556926056
+      ],
+      "ann_pnl_usd": 157.64873520390267,
+      "total_pnl_usd": 357.6250760241956,
+      "block_len": 30,
+      "gate4": false
+     },
+     "7": {
+      "label": "pessimistic [WETH] fixed H=7 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": 1.1102951574127393,
+      "sharpe_ci": [
+       -1.8285115969944248,
+       3.1170084268444795
+      ],
+      "pf": 1.4858557599670221,
+      "pf_ci": [
+       0.5736281302895039,
+       3.4572633531543695
+      ],
+      "ann_pnl_usd": 131.25590493965538,
+      "total_pnl_usd": 297.7531213425607,
+      "block_len": 30,
+      "gate4": false
+     },
+     "14": {
+      "label": "pessimistic [WETH] fixed H=14 MINUS reactive(ii)",
+      "periods": 828,
+      "sharpe": -0.23079926488329994,
+      "sharpe_ci": [
+       -3.6317525335719107,
+       2.4923093699753105
+      ],
+      "pf": 0.9287814169584759,
+      "pf_ci": [
+       0.3151616495890847,
+       2.489678740975368
+      ],
+      "ann_pnl_usd": -30.50647995934564,
+      "total_pnl_usd": -69.20374083928272,
+      "block_len": 30,
+      "gate4": false
+     }
+    },
+    "n_rot_wf": 74,
+    "n_rot_react": 50,
+    "gas_wf": 353.4099073798828,
+    "gas_react": 185.5333371871808,
+    "thin_days_wf": 112,
+    "thin_days_react": 102,
+    "best_static": "compound_v3_WETH",
+    "ann_net_pct": {
+     "wf": 4.027370020116785,
+     "react": 3.6012039593141956,
+     "best_static": 2.080779649254255,
+     "bh": 0.8719377885600766,
+     "H3": 4.090267674847868,
+     "H5": 3.916501429722001,
+     "H7": 3.863715769193507,
+     "H14": 3.5401909993955045
+    },
+    "time_in_venue": {
+     "morpho_wstETH/WETH_lltv94": 0.11473429951690821,
+     "morpho_weETH/WETH_lltv86": 0.3140096618357488,
+     "aave_v3_WETH": 0.16183574879227053,
+     "compound_v3_WETH": 0.40942028985507245
+    },
+    "h_choice_days": {
+     "3": 768,
+     "5": 0,
+     "7": 60,
+     "14": 0
+    },
+    "live_days": 828,
+    "first_live": "2024-06-01",
+    "by_quarter": {
+     "2024Q2": {
+      "days": 30,
+      "sharpe": -10.729930971276927,
+      "pf": 0.008858031058159254,
+      "total_pnl_usd": -104.40626695133535,
+      "ann_pnl_usd": -1270.2762479079136,
+      "rot_wf": 7,
+      "rot_re": 0
+     },
+     "2024Q3": {
+      "days": 92,
+      "sharpe": 1.6153657050266654,
+      "pf": 1.4708038085166795,
+      "total_pnl_usd": 9.865008559928446,
+      "ann_pnl_usd": 39.13834917797699,
+      "rot_wf": 6,
+      "rot_re": 7
+     },
+     "2024Q4": {
+      "days": 92,
+      "sharpe": 1.6245940784870196,
+      "pf": 1.5777649304456356,
+      "total_pnl_usd": 32.195706258074296,
+      "ann_pnl_usd": 127.73296504562084,
+      "rot_wf": 7,
+      "rot_re": 5
+     },
+     "2025Q1": {
+      "days": 90,
+      "sharpe": 6.126969456566424,
+      "pf": 5.907536462951935,
+      "total_pnl_usd": 446.53219704378506,
+      "ann_pnl_usd": 1810.9361324553504,
+      "rot_wf": 16,
+      "rot_re": 4
+     },
+     "2025Q2": {
+      "days": 91,
+      "sharpe": 1.0524175761575603,
+      "pf": 1.1689192221759868,
+      "total_pnl_usd": 12.888565769960046,
+      "ann_pnl_usd": 51.69589567071887,
+      "rot_wf": 25,
+      "rot_re": 20
+     },
+     "2025Q3": {
+      "days": 92,
+      "sharpe": 4.4541379724385335,
+      "pf": 3.382471038831327,
+      "total_pnl_usd": 94.92144637518452,
+      "ann_pnl_usd": 376.5905209450255,
+      "rot_wf": 6,
+      "rot_re": 5
+     },
+     "2025Q4": {
+      "days": 92,
+      "sharpe": -4.1578506847759575,
+      "pf": 0.07767548417292014,
+      "total_pnl_usd": -8.580602182154681,
+      "ann_pnl_usd": -34.04260648354847,
+      "rot_wf": 1,
+      "rot_re": 0
+     },
+     "2026Q1": {
+      "days": 90,
+      "sharpe": -0.15665502347229526,
+      "pf": 0.946343213066361,
+      "total_pnl_usd": -0.223625005453286,
+      "ann_pnl_usd": -0.9069236332272155,
+      "rot_wf": 4,
+      "rot_re": 5
+     },
+     "2026Q2": {
+      "days": 91,
+      "sharpe": 2.240653845713666,
+      "pf": 1.8092763838125356,
+      "total_pnl_usd": 4.775546234984195,
+      "ann_pnl_usd": 19.154663469991554,
+      "rot_wf": 2,
+      "rot_re": 3
+     },
+     "2026Q3": {
+      "days": 68,
+      "sharpe": -8.454059738194319,
+      "pf": 0.21531141718834526,
+      "total_pnl_usd": -4.590581110447799,
+      "ann_pnl_usd": -24.64061919578598,
+      "rot_wf": 0,
+      "rot_re": 1
+     }
+    },
+    "by_year": {
+     "2024": {
+      "days": 214,
+      "sharpe": -1.435870455468812,
+      "pf": 0.6574749331593149,
+      "total_pnl_usd": -62.34555213333258,
+      "ann_pnl_usd": -106.33703985358127
+     },
+     "2025": {
+      "days": 365,
+      "sharpe": 3.4202969245620314,
+      "pf": 3.5216066499441787,
+      "total_pnl_usd": 545.761607006775,
+      "ann_pnl_usd": 545.761607006775
+     },
+     "2026": {
+      "days": 249,
+      "sharpe": -0.008748068307704924,
+      "pf": 0.997571447024098,
+      "total_pnl_usd": -0.03865988091689054,
+      "ann_pnl_usd": -0.05667010656491987
+     }
+    },
+    "fluke_quarter": {
+     "dropped": "2025Q1",
+     "how": "quarter",
+     "days": 738,
+     "sharpe": 0.3407879266624171,
+     "sharpe_ci": [
+      -1.8587719275967522,
+      2.5638060340809683
+     ],
+     "pf": 1.1139372874743472,
+     "pf_ci": [
+      0.5193343154856916,
+      2.250690341273229
+     ],
+     "gate4_after_drop": false
+    },
+    "fluke_year": {
+     "dropped": "2025",
+     "how": "year",
+     "days": 463,
+     "sharpe": -0.9710107551250879,
+     "sharpe_ci": [
+      -3.10573527067627,
+      1.8145713182086973
+     ],
+     "pf": 0.68482695789262,
+     "pf_ci": [
+      0.24652668708707381,
+      2.115381957623918
+     ],
+     "gate4_after_drop": false
+    }
+   },
+   "combined": {
+    "excess_vs_reactive": {
+     "label": "pessimistic [COMBINED 50/50 books] projection-WF MINUS reactive(ii)  (HEADLINE)",
+     "periods": 828,
+     "sharpe": 1.096795376843188,
+     "sharpe_ci": [
+      -1.1513061931967992,
+      3.2563784004702434
+     ],
+     "pf": 1.3611564856570673,
+     "pf_ci": [
+      0.7433096566861749,
+      2.901269644717374
+     ],
+     "ann_pnl_usd": 76.98347955053326,
+     "total_pnl_usd": 174.6364960762782,
+     "block_len": 30,
+     "gate4": false
+    },
+    "by_quarter": {
+     "2024Q2": {
+      "days": 30,
+      "sharpe": -7.664895966250505,
+      "pf": 0.3213168087405072,
+      "total_pnl_usd": -74.33647202096127,
+      "ann_pnl_usd": -904.4270762550287
+     },
+     "2024Q3": {
+      "days": 92,
+      "sharpe": 0.8958772314311639,
+      "pf": 1.2004190576815068,
+      "total_pnl_usd": 6.270571663686916,
+      "ann_pnl_usd": 24.877811491801353
+     },
+     "2024Q4": {
+      "days": 92,
+      "sharpe": -2.160600343707529,
+      "pf": 0.6334023815613429,
+      "total_pnl_usd": -52.46797904203548,
+      "ann_pnl_usd": -208.16100380807555
+     },
+     "2025Q1": {
+      "days": 90,
+      "sharpe": 6.22626397063235,
+      "pf": 4.308771831349785,
+      "total_pnl_usd": 236.50022506710283,
+      "ann_pnl_usd": 959.1398016610282
+     },
+     "2025Q2": {
+      "days": 91,
+      "sharpe": 0.03329317737583363,
+      "pf": 1.0047310804682335,
+      "total_pnl_usd": 0.2244826282872734,
+      "ann_pnl_usd": 0.9003973552181845
+     },
+     "2025Q3": {
+      "days": 92,
+      "sharpe": 4.2573281254848885,
+      "pf": 2.2741694450932823,
+      "total_pnl_usd": 49.44104021889743,
+      "ann_pnl_usd": 196.1519530423648
+     },
+     "2025Q4": {
+      "days": 92,
+      "sharpe": -0.9067571746417897,
+      "pf": 0.8493540902841116,
+      "total_pnl_usd": -2.912834932283162,
+      "ann_pnl_usd": -11.556355981340806
+     },
+     "2026Q1": {
+      "days": 90,
+      "sharpe": -1.1639024597024532,
+      "pf": 0.7983416755568732,
+      "total_pnl_usd": -2.267794332898293,
+      "ann_pnl_usd": -9.197165905643075
+     },
+     "2026Q2": {
+      "days": 91,
+      "sharpe": 3.9529757606472136,
+      "pf": 3.0453976137587957,
+      "total_pnl_usd": 12.133334785817059,
+      "ann_pnl_usd": 48.66667249256293
+     },
+     "2026Q3": {
+      "days": 68,
+      "sharpe": 1.794454537615019,
+      "pf": 1.3822767782717977,
+      "total_pnl_usd": 2.0519220406649215,
+      "ann_pnl_usd": 11.01399330651024
+     }
+    },
+    "by_year": {
+     "2024": {
+      "days": 214,
+      "sharpe": -2.5452639505343644,
+      "pf": 0.5754940328145484,
+      "total_pnl_usd": -120.53387939930988,
+      "ann_pnl_usd": -205.58348589134627
+     },
+     "2025": {
+      "days": 365,
+      "sharpe": 3.3763544891164363,
+      "pf": 2.5997256336215413,
+      "total_pnl_usd": 283.2529129820043,
+      "ann_pnl_usd": 283.2529129820043
+     },
+     "2026": {
+      "days": 249,
+      "sharpe": 1.8418376646824641,
+      "pf": 1.5285989081837679,
+      "total_pnl_usd": 11.917462493583688,
+      "ann_pnl_usd": 17.46937273155842
+     }
+    },
+    "fluke_quarter": {
+     "dropped": "2025Q1",
+     "how": "quarter",
+     "days": 738,
+     "sharpe": -0.632280408310349,
+     "sharpe_ci": [
+      -2.0384996188746562,
+      1.6143616108299488
+     ],
+     "pf": 0.8498712840410174,
+     "pf_ci": [
+      0.5784450299527656,
+      1.4812904377044516
+     ],
+     "gate4_after_drop": false
+    },
+    "fluke_year": {
+     "dropped": "2025",
+     "how": "year",
+     "days": 463,
+     "sharpe": -1.5384767144717613,
+     "sharpe_ci": [
+      -3.0343397054069423,
+      1.0160358906280254
+     ],
+     "pf": 0.6456055901581305,
+     "pf_ci": [
+      0.4298120892383431,
+      1.3672914945803707
+     ],
+     "gate4_after_drop": false
+    },
+    "live_days": 828,
+    "first_live": "2024-06-01",
+    "last_live": "2026-09-06",
+    "boot_L_sens": {
+     "10": {
+      "sharpe_ci": [
+       -1.0582992921896501,
+       2.7523949269372676
+      ],
+      "pf_ci": [
+       0.7647717811806004,
+       2.3642894572158197
+      ],
+      "gate4": false
+     },
+     "60": {
+      "sharpe_ci": [
+       -1.0531130878777732,
+       3.671461242669581
+      ],
+      "pf_ci": [
+       0.7633304603776342,
+       3.3578717090032764
+      ],
+      "gate4": false
+     }
+    }
+   }
+  }
+ },
+ "diagnostics": {
+  "USDC": {
+   "oracle_total": 28923.608172220505,
+   "capture_wf": 0.951562248849715,
+   "capture_react": 0.9500826986695146,
+   "placebo_median": -10.880923218454711,
+   "placebo_p95": -9.900145613227403,
+   "wf_pct": 100.0,
+   "forecast_mae": {
+    "3": {
+     "mae_proj_pp": 1.9268477386821372,
+     "mae_react_pp": 2.362739644591248,
+     "mae_current_apr_pp": 2.030463408586429
+    },
+    "5": {
+     "mae_proj_pp": 1.9340456418680738,
+     "mae_react_pp": 2.457853234187293,
+     "mae_current_apr_pp": 2.0720016022854617
+    },
+    "7": {
+     "mae_proj_pp": 1.930619551182668,
+     "mae_react_pp": 2.5524478431012283,
+     "mae_current_apr_pp": 2.117978305836447
+    },
+    "14": {
+     "mae_proj_pp": 2.1448528842604815,
+     "mae_react_pp": 2.9422078399058025,
+     "mae_current_apr_pp": 2.5040376146634227
+    }
+   }
+  },
+  "WETH": {
+   "oracle_total": 21412.869922945756,
+   "capture_wf": 0.8076690875520303,
+   "capture_react": 0.743905284073939,
+   "placebo_median": -6.079392294882451,
+   "placebo_p95": -4.67304301957447,
+   "wf_pct": 100.0,
+   "forecast_mae": {
+    "3": {
+     "mae_proj_pp": 1.6021275176718703,
+     "mae_react_pp": 1.7866077257377184,
+     "mae_current_apr_pp": 1.37357721182835
+    },
+    "5": {
+     "mae_proj_pp": 2.1588307078288973,
+     "mae_react_pp": 1.8459778179268378,
+     "mae_current_apr_pp": 1.6953032290057808
+    },
+    "7": {
+     "mae_proj_pp": 2.6749372457934344,
+     "mae_react_pp": 1.8636415663372194,
+     "mae_current_apr_pp": 1.8999967411672345
+    },
+    "14": {
+     "mae_proj_pp": 4.549267530453969,
+     "mae_react_pp": 1.9009399073507933,
+     "mae_current_apr_pp": 2.130137347676039
+    }
+   }
+  }
+ },
+ "variants": {
+  "typical, gas x3": {
+   "label": "typical, gas x3",
+   "periods": 828,
+   "sharpe": 0.37791134647595576,
+   "sharpe_ci": [
+    -1.8569076592076936,
+    2.450386639172805
+   ],
+   "pf": 1.1017633216056921,
+   "pf_ci": [
+    0.644955223432644,
+    1.9645312083912434
+   ],
+   "ann_pnl_usd": 59.848578637185796,
+   "total_pnl_usd": 135.7660907166845,
+   "block_len": 30,
+   "gate4": false
+  },
+  "typical, gas x10": {
+   "label": "typical, gas x10",
+   "periods": 828,
+   "sharpe": -0.5127304688258799,
+   "sharpe_ci": [
+    -2.4357533661478183,
+    1.5885498592882257
+   ],
+   "pf": 0.8596546609077154,
+   "pf_ci": [
+    0.49641108815100615,
+    1.7053479218817598
+   ],
+   "ann_pnl_usd": -133.75040302147886,
+   "total_pnl_usd": -303.41187315557397,
+   "block_len": 30,
+   "gate4": false
+  },
+  "typical, decision lag 1 day (both rules)": {
+   "label": "typical, decision lag 1 day (both rules)",
+   "periods": 827,
+   "sharpe": 0.41379639528987433,
+   "sharpe_ci": [
+    -2.0766996356448937,
+    2.237788898711035
+   ],
+   "pf": 1.150138148398653,
+   "pf_ci": [
+    0.5729426328468125,
+    2.503665172424511
+   ],
+   "ann_pnl_usd": 82.70539681020921,
+   "total_pnl_usd": 187.39003606039182,
+   "block_len": 30,
+   "gate4": false
+  },
+  "typical, no gas at all (both rules, diag)": {
+   "label": "typical, no gas at all (both rules, diag)",
+   "periods": 828,
+   "sharpe": 3.0889808479874974,
+   "sharpe_ci": [
+    2.294851332577638,
+    6.515157831379498
+   ],
+   "pf": 3.5165783822853216,
+   "pf_ci": [
+    2.274924850189782,
+    5.557397867802043
+   ],
+   "ann_pnl_usd": 529.2010025228682,
+   "total_pnl_usd": 1200.4888495587256,
+   "block_len": 30,
+   "gate4": true
+  },
+  "typical, NAIVE reactive (no self-impact awareness)": {
+   "label": "typical, NAIVE reactive (no self-impact awareness)",
+   "periods": 828,
+   "sharpe": 13.191041209643728,
+   "sharpe_ci": [
+    8.556457115743504,
+    20.644341274786054
+   ],
+   "pf": 9.359629248934985,
+   "pf_ci": [
+    4.85329674360802,
+    24.5367120564175
+   ],
+   "ann_pnl_usd": 3186.2634914635637,
+   "total_pnl_usd": 7228.016906662549,
+   "block_len": 30,
+   "gate4": true
+  },
+  "typical, harsh liquidity block (double-count, diag)": {
+   "label": "typical, harsh liquidity block (double-count, diag)",
+   "periods": 828,
+   "sharpe": 1.7332760986695421,
+   "sharpe_ci": [
+    -0.5223840540645438,
+    5.0715454173168615
+   ],
+   "pf": 1.5864948913947243,
+   "pf_ci": [
+    0.8745857814273448,
+    3.427151979807703
+   ],
+   "ann_pnl_usd": 235.26598039171859,
+   "total_pnl_usd": 533.699265107789,
+   "block_len": 30,
+   "gate4": false
+  },
+  "optimistic $1M, NAIVE reactive": {
+   "label": "optimistic $1M, NAIVE reactive",
+   "periods": 828,
+   "sharpe": 17.73583769454403,
+   "sharpe_ci": [
+    12.287222434977652,
+    24.677645022946848
+   ],
+   "pf": 16.92362135152174,
+   "pf_ci": [
+    7.748124217657131,
+    54.21010553067607
+   ],
+   "ann_pnl_usd": 13013.548561215799,
+   "total_pnl_usd": 29521.145777223785,
+   "block_len": 30,
+   "gate4": true
+  }
+ },
+ "bug_checks": {
+  "A_rate_units": {
+   "event_block_24500002": [
+    [
+     1242189461,
+     1339907534
+    ]
+   ],
+   "rateAtTarget_1339907534_is_4p2255pct": true,
+   "all_supply_apr_in_0_to_800pct": true,
+   "daily_realised_within_cap_when_fresh": true,
+   "max_daily_ret_fresh": 0.006518807608712818,
+   "max_daily_ret_stale_gt2d": 0.03050600273010473,
+   "cap_per_day": 0.022159767886142046,
+   "min_daily_ret": 8.20427283887426e-08
+  },
+  "B_event_replication": {
+   "n_events": 189,
+   "n_markets": 5,
+   "rat_exact": 189,
+   "avg_exact": 189,
+   "avg_max_rel_err": 0.0,
+   "util_implied_max_abs_diff": 0.0005941338953891484,
+   "util_implied_median_abs_diff": 8.100629167451245e-08,
+   "n_util_pairs": 187,
+   "offby1_post_state_median_abs_diff": 0.00043332213762459215,
+   "offby1_post_state_frac_gt_1e4": 0.5721925133689839,
+   "offby1_events_where_tx_moved_balances": 151,
+   "speed_fit_per_yr": 49.940564481638326,
+   "n_fit": 138,
+   "sample": [
+    {
+     "id": "0xb323495f",
+     "block": 19102674,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 19103710,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 19106404,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 19108372,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 19108382,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 19719750,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 19719868,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 19720091,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 19720118,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 19720203,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 20338914,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 20339128,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 20339618,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 20339968,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 20340342,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 20957769,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 20958900,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 20959077,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 20959447,
+     "ok_rat": true,
+     "ok_avg": true
+    },
+    {
+     "id": "0xb323495f",
+     "block": 20961014,
+     "ok_rat": true,
+     "ok_avg": true
+    }
+   ]
+  },
+  "C_clamp_inside_projection": {
+   "cases": [
+    {
+     "rat": 0.04,
+     "u": 0.99,
+     "fee": 0.0,
+     "H": 14,
+     "closed": 0.3920400644450683,
+     "brute": 0.3920232821472069,
+     "rel": 4.280944174915952e-05
+    },
+    {
+     "rat": 1.9,
+     "u": 0.995,
+     "fee": 0.0,
+     "H": 7,
+     "closed": 7.650622917723819,
+     "brute": 7.650603907874789,
+     "rel": 2.4847514338652838e-06
+    },
+    {
+     "rat": 0.0011,
+     "u": 0.05,
+     "fee": 0.0,
+     "H": 14,
+     "closed": 1.4621093282702927e-05,
+     "brute": 1.4621129456683918e-05,
+     "rel": 2.4740893716998447e-06
+    },
+    {
+     "rat": 0.1,
+     "u": 0.9,
+     "fee": 0.1,
+     "H": 5,
+     "closed": 0.08100000000000002,
+     "brute": 0.08100000000001072,
+     "rel": 1.3209598024473495e-13
+    },
+    {
+     "rat": 0.5,
+     "u": 0.97,
+     "fee": 0.0,
+     "H": 3,
+     "closed": 1.7420752573629503,
+     "brute": 1.742017255120542,
+     "rel": 3.329602059788956e-05
+    }
+   ],
+   "ok": true
+  },
+  "D_fee_sign": {
+   "fee_markets": [],
+   "n_days_fee_gt0": 0,
+   "morpho_wstETH/USDC_lltv86": {
+    "mean_real_pp": 5.019517918537463,
+    "mean_impl_pp": 5.013181437639125,
+    "corr": 0.8538411178371439
+   },
+   "morpho_WBTC/USDC_lltv86": {
+    "mean_real_pp": 4.903081904361044,
+    "mean_impl_pp": 4.901270361365408,
+    "corr": 0.8683159269787505
+   },
+   "morpho_mTBILL/USDC_lltv98": {
+    "mean_real_pp": 40.42137132105816,
+    "mean_impl_pp": 43.84121447841393,
+    "corr": 0.9798251752404654
+   },
+   "morpho_wstETH/WETH_lltv94": {
+    "mean_real_pp": 2.760304933433719,
+    "mean_impl_pp": 2.687777589615598,
+    "corr": 0.7660187465832313
+   },
+   "morpho_weETH/WETH_lltv86": {
+    "mean_real_pp": 10.447540464234537,
+    "mean_impl_pp": 10.490728689489671,
+    "corr": 0.8941110018756488
+   }
+  },
+  "E_lookahead_injection": {
+   "inject_day": 321,
+   "first_day_in_venue1": 321,
+   "ok": true
+  },
+  "E_lag_comparison": {
+   "-1": {
+    "sharpe": 29.980502074267495,
+    "pf": 2582.3628217597493,
+    "total": 23118.264430316238
+   },
+   "0": {
+    "sharpe": 33.69363388509305,
+    "pf": 2314.8893065002544,
+    "total": 22408.56337487102
+   },
+   "1": {
+    "sharpe": 28.738563122794847,
+    "pf": 265.72467798799534,
+    "total": 21734.766233420523
+   }
+  },
+  "E_peek_is_better": true,
+  "F_cost_sign": {
+   "gas_min": 0.0,
+   "gas_only_on_rotations": true,
+   "gas_positive_on_rotations": true,
+   "net_le_gross": true,
+   "mean_gas_per_rotation": 3.413012462843578
+  },
+  "G_staleness_s": {
+   "aave_v3_USDC": {
+    "median": 84.0,
+    "max": 1860.0
+   },
+   "aave_v3_WETH": {
+    "median": 96.0,
+    "max": 2280.0
+   },
+   "compound_v3_USDC": {
+    "median": 720.0,
+    "max": 10980.0
+   },
+   "compound_v3_WETH": {
+    "median": 3870.0,
+    "max": 70368.0
+   },
+   "morpho_WBTC/USDC_lltv86": {
+    "median": 1596.0,
+    "max": 681828.0
+   },
+   "morpho_mTBILL/USDC_lltv98": {
+    "median": 8842368.0,
+    "max": 37354416.0
+   },
+   "morpho_weETH/WETH_lltv86": {
+    "median": 23442.0,
+    "max": 2367288.0
+   },
+   "morpho_wstETH/USDC_lltv86": {
+    "median": 1572.0,
+    "max": 36600.0
+   },
+   "morpho_wstETH/WETH_lltv94": {
+    "median": 14478.0,
+    "max": 1066608.0
+   }
+  },
+  "H_window_and_selection": {
+   "panel_first": "2024-02-01",
+   "panel_last": "2026-09-07",
+   "selection_date": "2024-06-01",
+   "selection_rule": "top-N by supply at selection date, fixed",
+   "H_walk_forward": true,
+   "headline_is_combined_books": true
+  },
+  "I_defillama_xcheck": {
+   "aave_v3_USDC": {
+    "corr": 0.9957365163149617,
+    "median_abs_diff_pp": 4.219814224937224e-06
+   },
+   "compound_v3_USDC": {
+    "corr": 0.9594810393158957,
+    "median_abs_diff_pp": 2.961105599830205e-06
+   }
+  }
+ },
+ "clears_bar": false
+}

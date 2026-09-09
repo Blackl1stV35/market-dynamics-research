@@ -1,0 +1,434 @@
+{
+ "0xd6293edbb2e5e0687a79f01becd51a778d59d1c5": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.04,
+  "slope2": 0.6
+ },
+ "0x0000000000000000000000000000000000000000": {
+  "version": "unknown"
+ },
+ "0x694d4cfdaee639239df949b6e24ff8576a00d1f2": {
+  "version": "V1",
+  "optimal": 0.8,
+  "base": 0.0,
+  "slope1": 0.04,
+  "slope2": 0.75
+ },
+ "0x53f57eaad604307889d87b747fc67ea9de430b01": {
+  "version": "V1",
+  "optimal": 0.8,
+  "base": 0.01,
+  "slope1": 0.038,
+  "slope2": 0.8
+ },
+ "0xdd1bac6a713c5b0ec42ba39d0c5e4582975de6d6": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.04,
+  "slope2": 0.72
+ },
+ "0xfd0cc3f39d48a2393443e18e7d3758fc4c3c5c37": {
+  "version": "special_dsr",
+  "note": "getBaseRate() only (SparkLend DaiInterestRateStrategy)"
+ },
+ "0x764b4ab9bca18eb633d92368f725765ebb8f047c": {
+  "version": "V1",
+  "optimal": 0.8,
+  "base": 0.01,
+  "slope1": 0.038,
+  "slope2": 0.8
+ },
+ "0x113dc45c524404f91dcbbabb103506babc8df0fe": {
+  "version": "special_dsr",
+  "note": "getBaseRate() only (SparkLend DaiInterestRateStrategy)"
+ },
+ "0x8f183ee74c790cb558232a141099b316d6c8ba6e": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.035,
+  "slope2": 0.6
+ },
+ "0xc82df96432346cfb632473eb619db3b8ac280234": {
+  "version": "V1",
+  "optimal": 0.8,
+  "base": 0.0,
+  "slope1": 0.04,
+  "slope2": 0.75
+ },
+ "0x9f9782880dd952f067cad97b8503b0a3ac0fb21d": {
+  "version": "special_dsr",
+  "note": "getBaseRate() only (SparkLend DaiInterestRateStrategy)"
+ },
+ "0x191e97623b1733369290ee5d018d0b068bc0400d": {
+  "version": "special_dsr",
+  "note": "getBaseRate() only (SparkLend DaiInterestRateStrategy)"
+ },
+ "0x36e9a9e26713fb45eb957609ebb0fa37d9114d28": {
+  "version": "V1",
+  "optimal": 0.8,
+  "base": 0.01,
+  "slope1": 0.03,
+  "slope2": 0.8
+ },
+ "0x9a158802cd924747ef336ca3f9de3bdb60cf43d3": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.05,
+  "slope2": 0.75
+ },
+ "0xb02381b1d27aa9845e5012083ca288c1818884f0": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.038,
+  "slope2": 0.8
+ },
+ "0x33425b2cfa30c591120cc7520c284f0b5af55c9c": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.01,
+  "slope1": 0.028,
+  "slope2": 1.2
+ },
+ "0x41709f51e59ddbebf37ce95257b2e4f2884a45f8": {
+  "version": "special_dsr",
+  "note": "getBaseRate() only (SparkLend DaiInterestRateStrategy)"
+ },
+ "0xbc8a68b0ab0617d7c90d15bb1601b25d795dc4c8": {
+  "version": "V1",
+  "optimal": 0.95,
+  "base": 0.0,
+  "slope1": 0.04479016420717427,
+  "slope2": 0.2
+ },
+ "0xa901bf68bebde17ba382e499c3e9ebae649df276": {
+  "version": "V1",
+  "optimal": 0.8,
+  "base": 0.0,
+  "slope1": 0.028,
+  "slope2": 0.8
+ },
+ "0xece550fb709c85ce9fc999a033447ee2df3ce55c": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.032,
+  "slope2": 1.2
+ },
+ "0x53b13a6d43f647d788411abfd28d229c274afbf9": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.05,
+  "slope2": 0.6
+ },
+ "0x588b62c84533232e3a881e096e5d639fa754f093": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.05,
+  "slope2": 0.75
+ },
+ "0x7d8f2210fad012e7d260c3ddbecacfd48277455f": {
+  "version": "special_dsr",
+  "note": "getBaseRate() only (SparkLend DaiInterestRateStrategy)"
+ },
+ "0x642a8dacc59b73491dcaa3bcef046d660901fcc1": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.06,
+  "slope2": 0.6
+ },
+ "0xc77576b02d74bbf9cdc26f3b86fd09d134416df2": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.06,
+  "slope2": 0.75
+ },
+ "0x2402c25e7e45b1466c53ef7766aad878a4cbc237": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.06,
+  "slope2": 0.75
+ },
+ "0x512afedcf6696d9707dcfecd4bdc73e9902e3c6a": {
+  "version": "V1",
+  "optimal": 1.0,
+  "base": 0.0625991418186498,
+  "slope1": 0.0,
+  "slope2": 0.0
+ },
+ "0x0f1a9a787b4103ef5929121cd9399224c6455dd6": {
+  "version": "V1",
+  "optimal": 0.95,
+  "base": 0.0,
+  "slope1": 0.04479016420717427,
+  "slope2": 0.2
+ },
+ "0x06b1ec378618ea736a65395ea5cab69a2410493b": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.028,
+  "slope2": 0.8
+ },
+ "0x3c4b090b5b479402e2270c66461d6a62b2054198": {
+  "version": "V1",
+  "optimal": 1.0,
+  "base": 0.06485097238629643,
+  "slope1": 0.0,
+  "slope2": 0.0
+ },
+ "0x7949a8ef09c49506ccb1cb983317272dcf4170dd": {
+  "version": "V1",
+  "optimal": 1.0,
+  "base": 0.1484200054675328,
+  "slope1": 0.0,
+  "slope2": 0.0
+ },
+ "0xd7a8461e6af708a086d8285f8fd900309336347c": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.028,
+  "slope2": 1.2
+ },
+ "0x883b03288d1827066c57e5db96661ab994ef3800": {
+  "version": "V1",
+  "optimal": 1.0,
+  "base": 0.13102826267860737,
+  "slope1": 0.0,
+  "slope2": 0.0
+ },
+ "0xd56ee97960b1b2953e751151fd84888cf3f3b521": {
+  "version": "V1",
+  "optimal": 0.92,
+  "base": 0.0,
+  "slope1": 0.12,
+  "slope2": 0.6
+ },
+ "0xc7b53c7d24164fb78f57ea3b5d056bd2e541013d": {
+  "version": "V1",
+  "optimal": 0.92,
+  "base": 0.0,
+  "slope1": 0.12,
+  "slope2": 0.75
+ },
+ "0xa8c12113db50549a1e36fd25982c88b69a0007e0": {
+  "version": "V1",
+  "optimal": 0.92,
+  "base": 0.0,
+  "slope1": 0.12,
+  "slope2": 0.75
+ },
+ "0xe9905c2dcf64f3fbaee50a81d1844339fc77e812": {
+  "version": "V1",
+  "optimal": 1.0,
+  "base": 0.10436001549691865,
+  "slope1": 0.0,
+  "slope2": 0.0
+ },
+ "0x0fc12ad84210695de8c0d5d8b6f720c37ceab02f": {
+  "version": "V1",
+  "optimal": 0.92,
+  "base": 0.0,
+  "slope1": 0.09,
+  "slope2": 0.6
+ },
+ "0xca719585f2e07bde82c4a05d6e7c0e446c2d6601": {
+  "version": "V1",
+  "optimal": 0.92,
+  "base": 0.0,
+  "slope1": 0.09,
+  "slope2": 0.75
+ },
+ "0x05f410a9eb94e0bee0e47f12254e7cb5f4e2a1f7": {
+  "version": "V1",
+  "optimal": 0.92,
+  "base": 0.0,
+  "slope1": 0.09,
+  "slope2": 0.75
+ },
+ "0x5ae77ae8ec1b0f9a741c80a4cdb876e6b5b619b9": {
+  "version": "V1",
+  "optimal": 1.0,
+  "base": 0.08617769635880022,
+  "slope1": 0.0,
+  "slope2": 0.0
+ },
+ "0x4da18457a76c355b74f9e4a944ecc882aac64043": {
+  "version": "V1",
+  "optimal": 0.95,
+  "base": 0.0,
+  "slope1": 0.08696104123003691,
+  "slope2": 0.15
+ },
+ "0xe27c3f9d35e00ae48144b35dd157f72aaf36c77e": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.025,
+  "slope2": 1.2
+ },
+ "0x42ec99a020b78c449d17d93bc4c89e0189b5811d": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.027,
+  "slope2": 0.8
+ },
+ "0x92af90912fd747ae836e0e9d5462a210efe6a881": {
+  "version": "V1",
+  "optimal": 1.0,
+  "base": 0.0769610412300369,
+  "slope1": 0.0,
+  "slope2": 0.0
+ },
+ "0x25ac195cf3aa4568a97b5728a14edc462a5488e7": {
+  "version": "V1",
+  "optimal": 0.92,
+  "base": 0.0,
+  "slope1": 0.065,
+  "slope2": 0.6
+ },
+ "0x8b370b0bbfdcae3ee31ce2b33f3d3e8b8810927f": {
+  "version": "V1",
+  "optimal": 0.92,
+  "base": 0.0,
+  "slope1": 0.065,
+  "slope2": 0.75
+ },
+ "0x986e9d34aede701a9ee4d6b60bca95498c723ff2": {
+  "version": "V1",
+  "optimal": 0.92,
+  "base": 0.0,
+  "slope1": 0.065,
+  "slope2": 0.75
+ },
+ "0x847a3364cc5fe389283bd821cfc8a477288d9e82": {
+  "version": "V2"
+ },
+ "0xc527a1b514796a6519f236dd906e73cab5aa2e71": {
+  "version": "V1",
+  "optimal": 1.0,
+  "base": 0.06765864854639364,
+  "slope1": 0.0,
+  "slope2": 0.0
+ },
+ "0x6fd32465a23aa0dbae0d813b7157d8cb2b08dae4": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.029728482842165158,
+  "slope2": 1.2
+ },
+ "0x9ec6f08190dea04a54f8afc53db96134e5e3fdfb": {
+  "version": "V2"
+ },
+ "0xf4268aec16d13446381f8a2c9bb05239323756ca": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.024173471471948784,
+  "slope2": 1.2
+ },
+ "0xd957978711f705358dbe34b37d381a76e1555e28": {
+  "version": "V1",
+  "optimal": 1.0,
+  "base": 0.12028303587633594,
+  "slope1": 0.0,
+  "slope2": 0.0
+ },
+ "0xb7b734cf1f13652e930f8a604e8f837f85160174": {
+  "version": "V1",
+  "optimal": 0.95,
+  "base": 0.0,
+  "slope1": 0.11778303587633594,
+  "slope2": 0.15
+ },
+ "0x5a7e7a32331189a794ac33fec76c0a1dd3ddcf9c": {
+  "version": "V1",
+  "optimal": 1.0,
+  "base": 0.04901688544749297,
+  "slope1": 0.0,
+  "slope2": 0.0
+ },
+ "0x7729e1ce24d7c4a82e76b4a2c118e328c35e6566": {
+  "version": "V1",
+  "optimal": 0.8,
+  "base": 0.04401688544749297,
+  "slope1": 0.0075,
+  "slope2": 0.15
+ },
+ "0x7f2fc6a7e3b3c658a84999b26ad2013c4dc87061": {
+  "version": "V1",
+  "optimal": 0.95,
+  "base": 0.0,
+  "slope1": 0.05401688544749297,
+  "slope2": 0.15
+ },
+ "0xe15718d48e2c56b65aab61f1607a5c096e9204f1": {
+  "version": "V1",
+  "optimal": 0.8,
+  "base": 0.0,
+  "slope1": 0.05151688544749297,
+  "slope2": 0.15
+ },
+ "0xd99f41b22bbb4af36ae452bf0cc3aa07ce91bd66": {
+  "version": "V1",
+  "optimal": 0.8,
+  "base": 0.0,
+  "slope1": 0.05640637284830008,
+  "slope2": 0.15
+ },
+ "0xd3d3bcd8cc1d3d0676da13f7fc095497329ec683": {
+  "version": "V1",
+  "optimal": 0.95,
+  "base": 0.0,
+  "slope1": 0.06140637284830008,
+  "slope2": 0.15
+ },
+ "0x8a95998639a34462a1fdaaaa5506f66f90ef2fdd": {
+  "version": "V1",
+  "optimal": 0.8,
+  "base": 0.0,
+  "slope1": 0.05890637284830008,
+  "slope2": 0.15
+ },
+ "0x2961d766d71f33f6c5e6ca8ba7d0ca08e6452c92": {
+  "version": "V1",
+  "optimal": 0.95,
+  "base": 0.0,
+  "slope1": 0.05890637284830008,
+  "slope2": 0.15
+ },
+ "0x4fd869adb651917d5c2591dd7128ae6e1c24bdd5": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.023613955252792543,
+  "slope2": 1.2
+ },
+ "0x4e494988e68e6fc52309be4937869e27f0c304ac": {
+  "version": "V1",
+  "optimal": 0.95,
+  "base": 0.0,
+  "slope1": 0.0408496529140739,
+  "slope2": 0.15
+ },
+ "0xdfb6206ffc5ba5b48d2852370ee6a1bf6887476a": {
+  "version": "V1",
+  "optimal": 0.9,
+  "base": 0.0,
+  "slope1": 0.024013102927315687,
+  "slope2": 0.75
+ }
+}
