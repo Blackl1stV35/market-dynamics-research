@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-09T01:00:00Z",
+  "last_updated": "2026-09-09T02:00:00Z",
   "cycles_run": 6,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -119,8 +119,7 @@
     "triage": "opus",
     "test": "opus",
     "verify": "opus",
-    "tough_override": "fable",
-    "note": "Opus default, Fable for triage-flagged tough candidates only. Cycle 1 ran fully on the pre-escalation policy (all opus, no tiering) since both revisions landed after it launched."
+    "note": "Fable fully retired 2026-09-09 (\"drop model sizing fable off the options\") -- Opus is the sole heavy tier now, no escalation path. difficulty tag still collected at triage as metadata only."
   },
   "cycle_1_summary": "38 agents, 5.3M tokens, ~9.8h. 8 angles, 3 sub-rounds (fresh literature each), 72 papers surveyed, 11 candidates tested, 0 confirmed (0 even reached Verify -- none cleared the initial CI gate). Highest-quality near-misses: (1) BTC/ETH DVOL variance risk premium -- portfolio Sharpe 0.733 CI[0.113,1.58] PF 1.902 CI[1.102,3.954] failed the fluke check (2021-concentrated); BTC-alone would have cleared but was correctly refused as ex-post asset selection after ETH failed. (2) Order-book depth imbalance (Gould-Bonart queue imbalance) -- the true-tick effect is REAL (OOS AUC 0.858) but economically unreachable: the only affordable historical proxy (Binance's public bookDepth archive, 1% band) retains only -4% to 8% of the true signal's power, and even the true signal's ~0.8bp edge is far below the 12.5-14.7bp real round-trip cost. (3) Funding-rate carry -- the harvestable premium structurally disappeared after 2021 (BTC funding prints >3bp/yr: 329 in 2021 vs 0-73 in 2022-2026). Real bugs caught and fixed during testing: a broken AUC implementation (would have reported zero predictive power for a signal that has real power), an off-by-one in funding-settlement timing, a same-bar stop/re-entry bug, a funding-carry construction artifact (BNB's zero-funding tie-break choice flipping a placebo's sign).",
   "next_cycle_notes": "Cycle 6: (1) PRIORITY -- Aave/Compound protocol-mechanics deepening (already queued, user-reconfirmed interest): more lending protocols, more asset pairs, predictive rate-curve modeling using the deterministic utilization formula. (2) Genuine remaining gap from cycle 5: cross-chain-bridge arbitrage and oracle price-feed lag arbitrage have NEVER reached an actual test after 2 full attempts (both killed by infra failures before getting there, not by a real negative finding) -- carry these forward as real open angles, not closed ones. (3) The DEX-internal-triangular-arbitrage angle IS now genuinely closed (thoroughly tested and REFUTED with concrete, well-evidenced reasons) -- do not re-propose this mechanism without a materially different design (e.g. real tick-liquidity data + an explicit MEV-auction cost model, though the assumption-free cap already failed even before that).",
@@ -172,7 +171,7 @@
   ],
   "cycle_6_workflow_id": "wpz7zt7i2",
   "cycle_6_status": "COMPLETE (23 agents, clean finish, no crash -- hardening worked). 9 candidates, 0 confirmed. n-Venue Lending Allocation self-reported a strong pass but got a genuine SPLIT verify verdict (REFUTED: found an undisclosed benchmark bug; CONFIRMED: reproduces but explicitly agrees it is a benchmark artifact, not a real edge) -- both substantively agree not to promote it. Cross-chain-bridge and oracle-lag gap angles are now genuinely closed (tested to completion, both negative) after 3 prior attempts killed by infra failures.",
-  "loop_status": "STOPPED per user request (\"take a break when done the cycle 6\"). Cycle 6 is fully complete and recorded. Waiting for the user to explicitly resume before launching cycle 7.",
+  "loop_status": "RESUMED 2026-09-09 per explicit user instruction. Cycle 7 running in the background (Workflow wf_ddf95fcb-3d3 / task w5xb3cw7u).",
   "headroom_check_2026_09_09": "User believed closing other projects freed headroom for concurrent heavy tasks; checked directly (Get-CimInstance Win32_OperatingSystem): only ~1.08GB free of 7.34GB total, NOT more headroom. Still-running consumers: VS Code (4 procs, ~674MB), Claude Code (4 procs, ~822MB), Windows Defender (271MB), Memory Compression active (135MB, itself a sign of real memory pressure). Recommendation given: keep sequential (not concurrent) execution for heavy test/verify stages on this machine; did not relax feedback-sequential-workflows-ram -- the standing caution still applies.",
   "split_verdict_candidates": [
     {
@@ -183,5 +182,8 @@
       "verify2": "CONFIRMED -- numbers reproduce as coded (ran out of time to fully re-verify sections 6-11), but explicitly agrees the result is a benchmark artifact: the naive comparison strategy parks $1M into a ~$100k pool and gets graded near-zero, which measures \"avoid parking money in a tiny pool\" not a real rate-chasing edge. Also flags a minor warm-up-day asymmetry.",
       "net_reading": "Both reviewers substantively agree this is NOT a promotable edge despite the formal REFUTED/CONFIRMED split -- the unanimous-confirmation rule correctly blocked it either way. A genuinely interesting example of the verification discipline working as intended even when the two reviewers frame their conclusion differently."
     }
-  ]
+  ],
+  "cycle_7_workflow_id": "wf_ddf95fcb-3d3",
+  "cycle_7_task_id": "w5xb3cw7u",
+  "cycle_7_status": "LAUNCHED 2026-09-09 per explicit user resumption (\"survey promising quantitative strategy trading active-field research to validate and backtest its performance\"). Fresh literature sweep of 4 currently-active (2024-2026) crypto quant research areas structurally distinct from all 27 prior angles: perpetual-DEX (Hyperliquid/dYdX v4/GMX) funding & LP-vault mechanics, MEV-Boost/PBS block-builder auction dynamics (closes a long-standing gap from cycle 3), liquid-restaking (EigenLayer/Symbiotic) point-and-yield economics, and tokenized-RWA-vs-DeFi stablecoin-lending rate arbitrage. Not yet complete as of this write."
 }
