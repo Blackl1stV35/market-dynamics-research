@@ -31,23 +31,20 @@ twice; check problem7's own results before treating a stat-arb candidate as unte
 
 ## Model-assignment policy ("corpus sizing")
 
-**Refined twice on 2026-09-07.** First escalated to Fable across the board after Fable's capacity
-constraint was confirmed resolved, then narrowed the same day ("bring back opus model policy, set
-fable for specific tough tasks") to a per-candidate difficulty tier instead of a uniform one:
+**CLOSED 2026-09-09: Fable fully retired from the options.** User: "drop model sizing fable off
+the options." Current, standing policy (cycle 7 onward):
 
-- **Sonnet**: survey/literature-search agents (high-volume, lower-complexity scanning) -- unchanged
-  throughout both revisions.
-- **Opus**: the default for triage/synthesis, strategy implementation+backtest, and adversarial
-  verification.
-- **Fable**: reserved for candidates the triage step itself explicitly tags `difficulty: "tough"`
-  (novel/non-standard statistical methodology, multi-asset or multi-venue cost/notional
-  accounting, a mechanism this project hasn't implemented before, delta-hedging/options-Greeks
-  bookkeeping) -- both that candidate's Test and Verify stages escalate to Fable together, not
-  independently. "Standard" candidates (single-asset/same-quote-currency mechanisms this project's
-  existing patterns already cover) stay on Opus.
-- Round 1 (`wf_3ff9b554-189`) already ran on the pre-escalation policy (Opus for
-  triage/test/verify, no Fable, no difficulty tiering) before either revision landed -- not
-  retroactively changed, only round 2 onward uses this tiered policy.
+- **Sonnet**: survey/literature-search agents (high-volume, lower-complexity scanning).
+- **Opus**: everything else -- triage/synthesis, strategy implementation+backtest, and adversarial
+  verification. No tier above it.
+- Triage still tags each candidate `difficulty: "standard"|"tough"` (kept as metadata, useful for
+  judging how hard a candidate was) but this no longer changes which model runs it.
+
+**History** (see memory: feedback-crack-model-fable-to-opus for full detail): the policy was
+refined twice on 2026-09-07 (escalated to Fable-everywhere, then narrowed same day to
+opus-default + fable-for-tough-tasks-only) before being fully closed on 2026-09-09. Round 1
+(`wf_3ff9b554-189`) ran on the original pre-escalation policy (Opus for triage/test/verify, no
+Fable, no difficulty tiering); none of the later revisions were retroactive.
 
 ## Autonomous loop
 
@@ -83,6 +80,13 @@ the workflow script for the same note at the point it matters).
 
 ## Status
 
-Round 1 (all 8 angles, comprehensive first pass) launched 2026-09-07 as Workflow `wf_3ff9b554-189`.
-Results not yet in as of this file's creation -- see `crypto_research_kpi_log.csv` for the
-first logged row once it completes.
+Cycles 1-6 complete (2026-09-07 to 2026-09-09): 34 candidates tested across 27 angles, 3 confirmed
+standing (all thin/caveated), 2 self-reported passes overturned or blocked on adversarial reverify,
+0 judged deployable. Every previously-identified coverage gap (AMM/DEX mechanics, cross-chain
+bridge arbitrage, oracle-lag arbitrage, DEX-internal triangular arbitrage) is now genuinely closed.
+Full detail: `crypto_research_kpi_log.csv`, `crypto_research_state.json`, and the Crypto Edge Scan
+chart linked above.
+
+Cycle 7 launched 2026-09-09: a fresh literature sweep of currently-active (2024-2026) crypto quant
+research areas structurally distinct from all 27 prior angles -- perpetual-DEX microstructure,
+MEV-Boost/PBS auction dynamics, liquid-restaking yield, and tokenized-RWA-vs-DeFi rate arbitrage.
