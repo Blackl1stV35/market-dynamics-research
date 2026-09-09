@@ -151,7 +151,8 @@
       "rule": "After every cycle completes and its results are reviewed, update the Crypto Edge Scan chart with that cycle new candidates (real PF/Sharpe pulled from actual results files, never estimated) and republish to the SAME artifact URL (an evolving dashboard, not a new chart per round).",
       "artifact_url": "https://claude.ai/code/artifact/fb2522cb-fd93-4d82-81d4-8efe16fcf609",
       "source_file": "D:\\Temp\\claude\\d--xauusd-system\\9c564d34-654f-4a6b-bd23-31779955c95a\\scratchpad\\crypto_edge_scan.html",
-      "added": "2026-09-08, user request"
+      "added": "2026-09-08, user request",
+      "last_updated": "2026-09-09, cycles 5+6 backfilled (34 total candidates), added split-verdict/refuted-on-reverify marker classes and shortened labels/removed a stale zone annotation to fix a rendering collision found on visual QA"
     }
   },
   "pending_manual_verification": {
@@ -160,7 +161,7 @@
     "self_reported_typical": "Sharpe=1.490 CI[0.920,2.012], PF=3.351 CI[1.739,6.418], clears=true, fluke check also passes",
     "self_reported_pessimistic": "Sharpe=-2.012 CI[-3.122,-1.205], PF=0.250 CI[0.107,0.490] -- complete inversion",
     "key_open_question": "Is TYPICAL scenario revert_frac=0.5 (vs PESSIMISTIC 1.0) a defensible assumption for a competitive on-chain MEV race, or overly optimistic about winning contested arbitrage opportunities against specialized searchers?",
-    "status": "RESOLVED 2026-09-08: REFUTED. Numbers reproduce exactly (no arithmetic bug) but 4 concrete disqualifying issues found: (1) size cap extrapolates into unobserved tick-liquidity ranges, assumption-free variant fails; (2) /usr/bin/bash charged for the MEV builder-auction bid needed to actually win a contested arb; (3) revert_frac=0.5 was never measured -- real on-chain measurement (114k receipts) puts the breakeven at ~0.72, landing on the failing side; (4) extreme concentration (top 25/586 trades = 78.7% of 5yr net). Also found a real pre-registration violation: the scripts own gate config flag was never enforced in code, so a non-pre-registered arm (wbtc_triangle) got the CONFIRMED label instead of the actual pre-registered primary arm (which failed). No second verification needed -- dispositive."
+    "status": "RESOLVED 2026-09-08: REFUTED. Numbers reproduce exactly (no arithmetic bug) but 4 concrete disqualifying issues found: (1) size cap extrapolates into unobserved tick-liquidity ranges, assumption-free variant fails; (2) $0 charged for the MEV builder-auction bid needed to actually win a contested arb; (3) revert_frac=0.5 was never measured -- real on-chain measurement (114k receipts) puts the breakeven at ~0.72, landing on the failing side; (4) extreme concentration (top 25/586 trades = 78.7% of 5yr net). Also found a real pre-registration violation: the scripts own gate config flag was never enforced in code, so a non-pre-registered arm (wbtc_triangle) got the CONFIRMED label instead of the actual pre-registered primary arm (which failed). No second verification needed -- dispositive."
   },
   "confirmed_candidates_refuted_on_reverify": [
     {
