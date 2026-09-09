@@ -37,6 +37,10 @@ data/crosschain_dex_gap/
 # cycle-6 oversized per-trade CSV (176 MB); regenerate by re-running
 # applications/crypto_prop_trading/paper_candidate_chainlink_staleness_window_capture.py
 applications/crypto_prop_trading/results_chainlink_staleness_window_capture/trades_primary_theta_doc_L15.csv
+# cycle-7 raw MEV-Boost relay bid-trace cache (132 MB); regenerate with the fetch stage of
+# applications/crypto_prop_trading/paper_candidate_mevboost_proposer_bid_timing_games.py
+# (--stage fetch --only cheap / --only bids)
+data/mevboost_bidtraces/
 # transient run state + regenerable model checkpoints
 research/problem8_synthetic_transport/results/*.lock
 research/problem8_synthetic_transport/results/*_models.pt

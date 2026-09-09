@@ -1,0 +1,111 @@
+{
+ "fetched_utc": "2026-09-09T16:15:56.150317+00:00",
+ "endpoint": "https://api.hyperliquid.xyz/info",
+ "coins": {
+  "BTC": {
+   "rows": 28631,
+   "cached": false,
+   "path": "D:\\market-dynamics-research\\data\\crypto_dexfunding\\BTC_hl_funding.csv",
+   "first_utc": "2023-05-12T00:00:00.048000+00:00",
+   "last_utc": "2026-09-09T16:00:00.030000+00:00",
+   "distinct_gap_hours": [
+    0.753,
+    0.93,
+    0.969,
+    0.993,
+    0.999,
+    1.0,
+    1.001,
+    1.007,
+    1.031,
+    1.07,
+    1.247,
+    2.0
+   ]
+  },
+  "ETH": {
+   "rows": 28631,
+   "cached": false,
+   "path": "D:\\market-dynamics-research\\data\\crypto_dexfunding\\ETH_hl_funding.csv",
+   "first_utc": "2023-05-12T00:00:00.048000+00:00",
+   "last_utc": "2026-09-09T16:00:00.030000+00:00",
+   "distinct_gap_hours": [
+    0.753,
+    0.93,
+    0.969,
+    0.993,
+    0.999,
+    1.0,
+    1.001,
+    1.007,
+    1.031,
+    1.07,
+    1.247,
+    2.0
+   ]
+  },
+  "SOL": {
+   "rows": 28631,
+   "cached": false,
+   "path": "D:\\market-dynamics-research\\data\\crypto_dexfunding\\SOL_hl_funding.csv",
+   "first_utc": "2023-05-12T00:00:00.048000+00:00",
+   "last_utc": "2026-09-09T16:00:00.030000+00:00",
+   "distinct_gap_hours": [
+    0.753,
+    0.93,
+    0.969,
+    0.993,
+    0.999,
+    1.0,
+    1.001,
+    1.007,
+    1.031,
+    1.07,
+    1.247,
+    2.0
+   ]
+  },
+  "DOGE": {
+   "rows": 28631,
+   "cached": false,
+   "path": "D:\\market-dynamics-research\\data\\crypto_dexfunding\\DOGE_hl_funding.csv",
+   "first_utc": "2023-05-12T00:00:00.048000+00:00",
+   "last_utc": "2026-09-09T16:00:00.030000+00:00",
+   "distinct_gap_hours": [
+    0.753,
+    0.93,
+    0.969,
+    0.993,
+    0.999,
+    1.0,
+    1.001,
+    1.007,
+    1.031,
+    1.07,
+    1.247,
+    2.0
+   ]
+  },
+  "XRP": {
+   "rows": 28310,
+   "cached": false,
+   "path": "D:\\market-dynamics-research\\data\\crypto_dexfunding\\XRP_hl_funding.csv",
+   "first_utc": "2023-06-18T00:00:00.182000+00:00",
+   "last_utc": "2026-09-09T16:00:00.030000+00:00",
+   "distinct_gap_hours": [
+    0.753,
+    0.93,
+    0.969,
+    0.993,
+    0.999,
+    1.0,
+    1.001,
+    1.007,
+    1.031,
+    1.07,
+    1.247,
+    2.0
+   ]
+  }
+ }
+}

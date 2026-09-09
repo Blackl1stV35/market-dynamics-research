@@ -1,0 +1,172 @@
+{
+ "purpose": "adversarial validation of the cross-venue basis-divergence proxy",
+ "run_utc": "2026-09-09T16:36:29.863589+00:00",
+ "hl_candle_coverage_probe": {
+  "2023-07-15": 0,
+  "2025-03-01": 0,
+  "2025-12-01": 0,
+  "2026-01-15": 0,
+  "2026-03-01": 25,
+  "2026-07-01": 25,
+  "note": "Probed live 2026-09-09.  candleSnapshot returns [] for every window before ~2026-02 and full data after, which is why the main engine cannot use HL prices over the full 2023-2026 span and must use the `premium` field.  This test exists precisely to find out what that substitution costs."
+ },
+ "per_symbol": {
+  "BTCUSDT": {
+   "n_hours": 4050,
+   "n_settlements": 507,
+   "window": "2026-02-13 06:00:00+00:00 -> 2026-07-31 23:00:00+00:00",
+   "level_corr": 0.8352348421991735,
+   "mean_d_true_bp": 0.5969929504611938,
+   "mean_d_proxy_bp": 0.75681076945956,
+   "sd_d_true_bp": 1.8504564758783972,
+   "sd_d_proxy_bp": 1.67408127342271,
+   "sd_delta_true_bp_per_8h": 1.8572450896620452,
+   "sd_delta_proxy_bp_per_8h": 1.6919616869877567,
+   "variance_understatement_ratio": 1.0976874381644817,
+   "delta_corr": 0.6905012921982535
+  },
+  "ETHUSDT": {
+   "n_hours": 4050,
+   "n_settlements": 507,
+   "window": "2026-02-13 06:00:00+00:00 -> 2026-07-31 23:00:00+00:00",
+   "level_corr": 0.8553784516715637,
+   "mean_d_true_bp": 0.893097870881712,
+   "mean_d_proxy_bp": 1.1511244067979054,
+   "sd_d_true_bp": 2.280737016832057,
+   "sd_d_proxy_bp": 1.882151065606771,
+   "sd_delta_true_bp_per_8h": 2.135619295488603,
+   "sd_delta_proxy_bp_per_8h": 1.4262590354955362,
+   "variance_understatement_ratio": 1.4973572418046828,
+   "delta_corr": 0.5708991303610874
+  },
+  "SOLUSDT": {
+   "n_hours": 4050,
+   "n_settlements": 507,
+   "window": "2026-02-13 06:00:00+00:00 -> 2026-07-31 23:00:00+00:00",
+   "level_corr": 0.787121583526537,
+   "mean_d_true_bp": 0.9862234942735869,
+   "mean_d_proxy_bp": 1.1923218522457806,
+   "sd_d_true_bp": 2.4495758224473696,
+   "sd_d_proxy_bp": 2.188136752247192,
+   "sd_delta_true_bp_per_8h": 2.611143576955722,
+   "sd_delta_proxy_bp_per_8h": 2.2928321213246603,
+   "variance_understatement_ratio": 1.138828941146882,
+   "delta_corr": 0.6489412027548738
+  },
+  "DOGEUSDT": {
+   "n_hours": 4050,
+   "n_settlements": 507,
+   "window": "2026-02-13 06:00:00+00:00 -> 2026-07-31 23:00:00+00:00",
+   "level_corr": 0.6328717289934473,
+   "mean_d_true_bp": 1.0356007880400573,
+   "mean_d_proxy_bp": 1.7208521574909725,
+   "sd_d_true_bp": 3.4916898464854333,
+   "sd_d_proxy_bp": 2.1585187615433408,
+   "sd_delta_true_bp_per_8h": 3.7549920635010925,
+   "sd_delta_proxy_bp_per_8h": 2.2440235701212683,
+   "variance_understatement_ratio": 1.673330045859621,
+   "delta_corr": 0.46721947086821647
+  },
+  "XRPUSDT": {
+   "n_hours": 4049,
+   "n_settlements": 507,
+   "window": "2026-02-13 07:00:00+00:00 -> 2026-07-31 23:00:00+00:00",
+   "level_corr": 0.5316810391221776,
+   "mean_d_true_bp": 0.13218284483576762,
+   "mean_d_proxy_bp": 0.6760324837083261,
+   "sd_d_true_bp": 2.369699170086234,
+   "sd_d_proxy_bp": 1.4825730906540955,
+   "sd_delta_true_bp_per_8h": 3.081906622987207,
+   "sd_delta_proxy_bp_per_8h": 1.8722862127362385,
+   "variance_understatement_ratio": 1.6460659711226404,
+   "delta_corr": 0.43640505689017534
+  }
+ },
+ "rerun_2026_overlap_structural_position": {
+  "BTCUSDT": {
+   "proxy": {
+    "n": 506,
+    "net_pct_per_yr": 1.7797611943238103,
+    "sharpe": 2.7616036682355656,
+    "pf": 1.2612092966797444,
+    "sd_per_8h_bp": 1.9469044719184314
+   },
+   "true_HL_price": {
+    "n": 506,
+    "net_pct_per_yr": 1.7888571133443152,
+    "sharpe": 2.5858398852473434,
+    "pf": 1.2390070334821597,
+    "sd_per_8h_bp": 2.0898652404962967
+   },
+   "sharpe_ratio_true_over_proxy": 0.9363544504919779
+  },
+  "ETHUSDT": {
+   "proxy": {
+    "n": 506,
+    "net_pct_per_yr": 3.482979502805995,
+    "sharpe": 5.930274234036483,
+    "pf": 1.6522809097057032,
+    "sd_per_8h_bp": 1.7742728298061423
+   },
+   "true_HL_price": {
+    "n": 506,
+    "net_pct_per_yr": 3.5004821002517943,
+    "sharpe": 4.3572416391635205,
+    "pf": 1.4562265584773528,
+    "sd_per_8h_bp": 2.4269480286533236
+   },
+   "sharpe_ratio_true_over_proxy": 0.7347453873474132
+  },
+  "SOLUSDT": {
+   "proxy": {
+    "n": 505,
+    "net_pct_per_yr": 0.09402097198098833,
+    "sharpe": 0.11298320337713613,
+    "pf": 1.0091888307620136,
+    "sd_per_8h_bp": 2.5139411850373246
+   },
+   "true_HL_price": {
+    "n": 505,
+    "net_pct_per_yr": 0.06900729603562906,
+    "sharpe": 0.0724060304452013,
+    "pf": 1.0057077678614161,
+    "sd_per_8h_bp": 2.8791515948501987
+   },
+   "sharpe_ratio_true_over_proxy": 0.6408565900146337
+  },
+  "DOGEUSDT": {
+   "proxy": {
+    "n": 505,
+    "net_pct_per_yr": 1.921131031840408,
+    "sharpe": 2.3057528126441276,
+    "pf": 1.207926837223611,
+    "sd_per_8h_bp": 2.517030629301659
+   },
+   "true_HL_price": {
+    "n": 505,
+    "net_pct_per_yr": 1.9786922129087572,
+    "sharpe": 1.5336239547557897,
+    "pf": 1.1276429941146726,
+    "sd_per_8h_bp": 3.8976570325087687
+   },
+   "sharpe_ratio_true_over_proxy": 0.6651293869602192
+  },
+  "XRPUSDT": {
+   "proxy": {
+    "n": 505,
+    "net_pct_per_yr": 0.20985725222761697,
+    "sharpe": 0.30082558698736467,
+    "pf": 1.0239665795118942,
+    "sd_per_8h_bp": 2.1074315118910234
+   },
+   "true_HL_price": {
+    "n": 505,
+    "net_pct_per_yr": 0.19357985472516046,
+    "sharpe": 0.18441987851449737,
+    "pf": 1.0147081665688324,
+    "sd_per_8h_bp": 3.171003258749118
+   },
+   "sharpe_ratio_true_over_proxy": 0.6130458527859314
+  }
+ }
+}
