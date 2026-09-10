@@ -1,0 +1,58 @@
+====================================================================================================
+ADVERSARIAL ROBUSTNESS DIAGNOSTICS -- BOCD-gated LST/LRT LP tail-exit overlay
+====================================================================================================
+    test panel loaded: ['curve_steth', 'curve_steth_ng', 'curve_frxeth', 'curve_weeth_ng', 'curve_pufeth', 'curve_rsweth', 'bal_ezeth', 'bal_rseth']
+
+[A] ZERO-COST SIGNAL TEST -- frozen calibration, ALL slippage and ALL gas removed
+    If the gate loses with zero frictions, the cost model is not what killed it.
+    full-cost (typical)                    n= 2073  Sharpe=  -3.18 CI[  -7.35,  -2.44]  PF=  0.03 CI[ 0.01,   0.05]  ann= -31.59%  gate4=FAIL gate7=FAIL
+    ZERO-cost (no slip, no gas)            n= 2073  Sharpe=  -0.54 CI[  -1.13,   0.23]  PF=  0.51 CI[ 0.24,   1.12]  ann=  -1.96%  gate4=FAIL gate7=FAIL
+    slippage only (gas removed)            n= 2073  Sharpe=  -2.90 CI[  -6.68,  -2.23]  PF=  0.04 CI[ 0.02,   0.06]  ann= -28.85%  gate4=FAIL gate7=FAIL
+    gas only (slippage removed)            n= 2073  Sharpe=  -1.19 CI[  -3.36,  -0.93]  PF=  0.28 CI[ 0.14,   0.52]  ann=  -4.31%  gate4=FAIL gate7=FAIL
+
+    per-pool ZERO-COST total diff (gated minus passive, whole span):
+      curve_steth      exits= 299 out= 16.5%  zero-cost diff =    -2.38%
+      curve_steth_ng   exits= 316 out= 37.8%  zero-cost diff =    -2.22%
+      curve_frxeth     exits= 278 out= 24.0%  zero-cost diff =    -1.42%
+      curve_weeth_ng   exits=  47 out=  5.9%  zero-cost diff =    -1.79%
+      curve_pufeth     exits= 227 out= 56.4%  zero-cost diff =    -1.52%
+      curve_rsweth     exits=  10 out= 25.1%  zero-cost diff =   -40.92%
+      bal_ezeth        exits= 102 out= 17.8%  zero-cost diff =    -1.71%
+      bal_rseth        exits=  48 out=  9.2%  zero-cost diff =    -0.19%
+
+[B] EX-POST BEST-CALIBRATION SWEEP (hindsight-cheating; NOT eligible as a headline)
+    Purpose: prove the negative is not an artifact of the pre-registered calibration.
+      BOCD computed for hazard=1/1000
+      BOCD computed for hazard=1/3333
+      BOCD computed for hazard=1/10000
+      BOCD computed for hazard=1/33333
+      BOCD computed for hazard=1/100000
+      BOCD computed for hazard=1/333333
+      BOCD computed for hazard=1/1000000
+    swept 147 (hazard, threshold, K_reentry) combinations, full typical costs
+    top 8 by in-sample-cheating Sharpe:
+      hazard=1/1000     thr=0.30 K=168h  Sharpe=  -0.84  PF= 0.399  ann=  -9.06%
+      hazard=1/1000     thr=0.50 K=168h  Sharpe=  -0.86  PF= 0.389  ann=  -9.30%
+      hazard=1/3333     thr=0.30 K=168h  Sharpe=  -0.87  PF= 0.380  ann=  -9.71%
+      hazard=1/1000     thr=0.70 K=168h  Sharpe=  -0.88  PF= 0.371  ann=  -9.76%
+      hazard=1/3333     thr=0.50 K=168h  Sharpe=  -0.90  PF= 0.367  ann=  -9.97%
+      hazard=1/10000    thr=0.30 K=168h  Sharpe=  -0.91  PF= 0.363  ann= -10.12%
+      hazard=1/1000     thr=0.80 K=168h  Sharpe=  -0.91  PF= 0.348  ann= -10.19%
+      hazard=1/3333     thr=0.70 K=168h  Sharpe=  -0.94  PF= 0.351  ann= -10.44%
+
+    FULL bootstrap CI on the BEST hindsight-tuned configuration:
+    best: hz=1/1000 thr=0.30 K=168h        n= 2073  Sharpe=  -0.84 CI[  -1.63,  -0.61]  PF=  0.40 CI[ 0.21,   0.75]  ann=  -9.06%  gate4=FAIL gate7=FAIL
+    combinations with ANY positive Sharpe: 0 / 147
+
+    ex-post best under ZERO cost (upper bound on anything this signal could do):
+    ZERO-cost best: hz=1/33333 thr=0.99    n= 2073  Sharpe=  -0.40 CI[  -0.90,   0.65]  PF=  0.54 CI[ 0.21,   1.39]  ann=  -1.40%  gate4=FAIL gate7=FAIL
+
+[C] $25k TIER DIAGNOSIS (headline run printed Sharpe=nan / ann=-inf there)
+      curve_steth      $25k: min gated value = -0.217943 ref-units, hours at <=0: 37454, final/initial = -2.121e-06
+      curve_steth_ng   $25k: min gated value = 4.98385 ref-units, hours at <=0: 0, final/initial = 0.3677
+      curve_frxeth     $25k: min gated value = 9.19594 ref-units, hours at <=0: 0, final/initial = 0.4728
+      curve_weeth_ng   $25k: min gated value = 6.40723 ref-units, hours at <=0: 0, final/initial = 0.9908
+      curve_pufeth     $25k: min gated value = 3.52202 ref-units, hours at <=0: 0, final/initial = 0.5717
+      curve_rsweth     $25k: min gated value = 8.06795 ref-units, hours at <=0: 0, final/initial = 0.9468
+      bal_ezeth        $25k: min gated value = 0.381365 ref-units, hours at <=0: 0, final/initial = 0.03933
+      bal_rseth        $25k: min gated value = 1.77124 ref-units, hours at <=0: 0, final/initial = 0.2501

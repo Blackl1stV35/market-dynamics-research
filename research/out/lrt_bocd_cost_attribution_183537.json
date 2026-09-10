@@ -1,0 +1,97 @@
+{
+ "per_pool": {
+  "curve_steth": {
+   "full": -48.2608936470949,
+   "no_gas": -41.207481453517026,
+   "no_slip": -12.148644402855647,
+   "cost_free": -2.3802013762214913,
+   "gas_pct_of_notional": 10.08637644949586,
+   "slip_pct_of_notional": 37.32664574390756,
+   "forgone_lp_growth_pct": 4.697000901658365,
+   "n_exits": 299
+  },
+  "curve_steth_ng": {
+   "full": -21.08602367541281,
+   "no_gas": -16.1036997419296,
+   "no_slip": -7.754708182785475,
+   "cost_free": -2.2186438143453446,
+   "gas_pct_of_notional": 5.728355065407255,
+   "slip_pct_of_notional": 13.881722385819051,
+   "forgone_lp_growth_pct": 2.5968944054029213,
+   "n_exits": 316
+  },
+  "curve_frxeth": {
+   "full": -81.86096586425984,
+   "no_gas": -81.85500547386933,
+   "no_slip": -5.059899629495557,
+   "cost_free": -1.4183989457471013,
+   "gas_pct_of_notional": 3.691962439722982,
+   "slip_pct_of_notional": 77.19530474230328,
+   "forgone_lp_growth_pct": 1.5347255220366447,
+   "n_exits": 278
+  },
+  "curve_weeth_ng": {
+   "full": -3.936942324170367,
+   "no_gas": -3.4184369595587905,
+   "no_slip": -2.311892193344911,
+   "cost_free": -1.7868025101326124,
+   "gas_pct_of_notional": 0.5421683232333961,
+   "slip_pct_of_notional": 1.6869862191725513,
+   "forgone_lp_growth_pct": 2.3293728218323566,
+   "n_exits": 47
+  },
+  "curve_pufeth": {
+   "full": -30.330181321669556,
+   "no_gas": -28.655648230063424,
+   "no_slip": -3.54323757659768,
+   "cost_free": -1.519056314488032,
+   "gas_pct_of_notional": 2.0974835561957565,
+   "slip_pct_of_notional": 27.691507368429562,
+   "forgone_lp_growth_pct": 1.3546396850131295,
+   "n_exits": 227
+  },
+  "curve_rsweth": {
+   "full": -92.37574673018008,
+   "no_gas": -92.04187563501421,
+   "no_slip": -41.26612964014302,
+   "cost_free": -40.92280207414481,
+   "gas_pct_of_notional": 0.34560048309158425,
+   "slip_pct_of_notional": 51.43588347105388,
+   "forgone_lp_growth_pct": 1.0640881771725639,
+   "n_exits": 10
+  },
+  "bal_ezeth": {
+   "full": -95.66389839687184,
+   "no_gas": -95.60226378263587,
+   "no_slip": -2.4537548290353706,
+   "cost_free": -1.7149028091189344,
+   "gas_pct_of_notional": 0.7576548762188616,
+   "slip_pct_of_notional": 96.01958257799896,
+   "forgone_lp_growth_pct": 1.9623717612860512,
+   "n_exits": 102
+  },
+  "bal_rseth": {
+   "full": -74.30747377501285,
+   "no_gas": -74.11038510068903,
+   "no_slip": -0.7655915303069305,
+   "cost_free": -0.1896009026197576,
+   "gas_pct_of_notional": 0.5869998350487687,
+   "slip_pct_of_notional": 75.57692871477511,
+   "forgone_lp_growth_pct": 1.2794755113204206,
+   "n_exits": 48
+  }
+ },
+ "cost_free_panel": {
+  "sharpe": -0.42183537432690643,
+  "sharpe_ci": [
+   -1.2485659139123637,
+   0.4852385194585919
+  ],
+  "pf": 0.7976510604894507,
+  "pf_ci": [
+   0.46521974290528667,
+   1.2543236956965331
+  ],
+  "ann": -0.005159052134755615
+ }
+}

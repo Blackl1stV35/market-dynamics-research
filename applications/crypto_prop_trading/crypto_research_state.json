@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-10T02:00:00Z",
+  "last_updated": "2026-09-10T20:00:00Z",
   "cycles_run": 8,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -38,7 +38,9 @@
     "Uniswap v4 hooks / dynamic-fee AMM mechanics (cycle 8, from-scratch)",
     "Intent-based DEX / solver-competition execution -- CoWSwap/UniswapX/1inch Fusion (cycle 8, surveyed, no tested candidate this round)",
     "Predictive (not reactive) liquidation/bad-debt risk modeling from protocol code + market data (cycle 8)",
-    "Open recent-literature sweep, smart-contract/market only (cycle 8)"
+    "Open recent-literature sweep, smart-contract/market only (cycle 8)",
+    "Liquid restaking (EigenLayer/Symbiotic) point-and-yield economics -- completion run, GENUINELY CLOSED (3 candidates, all rejected, one closed with 0/147 hindsight-tuned combinations positive)",
+    "Tokenized RWA yield vs DeFi stablecoin-lending rate arbitrage -- completion run, GENUINELY CLOSED (decisive structural rejection: perfect-foresight ceiling only +17.9bp/yr, below real switching costs)"
   ],
   "candidates_tried_names": [
     "Delta-Neutral Perpetual Funding Carry",
@@ -74,7 +76,10 @@
     "Oracle-Free Flow-Reactive Asymmetric AMM Fee -- clean reject, 5/6 years negative",
     "AMM Fee-Implied Volatility vs Realized Volatility LP Timing -- clean reject; its one interesting arm was 100% a volatility-harvesting rebalancing premium unrelated to the mechanism",
     "Just-In-Time Concentrated-Liquidity Provision -- near-breakeven headline hid a self-confirming mark + selection-on-model-error, REJECTED under brutal mode",
-    "Aggregate Deposit/Borrow Fragility Metric as a Forced-Selling Short Signal -- clean negative, no signal in either direction"
+    "Aggregate Deposit/Borrow Fragility Metric as a Forced-Selling Short Signal -- clean negative, no signal in either direction",
+    "Tokenized T-Bill vs DeFi Stablecoin-Lending Yield Rotation -- REJECTED, perfect-foresight ceiling (+17.9bp/yr) smaller than real switching costs; signal is real (beats placebo) but not tradeable",
+    "Covariate-Conditional LST/LRT Basis Mean Reversion (Scharnowski extension) -- REJECTED, signal indistinguishable from noise, paper's own covariates underperform a plain trailing mean",
+    "BOCD-Gated Curve/Balancer LST-LRT LP Tail-Exit Overlay -- REJECTED decisively, fails even at zero cost, 0/147 ex-post hindsight-tuned parameter combinations positive"
   ],
   "confirmed_candidates": [
     {
@@ -203,7 +208,7 @@
   ],
   "cycle_6_workflow_id": "wpz7zt7i2",
   "cycle_6_status": "COMPLETE (23 agents, clean finish, no crash -- hardening worked). 9 candidates, 0 confirmed. n-Venue Lending Allocation self-reported a strong pass but got a genuine SPLIT verify verdict (REFUTED: found an undisclosed benchmark bug; CONFIRMED: reproduces but explicitly agrees it is a benchmark artifact, not a real edge) -- both substantively agree not to promote it. Cross-chain-bridge and oracle-lag gap angles are now genuinely closed (tested to completion, both negative) after 3 prior attempts killed by infra failures.",
-  "loop_status": "Cycle 8 complete, 0 confirmed. Launching the queued restaking/RWA completion run next (leftover angles from cycle 7), per explicit user instruction. Will report and pause for the next explicit resumption after that completes.",
+  "loop_status": "All queued work complete as of 2026-09-10: cycle 8 (BRUTAL MODE, 0 confirmed) and the restaking/RWA completion run (0 confirmed) both finished. 44 candidates tested across the program, 4 confirmed (3 thin/prior trades + 1 non-tradeable validator tactic out of scope), 2 overturned/blocked on reverify, 38 clean rejects. No Workflow currently running. Waiting for explicit user direction on next steps -- possible directions: continue surveying new smart-contract/market angles under brutal mode, revisit the perp-DEX microstructure angle (surveyed cycle 7+8, never triaged to a test), or pivot away from pure survey-and-test toward something else entirely.",
   "headroom_check_2026_09_09": "User believed closing other projects freed headroom for concurrent heavy tasks; checked directly (Get-CimInstance Win32_OperatingSystem): only ~1.08GB free of 7.34GB total, NOT more headroom. Still-running consumers: VS Code (4 procs, ~674MB), Claude Code (4 procs, ~822MB), Windows Defender (271MB), Memory Compression active (135MB, itself a sign of real memory pressure). Recommendation given: keep sequential (not concurrent) execution for heavy test/verify stages on this machine; did not relax feedback-sequential-workflows-ram -- the standing caution still applies.",
   "split_verdict_candidates": [
     {
@@ -220,5 +225,6 @@
   "cycle_7_status": "COMPLETE (9 agents, clean finish). 2 candidates tested, 1 confirmed -- the FIRST unanimous 2x-CONFIRMED-with-zero-disqualifying-issues result of the whole 7-cycle program. Major twist: it is not a tradeable strategy (validator/proposer revenue optimization, requires running validator infrastructure, tiny absolute economics, equilibrium-fragile, real negative network externality). Only 1 of 4 surveyed angles (MEV-Boost) reached a triaged+tested candidate this round; the other 3 (perp-DEX, restaking, RWA) were surveyed but liquid-restaking and RWA were not picked by triage this round and remain open for a future round if the program continues broadening rather than pursuing this result. PAUSED for explicit user check-in -- did not auto-launch cycle 8.",
   "cycle_8_workflow_id": "wf_37f8882a-a39",
   "cycle_8_task_id": "wwf15shwe",
-  "cycle_8_status": "COMPLETE (BRUTAL MODE, 3 rounds, 5 candidates tested, 0 confirmed, 0 reached Verify -- the mandatory placebo/mechanical-construction check (gate 8) caught every close call at the Test stage before adversarial verification was even needed). Headline finding: the Inventory/Oracle-Conditioned Dynamic AMM Fee candidate self-reported Sharpe=13.19 and PF capped at 1,000,000 with zero losing days in 1832 -- exactly the kind of numerically extreme result brutal mode was designed to catch -- and the placebo test found ~98% of the edge is a flat-fee arithmetic identity (a naive flat 50bp fee actually beats the \"optimal\" dynamic schedule), rooted in the model assuming two-orders-of-magnitude-too-low flow elasticity (0.012 vs a real measured 1.22). A second candidate (AMM Fee-Implied-Vol LP Timing) had one arm whose CI excluded zero, and a constant-mix control proved it was 100% a volatility-harvesting rebalancing premium with zero AMM/LVR content -- explicitly flagged by the test agent as \"the same failure mode that sank cycle 7 MEV-Boost, caught here before promotion.\" Real bugs found and fixed along the way: a budget-governor rescaling defect and a hardcoded-reference-price bug that had produced an impossible $158M profit on a stablecoin negative control. All 5 rejections are well-evidenced clean negatives, not thin passes."
+  "cycle_8_status": "COMPLETE (BRUTAL MODE, 3 rounds, 5 candidates tested, 0 confirmed, 0 reached Verify -- the mandatory placebo/mechanical-construction check (gate 8) caught every close call at the Test stage before adversarial verification was even needed). Headline finding: the Inventory/Oracle-Conditioned Dynamic AMM Fee candidate self-reported Sharpe=13.19 and PF capped at 1,000,000 with zero losing days in 1832 -- exactly the kind of numerically extreme result brutal mode was designed to catch -- and the placebo test found ~98% of the edge is a flat-fee arithmetic identity (a naive flat 50bp fee actually beats the \"optimal\" dynamic schedule), rooted in the model assuming two-orders-of-magnitude-too-low flow elasticity (0.012 vs a real measured 1.22). A second candidate (AMM Fee-Implied-Vol LP Timing) had one arm whose CI excluded zero, and a constant-mix control proved it was 100% a volatility-harvesting rebalancing premium with zero AMM/LVR content -- explicitly flagged by the test agent as \"the same failure mode that sank cycle 7 MEV-Boost, caught here before promotion.\" Real bugs found and fixed along the way: a budget-governor rescaling defect and a hardcoded-reference-price bug that had produced an impossible $158M profit on a stablecoin negative control. All 5 rejections are well-evidenced clean negatives, not thin passes.",
+  "leftover_angles_completion_status": "COMPLETE 2026-09-10 (survived one involuntary desktop crash mid-run, resumed cleanly via resumeFromRunId with 2 of 3 candidates already cached). Both cycle-7 leftover angles (liquid restaking, tokenized RWA) are now genuinely tested and closed with real, complete negative results under the same BRUTAL MODE bar as cycle 8. Most notable finding: the RWA rotation angle has a real, placebo-confirmed informative signal (beats random placement at p=0.000-0.0075) but the entire theoretical ceiling under perfect foresight is only +17.9bp/yr -- smaller than real switching costs, a decisive structural (not statistical) rejection. Real infrastructure built: on-chain RWA NAV reconstruction reaching ~2.9 years of real history (vs DeFiLlama's 5-7.5 tracked months), and hourly Curve/Balancer LRT pool archive data (215,000 pool-hours across 4 new venues). A real DeFiLlama apyBase-is-simple-APR-not-compounded-APY bug was found and fixed along the way."
 }

@@ -1,0 +1,206 @@
+======================================================================================================================
+COVARIATE-CONDITIONAL LST/LRT BASIS MEAN REVERSION  (Scharnowski & Jahanshahloo, JFM 2025)
+  STAGE 1 = replication on the paper's own asset stETH/ETH.  STAGE 2 = THIS PROJECT'S OWN
+  restaking extension (weETH/ezETH/rsETH); the paper never mentions restaking.
+======================================================================================================================
+[0] chain head 25946168 @ 2026-09-10 09:43:47+00:00  rpc pool=['https://rpc.mevblocker.io', 'https://eth-mainnet.public.blastapi.io']
+    Curve ETH/stETH 0xDC24316b9AE028F1497c275EB9192a3Ea0f67022: coin0=0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee coin1=0xae7ab96520de3a18e5e111b5eaab095312d7fe84 (verified on-chain)
+    Uniswap v3 WETH/weETH 0x7a415b19932c0105c82fdb6b720bb01b0cc2cae3: token0=WETH token1=weETH fee=500 (verified)
+
+[1] daily block grid (last block <= 23:00 UTC, same convention as the existing base-fee grid)
+    2073 days  2021-01-06 .. 2026-09-09  blocks 11603901..25942960
+
+[2] on-chain daily state (archive eth_call at each daily block)
+  on-chain daily: fetching 95 days x ~18 archive eth_calls (batched)
+     14/95 days       1s  (12.7 d/s, eta 6s)  rpc=12
+    2073 rows; curve quote non-null 2073, uni slot0 non-null 966, ezETH rate non-null 943, rsETH rate non-null 924
+
+[3] on-chain swap flow (volume + trade count = the attention proxy)
+  flow curve_steth: cached 2071 days
+  flow uni_weeth: cached 901 days
+  flow bal_ezeth: cached 693 days
+  flow bal_rseth: cached 599 days
+    MEASURED median gasUsed per real swap: curve_steth=308,242, uni_weeth=266,606, bal_ezeth=500,576, bal_rseth=501,738
+
+[4] DefiLlama coins daily prices (joined on UTC DATE, never on raw epoch -- bug-class (c))
+    WETH     1772 days  2021-01-05 .. 2026-09-10
+    wstETH   1454 days  2022-01-01 .. 2026-09-09
+    weETH     833 days  2024-01-05 .. 2026-09-09
+    ezETH     883 days  2024-01-25 .. 2026-09-09
+    rsETH     918 days  2024-01-12 .. 2026-09-09
+
+[5] Binance ETHUSDT daily + real perp funding
+    spot 2078 days 2021-01-01..2026-09-09; funding 2080 days, daily mean +3.165 bps, 86.2% of days positive
+
+[6] panel + THE decisive guard: is ln(R_t) actually removing the accrual?
+    stETH   n= 1950 (dropped 0 wild-quote, 48 empty-pool days) 2021-01-06..2026-09-09  basis mean   -38.35bp med    -5.31bp sd   85.12bp [   -677.2,   +22.7]
+            raw ln(P/P_ETH) drift  +0.27%/yr  -->  ln(R) accrual  +0.00%/yr  -->  BASIS drift  +0.27%/yr   (guard (a): basis drift must be ~0)
+    weETH   n=  917 (dropped 1 wild-quote, 38 empty-pool days) 2024-01-05..2026-09-09  basis mean    -8.71bp med    -6.00bp sd   12.06bp [    -87.3,  +131.5]
+            raw ln(P/P_ETH) drift  +2.76%/yr  -->  ln(R) accrual  +2.62%/yr  -->  BASIS drift  +0.13%/yr   (guard (a): basis drift must be ~0)
+    ezETH   n=  434 (dropped 0 wild-quote, 261 empty-pool days) 2024-01-25..2025-11-02  basis mean   -50.38bp med   -13.64bp sd  217.97bp [  -1407.2, +1151.2]
+            raw ln(P/P_ETH) drift  +2.80%/yr  -->  ln(R) accrual  +3.03%/yr  -->  BASIS drift  +0.65%/yr   (guard (a): basis drift must be ~0)
+    rsETH   n=  413 (dropped 0 wild-quote, 288 empty-pool days) 2024-03-22..2025-11-02  basis mean   -35.64bp med   -12.71bp sd  222.13bp [  -1397.1, +1132.4]
+            raw ln(P/P_ETH) drift  +3.32%/yr  -->  ln(R) accrual  +2.75%/yr  -->  BASIS drift  +3.87%/yr   (guard (a): basis drift must be ~0)
+    R_t reconcile rsETH: {"source_a": "Balancer rate provider getRate()", "source_b": "Kelp LRTOracle.rsETHPrice()", "n": 909, "median_abs_rel_diff_bps": 0.0, "p95_abs_rel_diff_bps": 0.0}
+    R_t reconcile wstETH.stEthPerToken: {"n": 1951, "monotone_nondecreasing_frac": 0.9974358974358974, "implied_apy_pct": 4.011261121007727}
+    R_t reconcile weETH.getRate: {"n": 1016, "monotone_nondecreasing_frac": 1.0, "implied_apy_pct": 2.676680359918941}
+    R_t reconcile ezETH rateProvider: {"n": 943, "monotone_nondecreasing_frac": 0.9532908704883227, "implied_apy_pct": 3.1195013675906944}
+
+[7] slippage calibration on EXACT on-chain quotes at the real notionals (per venue)
+    curve_steth  impact_bps = 30.49 * frac^0.748  logR^2=+0.538 n=210  [exact get_dy]
+        e.g. 2021-01-06 $250,000 = 1.738% of pool -> total 62.838bp (impact 58.838bp)
+        e.g. 2021-02-02 $250,000 = 0.085% of pool -> total 6.829bp (impact 2.829bp)
+        e.g. 2021-03-01 $250,000 = 0.070% of pool -> total 5.369bp (impact 1.369bp)
+    uni_weeth    impact_bps = 155 * frac^1.177  logR^2=+0.770 n=180  [exact QuoterV2]
+        e.g. 2024-01-05 $250,000 = 111.215% of pool -> total 1145.523bp (impact 1140.523bp)
+        e.g. 2024-01-23 $250,000 = 25.291% of pool -> total 10.052bp (impact 5.052bp)
+        e.g. 2024-02-07 $250,000 = 21.800% of pool -> total 9.362bp (impact 4.362bp)
+    bal_ezeth    impact_bps = 30.49 * frac^0.748  logR^2=+nan n=  0  [INHERITED Curve-stable amp_k (no free exact quoter) -- disclosed]
+    bal_rseth    impact_bps = 30.49 * frac^0.748  logR^2=+nan n=  0  [INHERITED Curve-stable amp_k (no free exact quoter) -- disclosed]
+
+======================================================================================================================
+[8] STRICTLY-CAUSAL SIGNAL + REAL-COST SIMULATION  (headline scenario = TYPICAL)
+======================================================================================================================
+
+  --- stETH  (STAGE 1, paper replication) 2021-01-06..2026-09-09 n=1950  venue=curve_steth
+      causal fit: 63 monthly refits, first usable z at 2021-08-17, 1723 days with z
+      last refit 2026-09-01 n_train=1923  beta=const=+0.01225 log_tvl=-0.00129 turnover=+0.04135 fee_apy=-1.13695 abs_ethret=-0.02329 sgn_ethret=-0.00009 share=-0.00629 attention=+0.00048
+  stETH long  typical      N=$250,000                  Sh  -0.215 CI[ -0.873, +0.517]  PF   0.863 CI[ 0.551,   1.335]  ann    -0.51%  tot    -2.70%  g4=F g7=F
+      trades=39  days in position=302  avg hold=6.743589743589744  entry signals BLOCKED as not executable at $250,000 = 0  gross=+3.047%  costs=5.750%
+  stETH short typical      N=$250,000                  Sh  -2.111 CI[ -3.446, -0.943]  PF   0.524 CI[ 0.364,   0.738]  ann    -1.89%  tot   -10.10%  g4=F g7=F
+      OOS by year (long arm, typical costs):
+        2021     days= 334 Sh= -0.238 PF=  0.857 tot= -0.266%
+        2022     days= 329 Sh= +0.100 PF=  1.042 tot= +0.497%
+        2023     days= 339 Sh= -2.667 PF=  0.088 tot= -0.513%
+        2024     days= 353 Sh= -3.107 PF=  0.351 tot= -1.388%
+        2025     days= 348 Sh= -2.101 PF=  0.570 tot= -1.090%
+        2026     days= 247 Sh= +0.216 PF=  1.088 tot= +0.057%
+
+  --- weETH  (STAGE 2, PROJECT EXTENSION) 2024-01-05..2026-09-09 n=917  venue=uniswapv3_weeth_500
+      causal fit: 26 monthly refits, first usable z at 2024-08-31, 705 days with z
+      last refit 2026-09-01 n_train=905  beta=const=-0.00158 log_tvl=+0.00015 turnover=-0.00038 fee_apy=-0.00007 abs_ethret=-0.00242 sgn_ethret=+0.00006 share=-0.00721 attention=-0.00010
+  weETH long  typical      N=$250,000                  Sh  -2.113 CI[ -3.706, -0.843]  PF   0.479 CI[ 0.268,   0.740]  ann    -1.87%  tot    -4.71%  g4=F g7=F
+      trades=25  days in position=237  avg hold=8.48  entry signals BLOCKED as not executable at $250,000 = 0  gross=+1.660%  costs=6.365%
+  weETH short typical      N=$250,000                  Sh  -3.252 CI[ -4.399, -2.059]  PF   0.158 CI[ 0.053,   0.334]  ann    -1.74%  tot    -4.38%  g4=F g7=F
+      OOS by quarter (long arm, typical costs):
+        2024Q1   days=  61 Sh=    n/a PF=    n/a tot= +0.000%
+        2024Q2   days=  87 Sh=    n/a PF=    n/a tot= +0.000%
+        2024Q3   days=  90 Sh=    n/a PF=    n/a tot= +0.000%
+        2024Q4   days=  86 Sh= -6.422 PF=  0.085 tot= -1.130%
+        2025Q1   days=  83 Sh= -6.875 PF=  0.202 tot= -1.581%
+        2025Q2   days=  88 Sh= -6.777 PF=  0.120 tot= -1.530%
+        2025Q3   days=  90 Sh= -2.671 PF=  0.594 tot= -0.801%
+        2025Q4   days=  87 Sh= -0.102 PF=  0.969 tot= -0.044%
+        2026Q1   days=  87 Sh= -1.843 PF=  0.395 tot= -0.152%
+        2026Q2   days=  88 Sh= +2.672 PF=  2.275 tot= +0.531%
+        2026Q3   days=  70 Sh=    n/a PF=    n/a tot= +0.000%
+
+  --- ezETH  (STAGE 2, PROJECT EXTENSION) 2024-01-25..2025-11-02 n=434  venue=balancerv2_ezeth_weth
+      causal fit: 14 monthly refits, first usable z at 2024-11-23, 223 days with z
+      last refit 2025-11-01 n_train=430  beta=const=+0.00810 log_tvl=-0.00066 turnover=-0.00248 fee_apy=-0.00036 abs_ethret=-0.10357 sgn_ethret=+0.00779 share=-0.78014 attention=+0.00067
+  ezETH long  typical      N=$250,000                  Sh  +0.991 CI[ -0.311, +1.987]  PF   1.777 CI[ 0.810,   4.146]  ann   +16.45%  tot   +19.56%  g4=F g7=F
+      trades=12  days in position=41  avg hold=2.4166666666666665  entry signals BLOCKED as not executable at $250,000 = 0  gross=+22.307%  costs=2.748%
+  ezETH short typical      N=$250,000                  Sh  +0.591 CI[ -2.478, +1.324]  PF   1.613 CI[ 0.055,   3.425]  ann    +7.79%  tot    +9.26%  g4=F g7=F
+      OOS by quarter (long arm, typical costs):
+        2024Q1   days=  45 Sh=    n/a PF=    n/a tot= +0.000%
+        2024Q2   days=  71 Sh=    n/a PF=    n/a tot= +0.000%
+        2024Q3   days=  64 Sh=    n/a PF=    n/a tot= +0.000%
+        2024Q4   days=  51 Sh= +2.569 PF= 20.908 tot= +5.241%
+        2025Q1   days=  59 Sh= +2.758 PF=  2.978 tot=+14.001%
+        2025Q2   days=  62 Sh= +0.716 PF=  1.477 tot= +0.802%
+        2025Q3   days=  58 Sh= -0.108 PF=  0.970 tot= -0.485%
+        2025Q4   days=  24 Sh=    n/a PF=    n/a tot= +0.000%
+
+  --- rsETH  (STAGE 2, PROJECT EXTENSION) 2024-03-22..2025-11-02 n=413  venue=balancerv2_rseth_weth
+      causal fit: 12 monthly refits, first usable z at 2025-01-15, 203 days with z
+      last refit 2025-11-01 n_train=410  beta=const=+0.04429 log_tvl=-0.00279 turnover=+0.00509 fee_apy=+0.00074 abs_ethret=-0.10435 sgn_ethret=+0.00961 share=-1.66806 attention=-0.00293
+  rsETH long  typical      N=$250,000                  Sh  +0.787 CI[ -0.690, +2.284]  PF   1.688 CI[ 0.589,   9.238]  ann   +12.66%  tot   +14.33%  g4=F g7=F
+      trades=10  days in position=31  avg hold=2.1  entry signals BLOCKED as not executable at $250,000 = 0  gross=+16.614%  costs=2.286%
+  rsETH short typical      N=$250,000                  Sh  +0.036 CI[ -1.137, +0.864]  PF   1.023 CI[ 0.405,   1.722]  ann    +0.86%  tot    +0.97%  g4=F g7=F
+      OOS by quarter (long arm, typical costs):
+        2024Q1   days=   9 Sh=    n/a PF=    n/a tot= +0.000%
+        2024Q2   days=  67 Sh=    n/a PF=    n/a tot= +0.000%
+        2024Q3   days=  64 Sh=    n/a PF=    n/a tot= +0.000%
+        2024Q4   days=  58 Sh=    n/a PF=    n/a tot= +0.000%
+        2025Q1   days=  63 Sh= +1.847 PF=  2.410 tot= +9.084%
+        2025Q2   days=  64 Sh= +1.145 PF=  1.651 tot= +1.253%
+        2025Q3   days=  64 Sh= +0.793 PF=  1.320 tot= +3.990%
+        2025Q4   days=  24 Sh=    n/a PF=    n/a tot= +0.000%
+
+======================================================================================================================
+[9] GATE 5 -- FLUKE WINDOW (best single period removed, then re-clear gates 4 and 7)
+======================================================================================================================
+  stETH long ex-2022 (best year)                       Sh  -1.072 CI[ -2.412, -0.241]  PF   0.587 CI[ 0.354,   0.894]  ann    -0.72%  tot    -3.20%  g4=F g7=F
+  weETH long ex-2026Q2 (best quarter)                  Sh  -2.592 CI[ -4.241, -1.309]  PF   0.392 CI[ 0.213,   0.611]  ann    -2.31%  tot    -5.24%  g4=F g7=F
+  ezETH long ex-2025Q1 (best quarter)                  Sh  +0.426 CI[ -1.279, +1.548]  PF   1.307 CI[ 0.255,   3.944]  ann    +5.41%  tot    +5.56%  g4=F g7=F
+  ezETH long ex-Apr2024-depeg window                   Sh  +1.019 CI[ -0.277, +2.029]  PF   1.777 CI[ 0.842,   4.080]  ann   +17.37%  tot   +19.56%  g4=F g7=F
+  rsETH long ex-2025Q1 (best quarter)                  Sh  +0.435 CI[ -1.328, +2.486]  PF   1.365 CI[ 0.268,  18.366]  ann    +5.47%  tot    +5.24%  g4=F g7=F
+
+======================================================================================================================
+[10] GATE 8 -- PLACEBO / MECHANICAL-CONSTRUCTION CHECKS
+======================================================================================================================
+  stETH long PLAIN-MEAN fair value (no covariates)     Sh  +0.063 CI[ -0.494, +0.906]  PF   1.052 CI[ 0.624,   2.015]  ann    +0.17%  tot    +0.89%  g4=F g7=F
+  stETH long SIGN-FLIPPED z                            Sh  -2.425 CI[ -3.382, -1.479]  PF   0.477 CI[ 0.340,   0.654]  ann    -2.12%  tot   -11.32%  g4=F g7=F
+  stETH long IID-SHUFFLED-BASIS placebo: mean total  -3.598% (sd 4.393) vs headline  -2.703%  -> +133.1% of headline is pure construction; headline sits at the 55.0th pct
+  stETH long ZERO-COST (disclosure only, never the headline) Sh  +0.244 CI[ -0.285, +1.354]  PF   1.210 CI[ 0.781,   2.443]  ann    +0.57%  tot    +3.05%  g4=F g7=F
+  weETH long PLAIN-MEAN fair value (no covariates)     Sh  -0.510 CI[ -1.513, +0.417]  PF   0.792 CI[ 0.473,   1.225]  ann    -0.39%  tot    -0.98%  g4=F g7=F
+  weETH long SIGN-FLIPPED z                            Sh  -4.177 CI[ -5.136, -3.196]  PF   0.040 CI[ 0.013,   0.074]  ann    -2.18%  tot    -5.47%  g4=F g7=F
+  weETH long IID-SHUFFLED-BASIS placebo: mean total  -1.620% (sd 1.966) vs headline  -4.705%  ->  +34.4% of headline is pure construction; headline sits at the 11.7th pct
+  weETH long ZERO-COST (disclosure only, never the headline) Sh  +0.998 CI[ +0.133, +1.933]  PF   1.581 CI[ 1.059,   2.469]  ann    +0.66%  tot    +1.66%  g4=P g7=F
+  ezETH long PLAIN-MEAN fair value (no covariates)     Sh  +0.599 CI[ -0.670, +1.576]  PF   1.478 CI[ 0.604,   3.292]  ann    +9.06%  tot   +10.77%  g4=F g7=F
+  ezETH long SIGN-FLIPPED z                            Sh  -0.869 CI[ -1.862, +0.281]  PF   0.483 CI[ 0.079,   1.279]  ann   -11.28%  tot   -13.41%  g4=F g7=F
+  ezETH long IID-SHUFFLED-BASIS placebo: mean total  -0.647% (sd 24.145) vs headline +19.560%  ->   -3.3% of headline is pure construction; headline sits at the 81.7th pct
+  ezETH long ZERO-COST (disclosure only, never the headline) Sh  +1.134 CI[ -0.141, +2.143]  PF   1.979 CI[ 0.898,   5.550]  ann   +18.76%  tot   +22.31%  g4=F g7=F
+  rsETH long PLAIN-MEAN fair value (no covariates)     Sh  +0.983 CI[ -0.579, +2.368]  PF   1.857 CI[ 0.657,   8.848]  ann   +16.07%  tot   +18.19%  g4=F g7=F
+  rsETH long SIGN-FLIPPED z                            Sh  -0.256 CI[ -1.138, +0.787]  PF   0.847 CI[ 0.469,   1.850]  ann    -6.10%  tot    -6.90%  g4=F g7=F
+  rsETH long IID-SHUFFLED-BASIS placebo: mean total  +9.919% (sd 18.218) vs headline +14.327%  ->  +69.2% of headline is pure construction; headline sits at the 66.7th pct
+  rsETH long ZERO-COST (disclosure only, never the headline) Sh  +0.917 CI[ -0.540, +2.434]  PF   1.879 CI[ 0.666,  21.634]  ann   +14.68%  tot   +16.61%  g4=F g7=F
+
+======================================================================================================================
+[11] GATE 10 -- CAPACITY at real capital tiers, sized against MEASURED pool depth
+======================================================================================================================
+  stETH long typical N=$25,000                         Sh  -0.541 CI[ -1.485, +0.128]  PF   0.709 CI[ 0.421,   1.074]  ann    -1.31%  tot    -6.98%  g4=F g7=F
+  stETH long typical N=$250,000                        Sh  -0.215 CI[ -0.873, +0.517]  PF   0.863 CI[ 0.551,   1.335]  ann    -0.51%  tot    -2.70%  g4=F g7=F
+  stETH long typical N=$1,000,000                      Sh  -0.209 CI[ -0.859, +0.532]  PF   0.866 CI[ 0.549,   1.339]  ann    -0.49%  tot    -2.63%  g4=F g7=F
+        N=$   25,000: trades= 39 blocked=   0 median pool frac in-position=0.011%
+        N=$  250,000: trades= 39 blocked=   0 median pool frac in-position=0.112%
+        N=$1,000,000: trades= 39 blocked=   0 median pool frac in-position=0.447%
+    stETH: pool TVL median $244,748,043 min $14,388,227 last $99,843,178;  $250k = 0.102% of median depth
+  weETH long typical N=$25,000                         Sh  -1.957 CI[ -3.576, -0.679]  PF   0.504 CI[ 0.280,   0.789]  ann    -1.69%  tot    -4.26%  g4=F g7=F
+  weETH long typical N=$250,000                        Sh  -2.113 CI[ -3.706, -0.843]  PF   0.479 CI[ 0.268,   0.740]  ann    -1.87%  tot    -4.71%  g4=F g7=F
+  weETH long typical N=$1,000,000                      Sh  -2.183 CI[ -3.449, -0.734]  PF   0.380 CI[ 0.172,   0.717]  ann    -1.34%  tot    -3.37%  g4=F g7=F
+        N=$   25,000: trades= 25 blocked=   0 median pool frac in-position=0.214%
+        N=$  250,000: trades= 25 blocked=   0 median pool frac in-position=2.141%
+        N=$1,000,000: trades= 13 blocked=  60 median pool frac in-position=6.010%
+    weETH: pool TVL median $13,819,789 min $92,767 last $11,615,657;  $250k = 1.809% of median depth
+  ezETH long typical N=$25,000                         Sh  +0.996 CI[ -0.295, +1.988]  PF   1.783 CI[ 0.818,   4.157]  ann   +16.52%  tot   +19.65%  g4=F g7=F
+  ezETH long typical N=$250,000                        Sh  +0.991 CI[ -0.311, +1.987]  PF   1.777 CI[ 0.810,   4.146]  ann   +16.45%  tot   +19.56%  g4=F g7=F
+  ezETH long typical N=$1,000,000                      Sh  +0.868 CI[ -0.042, +1.747]  PF   2.736 CI[ 0.958,  30.502]  ann    +9.41%  tot   +11.19%  g4=F g7=F
+        N=$   25,000: trades= 12 blocked=   0 median pool frac in-position=0.337%
+        N=$  250,000: trades= 12 blocked=   0 median pool frac in-position=3.375%
+        N=$1,000,000: trades=  3 blocked=  13 median pool frac in-position=7.692%
+    ezETH: pool TVL median $14,608,985 min $4,686,539 last $4,817,135;  $250k = 1.711% of median depth
+  rsETH long typical N=$25,000                         Sh  +0.798 CI[ -0.682, +2.296]  PF   1.703 CI[ 0.594,   9.793]  ann   +12.83%  tot   +14.52%  g4=F g7=F
+  rsETH long typical N=$250,000                        Sh  +0.787 CI[ -0.690, +2.284]  PF   1.688 CI[ 0.589,   9.238]  ann   +12.66%  tot   +14.33%  g4=F g7=F
+  rsETH long typical N=$1,000,000                      Sh    +nan CI[   +nan,   +nan]  PF     nan CI[   nan,     nan]  ann    +0.00%  tot    +0.00%  g4=F g7=F
+        N=$   25,000: trades= 10 blocked=   0 median pool frac in-position=0.323%
+        N=$  250,000: trades= 10 blocked=   0 median pool frac in-position=3.232%
+        N=$1,000,000: trades=  0 blocked=  15 median pool frac in-position=nan%
+    rsETH: pool TVL median $10,459,438 min $2,797,174 last $8,296,885;  $250k = 2.390% of median depth
+
+======================================================================================================================
+[12] EXPLICIT BUG-CLASS CHECKS
+======================================================================================================================
+    (a) LOOK-AHEAD: causal total -2.703% vs full-sample-OLS total -0.199%  (63 monthly refits, first beta 2021-07-09)
+    (b) OFF-BY-ONE: gross with legal t+1 execution +3.047%, illegal same-day +1.536%  (uplift -1.511pp -- NOT taken)
+    (c) TIMESTAMP ALIGNMENT: naive epoch join WETH x ezETH = 6 rows; UTC-date join = 710 rows  (UTC-date join used)
+    (d) COST SIGN: headline total cost 5.750% of capital, all cost days reduce P&L = True; funding is PAID, never received, in the headline
+    (e) SURVIVORSHIP: universe fixed up front ['stETH', 'weETH', 'ezETH', 'rsETH']; every one reported, including the losers
+
+======================================================================================================================
+[13] VERDICT
+======================================================================================================================
+  stETH   Sh  -0.215 CI[ -0.873, +0.517]  PF   0.863 CI[ 0.551,   1.335]  trades=  39  g4=F g5=F g7=F g10=F
+  weETH   Sh  -2.113 CI[ -3.706, -0.843]  PF   0.479 CI[ 0.268,   0.740]  trades=  25  g4=F g5=F g7=F g10=F
+  ezETH   Sh  +0.991 CI[ -0.311, +1.987]  PF   1.777 CI[ 0.810,   4.146]  trades=  12  g4=F g5=F g7=F g10=F
+  rsETH   Sh  +0.787 CI[ -0.690, +2.284]  PF   1.688 CI[ 0.589,   9.238]  trades=  10  g4=F g5=F g7=F g10=F

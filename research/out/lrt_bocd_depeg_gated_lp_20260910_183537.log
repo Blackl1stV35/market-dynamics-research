@@ -1,0 +1,147 @@
+====================================================================================================
+BOCD-GATED LST/LRT LP  --  TAIL-EXIT OVERLAY (avoidance arm only)
+Cintra & Holloway, arXiv:2306.10612 -- BOCD depeg detection on Curve pool state
+====================================================================================================
+    hourly grid: 49763 hours 2021-01-06 00:00:00+00:00 -> 2026-09-10 10:00:00+00:00
+
+[C] hourly pool state (archive eth_call / BalancerQueries at each hour's block)
+    curve_steth_ng: 21 hours to fetch (have 29088)
+      curve_steth_ng 21/21h      1s  (29 h/s, eta 0s)
+    curve_frxeth: 30 hours to fetch (have 34234)
+      curve_frxeth 30/30h      1s  (31 h/s, eta 0s)
+    curve_pufeth: 117 hours to fetch (have 21983)
+      curve_pufeth 117/117h      1s  (90 h/s, eta 0s)
+    bal_ezeth: 57 hours to fetch (have 23239)
+      bal_ezeth 57/57h      1s  (40 h/s, eta 0s)
+
+[E] deviation series (pool-implied, fee-cancelled two-way quote; no external oracle)
+    curve_steth       49757h  2021-01-06 -> 2026-09-10  p min/med/max = 0.9312/0.9995/1.0026  TVL_ref med = 107,313
+    curve_steth_ng    29078h  2023-05-17 -> 2026-09-10  p min/med/max = 0.9833/0.9996/1.0001  TVL_ref med = 14,563
+    curve_frxeth      34116h  2022-10-19 -> 2026-09-10  p min/med/max = 0.9708/0.9979/1.0017  TVL_ref med = 3,775
+    curve_weeth_ng    20001h  2024-05-30 -> 2026-09-10  p min/med/max = 1.0259/1.0714/1.1033  TVL_ref med = 4,286
+    curve_pufeth      21651h  2024-03-22 -> 2026-09-10  p min/med/max = 0.8255/0.8688/0.8725  TVL_ref med = 1,217
+    curve_rsweth       1957h  2024-02-24 -> 2024-05-20  p min/med/max = 0.9942/1.0022/1.0065  TVL_ref med = 64
+    bal_ezeth         15826h  2024-01-13 -> 2025-11-03  p min/med/max = 0.9271/1.0282/1.0631  TVL_ref med = 4,706
+    bal_rseth         14203h  2024-03-21 -> 2025-11-03  p min/med/max = 0.9797/1.0328/1.0572  TVL_ref med = 3,899
+    curve_3pool       17520h  2022-01-01 -> 2023-12-31  p min/med/max = 0.8764/0.9999/1.0337  TVL_ref med = 403,220,894
+    curve_ust_wh       5808h  2021-11-01 -> 2022-06-30  p min/med/max = 0.0062/0.9806/0.9915  TVL_ref med = 426,178,638
+
+[E1] A() and fee() read at EVERY day's block over each pool's own span
+    curve_steth      A 5->900   fee 1.00->4.00 bp   rates ref 1.0000 risky 1.0000
+    curve_steth_ng   A 1500->1500   fee 0.80->4.00 bp   rates ref 1.0000 risky 1.0000
+    curve_frxeth     A 120->1200   fee 2.00->4.00 bp   rates ref 1.0000 risky 1.0000
+    curve_weeth_ng   A 500->10000   fee 0.50->1.00 bp   rates ref 1.0000 risky 1.1033
+    curve_pufeth     A 500->500   fee 2.00->2.00 bp   rates ref 1.2436 risky 1.0825
+    curve_rsweth     A 500->500   fee 2.00->2.00 bp   rates ref 1.0000 risky 1.0079
+    bal_ezeth        A 200->1000   fee 1.00->4.00 bp   rates ref 1.0000 risky 1.0000
+    bal_rseth        A 1000->1000   fee 0.12->1.00 bp   rates ref 1.0000 risky 1.0000
+    curve_3pool      A 2000->5000   fee 1.00->3.00 bp   rates ref 1.0000 risky 1.0000
+    curve_ust_wh     A 100->200   fee 4.00->4.00 bp   rates ref 1.0000 risky 1.0000
+
+[E2] StableSwap implementation validated against the pool's OWN on-chain get_dy(1 unit)
+    curve_steth      |model - on-chain| median   2.694bp  p95  127.710bp   (n=400)
+    curve_steth_ng   |model - on-chain| median   2.004bp  p95    9.610bp   (n=400)
+    curve_frxeth     |model - on-chain| median  10.767bp  p95   40.978bp   (n=400)
+    curve_weeth_ng   |model - on-chain| median   1.319bp  p95   11.679bp   (n=400)
+    curve_pufeth     |model - on-chain| median  12.178bp  p95  102.238bp   (n=400)
+    curve_rsweth     |model - on-chain| median  11.353bp  p95   35.164bp   (n=400)
+
+[F] BOCD CALIBRATION -- TRAINING POOLS ONLY (both pre-date every LRT)
+    curve_3pool    17520h; labelled break (first hour 1% below its own trailing 30d median) = 2023-03-11 02:00:00+00:00  (par at that hour = 0.9999)
+    curve_ust_wh   5808h; labelled break (first hour 1% below its own trailing 30d median) = 2022-05-08 02:00:00+00:00  (par at that hour = 0.9801)
+    frozen calibration reloaded from bocd_calibration_frozen.json
+    FROZEN: hazard=1/100000  threshold=0.95  prior NIG(mu0=0.0,k0=1.0,a0=1.0,b0=1.0)  R0=2  K_reentry=24h
+    training detection: {'hazard': 1e-05, 'thr': 0.95, 'detected': 2, 'leads_h': [343.0, 327.0], 'fa_per_60d': 9.438}
+
+[G] BACKTEST -- gated LP minus always-on passive LP, per pool, real costs
+    ETH/USD: 49864 real hourly Binance spot closes 2021-01-01 -> 2026-09-10
+    ref-asset value in ETH at each pool's entry hour: {'curve_steth': 1.0, 'curve_steth_ng': 1.0, 'curve_frxeth': 1.0, 'curve_weeth_ng': 1.0, 'curve_pufeth': 1.1611, 'curve_rsweth': 1.0, 'bal_ezeth': 1.0, 'bal_rseth': 1.0}
+    curve_steth      2021-01-06->2026-09-10  exits=299  out= 16.5%  diff= -46.74%  Sh= -4.31  PF=  0.07  minP=0.9312  passiveLP= +14.60%  250k=0.22% of pool OK
+    curve_steth_ng   2023-05-17->2026-09-10  exits=316  out= 37.8%  diff= -21.53%  Sh=-11.72  PF=  0.05  minP=0.9833  passiveLP=  +7.89%  250k=0.94% of pool OK
+    curve_frxeth     2022-10-19->2026-09-10  exits=278  out= 24.0%  diff= -81.72%  Sh= -1.03  PF=  0.02  minP=0.9708  passiveLP=  +0.65%  250k=5.15% of pool OK
+    curve_weeth_ng   2024-05-30->2026-09-10  exits= 47  out=  5.9%  diff=  -5.92%  Sh= -1.03  PF=  0.01  minP=1.0259  passiveLP=  +7.62%  250k=1.54% of pool OK
+    curve_pufeth     2024-03-22->2026-09-10  exits=227  out= 56.4%  diff= -29.13%  Sh= -5.30  PF=  0.22  minP=0.8255  passiveLP=  +3.33%  250k=5.06% of pool OK
+    curve_rsweth     2024-02-24->2024-05-20  exits= 10  out= 25.1%  diff= -92.55%  Sh= -2.31  PF=  0.00  minP=0.9942  passiveLP=  +0.91%  250k=133.82% of pool TOO BIG
+    bal_ezeth        2024-01-13->2025-11-03  exits=102  out= 17.8%  diff= -95.59%  Sh= -7.27  PF=  0.00  minP=0.9271  passiveLP=  +3.86%  250k=2.06% of pool OK
+    bal_rseth        2024-03-21->2025-11-03  exits= 48  out=  9.2%  diff= -73.55%  Sh= -5.17  PF=  0.00  minP=0.9797  passiveLP=  +4.40%  250k=1.82% of pool OK
+
+[G2] LEAD TIME: first alert before each pool's worst 24h dislocation
+    curve_steth      worst 24h move   -486.3bp ending 2021-01-24 20:00:00+00:00   lead=      92h   alert episodes=342
+    curve_steth_ng   worst 24h move   -164.2bp ending 2024-08-05 02:00:00+00:00   lead=     701h   alert episodes=503
+    curve_frxeth     worst 24h move   -171.9bp ending 2025-11-03 21:00:00+00:00   lead=     697h   alert episodes=356
+    curve_weeth_ng   worst 24h move   -171.1bp ending 2024-08-05 02:00:00+00:00   lead=     505h   alert episodes=47
+    curve_pufeth     worst 24h move   -278.5bp ending 2024-08-05 02:00:00+00:00   lead=      99h   alert episodes=602
+    curve_rsweth     worst 24h move    -83.5bp ending 2024-04-24 20:00:00+00:00   lead=     261h   alert episodes=29
+    bal_ezeth        worst 24h move   -831.3bp ending 2024-04-24 03:00:00+00:00   lead=     594h   alert episodes=117
+    bal_rseth        worst 24h move   -255.5bp ending 2024-04-25 02:00:00+00:00   lead=     468h   alert episodes=54
+
+    PANEL (equal weight, all 8 pools):        2073 days
+    PANEL (only pools that can absorb $250k: 7):  2073 days
+
+[H0] per-pool 95% block-bootstrap CI (each pool on its own)
+        curve_steth                    n= 2073  Sharpe= -4.31 CI[ -5.07, -3.71]  PF=  0.07 CI[ 0.03,   0.11]  ann=-11.06%  gate4=FAIL gate7=FAIL
+        curve_steth_ng                 n= 1212  Sharpe=-11.72 CI[-14.07, -9.51]  PF=  0.05 CI[ 0.02,   0.09]  ann= -7.30%  gate4=FAIL gate7=FAIL
+        curve_frxeth                   n= 1422  Sharpe= -1.03 CI[ -5.51, -0.82]  PF=  0.02 CI[ 0.01,   0.06]  ann=-34.39%  gate4=FAIL gate7=FAIL
+        curve_weeth_ng                 n=  833  Sharpe= -1.03 CI[ -4.68, -0.93]  PF=  0.01 CI[ 0.00,   0.05]  ann= -2.64%  gate4=FAIL gate7=FAIL
+        curve_pufeth                   n=  902  Sharpe= -5.30 CI[ -6.58, -4.33]  PF=  0.22 CI[ 0.16,   0.28]  ann=-13.92%  gate4=FAIL gate7=FAIL
+        curve_rsweth                   n=   82  Sharpe= -2.31 CI[ -9.48, -2.24]  PF=  0.00 CI[ 0.00,   0.03]  ann=-444.73%  gate4=FAIL gate7=FAIL
+        bal_ezeth                      n=  660  Sharpe= -7.27 CI[ -8.43, -6.04]  PF=  0.00 CI[ 0.00,   0.00]  ann=-169.42%  gate4=FAIL gate7=FAIL
+        bal_rseth                      n=  592  Sharpe= -5.17 CI[ -6.13, -4.31]  PF=  0.00 CI[ 0.00,   0.01]  ann=-80.66%  gate4=FAIL gate7=FAIL
+
+[H] HEADLINE (typical cost scenario)
+    panel: all pools                   n= 2073  Sharpe= -3.12 CI[ -7.21, -2.40]  PF=  0.03 CI[ 0.01,   0.05]  ann=-30.95%  gate4=FAIL gate7=FAIL
+    panel: $250k-executable pools      n= 2073  Sharpe= -4.40 CI[ -7.48, -3.16]  PF=  0.03 CI[ 0.01,   0.06]  ann=-27.53%  gate4=FAIL gate7=FAIL
+
+[H2] cost scenarios (headline = TYPICAL)
+      optimistic                       n= 2073  Sharpe= -4.18 CI[ -7.07, -3.10]  PF=  0.04 CI[ 0.02,   0.08]  ann=-22.55%  gate4=FAIL gate7=FAIL
+      typical                          n= 2073  Sharpe= -4.40 CI[ -7.48, -3.16]  PF=  0.03 CI[ 0.01,   0.06]  ann=-27.53%  gate4=FAIL gate7=FAIL
+      pessimistic                      n= 2073  Sharpe= -5.41 CI[ -8.93, -3.84]  PF=  0.01 CI[ 0.01,   0.03]  ann=-43.66%  gate4=FAIL gate7=FAIL
+
+[I] OOS by calendar year (span > 1y, so calendar-year breakdown)
+    2021  n= 359 nonzero= 228  Sharpe=  -7.05  PF=   0.09  sum= -26.00%
+    2022  n= 365 nonzero= 242  Sharpe=  -6.55  PF=   0.05  sum= -28.57%
+    2023  n= 365 nonzero= 328  Sharpe= -14.28  PF=   0.01  sum=  -6.57%
+    2024  n= 366 nonzero= 365  Sharpe=  -9.73  PF=   0.02  sum= -19.05%
+    2025  n= 365 nonzero= 364  Sharpe=  -9.54  PF=   0.01  sum= -60.02%
+    2026  n= 253 nonzero= 251  Sharpe=  -1.63  PF=   0.01  sum= -16.14%
+
+[J] FLUKE-WINDOW CHECK (drop the single best period, re-run gates 4 and 7)
+      ex-best-year(2023)               n= 1708  Sharpe= -4.67 CI[ -8.01, -3.37]  PF=  0.03 CI[ 0.01,   0.06]  ann=-32.01%  gate4=FAIL gate7=FAIL
+      ex-best-month(2026-09)           n= 2063  Sharpe= -4.41 CI[ -7.53, -3.16]  PF=  0.03 CI[ 0.01,   0.06]  ann=-27.63%  gate4=FAIL gate7=FAIL
+      ex-2024-04 (ezETH break)         n= 2043  Sharpe= -4.42 CI[ -7.54, -3.17]  PF=  0.03 CI[ 0.01,   0.06]  ann=-27.82%  gate4=FAIL gate7=FAIL
+
+[K] GATE-8 PLACEBO / MECHANICAL-CONSTRUCTION CHECKS
+    (i) naive rule: exit when the pool-implied rate is >50bp below its trailing median
+        naive-50bp overlay             n= 2073  Sharpe= -0.60 CI[ -2.01, -0.51]  PF=  0.22 CI[ 0.07,   0.66]  ann=-10.25%  gate4=FAIL gate7=FAIL
+    (ii) random-date exits at the same firing frequency (200 draws)
+      real total diff (exact-cost) = -156.355%   (model-cost, like-for-like) = -160.453%
+      placebo mean = -182.134%  p95 = -161.655%  empirical p = 0.045
+      construction share of the headline edge = 113.5%
+    (iii) signal delayed one extra hour (tests whether the warning is genuinely EARLY)
+        delayed-by-1h overlay          n= 2073  Sharpe= -4.42 CI[ -7.46, -3.18]  PF=  0.03 CI[ 0.02,   0.05]  ann=-26.65%  gate4=FAIL gate7=FAIL
+
+[K2] robustness: second channel (LP virtual price) OR-ed into the gate, same frozen hazard/prior/threshold -- reported as a VARIANT, not the headline
+        two-channel (rate OR virtual-price) n= 2073  Sharpe= -4.58 CI[ -7.80, -3.26]  PF=  0.03 CI[ 0.02,   0.06]  ann=-28.89%  gate4=FAIL gate7=FAIL
+
+[L] GATE-10 CAPACITY: real size against measured pool depth
+      $25,000 (7 pools absorb it)      n= 2003  Sharpe=   nan CI[   nan,   nan]  PF=  0.00 CI[  nan,    nan]  ann=  -inf%  gate4=FAIL gate7=FAIL
+      $250,000 (7 pools absorb it)     n= 2073  Sharpe= -4.40 CI[ -7.48, -3.16]  PF=  0.03 CI[ 0.01,   0.06]  ann=-27.53%  gate4=FAIL gate7=FAIL
+      $1,000,000 (5 pools absorb it)   n= 2073  Sharpe= -4.34 CI[ -6.52, -3.29]  PF=  0.03 CI[ 0.01,   0.06]  ann=-28.37%  gate4=FAIL gate7=FAIL
+
+[M] BUG-CLASS CHECKS (specific evidence, not a clean bill of health)
+    (d) fee/rebase income forgone while OUT is CHARGED (it is the passive leg's own value growth over exactly those hours): {"curve_steth": {"hours_out": 8234, "passive_lp_value_growth_forgone_pct": 4.697000901658365, "pure_fee_accrual_forgone_pct": 2.2442592301984856}, "curve_steth_ng": {"hours_out": 10996, "passive_lp_value_growth_forgone_pct": 2.5968944054029213, "pure_fee_accrual_forgone_pct": 3.2360673202959496}, "curve_frxeth": {"hours_out": 8190, "passive_lp_value_growth_forgone_pct": 1.5347255220366447, "pure_fee_accrual_forgone_pct": 0.19364856017809978}, "curve_weeth_ng": {"hours_out": 1175, "passive_lp_value_growth_forgone_pct": 2.3293728218323566, "pure_fee_accrual_forgone_pct": 0.4485147083530013}, "curve_pufeth": {"hours_out": 12201, "passive_lp_value_growth_forgone_pct": 1.3546396850131295, "pure_fee_accrual_forgone_pct": 4.193460439691702}, "curve_rsweth": {"hours_out": 491, "passive_lp_value_growth_forgone_pct": 1.0640881771725639, "pure_fee_accrual_forgone_pct": 0.21692270653315798}, "bal_ezeth": {"hours_out": 2820, "passive_lp_value_growth_forgone_pct": 1.9623717612860512}, "bal_rseth": {"hours_out": 1312, "passive_lp_value_growth_forgone_pct": 1.2794755113204206}}
+    (c) exit slippage measured against the pool's OWN post-withdrawal balances: n=150 median=3.0bp max=8632.7bp
+    (a) calibration touched ONLY ['curve_3pool', 'curve_ust_wh'] over ['2022-01-01..2023-12-31', '2021-11-01..2022-06-30'] -- no LST/LRT hour entered the hazard/prior/threshold search; the frozen vector is on disk at bocd_calibration_frozen.json
+    (b) execution lag: alert at hour t -> trade at hour t+1 at that hour's price (pessimistic scenario uses t+2); the delayed-by-1h placebo above quantifies the cost
+    (e) whole pre-declared panel reported, including zero-event pools: ['curve_steth', 'curve_steth_ng', 'curve_frxeth', 'curve_weeth_ng', 'curve_pufeth', 'curve_rsweth', 'bal_ezeth', 'bal_rseth']
+
+====================================================================================================
+VERDICT  headline=panel_exec_250k  Sharpe=-4.404137354727408 CI[[-7.479057141159487, -3.164358064674209]]  PF=0.03267395140747596 CI[[0.014685258613042986, 0.056864294696965155]]
+  gate4 (Sharpe CI>0 & PF CI>1) ............ FAIL
+  gate5 (fluke: drop best year) ............ FAIL
+  gate7 (BRUTAL: Sharpe CI>0.5 & PF CI>1.5)  FAIL
+  gate8 (placebo construction share <15%) .. FAIL
+  gate9 (capital-deployable position) ...... PASS (an LP position is principal at risk)
+  gate10 ($250k tier clears 4+7) ........... FAIL
+  CLEARS_BAR=False   CLEARS_BRUTAL_BAR=False
+====================================================================================================

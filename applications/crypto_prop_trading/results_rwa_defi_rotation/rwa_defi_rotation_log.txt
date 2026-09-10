@@ -1,0 +1,286 @@
+
+====================================================================================================
+CANDIDATE: Tokenized T-Bill vs DeFi Stablecoin-Lending Yield Rotation
+====================================================================================================
+Angle : Tokenized RWA yield vs DeFi stablecoin-lending rate arbitrage
+Source: neuralarb.com staff post 2026-04-01 (PRACTITIONER BLOG, NOT PEER-REVIEWED);
+        rule taken, numbers independently measured and never quoted.
+Rule  : hold RWA next month iff (trailing-30d realised RWA APY - DeFi APY) > 1.00pp, decided at month-end, monthly rebalance.
+
+====================================================================================================
+1. DATA
+====================================================================================================
+DeFi leg  : 1434 daily obs 2022-10-06 -> 2026-09-08, TVL-weighted over 7 Ethereum pools (median live pools/day = 5, median weighted TVL = $661M)
+RWA leg   : OpenEden TBILL on-chain NAV, 1058 daily obs 2023-10-18 -> 2026-09-09
+            NAV 1.023833 -> 1.155828  (cumulative +12.89% over 1057 days)
+            NAV non-monotone days (a real drawdown, or a bad read): 5
+Gas/ETH   : 1310 daily obs 2023-02-06 -> 2026-09-07, median basefee 3.14 gwei, median ETH $2417
+Overlap   : 1057 daily obs 2023-10-18 -> 2026-09-08 (2.89 years)
+DeFi rate : published apyBase (an APR -- see bug-check b) min 1.61% med 4.04% max 24.22%
+            compounded-APY equivalent used in the spread: med 4.12%
+RWA  APY  : min 2.94%  med 4.11%  max 6.16%   (trailing-30d realised, causal)
+spread    : min -23.17pp med 0.09pp max 2.25pp; frac of days > +1.00pp = 17.0%
+Gas units : measured keys: aave_supply, aave_withdraw, comet_supply, comet_withdraw, tbill_deposit, tbill_redeem, usdc_approve, usdc_approve_other
+
+====================================================================================================
+2. HEADLINE BACKTEST (all three cost scenarios; typical = headline, at $250k)
+====================================================================================================
+
+[optimistic]  capital=$1,000,000  rwa_fee=5.0bp/way  settle=0.0d  gas_q=0.25  tip=0.0gwei
+  decision months = 34, months allocated to RWA = 4 (11.8%), SWITCHES = 6
+  total switching cost charged = $3,010 (0.3010% of capital)
+  ex-post better static leg = static_defi
+  --- RAW ABSOLUTE (CONTEXT ONLY, NOT THE GATE -- this is the fake-Sharpe artifact) ---
+  RAW ABSOLUTE rotation (daily)            n=1013  Sharpe=  28.631 CI[23.715,35.387]  PF=  52.116 CI[26.718,158.291]  total=14.03%
+  RAW ABSOLUTE rotation (monthly)          n=34    Sharpe=   6.768 CI[5.890,10.520]  PF=    inf  CI[   nan,   nan]  total=14.03%
+    static always-DeFi (daily)             n=1013  Sharpe=  36.532 CI[31.514,46.563]  PF=    inf  CI[   nan,   nan]  total=14.04%
+    static always-RWA  (daily)             n=1013  Sharpe=  17.311 CI[16.070,18.425]  PF= 174.298 CI[61.207,2701.451]  total=12.16%
+  --- GRADED: EXCESS OVER EX-POST BEST STATIC LEG (this is the gate) ---
+  EXCESS vs best static (daily)            n=1013  Sharpe=  -0.041 CI[-0.959,0.977]  PF=   0.980 CI[0.522,1.592]  total=-0.01%
+  EXCESS vs best static (monthly)          n=34    Sharpe=  -0.060 CI[-0.994,0.925]  PF=   0.920 CI[0.130,3.388]  total=-0.01%
+
+[typical]  capital=$250,000  rwa_fee=5.0bp/way  settle=1.0d  gas_q=0.5  tip=1.0gwei
+  decision months = 34, months allocated to RWA = 4 (11.8%), SWITCHES = 6
+  total switching cost charged = $879 (0.3514% of capital)
+  ex-post better static leg = static_defi
+  --- RAW ABSOLUTE (CONTEXT ONLY, NOT THE GATE -- this is the fake-Sharpe artifact) ---
+  RAW ABSOLUTE rotation (daily)            n=1013  Sharpe=  27.474 CI[22.402,34.372]  PF=  43.564 CI[22.597,133.642]  total=13.97%
+  RAW ABSOLUTE rotation (monthly)          n=34    Sharpe=   6.714 CI[5.849,10.393]  PF=    inf  CI[   nan,   nan]  total=13.97%
+    static always-DeFi (daily)             n=1013  Sharpe=  36.532 CI[31.514,46.563]  PF=    inf  CI[   nan,   nan]  total=14.04%
+    static always-RWA  (daily)             n=1013  Sharpe=  17.311 CI[16.070,18.425]  PF= 174.298 CI[61.207,2701.451]  total=12.16%
+  --- GRADED: EXCESS OVER EX-POST BEST STATIC LEG (this is the gate) ---
+  EXCESS vs best static (daily)            n=1013  Sharpe=  -0.197 CI[-1.063,0.837]  PF=   0.904 CI[0.471,1.499]  total=-0.06%
+  EXCESS vs best static (monthly)          n=34    Sharpe=  -0.279 CI[-1.211,0.802]  PF=   0.666 CI[0.000,3.096]  total=-0.06%
+
+[pessimistic]  capital=$250,000  rwa_fee=10.0bp/way  settle=2.0d  gas_q=0.75  tip=2.0gwei
+  decision months = 34, months allocated to RWA = 4 (11.8%), SWITCHES = 6
+  total switching cost charged = $2,115 (0.8461% of capital)
+  ex-post better static leg = static_defi
+  --- RAW ABSOLUTE (CONTEXT ONLY, NOT THE GATE -- this is the fake-Sharpe artifact) ---
+  RAW ABSOLUTE rotation (daily)            n=1013  Sharpe=  18.384 CI[13.064,26.989]  PF=  18.014 CI[9.304,55.354]  total=13.41%
+  RAW ABSOLUTE rotation (monthly)          n=34    Sharpe=   6.116 CI[5.281,8.884]  PF=    inf  CI[   nan,   nan]  total=13.41%
+    static always-DeFi (daily)             n=1013  Sharpe=  36.532 CI[31.514,46.563]  PF=    inf  CI[   nan,   nan]  total=14.04%
+    static always-RWA  (daily)             n=1013  Sharpe=  17.311 CI[16.070,18.425]  PF= 174.298 CI[61.207,2701.451]  total=12.16%
+  --- GRADED: EXCESS OVER EX-POST BEST STATIC LEG (this is the gate) ---
+  EXCESS vs best static (daily)            n=1013  Sharpe=  -0.968 CI[-1.607,-0.082]  PF=   0.505 CI[0.235,0.946]  total=-0.56%
+  EXCESS vs best static (monthly)          n=34    Sharpe=  -1.261 CI[-2.013,-0.594]  PF=   0.061 CI[0.000,0.274]  total=-0.56%
+
+====================================================================================================
+3. GATE 4 (PF CI low > 1.0 AND Sharpe CI low > 0) and GATE 7 (BRUTAL: > 1.5 / > 0.5)
+====================================================================================================
+Headline scenario = typical at $250,000
+Graded series = EXCESS over the ex-post better static leg (static_defi).  Both frequencies must pass.
+  daily    Sharpe CI low = -1.0625  PF CI low = 0.4711   gate4=FAIL  gate7(brutal)=FAIL
+  monthly  Sharpe CI low = -1.2108  PF CI low = 0.0000   gate4=FAIL  gate7(brutal)=FAIL
+
+====================================================================================================
+4. OOS BY PERIOD
+====================================================================================================
+Span covers calendar years [2023, 2024, 2025, 2026]; FULL calendar years inside the span = [2024, 2025] (2 of them).
+Spec: use calendar years only if 3 full years land.  They do not, so the PRIMARY OOS breakdown is BY QUARTER; calendar years are shown as secondary context.
+
+  by QUARTER (primary) -- excess over best static, monthly obs inside each quarter:
+    2023Q4    n=1   excess_total= +0.0000%  Sharpe=     nan  PF=     nan
+    2024Q1    n=3   excess_total= +0.0000%  Sharpe=     nan  PF=     nan
+    2024Q2    n=3   excess_total= +0.0000%  Sharpe=     nan  PF=     nan
+    2024Q3    n=3   excess_total= +0.0292%  Sharpe=    2.00  PF=    inf 
+    2024Q4    n=3   excess_total= -0.0661%  Sharpe=   -2.00  PF=   0.000
+    2025Q1    n=3   excess_total= +0.0000%  Sharpe=     nan  PF=     nan
+    2025Q2    n=3   excess_total= -0.0624%  Sharpe=   -2.05  PF=   0.000
+    2025Q3    n=3   excess_total= +0.0000%  Sharpe=     nan  PF=     nan
+    2025Q4    n=3   excess_total= +0.0000%  Sharpe=     nan  PF=     nan
+    2026Q1    n=3   excess_total= +0.0597%  Sharpe=    2.00  PF=    inf 
+    2026Q2    n=3   excess_total= -0.0230%  Sharpe=   -0.55  PF=   0.611
+    2026Q3    n=3   excess_total= +0.0000%  Sharpe=     nan  PF=     nan
+    quarters with POSITIVE excess: 2/12
+
+  by CALENDAR YEAR (secondary context):
+    2023      n=1   excess_total= +0.0000%  Sharpe=     nan  PF=     nan
+    2024      n=12  excess_total= -0.0369%  Sharpe=   -0.49  PF=   0.441
+    2025      n=12  excess_total= -0.0624%  Sharpe=   -1.02  PF=   0.000
+    2026      n=9   excess_total= +0.0366%  Sharpe=    0.44  PF=   1.621
+
+====================================================================================================
+5. GATE 5 FLUKE CHECK (drop the single best period, re-run gate 4)
+====================================================================================================
+  EXCESS ex-2026Q1 (monthly)               n=31    Sharpe=  -0.649 CI[-1.322,0.272]  PF=   0.348 CI[0.000,1.221]  total=-0.12%
+  EXCESS ex-2026Q1 (daily)                 n=923   Sharpe=  -0.442 CI[-1.197,0.405]  PF=   0.782 CI[0.392,1.257]  total=-0.12%
+  best quarter dropped = 2026Q1;  gate-4 after drop: FAIL
+
+====================================================================================================
+6. GATE 8 BRUTAL PLACEBO / MECHANICAL-CONSTRUCTION CHECK
+====================================================================================================
+Two placebos, each preserving the allocation FREQUENCY but destroying the SIGNAL:
+  (A) sign-shuffle : randomise the sign of the spread each decision month
+  (B) date-shuffle : keep exactly the same number of RWA-months, place them at random
+  placebo A: n=400  median excess total = -1.8821%  (real = -0.0624%)
+              median Sharpe = -2.798 (real = -0.197);  P(placebo >= real): Sharpe 0.000, total 0.000
+              headline excess is NEGATIVE, so there is no positive edge for a placebo to reproduce -- an 'artifact fraction' is undefined here and is NOT reported as a number.
+              NOTE: the real rule DOES beat the placebo (p=0.000), i.e. the
+              spread carries genuine information about WHICH leg is better. That
+              information is simply not worth the switching cost -- an informative
+              signal and a tradeable edge are different claims.
+  placebo B: n=400  median excess total = -0.6164%  (real = -0.0624%)
+              median Sharpe = -1.625 (real = -0.197);  P(placebo >= real): Sharpe 0.007, total 0.007
+              headline excess is NEGATIVE, so there is no positive edge for a placebo to reproduce -- an 'artifact fraction' is undefined here and is NOT reported as a number.
+              NOTE: the real rule DOES beat the placebo (p=0.007), i.e. the
+              spread carries genuine information about WHICH leg is better. That
+              information is simply not worth the switching cost -- an informative
+              signal and a tradeable edge are different claims.
+
+====================================================================================================
+7. GATE 9 (capital-deployable position) and GATE 10 (capacity at $250k)
+====================================================================================================
+GATE 9: capital sits either as an Aave/Compound/Spark stablecoin DEPOSIT (real principal,
+        real smart-contract + collateral risk) or as a held OpenEden TBILL token (real
+        principal, real fund/issuer risk).  Both are market positions sized with capital.
+        NOT infrastructure, NOT validator, NOT governance.  -> capital-deployable: TRUE
+
+GATE 10 -- ELIGIBILITY (reported, not assumed away):
+  BUIDL  : $5,000,000 minimum subscription, qualified-purchaser-gated private placement.
+           NOT reachable at $250k via primary issuance -> EXCLUDED from the backtest.
+           (It is also a constant-$1 dividend-mint token, so a NAV series is meaningless.)
+  OUSG   : KYC / qualified-purchaser gated, ~$100k minimum -> not used as the primary leg.
+  TBILL  : OpenEden feeManager.getFirstDeposit() reads 100000000000 (6dp) = $100,000
+           minimum FIRST subscription, read ON-CHAIN by this project.  $250k clears it.
+           -> the instrument actually backtested is one genuinely reachable at the tier.
+  TBILL vault TVL over the tested span: min $20.6M, median $77.2M
+  $250k as a share of the smallest TVL day = 1.22%  (and of the median day = 0.324%)
+  DeFi side: weighted TVL median $957M; $250k = 0.0261% -> rate self-impact negligible.
+  The headline scenario IS the $250k tier, so gate-10 == gate4&7 at typical: gate4 {'daily': False, 'monthly': False} / gate7 {'daily': False, 'monthly': False}
+
+====================================================================================================
+8. GATE 6 EXPLICIT BUG-CLASS CHECKS
+====================================================================================================
+(0) CAUSALITY / POSITIVE CONTROL (perfect-foresight oracle):
+    Giving the SAME harness perfect foresight of which leg wins each month (7 switches,
+    19/34 RWA-months) produces excess Sharpe 0.955 / total +0.4972% over the best static leg,
+    versus the real causal rule's -0.197 / -0.0624%.
+    The harness CAN express a large positive excess when the signal has one, so the
+    negative headline is a real null, not a plumbing artifact. positive-control detected=YES
+    (Note: an additive perturbation of the spread is NOT a valid probe for a
+    threshold rule -- small contamination never flips a decision. That weaker test was
+    tried first, changed nothing, and was replaced by this oracle control.)
+    ** THE CEILING **: that oracle number is also the STRATEGY'S UPPER BOUND. With
+    perfect monthly foresight and real costs, rotating between these two legs is worth
+    +0.4972% over 2.77 years = +17.9bp/yr. No causal signal
+    can beat that. The candidate is not failing because the signal is bad; it is failing
+    because the prize is smaller than the switching cost. That is a structural verdict
+    on the whole idea, not a verdict on this particular threshold or lookback.
+
+(a) DEFILLAMA TIMESTAMP ALIGNMENT: 1310 snapshots; hour histogram {23: 1298, 11: 2, 22: 2}; 99.1% land at 23:xx UTC.
+    The panel books date d's published apyBase as the accrual rate FOR day d, and the
+    DECISION for month t+1 uses only snapshots dated <= the last day of month t.
+    OFF-BY-ONE PROBE: adding one MORE day of decision lag gives excess Sharpe -0.641 / total -0.2359% vs base -0.197 / -0.0624%.  A result that survives an extra day of lag is not an
+    off-by-one artifact.
+
+(b) APY vs APR CONVENTION -- THIS CHECK FOUND A REAL BUG AND IT IS FIXED.
+    Rather than reason about it, verify_defi_leg_vs_onchain_index.py reads Aave v3's OWN
+    accrual index (Pool.getReserveNormalizedIncome, the exact realised supplier return)
+    at the same daily blocks over the full span and compares both conventions to it:
+        realised on-chain USDC supply return  16.0847% over 2.90yr (5.2839%/yr)
+        accrue apyBase/365       (simple) ->  16.0611%   err  -0.82 bp/yr  <-- reality
+        accrue (1+apyBase)^(1/365)-1      ->  15.5014%   err -20.14 bp/yr
+    So DeFiLlama's apyBase for Aave is effectively a simple APR, NOT a compounded APY.
+    An earlier version of this file assumed the opposite, understating the DeFi leg by
+    ~20bp/yr and biasing the spread toward the RWA side.  The headline above uses the
+    CORRECTED convention.  Re-running with the old (wrong) one gives excess Sharpe
+    -0.145 / total -0.0460% vs the corrected -0.197 / -0.0624%
+    (leg bias -13.54bp/yr).  Verified on Aave, ~78% of the TVL weight; the
+    Compound/Spark adapters are ASSUMED to share the convention -- stated, not proven.
+
+(c) apyBase vs apyReward: the headline DeFi leg is apyBase ONLY.  Adding incentive APY
+    raises the DeFi leg by +0.050pp on average and moves the excess Sharpe to
+    -0.217 / total -0.0688%.  Mixing incentive APY into the DeFi leg
+    while the RWA leg is net-of-fee would manufacture spread; it is kept separate.
+
+(d) SETTLEMENT DRAG: on a switch day the capital is charged the transaction fee AND
+    forfeits 1 day(s) of the
+    destination leg's accrual, so a switch month never earns BOTH legs.  The scenarios
+    charge 0 / 1 / 2 days.  On-chain evidence for the redemption side: the TBILL vault
+    exposes processWithdrawalQueue() and timeBuffer() = 28800s (8h).
+    days with a nonzero cost charged in the headline run: 6
+
+(e) SURVIVORSHIP / DEAD VENUES: the Flux Finance OUSG pool (a5453ca0-..., 1288d of
+    history, APY now 0) was queried on DeFiLlama and returns an EMPTY series -- it is a
+    defunct market and is NOT in the benchmark.  In addition every pool-day below a
+    $1,000,000 TVL floor is dropped from the TVL weighting, which is what
+    removes SparkLend-USDT's near-zero-TVL tail rather than letting a vestigial venue
+    move the benchmark.
+    pool-days dropped by the TVL floor: {'aave_v3_usdc': 4, 'aave_v3_usdt': 23, 'aave_v3_dai': 2, 'compound_v3_usdc': 3, 'compound_v3_usdt': 0, 'sparklend_dai': 48, 'sparklend_usdt': 552}
+
+(e2) RWA-INSTRUMENT SURVIVORSHIP (a caveat AGAINST the null, stated anyway):
+     Both on-chain-reconstructed instruments (OpenEden TBILL, Ondo USDY) are products
+     that still exist in 2026. A tokenized-Treasury product that failed, gated, or wound
+     down mid-sample would not be in this test. That biases the RWA leg's realised yield
+     UPWARD, which makes the RWA leg look BETTER than the investable universe really was
+     -- so it biases toward the strategy, not against it. The null therefore survives
+     this bias rather than being caused by it. (Flux Finance's OUSG pool is a concrete
+     example of the failure mode, and it is excluded in (e) above.)
+
+(f) COST SIGN: total cost charged in the headline run is +0.3514% of capital and it is SUBTRACTED (r_rot = r_leg - cost).
+    Sanity: rotation raw total +13.970% must be <= the
+    cost-free version.  Cost-free rerun:
+      cost-free rotation total = +14.371%  vs  with-cost +13.970%   -> cost sign CORRECT (costs reduce return)
+
+(g) CHERRY-PICKED WINDOW / PARAMETER: the threshold (+1.00pp) and the monthly cadence
+    come from the source's own rule and were NOT tuned.  Sensitivity, for disclosure:
+      thr=0.00pp  switches=11  rwa_months=18   excess Sharpe=  -0.175  total= -0.1001%  (best static = static_defi)
+      thr=0.25pp  switches=10  rwa_months=16   excess Sharpe=   0.355  total= +0.1828%  (best static = static_defi)
+      thr=0.50pp  switches=10  rwa_months=9    excess Sharpe=  -0.069  total= -0.0306%  (best static = static_defi)
+      thr=1.00pp  switches=6   rwa_months=4    excess Sharpe=  -0.197  total= -0.0624%  (best static = static_defi)
+      thr=1.50pp  switches=2   rwa_months=1    excess Sharpe=  -0.355  total= -0.0622%  (best static = static_defi)
+      thr=2.00pp  switches=0   rwa_months=0    excess Sharpe=     nan  total= +0.0000%  (best static = static_defi)
+      thr=3.00pp  switches=0   rwa_months=0    excess Sharpe=     nan  total= +0.0000%  (best static = static_defi)
+
+    ADVERSARIAL FOLLOW-UP: the best threshold on this grid is 0.25pp (total +0.1828%), NOT the
+    pre-registered 1.00pp.  Taking that POST-HOC BEST CASE all the way to the gate --
+    it gets the benefit of having been chosen with full hindsight over 7 thresholds:
+  POST-HOC best thr=0.25 (daily)           n=1013  Sharpe=   0.355 CI[-0.758,1.760]  PF=   1.092 CI[0.814,1.494]  total=0.18%
+  POST-HOC best thr=0.25 (monthly)         n=34    Sharpe=   0.378 CI[-0.796,1.738]  PF=   1.396 CI[0.472,5.122]  total=0.18%
+    Even with hindsight-picked parameters and NO multiple-testing penalty, gate 4 = FAIL.
+    -> the null does not depend on the threshold choice.
+
+====================================================================================================
+8b. SECOND ON-CHAIN INSTRUMENT: USDY (Ondo RWADynamicOracle getPrice(), archive state)
+====================================================================================================
+  USDY on-chain NAV: 1043 daily obs 2023-11-02 -> 2026-09-09, NAV 1.012596 -> 1.145634 (+13.14%)
+  Eligibility: USDY is the most retail-reachable of the tested instruments (no qualified-purchaser gate); $250k clears it comfortably.
+  cross-check vs DeFiLlama coins (980 days): median |rel err| 0.4674%, max 4.8580%
+  span 2023-11-02 -> 2026-09-08, 33 decision months, 7 RWA-months, 10 switches, best static = static_defi
+  USDY EXCESS on-chain (daily)             n=982   Sharpe=  -0.016 CI[-1.070,1.431]  PF=   0.992 CI[0.485,1.908]  total=-0.01%
+  USDY EXCESS on-chain (monthly)           n=33    Sharpe=  -0.016 CI[-1.183,1.159]  PF=   0.984 CI[0.214,3.690]  total=-0.01%
+  gate 4 on the USDY on-chain arm: FAIL
+
+====================================================================================================
+9. RWA-INSTRUMENT VARIANTS (aggregator-sourced NAV, clearly labelled)
+====================================================================================================
+CROSS-VALIDATION of the aggregator against the on-chain truth, TBILL, 951 overlapping days:
+  median |rel err| = 0.0140%, p95 = 0.3111%, max = 0.4493%
+  USDY EXCESS (daily)                      n=982   Sharpe=  -0.045 CI[-0.406,0.329]  PF=   0.990 CI[0.908,1.078]  total=-1.50%
+      span 2023-11-08..2026-09-08  switches=15  rwa_months=15/33  best static=static_defi
+  OUSG EXCESS (daily)                      n=1039  Sharpe=  -1.720 CI[-2.658,0.126]  PF=   0.516 CI[0.296,1.052]  total=-0.77%
+      span 2023-03-22..2026-09-08  switches=9  rwa_months=6/35  best static=static_defi
+  USYC EXCESS (daily)                      n=731   Sharpe=  -0.324 CI[-1.257,0.980]  PF=   0.855 CI[0.388,1.526]  total=-0.07%
+      span 2024-07-16..2026-09-08  switches=4  rwa_months=3/25  best static=static_defi
+  USTB EXCESS (daily)                      n=616   Sharpe=  -1.055 CI[-2.498,-0.134]  PF=   0.809 CI[0.566,0.974]  total=-0.68%
+      span 2024-11-02..2026-09-08  switches=8  rwa_months=5/21  best static=static_rwa
+  TBILL EXCESS (daily)                     n=982   Sharpe=  -2.789 CI[-5.431,-0.830]  PF=   0.320 CI[0.052,0.706]  total=-1.31%
+      span 2023-10-24..2026-09-08  switches=10  rwa_months=6/33  best static=static_defi
+
+====================================================================================================
+10. VERDICT
+====================================================================================================
+clears_bar (gate 4, both frequencies)      : False
+brutal_margin_passed (gate 7)              : False
+fluke_check_passed (gate 5)                : False
+is_capital_deployable_position (gate 9)    : True
+capacity_250k_cleared (gate 10)            : False (headline scenario IS the $250k tier)
+placebo indicates mostly-artifact (gate 8) : n/a -- headline excess is negative, so no positive edge exists for the placebo to be an artifact of
+clears_brutal_bar                          : False
+
+NAV-DISCOUNT ARM: deliberately EXCLUDED (see the candidate scope decision).  Capturing
+a discount/premium to NAV needs secondary-market tick prices AND executable depth in RWA
+token DEX pools that do not exist at usable size; testing it would require fabricating a
+liquidity assumption, which fails the real-cost rule.  Reported as untestable for lack of
+real depth data, not as a negative result.

@@ -1,0 +1,724 @@
+{
+  "pre_registration": {
+    "threshold_pp": 1.0,
+    "rwa_lookback_d": 30,
+    "boot_B": 5000,
+    "seed": 20260910
+  },
+  "scenarios": {
+    "optimistic": {
+      "raw_daily": {
+        "label": "RAW ABSOLUTE rotation (daily)",
+        "n": 1013,
+        "sharpe": 28.63147406923347,
+        "pf": 52.115808304236076,
+        "sharpe_ci": [
+          23.714706044880877,
+          35.38668077809981
+        ],
+        "pf_ci": [
+          26.717506487038776,
+          158.290785942565
+        ],
+        "mean": 0.00012959345614972916,
+        "total": 0.14027091912396794
+      },
+      "raw_monthly": {
+        "label": "RAW ABSOLUTE rotation (monthly)",
+        "n": 34,
+        "sharpe": 6.768481248187562,
+        "pf": null,
+        "sharpe_ci": [
+          5.889822275288421,
+          10.520367884331883
+        ],
+        "pf_ci": [
+          null,
+          null
+        ],
+        "mean": 0.0038701174499558466,
+        "total": 0.1402709191239635
+      },
+      "static_defi": {
+        "label": "  static always-DeFi (daily)",
+        "n": 1013,
+        "sharpe": 36.532420319913484,
+        "pf": null,
+        "sharpe_ci": [
+          31.513722021107988,
+          46.56289729763808
+        ],
+        "pf_ci": [
+          null,
+          null
+        ],
+        "mean": 0.00012971009952286524,
+        "total": 0.14040730349356112
+      },
+      "static_rwa": {
+        "label": "  static always-RWA  (daily)",
+        "n": 1013,
+        "sharpe": 17.311119685234388,
+        "pf": 174.2976059722666,
+        "sharpe_ci": [
+          16.070098545685045,
+          18.4253545654305
+        ],
+        "pf_ci": [
+          61.207458832640256,
+          2701.4506474749223
+        ],
+        "mean": 0.00011329459754322592,
+        "total": 0.12159638992673227
+      },
+      "excess_daily": {
+        "label": "EXCESS vs best static (daily)",
+        "n": 1013,
+        "sharpe": -0.04063346845215107,
+        "pf": 0.980283788109156,
+        "sharpe_ci": [
+          -0.9588750634749651,
+          0.9770120232426952
+        ],
+        "pf_ci": [
+          0.5224515209712568,
+          1.5924846435384816
+        ],
+        "mean": -1.1664337313608006e-07,
+        "total": -0.0001196747166064549
+      },
+      "excess_monthly": {
+        "label": "EXCESS vs best static (monthly)",
+        "n": 34,
+        "sharpe": -0.0604546635771348,
+        "pf": 0.9203599891127937,
+        "sharpe_ci": [
+          -0.994258306582916,
+          0.9254548803929697
+        ],
+        "pf_ci": [
+          0.13035490550375764,
+          3.387640940802025
+        ],
+        "mean": -3.5448241910707168e-06,
+        "total": -0.00012119768330620673
+      },
+      "best_static": "static_defi",
+      "n_switches": 6,
+      "n_months": 34,
+      "n_rwa_months": 4,
+      "total_cost_pct": 0.30101485925935295
+    },
+    "typical": {
+      "raw_daily": {
+        "label": "RAW ABSOLUTE rotation (daily)",
+        "n": 1013,
+        "sharpe": 27.474116304700267,
+        "pf": 43.56412710212612,
+        "sharpe_ci": [
+          22.40233032752804,
+          34.3718561939879
+        ],
+        "pf_ci": [
+          22.59724662474773,
+          133.64167645345043
+        ],
+        "mean": 0.00012909577599253276,
+        "total": 0.13969593555833426
+      },
+      "raw_monthly": {
+        "label": "RAW ABSOLUTE rotation (monthly)",
+        "n": 34,
+        "sharpe": 6.713867951066763,
+        "pf": null,
+        "sharpe_ci": [
+          5.849072046574033,
+          10.39306723739233
+        ],
+        "pf_ci": [
+          null,
+          null
+        ],
+        "mean": 0.0038552416871350573,
+        "total": 0.13969593555833204
+      },
+      "static_defi": {
+        "label": "  static always-DeFi (daily)",
+        "n": 1013,
+        "sharpe": 36.532420319913484,
+        "pf": null,
+        "sharpe_ci": [
+          31.513722021107988,
+          46.56289729763808
+        ],
+        "pf_ci": [
+          null,
+          null
+        ],
+        "mean": 0.00012971009952286524,
+        "total": 0.14040730349356112
+      },
+      "static_rwa": {
+        "label": "  static always-RWA  (daily)",
+        "n": 1013,
+        "sharpe": 17.311119685234388,
+        "pf": 174.2976059722666,
+        "sharpe_ci": [
+          16.070098545685045,
+          18.4253545654305
+        ],
+        "pf_ci": [
+          61.207458832640256,
+          2701.4506474749223
+        ],
+        "mean": 0.00011329459754322592,
+        "total": 0.12159638992673227
+      },
+      "excess_daily": {
+        "label": "EXCESS vs best static (daily)",
+        "n": 1013,
+        "sharpe": -0.19683892700554106,
+        "pf": 0.9042184021140941,
+        "sharpe_ci": [
+          -1.062534405431397,
+          0.836547560377996
+        ],
+        "pf_ci": [
+          0.4711307831468985,
+          1.49926741326287
+        ],
+        "mean": -6.143235303324956e-07,
+        "total": -0.0006239145019526493
+      },
+      "excess_monthly": {
+        "label": "EXCESS vs best static (monthly)",
+        "n": 34,
+        "sharpe": -0.2793613076998479,
+        "pf": 0.6659894795451234,
+        "sharpe_ci": [
+          -1.2108097875350172,
+          0.8021052772809568
+        ],
+        "pf_ci": [
+          0.0,
+          3.096415532010655
+        ],
+        "mean": -1.8420587011860073e-05,
+        "total": -0.0006269701202945566
+      },
+      "best_static": "static_defi",
+      "n_switches": 6,
+      "n_months": 34,
+      "n_rwa_months": 4,
+      "total_cost_pct": 0.3514298591833499
+    },
+    "pessimistic": {
+      "raw_daily": {
+        "label": "RAW ABSOLUTE rotation (daily)",
+        "n": 1013,
+        "sharpe": 18.38378563376048,
+        "pf": 18.014026696723153,
+        "sharpe_ci": [
+          13.064417581091318,
+          26.988856137992816
+        ],
+        "pf_ci": [
+          9.30379504824085,
+          55.35449217404605
+        ],
+        "mean": 0.00012421254049154346,
+        "total": 0.13406787198709957
+      },
+      "raw_monthly": {
+        "label": "RAW ABSOLUTE rotation (monthly)",
+        "n": 34,
+        "sharpe": 6.115863230000635,
+        "pf": null,
+        "sharpe_ci": [
+          5.281417999674151,
+          8.883545794437726
+        ],
+        "pf_ci": [
+          null,
+          null
+        ],
+        "mean": 0.003709311103637389,
+        "total": 0.13406787198709536
+      },
+      "static_defi": {
+        "label": "  static always-DeFi (daily)",
+        "n": 1013,
+        "sharpe": 36.532420319913484,
+        "pf": null,
+        "sharpe_ci": [
+          31.513722021107988,
+          46.56289729763808
+        ],
+        "pf_ci": [
+          null,
+          null
+        ],
+        "mean": 0.00012971009952286524,
+        "total": 0.14040730349356112
+      },
+      "static_rwa": {
+        "label": "  static always-RWA  (daily)",
+        "n": 1013,
+        "sharpe": 17.311119685234388,
+        "pf": 174.2976059722666,
+        "sharpe_ci": [
+          16.070098545685045,
+          18.4253545654305
+        ],
+        "pf_ci": [
+          61.207458832640256,
+          2701.4506474749223
+        ],
+        "mean": 0.00011329459754322592,
+        "total": 0.12159638992673227
+      },
+      "excess_daily": {
+        "label": "EXCESS vs best static (daily)",
+        "n": 1013,
+        "sharpe": -0.9678676528789327,
+        "pf": 0.5051127355277675,
+        "sharpe_ci": [
+          -1.6070175361607915,
+          -0.0824760218699581
+        ],
+        "pf_ci": [
+          0.23483448168822058,
+          0.9459220898494368
+        ],
+        "mean": -5.497559031321777e-06,
+        "total": -0.0055594943721738455
+      },
+      "excess_monthly": {
+        "label": "EXCESS vs best static (monthly)",
+        "n": 34,
+        "sharpe": -1.261393466964272,
+        "pf": 0.06062221138496394,
+        "sharpe_ci": [
+          -2.0131838964221727,
+          -0.5940885257860044
+        ],
+        "pf_ci": [
+          0.0,
+          0.2740809166479103
+        ],
+        "mean": -0.00016435117050952856,
+        "total": -0.005576158912494855
+      },
+      "best_static": "static_defi",
+      "n_switches": 6,
+      "n_months": 34,
+      "n_rwa_months": 4,
+      "total_cost_pct": 0.846101615433564
+    }
+  },
+  "gate4": {
+    "daily": false,
+    "monthly": false
+  },
+  "gate7": {
+    "daily": false,
+    "monthly": false
+  },
+  "oos_quarters": [
+    {
+      "period": "2023Q4",
+      "n": 1,
+      "sharpe": null,
+      "pf": null,
+      "total_pct": 0.0
+    },
+    {
+      "period": "2024Q1",
+      "n": 3,
+      "sharpe": null,
+      "pf": null,
+      "total_pct": 0.0
+    },
+    {
+      "period": "2024Q2",
+      "n": 3,
+      "sharpe": null,
+      "pf": null,
+      "total_pct": 0.0
+    },
+    {
+      "period": "2024Q3",
+      "n": 3,
+      "sharpe": 2.0,
+      "pf": null,
+      "total_pct": 0.029158088057013032
+    },
+    {
+      "period": "2024Q4",
+      "n": 3,
+      "sharpe": -2.0,
+      "pf": 0.0,
+      "total_pct": -0.06606791529004674
+    },
+    {
+      "period": "2025Q1",
+      "n": 3,
+      "sharpe": null,
+      "pf": null,
+      "total_pct": 0.0
+    },
+    {
+      "period": "2025Q2",
+      "n": 3,
+      "sharpe": -2.0485565092426214,
+      "pf": 0.0,
+      "total_pct": -0.06239314147509223
+    },
+    {
+      "period": "2025Q3",
+      "n": 3,
+      "sharpe": null,
+      "pf": null,
+      "total_pct": 0.0
+    },
+    {
+      "period": "2025Q4",
+      "n": 3,
+      "sharpe": null,
+      "pf": null,
+      "total_pct": 0.0
+    },
+    {
+      "period": "2026Q1",
+      "n": 3,
+      "sharpe": 2.0,
+      "pf": null,
+      "total_pct": 0.05965951577104889
+    },
+    {
+      "period": "2026Q2",
+      "n": 3,
+      "sharpe": -0.5527814744836261,
+      "pf": 0.6107205365043477,
+      "total_pct": -0.023007228375349076
+    },
+    {
+      "period": "2026Q3",
+      "n": 3,
+      "sharpe": null,
+      "pf": null,
+      "total_pct": 0.0
+    }
+  ],
+  "oos_years": [
+    {
+      "period": "2023",
+      "n": 1,
+      "sharpe": null,
+      "pf": null,
+      "total_pct": 0.0
+    },
+    {
+      "period": "2024",
+      "n": 12,
+      "sharpe": -0.4947582164870234,
+      "pf": 0.4413350705710212,
+      "total_pct": -0.03692909137394951
+    },
+    {
+      "period": "2025",
+      "n": 12,
+      "sharpe": -1.0174820724418974,
+      "pf": 0.0,
+      "total_pct": -0.06239314147509223
+    },
+    {
+      "period": "2026",
+      "n": 9,
+      "sharpe": 0.4409843416030235,
+      "pf": 1.6210872786426649,
+      "total_pct": 0.03663856139466404
+    }
+  ],
+  "fluke": {
+    "dropped": "2026Q1",
+    "passed": false
+  },
+  "placebo": {
+    "A": {
+      "n": 400,
+      "median_total": -0.01882089315288371,
+      "real_total": -0.0006239145019526493,
+      "median_sharpe": -2.7978267842869045,
+      "real_sharpe": -0.19683892700554106,
+      "p_ge_sharpe": 0.0,
+      "p_ge_total": 0.0,
+      "survive_frac": null,
+      "headline_edge_positive": false
+    },
+    "B": {
+      "n": 400,
+      "median_total": -0.00616352097104067,
+      "real_total": -0.0006239145019526493,
+      "median_sharpe": -1.6252946077562156,
+      "real_sharpe": -0.19683892700554106,
+      "p_ge_sharpe": 0.0075,
+      "p_ge_total": 0.0075,
+      "survive_frac": null,
+      "headline_edge_positive": false
+    }
+  },
+  "capacity": {
+    "tvl_min_usd": 20564746.608991,
+    "tvl_med_usd": 77203266.679585,
+    "headline_capital": 250000.0
+  },
+  "bug_checks": {
+    "positive_control_oracle": {
+      "clean_sharpe": -0.19683892700554106,
+      "clean_total": -0.0006239145019526493,
+      "oracle_sharpe": 0.9554456229637468,
+      "oracle_total": 0.004971917890849387,
+      "detected": true,
+      "oracle_switches": 7,
+      "ceiling_bp_per_year": 17.91616304557264
+    },
+    "off_by_one_extra_lag": {
+      "sharpe": -0.641012292580392,
+      "total": -0.002359351421057143
+    },
+    "apy_vs_apr": {
+      "bias_bp_per_year": -13.535669131395109,
+      "onchain_realised_pct": 16.0847,
+      "simple_model_pct": 16.0611,
+      "compounded_model_pct": 15.5014,
+      "sharpe_under_wrong_convention": -0.14519342332426283,
+      "total_under_wrong_convention": -0.00046031159951265277,
+      "bug_found_and_fixed": true
+    },
+    "apyreward_variant": {
+      "mean_reward_pp": 0.04974559799763711,
+      "sharpe": -0.21711243250630918,
+      "total": -0.0006881980639549257
+    },
+    "settlement_drag_days_charged": 6,
+    "tvl_floor_dropped_days": {
+      "aave_v3_usdc": 4,
+      "aave_v3_usdt": 23,
+      "aave_v3_dai": 2,
+      "compound_v3_usdc": 3,
+      "compound_v3_usdt": 0,
+      "sparklend_dai": 48,
+      "sparklend_usdt": 552
+    },
+    "rwa_survivorship_bias_direction": "favours the strategy; null survives it",
+    "cost_sign_ok": true,
+    "threshold_sensitivity": [
+      {
+        "threshold": 0.0,
+        "n_switches": 11,
+        "rwa_months": 18,
+        "sharpe": -0.17460934269682446,
+        "total_pct": -0.10006058089644387
+      },
+      {
+        "threshold": 0.25,
+        "n_switches": 10,
+        "rwa_months": 16,
+        "sharpe": 0.355310719874579,
+        "total_pct": 0.18284131845101026
+      },
+      {
+        "threshold": 0.5,
+        "n_switches": 10,
+        "rwa_months": 9,
+        "sharpe": -0.06902387532313775,
+        "total_pct": -0.030580130567192665
+      },
+      {
+        "threshold": 1.0,
+        "n_switches": 6,
+        "rwa_months": 4,
+        "sharpe": -0.19683892700554106,
+        "total_pct": -0.06239145019526493
+      },
+      {
+        "threshold": 1.5,
+        "n_switches": 2,
+        "rwa_months": 1,
+        "sharpe": -0.3549437341448485,
+        "total_pct": -0.062210748112745407
+      },
+      {
+        "threshold": 2.0,
+        "n_switches": 0,
+        "rwa_months": 0,
+        "sharpe": null,
+        "total_pct": 0.0
+      },
+      {
+        "threshold": 3.0,
+        "n_switches": 0,
+        "rwa_months": 0,
+        "sharpe": null,
+        "total_pct": 0.0
+      }
+    ],
+    "posthoc_best_threshold": {
+      "threshold": 0.25,
+      "daily_sharpe_ci": [
+        -0.7581759526784061,
+        1.759997880594999
+      ],
+      "daily_pf_ci": [
+        0.8140500566045586,
+        1.4938114145386956
+      ],
+      "monthly_sharpe_ci": [
+        -0.7962642429610195,
+        1.738427231952991
+      ],
+      "monthly_pf_ci": [
+        0.4715917535638911,
+        5.122203328932564
+      ],
+      "gate4_pass": false
+    }
+  },
+  "usdy_onchain": {
+    "n_days": 1042,
+    "n_switches": 10,
+    "n_months": 33,
+    "rwa_months": 7,
+    "best_static": "static_defi",
+    "gate4": false,
+    "daily": {
+      "sharpe": -0.015511371322440836,
+      "sharpe_ci": [
+        -1.070238129504007,
+        1.4307361785265742
+      ],
+      "pf": 0.9919029209860899,
+      "pf_ci": [
+        0.48548398938665127,
+        1.9082656297712288
+      ],
+      "total_pct": -0.0051933921935587435
+    },
+    "monthly": {
+      "sharpe": -0.01566122157929353,
+      "sharpe_ci": [
+        -1.1827853199448388,
+        1.1589284135478526
+      ],
+      "pf": 0.9837023510095342,
+      "pf_ci": [
+        0.21418317659048713,
+        3.6900503576827597
+      ],
+      "total_pct": -0.00544027665714264
+    }
+  },
+  "coins_vs_onchain_tbill": {
+    "n": 951,
+    "median_rel": 0.00013962436360803857,
+    "p95_rel": 0.0031114529120506986,
+    "max_rel": 0.004493354993144476
+  },
+  "variants": [
+    {
+      "token": "USDY",
+      "n_days": 1036,
+      "n_switches": 15,
+      "sharpe": -0.04459537391601018,
+      "sharpe_ci": [
+        -0.40553717861598504,
+        0.3287672356018376
+      ],
+      "pf": 0.9898108432060355,
+      "pf_ci": [
+        0.9077327470061917,
+        1.0780216902031856
+      ],
+      "total_pct": -1.496593762114229,
+      "best_static": "static_defi"
+    },
+    {
+      "token": "OUSG",
+      "n_days": 1078,
+      "n_switches": 9,
+      "sharpe": -1.7203531625080004,
+      "sharpe_ci": [
+        -2.6576058193192433,
+        0.12642660641640188
+      ],
+      "pf": 0.516219654631916,
+      "pf_ci": [
+        0.2961034596676183,
+        1.0518305585575822
+      ],
+      "total_pct": -0.7725496408254151,
+      "best_static": "static_defi"
+    },
+    {
+      "token": "USYC",
+      "n_days": 778,
+      "n_switches": 4,
+      "sharpe": -0.3238678264417867,
+      "sharpe_ci": [
+        -1.2565793777540923,
+        0.9801722081248192
+      ],
+      "pf": 0.8553960499805637,
+      "pf_ci": [
+        0.38822392901946867,
+        1.52620188790514
+      ],
+      "total_pct": -0.07049741359480555,
+      "best_static": "static_defi"
+    },
+    {
+      "token": "USTB",
+      "n_days": 676,
+      "n_switches": 8,
+      "sharpe": -1.0552761707128533,
+      "sharpe_ci": [
+        -2.497655303287855,
+        -0.13385691500038788
+      ],
+      "pf": 0.8088492614053084,
+      "pf_ci": [
+        0.566347938777911,
+        0.9740659034121111
+      ],
+      "total_pct": -0.683039506636951,
+      "best_static": "static_rwa"
+    },
+    {
+      "token": "TBILL",
+      "n_days": 1043,
+      "n_switches": 10,
+      "sharpe": -2.788733294954119,
+      "sharpe_ci": [
+        -5.431038734289367,
+        -0.8299595886037967
+      ],
+      "pf": 0.3198563859708146,
+      "pf_ci": [
+        0.051612316219568584,
+        0.7060951684382405
+      ],
+      "total_pct": -1.3089331528040593,
+      "best_static": "static_defi"
+    }
+  ],
+  "verdict": {
+    "clears_bar": false,
+    "brutal_margin_passed": false,
+    "fluke_passed": false,
+    "is_capital_deployable_position": true,
+    "capacity_250k_cleared": false,
+    "placebo_mostly_artifact": null,
+    "clears_brutal_bar": false
+  }
+}

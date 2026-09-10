@@ -1,0 +1,424 @@
+{
+ "hazard": 1e-05,
+ "thr": 0.95,
+ "mu0": 0.0,
+ "kappa0": 1.0,
+ "alpha0": 1.0,
+ "beta0": 1.0,
+ "r0": 2,
+ "mad_win_h": 720,
+ "k_reentry_h": 24,
+ "grid": [
+  {
+   "hazard": 0.001,
+   "thr": 0.3,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 36.764
+  },
+  {
+   "hazard": 0.001,
+   "thr": 0.4,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 33.524
+  },
+  {
+   "hazard": 0.001,
+   "thr": 0.5,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 30.778
+  },
+  {
+   "hazard": 0.001,
+   "thr": 0.6,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 28.806
+  },
+  {
+   "hazard": 0.001,
+   "thr": 0.7,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 26.904
+  },
+  {
+   "hazard": 0.001,
+   "thr": 0.8,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 23.805
+  },
+  {
+   "hazard": 0.001,
+   "thr": 0.9,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 19.72
+  },
+  {
+   "hazard": 0.001,
+   "thr": 0.95,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 15.987
+  },
+  {
+   "hazard": 0.0003,
+   "thr": 0.3,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 29.299
+  },
+  {
+   "hazard": 0.0003,
+   "thr": 0.4,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 27.467
+  },
+  {
+   "hazard": 0.0003,
+   "thr": 0.5,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 25.495
+  },
+  {
+   "hazard": 0.0003,
+   "thr": 0.6,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 24.016
+  },
+  {
+   "hazard": 0.0003,
+   "thr": 0.7,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 22.256
+  },
+  {
+   "hazard": 0.0003,
+   "thr": 0.8,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 19.861
+  },
+  {
+   "hazard": 0.0003,
+   "thr": 0.9,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 16.41
+  },
+  {
+   "hazard": 0.0003,
+   "thr": 0.95,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    585.0
+   ],
+   "fa_per_60d": 12.818
+  },
+  {
+   "hazard": 0.0001,
+   "thr": 0.3,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 25.002
+  },
+  {
+   "hazard": 0.0001,
+   "thr": 0.4,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 23.312
+  },
+  {
+   "hazard": 0.0001,
+   "thr": 0.5,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 21.974
+  },
+  {
+   "hazard": 0.0001,
+   "thr": 0.6,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    709.0
+   ],
+   "fa_per_60d": 20.284
+  },
+  {
+   "hazard": 0.0001,
+   "thr": 0.7,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    585.0
+   ],
+   "fa_per_60d": 18.664
+  },
+  {
+   "hazard": 0.0001,
+   "thr": 0.8,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    585.0
+   ],
+   "fa_per_60d": 16.269
+  },
+  {
+   "hazard": 0.0001,
+   "thr": 0.9,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    585.0
+   ],
+   "fa_per_60d": 13.593
+  },
+  {
+   "hazard": 0.0001,
+   "thr": 0.95,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    327.0
+   ],
+   "fa_per_60d": 11.832
+  },
+  {
+   "hazard": 3e-05,
+   "thr": 0.3,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    630.0
+   ],
+   "fa_per_60d": 20.425
+  },
+  {
+   "hazard": 3e-05,
+   "thr": 0.4,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    585.0
+   ],
+   "fa_per_60d": 19.509
+  },
+  {
+   "hazard": 3e-05,
+   "thr": 0.5,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    585.0
+   ],
+   "fa_per_60d": 18.453
+  },
+  {
+   "hazard": 3e-05,
+   "thr": 0.6,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    584.0
+   ],
+   "fa_per_60d": 16.903
+  },
+  {
+   "hazard": 3e-05,
+   "thr": 0.7,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    327.0
+   ],
+   "fa_per_60d": 15.706
+  },
+  {
+   "hazard": 3e-05,
+   "thr": 0.8,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    327.0
+   ],
+   "fa_per_60d": 14.438
+  },
+  {
+   "hazard": 3e-05,
+   "thr": 0.9,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    327.0
+   ],
+   "fa_per_60d": 12.114
+  },
+  {
+   "hazard": 3e-05,
+   "thr": 0.95,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    327.0
+   ],
+   "fa_per_60d": 10.283
+  },
+  {
+   "hazard": 1e-05,
+   "thr": 0.3,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    630.0
+   ],
+   "fa_per_60d": 18.241
+  },
+  {
+   "hazard": 1e-05,
+   "thr": 0.4,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    630.0
+   ],
+   "fa_per_60d": 16.692
+  },
+  {
+   "hazard": 1e-05,
+   "thr": 0.5,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    630.0
+   ],
+   "fa_per_60d": 15.354
+  },
+  {
+   "hazard": 1e-05,
+   "thr": 0.6,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    630.0
+   ],
+   "fa_per_60d": 14.438
+  },
+  {
+   "hazard": 1e-05,
+   "thr": 0.7,
+   "detected": 2,
+   "leads_h": [
+    636.0,
+    327.0
+   ],
+   "fa_per_60d": 13.311
+  },
+  {
+   "hazard": 1e-05,
+   "thr": 0.8,
+   "detected": 2,
+   "leads_h": [
+    343.0,
+    327.0
+   ],
+   "fa_per_60d": 12.607
+  },
+  {
+   "hazard": 1e-05,
+   "thr": 0.9,
+   "detected": 2,
+   "leads_h": [
+    343.0,
+    327.0
+   ],
+   "fa_per_60d": 10.917
+  },
+  {
+   "hazard": 1e-05,
+   "thr": 0.95,
+   "detected": 2,
+   "leads_h": [
+    343.0,
+    327.0
+   ],
+   "fa_per_60d": 9.438
+  }
+ ],
+ "chosen": {
+  "hazard": 1e-05,
+  "thr": 0.95,
+  "detected": 2,
+  "leads_h": [
+   343.0,
+   327.0
+  ],
+  "fa_per_60d": 9.438
+ },
+ "note": "fitted ONLY on Curve 3pool (Mar-2023 USDC) and wormhole UST/3Crv (May-2022 UST); frozen before any LST/LRT pool was scored"
+}
