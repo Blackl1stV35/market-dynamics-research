@@ -1,0 +1,278 @@
+======================================================================================================================
+CANDIDATE: Just-In-Time Concentrated-Liquidity Provision (single-swap LP position), Uniswap v3 Ethereum mainnet
+SOURCE   : Llacer Trotti, Tang, El-Azouzi, Fanti & Sadoc Menasche, arXiv:2509.16157 (AFT 2025)
+RUN      : 2026-09-10 05:24:25 UTC   quick=False
+======================================================================================================================
+
+[COSTS] real, dated, cited -- no invented numbers
+  Binance SPOT fee schedule, Regular User / VIP 0, read from binance.com/en/fee/schedule on 2026-09-10: maker 0.1000%, taker 0.1000%; with the 25% BNB discount 0.0750%/0.0750%. (Identical to the rate recorded by the sibling dynamic-fee script on the same date.)
+  Gas UNITS: data/uniswap_v3_lp/gas_units_measured.json -- real on-chain measurement of 6 epochs (2021-10, 2022-06, 2023-06, 2024-06, 2025-06, 2026-09), 1500-block windows via gateway.tenderly.co/public/mainnet, percentiles of mint_new_position and burn_collect. Gas PRICE: data/uniswap_v3_lp/fee_history_6h.json -- real eth_feeHistory (baseFeePerGas + reward p25/p50/p75) every 6h, 7,809 samples covering the whole span. ETH/USD for the gas bill is the real Binance 1m close at the block.
+  Binance book depth (real, data/crypto_bookdepth): ETHUSDT median +/-1%-band notional $57,770,456 (3,771,384 snapshots, 2023-01-01..2026-08-31); BTCUSDT $133,245,534.  Unwind slippage = slip_mult * 1% * N / depth1.
+      depth by year ETHUSDT: 2023:$48.2M, 2024:$49.4M, 2025:$84.5M, 2026:$76.8M
+      (the depth series starts 2023-01; 2021-2022 unwinds are charged at the nearest available year -- disclosed)
+  MEV-Boost bid traces (real, data/mevboost_bidtraces/bids, 49 months): median winner-vs-runner-up gap = 0.216% of block value (p10 0.056%, p90 0.683%)
+      -> implied competitive give-up kappa = 0.9978.  Used as the PESSIMISTIC bundle tip.  This is an EXTRAPOLATION from the builder->proposer auction to the searcher->builder
+      auction (one layer down) and is labelled as such.  The GATE deliberately uses a generous kappa=0.5.
+      delivered block value: median 0.0270 ETH, p90 0.1289 ETH
+  COST SCENARIOS (OPTIMISTIC and ZERO_COST are NON-GRADEABLE; the gate is TYPICAL):
+      ZERO_COST    gas_pct=None    gas_mult=0.00 prio=None  taker=0.0000% slip_mult=0.0 kappa=0.000
+      OPTIMISTIC   gas_pct=min     gas_mult=0.45 prio=None  taker=0.0750% slip_mult=0.5 kappa=0.000
+      TYPICAL      gas_pct=median  gas_mult=1.00 prio=50    taker=0.1000% slip_mult=1.0 kappa=0.500
+      PESSIMISTIC  gas_pct=p75     gas_mult=1.00 prio=75    taker=0.1000% slip_mult=2.0 kappa=0.998
+
+[BUG HARNESS] unit-level, independent of the data
+      halfopen_lower_in                          True
+      halfopen_upper_out                         True
+      fee_share_diluted                          20.0
+      fee_share_if_undiluted_bug                 25.0
+      fee_share_overstatement_pct_if_bug         25.0
+      fullrange_value_over_2LsqrtP               0.9999999999999996
+      Lown_to_zero_pnl                           1.086258013367592e-12
+      Lown_to_inf_phi                            0.9999999983911306
+      Lown_to_inf_capture_bp_of_notional         5.314769814656592
+      Lown_to_inf_capture_ge_fee_bp              True
+      token1_in_LP_receives_token1               True
+      token1_in_LP_pays_token0                   True
+      token1_in_price_rises                      True
+      own_liquidity_reduces_impact               True
+      gas_usd_optimistic_typical_pessimistic     [5.06, 14.69, 22.4]
+      gas_monotone                               True
+      ref_staleness_seconds                      [0.0, 30.0, 59.0]
+      ref_never_from_the_future                  True
+      interp_mark_between_prev_and_next          True
+      decision_mark_vs_forward_mark              [3762.29, 3765.89]
+      forward_mark_differs                       True
+      -> all unit assertions PASS
+
+[DATA] streaming every real Swap event of 7 pool(s); pre-filter = usable external reference AND swap notional >= $25,000
+  USDC_WETH_005   11,599,763 swaps  usable 11,598,237  candidates 3,129,787 (26.98%)  2021-05-05..2026-09-08  [6.2s]
+      single-active-range approximation error |s_hat/s_actual-1|: all swaps p50=2.22e-16 p90=2.20e-09 p99=2.77e-05
+      ... restricted to the >= $25k swaps that actually matter: p50=7.77e-16 p90=2.58e-06 p99=1.83e-04 max=2.69e-01; frac with err>1e-4 = 0.0164
+      implied L_eff / L_active (realised path vs active-range liquidity) p1/p50/p99: 0.9843 / 1.0000 / 1.0150
+      BUG CHECK n= 312,979  |s_hat/s_actual-1| median, fee REMOVED 7.772e-16  vs fee NOT removed 9.442e-08  -> fee convention OK; deliberately-shifted-by-one control 7.754e-04
+
+[INDEPENDENT RE-DERIVATION] the LP capture recomputed from a different starting point
+  (own average EXECUTION price s0*s1p vs the engine's closed-form token deltas)
+      n=200,000  max |abs diff| = $1.053e-10   max rel diff = 5.520e-11
+      mean capture: engine $+22.7780  vs independent $+22.7780
+      rows exceeding the economic upper bound (own fee + own impact): 0
+      paper's profitability split, stale mark: price pushed AWAY from the reference -> mean $+107.81 (frac>0 0.9983); pushed TOWARD it -> mean $-65.85 (frac>0 0.3740)
+
+[PRE-FILTER VALIDATION] is the $25k notional floor safe?
+  Under the MOST generous gradeable setting (OPTIMISTIC costs, rho=$1,000,000), of the 824,267 candidate swaps in [$25k,$50k) only 188,592 have positive ex-ante net; best ex-ante net in that band = $15,940.55.
+  -> 22.880% of the [$25k,$50k) band is ex-ante profitable even under the most generous gradeable costs. The floor is NOT obviously safe -- disclosed as a live limitation, the sub-$25k tail is untested.
+
+[RANGE + BUDGET OPTIMUM] the paper predicts the optimum is the tightest range and the FULL budget
+  tick-range padding argmax over the 467,408 swaps with any positive ex-ante net: pad=0:92.03%, pad=1:3.39%, pad=2:2.01%, pad=4:2.57%
+  capital-budget argmax (interior vs full budget) over 466,574 such swaps: 25%:3.60%, 50%:3.11%, 75%:2.61%, 100%:90.69%
+  -> pre-registered prediction was pad=0 (tightest range) and 100% of budget; the two lines above are the measured argmax shares on real data.  Everything downstream is run at the PRE-REGISTERED pad=0, 100%.
+
+[MARK SENSITIVITY] the decision is made against a STALE reference (last closed Binance 1m bar before
+  the block).  A hedge can only actually be printed AFTER the block lands.  If the 'edge' is really
+  stale-reference noise it will evaporate when the unwind is marked forward.
+  (run at kappa=0 so that the ONLY thing changing across the rows is the mark)
+  mark=      0  stale pre-block close -- SAME series as the decision     trades=395,133 net $    63,468,002  Sharpe   +1.72  PF 1000000.000  mean/trade ex-ante $ +160.62 realised $ +160.62  hit 1.0000
+  mark= INTERP  interpolated 1m close AT the block ts (GATE MARK)        trades=395,133 net $    30,385,216  Sharpe   +0.83  PF    7.143  mean/trade ex-ante $ +160.62 realised $  +76.90  hit 0.4095
+  mark=     60  forward mark: bar close at block ts + 60s                trades=395,133 net $    12,773,980  Sharpe   +0.35  PF    1.789  mean/trade ex-ante $ +160.62 realised $  +32.33  hit 0.2811
+  mark=    300  forward mark: bar close at block ts + 300s               trades=395,133 net $    10,016,486  Sharpe   +0.27  PF    1.554  mean/trade ex-ante $ +160.62 realised $  +25.35  hit 0.4124
+  -> hit rate AT THE STALE MARK = 1.0000 (selection is `net_ex > 0` evaluated at that
+     very price, so any value materially below 1.0 would itself be a bug; a value of 1.0 is a mechanical
+     non-negativity, not a signal).  Hit rate at the honest mark = 0.4095.
+     Honest mark keeps 47.87% of the stale-marked headline ($30,385,216 of $63,468,002) -> 52.13% of the paper-style marked edge is a marking artifact.
+
+[DECOMPOSITION] where does the money come from / go?  gate setting, honest mark
+      per selected position, mean USD:  pool-fee share (phi x tier x size)     +33.13
+                                        markout vs the honest CEX mark       +133.11
+                                        = gross realised                     +166.24
+                                        - gas (mint+burn)                     -22.04
+                                        - CEX unwind (taker+slippage)         -67.30
+                                        - bundle tip (kappa=0.5)              -80.31
+                                        = NET realised                         -3.41
+      (for comparison, gross marked at the STALE decision price:    +249.96)
+
+[SELECTIVITY SWEEP] does taking only the very best ex-ante opportunities rescue it?
+  (this is an IN-SAMPLE search over a free parameter and is reported as a diagnostic, NOT as a result)
+      min ex-ante edge > $        0: trades=395,133 net $   -1,348,785  Sharpe  -0.07 [ -8.80, +0.72]  PF  0.908 [ 0.127, 2.779]  FAIL
+      min ex-ante edge > $      100: trades= 90,684 net $   10,358,829  Sharpe  +0.57 [ -1.21, +1.13]  PF  3.306 [ 0.688, 9.644]  FAIL
+      min ex-ante edge > $      500: trades= 22,258 net $   14,919,647  Sharpe  +0.82 [ +0.72, +3.90]  PF 17.302 [ 4.623,46.463]  PASS
+      min ex-ante edge > $    2,000: trades=  4,628 net $   11,333,444  Sharpe  +0.70 [ +0.63, +3.32]  PF 63.016 [11.660,207.040]  PASS
+      min ex-ante edge > $   10,000: trades=    485 net $    3,943,492  Sharpe  +0.51 [ +0.48, +1.73]  PF 1701.350 [92.531,1000000.000]  PASS
+
+======================================================================================================================
+MAIN RESULT -- primary pool USDC/WETH 0.05%, realised P&L marked at the forward (post-block) reference
+======================================================================================================================
+ZERO_COST    rho=$    50,000 trades=1,418,765        n= 1951  Sharpe   +2.60 [  +2.04, +11.83]  PF 115080.707 [32727.843,1395162.248]  PASS  BRUTAL-PASS  (NON-GRADEABLE)
+      net $     25,946,706   =   51,893.4% of capital over the full span (1951 days, 9,708.4%/yr simple)
+ZERO_COST    rho=$   250,000 trades=1,416,954        n= 1951  Sharpe   +2.22 [  +1.80, +11.84]  PF 9138.606 [3801.251,32055.933]  PASS  BRUTAL-PASS  (NON-GRADEABLE)
+      net $     84,720,482   =   33,888.2% of capital over the full span (1951 days, 6,339.9%/yr simple)
+ZERO_COST    rho=$ 1,000,000 trades=1,410,950        n= 1951  Sharpe   +1.84 [  +1.54, +11.20]  PF  802.796 [333.925,2170.853]  PASS  BRUTAL-PASS  (NON-GRADEABLE)
+      net $    164,135,774   =   16,413.6% of capital over the full span (1951 days, 3,070.7%/yr simple)
+OPTIMISTIC   rho=$    50,000 trades=570,543          n= 1951  Sharpe   +0.99 [  +0.80,  +3.44]  PF    9.340 [  2.917,  22.481]  PASS  BRUTAL-PASS  (NON-GRADEABLE)
+      net $      9,463,410   =   18,926.8% of capital over the full span (1951 days, 3,540.9%/yr simple)
+OPTIMISTIC   rho=$   250,000 trades=712,343          n= 1951  Sharpe   +0.99 [  +0.80,  +3.68]  PF    9.224 [  2.838,  22.313]  PASS  BRUTAL-PASS  (NON-GRADEABLE)
+      net $     36,850,043   =   14,740.0% of capital over the full span (1951 days, 2,757.6%/yr simple)
+OPTIMISTIC   rho=$ 1,000,000 trades=731,854          n= 1951  Sharpe   +0.92 [  +0.75,  +3.65]  PF    8.663 [  2.498,  21.398]  PASS  BRUTAL-PASS  (NON-GRADEABLE)
+      net $     80,405,356   =    8,040.5% of capital over the full span (1951 days, 1,504.3%/yr simple)
+TYPICAL      rho=$    50,000 trades=290,105          n= 1951  Sharpe   -0.05 [  -8.01,  +0.69]  PF    0.930 [  0.128,   2.858]  FAIL  brutal-fail
+      net $       -242,192   =     -484.4% of capital over the full span (1951 days, -90.6%/yr simple)
+TYPICAL      rho=$   250,000 trades=395,133          n= 1951  Sharpe   -0.07 [  -9.16,  +0.68]  PF    0.908 [  0.122,   2.631]  FAIL  brutal-fail
+      net $     -1,348,785   =     -539.5% of capital over the full span (1951 days, -100.9%/yr simple)
+TYPICAL      rho=$ 1,000,000 trades=419,163          n= 1951  Sharpe   -0.02 [  -9.03,  +0.69]  PF    0.973 [  0.127,   2.773]  FAIL  brutal-fail
+      net $       -852,678   =      -85.3% of capital over the full span (1951 days, -16.0%/yr simple)
+PESSIMISTIC  rho=$    50,000 trades=252,751          n= 1951  Sharpe  -10.61 [ -12.58,  -9.31]  PF    0.001 [  0.000,   0.003]  FAIL  brutal-fail
+      net $     -7,084,011   =  -14,168.0% of capital over the full span (1951 days, -2,650.6%/yr simple)
+PESSIMISTIC  rho=$   250,000 trades=361,555          n= 1951  Sharpe  -12.29 [ -14.52, -10.88]  PF    0.001 [  0.000,   0.003]  FAIL  brutal-fail
+      net $    -31,501,771   =  -12,600.7% of capital over the full span (1951 days, -2,357.4%/yr simple)
+PESSIMISTIC  rho=$ 1,000,000 trades=385,160          n= 1951  Sharpe  -12.63 [ -14.86, -11.10]  PF    0.001 [  0.000,   0.003]  FAIL  brutal-fail
+      net $    -67,989,072   =   -6,798.9% of capital over the full span (1951 days, -1,272.0%/yr simple)
+
+[GATE 3 -- OOS BY CALENDAR YEAR]  gate setting = TYPICAL costs, rho=$250,000, kappa=0.5, w=1.0
+      2021: days=239 trades=  21097 net      -517,639 (  -207.1% of capital) Sharpe   -6.01 PF    0.361
+      2022: days=365 trades= 102645 net    -1,012,296 (  -404.9% of capital) Sharpe   -1.20 PF    0.657
+      2023: days=365 trades=  36393 net    +9,082,943 ( +3633.2% of capital) Sharpe   +1.16 PF    8.601
+      2024: days=366 trades=  60739 net    -2,846,588 ( -1138.6% of capital) Sharpe   -9.48 PF    0.114
+      2025: days=365 trades= 110717 net    -3,652,314 ( -1460.9% of capital) Sharpe  -10.48 PF    0.084
+      2026: days=251 trades=  63542 net    -2,402,892 (  -961.2% of capital) Sharpe  -14.28 PF    0.029
+      positive years: 1/6
+
+[GATE 5 -- FLUKE-WINDOW CHECK]  best calendar year excluded
+  excl 2023 (net $9,082,943)                         n= 1586  Sharpe   -5.03 [ -10.54,  -2.32]  PF    0.224 [  0.098,   0.423]  FAIL  brutal-fail
+
+[PAPER SETTING -- NON-GRADEABLE]  TYPICAL gas / taker / slippage, honest mark, but kappa=0 and w=1.0,
+  i.e. the monopolist JIT bot the paper models: nobody else bids for the slot.  Reported because the
+  whole question is WHERE the candidate dies, and this row localises it.
+  kappa=0 monopolist, $250k, trades=395,133          n= 1951  Sharpe   +0.83 [  +0.67,  +2.79]  PF    7.143 [  1.840,  18.658]  PASS  BRUTAL-PASS
+      2021: days=239 trades=  21097 net    +1,259,197 (  +503.7% of capital) Sharpe   +9.85 PF   13.466
+      2022: days=365 trades= 102645 net    +8,538,222 ( +3415.3% of capital) Sharpe   +4.51 PF   23.044
+      2023: days=365 trades=  36393 net   +21,084,785 ( +8433.9% of capital) Sharpe   +1.34 PF   50.982
+      2024: days=366 trades=  60739 net      +183,222 (   +73.3% of capital) Sharpe   +0.26 PF    1.130
+      2025: days=365 trades= 110717 net       +30,830 (   +12.3% of capital) Sharpe   +0.05 PF    1.021
+      2026: days=251 trades=  63542 net      -711,039 (  -284.4% of capital) Sharpe   -4.27 PF    0.389
+  kappa=0, excl 2023                                 n= 1586  Sharpe   +2.07 [  +1.03,  +3.30]  PF    3.056 [  1.513,   5.678]  PASS  BRUTAL-PASS
+
+  [REGIME DECAY] same paper setting (kappa=0), split into the early and the recent regime.
+  The full-span number is dominated by 2021-2023; this asks whether anything is left after that.
+  kappa=0 2021-05..2023-12 trades=160,135              n=  969  Sharpe   +1.20 [  +1.02,  +5.12]  PF   34.930 [  6.198, 101.354]  PASS  BRUTAL-PASS
+        net $   30,882,204   fluke(drop best year) PASS
+  kappa=0 2024-01..2026-09 trades=234,998              n=  982  Sharpe   -0.32 [  -3.00,  +0.84]  PF    0.877 [  0.472,   1.479]  FAIL  brutal-fail
+        net $     -496,988   fluke(drop best year) FAIL
+
+======================================================================================================================
+GATE 8 -- MANDATORY PLACEBO / MECHANICAL-CONSTRUCTION CHECK (run BEFORE any clears_bar claim)
+  This P&L is one-sided BY CONSTRUCTION: the bot only ever mints when it already knows a swap that
+  it has computed to be profitable is arriving.  Three arms, all on the identical cost model.
+======================================================================================================================
+  All arms use kappa=0 (no bundle tip) so the denominator -- the strategy's own GROSS edge before
+  competition -- is positive and the surviving fractions are interpretable.
+  BASELINE (real selection, honest mark, kappa=0): trades=395,133 net $30,385,216
+  ARM 0  self-confirming mark: marking the unwind at the SAME stale price the position was
+         selected on gives $63,468,002 at a hit rate of 1.0000.
+         Marking at a price the decision never saw gives $30,385,216 = 47.87% of that.
+  ARM A  matched-count / matched-size RANDOM selection (5 seeds): median net $    -33,130,862  =   -109.04% of the $30,385,216 baseline
+  ARM A' literal 'overpriced'-label shuffle inside (year x size-decile), same profit filter: trades= 226,793 net $     19,331,667 =     63.62%
+  ARM B  blind JIT, mint on EVERY swap > $100k, no classifier at all: trades=1,257,194 net $   -175,898,200 =   -578.89%  Sharpe -11.82 PF  0.001
+  ARM B  blind JIT, mint on EVERY swap > $250k, no classifier at all: trades= 476,690 net $    -93,100,096 =   -306.40%  Sharpe  -8.74 PF  0.007
+  ARM B  blind JIT, mint on EVERY swap > $500k, no classifier at all: trades= 167,889 net $    -40,132,385 =   -132.08%  Sharpe  -6.11 PF  0.034
+  ARM B  blind JIT, mint on EVERY swap > $1,000k, no classifier at all: trades=  47,134 net $    -11,462,645 =    -37.72%  Sharpe  -2.65 PF  0.177
+  -> placebo survival by arm: A_matched=-109.04%, A2_label=+63.62%, B_blind_100k=-578.89%, B_blind_250k=-306.40%, B_blind_500k=-132.08%, B_blind_1000k=-37.72%
+  -> LARGEST surviving fraction across the signal-destroying arms: +63.62% (A2_label); 5/6 arms are outright loss-making.
+     >15% of the headline survives destroying the signal -- by gate 8 that fraction of the edge is a MECHANICAL CONSTRUCTION ARTIFACT and weighs against promotion.
+  -> ARM 0 (mark): 52.1% of the paper-style stale-marked headline is the mark itself.
+  -> Reading: whatever survives is ex-ante conditioning on a swap the bot has already seen in the mempool.
+     That conditioning is legitimately available at decision time, so it is NOT look-ahead; it IS however
+     exactly the one-sided construction gate 8 targets, and it is what the bundle auction prices away.
+
+======================================================================================================================
+COMPETITION ARM -- the paper's own evidence is that real JIT bots capture <2% of pool fees and
+  underperform the optimal policy by up to 69%, i.e. the binding constraint is the intra-block race.
+  kappa = share of the ex-ante expected profit paid away as the Flashbots bundle tip.
+  w     = probability of winning the bundle auction (a lost bundle is simply not included: no gas).
+======================================================================================================================
+    kappa |                                                w=1.0 |                                                w=0.5 |                                                w=0.2
+    0.000 |    $ 30,385,216 Sh +0.83(lo +0.66) PF  7.14(lo 1.87) |    $ 15,084,383 Sh +0.83(lo +0.66) PF  6.63(lo 1.76) |    $  5,950,061 Sh +0.80(lo +0.64) PF  5.83(lo 1.62)
+    0.250 |    $ 14,518,215 Sh +0.53(lo -2.10) PF  2.63(lo 0.54) |    $  7,162,124 Sh +0.52(lo -2.05) PF  2.55(lo 0.55) |    $  2,790,647 Sh +0.50(lo -2.31) PF  2.38(lo 0.54)
+    0.500 |    $ -1,348,785 Sh -0.07(lo -9.14) PF  0.91(lo 0.12) |    $   -760,135 Sh -0.08(lo -9.10) PF  0.90(lo 0.13) |    $   -368,768 Sh -0.10(lo -8.56) PF  0.88(lo 0.15)
+    0.900 |    $-26,735,986 Sh -6.27(lo-14.65) PF  0.07(lo 0.00) |    $-13,435,750 Sh -6.27(lo-14.47) PF  0.07(lo 0.00) |    $ -5,423,831 Sh -6.19(lo-14.07) PF  0.07(lo 0.00)
+    0.998 |    $-32,955,850 Sh-12.61(lo-14.76) PF  0.00(lo 0.00) |    $-16,541,275 Sh-12.42(lo-14.63) PF  0.00(lo 0.00) |    $ -6,662,321 Sh-12.18(lo-14.48) PF  0.00(lo 0.00)
+  (the gate cell is kappa=0.500, w=1.0 -- deliberately generous on BOTH the tip and the race)
+
+======================================================================================================================
+OTHER POOLS -- gate setting (TYPICAL, rho=$250,000, kappa=0.5, w=1.0)
+======================================================================================================================
+USDC_WETH_005   trades=395,133 net $   -1,348,785    n= 1951  Sharpe   -0.07 [  -9.14,  +0.68]  PF    0.908 [  0.122,   2.651]  FAIL  brutal-fail
+      role: PRIMARY
+  USDC_WETH_030      980,389 swaps  usable    980,209  candidates   420,252 (42.87%)  2021-05-05..2026-09-08  [0.4s]
+      single-active-range approximation error |s_hat/s_actual-1|: all swaps p50=2.22e-16 p90=1.55e-14 p99=3.51e-05
+      ... restricted to the >= $25k swaps that actually matter: p50=2.22e-16 p90=8.24e-07 p99=1.14e-04 max=1.76e-01; frac with err>1e-4 = 0.0111
+      implied L_eff / L_active (realised path vs active-range liquidity) p1/p50/p99: 0.9870 / 1.0000 / 1.0176
+      BUG CHECK n= 420,252  |s_hat/s_actual-1| median, fee REMOVED 2.220e-16  vs fee NOT removed 9.102e-07  -> fee convention OK; deliberately-shifted-by-one control 3.095e-04
+USDC_WETH_030   trades= 39,323 net $      250,705    n= 1952  Sharpe   +0.14 [  -2.87,  +0.71]  PF    1.140 [  0.322,   2.077]  FAIL  brutal-fail
+      role: fee-tier robustness (same pair)
+  USDT_WETH_005    6,943,414 swaps  usable  6,942,344  candidates 1,163,710 (16.76%)  2021-05-05..2026-09-08  [2.6s]
+      single-active-range approximation error |s_hat/s_actual-1|: all swaps p50=2.22e-16 p90=5.60e-14 p99=2.02e-05
+      ... restricted to the >= $25k swaps that actually matter: p50=1.78e-15 p90=1.70e-06 p99=3.89e-04 max=3.89e+01; frac with err>1e-4 = 0.0218
+      implied L_eff / L_active (realised path vs active-range liquidity) p1/p50/p99: 0.9930 / 1.0000 / 1.0062
+      BUG CHECK n= 387,904  |s_hat/s_actual-1| median, fee REMOVED 1.776e-15  vs fee NOT removed 1.865e-07  -> fee convention OK; deliberately-shifted-by-one control 6.302e-04
+USDT_WETH_005   trades=105,153 net $   33,612,234    n= 1950  Sharpe   +2.43 [  +1.42,  +3.58]  PF    9.063 [  3.874,  15.595]  PASS  BRUTAL-PASS
+      role: quote-token robustness
+  USDT_WETH_030    1,325,266 swaps  usable  1,325,117  candidates   429,905 (32.44%)  2021-05-05..2026-09-08  [0.5s]
+      single-active-range approximation error |s_hat/s_actual-1|: all swaps p50=2.22e-16 p90=4.00e-15 p99=1.63e-05
+      ... restricted to the >= $25k swaps that actually matter: p50=2.22e-16 p90=3.47e-07 p99=1.13e-04 max=7.76e-01; frac with err>1e-4 = 0.0109
+      implied L_eff / L_active (realised path vs active-range liquidity) p1/p50/p99: 0.9967 / 1.0000 / 1.0094
+      BUG CHECK n= 429,905  |s_hat/s_actual-1| median, fee REMOVED 2.220e-16  vs fee NOT removed 9.536e-07  -> fee convention OK; deliberately-shifted-by-one control 3.304e-04
+USDT_WETH_030   trades= 36,189 net $     -421,638    n= 1953  Sharpe   -0.39 [  -2.85,  +0.42]  PF    0.789 [  0.331,   1.334]  FAIL  brutal-fail
+      role: quote-token robustness
+  WBTC_WETH_030      403,670 swaps  usable    403,620  candidates   197,036 (48.81%)  2021-05-04..2026-09-07  [0.2s]
+      single-active-range approximation error |s_hat/s_actual-1|: all swaps p50=1.89e-15 p90=6.60e-12 p99=1.67e-05
+      ... restricted to the >= $25k swaps that actually matter: p50=2.22e-16 p90=5.58e-12 p99=5.26e-05 max=4.17e-02; frac with err>1e-4 = 0.0066
+      implied L_eff / L_active (realised path vs active-range liquidity) p1/p50/p99: 0.9921 / 1.0000 / 1.0148
+      BUG CHECK n= 197,036  |s_hat/s_actual-1| median, fee REMOVED 2.220e-16  vs fee NOT removed 4.189e-07  -> fee convention OK; deliberately-shifted-by-one control 1.446e-04
+WBTC_WETH_030   trades=  8,073 net $      -11,556    n= 1952  Sharpe   -0.10 [  -1.47,  +0.99]  PF    0.963 [  0.585,   1.433]  FAIL  brutal-fail
+      role: second underlying
+  WBTC_USDC_030      423,537 swaps  usable    423,485  candidates   226,106 (53.39%)  2021-05-05..2026-09-08  [0.2s]
+      single-active-range approximation error |s_hat/s_actual-1|: all swaps p50=2.31e-14 p90=1.40e-11 p99=8.91e-05
+      ... restricted to the >= $25k swaps that actually matter: p50=9.74e-14 p90=3.91e-07 p99=2.08e-04 max=1.69e-01; frac with err>1e-4 = 0.0165
+      implied L_eff / L_active (realised path vs active-range liquidity) p1/p50/p99: 0.9717 / 1.0000 / 1.0366
+      BUG CHECK n= 226,106  |s_hat/s_actual-1| median, fee REMOVED 9.737e-14  vs fee NOT removed 8.997e-07  -> fee convention OK; deliberately-shifted-by-one control 3.111e-04
+WBTC_USDC_030   trades= 22,893 net $      815,432    n= 1952  Sharpe   +1.17 [  +0.72,  +1.79]  PF    2.479 [  1.438,   3.846]  PASS  brutal-fail
+      role: second underlying
+  USDC_USDT_001    1,898,666 swaps  usable  1,898,594  candidates   369,383 (19.45%)  2021-11-14..2026-09-08  [0.8s]
+      single-active-range approximation error |s_hat/s_actual-1|: all swaps p50=0.00e+00 p90=2.22e-16 p99=3.73e-06
+      ... restricted to the >= $25k swaps that actually matter: p50=0.00e+00 p90=1.20e-10 p99=1.86e-03 max=3.95e+03; frac with err>1e-4 = 0.0187
+      implied L_eff / L_active (realised path vs active-range liquidity) p1/p50/p99: 0.9995 / 1.0000 / 1.0032
+      BUG CHECK n= 369,383  |s_hat/s_actual-1| median, fee REMOVED 0.000e+00  vs fee NOT removed 1.310e-10  -> fee convention OK; deliberately-shifted-by-one control 1.331e-06
+USDC_USDT_001   trades=  4,222 net $  158,336,231    n= 1759  Sharpe   +2.13 [  +1.65,  +3.59]  PF  157.115 [ 46.692,117764817.712]  PASS  BRUTAL-PASS
+      role: PRE-REGISTERED NEGATIVE CONTROL (pegged pair)
+
+[SELECTED-SET DIAGNOSTICS] gate setting
+  selected 395,133 of 3,129,787 candidate swaps (12.625%), 202.53 per day
+  swap notional of the selected set  p10/p50/p90: $36,098 / $125,757 / $586,418
+  own-liquidity share phi            p10/p50/p90: 0.1923 / 0.4216 / 0.6823
+  gas per bundle (USD)               p10/p50/p90: $0.20 / $8.91 / $48.86
+  ex-ante expected net (USD)         p10/p50/p90: $3.23 / $28.71 / $271.60
+  REALISED net (USD)                 p10/p50/p90: $-153.01 / $-19.73 / $58.44
+  hit rate (realised net > 0): 0.2869   mean realised $-3.41 vs mean ex-ante $160.62
+  concentration (share of GROSS PROFIT, i.e. of the winning trades only): top-10 = 0.91%; top-1% = 52.06%
+  one-JIT-per-block cap dropped 56,439 of 451,572 ex-ante-profitable opportunities (12.50%)
+  single-active-range approximation error on the SELECTED swaps p50/p90/p99/max: 1.84e-09 / 1.27e-05 / 5.20e-04 / 2.69e-01
+
+======================================================================================================================
+VERDICT
+======================================================================================================================
+GATE (TYPICAL, $250k, kappa=0.5, w=1.0)              n= 1951  Sharpe   -0.07 [  -9.16,  +0.68]  PF    0.908 [  0.122,   2.631]  FAIL  brutal-fail
+  gate 4 (Sharpe CI low > 0 AND PF CI low > 1.0) : False
+  gate 5 (fluke window)                          : False
+  gate 7 (Sharpe CI low > 0.5 AND PF CI low >1.5): False
+  gate 8 (placebo)                               : largest survival 63.62% of headline
+  gate 10 ($250k tier)                           : False
+  clears_bar (gates 4+5) = False
+
+  WHERE IT DIES (the point of the competition grid): the candidate's own gross capture is real and
+  survives an honest forward mark, but it is a payment for winning a block-space race, and the
+  pre-registered gate charges only HALF of it away as the bundle tip (kappa=0.5) -- a deliberately
+  generous number next to the ~0.998 that this repo's own MEV-Boost bid traces imply.
+    kappa=0.00 (monopolist, paper setting) : clears=True  brutal=True  fluke=True
+    kappa=0.00 2021-05..2023-12             : clears=True  brutal=True  fluke=True  net $30,882,204  Sharpe +1.20 [+1.02] PF 34.93 [6.20]
+    kappa=0.00 2024-01..2026-09             : clears=False  brutal=False  fluke=False  net $-496,988  Sharpe -0.32 [-3.00] PF 0.88 [0.47]
+    kappa=0.25                            : clears=False
+    kappa=0.50 (GATE)                     : clears=False

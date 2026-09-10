@@ -1,0 +1,196 @@
+run_utc=2026-09-10T02:49:10.505913+00:00
+CAPITAL=$250,000  step=1.0bp  clip=[F/3,3F]  budget window=168h  KCAP=3.0  boot B=5000 L=30 seed=20260910
+Binance spot VIP-0 / Regular User, fetched from binance.com/en/fee/schedule on 2026-09-10: maker 0.100% / taker 0.100%; with BNB 25% discount 0.07500%/0.07500%.
+gate scenario=TYPICAL; non-gradeable=['OPTIMISTIC', 'ZERO_COST']
+
+========================================================================================================================
+[USDC_WETH_005] PRIMARY  tier=500ppm (5bp)  11,599,763 swaps  scenario=TYPICAL (arb CEX 3bp, gas median/50, noise haircut 5%)  capital=$250,000
+    fee band [1.67, 15.0]bp   step 1.0bp   budget window 168h
+    PREMISE  direction repeat-rate 56.53% (same-block 56.62%, cross-block 56.47%)  lag1 rho +0.1283 (z=+436.9)  lags2-5 +0.1100 +0.0924 +0.0786 +0.0666
+    sim 173s   eval days 1950   reanchors sta/deal 0/0   budget bound on 11,598,216 swaps (100.0%)  clips hi/lo 2,007,346/2,007,352
+    LEVEL diagnostics over the evaluation window:
+      REAL-FLOW(historical)    LP fee $    73,131  LP P&L $     122,550  arbvol $   0.00B  noisevol $ 603.88B  arbexec         0/        0  VWAPfee   5.00bp
+      STATIC(endogenised)      LP fee $    72,018  LP P&L $     121,340  arbvol $ 319.48B  noisevol $ 280.40B  arbexec 1,925,889/5,673,970  VWAPfee   5.00bp
+      DEAL-ADAPTIVE            LP fee $    67,740  LP P&L $     117,012  arbvol $ 307.43B  noisevol $ 265.85B  arbexec 1,799,119/5,859,272  VWAPfee   5.00bp
+      calibration: endogenised-static LP fee / real historical LP fee = 0.985  (1.000 = perfectly calibrated)
+    static-arm counterfactual vs REAL pool path: median |log gap| 5.33e-04, daily-logret corr 0.9902
+    BUDGET AUDIT (check c) realised VWAP fee per year, deal vs static (bp): 2021:5.00/5.00  2022:4.99/5.00  2023:5.00/5.00  2024:5.01/5.00  2025:5.00/5.00  2026:5.01/5.00
+      budget holds to within 1.005: True   max deal/static ratio 1.00176   (exact <=1.0 in every year: False)
+  HEADLINE deal-static [TYPICAL]             n= 1950  Sharpe  -2.40 [-11.79, -1.60]  PF  0.176 [ 0.016, 0.312]  FAIL
+    BRUTAL margin (Sharpe lo>0.5 & PF lo>1.5): FAIL
+    losing days 1706/1950 (87.49%)  worst day $-449.19
+    net $-4,327 over 1950 days = -0.3240%/yr on $250,000 (fee -4,277.7, inventory -49.7)
+    realised VWAP fee: deal 5.000bp vs static 5.000bp  |  mean arb-side 5.16bp, noise-side 5.03bp  |  LP share of active liq 2.087e-04
+    2021: n=239 ( 33up/206dn) net      -673.5 (-0.2694% of cap) Sharpe  -1.10 PF   0.559  [fee     -623.9 | inv       -49.6]
+    2022: n=365 ( 30up/335dn) net    -1,078.9 (-0.4316% of cap) Sharpe -12.83 PF   0.012  [fee   -1,078.8 | inv        -0.1]
+    2023: n=364 ( 77up/287dn) net      -326.0 (-0.1304% of cap) Sharpe  -8.13 PF   0.055  [fee     -326.0 | inv        +0.0]
+    2024: n=366 ( 35up/331dn) net      -843.4 (-0.3374% of cap) Sharpe  -5.81 PF   0.017  [fee     -843.5 | inv        +0.1]
+    2025: n=365 ( 45up/320dn) net    -1,026.6 (-0.4106% of cap) Sharpe -10.42 PF   0.019  [fee   -1,026.6 | inv        -0.0]
+    2026: n=251 ( 24up/227dn) net      -378.9 (-0.1515% of cap) Sharpe -10.11 PF   0.018  [fee     -378.9 | inv        -0.0]
+  fluke (drop 2023)                          n= 1586  Sharpe  -2.46 [-12.63, -1.66]  PF  0.185 [ 0.013, 0.323]  FAIL
+  ARM-B Block-Adaptive                       n= 1950  Sharpe  -2.00 [-17.85, -1.32]  PF  0.214 [ 0.017, 0.368]  FAIL
+      net $-3,531.3 = +81.6% of headline   VWAPfee 5.007bp   vol 0.9464x static   paper's block-keyed variant (also oracle-free)
+  ARM-C Oracle-Based (REFERENCE, not oracle-free) n= 1950  Sharpe  -2.45 [-14.08, -1.66]  PF  0.166 [ 0.009, 0.295]  FAIL
+      net $-3,783.4 = +87.4% of headline   VWAPfee 5.002bp   vol 0.9599x static   paper's upper-bound benchmark: 1.5F toxic / 0.5F benign, NEEDS an external feed
+  ARM-A0 mechanism only (hook costs off)     n= 1950  Sharpe  -2.42 [ -3.51, -1.90]  PF  0.459 [ 0.338, 0.589]  FAIL
+      net $-846.4 = +19.6% of headline   VWAPfee 5.001bp   vol 1.0037x static   DIAGNOSTIC: no hook gas, no noise haircut -- isolates the redistribution itself
+
+========================================================================================================================
+[WBTC_WETH_030] second underlying  tier=3000ppm (30bp)  403,670 swaps  scenario=TYPICAL (arb CEX 3bp, gas median/50, noise haircut 5%)  capital=$250,000
+    fee band [10.00, 90.0]bp   step 1.0bp   budget window 168h
+    PREMISE  direction repeat-rate 89.64% (same-block 93.88%, cross-block 89.15%)  lag1 rho +0.7927 (z=+503.6)  lags2-5 +0.7241 +0.6639 +0.6158 +0.5711
+    sim 5s   eval days 1951   reanchors sta/deal 0/0   budget bound on 403,542 swaps (100.0%)  clips hi/lo 112,480/112,520
+    LEVEL diagnostics over the evaluation window:
+      REAL-FLOW(historical)    LP fee $    23,896  LP P&L $     269,080  arbvol $   0.00B  noisevol $  34.09B  arbexec         0/        0  VWAPfee  30.00bp
+      STATIC(endogenised)      LP fee $    20,781  LP P&L $     266,080  arbvol $  26.64B  noisevol $   4.18B  arbexec   127,962/  337,545  VWAPfee  30.00bp
+      DEAL-ADAPTIVE            LP fee $    20,236  LP P&L $     265,539  arbvol $  25.76B  noisevol $   4.59B  arbexec   118,983/  331,449  VWAPfee  29.97bp
+      calibration: endogenised-static LP fee / real historical LP fee = 0.870  (1.000 = perfectly calibrated)
+    static-arm counterfactual vs REAL pool path: median |log gap| 5.66e-04, daily-logret corr 0.9789
+    BUDGET AUDIT (check c) realised VWAP fee per year, deal vs static (bp): 2021:30.26/30.00  2022:29.78/30.00  2023:30.16/30.00  2024:29.82/30.00  2025:29.79/30.00  2026:29.83/30.00
+      budget holds to within 1.005: False   max deal/static ratio 1.00866   (exact <=1.0 in every year: False)
+  HEADLINE deal-static [TYPICAL]             n= 1951  Sharpe  -1.27 [ -2.17, -0.77]  PF  0.702 [ 0.624, 0.807]  FAIL
+    BRUTAL margin (Sharpe lo>0.5 & PF lo>1.5): FAIL
+    losing days 1081/1951 (55.41%)  worst day $-109.68
+    net $-541 over 1951 days = -0.0405%/yr on $250,000 (fee -545.7, inventory +4.7)
+    realised VWAP fee: deal 29.971bp vs static 30.000bp  |  mean arb-side 31.93bp, noise-side 18.42bp  |  LP share of active liq 1.665e-04
+    2021: n=241 (100up/141dn) net       -95.1 (-0.0380% of cap) Sharpe  -2.74 PF   0.640  [fee      -95.2 | inv        +0.1]
+    2022: n=365 (150up/215dn) net      -121.5 (-0.0486% of cap) Sharpe  -3.07 PF   0.626  [fee     -121.3 | inv        -0.2]
+    2023: n=364 (168up/196dn) net       -27.3 (-0.0109% of cap) Sharpe  -1.34 PF   0.817  [fee      -24.7 | inv        -2.7]
+    2024: n=366 (170up/196dn) net      -102.3 (-0.0409% of cap) Sharpe  -2.08 PF   0.625  [fee     -105.2 | inv        +2.9]
+    2025: n=365 (172up/193dn) net      -167.3 (-0.0669% of cap) Sharpe  -1.24 PF   0.710  [fee     -170.7 | inv        +3.4]
+    2026: n=250 (110up/140dn) net       -27.5 (-0.0110% of cap) Sharpe  -0.34 PF   0.878  [fee      -28.7 | inv        +1.1]
+  fluke (drop 2023)                          n= 1587  Sharpe  -1.35 [ -2.31, -0.81]  PF  0.691 [ 0.609, 0.800]  FAIL
+  ARM-B Block-Adaptive                       n= 1951  Sharpe  -0.98 [ -1.85, -0.58]  PF  0.758 [ 0.676, 0.847]  FAIL
+      net $-392.5 = +72.6% of headline   VWAPfee 30.065bp   vol 0.9892x static   paper's block-keyed variant (also oracle-free)
+  ARM-C Oracle-Based (REFERENCE, not oracle-free) n= 1951  Sharpe  -3.27 [ -5.52, -2.23]  PF  0.187 [ 0.148, 0.243]  FAIL
+      net $-1,467.7 = +271.3% of headline   VWAPfee 29.991bp   vol 0.9515x static   paper's upper-bound benchmark: 1.5F toxic / 0.5F benign, NEEDS an external feed
+  ARM-A0 mechanism only (hook costs off)     n= 1951  Sharpe  +0.23 [ -0.26, +1.01]  PF  1.058 [ 0.941, 1.224]  FAIL
+      net $+84.2 = -15.6% of headline   VWAPfee 29.971bp   vol 1.0057x static   DIAGNOSTIC: no hook gas, no noise haircut -- isolates the redistribution itself
+
+========================================================================================================================
+[WBTC_USDC_030] second underlying  tier=3000ppm (30bp)  423,537 swaps  scenario=TYPICAL (arb CEX 3bp, gas median/50, noise haircut 5%)  capital=$250,000
+    fee band [10.00, 90.0]bp   step 1.0bp   budget window 168h
+    PREMISE  direction repeat-rate 86.46% (same-block 90.53%, cross-block 86.03%)  lag1 rho +0.7287 (z=+474.3)  lags2-5 +0.6194 +0.5340 +0.4647 +0.4081
+    sim 5s   eval days 1950   reanchors sta/deal 0/0   budget bound on 423,462 swaps (100.0%)  clips hi/lo 68,969/69,009
+    LEVEL diagnostics over the evaluation window:
+      REAL-FLOW(historical)    LP fee $    56,111  LP P&L $     148,272  arbvol $   0.00B  noisevol $  29.75B  arbexec         0/        0  VWAPfee  30.00bp
+      STATIC(endogenised)      LP fee $    46,285  LP P&L $     138,579  arbvol $  19.20B  noisevol $   5.38B  arbexec   137,315/  336,953  VWAPfee  30.00bp
+      DEAL-ADAPTIVE            LP fee $    45,396  LP P&L $     137,689  arbvol $  18.10B  noisevol $   6.39B  arbexec   128,196/  321,689  VWAPfee  29.90bp
+      calibration: endogenised-static LP fee / real historical LP fee = 0.825  (1.000 = perfectly calibrated)
+    static-arm counterfactual vs REAL pool path: median |log gap| 8.87e-04, daily-logret corr 0.9846
+    BUDGET AUDIT (check c) realised VWAP fee per year, deal vs static (bp): 2021:30.10/30.00  2022:29.81/30.00  2023:29.74/30.00  2024:30.21/30.00  2025:29.80/30.00  2026:29.78/30.00
+      budget holds to within 1.005: False   max deal/static ratio 1.00685   (exact <=1.0 in every year: False)
+  HEADLINE deal-static [TYPICAL]             n= 1950  Sharpe  -1.60 [ -2.34, -0.81]  PF  0.702 [ 0.580, 0.852]  FAIL
+    BRUTAL margin (Sharpe lo>0.5 & PF lo>1.5): FAIL
+    losing days 1042/1950 (53.44%)  worst day $-107.73
+    net $-890 over 1950 days = -0.0666%/yr on $250,000 (fee -889.5, inventory -0.4)
+    realised VWAP fee: deal 29.897bp vs static 30.000bp  |  mean arb-side 34.30bp, noise-side 17.98bp  |  LP share of active liq 6.139e-04
+    2021: n=239 (113up/126dn) net       -71.7 (-0.0287% of cap) Sharpe  -1.01 PF   0.854  [fee      -72.7 | inv        +1.1]
+    2022: n=365 (171up/194dn) net      -349.9 (-0.1400% of cap) Sharpe  -2.61 PF   0.568  [fee     -349.5 | inv        -0.4]
+    2023: n=364 (175up/189dn) net       +43.4 (+0.0174% of cap) Sharpe  +0.69 PF   1.126  [fee      +44.6 | inv        -1.1]
+    2024: n=366 (165up/201dn) net      -202.8 (-0.0811% of cap) Sharpe  -1.56 PF   0.649  [fee     -203.5 | inv        +0.7]
+    2025: n=365 (166up/199dn) net      -313.2 (-0.1253% of cap) Sharpe  -3.51 PF   0.411  [fee     -313.4 | inv        +0.2]
+    2026: n=251 (118up/133dn) net        +4.2 (+0.0017% of cap) Sharpe  +0.09 PF   1.018  [fee       +5.1 | inv        -0.9]
+  fluke (drop 2023)                          n= 1586  Sharpe  -1.93 [ -2.75, -1.08]  PF  0.647 [ 0.521, 0.799]  FAIL
+  ARM-B Block-Adaptive                       n= 1950  Sharpe  -2.18 [ -3.68, -1.06]  PF  0.627 [ 0.468, 0.788]  FAIL
+      net $-880.9 = +99.0% of headline   VWAPfee 29.949bp   vol 0.9899x static   paper's block-keyed variant (also oracle-free)
+  ARM-C Oracle-Based (REFERENCE, not oracle-free) n= 1950  Sharpe  -4.00 [ -5.17, -3.16]  PF  0.245 [ 0.195, 0.310]  FAIL
+      net $-2,736.6 = +307.5% of headline   VWAPfee 29.863bp   vol 0.9578x static   paper's upper-bound benchmark: 1.5F toxic / 0.5F benign, NEEDS an external feed
+  ARM-A0 mechanism only (hook costs off)     n= 1950  Sharpe  +2.88 [ +1.79, +4.00]  PF  1.712 [ 1.412, 2.045]  PASS
+      net $+1,246.3 = -140.0% of headline   VWAPfee 29.895bp   vol 1.0346x static   DIAGNOSTIC: no hook gas, no noise haircut -- isolates the redistribution itself
+
+========================================================================================================================
+[USDT_WETH_005] quote-token robustness  tier=500ppm (5bp)  6,943,414 swaps  scenario=TYPICAL (arb CEX 3bp, gas median/50, noise haircut 5%)  capital=$250,000
+    fee band [1.67, 15.0]bp   step 1.0bp   budget window 168h
+    PREMISE  direction repeat-rate 56.91% (same-block 56.32%, cross-block 57.14%)  lag1 rho +0.1375 (z=+362.4)  lags2-5 +0.1026 +0.0752 +0.0553 +0.0404
+    sim 92s   eval days 1950   reanchors sta/deal 21/30   budget bound on 6,942,263 swaps (100.0%)  clips hi/lo 1,008,597/1,008,603
+    LEVEL diagnostics over the evaluation window:
+      REAL-FLOW(historical)    LP fee $   107,766  LP P&L $     153,649  arbvol $   0.00B  noisevol $ 134.68B  arbexec         0/        0  VWAPfee   5.00bp
+      STATIC(endogenised)      LP fee $    90,489  LP P&L $     141,882  arbvol $  71.14B  noisevol $  63.07B  arbexec 1,201,986/3,422,912  VWAPfee   5.00bp
+      DEAL-ADAPTIVE            LP fee $    85,052  LP P&L $     136,025  arbvol $  68.28B  noisevol $  59.89B  arbexec 1,104,612/3,495,813  VWAPfee   5.00bp
+      calibration: endogenised-static LP fee / real historical LP fee = 0.840  (1.000 = perfectly calibrated)
+    static-arm counterfactual vs REAL pool path: median |log gap| 6.02e-04, daily-logret corr 0.7826
+    BUDGET AUDIT (check c) realised VWAP fee per year, deal vs static (bp): 2021:5.00/5.00  2022:5.01/5.00  2023:5.01/5.00  2024:5.00/5.00  2025:5.00/5.00  2026:5.00/5.00
+      budget holds to within 1.005: True   max deal/static ratio 1.00184   (exact <=1.0 in every year: False)
+  HEADLINE deal-static [TYPICAL]             n= 1950  Sharpe  -0.11 [ -0.59, +0.06]  PF  0.881 [ 0.488, 1.070]  FAIL
+    BRUTAL margin (Sharpe lo>0.5 & PF lo>1.5): FAIL
+    losing days 1660/1950 (85.13%)  worst day $-11,868.48
+    net $-5,857 over 1950 days = -0.4385%/yr on $250,000 (fee -5,437.0, inventory -419.8)
+    realised VWAP fee: deal 5.003bp vs static 5.000bp  |  mean arb-side 5.23bp, noise-side 5.05bp  |  LP share of active liq 1.010e-03
+    2021: n=239 ( 29up/210dn) net      -622.0 (-0.2488% of cap) Sharpe  -2.47 PF   0.418  [fee     -606.5 | inv       -15.5]
+    2022: n=365 ( 79up/286dn) net    -1,804.2 (-0.7217% of cap) Sharpe  -0.08 PF   0.944  [fee   -1,292.6 | inv      -511.6]
+    2023: n=364 ( 64up/300dn) net      -244.0 (-0.0976% of cap) Sharpe  -0.28 PF   0.789  [fee     -237.1 | inv        -6.9]
+    2024: n=366 ( 46up/320dn) net    -3,066.2 (-1.2265% of cap) Sharpe  -0.67 PF   0.495  [fee   -3,158.5 | inv       +92.3]
+    2025: n=365 ( 48up/317dn) net    -1,022.4 (-0.4089% of cap) Sharpe  -0.12 PF   0.860  [fee   -1,044.3 | inv       +22.0]
+    2026: n=251 ( 24up/227dn) net      +902.0 (+0.3608% of cap) Sharpe  +0.53 PF   1.640  [fee     +902.1 | inv        -0.1]
+  fluke (drop 2026)                          n= 1699  Sharpe  -0.13 [ -0.54, +0.08]  PF  0.859 [ 0.524, 1.091]  FAIL
+  ARM-B Block-Adaptive                       n= 1950  Sharpe  +0.01 [ -0.28, +0.26]  PF  1.019 [ 0.657, 1.496]  FAIL
+      net $+1,978.6 = -33.8% of headline   VWAPfee 5.006bp   vol 0.9437x static   paper's block-keyed variant (also oracle-free)
+  ARM-C Oracle-Based (REFERENCE, not oracle-free) n= 1950  Sharpe  -0.07 [ -1.05, +0.17]  PF  0.852 [ 0.286, 1.393]  FAIL
+      net $-10,932.0 = +186.7% of headline   VWAPfee 5.003bp   vol 0.9588x static   paper's upper-bound benchmark: 1.5F toxic / 0.5F benign, NEEDS an external feed
+  ARM-A0 mechanism only (hook costs off)     n= 1950  Sharpe  -0.05 [ -0.46, +0.14]  PF  0.935 [ 0.554, 1.200]  FAIL
+      net $-1,998.8 = +34.1% of headline   VWAPfee 5.003bp   vol 1.0022x static   DIAGNOSTIC: no hook gas, no noise haircut -- isolates the redistribution itself
+
+========================================================================================================================
+[USDT_WETH_030] quote-token robustness  tier=3000ppm (30bp)  1,325,266 swaps  scenario=TYPICAL (arb CEX 3bp, gas median/50, noise haircut 5%)  capital=$250,000
+    fee band [10.00, 90.0]bp   step 1.0bp   budget window 168h
+    PREMISE  direction repeat-rate 72.97% (same-block 77.71%, cross-block 72.24%)  lag1 rho +0.4561 (z=+525.1)  lags2-5 +0.3919 +0.3411 +0.3013 +0.2678
+    sim 15s   eval days 1950   reanchors sta/deal 1/0   budget bound on 1,325,042 swaps (100.0%)  clips hi/lo 222,535/222,575
+    LEVEL diagnostics over the evaluation window:
+      REAL-FLOW(historical)    LP fee $    91,356  LP P&L $     141,836  arbvol $   0.00B  noisevol $  63.84B  arbexec         0/        0  VWAPfee  30.00bp
+      STATIC(endogenised)      LP fee $    75,792  LP P&L $     126,477  arbvol $  38.75B  noisevol $  13.80B  arbexec   233,730/  874,651  VWAPfee  30.00bp
+      DEAL-ADAPTIVE            LP fee $    74,994  LP P&L $     125,697  arbvol $  36.05B  noisevol $  17.18B  arbexec   214,574/  857,162  VWAPfee  29.93bp
+      calibration: endogenised-static LP fee / real historical LP fee = 0.830  (1.000 = perfectly calibrated)
+    static-arm counterfactual vs REAL pool path: median |log gap| 7.41e-04, daily-logret corr 0.9920
+    BUDGET AUDIT (check c) realised VWAP fee per year, deal vs static (bp): 2021:29.96/30.00  2022:29.93/30.00  2023:30.21/30.00  2024:29.79/30.00  2025:29.92/30.00  2026:29.97/30.00
+      budget holds to within 1.005: False   max deal/static ratio 1.00687   (exact <=1.0 in every year: False)
+  HEADLINE deal-static [TYPICAL]             n= 1950  Sharpe  -0.07 [ -0.68, +0.86]  PF  0.897 [ 0.589, 1.270]  FAIL
+    BRUTAL margin (Sharpe lo>0.5 & PF lo>1.5): FAIL
+    losing days 892/1950 (45.74%)  worst day $-3,182.85
+    net $-779 over 1950 days = -0.0583%/yr on $250,000 (fee -797.4, inventory +18.2)
+    realised VWAP fee: deal 29.932bp vs static 30.000bp  |  mean arb-side 35.68bp, noise-side 19.03bp  |  LP share of active liq 4.199e-04
+    2021: n=239 (120up/119dn) net      -189.3 (-0.0757% of cap) Sharpe  -1.84 PF   0.713  [fee     -190.5 | inv        +1.2]
+    2022: n=365 (192up/173dn) net      -809.8 (-0.3239% of cap) Sharpe  -1.02 PF   0.484  [fee     -811.7 | inv        +1.9]
+    2023: n=364 (192up/172dn) net      +117.7 (+0.0471% of cap) Sharpe  +1.74 PF   1.349  [fee     +117.9 | inv        -0.1]
+    2024: n=366 (202up/164dn) net       +70.0 (+0.0280% of cap) Sharpe  +0.43 PF   1.118  [fee      +70.4 | inv        -0.3]
+    2025: n=365 (200up/165dn) net      -163.8 (-0.0655% of cap) Sharpe  -1.06 PF   0.807  [fee     -163.5 | inv        -0.3]
+    2026: n=251 (152up/ 99dn) net      +195.9 (+0.0784% of cap) Sharpe  +0.05 PF   1.055  [fee     +180.0 | inv       +15.9]
+  fluke (drop 2026)                          n= 1699  Sharpe  -0.54 [ -0.98, +0.60]  PF  0.756 [ 0.497, 1.116]  FAIL
+  ARM-B Block-Adaptive                       n= 1950  Sharpe  -1.10 [ -2.54, -0.19]  PF  0.748 [ 0.602, 0.939]  FAIL
+      net $-802.1 = +102.9% of headline   VWAPfee 30.080bp   vol 0.9914x static   paper's block-keyed variant (also oracle-free)
+  ARM-C Oracle-Based (REFERENCE, not oracle-free) n= 1950  Sharpe  -3.59 [ -4.45, -2.93]  PF  0.244 [ 0.197, 0.341]  FAIL
+      net $-4,089.6 = +524.8% of headline   VWAPfee 29.854bp   vol 0.9612x static   paper's upper-bound benchmark: 1.5F toxic / 0.5F benign, NEEDS an external feed
+  ARM-A0 mechanism only (hook costs off)     n= 1950  Sharpe  +0.26 [ -0.01, +7.18]  PF  1.481 [ 0.991, 3.524]  FAIL
+      net $+3,034.4 = -389.4% of headline   VWAPfee 29.934bp   vol 1.0615x static   DIAGNOSTIC: no hook gas, no noise haircut -- isolates the redistribution itself
+
+========================================================================================================================
+[USDC_USDT_001] PRE-REGISTERED NEGATIVE CONTROL (pegged pair)  tier=100ppm (1bp)  1,898,666 swaps  scenario=TYPICAL (arb CEX 3bp, gas median/50, noise haircut 5%)  capital=$250,000
+    fee band [0.33, 3.0]bp   step 1.0bp   budget window 168h
+    PREMISE  direction repeat-rate 54.95% (same-block 58.58%, cross-block 54.36%)  lag1 rho +0.0989 (z=+136.2)  lags2-5 +0.0902 +0.0825 +0.0774 +0.0742
+    sim 24s   eval days 1758   reanchors sta/deal 98/100   budget bound on 1,888,706 swaps (99.5%)  clips hi/lo 773,760/773,762
+    LEVEL diagnostics over the evaluation window:
+      REAL-FLOW(historical)    LP fee $    28,589  LP P&L $      29,944  arbvol $   0.00B  noisevol $ 107.60B  arbexec         0/        0  VWAPfee   1.00bp
+      STATIC(endogenised)      LP fee $    13,014  LP P&L $      15,422  arbvol $ 101.98B  noisevol $  53.67B  arbexec   469,301/  961,604  VWAPfee   1.00bp
+      DEAL-ADAPTIVE            LP fee $    12,889  LP P&L $      15,758  arbvol $  98.73B  noisevol $  50.99B  arbexec   443,806/  959,278  VWAPfee   1.01bp
+      calibration: endogenised-static LP fee / real historical LP fee = 0.455  (1.000 = perfectly calibrated)
+    static-arm counterfactual vs REAL pool path: median |log gap| 2.89e-04, daily-logret corr -0.0357
+    BUDGET AUDIT (check c) realised VWAP fee per year, deal vs static (bp): 2021:1.02/1.00  2022:1.00/1.00  2023:1.02/1.00  2024:1.00/1.00  2025:1.01/1.00  2026:1.00/1.00
+      budget holds to within 1.005: False   max deal/static ratio 1.02225   (exact <=1.0 in every year: False)
+  HEADLINE deal-static [TYPICAL]             n= 1758  Sharpe  +0.00 [ -0.31, +0.33]  PF  1.001 [ 0.634, 1.590]  FAIL
+    BRUTAL margin (Sharpe lo>0.5 & PF lo>1.5): FAIL
+    losing days 746/1758 (42.43%)  worst day $-162,611.68
+    net $+336 over 1758 days = +0.0279%/yr on $250,000 (fee -125.0, inventory +461.0)
+    realised VWAP fee: deal 1.009bp vs static 1.000bp  |  mean arb-side 0.90bp, noise-side 1.07bp  |  LP share of active liq 2.089e-06
+    2021: n= 48 ( 33up/ 15dn) net        -0.0 (-0.0000% of cap) Sharpe  -0.06 PF   0.985  [fee       -0.0 | inv        -0.0]
+    2022: n=364 (233up/131dn) net        +0.4 (+0.0002% of cap) Sharpe  +0.00 PF   1.000  [fee       +0.2 | inv        +0.2]
+    2023: n=364 (213up/151dn) net    +1,264.8 (+0.5059% of cap) Sharpe  +0.01 PF   1.008  [fee     +796.8 | inv      +468.0]
+    2024: n=366 (175up/191dn) net    -1,002.6 (-0.4010% of cap) Sharpe  -0.04 PF   0.980  [fee     -464.2 | inv      -538.4]
+    2025: n=365 (227up/138dn) net    +1,003.9 (+0.4016% of cap) Sharpe  +0.00 PF   1.005  [fee     +634.7 | inv      +369.2]
+    2026: n=251 (131up/120dn) net      -930.5 (-0.3722% of cap) Sharpe  -0.14 PF   0.921  [fee   -1,092.5 | inv      +161.9]
+  fluke (drop 2023)                          n= 1394  Sharpe  -0.00 [ -0.50, +0.47]  PF  0.997 [ 0.569, 1.724]  FAIL
+  ARM-B Block-Adaptive                       n= 1758  Sharpe  +0.00 [ -0.25, +0.30]  PF  1.005 [ 0.719, 1.518]  FAIL
+      net $+2,837.0 = +844.5% of headline   VWAPfee 1.005bp   vol 0.9768x static   paper's block-keyed variant (also oracle-free)
+  ARM-C Oracle-Based (REFERENCE, not oracle-free) n= 1758  Sharpe  -0.01 [ -0.38, +0.30]  PF  0.983 [ 0.612, 1.585]  FAIL
+      net $-7,043.5 = -2096.7% of headline   VWAPfee 1.003bp   vol 0.9656x static   paper's upper-bound benchmark: 1.5F toxic / 0.5F benign, NEEDS an external feed
+  ARM-A0 mechanism only (hook costs off)     n= 1758  Sharpe  +0.01 [ -0.51, +0.33]  PF  1.016 [ 0.383, 1.862]  FAIL
+      net $+444.5 = +132.3% of headline   VWAPfee 1.008bp   vol 0.9892x static   DIAGNOSTIC: no hook gas, no noise haircut -- isolates the redistribution itself

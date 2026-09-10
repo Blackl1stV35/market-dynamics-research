@@ -1,0 +1,32 @@
+{
+ "USDC_USDT_001": {
+  "key": "USDC_USDT_001",
+  "n_sel": 1974,
+  "A0_dep_over_rho_p50": 1.0,
+  "A1_pay_over_dep_max": 0.9931299651988,
+  "A1_violations": 0,
+  "A2_pay_over_rho_p50": 0.6650299856497515,
+  "A2_pay_over_rho_max": 0.9898477447040737,
+  "A2_frac_over_budget": 0.0,
+  "A3_ratio_max": 311714.7166580808,
+  "A3_frac_violating": 0.9812563323201621,
+  "mean_capture": 151585.37503528397,
+  "mean_payout": 150773.44473411056,
+  "mean_basis_bp": 15.013547063763616
+ },
+ "USDC_WETH_005": {
+  "key": "USDC_WETH_005",
+  "n_sel": 395133,
+  "A0_dep_over_rho_p50": 1.0,
+  "A1_pay_over_dep_max": 0.9875105558942969,
+  "A1_violations": 0,
+  "A2_pay_over_rho_p50": 0.21433793441840066,
+  "A2_pay_over_rho_max": 0.9852447950744713,
+  "A2_frac_over_budget": 0.0,
+  "A3_ratio_max": 217.47773801758663,
+  "A3_frac_violating": 0.9796954443187483,
+  "mean_capture": 249.96433614250847,
+  "mean_payout": 66006.90985405902,
+  "mean_basis_bp": 24.71943217947059
+ }
+}

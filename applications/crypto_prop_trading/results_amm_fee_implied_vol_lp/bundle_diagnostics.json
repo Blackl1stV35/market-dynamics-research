@@ -1,0 +1,127 @@
+{
+ "run_utc": "2026-09-10T04:01:54.992534+00:00",
+ "capital": 250000.0,
+ "scenario": "TYPICAL",
+ "n_draws": 300,
+ "distinctness": {
+  "n": 1930,
+  "corr_sigma_imp_vs_dvol": 0.6937562540153666,
+  "corr_sigma_real_vs_dvol": 0.7416921556934094,
+  "corr_amm_vrp_vs_option_vrp": 0.3317248900708763
+ },
+ "bundle": {
+  "gate": {
+   "sharpe_point": 0.4593243325890607,
+   "sharpe_lo": -0.46579515540390415,
+   "sharpe_hi": 1.3631082661502076,
+   "pf_point": 1.04101699925628,
+   "pf_lo": 0.9024110847309988,
+   "pf_hi": 1.1945511742110635,
+   "n": 1944,
+   "L": 30,
+   "B": 5000,
+   "gate_sharpe": false,
+   "gate_pf": false,
+   "clears": false,
+   "brutal_sharpe": false,
+   "brutal_pf": false,
+   "clears_brutal_margin": false,
+   "label": "timing park=bundle"
+  },
+  "final_equity": 426648.34889145696
+ },
+ "always_lp": {
+  "gate": {
+   "sharpe_point": 0.2020188441793779,
+   "sharpe_lo": -0.5898590533890342,
+   "sharpe_hi": 1.1514553786414528,
+   "pf_point": 1.0028901053583954,
+   "pf_lo": 0.8898027312868854,
+   "pf_hi": 1.1603548132621855,
+   "n": 1944,
+   "L": 30,
+   "B": 5000,
+   "gate_sharpe": false,
+   "gate_pf": false,
+   "clears": false,
+   "brutal_sharpe": false,
+   "brutal_pf": false,
+   "clears_brutal_margin": false,
+   "label": "always-LP"
+  },
+  "final_equity": 258667.85435506346
+ },
+ "constant_mix": {
+  "gate": {
+   "sharpe_point": 0.4584949376300294,
+   "sharpe_lo": -0.4720282270903935,
+   "sharpe_hi": 1.3600004557819647,
+   "pf_point": 1.0406938215383537,
+   "pf_lo": 0.9008833292945639,
+   "pf_hi": 1.1950857728946844,
+   "n": 1944,
+   "L": 30,
+   "B": 5000,
+   "gate_sharpe": false,
+   "gate_pf": false,
+   "clears": false,
+   "brutal_sharpe": false,
+   "brutal_pf": false,
+   "clears_brutal_margin": false,
+   "label": "constant-mix control"
+  },
+  "final_equity": 426007.59742051497,
+  "fees_total": 0.0,
+  "il_total": 0.0,
+  "n_transitions": 125
+ },
+ "bundle_hodl_final_equity": 203974.05122660854,
+ "bundle_vs_always": {
+  "excess": {
+   "n": 1944,
+   "mean_ann_pct": 8.8843342960681,
+   "lo_ann_pct": 1.3274903721424376,
+   "hi_ann_pct": 13.034478930003775,
+   "beats": true,
+   "sharpe_of_excess": 0.6649681377664508
+  },
+  "sharpe_diff": {
+   "n": 1944,
+   "sharpe_a": 0.4593243325890607,
+   "sharpe_b": 0.2020188441793779,
+   "diff_point": 0.2573054884096828,
+   "diff_lo": 0.03293056133654584,
+   "diff_hi": 0.38739117738928336,
+   "beats": true
+  }
+ },
+ "bundle_vs_constant_mix": {
+  "excess": {
+   "n": 1944,
+   "mean_ann_pct": 0.028494087858675198,
+   "lo_ann_pct": -0.6437466733446403,
+   "hi_ann_pct": 0.6603822341604981,
+   "beats": false,
+   "sharpe_of_excess": 0.03760535894534965
+  },
+  "sharpe_diff": {
+   "n": 1944,
+   "sharpe_a": 0.4593243325890607,
+   "sharpe_b": 0.4584949376300294,
+   "diff_point": 0.0008293949590312821,
+   "diff_lo": -0.018693421974855833,
+   "diff_hi": 0.018566205678118765,
+   "beats": false
+  }
+ },
+ "placebo": {
+  "real_net": 176648.34889145696,
+  "net_median": 51489.82795828802,
+  "frac_surviving": 0.2914820788385991,
+  "p_value_net": 0.01,
+  "real_excess_ann_pct": 8.8843342960681,
+  "placebo_excess_median_ann_pct": 2.380560397319056,
+  "p_value_excess": 0.006666666666666667,
+  "p_value_sharpe": 0.01
+ }
+}

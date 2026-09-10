@@ -1,0 +1,945 @@
+{
+ "candidate": "Oracle-Free Flow-Reactive Asymmetric AMM Fee (Deal/Block-Adaptive)",
+ "angle": "Uniswap v4 hooks / dynamic-fee AMM mechanics",
+ "paper": "Lebedeva, Umnov, Yanovich, Melnikov, Ovchinnikov, 'Dynamic Fee for Reducing Impermanent Loss in Decentralized Exchanges', arXiv:2506.03001 (Jun 2025) -- Deal-Adaptive, Block-Adaptive and Oracle-Based schemes",
+ "script": "applications/crypto_prop_trading/paper_candidate_amm_flow_reactive_asymmetric_fee.py",
+ "run_utc": "2026-09-10T02:35:07.147777+00:00",
+ "graded_arm": "ARM A Deal-Adaptive, budget-enforced, USDC/WETH 0.30%, TYPICAL costs, $250,000 LP",
+ "data_span": "2021-05-05 .. 2026-09-08 (6 calendar years, real Uniswap v3 swap tapes + real Binance 1m reference)",
+ "headline_gate": {
+  "sharpe_point": -0.764713611351082,
+  "sharpe_lo": -1.4244760676843802,
+  "sharpe_hi": 0.31034175400830005,
+  "pf_point": 0.8454479267219995,
+  "pf_lo": 0.7198699392147002,
+  "pf_hi": 1.0598928638470637,
+  "n": 1950,
+  "clears": false,
+  "brutal": false
+ },
+ "headline_fluke": {
+  "sharpe_point": -1.2729906633559063,
+  "sharpe_lo": -1.9305954030942256,
+  "sharpe_hi": -0.4136164881996121,
+  "pf_point": 0.7485621967696838,
+  "pf_lo": 0.631404617503873,
+  "pf_hi": 0.9229551407266608,
+  "excluded_year": 2026,
+  "clears": false
+ },
+ "by_year": {
+  "2021": {
+   "n_days": 239,
+   "net": -335.4472985349772,
+   "ret_pct": -0.1341789194139909,
+   "sharpe": -2.6959820315071377,
+   "pf": 0.5768553010892483,
+   "n_up": 110,
+   "n_dn": 129,
+   "fee_diff": -336.73129583728854,
+   "inv_diff": 1.28399730232195
+  },
+  "2022": {
+   "n_days": 365,
+   "net": -175.8071820309748,
+   "ret_pct": -0.07032287281238991,
+   "sharpe": -1.0262969298050002,
+   "pf": 0.8097343635675771,
+   "n_up": 210,
+   "n_dn": 155,
+   "fee_diff": -174.12014142111295,
+   "inv_diff": -1.68704060986056
+  },
+  "2023": {
+   "n_days": 364,
+   "net": -40.673737730846526,
+   "ret_pct": -0.01626949509233861,
+   "sharpe": -0.7615674961687326,
+   "pf": 0.8797771412032731,
+   "n_up": 174,
+   "n_dn": 190,
+   "fee_diff": -40.07105044015222,
+   "inv_diff": -0.6026872906950302
+  },
+  "2024": {
+   "n_days": 366,
+   "net": -251.50756879518025,
+   "ret_pct": -0.10060302751807211,
+   "sharpe": -1.3667082563242317,
+   "pf": 0.6603952648125342,
+   "n_up": 183,
+   "n_dn": 183,
+   "fee_diff": -251.592092271148,
+   "inv_diff": 0.08452347596175969
+  },
+  "2025": {
+   "n_days": 365,
+   "net": -93.98255045702271,
+   "ret_pct": -0.037593020182809085,
+   "sharpe": -0.7181280170464367,
+   "pf": 0.8784939260312586,
+   "n_up": 177,
+   "n_dn": 188,
+   "fee_diff": -93.57387521290732,
+   "inv_diff": -0.40867524410714395
+  },
+  "2026": {
+   "n_days": 251,
+   "net": 301.80491472301264,
+   "ret_pct": 0.12072196588920506,
+   "sharpe": 4.638097319723696,
+   "pf": 2.060237902396781,
+   "n_up": 152,
+   "n_dn": 99,
+   "fee_diff": 301.77158642002723,
+   "inv_diff": 0.03332830299041234
+  }
+ },
+ "by_scenario_primary": {
+  "TYPICAL": {
+   "sharpe": -0.764713611351082,
+   "sharpe_ci": [
+    -1.4244760676843802,
+    0.31034175400830005
+   ],
+   "pf": 0.8454479267219995,
+   "pf_ci": [
+    0.7198699392147002,
+    1.0598928638470637
+   ],
+   "clears": false,
+   "brutal": false,
+   "gradeable": true
+  },
+  "OPTIMISTIC": {
+   "sharpe": 3.9279903264131364,
+   "sharpe_ci": [
+    2.8401005183492436,
+    5.2410418332089534
+   ],
+   "pf": 2.085095503500344,
+   "pf_ci": [
+    1.7563373214304352,
+    2.512371982448491
+   ],
+   "clears": true,
+   "brutal": true,
+   "gradeable": false
+  },
+  "PESSIMISTIC": {
+   "sharpe": -5.343977915310716,
+   "sharpe_ci": [
+    -6.446461311004071,
+    -4.5661442588187775
+   ],
+   "pf": 0.17547228013858276,
+   "pf_ci": [
+    0.13963138528863964,
+    0.23515242138669337
+   ],
+   "clears": false,
+   "brutal": false,
+   "gradeable": true
+  },
+  "ZERO_COST": {
+   "sharpe": 3.819442387947123,
+   "sharpe_ci": [
+    2.719537316624519,
+    5.155967166934157
+   ],
+   "pf": 2.0478479922194075,
+   "pf_ci": [
+    1.721395092817164,
+    2.477851012589493
+   ],
+   "clears": true,
+   "brutal": true,
+   "gradeable": false
+  }
+ },
+ "by_pool_TYPICAL": {
+  "USDC_WETH_030": {
+   "role": "USDC_WETH_030",
+   "n_swaps": 980389,
+   "tier_bp": 30.0,
+   "sharpe": -0.764713611351082,
+   "sharpe_ci": [
+    -1.4244760676843802,
+    0.31034175400830005
+   ],
+   "pf": 0.8454479267219995,
+   "pf_ci": [
+    0.7198699392147002,
+    1.0598928638470637
+   ],
+   "clears": false,
+   "brutal": false,
+   "fluke_clears": false,
+   "deal_vwap_bp": 29.959520004405054,
+   "budget_max_ratio": 1.0021789255415974,
+   "calibration": 0.8463163587344896,
+   "path_corr": 0.9915088085062339,
+   "dir_repeat_rate": 0.82658600472466,
+   "dir_lag1_rho": 0.6518668207079339,
+   "armB_sharpe": -2.0989615775287995,
+   "armC_sharpe": -4.067204551317652
+  },
+  "USDC_WETH_005": {
+   "role": "USDC_WETH_005",
+   "n_swaps": 11599763,
+   "tier_bp": 5.0,
+   "sharpe": -2.396041457036128,
+   "sharpe_ci": [
+    -11.788373909527817,
+    -1.6023787996555867
+   ],
+   "pf": 0.1764378737005881,
+   "pf_ci": [
+    0.015661192162550314,
+    0.3123727749206716
+   ],
+   "clears": false,
+   "brutal": false,
+   "fluke_clears": false,
+   "deal_vwap_bp": 5.00022983173172,
+   "budget_max_ratio": 1.0017569690053143,
+   "calibration": 0.9847739166226148,
+   "path_corr": 0.9901573328244991,
+   "dir_repeat_rate": 0.5653472890219644,
+   "dir_lag1_rho": 0.12827777730698997,
+   "armB_sharpe": -1.9950848169408402,
+   "armC_sharpe": -2.4468425123393236
+  },
+  "WBTC_WETH_030": {
+   "role": "WBTC_WETH_030",
+   "n_swaps": 403670,
+   "tier_bp": 30.0,
+   "sharpe": -1.2705959265307585,
+   "sharpe_ci": [
+    -2.1683795264824437,
+    -0.7672577105262212
+   ],
+   "pf": 0.7016339807385575,
+   "pf_ci": [
+    0.6241505952365615,
+    0.8072189013004032
+   ],
+   "clears": false,
+   "brutal": false,
+   "fluke_clears": false,
+   "deal_vwap_bp": 29.970704153397946,
+   "budget_max_ratio": 1.008655577806869,
+   "calibration": 0.8696475478705835,
+   "path_corr": 0.9788643519780319,
+   "dir_repeat_rate": 0.8963730184879195,
+   "dir_lag1_rho": 0.7926637853120766,
+   "armB_sharpe": -0.9806775906382034,
+   "armC_sharpe": -3.26788491776414
+  },
+  "WBTC_USDC_030": {
+   "role": "WBTC_USDC_030",
+   "n_swaps": 423537,
+   "tier_bp": 30.0,
+   "sharpe": -1.5982202096468003,
+   "sharpe_ci": [
+    -2.3389080497262635,
+    -0.8075459279528258
+   ],
+   "pf": 0.7019933285242197,
+   "pf_ci": [
+    0.5800964791634426,
+    0.8516840833894348
+   ],
+   "clears": false,
+   "brutal": false,
+   "fluke_clears": false,
+   "deal_vwap_bp": 29.896922502751682,
+   "budget_max_ratio": 1.0068481155215419,
+   "calibration": 0.8248864860798566,
+   "path_corr": 0.9845867929377932,
+   "dir_repeat_rate": 0.8646278002342186,
+   "dir_lag1_rho": 0.7287434680058301,
+   "armB_sharpe": -2.1750821612145965,
+   "armC_sharpe": -3.9991266470024343
+  },
+  "USDT_WETH_005": {
+   "role": "USDT_WETH_005",
+   "n_swaps": 6943414,
+   "tier_bp": 5.0,
+   "sharpe": -0.10681526527286071,
+   "sharpe_ci": [
+    -0.5911184734234837,
+    0.06151950702047337
+   ],
+   "pf": 0.8814211550708922,
+   "pf_ci": [
+    0.48833676440798723,
+    1.0702377087221926
+   ],
+   "clears": false,
+   "brutal": false,
+   "fluke_clears": false,
+   "deal_vwap_bp": 5.002761379648299,
+   "budget_max_ratio": 1.0018374472907499,
+   "calibration": 0.8396763176263058,
+   "path_corr": 0.782637721870894,
+   "dir_repeat_rate": 0.5690638019083698,
+   "dir_lag1_rho": 0.13751652280529675,
+   "armB_sharpe": 0.010952285104651628,
+   "armC_sharpe": -0.06604104239546008
+  },
+  "USDT_WETH_030": {
+   "role": "USDT_WETH_030",
+   "n_swaps": 1325266,
+   "tier_bp": 30.0,
+   "sharpe": -0.07443820381919987,
+   "sharpe_ci": [
+    -0.6843889393329573,
+    0.8610690721836392
+   ],
+   "pf": 0.8968753310649126,
+   "pf_ci": [
+    0.5892346835219987,
+    1.2701766276654733
+   ],
+   "clears": false,
+   "brutal": false,
+   "fluke_clears": false,
+   "deal_vwap_bp": 29.93230146610342,
+   "budget_max_ratio": 1.0068672107831182,
+   "calibration": 0.829628666493186,
+   "path_corr": 0.9920098538327807,
+   "dir_repeat_rate": 0.7296578420165024,
+   "dir_lag1_rho": 0.4561409611577869,
+   "armB_sharpe": -1.0976597058819109,
+   "armC_sharpe": -3.5941331814757937
+  },
+  "USDC_USDT_001": {
+   "role": "USDC_USDT_001",
+   "n_swaps": 1898666,
+   "tier_bp": 1.0,
+   "sharpe": 0.0005020233053633924,
+   "sharpe_ci": [
+    -0.31454830959364666,
+    0.3270353492893489
+   ],
+   "pf": 1.0008028926228172,
+   "pf_ci": [
+    0.6340152022791016,
+    1.5898609374100712
+   ],
+   "clears": false,
+   "brutal": false,
+   "fluke_clears": false,
+   "deal_vwap_bp": 1.008601033553194,
+   "budget_max_ratio": 1.02224807323505,
+   "calibration": 0.4552279685719356,
+   "path_corr": -0.035654604764047824,
+   "dir_repeat_rate": 0.5494866129622656,
+   "dir_lag1_rho": 0.0988555703038725,
+   "armB_sharpe": 0.003523146614559772,
+   "armC_sharpe": -0.010521742600502293
+  }
+ },
+ "capital_sweep_primary_TYPICAL": {
+  "10000": {
+   "sharpe": -0.7652708486392672,
+   "sharpe_ci": [
+    -1.4248850609014347,
+    0.30948044313377254
+   ],
+   "pf": 0.8452628489983286,
+   "pf_ci": [
+    0.7196078146038538,
+    1.05972023374156
+   ],
+   "clears": false,
+   "brutal": false,
+   "lp_share_of_active_liquidity": 1.460639054613495e-05
+  },
+  "250000": {
+   "sharpe": -0.764713611351082,
+   "sharpe_ci": [
+    -1.4244760676843802,
+    0.31034175400830005
+   ],
+   "pf": 0.8454479267219995,
+   "pf_ci": [
+    0.7198699392147002,
+    1.0598928638470637
+   ],
+   "clears": false,
+   "brutal": false,
+   "lp_share_of_active_liquidity": 0.0003650318005244085
+  },
+  "5000000": {
+   "sharpe": -0.7558489062546614,
+   "sharpe_ci": [
+    -1.4169527043134,
+    0.3263141599378218
+   ],
+   "pf": 0.8485913614562097,
+   "pf_ci": [
+    0.7230972785746664,
+    1.0628439536154797
+   ],
+   "clears": false,
+   "brutal": false,
+   "lp_share_of_active_liquidity": 0.007250350449387683
+  },
+  "50000000": {
+   "sharpe": -0.6842636040863332,
+   "sharpe_ci": [
+    -1.3582013085550693,
+    0.4030729573211448
+   ],
+   "pf": 0.869358922560803,
+   "pf_ci": [
+    0.7484576212479503,
+    1.075843950810721
+   ],
+   "clears": false,
+   "brutal": false,
+   "lp_share_of_active_liquidity": 0.06806222935703114
+  }
+ },
+ "clears_bar": false,
+ "clears_bar_reason": "Gate 4 fails outright on the graded arm: Sharpe CI [-1.42, 0.31] straddles 0 on the low side and PF CI [0.720, 1.060] straddles 1.0.  Gate 5 (drop the best year, 2026) fails harder.  The candidate fails in ALL SEVEN pools and at ALL FOUR capital tiers under the graded TYPICAL scenario.",
+ "brutal_margin_passed": false,
+ "is_capital_deployable_position": true,
+ "capacity_250k_cleared": false,
+ "clears_brutal_bar": false,
+ "gate8_placebo": {
+  "design": "DIRECTION-SHUFFLE: the fee state machine is driven by a random permutation of the real swap-direction sequence (marginal direction mix preserved exactly, serial correlation destroyed) while the fee APPLIED to each swap is still keyed to that swap's real direction.  Plus a sign-flipped arm, a fair-coin random-walk fee, a budget-off arm and a flat-fee sweep.",
+  "headline_net_usd": -595.6134228259889,
+  "shuffle_placebo_mean_net_usd": 4292.497808249072,
+  "shuffle_placebo_nets_usd": [
+   4222.589879756186,
+   4393.331164729272,
+   4261.572380261758
+  ],
+  "signflip_net_usd": 4420.117737506162,
+  "randomwalk_net_usd": 735.002033377642,
+  "value_added_by_the_real_signal_usd": -4888.1112310750605,
+  "verdict": "the real flow signal is WORSE than its own no-information placebo: every positive number this construction can produce is a mechanical fee-dispersion artefact",
+  "optimistic_scenario_same_test": {
+   "headline_net": 2337.8463146194717,
+   "placebo_shuffle_mean_net": 7394.065796249873,
+   "placebo_shuffle_nets": [
+    7379.143035877785,
+    7438.75895435568,
+    7364.295398516152
+   ],
+   "signflip_net": 7389.96558356358,
+   "randomwalk_net": 3523.142202293194,
+   "best_no_information_arm_net": 7394.065796249873,
+   "signal_value_usd": -5056.219481630401,
+   "frac_of_headline_that_is_artefact": 3.1627681212455556,
+   "verdict": "the real flow signal is WORSE than its own no-information placebo: every positive number this construction can produce is a mechanical fee-dispersion artefact"
+  },
+  "artefact_fraction_statement": "MORE THAN 100% of any positive number this construction can produce is a mechanical fee-dispersion artefact.  In the graded TYPICAL scenario the real signal returns -$596 while its own no-information placebo returns +$4,292.  In the (non-gradeable) OPTIMISTIC scenario, where the candidate DOES clear gates 4/5/7 with Sharpe +3.93 [+2.84,+5.24] and PF 2.085 [1.756,2.512], the placebo returns +$7,394 against the real signal's +$2,338 -- so that pass is 316% artefact and is withheld."
+ },
+ "mechanism_explanation": {
+  "why_dispersion_pays_without_signal": "LP fee income is convex in the fee rate once the arbitrageur's response is endogenised, so a MEAN-PRESERVING SPREAD of the fee across the two directions is worth money by Jensen alone, with no information whatever.  This is why the fair-coin random walk (+$735) and the shuffled signal (+$4,292) both make money: the shuffle inherits the real 53/47 direction mix, so its fee state drifts to the [F/3, 3F] clips and disperses more than the fair coin does.",
+  "why_the_paper_s_sign_loses": "Under the budget the realised volume-weighted fee is pinned at F, so LP fee income is F x total volume x LP share.  Raising the fee on the side that JUST traded, when direction is 82.7% autocorrelated, puts the high fee on the side that carries nearly all the next volume; the governor then rescales the whole schedule down, and the rare side receives a deep discount on very little volume.  The sign-flipped arm (+$4,420) and the shuffle (+$4,292) are statistically indistinguishable, so the flip is not a discovery -- it is the same artefact with the harmful conditioning removed.",
+  "why_the_IL_channel_is_empty": "In a constant-capital markout accounting the inventory term telescopes: both arms' pool prices are pinned inside the arbitrage band around the SAME external price, so V(s) differs only at second order in the band width and the cumulative inventory difference over 1,950 days is -$1.3 on a $250,000 position.  The paper's impermanent-loss-reduction claim therefore cannot produce a P&L stream here; 99.8% of the difference series is fee income.",
+  "premise_is_real_but_wrong_signed": "Direction autocorrelation, the paper's economic premise, is overwhelmingly present in the real tapes (repeat rate 55%-90%, lag-1 rho +0.10 to +0.79, z = 136 to 645).  It is the pools with the STRONGEST autocorrelation (WBTC/WETH 89.6%, WBTC/USDC 86.5%) that lose the most, which is the opposite of the paper's prediction."
+ },
+ "bug_class_checks": {
+  "a_off_by_one_lookahead": "The graded arm charges the pre-swap state.  Running the deliberate off-by-one (post-swap state) moves the number materially in BOTH sign conventions: paper sign -$596 -> -$709 (19% worse), flipped sign +$4,420 -> +$4,537 (better, as look-ahead must be where the conditioning has value).  A causal/look-ahead pair that differ prove the graded arm really uses only swaps 1..i-1.  The brief's expectation that look-ahead be BETTER holds only in the sign convention where the signal has positive value; under the paper's own sign the signal's realised value is negative, so look-ahead correctly amplifies the loss.",
+  "b_update_sign": "Sign-flip run: +$4,420 vs the paper's -$596.  Flipping the sign is not merely 'equally good', it is better -- and it is indistinguishable from the no-information shuffle (+$4,292), so the conclusion is noise plus artefact, not a tradeable inverted rule.",
+  "c_budget_enforcement": "FOUND AND FIXED A REAL BUG.  The first implementation rescaled by tier/VWAP_APPLIED, a proportional controller whose fixed point is sqrt(mean(f_raw)*tier), not tier: the measured realised VWAP was 41.9bp against a 30bp budget (ratio 1.49) and the headline was +$6,568 / Sharpe +10.05, i.e. the same fee-LEVEL artefact that killed the inventory/oracle candidate.  Rescaling instead against the trailing VWAP of the RAW SCHEDULE fixes the fixed point.  Audited realised VWAP per calendar year: primary pool 29.84-30.07bp against a 30.00bp budget, worst-year ratio 1.0022.  Residual over-charge in the thinner pools reaches 1.0087 (WBTC/WETH) and 1.0222 (USDC/USDT) -- disclosed, and it biases the candidate FAVOURABLY, which it still loses through.",
+  "d_cost_gas_sign_and_units": "Gas is monotone in the cost scenario ($9.47 / $16.46 / $22.69 mean per-swap USD for OPTIMISTIC / TYPICAL / PESSIMISTIC).  Headline Sharpe is monotone decreasing in cost (ZERO_COST +3.82, OPTIMISTIC +3.93, TYPICAL -0.76, PESSIMISTIC -5.34).  fee0/fee1 convention re-asserted on 200k real swaps: token0-in lowers sqrtPriceX96 in 99.976% of swaps, token1-in raises it in 99.996%, and the single-tick CPMM update reproduces the next sqrtPriceX96 to a median relative error of 0.0 (p99 8.1e-06).  The arbitrage band closed form matches brute force to 5.1e-07 and widens with both the CEX cost and the pool fee.",
+  "e_fluke_window": "Dropping the best calendar year (2026, the only positive one at +$302) leaves Sharpe -1.27 [-1.93,-0.41] and PF 0.749 [0.631,0.923] -- fails harder, not less.",
+  "f_placebo": "See gate8_placebo above.",
+  "g_state_machine_unit_tests": "1,000 consecutive same-direction swaps drive the state exactly to the [F/3, 3F] clips; 1,000 alternating swaps return it exactly to F (no drift by construction); the budget governor returns 1.0 below the tier and tier/VWAP above it.",
+  "h_counterfactual_calibration": "The endogenised static arm reproduces 84.6% of the pool's true historical LP fee income and tracks the real pool path with median |log gap| 7.5e-04 and daily-log-return correlation 0.9915 on the primary.  The pegged-pair negative control is NOT well calibrated (fee ratio 0.455, path correlation -0.036), the same limitation the inventory/oracle candidate disclosed, so its null is not independent evidence."
+ },
+ "arm_results_primary_TYPICAL": {
+  "ARM_A_deal_adaptive_GRADED": {
+   "sharpe": -0.764713611351082,
+   "pf": 0.8454479267219995,
+   "net_usd": -595.6134228259889
+  },
+  "ARM_B_block_adaptive": {
+   "net": -1289.9691850408726,
+   "frac_of_headline": 2.1657825958998624,
+   "n": 1950,
+   "sharpe": -2.0989615775287995,
+   "sharpe_lo": -2.8671652783843578,
+   "sharpe_hi": -1.414076145369609,
+   "pf": 0.629375704112792,
+   "pf_lo": 0.5200138759519963,
+   "clears": false,
+   "brutal": false,
+   "vwap_fee_bp": 30.04840346216718,
+   "vol_total": 73867125432.4371,
+   "vol_vs_static": 0.9877977761281779,
+   "fee_diff": -1289.9979177152986,
+   "inv_diff": 0.02873267442919314,
+   "n_losing": 1072,
+   "note": "paper's block-keyed variant (also oracle-free)"
+  },
+  "ARM_C_oracle_reference_NOT_ORACLE_FREE": {
+   "net": -3901.4034913613673,
+   "frac_of_headline": 6.550227617185819,
+   "n": 1950,
+   "sharpe": -4.067204551317652,
+   "sharpe_lo": -4.995252405239711,
+   "sharpe_hi": -3.2893149643092565,
+   "pf": 0.24535798680857548,
+   "pf_lo": 0.19773431987911785,
+   "clears": false,
+   "brutal": false,
+   "vwap_fee_bp": 29.94981886651283,
+   "vol_total": 72053291182.0912,
+   "vol_vs_static": 0.9635420408702032,
+   "fee_diff": -3899.091695585196,
+   "inv_diff": -2.3117957761569414,
+   "n_losing": 1196,
+   "note": "paper's upper-bound benchmark: 1.5F toxic / 0.5F benign, NEEDS an external feed"
+  },
+  "ARM_A0_mechanism_only_hook_costs_off_DIAGNOSTIC": {
+   "net": 3020.9100070444924,
+   "frac_of_headline": -5.071930704165921,
+   "n": 1950,
+   "sharpe": 5.06182783745028,
+   "sharpe_lo": 3.8588020619154433,
+   "sharpe_hi": 6.602064343564487,
+   "pf": 2.5039740640304777,
+   "pf_lo": 2.109800731560168,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 29.958671386628225,
+   "vol_total": 78280788292.62373,
+   "vol_vs_static": 1.046820058806006,
+   "fee_diff": 3023.6101289477137,
+   "inv_diff": -2.700121903209947,
+   "n_losing": 695,
+   "note": "DIAGNOSTIC: no hook gas, no noise haircut -- isolates the redistribution itself"
+  },
+  "hook_cost_usd_over_the_window": 3616.5234298704813,
+  "note": "ARM C, the paper's own Oracle-Based UPPER BOUND, is the WORST arm in every 30bp pool (primary Sharpe -4.07, PF 0.245).  Under a hard average-fee budget, perfect knowledge of which side is toxic does not help: charging 1.5F toxic forces a 0.5F discount on the benign side, which is where the reliable revenue is."
+ },
+ "controls_primary_TYPICAL": {
+  "P1 DIRECTION-SHUFFLE #1": {
+   "net": 4222.589879756186,
+   "frac_of_headline": -7.089480723455479,
+   "n": 1950,
+   "sharpe": 5.176385615057555,
+   "sharpe_lo": 4.377045997856889,
+   "pf": 2.6287154397650805,
+   "pf_lo": 2.3879330116106297,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 30.120370997069422,
+   "vol_total": 78619846433.41006,
+   "vol_vs_static": 1.0513541580482084,
+   "fee_diff": 4215.212263103447,
+   "inv_diff": 7.3776166527241,
+   "note": "marginal direction mix preserved, serial correlation destroyed"
+  },
+  "P1 DIRECTION-SHUFFLE #2": {
+   "net": 4393.331164729272,
+   "frac_of_headline": -7.376145325745628,
+   "n": 1950,
+   "sharpe": 5.355275508787552,
+   "sharpe_lo": 4.4117779716749075,
+   "pf": 2.7430009758596356,
+   "pf_lo": 2.4841502952143553,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 30.124364606329678,
+   "vol_total": 78725419344.97043,
+   "vol_vs_static": 1.0527659455876341,
+   "fee_diff": 4386.4812876326105,
+   "inv_diff": 6.849877096654382,
+   "note": "marginal direction mix preserved, serial correlation destroyed"
+  },
+  "P1 DIRECTION-SHUFFLE #3": {
+   "net": 4261.572380261758,
+   "frac_of_headline": -7.15493005520595,
+   "n": 1950,
+   "sharpe": 5.227533054288331,
+   "sharpe_lo": 4.472238922880006,
+   "pf": 2.662678418079983,
+   "pf_lo": 2.3989889640116506,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 30.128611236327057,
+   "vol_total": 78708453526.0446,
+   "vol_vs_static": 1.0525390679596363,
+   "fee_diff": 4254.164218668309,
+   "inv_diff": 7.4081615934555884,
+   "note": "marginal direction mix preserved, serial correlation destroyed"
+  },
+  "P1 SUMMARY": {
+   "mean_frac_of_headline": -7.206852034802353,
+   "fracs": [
+    -7.089480723455479,
+    -7.376145325745628,
+    -7.15493005520595
+   ],
+   "note": "fraction of the headline edge that survives with NO real flow signal"
+  },
+  "P2 SIGN-FLIPPED update": {
+   "net": 4420.117737506162,
+   "frac_of_headline": -7.421118410216753,
+   "n": 1950,
+   "sharpe": 4.950881963912454,
+   "sharpe_lo": 4.038281508708471,
+   "pf": 3.0177788473425076,
+   "pf_lo": 2.5886340762065405,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 30.14956197024299,
+   "vol_total": 78188398254.7716,
+   "vol_vs_static": 1.0455845609658985,
+   "fee_diff": 4415.286791028034,
+   "inv_diff": 4.830946478119586,
+   "note": "raise the fee on the side that did NOT just trade; if equally good the result is noise"
+  },
+  "P3 RANDOM-WALK fee": {
+   "net": 735.002033377642,
+   "frac_of_headline": -1.2340253009918751,
+   "n": 1950,
+   "sharpe": 1.0148286774070716,
+   "sharpe_lo": 0.22174024794610703,
+   "pf": 1.2404072040294014,
+   "pf_lo": 1.0491620086721007,
+   "clears": true,
+   "brutal": false,
+   "vwap_fee_bp": 30.079602490557892,
+   "vol_total": 75586696952.55675,
+   "vol_vs_static": 1.0107929707228445,
+   "fee_diff": 739.0072763343006,
+   "inv_diff": -4.00524295665673,
+   "note": "+-step on a fair coin: pure fee-variance, no signal at all"
+  },
+  "P5a LOOK-AHEAD (post-swap state)": {
+   "net": -708.555158526693,
+   "frac_of_headline": 1.1896225494127264,
+   "n": 1950,
+   "sharpe": -0.921629306761233,
+   "sharpe_lo": -1.5782259734558637,
+   "pf": 0.8151458402718176,
+   "pf_lo": 0.6922111103482772,
+   "clears": false,
+   "brutal": false,
+   "vwap_fee_bp": 29.958935460293795,
+   "vol_total": 74957352112.31934,
+   "vol_vs_static": 1.0023769747034397,
+   "fee_diff": -707.157682648616,
+   "inv_diff": -1.3974758780677803,
+   "note": "DELIBERATE off-by-one: charges the state that only exists AFTER the swap"
+  },
+  "P5b LOOK-AHEAD + SIGN-FLIP": {
+   "net": 4536.471736171528,
+   "frac_of_headline": -7.616469948993878,
+   "n": 1950,
+   "sharpe": 5.039406093471569,
+   "sharpe_lo": 4.122667402912131,
+   "pf": 3.085406839858482,
+   "pf_lo": 2.6442958221021446,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 30.150985120487462,
+   "vol_total": 78310244986.9716,
+   "vol_vs_static": 1.0472139722959186,
+   "fee_diff": 4531.592605277663,
+   "inv_diff": 4.8791308938816655,
+   "note": "look-ahead in the sign convention that is actually profitable here; must beat P2"
+  },
+  "P4a BUDGET OFF (diagnostic)": {
+   "net": 66090.16377213883,
+   "frac_of_headline": -110.96150831954532,
+   "n": 1950,
+   "sharpe": 12.717493660152067,
+   "sharpe_lo": 11.192195707350274,
+   "pf": 3148.3309510916242,
+   "pf_lo": 2309.5047602374993,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 52.832307132558164,
+   "vol_total": 81001837149.89006,
+   "vol_vs_static": 1.083207639806464,
+   "fee_diff": 66094.83482792463,
+   "inv_diff": -4.671055785816861,
+   "note": "the level lever the previous candidate died on; NOT the graded arm"
+  },
+  "P4b BUDGET HARD-CAPPED": {
+   "net": -2125.977346688925,
+   "frac_of_headline": 3.569391261536493,
+   "n": 1950,
+   "sharpe": -2.7568869831620857,
+   "sharpe_lo": -3.3693461351460487,
+   "pf": 0.5264106434458763,
+   "pf_lo": 0.45793578297253906,
+   "clears": false,
+   "brutal": false,
+   "vwap_fee_bp": 29.265531561081353,
+   "vol_total": 75276598032.61395,
+   "vol_vs_static": 1.0066461324411866,
+   "fee_diff": -2124.6130193342988,
+   "inv_diff": -1.364327354618581,
+   "note": "every applied fee also capped at F while the budget is in deficit"
+  },
+  "P4c FLAT 0.5xF": {
+   "net": -34003.03294985095,
+   "frac_of_headline": 57.08909780528081,
+   "n": 1950,
+   "sharpe": -8.449131964190807,
+   "sharpe_lo": -11.604961418569307,
+   "pf": 0.0009461034821579963,
+   "pf_lo": 0.00020819123207610777,
+   "clears": false,
+   "brutal": false,
+   "vwap_fee_bp": 15.0,
+   "vol_total": 84599683082.3054,
+   "vol_vs_static": 1.131320304135636,
+   "fee_diff": -34007.4548227746,
+   "inv_diff": 4.4218729236745276,
+   "note": "flat fee at a multiple of the tier -- isolates LEVEL from DYNAMICS"
+  },
+  "P4c FLAT 1.5xF": {
+   "net": 36129.70930114567,
+   "frac_of_headline": -60.659662654548875,
+   "n": 1950,
+   "sharpe": 9.856072371837854,
+   "sharpe_lo": 8.730121106426708,
+   "pf": 436.4753574157321,
+   "pf_lo": 147.9665677976393,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 45.0,
+   "vol_total": 72898905828.0152,
+   "vol_vs_static": 0.9748501330941134,
+   "fee_diff": 36133.631491611886,
+   "inv_diff": -3.9221904662263114,
+   "note": "flat fee at a multiple of the tier -- isolates LEVEL from DYNAMICS"
+  },
+  "P4c FLAT 3.0xF": {
+   "net": 174374.00028530357,
+   "frac_of_headline": -292.7637182150069,
+   "n": 1950,
+   "sharpe": 11.179116838577363,
+   "sharpe_lo": 9.860658316506859,
+   "pf": 10773.483674265806,
+   "pf_lo": 3200.1822300075296,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 90.00000000000001,
+   "vol_total": 83514804590.27296,
+   "vol_vs_static": 1.1168126249004515,
+   "fee_diff": 174369.2825226792,
+   "inv_diff": 4.717762624408351,
+   "note": "flat fee at a multiple of the tier -- isolates LEVEL from DYNAMICS"
+  },
+  "P4c FLAT-SWEEP": {
+   "0.5xF": {
+    "net": -34003.03294985095,
+    "frac_of_headline": 57.08909780528081,
+    "n": 1950,
+    "sharpe": -8.449131964190807,
+    "sharpe_lo": -11.604961418569307,
+    "pf": 0.0009461034821579963,
+    "pf_lo": 0.00020819123207610777,
+    "clears": false,
+    "brutal": false,
+    "vwap_fee_bp": 15.0,
+    "vol_total": 84599683082.3054,
+    "vol_vs_static": 1.131320304135636,
+    "fee_diff": -34007.4548227746,
+    "inv_diff": 4.4218729236745276,
+    "note": "flat fee at a multiple of the tier -- isolates LEVEL from DYNAMICS"
+   },
+   "1.5xF": {
+    "net": 36129.70930114567,
+    "frac_of_headline": -60.659662654548875,
+    "n": 1950,
+    "sharpe": 9.856072371837854,
+    "sharpe_lo": 8.730121106426708,
+    "pf": 436.4753574157321,
+    "pf_lo": 147.9665677976393,
+    "clears": true,
+    "brutal": true,
+    "vwap_fee_bp": 45.0,
+    "vol_total": 72898905828.0152,
+    "vol_vs_static": 0.9748501330941134,
+    "fee_diff": 36133.631491611886,
+    "inv_diff": -3.9221904662263114,
+    "note": "flat fee at a multiple of the tier -- isolates LEVEL from DYNAMICS"
+   },
+   "3.0xF": {
+    "net": 174374.00028530357,
+    "frac_of_headline": -292.7637182150069,
+    "n": 1950,
+    "sharpe": 11.179116838577363,
+    "sharpe_lo": 9.860658316506859,
+    "pf": 10773.483674265806,
+    "pf_lo": 3200.1822300075296,
+    "clears": true,
+    "brutal": true,
+    "vwap_fee_bp": 90.00000000000001,
+    "vol_total": 83514804590.27296,
+    "vol_vs_static": 1.1168126249004515,
+    "fee_diff": 174369.2825226792,
+    "inv_diff": 4.717762624408351,
+    "note": "flat fee at a multiple of the tier -- isolates LEVEL from DYNAMICS"
+   }
+  },
+  "E1 NOISE-ELASTIC eps=0.5": {
+   "net": 33476.03748448604,
+   "frac_of_headline": -56.20430333093117,
+   "n": 1950,
+   "sharpe": 9.447495704821632,
+   "sharpe_lo": 8.582717753417016,
+   "pf": 72.48246065188067,
+   "pf_lo": 47.090688521035986,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 29.96140505712854,
+   "vol_total": 105901904827.26524,
+   "vol_vs_static": 1.4161870448281118,
+   "fee_diff": 33499.75895847617,
+   "inv_diff": -23.72147399012465,
+   "note": "uninformed flow responds to the fee it is charged"
+  },
+  "E1 NOISE-ELASTIC eps=1.0": {
+   "net": 89610.48306052516,
+   "frac_of_headline": -150.4507447722602,
+   "n": 1950,
+   "sharpe": 6.517483694758408,
+   "sharpe_lo": 5.747200527322001,
+   "pf": 10.095711878192654,
+   "pf_lo": 6.645481650725008,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 29.982177912352142,
+   "vol_total": 156716149802.67233,
+   "vol_vs_static": 2.0957071681372272,
+   "fee_diff": 89871.97295583543,
+   "inv_diff": -261.489895310282,
+   "note": "uninformed flow responds to the fee it is charged"
+  },
+  "E1p NOISE-ELASTIC eps=1.0 + SHUFFLE": {
+   "net": 166492.2662828305,
+   "frac_of_headline": -279.5307491441004,
+   "n": 1950,
+   "sharpe": 3.4565487826110233,
+   "sharpe_lo": 2.89751661100842,
+   "pf": 1.841811865558656,
+   "pf_lo": 1.6605548713171525,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 30.10934120459334,
+   "vol_total": 249426373519.75543,
+   "vol_vs_static": 3.335486735515189,
+   "fee_diff": 172715.07199412567,
+   "inv_diff": -6222.805711295165,
+   "note": "PLACEBO inside the elasticity control -- is E1's gain signal or artefact?"
+  },
+  "E2 BOTH-ELASTIC eps=0.5": {
+   "net": 35884.885204316015,
+   "frac_of_headline": -60.24861735663057,
+   "n": 1950,
+   "sharpe": 8.963717117244487,
+   "sharpe_lo": 8.08370987619769,
+   "pf": 82.35949830737009,
+   "pf_lo": 50.72532835426662,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 29.960972565000986,
+   "vol_total": 108299319868.47633,
+   "vol_vs_static": 1.448246790382047,
+   "fee_diff": 35914.62444885763,
+   "inv_diff": -29.739244541618973,
+   "note": "toxic flow can route to a competing venue when this pool's fee rises"
+  },
+  "E2 BOTH-ELASTIC eps=1.0": {
+   "net": 91238.96394258409,
+   "frac_of_headline": -153.1848686513567,
+   "n": 1950,
+   "sharpe": 6.320864508034936,
+   "sharpe_lo": 5.57344786910285,
+   "pf": 9.46622212716914,
+   "pf_lo": 6.319081132900074,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 29.976394951494278,
+   "vol_total": 158908716399.16733,
+   "vol_vs_static": 2.1250275511269736,
+   "fee_diff": 91577.0572782379,
+   "inv_diff": -338.09333565380075,
+   "note": "toxic flow can route to a competing venue when this pool's fee rises"
+  },
+  "K1 KCAP=1": {
+   "net": 6293.2352275433095,
+   "frac_of_headline": -10.565972804447535,
+   "n": 1950,
+   "sharpe": 3.2543822130372053,
+   "sharpe_lo": 2.2601694426864674,
+   "pf": 2.8683090982619808,
+   "pf_lo": 2.283620047161862,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 29.96143062704974,
+   "vol_total": 82073685609.37701,
+   "vol_vs_static": 1.0975410732307285,
+   "fee_diff": 6309.605309182479,
+   "inv_diff": -16.370081639150158,
+   "note": "arb size capped at 1x the historical swap"
+  },
+  "K1p KCAP=1 + SHUFFLE": {
+   "net": 8967.81635661147,
+   "frac_of_headline": -15.056437637120643,
+   "n": 1950,
+   "sharpe": 3.991359821054348,
+   "sharpe_lo": 2.8931917911855742,
+   "pf": 3.536258827740073,
+   "pf_lo": 2.7643310637090024,
+   "clears": true,
+   "brutal": true,
+   "vwap_fee_bp": 30.091764976957855,
+   "vol_total": 83457689547.33986,
+   "vol_vs_static": 1.1160488465340603,
+   "fee_diff": 8953.909021801386,
+   "inv_diff": 13.907334810093744,
+   "note": "PLACEBO inside KCAP=1 -- is the KCAP=1 pass signal or artefact?"
+  },
+  "H NAIVE-replay (not quotable)": {
+   "net": -4986.948601785087,
+   "frac_of_headline": 8.372794182716138,
+   "sharpe": -6.602281046386327,
+   "sharpe_lo": -7.741038896208441,
+   "pf": 0.20820534749118977,
+   "pf_lo": 0.1723827150391847,
+   "clears": false,
+   "n": 1950,
+   "note": "historical flow replayed at the new fee; biased by construction"
+  }
+ },
+ "negative_control_gate8": {
+  "headline_net": 335.9305301521101,
+  "placebo_shuffle_mean_net": 1533.6365100154728,
+  "placebo_shuffle_nets": [
+   922.228876534738,
+   4264.8888118003015,
+   -586.2081582886215
+  ],
+  "signflip_net": 3508.3474711581734,
+  "randomwalk_net": 3776.88594289021,
+  "best_no_information_arm_net": 3776.88594289021,
+  "signal_value_usd": -1197.7059798633627,
+  "frac_of_headline_that_is_artefact": 4.565338283844099,
+  "verdict": "the real flow signal is WORSE than its own no-information placebo: every positive number this construction can produce is a mechanical fee-dispersion artefact"
+ },
+ "external_validity_limits": [
+  "Setting the fee requires BEING the pool / Uniswap v4 hook operator; a newly deployed v4 pool would not inherit the historical flow this backtest replays, and any fee uplift accrues pro-rata to ALL LPs in the pool, not to the operator alone.",
+  "The counterfactual is a single-tick CPMM using the real active liquidity; it reproduces real post-swap prices to a median relative error of 0.0 but ignores tick-crossing liquidity changes on very large trades.",
+  "Uninformed flow is replayed at historical size (times the scenario haircut) rather than modelled as elastic.  The elasticity controls were run and they make the candidate look BETTER, but their own placebo is better still (E1 eps=1.0 +$89,610 vs its shuffle +$166,492), so they change nothing.",
+  "The pegged-pair negative control's counterfactual is poorly calibrated, so its clean null is not independent confirmation.",
+  "The measured real fee elasticity of flow across the two USDC/WETH tiers is ~1.2 (the 5bp pool did 8.96x the volume of the 30bp pool for a 6x lower fee) while the pre-registered endogenisation implies ~0.01 for arbitrage flow -- inherited from the inventory/oracle candidate and disclosed again here.  It biases the candidate favourably; it still fails."
+ ],
+ "relationship_to_candidate_1": "The two candidates share ~80% of the engine by design and were built to be cross-identifying.  Candidate 1 (Baggiani et al., inventory/oracle-conditioned) mechanically cleared gates 4/5/7 and was rejected because ~98% of its edge was a fee-LEVEL artefact.  This candidate carries the paper's own volume-weighted-average-fee budget, which DOES remove that failure mode -- the budget-off arm here reproduces it exactly (+$66,090, realised VWAP 52.8bp) and the budget-on arm collapses to -$596.  The cross-identification is therefore conclusive in the negative direction: NEITHER oracle latency NOR toxic-flow clustering is a monetisable driver of LP dynamic-fee P&L once the fee LEVEL is held fixed.  Fee level was the only lever in either paper, and it is not a trading edge -- it is a pool-parameter choice that Uniswap already offers as discrete tiers, and the real cross-tier data show the cheaper tier earns MORE total fee income."
+}

@@ -1,0 +1,8 @@
+{
+ "pool": "USDC_WETH_005",
+ "n_swaps": 11599763,
+ "lp_fee_usd_main_path": 73253.39094872015,
+ "lp_fee_usd_independent_path": 73151.45260415373,
+ "ratio": 1.0013935245430878,
+ "note": "path A = tier x |amount_in| x Binance price (main script); path B = on-chain-validated fee0/fee1 columns x pool-derived usd0/usd1 (concentrated-liquidity script's table)"
+}

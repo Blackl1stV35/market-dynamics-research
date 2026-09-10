@@ -1,0 +1,37 @@
+==============================================================================================================
+TIGHT CAPTURE-BOUND AUDIT -- can a $250k JIT position really intermediate these swaps?
+RUN: 2026-09-10 05:33:14 UTC
+==============================================================================================================
+
+[USDC_USDT_001]  rho=$250,000
+--------------------------------------------------------------------------------------------------------------
+  selected positions: 1,974
+  A0  deposit_total / rho          p50=1.000000  p99=1.000000   (must be 1.0 by construction)
+  A1  payout / deposit_of_that_leg p50=0.669847  p99=0.982208  max=0.993130   (must be <= 1)
+      violations (>1+1e-9): 0 of 1,974
+  A2  payout / rho                 p50=0.665030  p90=0.924767  p99=0.979436  max=0.990
+      positions risking MORE than the whole budget in one block: 0 (0.00%)
+  A3  capture / (payout*(|basis|+f)) p50=41.7118  p99=82657.1128  max=311,714.72
+      violations (>1.01): 1,937 (98.13%)
+      mean capture $151,585.38   mean payout $150,773   mean |basis| 15.0 bp
+      swap notional of selected p50=$521,352 max=$36,017,673
+
+[USDC_WETH_005]  rho=$250,000
+--------------------------------------------------------------------------------------------------------------
+  selected positions: 395,133
+  A0  deposit_total / rho          p50=1.000000  p99=1.000000   (must be 1.0 by construction)
+  A1  payout / deposit_of_that_leg p50=0.321027  p99=0.852045  max=0.987511   (must be <= 1)
+      violations (>1+1e-9): 0 of 395,133
+  A2  payout / rho                 p50=0.214338  p90=0.525937  p99=0.791830  max=0.985
+      positions risking MORE than the whole budget in one block: 0 (0.00%)
+  A3  capture / (payout*(|basis|+f)) p50=1.0947  p99=3.6809  max=217.48
+      violations (>1.01): 387,110 (97.97%)
+      mean capture $249.96   mean payout $66,007   mean |basis| 24.7 bp
+      swap notional of selected p50=$125,757 max=$37,228,637
+
+READING
+--------------------------------------------------------------------------------------------------------------
+  A2 is the decisive line.  `payout / rho` is the USD the position actually has to hand over
+  inside the block.  If that exceeds 1, the engine is letting a rho-sized position settle more
+  than rho of flow -- i.e. the capital budget is not binding the way gate 10 assumes, and the
+  'return on $250k' is not a return on $250k at all.

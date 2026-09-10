@@ -1,0 +1,116 @@
+{
+ "share_pnl_error_gt_1e-06": 0.6881356195594547,
+ "share_pnl_error_gt_1e-04": 0.3245192274875172,
+ "share_pnl_error_gt_1e-03": 0.12963761886968675,
+ "relerr_selected_p50_p90_p99": [
+  1.8447032790191997e-09,
+  1.2714975890704134e-05,
+  0.000519582909716198
+ ],
+ "gate_by_model_error_tol": {
+  "tol=inf|kappa=0.0": {
+   "net": 30385216.099826287,
+   "n": 395133,
+   "sharpe_point": 0.8280778602130432,
+   "sharpe_lo": 0.6616322527465404,
+   "sharpe_hi": 2.82506170527776,
+   "pf_point": 7.142782819450586,
+   "pf_lo": 1.9136147490131792,
+   "pf_hi": 19.05815589768263,
+   "clears": true,
+   "clears_brutal": true,
+   "fluke_clears": true
+  },
+  "tol=inf|kappa=0.5": {
+   "net": -1348785.104121955,
+   "n": 395133,
+   "sharpe_point": -0.07358319967463113,
+   "sharpe_lo": -9.079887801372976,
+   "sharpe_hi": 0.685886799990572,
+   "pf_point": 0.907835408933072,
+   "pf_lo": 0.12235322017185167,
+   "pf_hi": 2.710223701903416,
+   "clears": false,
+   "clears_brutal": false,
+   "fluke_clears": false
+  },
+  "tol=0.001|kappa=0.0": {
+   "net": 27660026.666516054,
+   "n": 393819,
+   "sharpe_point": 0.7620684761602429,
+   "sharpe_lo": 0.589480545654278,
+   "sharpe_hi": 2.52254186523992,
+   "pf_point": 6.251596189444196,
+   "pf_lo": 1.4493901198648305,
+   "pf_hi": 17.278905480441846,
+   "clears": true,
+   "clears_brutal": false,
+   "fluke_clears": true
+  },
+  "tol=0.001|kappa=0.5": {
+   "net": -2509824.168483014,
+   "n": 393819,
+   "sharpe_point": -0.13830945636929884,
+   "sharpe_lo": -10.603118868582197,
+   "sharpe_hi": 0.650973034703977,
+   "pf_point": 0.8329881857391783,
+   "pf_lo": 0.08749723087593309,
+   "pf_hi": 2.565805140916645,
+   "clears": false,
+   "clears_brutal": false,
+   "fluke_clears": false
+  },
+  "tol=0.0001|kappa=0.0": {
+   "net": 23623529.345152795,
+   "n": 384360,
+   "sharpe_point": 0.6945432740693758,
+   "sharpe_lo": 0.20332471471797497,
+   "sharpe_hi": 2.1273467941444886,
+   "pf_point": 5.248368529991022,
+   "pf_lo": 1.0764558786109792,
+   "pf_hi": 14.962464650970988,
+   "clears": true,
+   "clears_brutal": false,
+   "fluke_clears": false
+  },
+  "tol=0.0001|kappa=0.5": {
+   "net": -3530119.166848235,
+   "n": 384360,
+   "sharpe_point": -0.20749640380337767,
+   "sharpe_lo": -11.605007978458811,
+   "sharpe_hi": 0.6164382933687896,
+   "pf_point": 0.7617612776152588,
+   "pf_lo": 0.06291342148238535,
+   "pf_hi": 2.3804604660846245,
+   "clears": false,
+   "clears_brutal": false,
+   "fluke_clears": false
+  },
+  "tol=1e-06|kappa=0.0": {
+   "net": 12911737.165783267,
+   "n": 316990,
+   "sharpe_point": 0.5548687230882631,
+   "sharpe_lo": -2.2508468539870656,
+   "sharpe_hi": 1.1318486909650292,
+   "pf_point": 3.504627439818934,
+   "pf_lo": 0.49257093994426315,
+   "pf_hi": 10.397854396159731,
+   "clears": false,
+   "clears_brutal": false,
+   "fluke_clears": false
+  },
+  "tol=1e-06|kappa=0.5": {
+   "net": -4065839.1666261167,
+   "n": 316990,
+   "sharpe_point": -0.34897111705035316,
+   "sharpe_lo": -12.878805809496109,
+   "sharpe_hi": 0.5517380807181597,
+   "pf_point": 0.6471129366358114,
+   "pf_lo": 0.031780275379411305,
+   "pf_hi": 2.0839653456350224,
+   "clears": false,
+   "clears_brutal": false,
+   "fluke_clears": false
+  }
+ }
+}

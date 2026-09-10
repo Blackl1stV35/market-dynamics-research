@@ -1,0 +1,332 @@
+{
+ "run_utc": "2026-09-10T02:04:54.967147+00:00",
+ "capital": 250000.0,
+ "tau": 60,
+ "f_min": 0.0001,
+ "f_max": 0.01,
+ "kcap": 3.0,
+ "boot": {
+  "B": 5000,
+  "L": 30,
+  "seed": 20260910
+ },
+ "binance_fee_note": "Binance spot VIP-0 / Regular User, fetched from binance.com/en/fee/schedule on 2026-09-10: maker 0.100% / taker 0.100%; with BNB 25% discount 0.07500%/0.07500%.",
+ "cost_scenarios": {
+  "OPTIMISTIC": {
+   "arb_cex": 0.0,
+   "gas_pct": "min",
+   "prio": null,
+   "noise_haircut": 0.0
+  },
+  "TYPICAL": {
+   "arb_cex": 0.0003,
+   "gas_pct": "median",
+   "prio": 50,
+   "noise_haircut": 0.05
+  },
+  "PESSIMISTIC": {
+   "arb_cex": 0.001,
+   "gas_pct": "p75",
+   "prio": 75,
+   "noise_haircut": 0.15
+  },
+  "ZERO_COST": {
+   "arb_cex": 0.0,
+   "gas_pct": null,
+   "prio": null,
+   "noise_haircut": 0.0
+  }
+ },
+ "gate_scenario": "TYPICAL",
+ "grid": {
+  "f0_bp": [
+   null,
+   5.0,
+   10.0,
+   20.0,
+   30.0
+  ],
+  "a": [
+   0.0,
+   0.25,
+   0.5,
+   1.0,
+   2.0
+  ],
+  "b": [
+   0.0,
+   0.5,
+   1.0,
+   2.0
+  ]
+ },
+ "pools": {
+  "USDC_WETH_030": {
+   "TYPICAL": {
+    "pool": "USDC_WETH_030",
+    "scenario": "TYPICAL",
+    "n_swaps": 980389,
+    "tier_bp": 30.0,
+    "first_eval_month": "2021-09",
+    "fit_params": {
+     "n_months": 61,
+     "f0_bp": {
+      "min": 30.0,
+      "med": 30.0,
+      "max": 30.0
+     },
+     "a": {
+      "min": 0.5,
+      "med": 0.5,
+      "max": 0.5
+     },
+     "b": {
+      "min": 0.0,
+      "med": 0.0,
+      "max": 0.0
+     },
+     "modal": "(0.003, 0.5, 0.0)"
+    },
+    "levels": {
+     "REAL-FLOW(historical)": {
+      "lp_fee_usd": 73955.5070503461,
+      "arb_vol_usd": 0.0,
+      "noise_vol_usd": 64408026787.32376,
+      "n_arbside": 0,
+      "n_arb_exec": 0,
+      "n_swaps_exec": 856181,
+      "mean_abs_m_bp": 111.3407159760444,
+      "lp_pnl_usd": 112570.28469170634
+     },
+     "STATIC(endogenised)": {
+      "lp_fee_usd": 61834.09251139377,
+      "arb_vol_usd": 38484886963.032524,
+      "noise_vol_usd": 14663964217.209728,
+      "n_arbside": 627330,
+      "n_arb_exec": 197238,
+      "n_swaps_exec": 856181,
+      "mean_abs_m_bp": 33.462390262579426,
+      "lp_pnl_usd": 100501.8258712547
+     },
+     "DYNAMIC": {
+      "lp_fee_usd": 106009.33174805163,
+      "arb_vol_usd": 31423728403.362938,
+      "noise_vol_usd": 29526996735.748528,
+      "n_arbside": 427532,
+      "n_arb_exec": 212270,
+      "n_swaps_exec": 856181,
+      "mean_abs_m_bp": 62.236059702234506,
+      "lp_pnl_usd": 144680.82626718673
+     }
+    },
+    "endogenised_static_fee_over_real_fee": 0.8360985540846805,
+    "static_arm_vs_real_path": {
+     "n": 1954,
+     "median_abs_log_gap": 0.0007497756228992049,
+     "p95_abs_log_gap": 0.0031345353134654883,
+     "corr_daily_logret": 0.9915088085062339
+    },
+    "gate": {
+     "sharpe_point": 11.870227367209493,
+     "sharpe_lo": 10.104999892771321,
+     "sharpe_hi": 15.051979140026598,
+     "pf_point": 519.3359901366824,
+     "pf_lo": 213.62605009605767,
+     "pf_hi": 2633.369527838994,
+     "n": 1832,
+     "L": 30,
+     "B": 5000,
+     "gate_sharpe": true,
+     "gate_pf": true,
+     "clears": true,
+     "brutal_sharpe": true,
+     "brutal_pf": true,
+     "clears_brutal_margin": true
+    },
+    "by_year": {
+     "2021": {
+      "n_days": 121,
+      "net": 3964.2869360092773,
+      "ret_pct": 1.5857147744037108,
+      "sharpe": 20.489677688375497,
+      "pf": 1000000.0,
+      "fee_diff": 3962.9687878620803,
+      "inv_diff": 1.3181481471983716
+     },
+     "2022": {
+      "n_days": 365,
+      "net": 13628.108270776438,
+      "ret_pct": 5.451243308310575,
+      "sharpe": 12.349580966061621,
+      "pf": 1849.3348865075882,
+      "fee_diff": 13622.4763614923,
+      "inv_diff": 5.631909284129506
+     },
+     "2023": {
+      "n_days": 364,
+      "net": 3736.406008712921,
+      "ret_pct": 1.4945624034851683,
+      "sharpe": 16.155465509939617,
+      "pf": 164.53034345392965,
+      "fee_diff": 3732.403587963725,
+      "inv_diff": 4.002420749195153
+     },
+     "2024": {
+      "n_days": 366,
+      "net": 8473.78362287165,
+      "ret_pct": 3.38951344914866,
+      "sharpe": 11.029154757226872,
+      "pf": 14390.080219387419,
+      "fee_diff": 8476.201780034351,
+      "inv_diff": -2.418157162697753
+     },
+     "2025": {
+      "n_days": 365,
+      "net": 9850.507035883955,
+      "ret_pct": 3.940202814353582,
+      "sharpe": 14.620129570511827,
+      "pf": 204.85907894020718,
+      "fee_diff": 9853.817131255293,
+      "inv_diff": -3.3100953713292256
+     },
+     "2026": {
+      "n_days": 251,
+      "net": 4525.90852167776,
+      "ret_pct": 1.8103634086711042,
+      "sharpe": 12.722772528528989,
+      "pf": 742.7452362511555,
+      "fee_diff": 4527.371588050115,
+      "inv_diff": -1.4630663723510224
+     }
+    },
+    "fluke": {
+     "sharpe_point": 12.589497386379639,
+     "sharpe_lo": 9.963988835855659,
+     "sharpe_hi": 16.710347542092297,
+     "pf_point": 393.3865127814849,
+     "pf_lo": 149.8043626438605,
+     "pf_hi": 2554.5721878565814,
+     "n": 1467,
+     "L": 30,
+     "B": 5000,
+     "gate_sharpe": true,
+     "gate_pf": true,
+     "clears": true,
+     "brutal_sharpe": true,
+     "brutal_pf": true,
+     "clears_brutal_margin": true,
+     "excluded_year": 2022
+    },
+    "lp_share_of_active_liquidity_median": 0.0003650318005244085,
+    "ann_pnl_usd": 8802.038834342347,
+    "ann_return_pct_on_250k": 3.520815533736939,
+    "fee_diff_total": 44175.239236657864,
+    "inv_diff_total": 3.7611592741450295,
+    "mean_fee_arb_bp": 73.75920139096863,
+    "mean_fee_noise_bp": 10.37864499726651,
+    "n_losing_days": 32,
+    "frac_losing_days": 0.017467248908296942,
+    "min_daily_pnl": -48.32017826771971,
+    "pf_is_degenerate": false,
+    "clears_bar": true
+   }
+  }
+ },
+ "prior_result_cycle5_passive_lp": {
+  "sharpe": -1.177,
+  "sharpe_ci": [
+   -2.028,
+   -0.652
+  ],
+  "pf": 0.0143,
+  "source": "results_concentrated_liquidity_lp/results.json"
+ },
+ "bug_harness": {
+  "postswap_convention_token0in_lowers_sqrtp": 0.9997602723306324,
+  "postswap_convention_token1in_raises_sqrtp": 0.999958209267095,
+  "cpmm_update_relerr_median": 1.4807287997326342e-16,
+  "cpmm_update_relerr_p99": 8.117067431694541e-06,
+  "cpmm_update_relerr_max": 0.003930202392502589,
+  "ext_bar_is_last_closed": {
+   "one_second_before_close": 1.0,
+   "exactly_at_close": 1.0,
+   "one_second_after": 1.0,
+   "staleness_s": [
+    59.0,
+    0.0,
+    1.0,
+    59.0
+   ]
+  },
+  "arb_band_vs_bruteforce": [
+   {
+    "f": 0.0005,
+    "c": 0.0003,
+    "s0_over_sext": 0.995,
+    "closed_form": 23080.764923138246,
+    "bruteforce": 23080.7766995,
+    "rel_diff": 5.102238068515268e-07,
+    "bruteforce_profit_usd": 22122.535749603063
+   },
+   {
+    "f": 0.0005,
+    "c": 0.0003,
+    "s0_over_sext": 1.006,
+    "closed_form": 23099.238772001183,
+    "bruteforce": 23099.23242105,
+    "rel_diff": 2.749420875201882e-07,
+    "bruteforce_profit_usd": 32400.13055217825
+   },
+   {
+    "f": 0.003,
+    "c": 0.001,
+    "s0_over_sext": 0.995,
+    "closed_form": 23043.819953773684,
+    "bruteforce": 23043.813072999998,
+    "rel_diff": 2.985952743296882e-07,
+    "bruteforce_profit_usd": 9439.414840318728
+   },
+   {
+    "f": 0.003,
+    "c": 0.001,
+    "s0_over_sext": 1.006,
+    "closed_form": 23136.27259150196,
+    "bruteforce": 23136.26924285,
+    "rel_diff": 1.4473603854464244e-07,
+    "bruteforce_profit_usd": 16498.258625690825
+   },
+   {
+    "f": 0.01,
+    "c": 0.0,
+    "s0_over_sext": 0.995,
+    "closed_form": 22974.55,
+    "bruteforce": 22974.55,
+    "rel_diff": 0.0,
+    "bruteforce_profit_usd": 0.0
+   },
+   {
+    "f": 0.01,
+    "c": 0.0,
+    "s0_over_sext": 1.006,
+    "closed_form": 23206.32315433521,
+    "bruteforce": 23206.31206515,
+    "rel_diff": 4.778521110117744e-07,
+    "bruteforce_profit_usd": 956.5466392156668
+   }
+  ],
+  "arb_band_max_rel_diff": 5.102238068515268e-07,
+  "band_widens_with_cex_cost": true,
+  "band_widens_with_pool_fee": true,
+  "V_minimised_at_s_ext": {
+   "at_ext": 86617583.369424,
+   "minus1pct": 86621957.99484669,
+   "plus1pct": 86621871.3686007,
+   "is_min": true
+  },
+  "fee_share": {
+   "correct": 4.1664930627890504e-05,
+   "wrong_active_only": 4.1666666666666665e-05
+  },
+  "L_own_marks_to_capital": 250000.0
+ }
+}

@@ -1,0 +1,64 @@
+run_utc=2026-09-10T02:03:44.780503+00:00
+CAPITAL=$10,000  tau=60s  f_min/f_max=1/100bp  KCAP=3.0  boot B=5000 L=30 seed=20260910
+Binance spot VIP-0 / Regular User, fetched from binance.com/en/fee/schedule on 2026-09-10: maker 0.100% / taker 0.100%; with BNB 25% discount 0.07500%/0.07500%.
+
+======================================================================================================================
+BUG HARNESS
+======================================================================================================================
+{
+ "postswap_convention_token0in_lowers_sqrtp": 0.9997602723306324,
+ "postswap_convention_token1in_raises_sqrtp": 0.999958209267095,
+ "cpmm_update_relerr_median": 1.4807287997326342e-16,
+ "cpmm_update_relerr_p99": 8.117067431694541e-06,
+ "cpmm_update_relerr_max": 0.003930202392502589,
+ "ext_bar_is_last_closed": {
+  "one_second_before_close": 1.0,
+  "exactly_at_close": 1.0,
+  "one_second_after": 1.0,
+  "staleness_s": [
+   59.0,
+   0.0,
+   1.0,
+   59.0
+  ]
+ },
+ "arb_band_max_rel_diff": 5.102238068515268e-07,
+ "band_widens_with_cex_cost": true,
+ "band_widens_with_pool_fee": true,
+ "V_minimised_at_s_ext": {
+  "at_ext": 86617583.369424,
+  "minus1pct": 86621957.99484669,
+  "plus1pct": 86621871.3686007,
+  "is_min": true
+ },
+ "fee_share": {
+  "correct": 4.1664930627890504e-05,
+  "wrong_active_only": 4.1666666666666665e-05
+ },
+ "L_own_marks_to_capital": 10000.0
+}
+arb band closed-form vs brute force: max rel diff 5.102e-07
+
+======================================================================================================================
+[USDC_WETH_030] fee-tier robustness (same pair)  tier=3000ppm  980,389 swaps  scenario=TYPICAL (arb CEX 3bp, gas median/50, noise haircut 5%)
+    [fit dyn] grid=100 stride=1 (980,389 swaps) 61 evaluated months, 50s
+    fitted f0 bp med 30.0 [30,30]  a med 0.5  b med 0.0  modal (0.003, 0.5, 0.0)
+    sim 12s   eval days 1832  reanchors static/dyn 0/0
+    LEVEL diagnostics over the evaluation window (LP = $250k):
+      REAL-FLOW(historical)    LP fee $     2,961  LP P&L $       4,506  arbvol $   0.00B  noisevol $  64.41B  arb exec         0/        0  |m|   111.3bp
+      STATIC(endogenised)      LP fee $     2,476  LP P&L $       4,023  arbvol $  38.48B  noisevol $  14.66B  arb exec   197,238/  627,330  |m|    33.5bp
+      DYNAMIC                  LP fee $     4,245  LP P&L $       5,792  arbvol $  31.42B  noisevol $  29.53B  arb exec   212,270/  427,532  |m|    62.2bp
+      calibration: endogenised-static LP fee / real historical LP fee = 0.836  (1.000 = perfectly calibrated)
+    static-arm counterfactual vs REAL pool path: median |log gap| 7.50e-04, daily-logret corr 0.9915
+  HEADLINE dyn-static [TYPICAL]              n= 1832  Sharpe +11.86 [+10.10,+15.05]  PF 520.316 [214.114,2634.325]  PASS
+    BRUTAL margin (Sharpe lo>0.5 & PF lo>1.5): PASS
+    losing days 32/1832 (1.75%)  worst day $-1.93
+    net $+1,769 over 1832 days = +3.525%/yr on $250k (fee +1,769, inventory +0)
+    mean realised fee: arb side 73.8bp, noise side 10.4bp (static 30bp)  |  LP share of active liquidity 1.461e-05
+    2021: n=121 net     +158.6 (+1.586% of $250k) Sharpe +20.49 PF 1000000.000  [fee    +158.5 | inv       +0.1]
+    2022: n=365 net     +545.3 (+5.453% of $250k) Sharpe +12.34 PF 1849.802  [fee    +545.1 | inv       +0.2]
+    2023: n=364 net     +149.5 (+1.495% of $250k) Sharpe +16.16 PF 164.600  [fee    +149.4 | inv       +0.2]
+    2024: n=366 net     +339.3 (+3.393% of $250k) Sharpe +11.01 PF 14400.992  [fee    +339.4 | inv       -0.1]
+    2025: n=365 net     +394.7 (+3.947% of $250k) Sharpe +14.60 PF 205.530  [fee    +394.8 | inv       -0.1]
+    2026: n=251 net     +181.6 (+1.816% of $250k) Sharpe +12.71 PF 743.934  [fee    +181.6 | inv       -0.1]
+  fluke (drop 2022)                          n= 1467  Sharpe +12.57 [ +9.95,+16.69]  PF 394.283 [150.151,2556.131]  PASS

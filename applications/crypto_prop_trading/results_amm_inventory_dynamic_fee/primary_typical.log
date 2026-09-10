@@ -1,0 +1,106 @@
+run_utc=2026-09-10T00:58:29.045063+00:00
+CAPITAL=$250,000  tau=60s  f_min/f_max=1/100bp  KCAP=3.0  boot B=5000 L=30 seed=20260910
+Binance spot VIP-0 / Regular User, fetched from binance.com/en/fee/schedule on 2026-09-10: maker 0.100% / taker 0.100%; with BNB 25% discount 0.07500%/0.07500%.
+
+======================================================================================================================
+BUG HARNESS
+======================================================================================================================
+{
+ "postswap_convention_token0in_lowers_sqrtp": 0.9997602723306324,
+ "postswap_convention_token1in_raises_sqrtp": 0.999958209267095,
+ "cpmm_update_relerr_median": 1.4807287997326342e-16,
+ "cpmm_update_relerr_p99": 8.117067431694541e-06,
+ "cpmm_update_relerr_max": 0.003930202392502589,
+ "ext_bar_is_last_closed": {
+  "one_second_before_close": 1.0,
+  "exactly_at_close": 1.0,
+  "one_second_after": 1.0,
+  "staleness_s": [
+   59.0,
+   0.0,
+   1.0,
+   59.0
+  ]
+ },
+ "arb_band_max_rel_diff": 5.102238068515268e-07,
+ "band_widens_with_cex_cost": true,
+ "band_widens_with_pool_fee": true,
+ "V_minimised_at_s_ext": {
+  "at_ext": 86617583.369424,
+  "minus1pct": 86621957.99484669,
+  "plus1pct": 86621871.3686007,
+  "is_min": true
+ },
+ "fee_share": {
+  "correct": 4.1664930627890504e-05,
+  "wrong_active_only": 4.1666666666666665e-05
+ },
+ "L_own_marks_to_capital": 250000.0
+}
+arb band closed-form vs brute force: max rel diff 5.102e-07
+
+======================================================================================================================
+[USDC_WETH_005] PRIMARY  tier=500ppm  11,599,763 swaps  scenario=TYPICAL (arb CEX 3bp, gas median/50, noise haircut 5%)
+    [fit dyn] grid=100 stride=6 (1,933,294 swaps) 61 evaluated months, 146s
+    fitted f0 bp med 30.0 [30,30]  a med 0.5  b med 0.0  modal (0.003, 0.5, 0.0)
+    sim 231s   eval days 1832  reanchors static/dyn 0/0
+    LEVEL diagnostics over the evaluation window (LP = $250k):
+      REAL-FLOW(historical)    LP fee $    66,086  LP P&L $     104,488  arbvol $   0.00B  noisevol $ 576.29B  arb exec         0/        0  |m|   158.6bp
+      STATIC(endogenised)      LP fee $    65,285  LP P&L $     103,818  arbvol $ 304.77B  noisevol $ 268.17B  arb exec 1,838,829/5,411,986  |m|    15.1bp
+      DYNAMIC                  LP fee $   481,468  LP P&L $     519,997  arbvol $ 286.29B  noisevol $ 273.45B  arb exec 2,078,360/5,527,023  |m|    72.7bp
+      calibration: endogenised-static LP fee / real historical LP fee = 0.988  (1.000 = perfectly calibrated)
+    static-arm counterfactual vs REAL pool path: median |log gap| 5.33e-04, daily-logret corr 0.9902
+  HEADLINE dyn-static [TYPICAL]              n= 1832  Sharpe +13.19 [+11.21,+16.67]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+    BRUTAL margin (Sharpe lo>0.5 & PF lo>1.5): PASS
+    losing days 0/1832 (0.00%)  worst day $+1.62   <-- PF DEGENERATE (no losing day): the series is near-deterministic, PF is meaningless
+    net $+416,178 over 1832 days = +33.167%/yr on $250k (fee +416,183, inventory -4)
+    mean realised fee: arb side 67.1bp, noise side 3.3bp (static 5bp)  |  LP share of active liquidity 2.087e-04
+    2021: n=121 net  +30,802.4 (+12.321% of $250k) Sharpe +26.06 PF 1000000.000  [fee +30,804.5 | inv       -2.1]
+    2022: n=365 net +132,638.6 (+53.055% of $250k) Sharpe +14.12 PF 1000000.000  [fee +132,643.5 | inv       -4.9]
+    2023: n=364 net  +39,223.5 (+15.689% of $250k) Sharpe +13.89 PF 1000000.000  [fee +39,222.6 | inv       +0.9]
+    2024: n=366 net  +75,659.3 (+30.264% of $250k) Sharpe +11.41 PF 1000000.000  [fee +75,659.6 | inv       -0.4]
+    2025: n=365 net  +97,979.6 (+39.192% of $250k) Sharpe +17.74 PF 1000000.000  [fee +97,899.2 | inv      +80.4]
+    2026: n=251 net  +39,875.1 (+15.950% of $250k) Sharpe +15.18 PF 1000000.000  [fee +39,953.3 | inv      -78.2]
+  fluke (drop 2022)                          n= 1467  Sharpe +14.01 [+11.07,+18.25]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+    [fit placeboA] grid=100 stride=6 (1,933,294 swaps) 61 evaluated months, 145s
+  PLACEBO-A side-shuffled                    n= 1832  Sharpe +12.20 [+10.32,+15.52]  PF 5034.386 [1452.310,1000000.000]  PASS
+      net $+142,882 = +34.3% of the headline edge   fee LEVELS identical, targeting destroyed
+  PLACEBO-B time-shifted magnitude           n= 1832  Sharpe +15.02 [+12.89,+18.48]  PF 13622.705 [4019.002,1000000.000]  PASS
+      net $+308,384 = +74.1% of the headline edge   fee magnitude driven by a decorrelated swap's signal
+  ELASTIC eps=0.5                            n= 1832  Sharpe +12.97 [+10.91,+16.64]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+      net $+991,501 = +238.2% of the headline edge   noise flow responds to the fee it is charged
+  ELASTIC eps=1.0                            n= 1832  Sharpe  +8.44 [ +7.35, +9.55]  PF  4.186 [ 3.597, 4.853]  PASS
+      net $+1,918,241 = +460.9% of the headline edge   noise flow responds to the fee it is charged
+  ELASTIC eps=2.0                            n= 1832  Sharpe  +0.31 [ +0.12, +0.48]  PF  1.047 [ 1.019, 1.073]  PASS
+      net $+1,866,020 = +448.4% of the headline edge   noise flow responds to the fee it is charged
+  ELEVATED-STATIC flat 20.3bp                n= 1832  Sharpe +15.16 [+12.96,+18.70]  PF 4999.594 [1478.413,1000000.000]  PASS
+      net $+189,297 = +45.5% of headline
+  NAIVE-replay (not quotable)                n= 1832  Sharpe +14.31 [+12.26,+17.60]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+      net $+507,130 = +121.9% of endogenised
+    [fit pinned] grid=20 stride=6 (1,933,294 swaps) 61 evaluated months, 20s
+  F0-PINNED (pure asymmetry)                 n= 1832  Sharpe +15.25 [+13.17,+18.67]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+      net $+567,287 = +136.3% of the headline edge   f0 == static tier; only a,b fitted
+  ELASTIC-BOTH eps=0.5                       n= 1832  Sharpe +14.04 [+11.99,+17.25]  PF 3316.365 [1213.857,1000000.000]  PASS
+      net $+1,184,141 = +284.5% of the headline edge   toxic flow can route to a competing venue when this pool's fee rises
+  ELASTIC-BOTH eps=1.0                       n= 1832  Sharpe  +7.41 [ +6.61, +8.24]  PF  3.411 [ 3.010, 3.844]  PASS
+      net $+1,882,538 = +452.3% of the headline edge   toxic flow can route to a competing venue when this pool's fee rises
+  NO-TRADE 50/50 hold (yardstick)            n= 1832  Sharpe  -0.77 [ -1.63, +0.04]  PF  0.862 [ 0.733, 1.008]  FAIL
+      net $-75,410 = -18.1% of headline
+  FLAT-SWEEP 5bp                             n= 1832  Sharpe -14.77 [-17.65,-12.96]  PF  0.008 [ 0.001, 0.015]  FAIL
+      net $-3,180 = -0.8% of headline (fee -3,180, inv +0)
+  FLAT-SWEEP 10bp                            n= 1832  Sharpe +15.12 [+12.93,+18.71]  PF 1097.075 [325.007,1000000.000]  PASS
+      net $+59,824 = +14.4% of headline (fee +59,824, inv -0)
+  FLAT-SWEEP 20bp                            n= 1832  Sharpe +15.17 [+12.97,+18.75]  PF 4819.933 [1424.747,1000000.000]  PASS
+      net $+185,108 = +44.5% of headline (fee +185,108, inv +0)
+  FLAT-SWEEP 30bp                            n= 1832  Sharpe +15.10 [+12.95,+18.57]  PF 13947.303 [4126.947,1000000.000]  PASS
+      net $+310,443 = +74.6% of headline (fee +310,444, inv -1)
+  FLAT-SWEEP 50bp                            n= 1832  Sharpe +15.07 [+12.88,+18.61]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+      net $+559,994 = +134.6% of headline (fee +559,996, inv -2)
+  FLAT-SWEEP 100bp                           n= 1832  Sharpe +15.22 [+13.15,+18.68]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+      net $+1,180,893 = +283.7% of headline (fee +1,180,887, inv +6)
+  SENS fmin=0.1bp,fmax=300bp                 n= 1832  Sharpe +11.04 [ +9.17,+14.77]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+  SENS fmin=2bp,fmax=50bp                    n= 1832  Sharpe +14.97 [+12.92,+18.33]  PF 10845.632 [3207.166,1000000.000]  PASS
+  SENS tau x5 (300s proxy)                   n= 1832  Sharpe +13.19 [+11.21,+16.67]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+  SENS tau x0.5                              n= 1832  Sharpe +13.19 [+11.21,+16.67]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+  SENS KCAP=1                                n= 1832  Sharpe +14.00 [+12.11,+17.08]  PF 1363.354 [419.553,1000000.000]  PASS
+  SENS KCAP=10                               n= 1832  Sharpe +13.26 [+11.28,+16.71]  PF 1000000.000 [1000000.000,1000000.000]  PASS

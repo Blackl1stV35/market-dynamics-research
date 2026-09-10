@@ -1,0 +1,40 @@
+====================================================================================================================
+MODEL-ERROR SELECTION BIAS -- does the JIT rule preferentially pick swaps the model misprices?
+RUN: 2026-09-10 05:35:15 UTC
+====================================================================================================================
+
+[1] IS THE SELECTION CORRELATED WITH MODEL ERROR?
+--------------------------------------------------------------------------------------------------------------------
+  single-active-range error |s_hat/s_post - 1|
+      ALL 3,129,787 candidate swaps : p50=7.772e-16  p90=2.582e-06  p99=1.825e-04
+      the 395,133 SELECTED swaps      : p50=1.845e-09  p90=1.271e-05  p99=5.196e-04
+      swaps with error > 1e-06:  22.26% of selected positions but   68.81% of the net P&L
+      swaps with error > 1e-04:   3.62% of selected positions but   32.45% of the net P&L
+      swaps with error > 1e-03:   0.54% of selected positions but   12.96% of the net P&L
+
+[2] GATE RESTRICTED TO SWAPS THE MODEL ACTUALLY PRICES CORRECTLY
+--------------------------------------------------------------------------------------------------------------------
+  (diagnostic only -- the tol filter uses s_post and is therefore NOT tradeable)
+  tol= none kappa=0.00                               n= 1951  Sharpe   +0.83 [  +0.66,  +2.83]  PF    7.143 [  1.914,  19.058]  PASS  BRUTAL-PASS
+        trades=395,133  net $    30,385,216   fluke PASS   clears_bar(4+5)=True
+  tol= none kappa=0.50                               n= 1951  Sharpe   -0.07 [  -9.08,  +0.69]  PF    0.908 [  0.122,   2.710]  FAIL  brutal-fail
+        trades=395,133  net $    -1,348,785   fluke FAIL   clears_bar(4+5)=False
+  tol=1e-03 kappa=0.00                               n= 1951  Sharpe   +0.76 [  +0.59,  +2.52]  PF    6.252 [  1.449,  17.279]  PASS  brutal-fail
+        trades=393,819  net $    27,660,027   fluke PASS   clears_bar(4+5)=True
+  tol=1e-03 kappa=0.50                               n= 1951  Sharpe   -0.14 [ -10.60,  +0.65]  PF    0.833 [  0.087,   2.566]  FAIL  brutal-fail
+        trades=393,819  net $    -2,509,824   fluke FAIL   clears_bar(4+5)=False
+  tol=1e-04 kappa=0.00                               n= 1951  Sharpe   +0.69 [  +0.20,  +2.13]  PF    5.248 [  1.076,  14.962]  PASS  brutal-fail
+        trades=384,360  net $    23,623,529   fluke FAIL   clears_bar(4+5)=False
+  tol=1e-04 kappa=0.50                               n= 1951  Sharpe   -0.21 [ -11.61,  +0.62]  PF    0.762 [  0.063,   2.380]  FAIL  brutal-fail
+        trades=384,360  net $    -3,530,119   fluke FAIL   clears_bar(4+5)=False
+  tol=1e-06 kappa=0.00                               n= 1951  Sharpe   +0.55 [  -2.25,  +1.13]  PF    3.505 [  0.493,  10.398]  FAIL  brutal-fail
+        trades=316,990  net $    12,911,737   fluke FAIL   clears_bar(4+5)=False
+  tol=1e-06 kappa=0.50                               n= 1951  Sharpe   -0.35 [ -12.88,  +0.55]  PF    0.647 [  0.032,   2.084]  FAIL  brutal-fail
+        trades=316,990  net $    -4,065,839   fluke FAIL   clears_bar(4+5)=False
+
+READING
+--------------------------------------------------------------------------------------------------------------------
+  If the kappa=0 'paper setting' PASS -- the single arm of the whole study that cleared -- shrinks
+  sharply as the model-error tolerance tightens, then the apparent JIT edge is substantially an
+  artifact of the single-active-range approximation overstating price impact on exactly the large
+  multi-tick swaps the rule selects, and no amount of cost tuning would recover it.

@@ -1,0 +1,68 @@
+==================================================================================================================
+JIT LIQUIDITY -- ADVERSARIAL DIAGNOSTICS (D1 negative control, D2 noise-independent mark)
+RUN: 2026-09-10 05:28:24 UTC
+==================================================================================================================
+
+[D1] PRE-REGISTERED NEGATIVE CONTROL: USDC/USDT 0.01% (pegged pair, edge should be ~0)
+------------------------------------------------------------------------------------------------------------------
+  candidate swaps: 369,383
+  pool price / Binance USDC-per-USDT reference - 1  (the basis the P&L marks across):
+      p1=    -39.6 bp   p50=     -0.1 bp   p99=     +9.7 bp   |dev|>100bp: 0.867%
+      rows where the USDCUSDT reference fell back to the hard-coded pe=1.0 sentinel: 67,744 (18.340%)
+  selected 4,222 positions, net $158,336,231  -> mean $37,503 PER POSITION on a $250,000 budget (15.00% of capital per trade)
+      selected-set |basis| at decision: p50=21.6 bp  p90=116.6 bp  max=1,180 bp
+      selected-set swap notional      : p50=$282,701  p90=$1,995,135  max=$36,017,673
+      TOP 5 DAYS by net P&L (of 319 trading days):
+        2025-03-12  net $     27,714,545   n=   6   =  17.5% of the whole control's P&L
+        2026-06-29  net $      8,922,773   n=   9   =   5.6% of the whole control's P&L
+        2025-06-29  net $      7,531,511   n=   1   =   4.8% of the whole control's P&L
+        2024-08-22  net $      6,571,183   n=   1   =   4.2% of the whole control's P&L
+        2025-07-23  net $      5,726,637   n=   1   =   3.6% of the whole control's P&L
+      -> top 5 days = 35.7% of the pegged-pair control's entire P&L.
+  NEG CONTROL, mark=+60s (no shared noise) net $  158,234,484 n= 1759  Sharpe   +2.12 [  +1.65,  +3.57]  PF 88703815.721 [1000000.000,119673765.330]  PASS  BRUTAL-PASS
+  NEG CONTROL, mark=+300s (no shared noise) net $  158,230,368 n= 1759  Sharpe   +2.12 [  +1.65,  +3.57]  PF 2170311.581 [540744.292,3038283.268]  PASS  BRUTAL-PASS
+  READING: the pegged-pair control's P&L is a POOL-vs-CEX BASIS harvest, concentrated in depeg
+  episodes, selected on a stale reference -- not a JIT fee/impact edge.  It is the same positive
+  bias channel that inflates every other pool, which is why the control 'passes'.  A control that
+  passes invalidates the PASSING arms of the main run, not the failing gate.
+
+[D2] FULL GATE RE-RUN ON MARKS THAT SHARE NO NOISE WITH THE DECISION PRICE
+------------------------------------------------------------------------------------------------------------------
+  The gate mark INTERP still carries ~50% of the decision bar's noise, so `net_ex>0` selects a
+  mechanically favourable slice of it.  mark=+60s / +300s share none.  This is reject-direction.
+  mark= INTERP (GATE MARK) kappa=0.00 $250,000       n= 1951  Sharpe   +0.83 [  +0.67,  +2.83]  PF    7.143 [  1.888,  18.948]  PASS  BRUTAL-PASS
+        net $    30,385,216   fluke(drop best yr) PASS   clears_bar(4+5)=True
+  mark= INTERP (GATE MARK) kappa=0.50 $250,000       n= 1951  Sharpe   -0.07 [  -9.02,  +0.68]  PF    0.908 [  0.124,   2.680]  FAIL  brutal-fail
+        net $    -1,348,785   fluke(drop best yr) FAIL   clears_bar(4+5)=False
+  mark=     60 (clean    ) kappa=0.00 $250,000       n= 1951  Sharpe   +0.35 [  -4.30,  +0.92]  PF    1.789 [  0.320,   5.139]  FAIL  brutal-fail
+        net $    12,773,980   fluke(drop best yr) FAIL   clears_bar(4+5)=False
+  mark=     60 (clean    ) kappa=0.50 $250,000       n= 1951  Sharpe   -1.03 [ -13.16,  +0.18]  PF    0.376 [  0.023,   1.220]  FAIL  brutal-fail
+        net $   -18,960,021   fluke(drop best yr) FAIL   clears_bar(4+5)=False
+  mark=    300 (clean    ) kappa=0.00 $250,000       n= 1951  Sharpe   +0.27 [  -5.32,  +0.87]  PF    1.554 [  0.266,   4.506]  FAIL  brutal-fail
+        net $    10,016,486   fluke(drop best yr) FAIL   clears_bar(4+5)=False
+  mark=    300 (clean    ) kappa=0.50 $250,000       n= 1951  Sharpe   -1.18 [ -12.45,  +0.12]  PF    0.345 [  0.021,   1.129]  FAIL  brutal-fail
+        net $   -21,717,516   fluke(drop best yr) FAIL   clears_bar(4+5)=False
+  READING: the kappa=0 'paper setting' PASS is the only arm of the whole study that clears, and it
+  clears ONLY on the mark that shares noise with the decision.  On a mark the decision never saw,
+  even the monopolist-JIT arm fails brutal mode -- so the candidate's apparent edge is not merely
+  competed away by the bundle auction, a large part of it was never there.
+
+[D3] USDT/WETH 0.05% -- the only pool that BRUTAL-PASSED at the gate cell (net +$33.6M).
+------------------------------------------------------------------------------------------------------------------
+  It is a robustness pool, not the pre-registered primary, but a brutal-pass anywhere has to be
+  attacked rather than quietly banked.  Same three attacks: clean mark, fluke window, placebo.
+  mark= INTERP (GATE MARK) kappa=0.50 $250,000       n= 1950  Sharpe   +2.43 [  +1.40,  +3.56]  PF    9.063 [  3.744,  16.060]  PASS  BRUTAL-PASS
+        net $    33,612,234   fluke(drop best yr) PASS   clears_bar(4+5)=True
+      2021: days=239 trades=   6930 net    +1,437,978 (  +575.2% of capital) Sharpe   +7.15 PF   11.212
+      2022: days=365 trades=  16075 net   +21,792,108 ( +8716.8% of capital) Sharpe   +6.41 PF  113.013
+      2023: days=365 trades=  10051 net      +342,760 (  +137.1% of capital) Sharpe   +1.19 PF    1.655
+      2024: days=366 trades=  21470 net    +2,811,891 ( +1124.8% of capital) Sharpe   +0.85 PF    3.315
+      2025: days=365 trades=  44280 net    +1,697,075 (  +678.8% of capital) Sharpe   +0.94 PF    1.920
+      2026: days=250 trades=   6347 net    +5,530,422 ( +2212.2% of capital) Sharpe   +2.19 PF   22.975
+  mark=     60 (clean    ) kappa=0.50 $250,000       n= 1950  Sharpe   +2.09 [  +0.91,  +3.23]  PF    4.805 [  1.925,   8.487]  PASS  BRUTAL-PASS
+        net $    29,031,736   fluke(drop best yr) FAIL   clears_bar(4+5)=False
+  mark=    300 (clean    ) kappa=0.50 $250,000       n= 1950  Sharpe   +2.06 [  +0.88,  +3.19]  PF    4.634 [  1.855,   8.048]  PASS  BRUTAL-PASS
+        net $    28,579,086   fluke(drop best yr) FAIL   clears_bar(4+5)=False
+  placebo baseline (kappa=0, gate mark): trades=105,153 net $77,151,107
+  placebo survival: A2_label_shuffle=+68.23%, A_matched=-0.73%, B_blind_250k=-15.71%, B_blind_1000k=+12.04%
+  -> largest surviving fraction +68.23% (gate-8 threshold is 15%)

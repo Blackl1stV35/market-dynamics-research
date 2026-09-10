@@ -1,0 +1,201 @@
+====================================================================================================
+CANDIDATE: Aggregate Deposit/Borrow Fragility Metric as a Forced-Selling Short Signal
+SOURCE   : Bertomeu, Martin & Sall, 'Measuring DeFi Risk', arXiv:2609.07902v1 (2026-09-07)
+           risk-measurement paper; the directional SHORT overlay is OUR extension.
+RUN      : 2026-09-10T07:48:58.561168+00:00
+====================================================================================================
+PRE-REGISTRATION (frozen before any P&L):
+  Q_ENTER            = 90
+  Q_EXIT             = 50
+  H_HOLD             = 10
+  H_SENS             = [5, 20]
+  K_DELTA            = [1, 7]
+  MIN_HIST           = 180
+  STALENESS_CAP_D    = 7
+  DECISION_LAG_D     = 0
+  TIERS              = [50000, 250000, 1000000, 5000000, 25000000]
+  GATE_TIER          = 250000
+  HEADLINE_ARM       = A_PANEL_RI_ETH
+  HEADLINE_SCENARIO  = TYPICAL
+  HEADLINE_METRIC    = RI
+  BOOT_L             = 20
+  BOOT_B             = 5000
+  SEED               = 20260910
+  PLACEBO_N          = 2000
+  OOS                = calendar year
+
+[1] REAL on-chain Aave v3 reserve config: 67 reserves, block 25945011 (2026-09-10T05:50:59+00:00), cross-checked Pool.getConfiguration == PoolDataProvider.getReserveConfigurationData.
+    tau(WETH)=0.83  tau(WBTC)=0.78  pi(WETH)=0.050000000000000044
+    BUG-CLASS [G]: this is a POINT-IN-TIME read applied to the whole history. A uniform-tau sensitivity (percentile-rank-identical by construction) is run below.
+
+[2] Market data (Binance, real):
+    ETHUSDT: perp 00:00 opens 2021-01-01..2026-09-10 (2079d); funding 6238 settlements 2020-12-31..2026-09-10; depth 1337 days
+    BTCUSDT: perp 00:00 opens 2021-01-01..2026-09-10 (2079d); funding 6238 settlements 2020-12-31..2026-09-10; depth 1336 days
+    measured Roll half-spreads (REUSED AS DATA, problem7 cost_model.json): ETH 2.339 bp, BTC 1.254 bp
+    ETHUSDT 1%-band depth (USD): median bid 57,535,979 / p5-intraday median 45,882,367  -> impact on 250k at median depth = 0.217 bp
+    BTCUSDT 1%-band depth (USD): median bid 132,916,574 / p5-intraday median 102,438,049  -> impact on 250k at median depth = 0.094 bp
+
+[3] BUG-CLASS [C] funding sign. ETHUSDT funding rate is POSITIVE on 84.2% of settlements (mean 1.055 bp/8h = 11.56%/yr). Convention implemented: a SHORT RECEIVES +rate*notional. A permanently-short position therefore EARNS carry on average -- this is a construction-side positive bias and is isolated explicitly in the placebo block.
+
+[4] Signal construction.
+    BUG-CLASS [D] DeFiLlama net-vs-gross pin: verdict = NET (D_j = tvl_j + borrowed_j)
+      WETH  n=1310  (tvl+borrowed)/S_onchain=1.0139   tvl/S_onchain=0.1734   B_llama/B_onchain=1.0188
+      USDC  n=1309  (tvl+borrowed)/S_onchain=0.9991   tvl/S_onchain=0.1382   B_llama/B_onchain=0.9997
+      USDT  n=1302  (tvl+borrowed)/S_onchain=0.9979   tvl/S_onchain=0.1962   B_llama/B_onchain=0.9974
+      DAI   n=1310  (tvl+borrowed)/S_onchain=1.0000   tvl/S_onchain=0.1676   B_llama/B_onchain=0.9995
+    on-chain panel: block-time offset from the labelled date = 22.970..23.016 h (mean 22.994) -> BUG-CLASS [B] CONFIRMED: the label is 00:00 but the read is ~23:00 of the SAME day. Entry is at date+1 00:00 UTC (1 h later).
+    BUG-CLASS [A] ok=False rows: 2598 are PRE-LAUNCH (market not deployed yet) and 0 are post-launch gaps; forward-filled rows actually used = 0.
+      aave_v3_DAI        first_ok 2023-02-06  ok_days  1310  post-launch gaps 0
+      aave_v3_USDC       first_ok 2023-02-06  ok_days  1310  post-launch gaps 0
+      aave_v3_USDT       first_ok 2023-02-13  ok_days  1303  post-launch gaps 0
+      aave_v3_WETH       first_ok 2023-02-06  ok_days  1310  post-launch gaps 0
+      compound_v3_USDC   first_ok 2023-02-06  ok_days  1310  post-launch gaps 0
+      compound_v3_USDT   first_ok 2024-07-06  ok_days   794  post-launch gaps 0
+      compound_v3_WETH   first_ok 2023-02-06  ok_days  1310  post-launch gaps 0
+      euler_v2_USDC      first_ok 2025-09-25  ok_days   348  post-launch gaps 0
+      fluid_USDC         first_ok 2024-02-19  ok_days   932  post-launch gaps 0
+      fluid_USDT         first_ok 2024-02-19  ok_days   932  post-launch gaps 0
+      sparklend_DAI      first_ok 2023-03-29  ok_days  1259  post-launch gaps 0
+      sparklend_USDT     first_ok 2023-10-19  ok_days  1055  post-launch gaps 0
+      sparklend_WETH     first_ok 2023-03-29  ok_days  1259  post-launch gaps 0
+    PANEL R_I  : n=1310  min 1.441  median 5.988  max 335.210
+    PANEL R_II : min 1.250  median 5.193  max 290.745
+    NOTE (fidelity, stated before any P&L): the on-chain panel's UNPEGGED side is WETH ONLY (no wstETH/WBTC/LINK reserves are in it), so sum_{j>0}(D_j-B_j) is far smaller than the paper's own basket and R_I sits well above 1 throughout. The DeFiLlama arms carry the FULL basket and are the paper-faithful reconstruction; both are reported.
+    C_LLAMA_AAVE_ETH         2023-01-25..2026-09-10 n=1325  R_I min 0.152 med 0.390 max 0.679
+    C2_LLAMA_AAVE_COMP_ETH   2023-01-25..2026-09-10 n=1325  R_I min 0.267 med 0.410 max 0.681
+    D_LLAMA_ALLCHAIN         2022-03-14..2026-09-10 n=1642  R_I min 0.000 med 0.409 max 5.901
+    BUG-CLASS [E]: DeFiLlama revises history retroactively when adapters change, so these are NOT point-in-time vintages. That is a genuine look-ahead channel and is exactly why the llama arms are SECONDARY and the on-chain panel is the headline.
+
+[5] ARM RESULTS -- TYPICAL costs, gate tier $250 000, SHORT.
+    (g4 = rigor gate 4: Sharpe CI low > 0 AND trade-PF CI low > 1.0)
+    (g7 = BRUTAL gate 7: Sharpe CI low > 0.5 AND trade-PF CI low > 1.5)
+  A_PANEL_RI_ETH                           Sh  -0.01 CI[ -1.05,  0.90] | trPF   0.99 CI[ 0.48,   2.18] n= 45/ 45cl | dPF  1.00 CI[0.78, 1.24] | g4 fail g7 fail
+      HEADLINE/GATE: on-chain panel R_I (eq 2.3) -> short ETH perp
+      span 2023-08-06..2026-09-08  1130d  time-in-mkt  39.7%  ann.ret  -0.34%  P&L decomposition: price +1,602 / funding +13,523 / cost -17,735 = net -2,611 USD
+  A2_PANEL_RII_ETH                         Sh  -0.01 CI[ -1.05,  0.90] | trPF   0.99 CI[ 0.48,   2.18] n= 45/ 45cl | dPF  1.00 CI[0.78, 1.24] | g4 fail g7 fail
+      secondary metric R_II (eq 2.5)
+      span 2023-08-06..2026-09-08  1130d  time-in-mkt  39.7%  ann.ret  -0.34%  P&L decomposition: price +1,602 / funding +13,523 / cost -17,735 = net -2,611 USD
+  B_PANEL_dRI_k1                           Sh  -0.39 CI[ -1.51,  0.79] | trPF   0.84 CI[ 0.52,   1.31] n=132/132cl | dPF  0.88 CI[0.62, 1.28] | g4 fail g7 fail
+      secondary: 1-day change in R_I
+      span 2023-08-07..2026-09-08  1129d  time-in-mkt  20.8%  ann.ret -12.17%  P&L decomposition: price -52,455 / funding +11,013 / cost -52,659 = net -94,101 USD
+  B_PANEL_dRI_k7                           Sh  -0.05 CI[ -1.22,  1.11] | trPF   0.96 CI[ 0.42,   2.22] n= 45/ 45cl | dPF  0.99 CI[0.70, 1.37] | g4 fail g7 fail
+      secondary: 7-day change in R_I
+      span 2023-08-13..2026-09-08  1123d  time-in-mkt  26.4%  ann.ret  -1.77%  P&L decomposition: price -8,219 / funding +12,923 / cost -18,301 = net -13,596 USD
+  C_LLAMA_AAVE_ETH                         Sh  -0.41 CI[ -1.49,  0.63] | trPF   0.80 CI[ 0.46,   1.46] n= 73/ 73cl | dPF  0.92 CI[0.74, 1.13] | g4 fail g7 fail
+      secondary: DeFiLlama Aave v3 Ethereum, FULL basket
+      span 2023-07-28..2026-09-09  1140d  time-in-mkt  63.6%  ann.ret -22.13%  P&L decomposition: price -168,469 / funding +25,452 / cost -29,771 = net -172,789 USD
+  C2_LLAMA_AAVE_COMP_ETH                   Sh  -0.23 CI[ -1.38,  0.83] | trPF   0.86 CI[ 0.41,   1.72] n= 55/ 55cl | dPF  0.95 CI[0.74, 1.20] | g4 fail g7 fail
+      secondary: Aave v3 + Compound v3 Ethereum (closest to the paper's own sample)
+      span 2023-07-25..2026-09-09  1143d  time-in-mkt  48.1%  ann.ret -10.88%  P&L decomposition: price -76,338 / funding +14,049 / cost -22,922 = net -85,211 USD
+  D_LLAMA_ALLCHAIN_BTC                     Sh   0.55 CI[  0.40,  0.90] | trPF    inf CI[  inf,    inf] n=  1/  1cl | dPF  3.03 CI[2.53,  inf] | g4 fail g7 fail [n<MIN_TRADES: NOT gradeable]
+      secondary: all-chain Aave v3 aggregate -> short BTC
+      span 2022-09-11..2026-09-09  1460d  time-in-mkt   0.7%  ann.ret  +3.25%  P&L decomposition: price +32,441 / funding +353 / cost -317 = net +32,477 USD
+  D2_LLAMA_ALLCHAIN_ETH                    Sh   0.74 CI[  0.07,  1.00] | trPF    inf CI[  inf,    inf] n=  1/  1cl | dPF  3.57 CI[1.20,  inf] | g4 fail g7 fail [n<MIN_TRADES: NOT gradeable]
+      secondary: all-chain aggregate -> short ETH (longest span, adds a partial 2022 bucket)
+      span 2022-09-11..2026-09-09  1460d  time-in-mkt   0.7%  ann.ret  +6.57%  P&L decomposition: price +69,225 / funding -3,176 / cost -378 = net +65,671 USD
+
+[5b] STRUCTURAL NOTES (each re-derived independently in defi_aggregate_fragility_diagnostics.py).
+     R_II/R_I on the panel is a CONSTANT 0.867350 (spread 2.61e-14) = tau_WETH*(1+pi_stable) = 0.867350. With a single unpegged coin and a single stable-side pi, eq (2.5) is an exact positive scalar multiple of eq (2.3), so their percentile ranks -- and hence the signals -- are IDENTICAL. Arms A and A2 being byte-identical is that identity, not a copy/paste bug.
+     Exit reasons: 44 of 45 positions (98%) exit on the H=10 time stop; mean duration 9.98 d. R_I trends up so strongly that it almost never falls back below its own EXPANDING 50th percentile inside the holding window, so the pre-registered mean-reversion exit is effectively inert and the rule degenerates to a fixed 10-day short.
+     Absolute-threshold reading of the paper: R_I > 1 means current prices already trigger. Panel R_I is in [1.44, 335.21] -- above 1 on 100% of days -- while the paper-faithful full-basket llama arm never exceeds 0.681. An absolute-threshold version of the overlay would therefore be always-on in one arm and never-on in the other; only the pre-registered RELATIVE (expanding-percentile) form is testable at all.
+     All-chain llama arm data-onboarding artefact: 3 of its first 79 days have essentially no recognised stable borrow (adapters not yet written for most chains), so its expanding q90 is set by an onboarding artefact rather than by real fragility. Arms D/D2 are reported but are NOT usable evidence, and they also fail the MIN_TRADES=10 validity guard (1 trade each).
+
+[6] OOS by calendar year -- HEADLINE arm, TYPICAL, $250k.
+    Span is 3.1 trading years after the 180-day expanding-window warm-up, so the buckets are 2023 (PARTIAL, from the warm-up end), 2024, 2025, 2026 (PARTIAL, to the data end). 2 of 4 buckets are partial. The all-chain llama arm (D2) adds a partial 2022 bucket and is reported for that reason.
+    2023  2023-08-06..2023-12-31   148d  trades   5  ret   -3.61%  Sharpe  -0.44  dailyPF  0.90  tradePF   0.63
+    2024  2024-01-01..2024-12-31   366d  trades  14  ret  +14.03%  Sharpe  +0.36  dailyPF  1.09  tradePF   1.27
+    2025  2025-01-01..2025-12-31   365d  trades  19  ret   -8.99%  Sharpe  -0.16  dailyPF  0.97  tradePF   0.90
+    2026  2026-01-01..2026-09-08   251d  trades   7  ret   -2.48%  Sharpe  -0.10  dailyPF  0.97  tradePF   0.90
+    D2_LLAMA_ALLCHAIN_ETH (longest span):
+    2022  2022-09-11..2022-12-31   112d  trades   1  ret  +26.27%  Sharpe  +2.70  tradePF    inf
+    2023  2023-01-01..2023-12-31   365d  trades   0  ret   +0.00%  Sharpe   +nan  tradePF    nan
+    2024  2024-01-01..2024-12-31   366d  trades   0  ret   +0.00%  Sharpe   +nan  tradePF    nan
+    2025  2025-01-01..2025-12-31   365d  trades   0  ret   +0.00%  Sharpe   +nan  tradePF    nan
+    2026  2026-01-01..2026-09-09   252d  trades   0  ret   +0.00%  Sharpe   +nan  tradePF    nan
+
+[7] FLUKE-WINDOW CHECK (rigor gate 5) -- HEADLINE arm.
+    NOTE: the paper's own motivating episode is mid-2021, which is BEFORE every data series available here begins. This test therefore cannot reproduce the authors' headline event and is genuinely out-of-sample relative to their evidence.
+  drop best year (2024)                    Sh  -0.16 CI[ -1.54,  0.99] | trPF   0.88 CI[ 0.32,   2.38] n= 31/ 31cl | dPF  0.96 CI[0.70, 1.28] | g4 fail g7 fail
+  drop best trade-cluster                  Sh  -0.17 CI[ -1.21,  0.77] | trPF   0.87 CI[ 0.41,   1.87] n= 44/ 44cl | dPF  0.96 CI[0.75, 1.20] | g4 fail g7 fail
+
+[8] MANDATORY DEGENERACY ARMS (run alongside, not after).
+  (a) raw utilization U_t = B/D            Sh  -0.70 CI[ -1.73,  0.42] | trPF   0.61 CI[ 0.26,   1.50] n= 43/ 43cl | dPF  0.85 CI[0.66, 1.11] | g4 fail g7 fail
+      time-in-mkt  37.0%  ann -24.20%  price -201,028 / funding +30,749
+      DIFF (headline - control): Sharpe  +0.58 CI[ -0.46, +1.49]  -> CI crosses zero: NO incremental information
+  (b) 7d deposit growth dD_t               Sh  -0.93 CI[ -1.87,  0.06] | trPF   0.23 CI[ 0.05,   1.05] n= 13/ 13cl | dPF  0.63 CI[0.40, 1.03] | g4 fail g7 fail
+      time-in-mkt   7.9%  ann -15.76%  price -125,559 / funding +9,935
+      DIFF (headline - control): Sharpe  +0.36 CI[ -0.54, +1.19]  -> CI crosses zero: NO incremental information
+  (c) 7d price trend (short after a rally) Sh  -0.60 CI[ -1.63,  0.48] | trPF   0.60 CI[ 0.24,   1.61] n= 29/ 29cl | dPF  0.82 CI[0.60, 1.18] | g4 fail g7 fail
+      time-in-mkt  18.2%  ann -14.19%  price -114,603 / funding +17,154
+      DIFF (headline - control): Sharpe  +0.32 CI[ -0.63, +1.18]  -> CI crosses zero: NO incremental information
+  (d) unconditional ALWAYS-SHORT           Sh  -0.36 CI[ -1.52,  0.72] | trPF   0.00 CI[ 0.00,   0.00] n=  1/  1cl | dPF  0.95 CI[0.79, 1.11] | g4 fail g7 fail [n<MIN_TRADES: NOT gradeable]
+      ann -23.84%  price -241,710 / funding +57,576 / cost -378
+      exposure-matched always-short (scaled to the headline's 39.7% time-in-market): -9.47% ann. vs headline -0.34%
+
+[8b] UNDERLYING-HYPOTHESIS TEST (rule-free).
+     The trading rule bundles the metric with a percentile trigger, a holding period and costs. This tests the ECONOMIC THESIS on its own: if system-wide over-leverage precedes deleveraging-driven forced selling, then a HIGH fragility reading must predict a LOWER forward return. Spearman rank correlation between F_t and the forward 10-day perp return (entry at t+1 open, exit at t+1+H open), with a block bootstrap over the same 20-day blocks. A NEGATIVE correlation supports the thesis.
+     PANEL R_I (headline metric)            rho -0.0020 CI[-0.1571,+0.1495]  n=1122  fwd10d mean: top-decile  +0.76% vs rest  +0.89%  (no support: CI includes 0 or is positive)
+     LLAMA aave-v3 ETH R_I (full basket)    rho -0.0372 CI[-0.2040,+0.1403]  n=1131  fwd10d mean: top-decile  +0.87% vs rest  +0.82%  (no support: CI includes 0 or is positive)
+     LLAMA aave+comp ETH R_I                rho -0.0211 CI[-0.1920,+0.1670]  n=1134  fwd10d mean: top-decile  +1.27% vs rest  +0.60%  (no support: CI includes 0 or is positive)
+     PANEL utilization U_t (control)        rho +0.0024 CI[-0.1622,+0.1351]  n=1122  fwd10d mean: top-decile  +0.88% vs rest  +0.85%  (no support: CI includes 0 or is positive)
+
+[9] BRUTAL GATE 8 -- MANDATORY PLACEBO / MECHANICAL-CONSTRUCTION CHECK.
+    Construction-bias audit FIRST: this P&L is a directional perp short with real costs, so it is NOT non-negative by construction. The one genuine construction-side positive bias is FUNDING: a short RECEIVES funding whenever the rate is positive, which it is most of the time. Any always-short exposure therefore earns carry regardless of signal. Three placebos below isolate exactly that.
+    headline ann. return                       -0.34%   Sharpe -0.008
+    P1 random-entry placebo   (2000 reps)  median  -10.09%  mean   -9.55%  p95  +19.38%   empirical p = 0.2965
+       -> artifact fraction = 100.0%
+    P2 circular-shift placebo (500 reps)  median   -5.98%  mean   -6.36%  p95  +15.49%   empirical p = 0.3400
+       -> artifact fraction = 100.0%
+    P4 PRICE-ONLY placebo     (1000 reps, funding AND costs stripped from BOTH sides)
+       headline price-only ann  +0.207%   placebo median  -9.501%  sd 17.31pp  p95  +18.37%   empirical p = 0.2730
+       -> the real signal sits at the 72.7th percentile of random entry; artifact fraction = 0.0%
+    P3 side-flip (same entries, LONG):  ann   -4.34%  Sharpe -0.101
+    P&L decomposition: price +1,602 / funding +13,523 / cost -17,735 = net -2,611
+    Funding share of GROSS POSITIVE P&L: 89.4%  <- the mechanical short-side carry that ANY always-short position earns regardless of signal. The directional component contributes +0.641% of capital over the whole 3.10-year span.
+
+[10] BRUTAL GATE 10 -- CAPACITY. HEADLINE arm across capital tiers x cost scenarios.
+  $     50,000 OPTIMISTIC                  Sh   0.01 CI[ -1.04,  0.92] | trPF   1.00 CI[ 0.49,   2.21] n= 45/ 45cl | dPF  1.00 CI[0.78, 1.25] | g4 fail g7 fail ann  +0.27% rt-cost  11.6bp
+  $     50,000 TYPICAL                     Sh  -0.00 CI[ -1.05,  0.91] | trPF   1.00 CI[ 0.48,   2.19] n= 45/ 45cl | dPF  1.00 CI[0.78, 1.25] | g4 fail g7 fail ann  -0.21% rt-cost  14.9bp
+  $     50,000 PESSIMISTIC                 Sh  -0.02 CI[ -1.07,  0.89] | trPF   0.98 CI[ 0.48,   2.15] n= 45/ 45cl | dPF  1.00 CI[0.78, 1.24] | g4 fail g7 fail ann  -0.91% rt-cost  19.7bp
+  $     50,000 MAKER_FLOOR                 Sh   0.03 CI[ -1.01,  0.94] | trPF   1.02 CI[ 0.50,   2.25] n= 45/ 45cl | dPF  1.01 CI[0.79, 1.26] | g4 fail g7 fail ann  +1.37% rt-cost   4.0bp  [NOT GATE-ELIGIBLE]
+  $     50,000 ZERO_COST                   Sh   0.05 CI[ -1.00,  0.95] | trPF   1.04 CI[ 0.50,   2.28] n= 45/ 45cl | dPF  1.01 CI[0.79, 1.26] | g4 fail g7 fail ann  +1.95% rt-cost   0.0bp  [NOT GATE-ELIGIBLE]
+  $    250,000 OPTIMISTIC                  Sh   0.00 CI[ -1.04,  0.91] | trPF   1.00 CI[ 0.48,   2.20] n= 45/ 45cl | dPF  1.00 CI[0.78, 1.25] | g4 fail g7 fail ann  +0.15% rt-cost  12.4bp
+  $    250,000 TYPICAL                     Sh  -0.01 CI[ -1.05,  0.90] | trPF   0.99 CI[ 0.48,   2.18] n= 45/ 45cl | dPF  1.00 CI[0.78, 1.24] | g4 fail g7 fail ann  -0.34% rt-cost  15.8bp
+  $    250,000 PESSIMISTIC                 Sh  -0.03 CI[ -1.07,  0.89] | trPF   0.98 CI[ 0.47,   2.14] n= 45/ 45cl | dPF  0.99 CI[0.78, 1.24] | g4 fail g7 fail ann  -1.09% rt-cost  20.9bp
+  $    250,000 MAKER_FLOOR                 Sh   0.03 CI[ -1.01,  0.94] | trPF   1.02 CI[ 0.50,   2.25] n= 45/ 45cl | dPF  1.01 CI[0.79, 1.26] | g4 fail g7 fail ann  +1.37% rt-cost   4.0bp  [NOT GATE-ELIGIBLE]
+  $    250,000 ZERO_COST                   Sh   0.05 CI[ -1.00,  0.95] | trPF   1.04 CI[ 0.50,   2.28] n= 45/ 45cl | dPF  1.01 CI[0.79, 1.26] | g4 fail g7 fail ann  +1.95% rt-cost   0.0bp  [NOT GATE-ELIGIBLE]
+  $  1,000,000 OPTIMISTIC                  Sh  -0.01 CI[ -1.05,  0.90] | trPF   0.99 CI[ 0.48,   2.18] n= 45/ 45cl | dPF  1.00 CI[0.78, 1.24] | g4 fail g7 fail ann  -0.33% rt-cost  15.7bp
+  $  1,000,000 TYPICAL                     Sh  -0.02 CI[ -1.06,  0.89] | trPF   0.99 CI[ 0.48,   2.15] n= 45/ 45cl | dPF  1.00 CI[0.78, 1.24] | g4 fail g7 fail ann  -0.81% rt-cost  19.0bp
+  $  1,000,000 PESSIMISTIC                 Sh  -0.04 CI[ -1.09,  0.87] | trPF   0.97 CI[ 0.47,   2.11] n= 45/ 45cl | dPF  0.99 CI[0.77, 1.23] | g4 fail g7 fail ann  -1.79% rt-cost  25.7bp
+  $  1,000,000 MAKER_FLOOR                 Sh   0.03 CI[ -1.01,  0.94] | trPF   1.02 CI[ 0.50,   2.25] n= 45/ 45cl | dPF  1.01 CI[0.79, 1.26] | g4 fail g7 fail ann  +1.37% rt-cost   4.0bp  [NOT GATE-ELIGIBLE]
+  $  1,000,000 ZERO_COST                   Sh   0.05 CI[ -1.00,  0.95] | trPF   1.04 CI[ 0.50,   2.28] n= 45/ 45cl | dPF  1.01 CI[0.79, 1.26] | g4 fail g7 fail ann  +1.95% rt-cost   0.0bp  [NOT GATE-ELIGIBLE]
+  $  5,000,000 OPTIMISTIC                  Sh  -0.07 CI[ -1.10,  0.86] | trPF   0.95 CI[ 0.46,   2.04] n= 45/ 45cl | dPF  0.98 CI[0.77, 1.23] | g4 fail g7 fail ann  -2.85% rt-cost  33.1bp
+  $  5,000,000 TYPICAL                     Sh  -0.08 CI[ -1.12,  0.85] | trPF   0.94 CI[ 0.46,   2.02] n= 45/ 45cl | dPF  0.98 CI[0.77, 1.23] | g4 fail g7 fail ann  -3.34% rt-cost  36.4bp
+  $  5,000,000 PESSIMISTIC                 Sh  -0.13 CI[ -1.18,  0.80] | trPF   0.91 CI[ 0.44,   1.94] n= 45/ 45cl | dPF  0.97 CI[0.75, 1.21] | g4 fail g7 fail ann  -5.49% rt-cost  51.2bp
+  $  5,000,000 MAKER_FLOOR                 Sh   0.03 CI[ -1.01,  0.94] | trPF   1.02 CI[ 0.50,   2.25] n= 45/ 45cl | dPF  1.01 CI[0.79, 1.26] | g4 fail g7 fail ann  +1.37% rt-cost   4.0bp  [NOT GATE-ELIGIBLE]
+  $  5,000,000 ZERO_COST                   Sh   0.05 CI[ -1.00,  0.95] | trPF   1.04 CI[ 0.50,   2.28] n= 45/ 45cl | dPF  1.01 CI[0.79, 1.26] | g4 fail g7 fail ann  +1.95% rt-cost   0.0bp  [NOT GATE-ELIGIBLE]
+  $ 25,000,000 OPTIMISTIC                  Sh  -0.33 CI[ -1.32,  0.63] | trPF   0.77 CI[ 0.37,   1.68] n= 45/ 45cl | dPF  0.92 CI[0.71, 1.17] | g4 fail g7 fail ann -15.49% rt-cost 120.0bp
+  $ 25,000,000 TYPICAL                     Sh  -0.34 CI[ -1.33,  0.62] | trPF   0.77 CI[ 0.37,   1.67] n= 45/ 45cl | dPF  0.92 CI[0.70, 1.16] | g4 fail g7 fail ann -15.98% rt-cost 123.4bp
+  $ 25,000,000 PESSIMISTIC                 Sh  -0.50 CI[ -1.47,  0.46] | trPF   0.68 CI[ 0.32,   1.43] n= 45/ 45cl | dPF  0.88 CI[0.68, 1.12] | g4 fail g7 fail ann -24.02% rt-cost 178.7bp
+  $ 25,000,000 MAKER_FLOOR                 Sh   0.03 CI[ -1.01,  0.94] | trPF   1.02 CI[ 0.50,   2.25] n= 45/ 45cl | dPF  1.01 CI[0.79, 1.26] | g4 fail g7 fail ann  +1.37% rt-cost   4.0bp  [NOT GATE-ELIGIBLE]
+  $ 25,000,000 ZERO_COST                   Sh   0.05 CI[ -1.00,  0.95] | trPF   1.04 CI[ 0.50,   2.28] n= 45/ 45cl | dPF  1.01 CI[0.79, 1.26] | g4 fail g7 fail ann  +1.95% rt-cost   0.0bp  [NOT GATE-ELIGIBLE]
+
+[11] NON-GATE SENSITIVITIES (disclosed, never a headline).
+  H=5 days                                 Sh  -0.50 CI[ -1.62,  0.55] | trPF   0.74 CI[ 0.38,   1.40] n= 75/ 75cl | dPF  0.88 CI[0.65, 1.15] | g4 fail g7 fail
+  H=20 days                                Sh  -0.13 CI[ -1.24,  0.88] | trPF   0.87 CI[ 0.29,   3.21] n= 25/ 25cl | dPF  0.97 CI[0.75, 1.22] | g4 fail g7 fail
+  decision lag +1 extra day                Sh  -0.12 CI[ -1.09,  0.75] | trPF   0.90 CI[ 0.41,   1.87] n= 45/ 45cl | dPF  0.97 CI[0.77, 1.21] | g4 fail g7 fail
+  exclude the 00:00 boundary funding       Sh  -0.02 CI[ -1.07,  0.89] | trPF   0.98 CI[ 0.47,   2.16] n= 45/ 45cl | dPF  0.99 CI[0.78, 1.24] | g4 fail g7 fail
+  uniform-tau (BUG-CLASS [G]) rebuild: 0 of 1130 position-days differ -> IDENTICAL as predicted
+  DAI/GHO/etc counted as stables           Sh  -0.07 CI[ -1.10,  0.81] | trPF   0.95 CI[ 0.43,   2.16] n= 44/ 44cl | dPF  0.98 CI[0.76, 1.22] | g4 fail g7 fail
+
+====================================================================================================
+VERDICT
+  gate 4  (Sharpe CI low > 0 AND trade-PF CI low > 1.0)        : FAIL
+  gate 5  (fluke: best year excluded, still clears gate 4)     : FAIL
+  clears_bar (gate 4 AND gate 5)                               : FALSE
+  BRUTAL 7  (Sharpe CI low > 0.5 AND trade-PF CI low > 1.5)    : FAIL
+  BRUTAL 8  (placebo artifact fraction <= 15%)                 : FAIL  (max artifact fraction +100.0%)
+  BRUTAL 9  (genuine capital-deployable market position)       : PASS (a plain Binance USDT-M perp short sized in USD; no validator, infrastructure or governance component)
+  BRUTAL 10 (clears 4+7 at the $250k tier)                     : FAIL
+  clears_brutal_bar                                            : FALSE
+====================================================================================================

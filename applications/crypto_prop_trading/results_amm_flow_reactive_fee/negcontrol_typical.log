@@ -1,0 +1,84 @@
+run_utc=2026-09-10T03:10:34.794089+00:00
+CAPITAL=$250,000  step=1.0bp  clip=[F/3,3F]  budget window=168h  KCAP=3.0  boot B=5000 L=30 seed=20260910
+Binance spot VIP-0 / Regular User, fetched from binance.com/en/fee/schedule on 2026-09-10: maker 0.100% / taker 0.100%; with BNB 25% discount 0.07500%/0.07500%.
+gate scenario=TYPICAL; non-gradeable=['OPTIMISTIC', 'ZERO_COST']
+
+========================================================================================================================
+[USDC_USDT_001] PRE-REGISTERED NEGATIVE CONTROL (pegged pair)  tier=100ppm (1bp)  1,898,666 swaps  scenario=TYPICAL (arb CEX 3bp, gas median/50, noise haircut 5%)  capital=$250,000
+    fee band [0.33, 3.0]bp   step 1.0bp   budget window 168h
+    PREMISE  direction repeat-rate 54.95% (same-block 58.58%, cross-block 54.36%)  lag1 rho +0.0989 (z=+136.2)  lags2-5 +0.0902 +0.0825 +0.0774 +0.0742
+    sim 23s   eval days 1758   reanchors sta/deal 98/100   budget bound on 1,888,706 swaps (99.5%)  clips hi/lo 773,760/773,762
+    LEVEL diagnostics over the evaluation window:
+      REAL-FLOW(historical)    LP fee $    28,589  LP P&L $      29,944  arbvol $   0.00B  noisevol $ 107.60B  arbexec         0/        0  VWAPfee   1.00bp
+      STATIC(endogenised)      LP fee $    13,014  LP P&L $      15,422  arbvol $ 101.98B  noisevol $  53.67B  arbexec   469,301/  961,604  VWAPfee   1.00bp
+      DEAL-ADAPTIVE            LP fee $    12,889  LP P&L $      15,758  arbvol $  98.73B  noisevol $  50.99B  arbexec   443,806/  959,278  VWAPfee   1.01bp
+      calibration: endogenised-static LP fee / real historical LP fee = 0.455  (1.000 = perfectly calibrated)
+    static-arm counterfactual vs REAL pool path: median |log gap| 2.89e-04, daily-logret corr -0.0357
+    BUDGET AUDIT (check c) realised VWAP fee per year, deal vs static (bp): 2021:1.02/1.00  2022:1.00/1.00  2023:1.02/1.00  2024:1.00/1.00  2025:1.01/1.00  2026:1.00/1.00
+      budget holds to within 1.005: False   max deal/static ratio 1.02225   (exact <=1.0 in every year: False)
+  HEADLINE deal-static [TYPICAL]             n= 1758  Sharpe  +0.00 [ -0.31, +0.33]  PF  1.001 [ 0.634, 1.590]  FAIL
+    BRUTAL margin (Sharpe lo>0.5 & PF lo>1.5): FAIL
+    losing days 746/1758 (42.43%)  worst day $-162,611.68
+    net $+336 over 1758 days = +0.0279%/yr on $250,000 (fee -125.0, inventory +461.0)
+    realised VWAP fee: deal 1.009bp vs static 1.000bp  |  mean arb-side 0.90bp, noise-side 1.07bp  |  LP share of active liq 2.089e-06
+    2021: n= 48 ( 33up/ 15dn) net        -0.0 (-0.0000% of cap) Sharpe  -0.06 PF   0.985  [fee       -0.0 | inv        -0.0]
+    2022: n=364 (233up/131dn) net        +0.4 (+0.0002% of cap) Sharpe  +0.00 PF   1.000  [fee       +0.2 | inv        +0.2]
+    2023: n=364 (213up/151dn) net    +1,264.8 (+0.5059% of cap) Sharpe  +0.01 PF   1.008  [fee     +796.8 | inv      +468.0]
+    2024: n=366 (175up/191dn) net    -1,002.6 (-0.4010% of cap) Sharpe  -0.04 PF   0.980  [fee     -464.2 | inv      -538.4]
+    2025: n=365 (227up/138dn) net    +1,003.9 (+0.4016% of cap) Sharpe  +0.00 PF   1.005  [fee     +634.7 | inv      +369.2]
+    2026: n=251 (131up/120dn) net      -930.5 (-0.3722% of cap) Sharpe  -0.14 PF   0.921  [fee   -1,092.5 | inv      +161.9]
+  fluke (drop 2023)                          n= 1394  Sharpe  -0.00 [ -0.50, +0.47]  PF  0.997 [ 0.569, 1.724]  FAIL
+  ARM-B Block-Adaptive                       n= 1758  Sharpe  +0.00 [ -0.25, +0.30]  PF  1.005 [ 0.719, 1.518]  FAIL
+      net $+2,837.0 = +844.5% of headline   VWAPfee 1.005bp   vol 0.9768x static   paper's block-keyed variant (also oracle-free)
+  ARM-C Oracle-Based (REFERENCE, not oracle-free) n= 1758  Sharpe  -0.01 [ -0.38, +0.30]  PF  0.983 [ 0.612, 1.585]  FAIL
+      net $-7,043.5 = -2096.7% of headline   VWAPfee 1.003bp   vol 0.9656x static   paper's upper-bound benchmark: 1.5F toxic / 0.5F benign, NEEDS an external feed
+  ARM-A0 mechanism only (hook costs off)     n= 1758  Sharpe  +0.01 [ -0.51, +0.33]  PF  1.016 [ 0.383, 1.862]  FAIL
+      net $+444.5 = +132.3% of headline   VWAPfee 1.008bp   vol 0.9892x static   DIAGNOSTIC: no hook gas, no noise haircut -- isolates the redistribution itself
+
+    --------------------------------------------------------------------------------------------------------------
+    GATE-8 CONTROLS (run BEFORE any clears_bar claim)
+    --------------------------------------------------------------------------------------------------------------
+  P1 DIRECTION-SHUFFLE #1                    n= 1758  Sharpe  +0.00 [ -0.28, +0.30]  PF  1.002 [ 0.662, 1.547]  FAIL
+      net $+922.2 = +274.5% of headline   VWAPfee 1.006bp   vol 0.9636x static   marginal direction mix preserved, serial correlation destroyed
+  P1 DIRECTION-SHUFFLE #2                    n= 1758  Sharpe  +0.01 [ -0.30, +0.36]  PF  1.009 [ 0.664, 1.577]  FAIL
+      net $+4,264.9 = +1269.6% of headline   VWAPfee 1.009bp   vol 0.9746x static   marginal direction mix preserved, serial correlation destroyed
+  P1 DIRECTION-SHUFFLE #3                    n= 1758  Sharpe  -0.00 [ -0.27, +0.28]  PF  0.999 [ 0.705, 1.515]  FAIL
+      net $-586.2 = -174.5% of headline   VWAPfee 1.005bp   vol 0.9590x static   marginal direction mix preserved, serial correlation destroyed
+      P1 SUMMARY: shuffled-signal placebo retains +456.5% of the headline edge on average (individual: +274.5%, +1269.6%, -174.5%)
+  P2 SIGN-FLIPPED update                     n= 1758  Sharpe  +0.00 [ -0.51, +0.41]  PF  1.006 [ 0.566, 1.726]  FAIL
+      net $+3,508.3 = +1044.4% of headline   VWAPfee 1.004bp   vol 0.9519x static   raise the fee on the side that did NOT just trade; if equally good the result is noise
+  P3 RANDOM-WALK fee                         n= 1758  Sharpe  +0.01 [ -0.62, +0.43]  PF  1.007 [ 0.516, 1.801]  FAIL
+      net $+3,776.9 = +1124.3% of headline   VWAPfee 1.005bp   vol 0.9509x static   +-step on a fair coin: pure fee-variance, no signal at all
+  P5a LOOK-AHEAD (post-swap state)           n= 1758  Sharpe  -0.00 [ -0.33, +0.36]  PF  1.000 [ 0.624, 1.621]  FAIL
+      net $-145.7 = -43.4% of headline   VWAPfee 1.002bp   vol 0.9650x static   DELIBERATE off-by-one: charges the state that only exists AFTER the swap
+  P5b LOOK-AHEAD + SIGN-FLIP                 n= 1758  Sharpe  +0.00 [ -0.41, +0.37]  PF  1.001 [ 0.618, 1.594]  FAIL
+      net $+392.9 = +117.0% of headline   VWAPfee 0.862bp   vol 0.9533x static   look-ahead in the sign convention that is actually profitable here; must beat P2
+  P4a BUDGET OFF (diagnostic)                n= 1758  Sharpe  +0.01 [ -0.29, +0.31]  PF  1.007 [ 0.676, 1.513]  FAIL
+      net $+3,778.5 = +1124.8% of headline   VWAPfee 1.517bp   vol 0.8583x static   the level lever the previous candidate died on; NOT the graded arm
+  P4b BUDGET HARD-CAPPED                     n= 1758  Sharpe  -0.00 [ -0.31, +0.32]  PF  1.000 [ 0.634, 1.588]  FAIL
+      net $-89.6 = -26.7% of headline   VWAPfee 0.961bp   vol 0.9622x static   every applied fee also capped at F while the budget is in deficit
+  P4c FLAT 0.5xF                             n= 1758  Sharpe  -0.01 [ -0.27, +0.26]  PF  0.989 [ 0.700, 1.427]  FAIL
+      net $-5,910.5 = -1759.4% of headline   VWAPfee 0.500bp   vol 0.9606x static   flat fee at a multiple of the tier -- isolates LEVEL from DYNAMICS
+  P4c FLAT 1.5xF                             n= 1758  Sharpe  +0.01 [ -0.29, +0.41]  PF  1.013 [ 0.631, 1.662]  FAIL
+      net $+5,396.6 = +1606.5% of headline   VWAPfee 1.500bp   vol 0.9660x static   flat fee at a multiple of the tier -- isolates LEVEL from DYNAMICS
+  P4c FLAT 3.0xF                             n= 1758  Sharpe  +0.02 [ -0.25, +0.34]  PF  1.034 [ 0.718, 1.552]  FAIL
+      net $+17,960.6 = +5346.5% of headline   VWAPfee 3.000bp   vol 0.8641x static   flat fee at a multiple of the tier -- isolates LEVEL from DYNAMICS
+  E1 NOISE-ELASTIC eps=0.5                   n= 1758  Sharpe  -0.00 [ -0.33, +0.37]  PF  0.998 [ 0.751, 1.384]  FAIL
+      net $-1,668.9 = -496.8% of headline   VWAPfee 1.005bp   vol 0.9659x static   uninformed flow responds to the fee it is charged
+  E1 NOISE-ELASTIC eps=1.0                   n= 1758  Sharpe  +0.08 [ -0.31, +0.37]  PF  1.054 [ 0.807, 1.309]  FAIL
+      net $+84,198.4 = +25064.2% of headline   VWAPfee 0.993bp   vol 1.1644x static   uninformed flow responds to the fee it is charged
+  E1p NOISE-ELASTIC eps=1.0 + SHUFFLE        n= 1758  Sharpe  -0.00 [ -0.34, +0.36]  PF  0.999 [ 0.777, 1.310]  FAIL
+      net $-2,058.5 = -612.8% of headline   VWAPfee 1.001bp   vol 1.2693x static   PLACEBO inside the elasticity control -- is E1's gain signal or artefact?
+  E2 BOTH-ELASTIC eps=0.5                    n= 1758  Sharpe  -0.00 [ -0.44, +0.47]  PF  0.999 [ 0.755, 1.356]  FAIL
+      net $-2,755.0 = -820.1% of headline   VWAPfee 1.001bp   vol 1.0624x static   toxic flow can route to a competing venue when this pool's fee rises
+  E2 BOTH-ELASTIC eps=1.0                    n= 1758  Sharpe  +0.07 [ -0.40, +0.46]  PF  1.038 [ 0.802, 1.293]  FAIL
+      net $+87,308.8 = +25990.1% of headline   VWAPfee 0.998bp   vol 1.2833x static   toxic flow can route to a competing venue when this pool's fee rises
+  K1 KCAP=1                                  n= 1758  Sharpe  -0.02 [ -0.38, +0.34]  PF  0.986 [ 0.717, 1.338]  FAIL
+      net $-5,848.5 = -1741.0% of headline   VWAPfee 1.001bp   vol 0.6536x static   arb size capped at 1x the historical swap
+  K1p KCAP=1 + SHUFFLE                       n= 1758  Sharpe  -0.01 [ -0.58, +0.48]  PF  0.995 [ 0.548, 1.499]  FAIL
+      net $-2,128.4 = -633.6% of headline   VWAPfee 1.002bp   vol 0.6539x static   PLACEBO inside KCAP=1 -- is the KCAP=1 pass signal or artefact?
+  H NAIVE-replay (not quotable)              n= 1758  Sharpe  -0.01 [ -0.35, +0.23]  PF  0.994 [ 0.730, 1.263]  FAIL
+
+    GATE-8 VERDICT: headline $+335.9   shuffle-placebo mean $+1,533.6   sign-flip $+3,508.3   random-walk $+3,776.9
+      -> value added by the REAL flow signal over its own placebo: $-1,197.7
+      -> the real flow signal is WORSE than its own no-information placebo: every positive number this construction can produce is a mechanical fee-dispersion artefact

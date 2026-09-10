@@ -1,0 +1,191 @@
+============================================================================================================================
+AMM Fee-Implied Volatility vs Realised Volatility -- LP Timing   full-rigor run  2026-09-10 03:53 UTC
+Paper: Bichuch & Feinstein, arXiv:2509.23222 (2025-09-27).  LVR rate sigma^2/8: Milionis, Moallemi, Roughgarden & Zhang.
+Gate capital USD 250,000; gate scenario TYPICAL; gate block-bootstrap L=30 B=5000 seed=20260908; paired excess/Sharpe-difference bootstrap B=5000 seed=20260910; placebo draws 400
+COST BASIS (no CEX leg in this candidate, so Binance fee tiers are NOT the cost basis):
+  gas units  : data/uniswap_v3_lp/gas_units_measured.json -- REAL gasUsed receipts sampled from mainnet blocks in 6 epochs (2021-10 .. 2026-09); OPTIMISTIC=min, TYPICAL=median, PESSIMISTIC=p75 per leg
+  gas price  : data/uniswap_v3_lp/fee_history_6h.json -- REAL eth_feeHistory baseFeePerGas + reward percentiles sampled every 6h; TYPICAL = baseFee + p50 priority, PESSIMISTIC = baseFee + p75, OPTIMISTIC = baseFee only (pre-London falls back to the real p25 gasPrice)
+  swap cost  : the pool's OWN fee tier on the rebalancing notional + the exact single-tick price impact computed from the pool's own active liquidity at that block (x2 under PESSIMISTIC)
+============================================================================================================================
+
+----------------------------------------------------------------------------------------------------------------------------
+[BUG HARNESS]  (unit-level, plus a hard reconciliation of the ported simulator)
+    invert_roundtrip_err                                 0.0
+    annualisation_W7_ok                                  True
+    annualisation_W14_ok                                 True
+    annualisation_W30_ok                                 True
+    missing_annualisation_would_scale_sigma_by_W7        7.221001117771492
+    il_halved_price_pct                                  -5.719095841793676
+    il_analytic_pct                                      -5.719095841793653
+    il_sign_negative                                     True
+    il_matches_analytic                                  True
+    fullrange_value_over_2LsqrtP                         0.9999999999999996
+    pi_direct_vs_engine                                  [6.53270791444435e-05, 6.53270791444433e-05]
+    pi_bucketing_ok                                      True
+    pi_bucket_day                                        2024-07-20
+    pi_bucket_first_ts_in_window                         1721347223
+    pi_bucket_last_ts_in_window                          1721433599
+    pi_bucket_window_strictly_before_dayopen             True
+    pi_next_day                                          3.0035592382652215e-05
+    pi_offbyone_distinguishable                          True
+    fee0_nonzero_only_when_amount0_in                    True
+    fee0_nonzero_whenever_amount0_in                     True
+    fee0_and_fee1_never_both_nonzero                     True
+    frac_swaps_token0_in                                 0.46567
+    fee_all_nonnegative                                  True
+    stable_leg_median_usd_price                          1.0
+    stable_leg_prices_at_one                             True
+    gas_formula_1unit_1gwei_2000usd                      2.0000000000000003e-06
+    PORT RECONCILIATION vs lp.simulate(TauReset(None)): n=1950 max|rel equity diff|=0.000e+00  final 269,987.48 vs 269,987.48  OK
+
+----------------------------------------------------------------------------------------------------------------------------
+[SIGNAL]  USDC_WETH_005  W=7d, Binance ETHUSDT 1-minute realised vol
+    look-ahead assertion: {'n_decisions': 1945, 'n_windows_with_no_swaps': 0, 'max_fee_swap_ts_minus_dayopen_s': -1, 'max_rv_bar_open_minus_dayopen_s': -60, 'max_rv_bar_close_minus_dayopen_s': 0, 'fee_leg_strictly_causal': True, 'rv_leg_causal': True, 'rv_days_used_per_decision': 7, 'rv_series_days': 1957}
+    n decisions 1945  sigma_imp median 57.6%  sigma_real median 62.6%  VRP median -7.2%  frac VRP>0 0.211
+    annualised fee rate f: median 4.15%/yr  p10 1.77%  p90 10.78%
+    first decision day 2021-05-13, last 2026-09-08
+
+----------------------------------------------------------------------------------------------------------------------------
+[PRIMARY ARM]  USDC_WETH_005  full-range, theta=0, park in USDC at 0%, USD 250,000
+    OPTIMISTIC                         equity     250,000 ->     250,886 (  +0.4%)  exposure  21.1%  transitions  125  fees     14,789  gas     4,017  swap         0  IL    -12,987
+    TYPICAL                            equity     250,000 ->     235,105 (  -6.0%)  exposure  21.1%  transitions  125  fees     14,387  gas     5,691  swap    11,993  IL    -12,667
+    PESSIMISTIC                        equity     250,000 ->     229,563 (  -8.2%)  exposure  21.1%  transitions  125  fees     14,324  gas     5,940  swap    17,253  IL    -12,561
+    ZERO_COST                          equity     250,000 ->     255,647 (  +2.3%)  exposure  21.1%  transitions  125  fees     14,990  gas         0  swap         0  IL    -13,154
+
+  PRIMARY TYPICAL theta=0 W=7                  n= 1944  Sharpe  +0.01 [ -0.85, +0.78]  PF  0.973 [ 0.732, 1.253]  FAIL  [brutal FAIL]
+  FLUKE (best year 2023 excluded)              n= 1579  Sharpe  -0.31 [ -1.21, +0.48]  PF  0.883 [ 0.654, 1.154]  FAIL  [brutal FAIL]
+  OOS by calendar year (the data spans 2021-05 .. 2026-09, so calendar years are the natural split):
+    2021: n=232 net     -18,420 (  -7.4%) Sharpe -0.92 PF  0.46  fees        613 gas       910 swap      579 IL       -844 rebal      3 inpos   7 noLP 224
+    2022: n=365 net     -64,938 ( -28.0%) Sharpe -1.45 PF  0.67  fees      4,854 gas     2,530 swap    1,860 IL     -3,878 rebal     16 inpos 127 noLP 238
+    2023: n=365 net     +42,894 ( +25.7%) Sharpe +1.74 PF  1.63  fees      1,670 gas     1,044 swap    1,945 IL     -2,527 rebal     16 inpos  93 noLP 273
+    2024: n=366 net        +261 (  +0.1%) Sharpe +0.08 PF  1.00  fees      2,489 gas       877 swap    1,259 IL     -3,503 rebal      6 inpos  57 noLP 309
+    2025: n=365 net     +15,888 (  +7.6%) Sharpe +0.48 PF  1.13  fees      3,830 gas       324 swap    4,450 IL       -147 rebal     15 inpos  79 noLP 285
+    2026: n=251 net      +9,421 (  +4.2%) Sharpe +0.48 PF  1.17  fees        931 gas         8 swap    1,900 IL     -1,769 rebal      7 inpos  47 noLP 204
+  cost monotonicity ZERO>=OPT>=TYP>=PESS: [255647.15021470177, 250885.74472840718, 235105.24053758942, 229563.1485671907] -> True
+
+----------------------------------------------------------------------------------------------------------------------------
+[GATE 8 -- PLACEBO / CONSTRUCTION CONTROLS]  run BEFORE any clears_bar claim
+    (b) always-LP (no timing)          equity     250,000 ->     258,668 (  +3.5%)  exposure 100.0%  transitions    1  fees     57,734  gas     1,229  swap     4,290  IL     -4,212
+  (b) always-LP control                        n= 1944  Sharpe  +0.20 [ -0.59, +1.15]  PF  1.003 [ 0.890, 1.160]  FAIL  [brutal FAIL]
+      timing MINUS always-LP: -7.28%/yr CI [-37.13,+16.73]  beats=False
+      bootstrapped SHARPE DIFFERENCE (gate 8b): -0.191 CI [-1.153,+0.551]  timing +0.011 vs always-LP +0.202  beats=False
+    (d) realised-vol-only filter       equity     250,000 ->     234,323 (  -6.3%)  exposure  66.2%  transitions  107  fees     26,367  gas     5,114  swap    10,305  IL    -33,254
+  (d) RV-only control (no fee leg)             n= 1854  Sharpe  +0.08 [ -0.91, +0.92]  PF  0.989 [ 0.819, 1.156]  FAIL  [brutal FAIL]
+      timing MINUS RV-only: -2.47%/yr CI [-20.37,+17.97]  beats=False    agreement of the two hold schedules: 0.460
+      bootstrapped SHARPE DIFFERENCE vs RV-only (gate 8d): -0.107 CI [-0.859,+0.733]  beats=False
+  (a)+(c) placebo distributions, 400 draws each, under TYPICAL and ZERO_COST costs (ZERO_COST removes the transition-count confound):
+      TYPICAL|block_shuffle                  real net     -14,895  placebo median     -42,247 [p05    -151,435, p95    +100,332]  surviving  283.6%  p(net)=0.340  p(Sharpe)=0.365  p(PF)=0.362  transitions real 125 vs placebo 144
+      TYPICAL|random_exposure_matched        real net     -14,895  placebo median    -172,088 [p05    -217,785, p95     -67,941]  surviving 1155.4%  p(net)=0.010  p(Sharpe)=0.010  p(PF)=0.013  transitions real 125 vs placebo 650
+      ZERO_COST|block_shuffle                real net      +5,647  placebo median      +2,138 [p05    -105,093, p95    +166,703]  surviving   37.9%  p(net)=0.472  p(Sharpe)=0.477  p(PF)=0.470  transitions real 125 vs placebo 144
+      ZERO_COST|random_exposure_matched      real net      +5,647  placebo median     +10,342 [p05     -96,979, p95    +188,435]  surviving  183.1%  p(net)=0.525  p(Sharpe)=0.525  p(PF)=0.522  transitions real 125 vs placebo 650
+
+  (e) NEGATIVE CONTROL pool USDC/USDT 0.01% (the signal should produce nothing there):
+      VRP median -47.3%  frac>0 0.448  sigma_imp median 1.5%  sigma_real median 4.7%
+    negative control USDC/USDT         equity     250,000 ->     269,715 (  +7.9%)  exposure  40.4%  transitions   89  fees     21,987  gas     1,545  swap     1,215  IL         -1
+  (e) USDC/USDT 0.01% negative control         n= 1751  Sharpe  +1.80 [ +1.29, +2.90]  PF  2.915 [ 2.030, 4.125]  PASS  [BRUTAL PASS]
+       ...its always-LP benchmark      equity     250,000 ->     278,306 ( +11.3%)  exposure 100.0%  transitions    1  fees     28,701  gas       324  swap        13  IL         -0
+       always-LP in USDC/USDT (no timing)      n= 1751  Sharpe  +1.58 [ +1.02, +3.24]  PF  2.307 [ 1.802, 3.213]  PASS  [BRUTAL PASS]
+      timed MINUS always-LP in the control pool: Sharpe diff +0.221 CI [-0.699,+1.222] beats=False
+       control-pool fluke (best year 2025 excluded) n= 1386  Sharpe  +2.07 [ +1.20, +3.07]  PF  2.471 [ 1.644, 3.578]  PASS
+
+  (f) SENTINELS (deliberately WRONG variants -- they must differ from the causal rule, otherwise the causal build is not actually causal / the signal carries no sign information):
+    look-ahead sentinel (shift=+1d)    equity     250,000 ->     172,638 ( -30.9%)  exposure  21.1%  transitions  125  fees     13,721  gas     5,278  swap    10,871  IL    -12,747
+  look-ahead sentinel (shift=+1d) -- MUST NOT be the graded arm n= 1944  Sharpe  -0.38 [ -1.22, +0.46]  PF  0.863 [ 0.641, 1.142]  FAIL  [brutal FAIL]
+      schedule agreement with the causal rule: 0.935 (1.000 would mean the causal build is secretly peeking)
+    sign-inverted rule (hold when VRP<0) equity     250,000 ->     239,652 (  -4.1%)  exposure  78.9%  transitions  126  fees     55,654  gas     6,968  swap    21,121  IL   -107,357
+  sign-inverted rule (hold when VRP<0)         n= 1944  Sharpe  +0.14 [ -0.61, +1.10]  PF  0.996 [ 0.875, 1.167]  FAIL  [brutal FAIL]
+
+----------------------------------------------------------------------------------------------------------------------------
+[DISTINCTNESS]  AMM fee VRP vs the Deribit DVOL option variance-risk premium
+    {'n_signal_overlap': 1930, 'corr_amm_vrp_vs_option_vrp': 0.3317248900708763, 'frac_sign_agreement': 0.3984455958549223, 'n_pnl_overlap': 1929, 'corr_pnl_vs_short_variance_swap': 0.08452194056173401}
+
+----------------------------------------------------------------------------------------------------------------------------
+[ROBUSTNESS]
+    W=7d theta=0                       equity     250,000 ->     235,105 (  -6.0%)  exposure  21.1%  transitions  125  fees     14,387  gas     5,691  swap    11,993  IL    -12,667
+  W=7d theta=0                                 n= 1944  Sharpe  +0.01 [ -0.85, +0.78]  PF  0.973 [ 0.732, 1.253]  FAIL  [brutal FAIL]
+    W=14d theta=0                      equity     250,000 ->     253,856 (  +1.5%)  exposure  18.4%  transitions   65  fees     11,267  gas     2,106  swap     6,556  IL    -19,063
+  W=14d theta=0                                n= 1937  Sharpe  +0.09 [ -0.82, +1.14]  PF  1.008 [ 0.734, 1.440]  FAIL  [brutal FAIL]
+    W=30d theta=0                      equity     250,000 ->     266,255 (  +6.5%)  exposure  13.0%  transitions   44  fees      9,502  gas     2,183  swap     6,864  IL    -10,579
+  W=30d theta=0                                n= 1921  Sharpe  +0.16 [ -0.70, +1.15]  PF  1.044 [ 0.723, 1.539]  FAIL  [brutal FAIL]
+    theta = causal expanding median    equity     250,000 ->     240,619 (  -3.8%)  exposure  53.8%  transitions  145  fees     34,488  gas     8,469  swap    15,399  IL    -32,278
+  theta = causal expanding median VRP          n= 1944  Sharpe  +0.10 [ -0.75, +0.94]  PF  0.994 [ 0.836, 1.180]  FAIL  [brutal FAIL]
+    park = 50/50 bundle (beta-matched) equity     250,000 ->     426,648 ( +70.7%)  exposure  21.1%  transitions  125  fees     24,185  gas     4,486  swap       525  IL    -20,514
+  park = 50/50 bundle (beta-matched)           n= 1944  Sharpe  +0.46 [ -0.47, +1.36]  PF  1.041 [ 0.902, 1.195]  FAIL  [brutal FAIL]
+      beta-matched timing MINUS always-LP: +8.884%/yr CI [+1.327,+13.034] beats=True
+    parked capital credited at Aave USDC equity     250,000 ->     275,426 ( +10.2%)  exposure  21.1%  transitions  125  fees     15,458  gas     5,691  swap    13,934  IL    -13,420
+      total Aave credit on parked USDC: $37,718
+  parked USDC credited at the real Aave rate   n= 1944  Sharpe  +0.19 [ -0.68, +0.97]  PF  1.042 [ 0.793, 1.334]  FAIL  [brutal FAIL]
+    sigma_real from the pool's own 1m rate equity     250,000 ->     154,014 ( -38.4%)  exposure  75.8%  transitions  105  fees     30,225  gas     9,011  swap     6,635  IL    -48,192
+  sigma_real from the pool's own 1m tape       n= 1944  Sharpe  -0.18 [ -1.12, +0.77]  PF  0.936 [ 0.789, 1.111]  FAIL  [brutal FAIL]
+
+----------------------------------------------------------------------------------------------------------------------------
+[CAPACITY]  gate arm at each capital tier (BRUTAL gate 10 requires >= $250k)
+  capital $10,000                              n= 1944  Sharpe  -1.05 [ -2.01, -0.23]  PF  0.617 [ 0.433, 0.852]  FAIL  [brutal FAIL]
+      $10,000                            equity      10,000 ->       3,339 ( -66.6%)  exposure  21.1%  transitions  125  fees        312  gas     5,691  swap       137  IL       -289   mean fee share 0.0005% of pool fees
+  capital $50,000                              n= 1944  Sharpe  -0.10 [ -0.98, +0.69]  PF  0.933 [ 0.697, 1.209]  FAIL  [brutal FAIL]
+      $50,000                            equity      50,000 ->      42,783 ( -14.4%)  exposure  21.1%  transitions  125  fees      2,673  gas     5,691  swap     1,379  IL     -2,363   mean fee share 0.0040% of pool fees
+  capital $250,000                             n= 1944  Sharpe  +0.01 [ -0.85, +0.78]  PF  0.973 [ 0.732, 1.253]  FAIL  [brutal FAIL]
+      $250,000                           equity     250,000 ->     235,105 (  -6.0%)  exposure  21.1%  transitions  125  fees     14,387  gas     5,691  swap    11,993  IL    -12,667   mean fee share 0.0216% of pool fees
+  capital $1,000,000                           n= 1944  Sharpe  -0.05 [ -0.91, +0.71]  PF  0.952 [ 0.718, 1.223]  FAIL  [brutal FAIL]
+      $1,000,000                         equity   1,000,000 ->     890,592 ( -10.9%)  exposure  21.1%  transitions  125  fees     57,055  gas     5,691  swap   110,670  IL    -50,410   mean fee share 0.0858% of pool fees
+  capital $5,000,000                           n= 1944  Sharpe  -0.41 [ -1.25, +0.37]  PF  0.844 [ 0.638, 1.088]  FAIL  [brutal FAIL]
+      $5,000,000                         equity   5,000,000 ->   3,241,197 ( -35.2%)  exposure  21.1%  transitions  125  fees    258,051  gas     5,691  swap 1,649,678  IL   -232,761   mean fee share 0.3880% of pool fees
+
+----------------------------------------------------------------------------------------------------------------------------
+[OTHER POOLS]  same rule, unchanged parameters
+  [USDC_WETH_030] park=stable  VRP median -4.7%  frac>0 0.192  f median 4.34%/yr
+    USDC_WETH_030                      equity     250,000 ->     209,574 ( -16.2%)  exposure  19.2%  transitions  128  fees     21,831  gas     4,757  swap    57,816  IL     -9,618
+  USDC_WETH_030 theta=0 W=7                    n= 1944  Sharpe  -0.10 [ -0.68, +0.50]  PF  0.941 [ 0.775, 1.147]  FAIL  [brutal FAIL]
+      vs always-LP: -10.43%/yr CI [-40.10,+15.48] beats=False;  Sharpe diff -0.334 CI [-1.199,+0.401]
+  [WBTC_WETH_030] park=bundle  VRP median -12.8%  frac>0 0.144  f median 1.21%/yr
+    WBTC_WETH_030                      equity     250,000 ->     232,553 (  -7.0%)  exposure  14.4%  transitions   84  fees      5,196  gas     2,118  swap       776  IL     -4,676
+  WBTC_WETH_030 theta=0 W=7                    n= 1944  Sharpe  +0.30 [ -0.46, +1.25]  PF  0.996 [ 0.885, 1.160]  FAIL  [brutal FAIL]
+      vs always-LP: -0.51%/yr CI [-3.72,+0.78] beats=False;  Sharpe diff -0.016 CI [-0.068,+0.009]
+  [WBTC_USDC_030] park=stable  VRP median -2.7%  frac>0 0.374  f median 2.78%/yr
+    WBTC_USDC_030                      equity     250,000 ->     235,801 (  -5.7%)  exposure  37.3%  transitions  183  fees     23,893  gas     7,727  swap    93,818  IL    -16,292
+  WBTC_USDC_030 theta=0 W=7                    n= 1944  Sharpe  +0.02 [ -0.68, +0.80]  PF  0.984 [ 0.824, 1.193]  FAIL  [brutal FAIL]
+      vs always-LP: -12.03%/yr CI [-31.38,+4.03] beats=False;  Sharpe diff -0.427 CI [-1.203,+0.203]
+
+----------------------------------------------------------------------------------------------------------------------------
+[ROTATION ARM]  USDC/WETH 0.05% vs 0.30% -- hold whichever fee tier has the higher VRP
+    days where both tiers have a signal: 1945;  5bp held 320 d, 30bp held 245 d
+    rotation 5bp/30bp                  equity     250,000 ->     194,913 ( -22.0%)  exposure  29.1%  transitions  215  fees     26,406  gas    10,233  swap    60,225  IL    -19,544
+    NOTE: the two legs are simulated separately and combined at the daily-return level.  At most one leg is ever in the market, so this is exact for returns; the only approximation is that each leg's absolute gas is charged against its own equity path rather than the combined one.
+  ROTATION 5bp/30bp theta=0                    n= 1944  Sharpe  -0.13 [ -0.86, +0.57]  PF  0.936 [ 0.763, 1.138]  FAIL  [brutal FAIL]
+  ROTATION fluke (best year 2023 excluded)     n= 1579  Sharpe  -0.46 [ -1.20, +0.22]  PF  0.856 [ 0.696, 1.036]  FAIL
+  OOS by year:
+    2021: n=232 net     -18,420 (  -7.4%) Sharpe -0.92 PF  0.46  fees        613 gas       910 swap      579 IL       -844 rebal      3 inpos   7 noLP 225
+    2022: n=365 net     -61,790 ( -26.7%) Sharpe -1.06 PF  0.76  fees      9,310 gas     4,307 swap    9,536 IL     -4,698 rebal     25 inpos 155 noLP 210
+    2023: n=365 net     +56,026 ( +33.0%) Sharpe +1.98 PF  1.64  fees      2,062 gas     2,045 swap   13,166 IL     -3,611 rebal     29 inpos 116 noLP 249
+    2024: n=366 net     +21,979 (  +9.7%) Sharpe +0.64 PF  1.19  fees      3,882 gas     2,391 swap   10,749 IL     -5,576 rebal     16 inpos  84 noLP 282
+    2025: n=365 net     -21,000 (  -8.5%) Sharpe -0.24 PF  0.91  fees      7,326 gas       508 swap   18,294 IL     -1,985 rebal     24 inpos 124 noLP 241
+    2026: n=251 net     -31,882 ( -14.1%) Sharpe -0.85 PF  0.75  fees      3,213 gas        71 swap    7,901 IL     -2,831 rebal     11 inpos  78 noLP 173
+    rotation block-shuffle placebo (200 draws): real net -55,087  placebo median -85,943  surviving 156.0%  p=0.365
+
+============================================================================================================================
+[VERDICT]
+{
+ "clears_standard_gate_4_and_5": false,
+ "brutal_margin_passed": false,
+ "placebo_frac_surviving_TYPICAL": 2.8363688600298556,
+ "placebo_frac_surviving_ZERO_COST": 0.37854122464296486,
+ "placebo_p_value_net": 0.34,
+ "placebo_p_value_sharpe": 0.365,
+ "beats_always_lp_mean": false,
+ "beats_always_lp_sharpe": false,
+ "beats_rv_only_mean": false,
+ "beats_rv_only_sharpe": false,
+ "negative_control_clears": true,
+ "negative_control_always_lp_clears": true,
+ "negative_control_timing_beats_always": false,
+ "lookahead_sentinel_schedule_agreement": 0.9352185089974293,
+ "sign_inverted_final_equity": 239652.27605961138,
+ "capacity_250k_cleared": false,
+ "is_capital_deployable_position": true,
+ "transitions": 125,
+ "cumulative_gas": 5691.39876344542,
+ "cumulative_swapcost": 11993.280647533224,
+ "rotation_clears": false
+}
+
+elapsed 434s

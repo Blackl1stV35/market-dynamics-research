@@ -1,0 +1,65 @@
+run_utc=2026-09-10T01:49:45.102092+00:00
+CAPITAL=$250,000  tau=60s  f_min/f_max=1/100bp  KCAP=3.0  boot B=5000 L=30 seed=20260910
+Binance spot VIP-0 / Regular User, fetched from binance.com/en/fee/schedule on 2026-09-10: maker 0.100% / taker 0.100%; with BNB 25% discount 0.07500%/0.07500%.
+
+======================================================================================================================
+BUG HARNESS
+======================================================================================================================
+{
+ "postswap_convention_token0in_lowers_sqrtp": 0.9997602723306324,
+ "postswap_convention_token1in_raises_sqrtp": 0.999958209267095,
+ "cpmm_update_relerr_median": 1.4807287997326342e-16,
+ "cpmm_update_relerr_p99": 8.117067431694541e-06,
+ "cpmm_update_relerr_max": 0.003930202392502589,
+ "ext_bar_is_last_closed": {
+  "one_second_before_close": 1.0,
+  "exactly_at_close": 1.0,
+  "one_second_after": 1.0,
+  "staleness_s": [
+   59.0,
+   0.0,
+   1.0,
+   59.0
+  ]
+ },
+ "arb_band_max_rel_diff": 5.102238068515268e-07,
+ "band_widens_with_cex_cost": true,
+ "band_widens_with_pool_fee": true,
+ "V_minimised_at_s_ext": {
+  "at_ext": 86617583.369424,
+  "minus1pct": 86621957.99484669,
+  "plus1pct": 86621871.3686007,
+  "is_min": true
+ },
+ "fee_share": {
+  "correct": 4.1664930627890504e-05,
+  "wrong_active_only": 4.1666666666666665e-05
+ },
+ "L_own_marks_to_capital": 250000.0
+}
+arb band closed-form vs brute force: max rel diff 5.102e-07
+[prep USDC_WETH_005/PESSIMISTIC] 11,599,763 swaps, 1,526 stale-reference (0.013%)  2021-05-05 .. 2026-09-08
+
+======================================================================================================================
+[USDC_WETH_005] PRIMARY  tier=500ppm  11,599,763 swaps  scenario=PESSIMISTIC (arb CEX 10bp, gas p75/75, noise haircut 15%)
+    [fit dyn] grid=100 stride=6 (1,933,294 swaps) 61 evaluated months, 99s
+    fitted f0 bp med 30.0 [30,30]  a med 0.5  b med 0.0  modal (0.003, 0.5, 0.0)
+    sim 127s   eval days 1832  reanchors static/dyn 0/0
+    LEVEL diagnostics over the evaluation window (LP = $250k):
+      REAL-FLOW(historical)    LP fee $    66,086  LP P&L $     104,488  arbvol $   0.00B  noisevol $ 576.29B  arb exec         0/        0  |m|   158.6bp
+      STATIC(endogenised)      LP fee $    65,814  LP P&L $     104,348  arbvol $ 297.88B  noisevol $ 283.53B  arb exec 1,632,558/5,423,068  |m|    21.9bp
+      DYNAMIC                  LP fee $   455,988  LP P&L $     494,523  arbvol $ 257.18B  noisevol $ 244.60B  arb exec 1,616,325/5,526,327  |m|    85.1bp
+      calibration: endogenised-static LP fee / real historical LP fee = 0.996  (1.000 = perfectly calibrated)
+    static-arm counterfactual vs REAL pool path: median |log gap| 9.16e-04, daily-logret corr 0.9847
+  HEADLINE dyn-static [PESSIMISTIC]          n= 1832  Sharpe +13.56 [+11.51,+17.11]  PF 1000000.000 [1000000.000,1000000.000]  PASS
+    BRUTAL margin (Sharpe lo>0.5 & PF lo>1.5): PASS
+    losing days 0/1832 (0.00%)  worst day $+3.45   <-- PF DEGENERATE (no losing day): the series is near-deterministic, PF is meaningless
+    net $+390,176 over 1832 days = +31.095%/yr on $250k (fee +390,175, inventory +1)
+    mean realised fee: arb side 73.5bp, noise side 3.0bp (static 5bp)  |  LP share of active liquidity 2.087e-04
+    2021: n=121 net  +26,725.2 (+10.690% of $250k) Sharpe +26.31 PF 1000000.000  [fee +26,722.2 | inv       +3.0]
+    2022: n=365 net +121,204.5 (+48.482% of $250k) Sharpe +14.25 PF 1000000.000  [fee +121,208.3 | inv       -3.8]
+    2023: n=364 net  +37,698.3 (+15.079% of $250k) Sharpe +14.28 PF 1000000.000  [fee +37,697.3 | inv       +0.9]
+    2024: n=366 net  +72,241.4 (+28.897% of $250k) Sharpe +11.94 PF 1000000.000  [fee +72,241.6 | inv       -0.2]
+    2025: n=365 net  +93,807.0 (+37.523% of $250k) Sharpe +18.22 PF 1000000.000  [fee +93,816.5 | inv       -9.5]
+    2026: n=251 net  +38,499.2 (+15.400% of $250k) Sharpe +15.73 PF 1000000.000  [fee +38,488.7 | inv      +10.5]
+  fluke (drop 2022)                          n= 1467  Sharpe +14.43 [+11.51,+18.67]  PF 1000000.000 [1000000.000,1000000.000]  PASS

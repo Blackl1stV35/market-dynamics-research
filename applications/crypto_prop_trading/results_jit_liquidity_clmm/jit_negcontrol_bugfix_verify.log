@@ -1,0 +1,20 @@
+==================================================================================================================
+VERIFY THE NEGATIVE-CONTROL BUGFIX  (pe = 1.0 sentinel -> NaN)
+RUN: 2026-09-10 05:30:55 UTC
+==================================================================================================================
+
+[V1] NEGATIVE CONTROL USDC/USDT 0.01% AFTER THE FIX
+------------------------------------------------------------------------------------------------------------------
+  candidates now 301,639 (pre-fix 369,383); usable rows 1,567,370
+  gate cell (TYPICAL, $250k, kappa=0.50)             n= 1759  Sharpe   +2.02 [  +1.58,  +3.48]  PF 105936832.911 [1000000.000,146136181.258]  PASS  BRUTAL-PASS
+        net $   149,284,679  (1,974 positions, mean $75,625 = 30.250% of budget per trade)
+        fluke(drop best yr) PASS   clears_bar(4+5)=True
+  PRE-FIX was: net $158,336,231, 4,222 positions, Sharpe +2.13, PF 157.12, BRUTAL-PASS
+  -> the fix removes 5.72% of the control's fictitious P&L.
+
+[V2] PRIMARY POOL USDC/WETH 0.05% -- MUST BE BIT-IDENTICAL (the sentinel never fired here)
+------------------------------------------------------------------------------------------------------------------
+  gate cell (TYPICAL, $250k, kappa=0.50)             n= 1951  Sharpe   -0.07 [  -9.16,  +0.68]  PF    0.908 [  0.122,   2.631]  FAIL  brutal-fail
+        net $    -1,348,785   trades=395,133
+  PRE-FIX was: net $-1,348,785, 395,133 trades, PF 0.908
+  -> headline REJECT unchanged by the bugfix: True

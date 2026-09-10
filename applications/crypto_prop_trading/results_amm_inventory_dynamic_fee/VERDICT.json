@@ -1,0 +1,82 @@
+{
+ "candidate": "Inventory/Oracle-Conditioned Dynamic AMM Fee (LVR-aware LP pricing)",
+ "paper": "Baggiani, Herdegen, Sanchez-Betancourt, arXiv:2506.02869 (practical approximation to Thm 5.2); f_min/f_max sanity range from Lebedeva et al. arXiv:2506.03001",
+ "run_utc": "2026-09-10T00:58:29.045063+00:00",
+ "gate_scenario": "TYPICAL",
+ "capital": 250000.0,
+ "headline_gate": {
+  "sharpe_point": 13.188844248208106,
+  "sharpe_lo": 11.20732979784041,
+  "sharpe_hi": 16.668604840800082,
+  "pf_point": 1000000.0,
+  "pf_lo": 1000000.0,
+  "pf_hi": 1000000.0,
+  "n": 1832,
+  "L": 30,
+  "B": 5000,
+  "gate_sharpe": true,
+  "gate_pf": true,
+  "clears": true,
+  "brutal_sharpe": true,
+  "brutal_pf": true,
+  "clears_brutal_margin": true
+ },
+ "headline_fluke": {
+  "sharpe_point": 14.008084747589962,
+  "sharpe_lo": 11.073539509192015,
+  "sharpe_hi": 18.249428911202134,
+  "pf_point": 1000000.0,
+  "pf_lo": 1000000.0,
+  "pf_hi": 1000000.0,
+  "n": 1467,
+  "L": 30,
+  "B": 5000,
+  "gate_sharpe": true,
+  "gate_pf": true,
+  "clears": true,
+  "brutal_sharpe": true,
+  "brutal_pf": true,
+  "clears_brutal_margin": true,
+  "excluded_year": 2022
+ },
+ "mechanically_clears_steps_4_and_5": true,
+ "clears_bar": false,
+ "clears_bar_reason": "Gate-8 was run BEFORE claiming clears_bar, as the brief requires, and it showed the series is a mechanical fee-rate identity rather than a signal, so the claim is withheld. The arithmetic of steps 4+5 is satisfied (Sharpe CI [11.21,16.67], fluke CI [11.07,18.25]) but the PF CI is degenerate at the 1e6 cap because there is not a single losing day in 1832 (worst day +$1.62).",
+ "brutal_margin_passed": true,
+ "brutal_margin_note": "Sharpe CI low 11.21 > 0.5 and PF CI low at the cap > 1.5 -- passed mechanically, on an artifactual series.",
+ "gate8_placebo": {
+  "side_placebo_frac_of_headline": 0.343,
+  "time_placebo_frac_of_headline": 0.741,
+  "elevated_static_flat_20p3bp_frac": 0.455,
+  "flat_fee_line": "net = $12,461 x fee_bp - $64,340,  R^2 = 0.999995",
+  "flat_fee_at_same_average_rate_frac": 0.976,
+  "dynamic_arm_realised_vw_average_fee_bp": 37.7,
+  "verdict": "~98% of the headline edge is a fee-LEVEL construction artefact; the paper's inventory/oracle conditioning contributes essentially nothing (a flat 50bp fee beats the fitted schedule, and the fitted drift coefficient b was 0.0 in all 61 refit months, i.e. the oracle-drift half of the rule was never used)."
+ },
+ "root_cause": {
+  "implied_model_flow_elasticity": 0.012,
+  "measured_real_flow_elasticity_same_pair_two_tiers": 1.22,
+  "evidence": "USDC/WETH 5bp pool did $577.1B on 11,048,785 swaps vs the 30bp pool's $64.4B on 857,041 swaps over the identical window: an 8.96x volume ratio for a 6x fee difference. The cheaper pool also earned MORE total fee income ($288.5M vs $193.3M), directly contradicting the premise that raising the fee raises LP fee revenue. The pre-registered endogenisation lets the dynamic pool keep 97.7% of its flow (93.9% of arb volume) while charging 7.5x the fee, because the modelled arbitrageur has no competing venue."
+ },
+ "simulator_validation": {
+  "endogenised_static_lp_fee_over_real_historical": 0.9878876357598322,
+  "static_arm_vs_real_pool_path": {
+   "n": 1954,
+   "median_abs_log_gap": 0.0005328950652819461,
+   "p95_abs_log_gap": 0.0019495652250437962,
+   "corr_daily_logret": 0.9901573328244991
+  },
+  "independent_fee_accounting_ratio": 1.0013935245430878,
+  "cpmm_update_relerr_median": 1.48e-16,
+  "arb_band_closed_form_vs_bruteforce_max_rel_diff": 5.1e-07,
+  "flat_5bp_arm_equals_hook_haircut": "flat 5bp minus static = -$3,180 = the 5% noise haircut on $65,285 of LP fees"
+ },
+ "external_validity_limits": [
+  "Setting the fee requires being the pool / Uniswap v4 hook operator; a newly deployed pool would not inherit the historical flow this backtest replays, and the fee uplift accrues pro-rata to ALL LPs in the pool, not to the operator alone.",
+  "The counterfactual is a single-tick CPMM using the real active liquidity; it reproduces real post-swap prices to 1.5e-16 median relative error but ignores tick-crossing liquidity changes on large trades.",
+  "The USDC/USDT negative control's counterfactual is NOT well calibrated (fee ratio 0.455, daily-return correlation with the real path -0.04, worst day -$162,119), so its FAIL is not clean evidence either way; its 91.8% side-placebo survival is, however, further artefact evidence.",
+  "USDT_WETH_005's counterfactual path also tracks poorly (daily-return correlation 0.78, worst day -$50,569).",
+  "Gate 10 cannot fail in this construction: the difference series is scale-invariant (Sharpe 11.86 at $10k, 11.87 at $250k, 12.02 at $5M, 12.76 at $50M) because the LP never trades and bears no fixed cost."
+ ],
+ "clears_brutal_bar": false
+}

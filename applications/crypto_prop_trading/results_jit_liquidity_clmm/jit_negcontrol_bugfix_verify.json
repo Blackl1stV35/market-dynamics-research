@@ -1,0 +1,23 @@
+{
+ "V1_control_postfix": {
+  "net": 149284679.4732635,
+  "n": 1974,
+  "sharpe_point": 2.02357310381612,
+  "sharpe_lo": 1.5829252929204254,
+  "sharpe_hi": 3.478740104784603,
+  "pf_point": 105936832.91056117,
+  "pf_lo": 1000000.0,
+  "pf_hi": 146136181.25757173,
+  "clears": true,
+  "clears_brutal": true,
+  "fluke_clears": true,
+  "frac_of_prefix_removed": 0.057166647643245305
+ },
+ "V2_primary_unchanged": {
+  "net": -1348785.104121955,
+  "n": 395133,
+  "pf_point": 0.907835408933072,
+  "sharpe_point": -0.07358319967463113,
+  "identical": true
+ }
+}

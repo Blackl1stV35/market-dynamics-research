@@ -1,0 +1,19 @@
+======================================================================================================================
+BUNDLE-PARK / CONSTANT-MIX DIAGNOSTIC   2026-09-10 04:01 UTC
+======================================================================================================================
+    timing, park=50/50 bundle          equity     250,000 ->     426,648 ( +70.7%)  exposure  21.1%  transitions  125  fees     24,185  gas     4,486  swap       525  IL    -20,514
+    always-LP (full range)             equity     250,000 ->     258,668 (  +3.5%)  exposure 100.0%  transitions    1  fees     57,734  gas     1,229  swap     4,290  IL     -4,212
+    CONSTANT-MIX control (no LP at all) equity     250,000 ->     426,008 ( +70.4%)  exposure   0.0%  transitions  125  fees          0  gas     1,768  swap       682  IL         +0
+    50/50 bundle bought once and held  equity     250,000 ->     203,974 ( -18.4%)  exposure   0.0%  transitions    1  fees          0  gas       406  swap     4,318  IL         +0
+    sanity: constant-mix control earned fees 0.000000 and IL 0.000000 (both must be exactly 0 -- it never holds an LP position)
+  bundle vs ALWAYS-LP     : mean excess +8.88%/yr CI [+1.33,+13.03] beats=True;  Sharpe diff +0.257 CI [+0.033,+0.387]
+  bundle vs CONSTANT-MIX  : mean excess +0.03%/yr CI [-0.64,+0.66] beats=False;  Sharpe diff +0.001 CI [-0.019,+0.019]
+  ^ the second row is the one that matters: it asks whether BEING AN LP on the chosen days adds anything over simply rebalancing a 50/50 bundle on the same days.
+  BLOCK-SHUFFLE PLACEBO of the bundle arm (300 draws):
+      real net +176,648   placebo net median +51,490 [p05 +3,203, p95 +142,856]   surviving 29.1%   p=0.010
+      real excess-vs-always +8.88%/yr   placebo excess median +2.38%/yr [p05 -0.88, p95 +7.02]   p=0.007
+      real Sharpe +0.459   placebo Sharpe median +0.275   p=0.010
+
+  DISTINCTNESS decomposition (AMM fee-implied vol vs Deribit DVOL):
+      n=1930   corr(sigma_imp, DVOL) = +0.694   corr(sigma_real, DVOL) = +0.742   corr(AMM VRP, option VRP) = +0.332
+      the two VRP ratios share sigma_real in the denominator, so the ratio correlation overstates how related the two premia are; the numerator correlation is the honest number.
