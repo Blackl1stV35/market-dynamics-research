@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-10T23:30:00Z",
+  "last_updated": "2026-09-11T00:00:00Z",
   "cycles_run": 8,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -152,6 +152,24 @@
       "verified": "2x CONFIRMED, FIRST UNANIMOUS DOUBLE-CONFIRMATION OF THE PROGRAM with ZERO disqualifying issues found by either reviewer (both independently re-derived the numbers from raw caches with no shared code, both hit live relay/RPC/beacon endpoints to confirm the cached data is real, both ran extra adversarial stress tests beyond the script's own).",
       "major_caveat": "CRITICAL, stated by the test agent itself and both verifiers, first thing each says: this is NOT a tradeable market position. The mechanism is validator/proposer revenue optimization -- delay block publication by ~2000ms to see more MEV-relay bids before submitting, accepting a small extra orphan-block risk. Requires running an actual Ethereum validator (32 ETH bonded, ~$100k+ notional) plus custom proposer-client software; the absolute economics are tiny (+0.029 ETH, ~$77/validator/year) and scale only by adding more bonded capital, not by a portable strategy edge (the 1000-validator Sharpe of 7.13 the test agent quotes is explicitly flagged as scale artifact, not edge). The gate battery is also near-mechanical for this construction (the P&L is a running maximum, non-negative on 96.3% of slots by construction) -- the real economically decisive number is the measured orphan-cost margin (p=0.71% vs breakeven 6.58%), which both verifiers independently stress-tested and it holds up, but rests on a small sample (0-1 orphan events in the relevant bins). Most importantly: BOTH the source paper and both verifiers note this is an EQUILIBRIUM-FRAGILE effect that exists only because most proposers do not currently delay -- it is not a stable, scalable edge -- and it is a real negative externality on the Ethereum network (degrades attestation timeliness for everyone).",
       "status": "CONFIRMED per pre-registered statistical protocol, unanimously, with the cleanest verification record of any candidate in this program -- but NOT a trading strategy in the sense this project has been searching for, and pursuing it operationally means standing up validator infrastructure, not a market position. Flagged to user for an explicit decision before any further action; the project should not silently treat this as \"solved, go build a trading bot.\""
+    },
+    {
+      "name": "Naive Full-Delta-Neutral GM-Pool LP (pi_t = -Delta_t, GMX v2 GM pools hedged with Binance USD-M perps)",
+      "script": "applications/crypto_prop_trading/paper_candidate_naive_delta_neutral_gm_lp.py",
+      "pf": [
+        1.5345,
+        1.3878,
+        1.712
+      ],
+      "sharpe": [
+        2.874,
+        2.2014,
+        3.6318
+      ],
+      "verified": "NOT gate-confirmed under this project's pre-registered brutal-mode rule (0/1 -- only reached Test, never entered Verify, since clears_brutal_bar=False triggered the pipeline's own skip-Verify branch). USER-PROMOTED 2026-09-11 by explicit override after reviewing the full near-miss characterization.",
+      "status_class": "USER_PROMOTED_DESPITE_BRUTAL_MISS",
+      "major_caveat": "Clears the STANDARD gate robustly (Sharpe CI low 2.20, PF CI low 1.39) but misses BRUTAL MODE's PF margin by 0.112 (CI low 1.388 vs 1.50 required) -- the only gate that fails. Not a construction artifact (sign-flip and over-hedge placebos kill it decisively, 30.8% and -0.6% survival) but overspecified (a flat constant hedge captures 80% of the edge -- the real-time delta computation is not the load-bearing mechanism). The brutal-mode miss traces to a GMX NAV bid/ask-bounce marking convention (lag-1 autocorrelation -0.45); a mid-priced NAV reconstruction would clear brutal mode comfortably (Sharpe 8.80, PF 4.24) but was correctly NOT substituted post-hoc. Clear forward-looking decay: quarterly PF trending 2.15 (2024) -> 1.37 (2025) -> 1.18 (2026 YTD) as GM fee APRs compress -- the live-forward edge is thinner than the full-sample headline. Real capacity ~$0.5-1.9M (SOL-pool-limited); ETH and BTC alone are each stronger than the equal-weight portfolio (BTC alone misses brutal mode by 0.001) but an ETH+BTC-only variant was never pre-registered and has NOT been tested -- picking it now would be post-hoc cherry-picking.",
+      "status": "USER-PROMOTED 2026-09-11 despite missing the project's own pre-registered brutal-mode bar -- an explicit, informed override (not an empirical pass), made on the strength of the measurement-artifact explanation for the shortfall. Distinct from the 4 gate-confirmed candidates above: this one has NEVER been through adversarial Verify (2x/3x independent reviewers), since it never cleared the threshold that triggers Verify in this project's pipeline. Two legitimate, not-yet-run follow-ups remain open for a future session: a pre-registered mid-price-NAV re-test, and a pre-registered ETH+BTC-only 2-pool variant."
     }
   ],
   "model_policy": {
@@ -211,7 +229,7 @@
   ],
   "cycle_6_workflow_id": "wpz7zt7i2",
   "cycle_6_status": "COMPLETE (23 agents, clean finish, no crash -- hardening worked). 9 candidates, 0 confirmed. n-Venue Lending Allocation self-reported a strong pass but got a genuine SPLIT verify verdict (REFUTED: found an undisclosed benchmark bug; CONFIRMED: reproduces but explicitly agrees it is a benchmark artifact, not a real edge) -- both substantively agree not to promote it. Cross-chain-bridge and oracle-lag gap angles are now genuinely closed (tested to completion, both negative) after 3 prior attempts killed by infra failures.",
-  "loop_status": "PROGRAM PAUSED (standing break in effect). The naive full-delta-neutral GM LP was given its own formal, dedicated pre-registered test on 2026-09-10 per explicit user request (a legitimate exception to the pause, not a resumption of open-ended cycling) -- see naive_delta_neutral_gm_lp_formal_result. Result: clears the standard gate, misses brutal mode by a well-characterized margin (0.112 on PF CI-low), traced to a GMX NAV bid/ask-bounce measurement artifact rather than real risk. NOT promoted. Two legitimate follow-up tests flagged (mid-price NAV re-test; ETH+BTC-only 2-pool variant) but NOT pursued, to avoid post-hoc cherry-picking. Standing break remains in effect for everything else -- do NOT launch further cycles or follow-ups without explicit user resumption.",
+  "loop_status": "PROGRAM ON STANDING BREAK per explicit user instruction (2026-09-11). The naive delta-neutral GM LP candidate was user-promoted despite missing brutal mode's PF margin (see confirmed_candidates -- marked USER_PROMOTED_DESPITE_BRUTAL_MISS, distinct from gate-confirmed candidates, never went through adversarial Verify). User has signaled a return for \"testing hygiene and risk modelling\" work next, floating reinforcement-learning-based parameter tuning as a direction -- no work launched on that yet, awaiting explicit resumption. Do NOT launch further cycles, follow-up tests, or RL-tuning work without explicit user instruction to proceed.",
   "headroom_check_2026_09_09": "User believed closing other projects freed headroom for concurrent heavy tasks; checked directly (Get-CimInstance Win32_OperatingSystem): only ~1.08GB free of 7.34GB total, NOT more headroom. Still-running consumers: VS Code (4 procs, ~674MB), Claude Code (4 procs, ~822MB), Windows Defender (271MB), Memory Compression active (135MB, itself a sign of real memory pressure). Recommendation given: keep sequential (not concurrent) execution for heavy test/verify stages on this machine; did not relax feedback-sequential-workflows-ram -- the standing caution still applies.",
   "split_verdict_candidates": [
     {
