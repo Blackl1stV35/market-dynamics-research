@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created": "2026-09-07T05:36:09Z",
-  "last_updated": "2026-09-11T00:00:00Z",
+  "last_updated": "2026-09-15T01:00:00Z",
   "cycles_run": 8,
   "angles_tried_names": [
     "Perpetual funding-rate / cash-and-carry basis trade",
@@ -169,7 +169,45 @@
       "verified": "NOT gate-confirmed under this project's pre-registered brutal-mode rule (0/1 -- only reached Test, never entered Verify, since clears_brutal_bar=False triggered the pipeline's own skip-Verify branch). USER-PROMOTED 2026-09-11 by explicit override after reviewing the full near-miss characterization.",
       "status_class": "USER_PROMOTED_DESPITE_BRUTAL_MISS",
       "major_caveat": "Clears the STANDARD gate robustly (Sharpe CI low 2.20, PF CI low 1.39) but misses BRUTAL MODE's PF margin by 0.112 (CI low 1.388 vs 1.50 required) -- the only gate that fails. Not a construction artifact (sign-flip and over-hedge placebos kill it decisively, 30.8% and -0.6% survival) but overspecified (a flat constant hedge captures 80% of the edge -- the real-time delta computation is not the load-bearing mechanism). The brutal-mode miss traces to a GMX NAV bid/ask-bounce marking convention (lag-1 autocorrelation -0.45); a mid-priced NAV reconstruction would clear brutal mode comfortably (Sharpe 8.80, PF 4.24) but was correctly NOT substituted post-hoc. Clear forward-looking decay: quarterly PF trending 2.15 (2024) -> 1.37 (2025) -> 1.18 (2026 YTD) as GM fee APRs compress -- the live-forward edge is thinner than the full-sample headline. Real capacity ~$0.5-1.9M (SOL-pool-limited, or as low as ~$52k under the all-time-worst-case pool depth). Per-pool: BTC misses brutal mode PF by only 0.001 (CI low 1.499 vs 1.50 required), the closest of the three; ETH misses by a much larger 0.075 (CI low 1.425); SOL misses by the widest margin, 0.32 (CI low 1.176). Neither ETH nor BTC individually clears brutal mode on its own -- both fail, just by different margins. An ETH+BTC-only variant was never pre-registered and has NOT been tested -- picking it now would be post-hoc cherry-picking.",
-      "status": "USER-PROMOTED 2026-09-11 despite missing the project's own pre-registered brutal-mode bar -- an explicit, informed override (not an empirical pass), made on the strength of the measurement-artifact explanation for the shortfall. Distinct from the 4 gate-confirmed candidates above: this one has NEVER been through adversarial Verify (2x/3x independent reviewers), since it never cleared the threshold that triggers Verify in this project's pipeline. Two legitimate, not-yet-run follow-ups remain open for a future session: a pre-registered mid-price-NAV re-test, and a pre-registered ETH+BTC-only 2-pool variant."
+      "status": "USER-PROMOTED 2026-09-11 despite missing the project's own pre-registered brutal-mode bar -- an explicit, informed override (not an empirical pass), made on the strength of the measurement-artifact explanation for the shortfall. Distinct from the 4 gate-confirmed candidates above: this one has NEVER been through adversarial Verify (2x/3x independent reviewers), since it never cleared the threshold that triggers Verify in this project's pipeline. Two legitimate, not-yet-run follow-ups remain open for a future session: a pre-registered mid-price-NAV re-test, and a pre-registered ETH+BTC-only 2-pool variant.",
+      "independent_verify_2026_09_15": {
+        "method": "3x independent adversarial verify, run AFTER promotion (this candidate never went through the normal pre-promotion verify gate since it never cleared brutal mode) -- each verifier independently re-ran the pre-registered script fresh from local cached data and audited the code under a distinct lens (reproduction/bugs, construction-artifact skepticism, report-honesty/measurement-convention scrutiny).",
+        "verdicts": [
+          "confirms_with_caveats",
+          "confirms_with_caveats",
+          "confirms_report"
+        ],
+        "reproducibility": "Bit-for-bit reproduction of results.json by all 3 verifiers from local cached data only (no network calls). No code bugs found in the delta formula, hedge P&L, funding-sign convention, forward-return alignment, or cost/margin ledger.",
+        "bid_ask_bounce_explanation_status": "Independently upgraded from plausible to mechanistically verified: one verifier ran a novel falsification test (randomly shuffled, economically broken hedge return, holding NAV source fixed) and showed the strong negative autocorrelation signature only emerges once a causally-correct hedge removes dominant price variance -- confirming the bid/ask-bounce is a real dilution/unmasking effect, not a coincidental convention that happens to clear the bar. The report's restraint (never letting the friendlier mid-price NAV override the pre-registered gate) was independently confirmed as actually honored in the data structures.",
+        "new_finding_stronger_overspecification": "One verifier designed and ran a NEW placebo not in the original battery: a cross-asset delta swap (hedging one pool with a DIFFERENT asset's same-day on-chain delta, e.g. ETH pool hedged with BTC's delta). Result: 90-96% of Sharpe/PF-excess survives -- materially stronger than the original report's own attribution placebos (72.9-80.0% survival via constant/shuffled hedge ratios). This means the candidate's defining 'real-time per-asset on-chain delta' mechanism is even less load-bearing than previously disclosed: the three pools' mean net delta (ETH 0.472, BTC 0.491, SOL 0.474) cluster so tightly that almost any of the three assets' delta, applied to any of the three pools, captures nearly the whole result. The genuine, verifiable edge is best described as 'run GMX GM pools roughly half-hedged and collect on-chain LP fee income,' not the specific no-free-parameters per-asset mechanism the candidate is named for.",
+        "new_unresolved_caveat": "A thin-sample (n=13 quarters) but moderate correlation (0.69) was found between the strategy's own quarterly return and the market's quarterly return, which the report's daily-only linear neutrality check did not examine. Plausibly a fee-revenue/trading-activity effect (near-zero correlation with realized vol argues against a vol-driven story) rather than a true hedge-construction beta leak, but not fully resolved -- flagged as a genuine open caveat, not refuted or confirmed.",
+        "minor_code_issue_found": "verdict.clears_brutal_bar boolean does not include placebo_attribution_ok (gate8b) in its AND chain, even though the report treats gate8b failure as one of the two respects brutal mode is failed. Does not change any verdict since gate7 (PF-CI) already fails, but is a definitional looseness worth fixing in the script for future integrity."
+      },
+      "followup_variants_2026_09_15": {
+        "mid_priced_nav_retest": {
+          "result_path": "results_naive_delta_neutral_gm_lp_MIDPRICE_NAV/results.json",
+          "headline": "Sharpe 8.801 CI[7.047,10.812], PF 4.238 CI[3.147,5.848]",
+          "gate4": true,
+          "gate7": true,
+          "gate8a_artifact_ok": true,
+          "gate8b_attribution_ok": false,
+          "fluke_check_holds": true,
+          "clears_brutal_bar_strict": false,
+          "note": "Switching to mid-priced NAV fully resolves the PF-CI shortfall (gate7) that was the original headline miss, but does NOT resolve the attribution/overspecification problem (gate8b): a constant hedge ratio still recovers 53.8-64.8% of the edge. NOT a genuinely blind test -- the point estimate was already known informally before this formal run; the un-contaminated new information is specifically that gate8b still fails here."
+        },
+        "eth_btc_only_variant": {
+          "result_path": "results_naive_delta_neutral_gm_lp_ETHBTC_ONLY/results.json",
+          "headline": "Sharpe 4.128 CI[3.243,5.039], PF 1.850 CI[1.611,2.139]",
+          "gate4": true,
+          "gate7": true,
+          "gate8a_artifact_ok": true,
+          "gate8b_attribution_ok": false,
+          "fluke_check_holds": false,
+          "clears_brutal_bar_strict": false,
+          "note": "Dropping SOL materially improves the raw headline (clears gate7 outright, unlike the 3-pool baseline) by removing the noisiest, widest-shortfall leg, but fails on two other grounds: the ex-best-year fluke check fails (dropping 2024 alone drops PF-CI-low to 1.388<1.5), and attribution is if anything WORSE than the 3-pool baseline (82.4% vs 80.0% constant-hedge survival). Genuinely blind on its own headline number, but the DECISION to test this specific 2-pool subset was made after seeing the baseline's per-pool breakdown identify SOL as the weak leg -- a deliberate, explicitly-instructed exception to this project's blind pre-registration discipline, not a violation of it."
+        },
+        "overall_conclusion": "Neither follow-up resolves the brutal-mode miss under the same all-gates-including-attribution standard this project's own report already applies to the original candidate. Each remedy fixes exactly the one dimension it targeted (NAV convention fixes the PF-CI shortfall; dropping SOL improves the raw headline and removes the weakest leg) while leaving the OTHER dimension(s) of the original two-respects failure unresolved, and the ETH+BTC variant introduces a new failure mode (best-year fluke dependence) that the original 3-pool test did not have. Practical implication: the persistent, NAV-convention-independent, pool-composition-independent attribution finding (a roughly-right constant hedge captures most of the edge under every configuration tested) is now a robust, three-times-corroborated property of this strategy family, not an artifact of one particular measurement choice -- the durable, defensible edge is GMX GM-pool fee capture under a roughly-neutral hedge, not precision real-time delta hedging. Recommendation: candidate status stays USER_PROMOTED_DESPITE_BRUTAL_MISS, unchanged by either follow-up; if this strategy is ever built for real deployment, a simpler constant/slowly-updated hedge ratio is a defensible simplification with materially lower operational complexity for statistically indistinguishable edge capture."
+      }
     }
   ],
   "model_policy": {
