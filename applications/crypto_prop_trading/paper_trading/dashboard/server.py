@@ -20,6 +20,7 @@ import json
 import time
 import argparse
 import datetime as dt
+import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -48,6 +49,7 @@ ALLOW_LOGINS = {x.strip().lower() for x in os.environ.get("DASH_ALLOW_LOGINS", "
 EXTRA_HOSTS = {x.strip().lower() for x in os.environ.get("DASH_EXTRA_HOSTS", "").split(",") if x.strip()}
 LOG_PATH = {"path": None}
 LOG_MAX_BYTES = 2 * 1024 * 1024
+_LOG_LOCK = threading.Lock()
 _OV_CACHE = {}
 REQUEST_TIMEOUT_S = 30
 
@@ -73,10 +75,11 @@ def log_line(msg):
     if not p:
         return
     try:
-        if os.path.exists(p) and os.path.getsize(p) > LOG_MAX_BYTES:
-            os.replace(p, p + ".1")
-        with open(p, "a", encoding="utf-8") as f:
-            f.write(f"{dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} {clean(msg, 400)}\n")
+        with _LOG_LOCK:
+            if os.path.exists(p) and os.path.getsize(p) > LOG_MAX_BYTES:
+                os.replace(p, p + ".1")
+            with open(p, "a", encoding="utf-8") as f:
+                f.write(f"{dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} {clean(msg, 400)}\n")
     except OSError:
         pass
 
@@ -91,9 +94,12 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def _send(self, code, body=b"", ctype="text/plain; charset=utf-8", head=False, extra=None):
+        head = head or self.command == "HEAD"       # a HEAD reply never carries a body, whatever the status
+        self.close_connection = True                # one request per connection: no keep-alive desync is possible
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Connection", "close")
         for k, v in SEC_HEADERS.items():
             self.send_header(k, v)
         for k, v in (extra or {}).items():
@@ -112,8 +118,7 @@ class Handler(BaseHTTPRequestHandler):
         kept-alive connection (request smuggling), so refuse it and close the connection."""
         cl = self.headers.get("Content-Length")
         if self.headers.get("Transfer-Encoding") or (cl not in (None, "", "0")):
-            self.close_connection = True
-            self._send(400, b"request bodies are not accepted", extra={"Connection": "close"})
+            self._send(400, b"request bodies are not accepted")
             return True
         return False
 
@@ -187,8 +192,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self._refuse_bodies():
                 return
-            self.close_connection = True
-            self._send(405, b"method not allowed", extra={"Allow": "GET, HEAD", "Connection": "close"})
+            self._send(405, b"method not allowed", extra={"Allow": "GET, HEAD"})
         except ConnectionError:
             pass
 

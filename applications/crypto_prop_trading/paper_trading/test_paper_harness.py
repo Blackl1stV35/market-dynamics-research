@@ -279,6 +279,67 @@ class RunFlow(Base):
         self.assertTrue(any("unexpected number of prints" in a for a in self.state()["alerts"]))
 
 
+class Resilience(Base):
+    def test_run_log_that_cannot_be_written_never_aborts(self):
+        paper.LOG_FILE["path"] = self.tmp            # a directory: opening it for append fails with an OSError
+        try:
+            paper.log("this must not raise")
+        finally:
+            paper.LOG_FILE["path"] = None
+
+    def test_lock_open_failure_is_treated_as_held(self):
+        real = os.open
+
+        def deny(path, *a, **k):
+            if str(path).endswith("run.lock"):
+                raise PermissionError("simulated sharing violation")
+            return real(path, *a, **k)
+        os.open = deny
+        try:
+            self.assertIsNone(paper._acquire_lock(self.tmp))
+            self.assertEqual(paper.cmd_run(self.args()), 0)
+        finally:
+            os.open = real
+
+    def test_unreadable_state_falls_back_to_the_previous_good_copy(self):
+        p = os.path.join(self.tmp, "state.json")
+        paper.save_json(p, {"v": 1})
+        paper.save_json(p, {"v": 2})               # now state.json.bak holds v1
+        with open(p, "w", encoding="utf-8") as f:
+            f.write('{"v": 3, "trunc')             # a torn write after a crash
+        self.assertEqual(paper.load_json(p), {"v": 1})
+        os.remove(p + ".bak")
+        with self.assertRaises(ValueError):
+            paper.load_json(p)
+
+    def test_tracking_check_is_na_when_some_orders_cannot_be_measured(self):
+        partial = dict(FILTERS)
+        del partial["ETHUSDT"]                     # one pool without exchange filters
+        paper.fetch_filters = lambda: partial
+        paper.cmd_run(self.args(max_snapshots=2))
+        st = self.state()
+        c = {n: ok for n, ok, _ in paper.health_checks(st)}
+        self.assertIsNone(c["Opening hedge orders executable under Binance lot size and min notional"])
+        self.assertIsNone(c["Held hedge stays within 50 bp of target notional after lot-size and min-notional rules"],
+                          "a pass on the measured pools must not stand in for the unmeasured one")
+
+    def test_book_walk_is_not_run_for_skipped_orders(self):
+        small = dict(FILTERS)
+        small["ETHUSDT"] = dict(step=0.001, min_qty=0.001, min_notional=5000.0)
+        paper.fetch_filters = lambda: small
+        self.now = dt.datetime(2026, 9, 10, 0, 6, tzinfo=dt.timezone.utc)
+        paper.cmd_run(self.args(no_live_diag=False, max_snapshots=1))
+        paper.now = dt.datetime(2026, 9, 11, 0, 6, tzinfo=dt.timezone.utc)
+        self.now = dt.datetime(2026, 9, 11, 0, 6, tzinfo=dt.timezone.utc)
+        paper.cmd_run(self.args(no_live_diag=False, max_snapshots=1))
+        st = self.state()
+        skipped = [e for e in st["exec"] if e["executable"] is False]
+        self.assertTrue(skipped, "expected a skipped ETH order on day 2")
+        self.assertFalse(any(e.get("live_book_attempted") for e in skipped))
+        c = {n: ok for n, ok, _ in paper.health_checks(st)}
+        self.assertTrue(c["Measured book-walk slippage <= 2 bp and book never exhausted"])
+
+
 class FilterParsing(unittest.TestCase):
     def test_incomplete_exchange_filters_are_left_out_not_zeroed(self):
         real = paper.bn

@@ -189,18 +189,21 @@ class DataCorrectness(unittest.TestCase):
 
     def test_scheduler_check_semantics(self):
         f = dash_data._task_check
-        def st(**k):
-            return f(dict(available=True, state="Ready", last_result=0, **k), True)["status"]
-        self.assertEqual(f(dict(available=True, state="Running", last_result=267009), True)["status"], "na", "a running task is not a failure")
-        self.assertEqual(f(dict(available=True, state="Ready", last_result=267009), True)["status"], "na")
-        self.assertEqual(f(dict(available=True, state="Ready", last_result=267011), True)["status"], "na")
-        self.assertEqual(f(dict(available=True, state="Ready", last_result=None), True)["status"], "na")
-        self.assertEqual(st(), "pass")
-        r = f(dict(available=True, state="Ready", last_result=3), True)
+        nxt = "2026-09-21T00:05:00Z"
+        self.assertEqual(f(dict(available=True, state="Running", last_result=267009, next_run=nxt), True)["status"], "na", "a running task is not a failure")
+        self.assertEqual(f(dict(available=True, state="Ready", last_result=267009, next_run=nxt), True)["status"], "na")
+        self.assertEqual(f(dict(available=True, state="Ready", last_result=267011, next_run=nxt), True)["status"], "na")
+        self.assertEqual(f(dict(available=True, state="Ready", last_result=None, next_run=nxt), True)["status"], "na")
+        self.assertEqual(f(dict(available=True, state="Ready", last_result=0, next_run=nxt), True)["status"], "pass")
+        r = f(dict(available=True, state="Ready", last_result=3, next_run=nxt), True)
         self.assertEqual(r["status"], "fail")
         self.assertIn("unavailable", r["detail"])
-        r = f(dict(available=True, state="Ready", last_result=267014), True)
+        r = f(dict(available=True, state="Ready", last_result=267014, next_run=nxt), True)
         self.assertEqual((r["status"], "time limit" in r["detail"]), ("fail", True))
+        self.assertEqual(f(dict(available=True, state="Disabled", last_result=0, next_run=nxt), True)["status"], "fail", "a disabled task must not pass")
+        r = f(dict(available=True, state="Ready", last_result=0, next_run=None), True)
+        self.assertEqual(r["status"], "fail", "no trigger left while the test is unfinished must fail")
+        self.assertEqual(f(dict(available=True, state="Ready", last_result=0, next_run=None), True, finished=True)["status"], "pass")
         self.assertIsNone(f(dict(available=True), False))
 
     def test_banner_status_reflects_failing_checks_and_alerts(self):
@@ -216,10 +219,10 @@ class DataCorrectness(unittest.TestCase):
         o = dash_data.overview("live", now_ts=now)
         self.assertEqual(o["status"], "attention", "a failing check must not leave a green RUNNING banner")
         self.assertIn("1 health check", o["status_text"])
-        s3["alerts"] = ["harmless informational alert"]
+        s3["alerts"] = ["market params rejected: GM entry/exit cost 20.0000% outside (0.0001, 0.005); kept the previous params"]
         self._put("live", s3)
         o = dash_data.overview("live", now_ts=now)
-        self.assertEqual(o["status"], "running")
+        self.assertEqual(o["status"], "running_alerts", "an alert that is not tied to a check must not leave a plain green pill")
         self.assertIn("1 alert", o["status_text"])
         done = load_dry()
         done["finished"] = True
@@ -235,19 +238,45 @@ class DataCorrectness(unittest.TestCase):
         s3 = truncate(full, 3)
         self._put("live", s3)
         nxt = start + 4 * 86400                     # the unprocessed snapshot
-        cases = [
-            (nxt + 60, None, nxt + 300),            # before the first run: countdown to 00:05
-            (nxt + 600, nxt + 300, nxt + 7500),     # 00:05 run is waiting for the snapshot: in progress, next is 02:05
-            (nxt + 3600 + 500, None, nxt + 7500),   # wait window over, not processed: next attempt 02:05
-            (nxt + 7800, nxt + 7500, nxt + 21900),  # 02:05 attempt running
-            (nxt + 30000, None, nxt + 43500),       # between 06:05 and 12:05
-            (nxt + 50000, None, nxt + 86400 + 300), # all four attempts used: next day's first run
-        ]
-        for now, prog, nxt_att in cases:
-            o = dash_data.overview("live", now_ts=now)["schedule"]
+        ready = dict(available=True, state="Ready", last_run="2026-09-13T00:05:10Z", next_run="2026-09-14T00:05:00Z", last_result=0)
+        running = dict(available=True, state="Running", last_run=dash_data._iso(nxt + 305), next_run="2026-09-14T02:05:00Z", last_result=267009)
+
+        def sched(now, task):
+            dash_data._TASK_CACHE.update(t=1e18, v=task)
+            return dash_data.overview("live", now_ts=now)["schedule"]
+        # task Ready: never 'in progress'; the next attempt walks through the four triggers and then the next day
+        for now, nxt_att in [(nxt + 60, nxt + 300), (nxt + 600, nxt + 7500), (nxt + 7800, nxt + 21900),
+                             (nxt + 30000, nxt + 43500), (nxt + 50000, nxt + 86400 + 300)]:
+            o = sched(now, ready)
             self.assertEqual(o["next_attempt_utc"], dash_data._iso(nxt_att), f"now={now - nxt}")
-            self.assertEqual(o["in_progress_since"], dash_data._iso(prog) if prog else None, f"now={now - nxt}")
-            self.assertEqual(o["retry_times"], ["00:05", "02:05", "06:05", "12:05"])
+            self.assertIsNone(o["in_progress_since"], f"a Ready task is not in progress (now={now - nxt})")
+        # task Running: in progress since the run's own start, whatever the trigger (06:05 and 12:05 included)
+        for now in (nxt + 600, nxt + 21900 + 30, nxt + 43500 + 30):
+            o = sched(now, dict(running, last_run=dash_data._iso(now - 25)))
+            self.assertEqual(o["in_progress_since"], dash_data._iso(now - 25))
+        # scheduler unavailable: fallback window, but only for the 00:05 and 02:05 runs
+        gone = dict(available=False)
+        self.assertEqual(sched(nxt + 600, gone)["in_progress_since"], dash_data._iso(nxt + 300))
+        self.assertEqual(sched(nxt + 7800, gone)["in_progress_since"], dash_data._iso(nxt + 7500))
+        self.assertIsNone(sched(nxt + 21900 + 30, gone)["in_progress_since"], "the 06:05 retry never waits")
+        # after weeks of no progress the card must still point at a real trigger
+        o = sched(nxt + 20 * 86400 - 100000, ready)
+        self.assertIsNotNone(o["next_attempt_utc"])
+        self.assertEqual(o["retry_times"], ["00:05", "02:05", "06:05", "12:05"])
+
+    def test_waiting_and_running_banners_do_not_hide_a_failing_scheduler(self):
+        import datetime as dt
+        live_start = int(dt.datetime.strptime(dash_data.LIVE_START, "%Y-%m-%d").replace(tzinfo=dt.timezone.utc).timestamp())
+        crashed = dict(available=True, state="Ready", last_run=dash_data._iso(live_start + 300), next_run="2026-09-21T02:05:00Z", last_result=1)
+        dash_data._TASK_CACHE.update(t=1e18, v=crashed)
+        o = dash_data.overview("live", now_ts=live_start + 20 * 60)          # no state.json yet, 15 min after the crash
+        self.assertEqual(o["status"], "attention")
+        self.assertIn("uncaught", " ".join(c["detail"] for c in o["health"]))
+        self.assertIsNone(o["schedule"]["in_progress_since"], "a crashed run must not show 'In progress'")
+        full = load_dry()
+        self._put("live", truncate(full, 0))                                   # state exists but no settled day yet
+        o = dash_data.overview("live", now_ts=dash_data._start_ts(full) + 20 * 60)
+        self.assertEqual(o["status"], "attention")
 
     def test_net_versus_capital_columns(self):
         s = load_dry()
@@ -427,6 +456,51 @@ class HttpSurface(unittest.TestCase):
             sk.sendall(chunked)
             sk.settimeout(3)
             self.assertIn(b"400", sk.recv(65536).split(b"\r\n", 1)[0])
+
+    def test_every_connection_serves_exactly_one_request(self):
+        import socket
+        inner = b"GET /api/runs HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n"
+        n = str(len(inner)).encode()
+        variants = [b"Content-Length: 0\r\nContent-Length: " + n + b"\r\n",      # duplicate framing header
+                    b"X-Bad : y\r\nContent-Length: " + n + b"\r\n",             # malformed header line first
+                    b"Content-Length : " + n + b"\r\n"]                          # space before the colon
+        for extra in variants:
+            raw = b"GET /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\n" + extra + b"\r\n" + inner
+            with socket.create_connection(("127.0.0.1", self.port), timeout=10) as sk:
+                sk.sendall(raw)
+                sk.settimeout(3)
+                data = b""
+                try:
+                    while True:
+                        chunk = sk.recv(65536)
+                        if not chunk:
+                            break
+                        data += chunk
+                except socket.timeout:
+                    self.fail("the server kept the connection open")
+            self.assertEqual(data.count(b"HTTP/1.1 "), 1, extra)
+            self.assertIn(b"Connection: close", data)
+
+    def test_head_on_a_denied_path_has_no_body(self):
+        import socket
+        old = srv.ALLOW_LOGINS
+        try:
+            srv.ALLOW_LOGINS = {"me@example.com"}
+            for target, host in ((b"/api/runs", b"127.0.0.1"), (b"/healthz", b"evil.example.com")):
+                with socket.create_connection(("127.0.0.1", self.port), timeout=10) as sk:
+                    sk.sendall(b"HEAD " + target + b" HTTP/1.1\r\nHost: " + host + b"\r\n\r\n")
+                    sk.settimeout(3)
+                    data = b""
+                    while True:
+                        chunk = sk.recv(65536)
+                        if not chunk:
+                            break
+                        data += chunk
+                head, _, body = data.partition(b"\r\n\r\n")
+                self.assertEqual(body, b"", "a HEAD response must not carry a body")
+                self.assertIn(b"Content-Length:", head)
+        finally:
+            srv.ALLOW_LOGINS = old
 
     def test_log_lines_cannot_be_forged(self):
         self.assertEqual(srv.clean("a\r\nb\x1b[31m"), "a??b?[31m")

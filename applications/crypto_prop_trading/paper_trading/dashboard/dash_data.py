@@ -119,10 +119,10 @@ _TASK_LOCK = threading.Lock()
 
 
 def task_info():
-    """Windows Task Scheduler status for the paper-test task (cached 120 s, one PowerShell at a time)."""
+    """Windows Task Scheduler status for the paper-test task (cached 45 s, one PowerShell at a time)."""
     now = time.time()
     v = _TASK_CACHE["v"]
-    if v is not None and now - _TASK_CACHE["t"] < 120:
+    if v is not None and now - _TASK_CACHE["t"] < 45:
         return v
     if not _TASK_LOCK.acquire(blocking=False):      # another request is already refreshing: serve what we have
         return v if v is not None else dict(available=False)
@@ -139,8 +139,9 @@ def task_info():
                                capture_output=True, text=True, timeout=20, creationflags=0x08000000)
             if r.returncode == 0 and r.stdout.strip():
                 j = json.loads(r.stdout.strip())
-                val = dict(available=True, state=j.get("state"), last_run=j.get("last"),
-                           next_run=j.get("next"), last_result=j.get("result"))
+                whole = lambda v: re.sub(r"\.\d+Z$", "Z", v) if isinstance(v, str) else v
+                val = dict(available=True, state=j.get("state"), last_run=whole(j.get("last")),
+                           next_run=whole(j.get("next")), last_result=j.get("result"))
         except (OSError, subprocess.SubprocessError, ValueError):
             pass
         _TASK_CACHE.update(t=time.time(), v=val)
@@ -233,11 +234,15 @@ def compute_health(state, now_ts, task):
                                    "%d orders" % len(first)))
         n_skip = sum(1 for e in ex if e.get("executable") is False)
         tr = [e["track_err_bp"] for e in ex if e.get("track_err_bp") is not None]
-        if tr:
-            checks.append(_chk("Held hedge stays within %d bp of target notional after lot-size and min-notional rules"
-                               % TRACK_ERR_BP, "pass" if max(tr) <= TRACK_ERR_BP else "fail",
-                               "max %.1f bp cumulative; %d of %d daily orders below the executable minimum and skipped, residual carried forward"
-                               % (max(tr), n_skip, len(ex))))
+        unmeasured = [e for e in ex if e.get("track_err_bp") is None]
+        if tr or unmeasured:
+            nm = "Held hedge stays within %d bp of target notional after lot-size and min-notional rules" % TRACK_ERR_BP
+            if unmeasured:
+                checks.append(_chk(nm, "na", "%d of %d orders could not be measured (exchange filters unavailable)" % (len(unmeasured), len(ex))))
+            else:
+                checks.append(_chk(nm, "pass" if max(tr) <= TRACK_ERR_BP else "fail",
+                                   "max %.1f bp cumulative; %d of %d daily orders below the executable minimum and skipped, residual carried forward"
+                                   % (max(tr), n_skip, len(ex))))
         live_ex = [e for e in ex if e.get("live_book_attempted")]
         if live_ex:
             book = [e for e in live_ex if "slip_bp" in e]
@@ -264,12 +269,14 @@ HARNESS_EXIT = {1: "uncaught error in the harness", 2: "no usable market paramet
                 3: "a due snapshot or funding window was unavailable; the next trigger retries"}
 
 
-def _task_check(task, run_is_live):
+def _task_check(task, run_is_live, finished=False):
     if not run_is_live:
         return None
     if not task.get("available"):
         return _chk("Scheduler task", "na", "Task Scheduler status unavailable")
     res, state = task.get("last_result"), task.get("state")
+    if state == "Disabled":
+        return _chk("Scheduler task last result", "fail", "the task is disabled, so no further runs will happen")
     if state == "Running" or res == 267009:
         return _chk("Scheduler task last result", "na", "a run is in progress right now")
     if res == 267011:
@@ -277,6 +284,8 @@ def _task_check(task, run_is_live):
     if res is None:
         return _chk("Scheduler task last result", "na", "no result reported (state %s)" % state)
     if res == 0:
+        if not task.get("next_run") and not finished:
+            return _chk("Scheduler task last result", "fail", "last run succeeded but no further trigger is scheduled")
         return _chk("Scheduler task last result", "pass", "0x0, state %s" % state)
     if res == 267014:
         return _chk("Scheduler task last result", "fail", "last run was stopped by the 2 h time limit (state %s)" % state)
@@ -308,15 +317,25 @@ def _arm_summary(arm, liq):
                 net_final=_num((liq or {}).get("liquidation_value") - CAPITAL) if (liq or {}).get("liquidation_value") is not None else None)
 
 
-def _attempt_info(nxt, now_ts):
-    """Where the harness stands for the earliest unprocessed snapshot: retry times, in-progress window, next attempt."""
-    times = [nxt + 86400 * d + o for d in (0, 1) for o in RETRY_OFFSETS]
-    grace = SNAPSHOT_LATENCY_MIN * 60 + 300          # a run may wait up to 45 minutes for the snapshot
-    in_prog = [t for t in times if t <= now_ts < t + grace]
+def _attempt_info(nxt, now_ts, task=None):
+    """Where the harness stands for the earliest unprocessed snapshot: retry times, whether a run is in progress,
+    and the next attempt. 'In progress' comes from the scheduler's own task state; the time window is only a
+    fallback when that is unavailable, and only for the 00:05 and 02:05 runs (the ones that wait for a snapshot)."""
+    task = task or {}
+    times = [nxt + 86400 * d + o for d in range(0, 20) for o in RETRY_OFFSETS]
+    running = bool(task.get("available")) and (task.get("state") == "Running" or task.get("last_result") == 267009)
+    in_prog = None
+    if running:
+        in_prog = task.get("last_run") or _iso(now_ts)
+    elif not task.get("available"):
+        grace = SNAPSHOT_LATENCY_MIN * 60 + 300
+        waiting_runs = [t for t in times if (t - nxt) % 86400 in (RETRY_OFFSETS[0], RETRY_OFFSETS[1])]
+        cands = [t for t in waiting_runs if t <= now_ts < t + grace]
+        in_prog = _iso(cands[-1]) if cands else None
     future = [t for t in times if t > now_ts]
     labels = [dt.datetime.fromtimestamp(nxt + o, dt.timezone.utc).strftime("%H:%M") for o in RETRY_OFFSETS]
     return dict(next_attempt_utc=_iso(future[0]) if future else None,
-                in_progress_since=_iso(in_prog[-1]) if in_prog else None,
+                in_progress_since=in_prog,
                 retry_times=labels,
                 seconds_to_next=(future[0] - now_ts) if future else None)
 
@@ -338,11 +357,11 @@ def overview(run, now_ts=None):
     end_ts = start_ts + n * 86400
     processed = state["processed"]
     checks, overdue = compute_health(state, now_ts, task)
-    tc = _task_check(task, is_live)
+    finished = bool(state.get("finished"))
+    tc = _task_check(task, is_live, finished)
     if tc:
         checks.append(tc)
 
-    finished = bool(state.get("finished"))
     nfail = sum(1 for c in checks if c["status"] == "fail")
     nalert = len(state.get("alerts", []))
     tail = (" - %d alert(s)" % nalert) if nalert else ""
@@ -353,15 +372,17 @@ def overview(run, now_ts=None):
         if nfail:
             status, status_text = "attention", "COMPLETE with %d failing check(s): review the health list" % nfail
         else:
-            status, status_text = "complete", "COMPLETE: all %d settlement days processed%s" % (n, tail)
+            status = "complete_alerts" if nalert else "complete"
+            status_text = "COMPLETE: all %d settlement days processed%s" % (n, tail)
     elif overdue:
         status, status_text = "attention", "ATTENTION: snapshot overdue (%s)" % ", ".join(_date(t) for t in overdue)
-    elif not processed:
-        status, status_text = "waiting", "WAITING: opening snapshot %s 00:00 UTC" % state["test_start"]
     elif nfail:
         status, status_text = "attention", "ATTENTION: %d health check(s) failing" % nfail
+    elif not processed:
+        status, status_text = "waiting", "WAITING: opening snapshot %s 00:00 UTC" % state["test_start"]
     else:
-        status, status_text = "running", "RUNNING: %d of %d settlement days settled%s" % (len(processed) - 1, n, tail)
+        status = "running_alerts" if nalert else "running"
+        status_text = "RUNNING: %d of %d settlement days settled%s" % (len(processed) - 1, n, tail)
 
     nxt = None
     if not finished:
@@ -376,7 +397,7 @@ def overview(run, now_ts=None):
                     next_attempt_utc=None, in_progress_since=None, retry_times=["00:05", "02:05", "06:05", "12:05"],
                     seconds_to_next=None)
     if nxt:
-        schedule.update(_attempt_info(nxt, now_ts))
+        schedule.update(_attempt_info(nxt, now_ts, task))
 
     arms_out = OrderedDict()
     for name, label in ARMS.items():
@@ -438,15 +459,19 @@ def _waiting_overview(runs, now_ts):
     overdue = start_ts + SNAPSHOT_LATENCY_MIN * 60 <= now_ts
     checks.append(_chk("Snapshots on schedule", "fail" if overdue else "pass",
                        "opening snapshot %s not processed yet%s" % (LIVE_START, " and overdue" if overdue else "")))
-    tc = _task_check(task, True)
+    tc = _task_check(task, True, False)
     if tc:
         checks.append(tc)
-    status = "attention" if overdue else "waiting"
-    text = ("ATTENTION: opening snapshot overdue" if overdue
-            else "WAITING: opening snapshot %s 00:00 UTC" % LIVE_START)
+    nfail = sum(1 for c in checks if c["status"] == "fail")
+    if overdue:
+        status, text = "attention", "ATTENTION: opening snapshot overdue"
+    elif nfail:
+        status, text = "attention", "ATTENTION: %d health check(s) failing" % nfail
+    else:
+        status, text = "waiting", "WAITING: opening snapshot %s 00:00 UTC" % LIVE_START
     sched = dict(start=LIVE_START, n_days=LIVE_DAYS, end_date=_date(start_ts + LIVE_DAYS * 86400),
                  processed_dates=[], next_snapshot_utc=_iso(start_ts), next_run_utc=_iso(start_ts + RUN_HOUR_OFFSET_S))
-    sched.update(_attempt_info(start_ts, now_ts))
+    sched.update(_attempt_info(start_ts, now_ts, task))
     return dict(
         server_utc=_iso(now_ts), run=dict(name="live", is_live=True, state_mtime=None, runs=runs),
         status=status, status_text=text, schedule=sched,

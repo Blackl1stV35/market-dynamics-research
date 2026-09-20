@@ -110,16 +110,30 @@ LOG_FILE = {"path": None}
 
 def log(msg):
     line = f"[{utc_now().strftime('%Y-%m-%d %H:%M:%S')}Z] {msg}"
-    print(line, flush=True)
+    try:
+        print(line, flush=True)
+    except (OSError, ValueError):
+        pass
     if LOG_FILE["path"]:
-        with open(LOG_FILE["path"], "a", encoding="utf-8") as f:
-            f.write(line + "\n")
+        try:
+            with open(LOG_FILE["path"], "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+        except OSError:
+            pass                       # a locked log file must not kill a run
 
 
 def save_json(path, obj):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(obj, f, indent=1, default=float)
+        f.flush()
+        os.fsync(f.fileno())
+    if path.endswith("state.json") and os.path.exists(path):
+        try:
+            import shutil
+            shutil.copyfile(path, path + ".bak")       # previous good copy, used if the file is ever unreadable
+        except OSError:
+            pass
     last = None
     for i in range(40):          # a reader (dashboard, antivirus) can hold the file open for a few ms
         try:
@@ -146,8 +160,16 @@ def safe_write(path, writer):
 def load_json(path, default=None):
     if not os.path.exists(path):
         return default
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        bak = path + ".bak"
+        if os.path.exists(bak):
+            log(f"WARNING: {os.path.basename(path)} is unreadable; using {os.path.basename(bak)}")
+            with open(bak, encoding="utf-8") as f:
+                return json.load(f)
+        raise
 
 
 # ------------------------------------------------------------------ data access (public, read-only)
@@ -596,10 +618,11 @@ def process_snapshot(state, snap, fund, nprints, params, filters, live_diag, on_
         rec["held_usd"] = held_usd if (fl and ref) else None
         rec["track_err_usd"] = resid
         rec["track_err_bp"] = (resid / abs(pos) * 1e4) if (resid is not None and abs(pos) > 0) else None
-        if live_diag:
+        if live_diag and rec.get("executable") is not False:
+            size = (rec["qty_rounded"] * ref) if rec.get("executable") else abs(order)
             rec["live_book_attempted"] = True
             try:
-                rec.update(book_diag(sym_b, abs(order), side, ref))
+                rec.update(book_diag(sym_b, size, side, ref))
                 rec["modeled_slip_bp"] = SC["perp_slip_bp_per_1m"] * (CAPITAL / 1e6)
             except Exception as e:  # noqa: BLE001
                 rec["book_error"] = f"{type(e).__name__}"
@@ -679,11 +702,15 @@ def health_checks(state):
                 checks.append((nm, all(e["executable"] is True for e in first), f"{len(first)} orders"))
         n_skip = sum(1 for e in ex if e.get("executable") is False)
         tr = [e["track_err_bp"] for e in ex if e.get("track_err_bp") is not None]
-        if tr:
-            checks.append(("Held hedge stays within 50 bp of target notional after lot-size and min-notional rules",
-                           max(tr) <= 50.0,
-                           f"max {max(tr):.1f} bp cumulative; {n_skip} of {len(ex)} daily orders below the executable "
-                           f"minimum and skipped, residual carried forward"))
+        unmeasured = [e for e in ex if e.get("track_err_bp") is None]
+        if tr or unmeasured:
+            nm = "Held hedge stays within 50 bp of target notional after lot-size and min-notional rules"
+            if unmeasured:
+                checks.append((nm, None, f"{len(unmeasured)} of {len(ex)} orders could not be measured (exchange filters unavailable)"))
+            else:
+                checks.append((nm, max(tr) <= 50.0,
+                               f"max {max(tr):.1f} bp cumulative; {n_skip} of {len(ex)} daily orders below the executable "
+                               f"minimum and skipped, residual carried forward"))
         live_ex = [e for e in ex if e.get("live_book_attempted")]
         if live_ex:
             book = [e for e in live_ex if "slip_bp" in e]
@@ -809,7 +836,10 @@ def _acquire_lock(sdir):
     """OS-level lock on run.lock: it is released by the OS if the process is killed or crashes, so a stale
     lock can never block a retry. Returns the open descriptor (close it to release) or None if held."""
     path = os.path.join(sdir, "run.lock")
-    fd = os.open(path, os.O_CREAT | os.O_RDWR)
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_RDWR)
+    except OSError:
+        return None
     try:
         os.lseek(fd, 0, os.SEEK_SET)
         if msvcrt is not None:
@@ -986,7 +1016,10 @@ def main():
     p.set_defaults(fn=cmd_report)
     a = ap.parse_args()
     sdir = os.path.abspath(a.state_dir)
-    os.makedirs(sdir, exist_ok=True)
+    try:
+        os.makedirs(sdir, exist_ok=True)
+    except OSError:
+        sys.exit(2)
     LOG_FILE["path"] = os.path.join(sdir, "run_log.txt")
     try:
         sys.exit(a.fn(a))

@@ -3,3 +3,6 @@ __pycache__/
 *.fallback
 run.lock
 dashboard/dashboard_access.log
+dashboard/dashboard_access.log.1
+*.state.json.bak
+state.json.bak

@@ -14,6 +14,7 @@ import shutil
 import argparse
 import tempfile
 import threading
+import time
 import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -157,6 +158,39 @@ def main():
         ctx, page, errs = shot("state_complete_with_failures", full_page=False)
         check("complete+failures: not a green Complete", "Complete" not in page.locator("#banner .pill").inner_text() and "COMPLETE with" in page.locator("#banner .txt").inner_text())
         check("complete: net-after-exit column is populated", "-$150" in page.locator("#arms").inner_text().replace("−", "-"))
+        ctx.close()
+
+        # 5b. waiting for the opening snapshot while the scheduler task has already crashed: must not read WAITING
+        import datetime as _dt
+        live_start = int(_dt.datetime.strptime(dash_data.LIVE_START, "%Y-%m-%d").replace(tzinfo=_dt.timezone.utc).timestamp())
+        shutil.rmtree(os.path.join(tmp, "live"))
+        srv._OV_CACHE.clear()
+        clock["now"] = live_start + 20 * 60
+        task["v"] = dict(available=True, state="Ready", last_run=dash_data._iso(live_start + 300), next_run="2026-09-21T02:05:00Z", last_result=1)
+        ctx, page, errs = shot("state_waiting_but_crashed", full_page=False)
+        check("waiting+crashed: banner is Attention, not Waiting", "Attention" in page.locator("#banner .pill").inner_text(), page.locator("#banner").inner_text()[:80])
+        check("waiting+crashed: the card does not claim a run is in progress", page.locator("#countdown").inner_text() != "In progress")
+        ctx.close()
+        task["v"] = dict(available=True, state="Ready", last_run="2026-09-13T00:05:10Z", next_run="2026-09-14T00:05:00Z", last_result=0)
+        clock["now"] = start + 3 * 86400 + 600
+        put(truncate(full, 3))
+
+        # 5c. a run change made while a refresh is still in flight must win
+        put(full, "dryrun_x")
+        ctx = browser.new_context(viewport=dict(width=1440, height=900))
+        page = ctx.new_page()
+        page.goto(base + "/?run=live", wait_until="networkidle")
+        page.wait_for_selector("#banner .pill")
+        def slow(route):
+            time.sleep(1.5)
+            route.continue_()
+        page.route("**/api/overview?run=live*", slow)
+        page.evaluate("document.querySelector('#btn-refresh').click()")
+        page.locator("#run-select").select_option("dryrun_x")
+        page.wait_for_timeout(3500)
+        check("run change during an in-flight refresh is not reverted", page.locator("#run-select").input_value() == "dryrun_x" and "PREVIEW" in page.locator("#banner .txt").inner_text().upper(),
+              page.locator("#banner .txt").inner_text()[:60])
+        check("run change: the URL matches what is shown", "run=dryrun_x" in page.url, page.url)
         ctx.close()
 
         # 6. mobile view of a running state and touch tooltip persistence

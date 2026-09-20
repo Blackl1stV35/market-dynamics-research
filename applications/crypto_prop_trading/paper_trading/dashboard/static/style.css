@@ -139,7 +139,7 @@ ul.alerts li { margin: 3px 0; overflow-wrap: anywhere; }
 /* ---------- charts */
 .legend { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 8px; padding: 0; list-style: none; }
 .legend button { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 12.5px; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
-.legend button[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; opacity: 0.65; }
+.legend button[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
 .legend svg { width: 26px; height: 12px; flex: none; }
 .chart-wrap { position: relative; }
 .chart-wrap svg.chart { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
@@ -211,3 +211,7 @@ ul.checks .pill { justify-self: start; }
   .legend button, button.btn, select { min-height: 40px; }
   .ph .btn { min-height: 36px; }
 }
+
+select { max-width: 100%; min-width: 0; }
+.controls { max-width: 100%; }
+button.btn[aria-disabled="true"] { opacity: 0.65; cursor: progress; }
