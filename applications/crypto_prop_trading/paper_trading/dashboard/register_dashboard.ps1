@@ -12,8 +12,9 @@ $dir      = "D:\market-dynamics-research\applications\crypto_prop_trading\paper_
 $pyw      = "D:\Python\Python312\pythonw.exe"
 $port     = 8766
 $login    = "Blackl1stV35@github"
+$hostname = "kamolpeen.tail47daa1.ts.net"
 
-$arg = "`"$dir\server.py`" --port $port --log `"$dir\dashboard_access.log`" --allow-logins `"$login`""
+$arg = "`"$dir\server.py`" --port $port --log `"$dir\dashboard_access.log`" --allow-logins `"$login`" --hosts `"$hostname`""
 $action   = New-ScheduledTaskAction -Execute $pyw -Argument $arg -WorkingDirectory $dir
 $trigger  = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
@@ -24,4 +25,4 @@ Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Se
     -Description "Read-only monitoring dashboard for the paper test. Binds 127.0.0.1:$port; exposed to the tailnet only through tailscale serve." `
     -Force | Out-Null
 Start-ScheduledTask -TaskName $taskName
-Write-Output ("Registered and started '{0}' (127.0.0.1:{1}, viewers limited to {2})" -f $taskName, $port, $login)
+Write-Output ("Registered and started '{0}' (127.0.0.1:{1}, viewers limited to {2}, host {3})" -f $taskName, $port, $login, $hostname)

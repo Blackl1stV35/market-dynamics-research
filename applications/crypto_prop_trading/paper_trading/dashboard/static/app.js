@@ -39,17 +39,24 @@
   }
   function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); }
 
+  function group(s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function fixed(abs, d) {
+    var s = abs.toFixed(d);
+    if (d === 0) return group(s);
+    var parts = s.split('.');
+    return group(parts[0]) + '.' + parts[1];
+  }
   function fmtNum(v, d, sign) {
     if (v === null || v === undefined || !isFinite(v)) return DASH;
-    var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-    var neg = v < 0 && Number(s.replace(/,/g, '')) !== 0;
-    return (neg ? MINUS : (sign ? '+' : '')) + s;
+    var s = fixed(Math.abs(v), d);
+    var zero = Number(s.replace(/,/g, '')) === 0;
+    return (zero ? '' : (v < 0 ? MINUS : (sign ? '+' : ''))) + s;
   }
   function usd(v, d, sign) {
     if (v === null || v === undefined || !isFinite(v)) return DASH;
-    var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-    var neg = v < 0 && Number(s.replace(/,/g, '')) !== 0;
-    return (neg ? MINUS : (sign ? '+' : '')) + '$' + s;
+    var s = fixed(Math.abs(v), d);
+    var zero = Number(s.replace(/,/g, '')) === 0;
+    return (zero ? '' : (v < 0 ? MINUS : (sign ? '+' : ''))) + '$' + s;
   }
   function pctFrac(v, d, sign) { return v === null || v === undefined ? DASH : fmtNum(v * 100, d, sign) + '%'; }
   function bpFrac(v, d, sign) { return v === null || v === undefined ? DASH : fmtNum(v * 1e4, d, sign) + ' bp'; }
@@ -69,8 +76,9 @@
   }
   function utcStamp(iso) {
     if (!iso) return DASH;
-    return iso.replace('T', ' ').replace('Z', ' UTC').replace(/:\d\d UTC$/, ' UTC');
+    return iso.replace('T', ' ').replace('Z', ' UTC').replace(/:\d\d(\.\d+)? UTC$/, ' UTC');
   }
+  function tone(v) { return v === null || v === undefined || v === 0 ? '' : (v > 0 ? 'pos' : 'neg'); }
 
   // ------------------------------------------------------------------ icons and pills
   var ICON_PATHS = {
@@ -88,7 +96,7 @@
   var STATUS_LOOK = {
     pass: ['ok', 'ok', 'Pass'], fail: ['fail', 'fail', 'Fail'], na: ['na', 'na', 'n/a'],
     running: ['ok', 'info', 'Running'], waiting: ['info', 'info', 'Waiting'], complete: ['ok', 'ok', 'Complete'],
-    attention: ['fail', 'warn', 'Attention'], preview: ['warn', 'info', 'Preview']
+    attention: ['fail', 'warn', 'Attention'], preview: ['warn', 'info', 'Preview'], error: ['fail', 'fail', 'No data']
   };
   function pill(status, label) {
     var look = STATUS_LOOK[status] || STATUS_LOOK.na;
@@ -96,7 +104,8 @@
   }
 
   // ------------------------------------------------------------------ state
-  var S = { run: null, data: null, offsetMs: 0, hidden: {}, view: {}, renderers: {}, timer: null, tick: null, busy: false };
+  var S = { run: null, data: null, offsetMs: 0, hidden: {}, view: {}, renderers: {}, timer: null, tick: null, busy: false,
+            heavySig: null, runsKey: null, lastOk: null, focusKey: null, retriedLive: false, uid: 0 };
 
   // ------------------------------------------------------------------ axis maths
   function niceTicks(min, max, count) {
@@ -122,11 +131,24 @@
     diamond: function (x, y, cls) { return sv('path', { d: 'M' + x + ' ' + (y - 4.4) + 'L' + (x + 4.4) + ' ' + y + 'L' + x + ' ' + (y + 4.4) + 'L' + (x - 4.4) + ' ' + y + 'Z', class: 'mk ' + cls }); }
   };
 
-  function swatch(cls, dash, marker, bar) {
+  function hatchPattern(id, cls) {
+    var p = sv('pattern', { id: id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+    p.appendChild(sv('rect', { width: 6, height: 6, class: 'hatchbg ' + cls }));
+    p.appendChild(sv('rect', { width: 2.4, height: 6, class: 'hatchbar' }));
+    return p;
+  }
+
+  function swatch(cls, dash, marker, bar, hatch) {
     var svg = sv('svg', { viewBox: '0 0 26 12', 'aria-hidden': 'true' });
     if (bar) {
       if (marker === 'diamond') { var dm = MARKERS.diamond(13, 6, cls); dm.setAttribute('stroke', 'none'); svg.appendChild(dm); }
-      else svg.appendChild(sv('rect', { x: 6, y: 1, width: 14, height: 10, class: cls, stroke: 'none' }));
+      else if (hatch) {
+        var pid = 'lg' + (++S.uid);
+        var defs = sv('defs');
+        defs.appendChild(hatchPattern(pid, cls));
+        svg.appendChild(defs);
+        svg.appendChild(sv('rect', { x: 6, y: 1, width: 14, height: 10, fill: 'url(#' + pid + ')' }));
+      } else svg.appendChild(sv('rect', { x: 6, y: 1, width: 14, height: 10, class: cls, stroke: 'none' }));
       return svg;
     }
     svg.appendChild(sv('line', { x1: 1, y1: 6, x2: 25, y2: 6, class: 'line ' + cls, 'stroke-width': 2, 'stroke-dasharray': dash || null, fill: 'none' }));
@@ -142,28 +164,37 @@
     return t;
   }
 
-  // ------------------------------------------------------------------ line chart
+  function hasData(sr) { return sr.values.some(function (v) { return v !== null && v !== undefined && isFinite(v); }); }
+
+  // ------------------------------------------------------------------ legend
   function legendFor(host, o) {
     var ul = h('ul', { class: 'legend' });
     o.series.forEach(function (sr) {
+      if (sr.values && !hasData(sr)) return;                        // no data: no legend entry
       var key = o.id + ':' + sr.id;
       var on = !S.hidden[key];
-      var b = h('button', { type: 'button', 'aria-pressed': on ? 'true' : 'false', title: 'Show or hide this series' }, swatch(sr.cls, sr.dash, sr.marker, o.bar), sr.name);
-      b.addEventListener('click', function () { S.hidden[key] = on; S.renderers[o.id](); });
+      var b = h('button', { type: 'button', 'aria-pressed': on ? 'true' : 'false', title: 'Show or hide this series' }, swatch(sr.cls, sr.dash, sr.marker, o.bar, sr.hatch), sr.name);
+      b.addEventListener('click', function () { S.hidden[key] = on; S.focusKey = key; S.renderers[o.id](); });
       ul.appendChild(h('li', null, b));
+      if (S.focusKey === key) { S.focusKey = null; setTimeout(function () { b.focus(); }, 0); }
     });
     host.appendChild(ul);
   }
 
+  // ------------------------------------------------------------------ line chart
   function lineChart(host, o) {
     clear(host);
     if (S.view[o.id] === 'table') { tableView(host, o); return; }
-    if (o.series.length > 1 || o.forceLegend) legendFor(host, o);
+    var anyData = o.series.some(hasData);
+    if (anyData && (o.series.length > 1 || o.forceLegend)) legendFor(host, o);
     var n = o.x.length;
-    var vis = o.series.filter(function (sr) { return !S.hidden[o.id + ':' + sr.id]; });
-    var haveData = vis.some(function (sr) { return sr.values.some(function (v) { return v !== null && v !== undefined; }); });
-    if (!n || !o.series.some(function (sr) { return sr.values.some(function (v) { return v !== null && v !== undefined; }); })) {
+    var vis = o.series.filter(function (sr) { return !S.hidden[o.id + ':' + sr.id] && hasData(sr); });
+    if (!n || !anyData) {
       host.appendChild(h('div', { class: 'chartmsg', text: o.empty || 'No data yet. The chart fills in after the first snapshot.' }));
+      return;
+    }
+    if (!vis.length) {
+      host.appendChild(h('div', { class: 'chartmsg', text: 'All series are hidden. Use the buttons above to show one.' }));
       return;
     }
     var wrap = h('div', { class: 'chart-wrap' });
@@ -171,14 +202,12 @@
     var W = Math.max(280, Math.floor(wrap.clientWidth || host.clientWidth || 560));
     var H = o.height || (W < 480 ? 250 : 290);
     var wide = W >= 520;
-    var M = { l: 58, r: wide ? 66 : 16, t: 12, b: 50 };
+    var M = { l: 58, r: (wide && n > 1) ? 66 : 16, t: 12, b: 50 };
     var iw = W - M.l - M.r, ih = H - M.t - M.b;
 
     var vals = [];
     vis.forEach(function (sr) { sr.values.forEach(function (v) { if (v !== null && v !== undefined && isFinite(v)) vals.push(v); }); });
     (o.include || []).forEach(function (v) { vals.push(v); });
-    (o.refs || []).forEach(function (r) { if (o.refsInDomain) vals.push(r.y); });
-    if (!haveData || !vals.length) vals.push(0, 1);
     var yr = niceTicks(Math.min.apply(null, vals), Math.max.apply(null, vals), H < 270 ? 4 : 5);
     var y0 = yr.lo, y1 = yr.hi;
     function ys(v) { return M.t + ih - (v - y0) / (y1 - y0) * ih; }
@@ -186,15 +215,12 @@
     function xs(i) { return n === 1 ? M.l + iw / 2 : M.l + inset + i * (iw - 2 * inset) / (n - 1); }
 
     var svg = sv('svg', { class: 'chart', viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', tabindex: '0', 'aria-label': o.aria || o.title || 'Line chart' });
-    // zones (shaded ranges needing attention)
     (o.zones || []).forEach(function (z) {
       var lo = Math.max(z.lo, y0), hi = Math.min(z.hi, y1);
       if (hi > lo) svg.appendChild(sv('rect', { x: M.l, y: ys(hi), width: iw, height: ys(lo) - ys(hi), class: z.cls || 'zone' }));
     });
     var grid = sv('g', { class: 'grid' });
-    yr.ticks.forEach(function (t) {
-      grid.appendChild(sv('line', { x1: M.l, x2: M.l + iw, y1: ys(t), y2: ys(t) }));
-    });
+    yr.ticks.forEach(function (t) { grid.appendChild(sv('line', { x1: M.l, x2: M.l + iw, y1: ys(t), y2: ys(t) })); });
     svg.appendChild(grid);
     if (o.zeroLine && y0 < 0 && y1 > 0) svg.appendChild(sv('line', { x1: M.l, x2: M.l + iw, y1: ys(0), y2: ys(0), class: 'zero' }));
     (o.refs || []).forEach(function (r) {
@@ -202,65 +228,60 @@
       svg.appendChild(sv('line', { x1: M.l, x2: M.l + iw, y1: ys(r.y), y2: ys(r.y), class: 'ref' }));
       if (r.label) svg.appendChild(sv('text', { x: M.l + iw - 4, y: ys(r.y) - 4, 'text-anchor': 'end', class: 'reflabel', text: r.label }));
     });
-    // axes
     var ax = sv('g', { class: 'axis' });
     ax.appendChild(sv('line', { x1: M.l, x2: M.l, y1: M.t, y2: M.t + ih }));
     ax.appendChild(sv('line', { x1: M.l, x2: M.l + iw, y1: M.t + ih, y2: M.t + ih }));
     svg.appendChild(ax);
-    yr.ticks.forEach(function (t) {
-      svg.appendChild(sv('text', { x: M.l - 8, y: ys(t) + 4, 'text-anchor': 'end', class: 'tick', text: o.yFmt(t, yr.dec) }));
-    });
+    yr.ticks.forEach(function (t) { svg.appendChild(sv('text', { x: M.l - 8, y: ys(t) + 4, 'text-anchor': 'end', class: 'tick', text: o.yFmt(t, yr.dec) })); });
     var maxLabels = Math.max(2, Math.floor(iw / 56));
     var step = Math.max(1, Math.ceil(n / maxLabels));
-    for (var i = 0; i < n; i += step) {
-      svg.appendChild(sv('text', { x: xs(i), y: M.t + ih + 16, 'text-anchor': 'middle', class: 'tick', text: o.xShort ? o.xShort(o.x[i]) : o.x[i] }));
-    }
+    for (var i = 0; i < n; i += step) svg.appendChild(sv('text', { x: xs(i), y: M.t + ih + 16, 'text-anchor': 'middle', class: 'tick', text: o.xShort ? o.xShort(o.x[i]) : o.x[i] }));
     svg.appendChild(sv('text', { x: M.l + iw / 2, y: H - 6, 'text-anchor': 'middle', class: 'axl', text: o.xLabel || '' }));
-    var yl = sv('text', { class: 'axl', 'text-anchor': 'middle', transform: 'translate(13 ' + (M.t + ih / 2) + ') rotate(-90)', text: o.yLabel || '' });
-    svg.appendChild(yl);
+    svg.appendChild(sv('text', { class: 'axl', 'text-anchor': 'middle', transform: 'translate(13 ' + (M.t + ih / 2) + ') rotate(-90)', text: o.yLabel || '' }));
 
-    // series
     var ends = [];
     vis.forEach(function (sr) {
-      var d = '', started = false;
+      var d = '', started = false, lastI = -1;
       sr.values.forEach(function (v, i) {
         if (v === null || v === undefined || !isFinite(v)) { started = false; return; }
         d += (started ? 'L' : 'M') + xs(i).toFixed(1) + ' ' + ys(v).toFixed(1);
         started = true;
+        lastI = i;
       });
       if (d) svg.appendChild(sv('path', { d: d, class: 'line ' + sr.cls, 'stroke-dasharray': sr.dash || null }));
-      var lastI = -1;
-      sr.values.forEach(function (v, i) { if (v !== null && v !== undefined && isFinite(v)) lastI = i; });
       sr.values.forEach(function (v, i) {
         if (v === null || v === undefined || !isFinite(v)) return;
         svg.appendChild((MARKERS[sr.marker] || MARKERS.circle)(xs(i), ys(v), sr.cls));
       });
       if (lastI >= 0) ends.push({ y: ys(sr.values[lastI]), text: (o.endFmt || o.yFmt)(sr.values[lastI], yr.dec), x: xs(lastI) });
     });
-    if (wide) {
+    if (wide && n > 1) {
       ends.sort(function (a, b) { return a.y - b.y; });
       for (var k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 13) ends[k].y = ends[k - 1].y + 13;
       ends.forEach(function (e) { svg.appendChild(sv('text', { x: e.x + 9, y: e.y + 4, class: 'endlabel', text: e.text })); });
     }
 
-    // hover / keyboard
     var cross = sv('line', { class: 'cross', y1: M.t, y2: M.t + ih, visibility: 'hidden' });
     svg.appendChild(cross);
     var hot = sv('g');
     svg.appendChild(hot);
     var tip = tipNode(wrap);
     var cur = -1;
+    var baseLabel = o.aria || o.title || 'Chart';
     function show(i) {
       if (i < 0 || i >= n) return;
       cur = i;
       cross.setAttribute('x1', xs(i)); cross.setAttribute('x2', xs(i)); cross.setAttribute('visibility', 'visible');
-      clear(hot);
-      clear(tip);
-      tip.appendChild(h('div', { class: 'th', text: o.xFull ? o.xFull(o.x[i]) : o.x[i] }));
+      clear(hot); clear(tip);
+      var head = o.xFull ? o.xFull(o.x[i]) : o.x[i];
+      tip.appendChild(h('div', { class: 'th', text: head }));
+      var spoken = [];
       vis.forEach(function (sr) {
         var v = sr.values[i];
+        var txt = v === null || v === undefined ? DASH : (o.tipFmt || o.yFmt)(v, 4);
         if (v !== null && v !== undefined && isFinite(v)) hot.appendChild(sv('circle', { cx: xs(i), cy: ys(v), r: 6, fill: 'none', class: 'line ' + sr.cls, 'stroke-width': 2 }));
-        tip.appendChild(h('div', { class: 'tr' }, h('span', { class: 'n' }, h('i', { class: sr.cls }), sr.name), h('span', { class: 'val', text: v === null || v === undefined ? DASH : (o.tipFmt || o.yFmt)(v, 4) })));
+        tip.appendChild(h('div', { class: 'tr' }, h('span', { class: 'n' }, h('i', { class: sr.cls }), sr.name), h('span', { class: 'val', text: txt })));
+        spoken.push(sr.name + ' ' + txt);
       });
       tip.hidden = false;
       var tw = tip.offsetWidth || 170;
@@ -269,9 +290,9 @@
       if (left + tw > wrap.clientWidth) left = px - tw - 14;
       tip.style.left = Math.max(0, left) + 'px';
       tip.style.top = '6px';
-      svg.setAttribute('aria-label', (o.aria || o.title || 'Chart') + '. ' + (o.xFull ? o.xFull(o.x[i]) : o.x[i]));
+      svg.setAttribute('aria-label', baseLabel + '. ' + head + ': ' + spoken.join(', '));
     }
-    function hide() { cross.setAttribute('visibility', 'hidden'); clear(hot); tip.hidden = true; cur = -1; }
+    function hide() { cross.setAttribute('visibility', 'hidden'); clear(hot); tip.hidden = true; cur = -1; svg.setAttribute('aria-label', baseLabel); }
     function idxAt(evt) {
       var r = svg.getBoundingClientRect();
       var x = (evt.clientX - r.left) * (W / r.width);
@@ -281,7 +302,7 @@
     }
     svg.addEventListener('pointermove', function (e) { show(idxAt(e)); });
     svg.addEventListener('pointerdown', function (e) { show(idxAt(e)); });
-    svg.addEventListener('pointerleave', hide);
+    svg.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') hide(); });
     svg.addEventListener('blur', hide);
     svg.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { show(cur < 0 ? 0 : Math.min(n - 1, cur + 1)); e.preventDefault(); }
@@ -295,9 +316,9 @@
   function barChart(host, o) {
     clear(host);
     if (S.view[o.id] === 'table') { tableView(host, o); return; }
-    legendFor(host, { id: o.id, bar: true, series: o.comps.concat([{ id: 'net', name: 'Net', cls: 'netlegend', dash: null, marker: 'diamond', values: [] }]) });
     var n = o.x.length;
     if (!n) { host.appendChild(h('div', { class: 'chartmsg', text: o.empty || 'No settled days yet.' })); return; }
+    legendFor(host, { id: o.id, bar: true, series: o.comps.concat([{ id: 'net', name: 'Net', cls: 'netlegend', dash: null, marker: 'diamond', values: null }]) });
     var comps = o.comps.filter(function (c) { return !S.hidden[o.id + ':' + c.id]; });
     var showNet = !S.hidden[o.id + ':net'];
     var wrap = h('div', { class: 'chart-wrap' });
@@ -306,12 +327,10 @@
     var H = W < 480 ? 250 : 290;
     var M = { l: 58, r: 12, t: 12, b: 50 };
     var iw = W - M.l - M.r, ih = H - M.t - M.b;
-    var pos = [], neg = [];
     var maxv = 0, minv = 0;
     for (var i = 0; i < n; i++) {
       var p = 0, q = 0;
       comps.forEach(function (c) { var v = c.values[i] || 0; if (v >= 0) p += v; else q += v; });
-      pos.push(p); neg.push(q);
       maxv = Math.max(maxv, p, showNet ? (o.net[i] || 0) : 0); minv = Math.min(minv, q, showNet ? (o.net[i] || 0) : 0);
     }
     var yr = niceTicks(minv, maxv, H < 270 ? 4 : 5);
@@ -320,6 +339,10 @@
     var bw = Math.min(46, band * 0.62);
     function cx(i) { return M.l + band * (i + 0.5); }
     var svg = sv('svg', { class: 'chart', viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', tabindex: '0', 'aria-label': o.aria });
+    var defs = sv('defs');
+    var patIds = {};
+    o.comps.forEach(function (c) { if (c.hatch) { patIds[c.id] = 'hp' + (++S.uid); defs.appendChild(hatchPattern(patIds[c.id], c.cls)); } });
+    svg.appendChild(defs);
     var grid = sv('g', { class: 'grid' });
     yr.ticks.forEach(function (t) { grid.appendChild(sv('line', { x1: M.l, x2: M.l + iw, y1: ys(t), y2: ys(t) })); });
     svg.appendChild(grid);
@@ -329,7 +352,7 @@
     svg.appendChild(ax);
     var maxLabels = Math.max(2, Math.floor(iw / 50));
     var step = Math.max(1, Math.ceil(n / maxLabels));
-    for (var k = 0; k < n; k += step) svg.appendChild(sv('text', { x: cx(k), y: M.t + ih + (ys(0) < M.t + ih ? 16 : 16), 'text-anchor': 'middle', class: 'tick', text: o.x[k].slice(5) }));
+    for (var k = 0; k < n; k += step) svg.appendChild(sv('text', { x: cx(k), y: M.t + ih + 16, 'text-anchor': 'middle', class: 'tick', text: o.x[k].slice(5) }));
     svg.appendChild(sv('text', { x: M.l + iw / 2, y: H - 6, 'text-anchor': 'middle', class: 'axl', text: o.xLabel }));
     svg.appendChild(sv('text', { class: 'axl', 'text-anchor': 'middle', transform: 'translate(13 ' + (M.t + ih / 2) + ') rotate(-90)', text: o.yLabel }));
     for (var j = 0; j < n; j++) {
@@ -340,36 +363,46 @@
         var from, to;
         if (v >= 0) { from = up; to = up + v; up = to; } else { from = dn; to = dn + v; dn = to; }
         var top = ys(Math.max(from, to)), bot = ys(Math.min(from, to));
-        svg.appendChild(sv('rect', { x: cx(j) - bw / 2, y: top, width: bw, height: Math.max(0.5, bot - top), class: 'seg ' + c.cls }));
+        var attrs = { x: cx(j) - bw / 2, y: top, width: bw, height: Math.max(0.5, bot - top) };
+        if (c.hatch) { attrs['class'] = 'seg'; attrs.fill = 'url(#' + patIds[c.id] + ')'; } else attrs['class'] = 'seg ' + c.cls;
+        svg.appendChild(sv('rect', attrs));
       });
     }
     svg.appendChild(sv('line', { x1: M.l, x2: M.l + iw, y1: ys(0), y2: ys(0), class: 'zero' }));
-    if (showNet) o.net.forEach(function (v, j) { svg.appendChild(MARKERS.diamond(cx(j), ys(v || 0), 'netmk')); });
+    if (showNet) o.net.forEach(function (v, jj) { svg.appendChild(MARKERS.diamond(cx(jj), ys(v || 0), 'netmk')); });
     var tip = tipNode(wrap);
     var cross = sv('rect', { class: 'band', visibility: 'hidden', y: M.t, height: ih });
     svg.insertBefore(cross, grid);
-    function show(j) {
-      cross.setAttribute('x', M.l + band * j); cross.setAttribute('width', band); cross.setAttribute('visibility', 'visible');
+    var cur = -1;
+    function show(jj) {
+      cur = jj;
+      cross.setAttribute('x', M.l + band * jj); cross.setAttribute('width', band); cross.setAttribute('visibility', 'visible');
       clear(tip);
-      tip.appendChild(h('div', { class: 'th', text: o.x[j] }));
-      o.comps.forEach(function (c) { tip.appendChild(h('div', { class: 'tr' }, h('span', { class: 'n' }, h('i', { class: c.cls }), c.name), h('span', { class: 'val', text: o.tipFmt(c.values[j]) }))); });
-      tip.appendChild(h('div', { class: 'tr' }, h('span', { class: 'n' }, 'Net'), h('span', { class: 'val', text: o.tipFmt(o.net[j]) })));
+      tip.appendChild(h('div', { class: 'th', text: o.x[jj] }));
+      var spoken = [];
+      o.comps.forEach(function (c) {
+        var t = o.tipFmt(c.values[jj]);
+        tip.appendChild(h('div', { class: 'tr' }, h('span', { class: 'n' }, h('i', { class: c.cls }), c.name), h('span', { class: 'val', text: t })));
+        spoken.push(c.name + ' ' + t);
+      });
+      tip.appendChild(h('div', { class: 'tr' }, h('span', { class: 'n' }, 'Net'), h('span', { class: 'val', text: o.tipFmt(o.net[jj]) })));
+      spoken.push('Net ' + o.tipFmt(o.net[jj]));
       tip.hidden = false;
       var tw = tip.offsetWidth || 190;
-      var px = cx(j) * (wrap.clientWidth / W);
+      var px = cx(jj) * (wrap.clientWidth / W);
       var left = px + 14; if (left + tw > wrap.clientWidth) left = px - tw - 14;
       tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '6px';
+      svg.setAttribute('aria-label', o.aria + '. ' + o.x[jj] + ': ' + spoken.join(', '));
     }
-    function hide() { cross.setAttribute('visibility', 'hidden'); tip.hidden = true; }
+    function hide() { cross.setAttribute('visibility', 'hidden'); tip.hidden = true; cur = -1; svg.setAttribute('aria-label', o.aria); }
     function idx(e) { var r = svg.getBoundingClientRect(); var x = (e.clientX - r.left) * (W / r.width); return Math.max(0, Math.min(n - 1, Math.floor((x - M.l) / band))); }
     svg.addEventListener('pointermove', function (e) { show(idx(e)); });
     svg.addEventListener('pointerdown', function (e) { show(idx(e)); });
-    svg.addEventListener('pointerleave', hide);
-    var cur = -1;
+    svg.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') hide(); });
     svg.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { cur = cur < 0 ? 0 : Math.min(n - 1, cur + 1); show(cur); e.preventDefault(); }
-      else if (e.key === 'ArrowLeft') { cur = cur < 0 ? n - 1 : Math.max(0, cur - 1); show(cur); e.preventDefault(); }
-      else if (e.key === 'Escape') { hide(); cur = -1; }
+      if (e.key === 'ArrowRight') { show(cur < 0 ? 0 : Math.min(n - 1, cur + 1)); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { show(cur < 0 ? n - 1 : Math.max(0, cur - 1)); e.preventDefault(); }
+      else if (e.key === 'Escape') hide();
     });
     svg.addEventListener('blur', hide);
     wrap.insertBefore(svg, tip);
@@ -388,17 +421,16 @@
         else {
           td.textContent = v === null || v === undefined ? DASH : String(v);
           if (c.tone && typeof c.raw === 'function') {
-            var raw = c.raw(r);
-            if (raw !== null && raw !== undefined && raw > 0) td.className = (td.className ? td.className + ' ' : '') + 'pos';
-            else if (raw !== null && raw !== undefined && raw < 0) td.className = (td.className ? td.className + ' ' : '') + 'neg';
+            var t = tone(c.raw(r));
+            if (t) td.className = (td.className ? td.className + ' ' : '') + t;
           }
         }
         tr.appendChild(td);
       });
       tbody.appendChild(tr);
     });
-    var t = h('table', null, caption ? h('caption', { text: caption }) : null, thead, tbody);
-    return h('div', { class: 'tablewrap' }, t);
+    var t = h('table', { 'aria-label': caption || null }, thead, tbody);
+    return h('div', { class: 'tablebox' }, caption ? h('p', { class: 'tcap', text: caption }) : null, h('div', { class: 'tablewrap' }, t));
   }
 
   function tableView(host, o) {
@@ -420,27 +452,38 @@
   function render() {
     var d = S.data;
     if (!d) return;
+    renderLight(d);
+    var heavy = JSON.stringify([d.arms, d.pnl, d.deltas, d.coverage, d.detail, d.exec, d.delta_dates, d.thresholds, d.log_tail, d.run.name, d.schedule.n_days]);
+    if (heavy !== S.heavySig) {
+      S.heavySig = heavy;
+      renderCharts(d);
+      renderTables(d);
+      $('#log').textContent = d.log_tail && d.log_tail.length ? d.log_tail.join('\n') : 'No run log yet.';
+    }
+    var nd = d.schedule.n_days;
+    $('#foot-note').textContent = 'Read-only view. This page cannot place orders or change the schedule. ' + nd + ' daily observations validate the pipeline, not the strategy.';
+    $('#foot-src').textContent = 'Source: paper_trading/' + d.run.name + '/state.json' + (d.run.state_mtime ? ' (modified ' + utcStamp(d.run.state_mtime) + ')' : ' (not created yet)');
+  }
+
+  function renderLight(d) {
     renderHeader(d);
     renderBanner(d);
     renderCards(d);
     renderHealth(d);
     renderAlerts(d);
-    renderCharts(d);
-    renderTables(d);
-    $('#log').textContent = d.log_tail && d.log_tail.length ? d.log_tail.join('\n') : 'No run log yet.';
-    $('#foot-src').textContent = 'Source: paper_trading/' + d.run.name + '/state.json' + (d.run.state_mtime ? ' (modified ' + utcStamp(d.run.state_mtime) + ')' : ' (not created yet)');
   }
 
   function renderHeader(d) {
     var sel = $('#run-select');
-    var want = d.run.name;
-    clear(sel);
-    (d.run.runs || []).forEach(function (r) {
-      var label = r.is_live ? 'Live paper test (official)' : r.name + ' (preview)';
-      var o = h('option', { value: r.name, text: label });
-      if (r.name === want) o.selected = true;
-      sel.appendChild(o);
-    });
+    var key = JSON.stringify(d.run.runs || []);
+    if (key !== S.runsKey || !sel.options.length) {
+      S.runsKey = key;
+      clear(sel);
+      (d.run.runs || []).forEach(function (r) {
+        sel.appendChild(h('option', { value: r.name, text: r.is_live ? 'Live paper test (official)' : r.name + ' (preview)' }));
+      });
+    }
+    sel.value = d.run.name;
     var n = $('#notice');
     if (d.notice) { n.textContent = d.notice; n.hidden = false; } else { n.hidden = true; }
   }
@@ -451,7 +494,8 @@
     b.appendChild(pill(d.status));
     b.appendChild(h('span', { class: 'txt', text: d.status_text }));
     var t = d.schedule;
-    b.appendChild(h('span', { class: 'stamp', text: 'Window ' + t.start + ' to ' + t.end_date + ' UTC, daily run 00:05 UTC' }));
+    var retries = (t.retry_times || []).slice(1).join(', ');
+    b.appendChild(h('span', { class: 'stamp wrapok', text: 'Window ' + t.start + ' to ' + t.end_date + ' UTC. ' + (d.run.is_live ? 'Runs 00:05 UTC, retries ' + retries + ' UTC.' : 'Replayed dry run, not scheduled.') }));
   }
 
   function card(k, v, dtext, id) {
@@ -464,14 +508,18 @@
     var s = d.schedule;
     var settled = Math.max(0, s.processed_dates.length - 1);
     c.appendChild(card('Settled days', settled + ' of ' + s.n_days, s.processed_dates.length ? 'Last snapshot ' + s.processed_dates[s.processed_dates.length - 1] : 'No snapshot processed yet'));
-    var nextTxt = s.next_run_utc ? 'Next run ' + utcStamp(s.next_run_utc) + ', local ' + localStamp(s.next_run_utc) : 'No further runs due';
-    c.appendChild(card('Next run in', '', nextTxt, 'countdown'));
+    var nextTxt;
+    if (s.in_progress_since) nextTxt = 'Run started ' + utcStamp(s.in_progress_since) + ', waiting up to 45 min for the 00:00 UTC snapshot';
+    else if (s.next_attempt_utc) nextTxt = 'Next attempt ' + utcStamp(s.next_attempt_utc) + ', local ' + localStamp(s.next_attempt_utc);
+    else nextTxt = 'No further runs due';
+    c.appendChild(card('Next run', '', nextTxt, 'countdown'));
     var tk = d.task || {};
     var tv, td;
     if (!d.run.is_live) { tv = 'Preview'; td = 'Scheduler status applies to the live run only'; }
     else if (!tk.available) { tv = 'Unknown'; td = 'Task Scheduler status unavailable'; }
     else {
-      tv = tk.last_result === 0 ? 'OK' : tk.last_result === 267011 ? 'Not run yet' : 'Error 0x' + ((tk.last_result >>> 0).toString(16).toUpperCase());
+      var r = tk.last_result;
+      tv = (tk.state === 'Running' || r === 267009) ? 'Running' : r === 0 ? 'OK' : r === 267011 ? 'Not run yet' : r === 267014 ? 'Timed out' : (r === null || r === undefined) ? DASH : (r > 0 && r < 256) ? 'Exit code ' + r : 'Error 0x' + ((r >>> 0).toString(16).toUpperCase());
       td = 'Last run ' + localStamp(tk.last_run) + '; task state ' + (tk.state || DASH);
     }
     c.appendChild(card('Scheduler', tv, td));
@@ -484,7 +532,7 @@
     if (prim && prim.summary.end_equity !== null) {
       var sm = prim.summary;
       var e = d.expectation || {};
-      c.appendChild(card('Primary equity', usd(sm.end_equity, 0), pctFrac(sm.total_return, 2, true) + ' since first snapshot. Backtest expects ' + bpFrac(e.mean_daily, 1, true) + ' per day, sd ' + bpFrac(e.sd_daily, 0, false) + '.'));
+      c.appendChild(card('Primary equity', usd(sm.end_equity, 0), 'Net vs $250,000: ' + usd(sm.net_mtm, 0, true) + ' before exit costs. Return since first snapshot ' + pctFrac(sm.total_return, 2, true) + '. Backtest expects ' + bpFrac(e.mean_daily, 1, true) + ' per day, sd ' + bpFrac(e.sd_daily, 0, false) + '.'));
     } else {
       c.appendChild(card('Primary equity', DASH, 'Appears after the opening snapshot'));
     }
@@ -497,10 +545,11 @@
     var el = $('#countdown');
     if (!el || !S.data) return;
     var s = S.data.schedule;
-    if (!s.next_run_utc) { el.textContent = DASH; return; }
     var nowServer = Date.now() + S.offsetMs;
-    var diff = (Date.parse(s.next_run_utc) - nowServer) / 1000;
-    el.textContent = diff >= 0 ? hms(diff) : 'Overdue ' + hms(-diff);
+    if (s.in_progress_since && nowServer < Date.parse(s.in_progress_since) + 50 * 60000) { el.textContent = 'In progress'; return; }
+    if (!s.next_attempt_utc) { el.textContent = DASH; return; }
+    var diff = (Date.parse(s.next_attempt_utc) - nowServer) / 1000;
+    el.textContent = diff >= 0 ? hms(diff) : 'Due now';
   }
 
   function renderHealth(d) {
@@ -518,13 +567,10 @@
     a.appendChild(h('ul', { class: 'alerts' }, d.alerts.map(function (t) { return h('li', { text: t }); })));
   }
 
-  function pctPts(v, dec) { return fmtNum(v, dec, true) + '%'; }
-
   function renderCharts(d) {
     var arms = d.arms || {};
     var dates = arms.primary ? arms.primary.dates : [];
     function pctSeries(id, name, cls, dash, marker) { var a = arms[id]; return { id: id, name: name, cls: cls, dash: dash, marker: marker, values: a ? a.pct : [] }; }
-    var yPct = function (v, dec) { return fmtNum(v, dec === undefined ? 2 : dec, true) + '%'; };
     var common = { x: dates, xLabel: 'Snapshot date (UTC)', yLabel: 'Change since first snapshot (%)', yFmt: function (v, dec) { return fmtNum(v, Math.min(dec, 3), false) + '%'; }, tipFmt: function (v) { return fmtNum(v, 3, true) + '%'; }, endFmt: function (v) { return fmtNum(v, 2, true) + '%'; }, xShort: function (x) { return x.slice(5); }, zeroLine: true, tableXLabel: 'Snapshot date' };
     register('eq1', function () {
       lineChart($('#eq1'), Object.assign({ id: 'eq1', title: 'Equity, hedged arms', aria: 'Equity change for the three hedged arms', empty: 'No equity history yet. It appears after the first snapshot.',
@@ -536,12 +582,12 @@
     });
 
     var pnl = d.pnl || [];
-    var money = function (v, dec) { return usd(v, dec === undefined ? 0 : Math.min(dec, 0), true); };
+    var money = function (v) { return usd(v, 0, true); };
     register('pnl', function () {
       barChart($('#pnl'), { id: 'pnl', title: 'Primary daily P&L', aria: 'Primary arm daily profit and loss components in US dollars', x: pnl.map(function (r) { return r.date; }),
-        comps: [{ id: 'lp', name: 'LP legs', cls: 's1', values: pnl.map(function (r) { return r.lp; }) }, { id: 'hedge', name: 'Perp hedge', cls: 's2', values: pnl.map(function (r) { return r.hedge; }) },
-          { id: 'funding', name: 'Funding', cls: 's3', values: pnl.map(function (r) { return r.funding; }) }, { id: 'costs', name: 'Costs', cls: 's4', values: pnl.map(function (r) { return r.costs; }) }],
-        net: pnl.map(function (r) { return r.net; }), yFmt: money, tipFmt: function (v) { return usd(v, 0, true); }, xLabel: 'Settled day (UTC)', yLabel: 'USD per day', tableXLabel: 'Settled day', empty: 'No settled day yet. The first appears after the second snapshot.' });
+        comps: [{ id: 'lp', name: 'LP legs', cls: 's1', values: pnl.map(function (r) { return r.lp; }) }, { id: 'hedge', name: 'Perp hedge', cls: 's2', hatch: true, values: pnl.map(function (r) { return r.hedge; }) },
+          { id: 'funding', name: 'Funding', cls: 's3', values: pnl.map(function (r) { return r.funding; }) }, { id: 'costs', name: 'Costs (negative)', cls: 's4', values: pnl.map(function (r) { return r.costs; }) }],
+        net: pnl.map(function (r) { return r.net; }), yFmt: money, tipFmt: function (v) { return v === null || v === undefined ? DASH : usd(v, Math.abs(v) < 100 ? 1 : 0, true); }, xLabel: 'Settled day (UTC)', yLabel: 'USD per day', tableXLabel: 'Settled day', empty: 'No settled day yet. The first appears after the second snapshot.' });
     });
 
     var th = d.thresholds || {};
@@ -549,7 +595,7 @@
       return { id: id, name: id === 'primary' ? 'Primary' : id === 'const050' ? 'Fixed 0.50 hedge' : 'ETH+BTC only', cls: 's' + (i + 1), dash: i === 1 ? '7 4' : i === 2 ? '2 4' : null, marker: ['circle', 'square', 'triangle'][i], values: (d.coverage || {})[id] || [] };
     });
     register('cov', function () {
-      lineChart($('#cov'), { id: 'cov', title: 'Margin coverage', aria: 'Margin balance as a multiple of the margin requirement', empty: 'No coverage history yet.', x: dates, series: covSeries,
+      lineChart($('#cov'), { id: 'cov', title: 'Margin coverage', aria: 'Margin balance as a multiple of the margin requirement, before rotation', empty: 'No coverage history yet.', x: dates, series: covSeries,
         xLabel: 'Snapshot date (UTC)', yLabel: 'Margin balance / requirement (x)', yFmt: function (v, dec) { return fmtNum(v, Math.min(dec, 2), false) + 'x'; }, tipFmt: function (v) { return fmtNum(v, 2, false) + 'x'; }, endFmt: function (v) { return fmtNum(v, 2, false) + 'x'; },
         xShort: function (x) { return x.slice(5); }, include: [0, 2.2], zones: [{ lo: -1e9, hi: th.rot_lo || 0.5, cls: 'zone zone-info' }, { lo: th.rot_hi || 2, hi: 1e9, cls: 'zone zone-info' }],
         refs: [{ y: th.rot_lo || 0.5, label: 'rotate GM into margin below ' + (th.rot_lo || 0.5) }, { y: th.rot_hi || 2, label: 'rotate margin into GM above ' + (th.rot_hi || 2) }], tableXLabel: 'Snapshot date' });
@@ -563,11 +609,12 @@
         xShort: function (x) { return x.slice(5); }, include: [th.delta_lo || 0.25, th.delta_hi || 0.75], zones: [{ lo: -1e9, hi: th.delta_lo || 0.25, cls: 'zone zone-fail' }, { lo: th.delta_hi || 0.75, hi: 1e9, cls: 'zone zone-fail' }], tableXLabel: 'Snapshot date' });
     });
 
+    var titles = { eq1: 'equity of the hedged arms', eq2: 'hedge effect', pnl: 'primary daily profit and loss', cov: 'margin coverage', delta: 'pool net delta' };
     document.querySelectorAll('[data-toggle]').forEach(function (b) {
       var id = b.getAttribute('data-toggle');
-      b.textContent = S.view[id] === 'table' ? 'Chart' : 'Table';
-      b.setAttribute('aria-pressed', S.view[id] === 'table' ? 'true' : 'false');
-      b.onclick = function () { S.view[id] = S.view[id] === 'table' ? 'chart' : 'table'; b.textContent = S.view[id] === 'table' ? 'Chart' : 'Table'; b.setAttribute('aria-pressed', S.view[id] === 'table' ? 'true' : 'false'); S.renderers[id](); };
+      function sync() { b.textContent = S.view[id] === 'table' ? 'Chart' : 'Table'; b.setAttribute('aria-label', 'Show ' + titles[id] + ' as a data table'); b.setAttribute('aria-pressed', S.view[id] === 'table' ? 'true' : 'false'); }
+      sync();
+      b.onclick = function () { S.view[id] = S.view[id] === 'table' ? 'chart' : 'table'; sync(); S.renderers[id](); };
     });
   }
 
@@ -581,14 +628,15 @@
       armsHost.appendChild(dataTable([
         { label: 'Arm', get: function (r) { return r.a.label; } },
         { label: 'End equity', num: true, get: function (r) { return usd(r.a.summary.end_equity, 0, false); } },
-        { label: 'Return', num: true, get: function (r) { return pctFrac(r.a.summary.total_return, 2, true); }, tone: true, raw: function (r) { return r.a.summary.total_return; } },
+        { label: 'Return since first snapshot', num: true, get: function (r) { return pctFrac(r.a.summary.total_return, 2, true); }, tone: true, raw: function (r) { return r.a.summary.total_return; } },
+        { label: 'Net vs $250k now', num: true, get: function (r) { return usd(r.a.summary.net_mtm, 0, true); }, tone: true, raw: function (r) { return r.a.summary.net_mtm; } },
+        { label: 'Net vs $250k after exit', num: true, get: function (r) { return usd(r.a.summary.net_final, 0, true); }, tone: true, raw: function (r) { return r.a.summary.net_final; } },
         { label: 'Mean per day', num: true, get: function (r) { return bpFrac(r.a.summary.mean_daily, 1, true); } },
         { label: 'Sd per day', num: true, get: function (r) { return bpFrac(r.a.summary.sd_daily, 1, false); } },
-        { label: 'Liquidation value', num: true, get: function (r) { return usd(r.a.summary.liquidation_value, 0, false); } },
         { label: 'Rotations', num: true, get: function (r) { return r.a.kind === 'none' ? DASH : String(r.a.summary.rotations); } },
         { label: 'Min coverage before rotation', num: true, get: function (r) { return r.a.kind === 'none' ? DASH : fmtNum(r.a.summary.min_coverage, 2, false) + 'x'; } },
         { label: 'Settled days', num: true, get: function (r) { return String(r.a.summary.settled_days); } }
-      ], names.map(function (n) { return { a: arms[n] }; }), 'Equity summary per arm'));
+      ], names.map(function (n) { return { a: arms[n] }; }), 'Equity summary per arm. Return is measured from the first snapshot, after entry costs. Net vs $250k now is mark-to-market before exit costs; the after-exit column fills in when the window completes.'));
     }
     var det = $('#detail');
     clear(det);
@@ -601,14 +649,14 @@
       { label: 'LP legs', num: true, get: function (r) { return usd(r.lp, 0, true); }, tone: true, raw: function (r) { return r.lp; } },
       { label: 'Perp hedge', num: true, get: function (r) { return usd(r.hedge, 0, true); }, tone: true, raw: function (r) { return r.hedge; } },
       { label: 'Funding', num: true, get: function (r) { return usd(r.funding, 1, true); }, tone: true, raw: function (r) { return r.funding; } },
-      { label: 'Costs', num: true, get: function (r) { return usd(r.costs, 1, false); } },
+      { label: 'Costs paid', num: true, get: function (r) { return usd(r.costs, 1, false); } },
       { label: 'Coverage before rotation', num: true, get: function (r) { return r.coverage_pre === null || r.coverage_pre === undefined ? DASH : fmtNum(r.coverage_pre, 2, false) + 'x'; } },
       { label: 'Coverage after', num: true, get: function (r) { return fmtNum(r.coverage, 2, false) + 'x'; } },
       { label: 'Delta ETH', num: true, get: function (r) { return fmtNum(r.D.ETH, 3, false); } },
       { label: 'Delta BTC', num: true, get: function (r) { return fmtNum(r.D.BTC, 3, false); } },
       { label: 'Delta SOL', num: true, get: function (r) { return fmtNum(r.D.SOL, 3, false); } },
       { label: 'Rotated', get: function (r) { return r.rotated ? 'Yes' : 'No'; } }
-    ], rows, 'Primary arm, one row per snapshot. Costs are the rebalancing and rotation costs paid at that snapshot.'));
+    ], rows, 'Primary arm, one row per snapshot. Net P&L of a day is LP legs plus perp hedge plus funding minus costs paid at that snapshot.'));
 
     var ex = $('#exec');
     clear(ex);
@@ -622,35 +670,72 @@
         { label: 'Order', num: true, get: function (r) { return usd(Math.abs(r.order_usd), 0, false); } },
         { label: 'Position', num: true, get: function (r) { return usd(Math.abs(r.position_usd), 0, false); } },
         { label: 'Executable', get: function (r) { return r.executable === undefined ? DASH : pill(r.executable ? 'pass' : 'na', r.executable ? 'Yes' : 'Skipped'); } },
-        { label: 'Tracking error', num: true, get: function (r) { return r.track_err_bp === undefined || r.track_err_bp === null ? DASH : fmtNum(r.track_err_bp, 1, false) + ' bp'; } },
+        { label: 'Held vs target', num: true, get: function (r) { return r.track_err_bp === undefined || r.track_err_bp === null ? DASH : fmtNum(r.track_err_bp, 1, false) + ' bp'; } },
         { label: 'Slippage', num: true, get: function (r) { return r.slip_bp === undefined ? DASH : fmtNum(r.slip_bp, 2, false) + ' bp'; } },
         { label: 'Modeled', num: true, get: function (r) { return r.modeled_slip_bp === undefined ? DASH : fmtNum(r.modeled_slip_bp, 2, false) + ' bp'; } },
         { label: 'Half-spread', num: true, get: function (r) { return r.half_spread_bp === undefined ? DASH : fmtNum(r.half_spread_bp, 2, false) + ' bp'; } }
-      ], er, 'Newest first. Skipped means below the Binance minimum order size, so the residual is carried to the next day.');
-      w.className = 'tablewrap tall';
+      ], er, 'Newest first. Skipped means the gap to the target is below the Binance minimum order size, so the residual is carried to the next day. Held vs target is the cumulative gap between the position held and the target.');
+      w.querySelector('.tablewrap').className = 'tablewrap tall';
       ex.appendChild(w);
     }
   }
 
   // ------------------------------------------------------------------ data loading
   function setStamp(txt) { $('#stamp').textContent = txt; }
+  function showAlert(msg) { var a = $('#alertbar'); a.textContent = msg; a.hidden = false; }
+  function hideAlert() { var a = $('#alertbar'); a.hidden = true; a.textContent = ''; }
+
+  function stampNow() {
+    var t = new Date();
+    return pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + ':' + pad2(t.getSeconds());
+  }
+
+  function coldFailure(msg) {
+    var b = $('#banner');
+    clear(b);
+    b.appendChild(pill('error'));
+    b.appendChild(h('span', { class: 'txt', text: 'Could not load dashboard data: ' + msg }));
+    clear($('#cards'));
+    setStamp('No data loaded');
+  }
 
   function load() {
     if (S.busy) return Promise.resolve();
     S.busy = true;
+    var btn = $('#btn-refresh');
+    btn.disabled = true; btn.textContent = 'Refreshing';
     var run = S.run || 'live';
+    var retryLive = false;
     return fetch('./api/overview?run=' + encodeURIComponent(run), { cache: 'no-store', credentials: 'same-origin' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (r) {
+        if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+        return r.json();
+      })
       .then(function (d) {
         S.data = d;
         S.offsetMs = Date.parse(d.server_utc) - Date.now();
         S.run = d.run.name;
+        S.lastOk = stampNow();
+        S.retriedLive = false;
         render();
-        var t = new Date();
-        setStamp('Updated ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + ':' + pad2(t.getSeconds()) + ' local');
+        hideAlert();
+        setStamp('Updated ' + S.lastOk + ' local');
       })
-      .catch(function (e) { setStamp('Update failed (' + (e && e.message ? e.message : 'network') + '), showing last data'); })
-      .then(function () { S.busy = false; });
+      .catch(function (e) {
+        var msg = e && e.message ? e.message : 'network error';
+        if (S.data) {
+          showAlert('Data is stale: last updated ' + S.lastOk + ' local. The server did not respond (' + msg + '). Showing the last data received.');
+          setStamp('Stale since ' + S.lastOk);
+        } else if (run !== 'live' && !S.retriedLive) {
+          S.retriedLive = true; S.run = 'live'; retryLive = true;
+        } else {
+          coldFailure(msg);
+        }
+      })
+      .then(function () {
+        S.busy = false; btn.disabled = false; btn.textContent = 'Refresh';
+        if (retryLive) load();
+      });
   }
 
   function rerenderCharts() {
@@ -674,7 +759,7 @@
   $('#btn-refresh').addEventListener('click', function () { load(); });
   $('#run-select').addEventListener('change', function (e) {
     S.run = e.target.value;
-    S.hidden = {}; S.view = {};
+    S.hidden = {}; S.view = {}; S.heavySig = null;
     try { history.replaceState(null, '', '?run=' + encodeURIComponent(S.run)); } catch (err) { /* ignore */ }
     load();
   });

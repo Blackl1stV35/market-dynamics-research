@@ -187,6 +187,102 @@ class DataCorrectness(unittest.TestCase):
         self.assertEqual(o["status"], "complete")
         self.assertIsNone(o["schedule"]["next_run_utc"])
 
+    def test_scheduler_check_semantics(self):
+        f = dash_data._task_check
+        def st(**k):
+            return f(dict(available=True, state="Ready", last_result=0, **k), True)["status"]
+        self.assertEqual(f(dict(available=True, state="Running", last_result=267009), True)["status"], "na", "a running task is not a failure")
+        self.assertEqual(f(dict(available=True, state="Ready", last_result=267009), True)["status"], "na")
+        self.assertEqual(f(dict(available=True, state="Ready", last_result=267011), True)["status"], "na")
+        self.assertEqual(f(dict(available=True, state="Ready", last_result=None), True)["status"], "na")
+        self.assertEqual(st(), "pass")
+        r = f(dict(available=True, state="Ready", last_result=3), True)
+        self.assertEqual(r["status"], "fail")
+        self.assertIn("unavailable", r["detail"])
+        r = f(dict(available=True, state="Ready", last_result=267014), True)
+        self.assertEqual((r["status"], "time limit" in r["detail"]), ("fail", True))
+        self.assertIsNone(f(dict(available=True), False))
+
+    def test_banner_status_reflects_failing_checks_and_alerts(self):
+        full = load_dry()
+        start = dash_data._start_ts(full)
+        s3 = truncate(full, 3)
+        self._put("live", s3)
+        now = start + 3 * 86400 + 600
+        o = dash_data.overview("live", now_ts=now)
+        self.assertEqual(o["status"], "running")
+        s3["alerts"] += ["2026-09-12 ETH: pool delta 0.900 outside [0.25,0.75]"]
+        self._put("live", s3)
+        o = dash_data.overview("live", now_ts=now)
+        self.assertEqual(o["status"], "attention", "a failing check must not leave a green RUNNING banner")
+        self.assertIn("1 health check", o["status_text"])
+        s3["alerts"] = ["harmless informational alert"]
+        self._put("live", s3)
+        o = dash_data.overview("live", now_ts=now)
+        self.assertEqual(o["status"], "running")
+        self.assertIn("1 alert", o["status_text"])
+        done = load_dry()
+        done["finished"] = True
+        done["alerts"] += ["2026-09-12 ETH: pool delta 0.900 outside [0.25,0.75]"]
+        self._put("live", done)
+        o = dash_data.overview("live", now_ts=start + 20 * 86400)
+        self.assertEqual(o["status"], "attention")
+        self.assertIn("COMPLETE with", o["status_text"])
+
+    def test_attempt_windows_and_next_attempt(self):
+        full = load_dry()
+        start = dash_data._start_ts(full)
+        s3 = truncate(full, 3)
+        self._put("live", s3)
+        nxt = start + 4 * 86400                     # the unprocessed snapshot
+        cases = [
+            (nxt + 60, None, nxt + 300),            # before the first run: countdown to 00:05
+            (nxt + 600, nxt + 300, nxt + 7500),     # 00:05 run is waiting for the snapshot: in progress, next is 02:05
+            (nxt + 3600 + 500, None, nxt + 7500),   # wait window over, not processed: next attempt 02:05
+            (nxt + 7800, nxt + 7500, nxt + 21900),  # 02:05 attempt running
+            (nxt + 30000, None, nxt + 43500),       # between 06:05 and 12:05
+            (nxt + 50000, None, nxt + 86400 + 300), # all four attempts used: next day's first run
+        ]
+        for now, prog, nxt_att in cases:
+            o = dash_data.overview("live", now_ts=now)["schedule"]
+            self.assertEqual(o["next_attempt_utc"], dash_data._iso(nxt_att), f"now={now - nxt}")
+            self.assertEqual(o["in_progress_since"], dash_data._iso(prog) if prog else None, f"now={now - nxt}")
+            self.assertEqual(o["retry_times"], ["00:05", "02:05", "06:05", "12:05"])
+
+    def test_net_versus_capital_columns(self):
+        s = load_dry()
+        self._put("dryrun_x", s)
+        o = dash_data.overview("dryrun_x", now_ts=s["processed"][-1] + 60)
+        for name, arm in s["arms"].items():
+            sm = o["arms"][name]["summary"]
+            self.assertAlmostEqual(sm["net_mtm"], arm["eq"][-1]["eq"] - 250000.0, places=6)
+            self.assertAlmostEqual(sm["net_final"], s["liquidation"][name]["liquidation_value"] - 250000.0, places=6)
+
+    def test_task_info_is_single_flight(self):
+        import time as _t
+        calls = []
+
+        class R:
+            returncode = 0
+            stdout = json.dumps(dict(state="Ready", last="2026-09-20T00:00:00Z", next="2026-09-21T00:05:00Z", result=0))
+
+        def slow_run(*a, **k):
+            calls.append(k.get("creationflags"))
+            _t.sleep(0.4)
+            return R()
+        real = dash_data.subprocess.run
+        dash_data.subprocess.run = slow_run
+        dash_data._TASK_CACHE.update(t=0.0, v=None)
+        try:
+            ths = [threading.Thread(target=dash_data.task_info) for _ in range(10)]
+            [t.start() for t in ths]
+            [t.join() for t in ths]
+        finally:
+            dash_data.subprocess.run = real
+            dash_data._TASK_CACHE.update(t=1e18, v=dict(available=True, state="Ready", last_run=None, next_run=None, last_result=267011))
+        self.assertEqual(len(calls), 1, "concurrent requests must not each spawn PowerShell")
+        self.assertEqual(calls[0], 0x08000000, "the child must not open a console window")
+
     def test_opening_day_only_does_not_crash(self):
         s1 = truncate(load_dry(), 0)
         self._put("live", s1)
@@ -198,7 +294,7 @@ class DataCorrectness(unittest.TestCase):
     def test_bad_run_names(self):
         self._put("live", truncate(load_dry(), 2))
         for bad in ("nope", "../live", ""):
-            with self.assertRaises(KeyError):
+            with self.assertRaises(dash_data.UnknownRun):
                 dash_data.overview(bad)
 
 
@@ -206,6 +302,7 @@ class HttpSurface(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         srv.LOG_PATH["path"] = None
+        srv.EXTRA_HOSTS.add("kamolpeen.tail47daa1.ts.net")
         cls.httpd = srv.Server(("127.0.0.1", 0), srv.Handler)
         cls.port = cls.httpd.server_address[1]
         cls.t = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
@@ -258,6 +355,8 @@ class HttpSurface(unittest.TestCase):
         self.assertEqual(self.req("GET", "/healthz", host="kamolpeen.tail47daa1.ts.net:8444")[0], 200)
         self.assertEqual(self.req("GET", "/healthz", host="localhost:1")[0], 200)
         self.assertEqual(self.req("GET", "/healthz", host="notts.net.evil.com")[0], 421)
+        self.assertEqual(self.req("GET", "/healthz", host="other-node.tail47daa1.ts.net")[0], 421, "only the pinned node name is accepted")
+        self.assertEqual(self.req("GET", "/healthz", host="attacker.ts.net")[0], 421)
 
     def test_methods(self):
         for m in ("POST", "PUT", "DELETE", "PATCH", "OPTIONS"):
@@ -286,17 +385,56 @@ class HttpSurface(unittest.TestCase):
         for k in ("status", "schedule", "health", "arms", "server_utc"):
             self.assertIn(k, o)
 
-    def test_login_allow_list(self):
+    def test_login_allow_list_has_no_local_exemption(self):
         old = srv.ALLOW_LOGINS
         try:
             srv.ALLOW_LOGINS = {"me@example.com"}
             ts = "kamolpeen.tail47daa1.ts.net"
-            self.assertEqual(self.req("GET", "/healthz", host=ts)[0], 403)
-            self.assertEqual(self.req("GET", "/healthz", host=ts, headers={"Tailscale-User-Login": "other@example.com"})[0], 403)
-            self.assertEqual(self.req("GET", "/healthz", host=ts, headers={"Tailscale-User-Login": "Me@Example.com"})[0], 200)
-            self.assertEqual(self.req("GET", "/healthz")[0], 200)   # loopback host is trusted
+            self.assertEqual(self.req("GET", "/api/runs", host=ts)[0], 403)
+            self.assertEqual(self.req("GET", "/api/runs", host=ts, headers={"Tailscale-User-Login": "other@example.com"})[0], 403)
+            self.assertEqual(self.req("GET", "/api/runs", host=ts, headers={"Tailscale-User-Login": "Me@Example.com"})[0], 200)
+            # the Host header is client-chosen: claiming to be loopback must not skip the check
+            self.assertEqual(self.req("GET", "/api/runs", host="127.0.0.1")[0], 403)
+            self.assertEqual(self.req("GET", "/api/overview?run=live", host="localhost", headers={"Tailscale-User-Login": "other@example.com"})[0], 403)
+            self.assertEqual(self.req("GET", "/", host="127.0.0.1")[0], 403)
+            self.assertEqual(self.req("GET", "/static/app.js", host="127.0.0.1")[0], 403)
+            self.assertEqual(self.req("GET", "/healthz", host="127.0.0.1")[0], 200, "/healthz carries no data and stays open")
         finally:
             srv.ALLOW_LOGINS = old
+
+    def test_request_bodies_are_refused_and_cannot_smuggle_a_second_request(self):
+        import socket
+        inner = (b"GET /api/runs HTTP/1.1\r\nHost: 127.0.0.1\r\nTailscale-User-Login: forged@example.com\r\n\r\n")
+        for method, path in ((b"GET", b"/healthz"), (b"POST", b"/api/runs")):
+            outer = (method + b" " + path + b" HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: " + str(len(inner)).encode() + b"\r\n\r\n")
+            with socket.create_connection(("127.0.0.1", self.port), timeout=10) as sk:
+                sk.sendall(outer + inner)
+                data = b""
+                sk.settimeout(3)
+                try:
+                    while True:
+                        chunk = sk.recv(65536)
+                        if not chunk:
+                            break
+                        data += chunk
+                except socket.timeout:
+                    pass
+            self.assertEqual(data.count(b"HTTP/1.1 "), 1, f"{method!r} with a body must yield exactly one response")
+            self.assertIn(b"400", data.split(b"\r\n", 1)[0])
+            self.assertIn(b"Connection: close", data)
+        chunked = (b"POST /api/runs HTTP/1.1\r\nHost: 127.0.0.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n")
+        with socket.create_connection(("127.0.0.1", self.port), timeout=10) as sk:
+            sk.sendall(chunked)
+            sk.settimeout(3)
+            self.assertIn(b"400", sk.recv(65536).split(b"\r\n", 1)[0])
+
+    def test_log_lines_cannot_be_forged(self):
+        self.assertEqual(srv.clean("a\r\nb\x1b[31m"), "a??b?[31m")
+        self.assertLessEqual(len(srv.clean("x" * 1000)), 200)
+
+    def test_trailing_newline_in_run_name_is_rejected(self):
+        self.assertEqual(self.req("GET", "/api/overview?run=live%0A")[0], 400)
+        self.assertEqual(self.req("GET", "/api/overview?run=live%0D%0A")[0], 400)
 
     def test_binds_loopback_only(self):
         self.assertEqual(self.httpd.server_address[0], "127.0.0.1")

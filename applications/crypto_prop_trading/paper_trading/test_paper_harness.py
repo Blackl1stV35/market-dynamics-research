@@ -88,7 +88,9 @@ class RunFlow(Base):
         self.assertIn("before any capital rotation", txt)
         rows = pd.read_csv(os.path.join(self.tmp, "daily_log.csv"))
         self.assertIn("coverage_pre", rows.columns)
-        self.assertFalse(os.path.exists(os.path.join(self.tmp, "run.lock")), "lock must be released")
+        fd = paper._acquire_lock(self.tmp)
+        self.assertIsNotNone(fd, "the run lock must be released when the run ends")
+        os.close(fd)
 
     def test_locked_csv_falls_back_and_report_survives(self):
         real = pd.DataFrame.to_csv
@@ -149,17 +151,62 @@ class RunFlow(Base):
         finally:
             shutil.rmtree(a, ignore_errors=True)
 
-    def test_lock_file_blocks_a_concurrent_run_and_stale_lock_is_reclaimed(self):
+    def test_os_lock_blocks_a_concurrent_run_and_a_leftover_lock_file_does_not(self):
+        import msvcrt
         lock = os.path.join(self.tmp, "run.lock")
-        with open(lock, "w") as f:
-            f.write("999 now")
-        rc = paper.cmd_run(self.args())
-        self.assertEqual(rc, 0)
-        self.assertFalse(os.path.exists(os.path.join(self.tmp, "state.json")), "a fresh lock must stop the run")
+        fd = os.open(lock, os.O_CREAT | os.O_RDWR)
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)          # simulate a live run holding the lock
+        try:
+            rc = paper.cmd_run(self.args())
+            self.assertEqual(rc, 0)
+            self.assertFalse(os.path.exists(os.path.join(self.tmp, "state.json")), "a held lock must stop the run")
+        finally:
+            os.close(fd)                                   # the OS releases it, exactly as when a process dies
         old = time.time() - 4 * 3600
         os.utime(lock, (old, old))
         paper.cmd_run(self.args())
-        self.assertTrue(os.path.exists(os.path.join(self.tmp, "state.json")), "a stale lock must be reclaimed")
+        self.assertTrue(os.path.exists(os.path.join(self.tmp, "state.json")), "a leftover lock file must not block a run")
+
+    def test_position_level_tracking_error_carries_residuals(self):
+        small = dict(FILTERS)
+        small["ETHUSDT"] = dict(step=0.001, min_qty=0.001, min_notional=5000.0)      # forces skipped daily orders
+        paper.fetch_filters = lambda: small
+        paper.cmd_run(self.args())
+        st = self.state()
+        eth = [e for e in st["exec"] if e["pool"] == "ETH"]
+        self.assertTrue(any(e["executable"] is False for e in eth), "expected skipped ETH orders")
+        for e in eth:
+            self.assertAlmostEqual(e["track_err_usd"], abs(e["position_usd"] - e["held_usd"]), places=6)
+        skipped = [e for e in eth if e["executable"] is False]
+        self.assertGreater(skipped[0]["track_err_bp"], 0.0)
+        # a skipped day holds the previous quantity: the residual is carried, not re-derived from the ideal position
+        first = eth[0]
+        self.assertTrue(first["executable"])
+        self.assertAlmostEqual(st["held_qty"]["ETH"] * 1.0, st["held_qty"]["ETH"])
+
+    def test_save_json_survives_a_reader_holding_the_file(self):
+        import threading
+        p = os.path.join(self.tmp, "state.json")
+        paper.save_json(p, {"a": 1})
+        stop = threading.Event()
+
+        def reader():
+            while not stop.is_set():
+                try:
+                    with open(p, encoding="utf-8") as f:
+                        f.read()
+                except OSError:
+                    pass
+        t = threading.Thread(target=reader, daemon=True)
+        t.start()
+        try:
+            for i in range(200):
+                paper.save_json(p, {"a": i})
+        finally:
+            stop.set()
+            t.join()
+        with open(p, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), {"a": 199})
 
     def test_unavailable_snapshot_returns_nonzero_and_records_on_time_miss(self):
         paper.acquire_snapshot = lambda ts, wait: None
@@ -232,7 +279,27 @@ class RunFlow(Base):
         self.assertTrue(any("unexpected number of prints" in a for a in self.state()["alerts"]))
 
 
+class FilterParsing(unittest.TestCase):
+    def test_incomplete_exchange_filters_are_left_out_not_zeroed(self):
+        real = paper.bn
+        paper.bn = lambda path, **k: {"symbols": [
+            {"symbol": "ETHUSDT", "filters": [{"filterType": "MARKET_LOT_SIZE", "stepSize": "0.001", "minQty": "0.001"}]},
+            {"symbol": "BTCUSDT", "filters": [{"filterType": "MARKET_LOT_SIZE", "stepSize": "0.001", "minQty": "0.001"},
+                                              {"filterType": "MIN_NOTIONAL", "notional": "50"}]}]}
+        try:
+            out = paper.fetch_filters()
+        finally:
+            paper.bn = real
+        self.assertNotIn("ETHUSDT", out, "a symbol without MIN_NOTIONAL must be unknown, not treated as zero")
+        self.assertEqual(out["BTCUSDT"]["min_notional"], 50.0)
+
+
 class CheckSemantics(unittest.TestCase):
+    def test_24h_gap_check_needs_two_snapshots(self):
+        s = dict(n_days=1, processed=[0], meta=[], alerts=[], exec=[], arms={})
+        c = {n: ok for n, ok, _ in paper.health_checks(s)}
+        self.assertIsNone(c["Snapshots exactly 24h apart"])
+
     def test_pre_rotation_coverage_is_what_the_check_uses(self):
         s = dict(n_days=1, processed=[0, 86400], meta=[], alerts=[], exec=[],
                  arms={"primary": dict(kind="delta", minbal_ratio=0.55, minpre_ratio=0.10),

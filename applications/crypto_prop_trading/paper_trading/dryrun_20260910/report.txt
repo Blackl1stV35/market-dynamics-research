@@ -19,7 +19,7 @@ PIPELINE HEALTH CHECKS
   [PASS] Pool delta inside [0.25,0.75] every pool-day  (0 breaches)
   [PASS] Pool-value reconstruction error <= 3%  (0 breaches)
   [PASS] Opening hedge orders executable under Binance lot size and min notional  (3 orders)
-  [PASS] Hedge stays within 50 bp of target notional after lot-size and min-notional rules  (max 21.3 bp; 2 of 33 daily orders below the executable minimum and skipped with the residual carried)
+  [PASS] Held hedge stays within 50 bp of target notional after lot-size and min-notional rules  (max 13.7 bp cumulative; 2 of 33 daily orders below the executable minimum and skipped, residual carried forward)
   [PASS] Margin coverage never below 0.25x of target before any rotation  (min 0.737)
   [PASS] No arm daily return beyond +/-2%  (0 breaches)
 

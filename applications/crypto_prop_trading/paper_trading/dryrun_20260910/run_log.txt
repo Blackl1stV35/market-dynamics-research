@@ -1,13 +1,13 @@
-[2026-09-20 10:09:49Z] new paper test: start 2026-09-10, 10 settlement days, dir D:\market-dynamics-research\applications\crypto_prop_trading\paper_trading\dryrun_20260910
-[2026-09-20 10:09:56Z] processed 2026-09-10: primary equity $249,786; deltas ETH 0.464 BTC 0.476 SOL 0.504
-[2026-09-20 10:10:02Z] processed 2026-09-11: primary equity $249,591; deltas ETH 0.516 BTC 0.526 SOL 0.533
-[2026-09-20 10:10:09Z] processed 2026-09-12: primary equity $249,403; deltas ETH 0.498 BTC 0.498 SOL 0.481
-[2026-09-20 10:10:15Z] processed 2026-09-13: primary equity $249,280; deltas ETH 0.499 BTC 0.494 SOL 0.496
-[2026-09-20 10:10:21Z] processed 2026-09-14: primary equity $250,708; deltas ETH 0.449 BTC 0.495 SOL 0.535
-[2026-09-20 10:10:28Z] processed 2026-09-15: primary equity $250,627; deltas ETH 0.506 BTC 0.499 SOL 0.518
-[2026-09-20 10:10:34Z] processed 2026-09-16: primary equity $249,875; deltas ETH 0.498 BTC 0.491 SOL 0.551
-[2026-09-20 10:10:40Z] processed 2026-09-17: primary equity $248,920; deltas ETH 0.500 BTC 0.494 SOL 0.509
-[2026-09-20 10:10:47Z] processed 2026-09-18: primary equity $249,441; deltas ETH 0.483 BTC 0.484 SOL 0.466
-[2026-09-20 10:10:53Z] processed 2026-09-19: primary equity $250,211; deltas ETH 0.483 BTC 0.466 SOL 0.492
-[2026-09-20 10:11:00Z] processed 2026-09-20: primary equity $250,069; deltas ETH 0.498 BTC 0.471 SOL 0.442
-[2026-09-20 10:11:00Z] test window complete; final report written
+[2026-09-20 11:46:02Z] new paper test: start 2026-09-10, 10 settlement days, dir D:\market-dynamics-research\applications\crypto_prop_trading\paper_trading\dryrun_20260910
+[2026-09-20 11:46:08Z] processed 2026-09-10: primary equity $249,786; deltas ETH 0.464 BTC 0.476 SOL 0.504
+[2026-09-20 11:46:15Z] processed 2026-09-11: primary equity $249,591; deltas ETH 0.516 BTC 0.526 SOL 0.533
+[2026-09-20 11:46:37Z] processed 2026-09-12: primary equity $249,403; deltas ETH 0.498 BTC 0.498 SOL 0.481
+[2026-09-20 11:46:44Z] processed 2026-09-13: primary equity $249,280; deltas ETH 0.499 BTC 0.494 SOL 0.496
+[2026-09-20 11:46:50Z] processed 2026-09-14: primary equity $250,708; deltas ETH 0.449 BTC 0.495 SOL 0.535
+[2026-09-20 11:46:57Z] processed 2026-09-15: primary equity $250,627; deltas ETH 0.506 BTC 0.499 SOL 0.518
+[2026-09-20 11:47:03Z] processed 2026-09-16: primary equity $249,875; deltas ETH 0.498 BTC 0.491 SOL 0.551
+[2026-09-20 11:47:11Z] processed 2026-09-17: primary equity $248,920; deltas ETH 0.500 BTC 0.494 SOL 0.509
+[2026-09-20 11:47:17Z] processed 2026-09-18: primary equity $249,441; deltas ETH 0.483 BTC 0.484 SOL 0.466
+[2026-09-20 11:47:24Z] processed 2026-09-19: primary equity $250,211; deltas ETH 0.483 BTC 0.466 SOL 0.492
+[2026-09-20 11:47:29Z] processed 2026-09-20: primary equity $250,069; deltas ETH 0.498 BTC 0.471 SOL 0.442
+[2026-09-20 11:47:29Z] test window complete; final report written

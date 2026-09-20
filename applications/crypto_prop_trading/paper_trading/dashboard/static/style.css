@@ -5,7 +5,7 @@
   --surface-2: #F5F6F8;
   --ink: #12171D;
   --ink-2: #444E5A;
-  --muted: #66707C;
+  --muted: #5A6470;
   --rule: #D8DDE3;
   --rule-strong: #B9C1CA;
   --focus: #2166B8;
@@ -95,6 +95,7 @@ select, button.btn {
 }
 button.btn:hover, select:hover { border-color: var(--muted); }
 .stamp { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.banner .stamp.wrapok { white-space: normal; }
 
 /* ---------- layout */
 main.wrap { padding-top: 14px; display: grid; gap: 12px; }
@@ -199,3 +200,14 @@ footer p { margin: 4px 0; }
   ul.checks .dt { grid-column: 1; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* ---------- round 2 */
+.alertbar { margin: 0; padding: 10px 14px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--fail) 45%, transparent); background: var(--fail-bg); color: var(--ink); font-weight: 550; }
+.tablebox .tcap { margin: 0 0 6px; color: var(--muted); font-size: 12.5px; }
+ul.checks .pill { justify-self: start; }
+.hatchbg, .hatchbar { stroke: none; }
+.hatchbar { fill: var(--surface); }
+@media (pointer: coarse) {
+  .legend button, button.btn, select { min-height: 40px; }
+  .ph .btn { min-height: 36px; }
+}

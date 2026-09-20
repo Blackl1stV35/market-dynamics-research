@@ -40,6 +40,11 @@ from collections import OrderedDict
 import numpy as np
 import pandas as pd
 
+try:
+    import msvcrt
+except ImportError:          # non-Windows fallback
+    msvcrt = None
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CT_DIR = os.path.dirname(HERE)
 if CT_DIR not in sys.path:
@@ -72,7 +77,6 @@ ALERT = dict(delta_lo=0.25, delta_hi=0.75, pv_recon_abs=0.03, max_abs_daily_ret=
 ON_TIME_S = 15 * 60                 # a run that starts within 15 min of 00:00 UTC is "on time"
 EE_BOUNDS = (1e-4, 5e-3)            # sane range for the GM entry/exit cost (backtest value 7.6 bp)
 EXPECTED_FUNDING_PRINTS = 3         # 8-hour funding: three prints per UTC day
-LOCK_STALE_S = 3 * 3600
 
 BACKTEST_DAILY_MEAN = 0.22650874786610742 / 365.0      # K_self_funding_ledger ann_ret / 365
 BACKTEST_DAILY_SD = 0.07831002622319755 / math.sqrt(365.0)   # K_self_funding_ledger ann_vol
@@ -116,7 +120,15 @@ def save_json(path, obj):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(obj, f, indent=1, default=float)
-    os.replace(tmp, path)
+    last = None
+    for i in range(40):          # a reader (dashboard, antivirus) can hold the file open for a few ms
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError as e:
+            last = e
+            time.sleep(0.05 + 0.01 * i)
+    raise last
 
 
 def safe_write(path, writer):
@@ -264,11 +276,12 @@ def fetch_filters():
     for s in info["symbols"]:
         if s["symbol"] in BINANCE.values():
             fl = {f["filterType"]: f for f in s["filters"]}
-            mls = fl.get("MARKET_LOT_SIZE", fl.get("LOT_SIZE", {}))
-            mn = fl.get("MIN_NOTIONAL", {})
-            out[s["symbol"]] = dict(step=float(mls.get("stepSize", "0")),
-                                    min_qty=float(mls.get("minQty", "0")),
-                                    min_notional=float(mn.get("notional", "0")))
+            mls = fl.get("MARKET_LOT_SIZE") or fl.get("LOT_SIZE") or {}
+            mn = fl.get("MIN_NOTIONAL") or {}
+            if not all(k in mls for k in ("stepSize", "minQty")) or "notional" not in mn:
+                continue                      # incomplete filter data: leave the symbol out so feasibility is n/a
+            out[s["symbol"]] = dict(step=float(mls["stepSize"]), min_qty=float(mls["minQty"]),
+                                    min_notional=float(mn["notional"]))
     return out
 
 
@@ -552,27 +565,37 @@ def process_snapshot(state, snap, fund, nprints, params, filters, live_diag, on_
         if odd:
             state["alerts"].append(f"{d}: funding window has an unexpected number of prints {odd}")
 
-    # order feasibility + live book diagnostics for the PRIMARY arm's orders
+    # order feasibility + live book diagnostics for the PRIMARY arm's orders. The order is the gap between the
+    # ideal position and what is actually held; sub-minimum gaps are skipped and the residual is carried forward.
     prim = infos["primary"]["roll"]
+    held_qty = state.setdefault("held_qty", {})
     for a in ARMS["primary"]["pools"]:
-        order = prim["trade"][a]
-        if abs(order) < 1e-9:
-            continue
-        side = "buy" if order > 0 else "sell"
         sym_b = BINANCE[a]
         ref = snap["perp_open"][a]
         pos = prim["N"][a]
+        tgt_qty = pos / ref
+        delta_qty = tgt_qty - held_qty.get(a, 0.0)
+        order = delta_qty * ref
+        if abs(order) < 1e-9:
+            continue
+        side = "buy" if delta_qty > 0 else "sell"
         rec = dict(date=d, pool=a, order_usd=order, side=side, first_day=prev is None, position_usd=pos)
         fl = (filters or {}).get(sym_b)
         if fl and ref:
-            qty = abs(order) / ref
             step = fl["step"]
+            qty = abs(delta_qty)
             qr = math.floor(qty / step + 1e-12) * step if step > 0 else qty
             executable = bool(qr >= fl["min_qty"] and qr * ref >= fl["min_notional"])
-            resid = (qty - qr) * ref if executable else abs(order)
-            rec.update(qty=qty, qty_rounded=qr, executable=executable,
-                       track_err_usd=resid,
-                       track_err_bp=(resid / abs(pos) * 1e4) if abs(pos) > 0 else None)
+            if executable:
+                held_qty[a] = held_qty.get(a, 0.0) + math.copysign(qr, delta_qty)
+            rec["executable"] = executable
+            rec["qty"] = qty
+            rec["qty_rounded"] = qr
+        held_usd = held_qty.get(a, 0.0) * ref
+        resid = abs(pos - held_usd) if (fl and ref) else None
+        rec["held_usd"] = held_usd if (fl and ref) else None
+        rec["track_err_usd"] = resid
+        rec["track_err_bp"] = (resid / abs(pos) * 1e4) if (resid is not None and abs(pos) > 0) else None
         if live_diag:
             rec["live_book_attempted"] = True
             try:
@@ -629,7 +652,8 @@ def health_checks(state):
     checks.append(("All %d daily snapshots acquired with no gap" % (n + 1), got == n + 1,
                    f"{got} of {n + 1}"))
     gaps = [b - a for a, b in zip(state["processed"][:-1], state["processed"][1:])]
-    checks.append(("Snapshots exactly 24h apart", all(g == 86400 for g in gaps), f"gaps={sorted(set(gaps))}"))
+    checks.append(("Snapshots exactly 24h apart", (all(g == 86400 for g in gaps) if gaps else None),
+                   f"gaps={sorted(set(gaps))}" if gaps else "needs at least two snapshots"))
     on = [m for m in state["meta"] if m.get("on_time")]
     miss = state.get("latency_misses", [])
     lat_name = f"Snapshots available within {ALERT['snapshot_latency_min']} min of 00:00 UTC when the run starts on time"
@@ -656,10 +680,10 @@ def health_checks(state):
         n_skip = sum(1 for e in ex if e.get("executable") is False)
         tr = [e["track_err_bp"] for e in ex if e.get("track_err_bp") is not None]
         if tr:
-            checks.append(("Hedge stays within 50 bp of target notional after lot-size and min-notional rules",
+            checks.append(("Held hedge stays within 50 bp of target notional after lot-size and min-notional rules",
                            max(tr) <= 50.0,
-                           f"max {max(tr):.1f} bp; {n_skip} of {len(ex)} daily orders below the executable minimum "
-                           f"and skipped with the residual carried"))
+                           f"max {max(tr):.1f} bp cumulative; {n_skip} of {len(ex)} daily orders below the executable "
+                           f"minimum and skipped, residual carried forward"))
         live_ex = [e for e in ex if e.get("live_book_attempted")]
         if live_ex:
             book = [e for e in live_ex if "slip_bp" in e]
@@ -782,25 +806,26 @@ def _chart(state, outdir):
 
 # ------------------------------------------------------------------ commands
 def _acquire_lock(sdir):
+    """OS-level lock on run.lock: it is released by the OS if the process is killed or crashes, so a stale
+    lock can never block a retry. Returns the open descriptor (close it to release) or None if held."""
     path = os.path.join(sdir, "run.lock")
-    for _ in range(2):
-        try:
-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, f"{os.getpid()} {utc_now().isoformat()}".encode())
-            os.close(fd)
-            return path
-        except FileExistsError:
-            try:
-                age = time.time() - os.path.getmtime(path)
-            except OSError:
-                continue
-            if age < LOCK_STALE_S:
-                return None
-            try:
-                os.remove(path)
-            except OSError:
-                return None
-    return None
+    fd = os.open(path, os.O_CREAT | os.O_RDWR)
+    try:
+        os.lseek(fd, 0, os.SEEK_SET)
+        if msvcrt is not None:
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        os.close(fd)
+        return None
+    try:
+        os.lseek(fd, 1, os.SEEK_SET)
+        os.write(fd, f"pid {os.getpid()} {utc_now().isoformat()}\n".encode())
+    except OSError:
+        pass
+    return fd
 
 
 def _emit_report(state, sdir):
@@ -816,13 +841,13 @@ def cmd_run(a):
     os.makedirs(sdir, exist_ok=True)
     lock = _acquire_lock(sdir)
     if lock is None:
-        log("another run appears to be in progress (run.lock is fresh); exiting")
+        log("another run is in progress (run.lock is held by a live process); exiting")
         return 0
     try:
         return _cmd_run_locked(a, sdir)
     finally:
         try:
-            os.remove(lock)
+            os.close(lock)
         except OSError:
             pass
 

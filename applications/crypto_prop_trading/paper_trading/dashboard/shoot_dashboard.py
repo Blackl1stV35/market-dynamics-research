@@ -68,7 +68,7 @@ def run(base, out):
         check("legend click hides a series", page.locator("#eq1 path.line").count() == n_series - 1, f"{n_series} -> {page.locator('#eq1 path.line').count()}")
         page.locator("[data-toggle=eq1]").click()
         page.wait_for_timeout(150)
-        check("table toggle shows an accessible data table", page.locator("#eq1 table").count() == 1 and page.locator("#eq1 table caption").count() == 1)
+        check("table toggle shows an accessible data table", page.locator("#eq1 table").count() == 1 and page.locator("#eq1 table[aria-label]").count() == 1)
         page.locator("[data-toggle=eq1]").click()
         page.locator("#btn-theme").click()
         page.wait_for_timeout(150)

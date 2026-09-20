@@ -1,5 +1,5 @@
 # Registers the one-week paper-test schedule (idempotent: replaces a task of the same name).
-# Runs paper_trade_naive_hedge.py once a day at 00:05 UTC from 2026-09-21. The harness is
+# Runs paper_trade_naive_hedge.py at 00:05 UTC daily from 2026-09-21, with same-day retries (see below). The harness is
 # resumable and backfills any missed 00:00-UTC snapshot, so a late or skipped trigger is harmless.
 # Extra triggers after the test finishes are no-ops ("test already finished").
 # Remove with:  Unregister-ScheduledTask -TaskName PaperTest_NaiveHedge_GMLP -Confirm:$false
@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 
 $taskName = "PaperTest_NaiveHedge_GMLP"
 $dir      = "D:\market-dynamics-research\applications\crypto_prop_trading\paper_trading"
-$py       = "D:\Python\Python312\python.exe"
+$py       = "D:\Python\Python312\pythonw.exe"   # no console window; output goes to live\run_log.txt
 $script   = Join-Path $dir "paper_trade_naive_hedge.py"
 $state    = Join-Path $dir "live"
 

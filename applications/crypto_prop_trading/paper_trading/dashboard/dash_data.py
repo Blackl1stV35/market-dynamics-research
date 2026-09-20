@@ -11,6 +11,7 @@ import re
 import json
 import time
 import ctypes
+import threading
 import datetime as dt
 import subprocess
 from collections import OrderedDict
@@ -28,8 +29,15 @@ MIN_COVERAGE = 0.25
 TRACK_ERR_BP = 50.0
 SLIP_BP = 2.0
 ROT_LO, ROT_HI = 0.5, 2.0
-RUN_HOUR_OFFSET_S = 300           # scheduled run is 5 minutes after the 00:00-UTC snapshot
+RUN_HOUR_OFFSET_S = 300           # first scheduled run is 5 minutes after the 00:00-UTC snapshot
+RETRY_OFFSETS = (300, 7500, 21900, 43500)   # 00:05, 02:05, 06:05, 12:05 UTC after the snapshot (register_paper_task.ps1)
+CAPITAL = 250000.0
+PS_EXE = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
 LIVE_START, LIVE_DAYS = "2026-09-21", 7   # mirrors register_paper_task.ps1
+
+class UnknownRun(KeyError):
+    pass
+
 
 ARMS = OrderedDict([
     ("primary", "Primary: real-time delta, 3 pools"),
@@ -67,7 +75,7 @@ def list_runs():
         names = []
     have_live = False
     for name in names:
-        if not RUN_RE.match(name):
+        if not RUN_RE.fullmatch(name):
             continue
         p = os.path.join(ROOT, name, "state.json")
         if os.path.isfile(p):
@@ -107,31 +115,38 @@ def _log_tail(run, n=40):
 
 # ----------------------------------------------------------------- host + scheduler
 _TASK_CACHE = {"t": 0.0, "v": None}
+_TASK_LOCK = threading.Lock()
 
 
 def task_info():
-    """Windows Task Scheduler status for the paper-test task (cached 60 s)."""
+    """Windows Task Scheduler status for the paper-test task (cached 120 s, one PowerShell at a time)."""
     now = time.time()
-    if _TASK_CACHE["v"] is not None and now - _TASK_CACHE["t"] < 60:
-        return _TASK_CACHE["v"]
-    ps = ("$i = Get-ScheduledTaskInfo -TaskName '%s' -ErrorAction Stop; "
-          "$t = Get-ScheduledTask -TaskName '%s' -ErrorAction Stop; "
-          "[pscustomobject]@{state=[string]$t.State; "
-          "last=$(if ($i.LastRunTime.Year -gt 2000) { $i.LastRunTime.ToUniversalTime().ToString('o') } else { $null }); "
-          "next=$(if ($i.NextRunTime) { $i.NextRunTime.ToUniversalTime().ToString('o') } else { $null }); "
-          "result=[int64]$i.LastTaskResult} | ConvertTo-Json -Compress") % (TASK_NAME, TASK_NAME)
-    val = dict(available=False)
+    v = _TASK_CACHE["v"]
+    if v is not None and now - _TASK_CACHE["t"] < 120:
+        return v
+    if not _TASK_LOCK.acquire(blocking=False):      # another request is already refreshing: serve what we have
+        return v if v is not None else dict(available=False)
     try:
-        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
-                           capture_output=True, text=True, timeout=20)
-        if r.returncode == 0 and r.stdout.strip():
-            j = json.loads(r.stdout.strip())
-            val = dict(available=True, state=j.get("state"), last_run=j.get("last"),
-                       next_run=j.get("next"), last_result=j.get("result"))
-    except (OSError, subprocess.SubprocessError, ValueError):
-        pass
-    _TASK_CACHE.update(t=now, v=val)
-    return val
+        ps = ("$i = Get-ScheduledTaskInfo -TaskName '%s' -ErrorAction Stop; "
+              "$t = Get-ScheduledTask -TaskName '%s' -ErrorAction Stop; "
+              "[pscustomobject]@{state=[string]$t.State; "
+              "last=$(if ($i.LastRunTime.Year -gt 2000) { $i.LastRunTime.ToUniversalTime().ToString('o') } else { $null }); "
+              "next=$(if ($i.NextRunTime) { $i.NextRunTime.ToUniversalTime().ToString('o') } else { $null }); "
+              "result=[int64]$i.LastTaskResult} | ConvertTo-Json -Compress") % (TASK_NAME, TASK_NAME)
+        val = dict(available=False)
+        try:
+            r = subprocess.run([PS_EXE, "-NoProfile", "-NonInteractive", "-Command", ps],
+                               capture_output=True, text=True, timeout=20, creationflags=0x08000000)
+            if r.returncode == 0 and r.stdout.strip():
+                j = json.loads(r.stdout.strip())
+                val = dict(available=True, state=j.get("state"), last_run=j.get("last"),
+                           next_run=j.get("next"), last_result=j.get("result"))
+        except (OSError, subprocess.SubprocessError, ValueError):
+            pass
+        _TASK_CACHE.update(t=time.time(), v=val)
+        return val
+    finally:
+        _TASK_LOCK.release()
 
 
 def host_info():
@@ -186,8 +201,10 @@ def compute_health(state, now_ts, task):
                                len([t for t in expected if t in done]), len(expected),
                                ("; overdue: " + ", ".join(_date(t) for t in overdue)) if overdue else "")))
     gaps = sorted(set(b - a for a, b in zip(processed[:-1], processed[1:])))
-    checks.append(_chk("Snapshots exactly 24h apart", "pass" if all(g == 86400 for g in gaps) else "fail",
-                       "gaps=%s" % (gaps,)))
+    if gaps:
+        checks.append(_chk("Snapshots exactly 24h apart", "pass" if all(g == 86400 for g in gaps) else "fail", "gaps=%s" % (gaps,)))
+    else:
+        checks.append(_chk("Snapshots exactly 24h apart", "na", "needs at least two snapshots"))
     on = [m for m in state.get("meta", []) if m.get("on_time")]
     miss = state.get("latency_misses", [])
     if on or miss:
@@ -217,9 +234,9 @@ def compute_health(state, now_ts, task):
         n_skip = sum(1 for e in ex if e.get("executable") is False)
         tr = [e["track_err_bp"] for e in ex if e.get("track_err_bp") is not None]
         if tr:
-            checks.append(_chk("Hedge stays within %d bp of target notional after lot-size and min-notional rules"
+            checks.append(_chk("Held hedge stays within %d bp of target notional after lot-size and min-notional rules"
                                % TRACK_ERR_BP, "pass" if max(tr) <= TRACK_ERR_BP else "fail",
-                               "max %.1f bp; %d of %d daily orders below the executable minimum and skipped"
+                               "max %.1f bp cumulative; %d of %d daily orders below the executable minimum and skipped, residual carried forward"
                                % (max(tr), n_skip, len(ex))))
         live_ex = [e for e in ex if e.get("live_book_attempted")]
         if live_ex:
@@ -243,16 +260,29 @@ def compute_health(state, now_ts, task):
     return checks, overdue
 
 
+HARNESS_EXIT = {1: "uncaught error in the harness", 2: "no usable market parameters",
+                3: "a due snapshot or funding window was unavailable; the next trigger retries"}
+
+
 def _task_check(task, run_is_live):
     if not run_is_live:
         return None
     if not task.get("available"):
         return _chk("Scheduler task", "na", "Task Scheduler status unavailable")
-    res = task.get("last_result")
+    res, state = task.get("last_result"), task.get("state")
+    if state == "Running" or res == 267009:
+        return _chk("Scheduler task last result", "na", "a run is in progress right now")
     if res == 267011:
-        return _chk("Scheduler task last result", "na", "task has not run yet (state %s)" % task.get("state"))
-    return _chk("Scheduler task last result", "pass" if res == 0 else "fail",
-                "0x%X, state %s" % ((res or 0) & 0xFFFFFFFF, task.get("state")))
+        return _chk("Scheduler task last result", "na", "task has not run yet (state %s)" % state)
+    if res is None:
+        return _chk("Scheduler task last result", "na", "no result reported (state %s)" % state)
+    if res == 0:
+        return _chk("Scheduler task last result", "pass", "0x0, state %s" % state)
+    if res == 267014:
+        return _chk("Scheduler task last result", "fail", "last run was stopped by the 2 h time limit (state %s)" % state)
+    why = HARNESS_EXIT.get(res)
+    return _chk("Scheduler task last result", "fail",
+                "0x%X%s, state %s" % (res & 0xFFFFFFFF, (": " + why) if why else "", state))
 
 
 def _start_ts(state):
@@ -273,7 +303,22 @@ def _arm_summary(arm, liq):
                 mean_daily=_num(mean), sd_daily=_num(sd), settled_days=len(ret),
                 rotations=int(arm.get("n_tx", 0)),
                 min_coverage=_num(arm.get("minpre_ratio") if arm.get("minpre_ratio") is not None else arm.get("minbal_ratio")),
-                liquidation_value=_num((liq or {}).get("liquidation_value")))
+                liquidation_value=_num((liq or {}).get("liquidation_value")),
+                net_mtm=_num(eq[-1] - CAPITAL) if eq else None,
+                net_final=_num((liq or {}).get("liquidation_value") - CAPITAL) if (liq or {}).get("liquidation_value") is not None else None)
+
+
+def _attempt_info(nxt, now_ts):
+    """Where the harness stands for the earliest unprocessed snapshot: retry times, in-progress window, next attempt."""
+    times = [nxt + 86400 * d + o for d in (0, 1) for o in RETRY_OFFSETS]
+    grace = SNAPSHOT_LATENCY_MIN * 60 + 300          # a run may wait up to 45 minutes for the snapshot
+    in_prog = [t for t in times if t <= now_ts < t + grace]
+    future = [t for t in times if t > now_ts]
+    labels = [dt.datetime.fromtimestamp(nxt + o, dt.timezone.utc).strftime("%H:%M") for o in RETRY_OFFSETS]
+    return dict(next_attempt_utc=_iso(future[0]) if future else None,
+                in_progress_since=_iso(in_prog[-1]) if in_prog else None,
+                retry_times=labels,
+                seconds_to_next=(future[0] - now_ts) if future else None)
 
 
 def overview(run, now_ts=None):
@@ -281,7 +326,7 @@ def overview(run, now_ts=None):
     runs = list_runs()
     names = [r["name"] for r in runs]
     if run not in names:
-        raise KeyError(run)
+        raise UnknownRun(run)
     is_live = (run == "live")
     entry = [r for r in runs if r["name"] == run][0]
     if not entry["has_data"]:
@@ -298,16 +343,25 @@ def overview(run, now_ts=None):
         checks.append(tc)
 
     finished = bool(state.get("finished"))
+    nfail = sum(1 for c in checks if c["status"] == "fail")
+    nalert = len(state.get("alerts", []))
+    tail = (" - %d alert(s)" % nalert) if nalert else ""
     if not is_live:
-        status, status_text = "preview", "PREVIEW: dry-run data, not the official test"
+        status = "preview"
+        status_text = "PREVIEW: dry-run data, not the official test" + ((" - %d check(s) failing" % nfail) if nfail else "")
     elif finished:
-        status, status_text = "complete", "COMPLETE: all %d settlement days processed" % n
+        if nfail:
+            status, status_text = "attention", "COMPLETE with %d failing check(s): review the health list" % nfail
+        else:
+            status, status_text = "complete", "COMPLETE: all %d settlement days processed%s" % (n, tail)
     elif overdue:
         status, status_text = "attention", "ATTENTION: snapshot overdue (%s)" % ", ".join(_date(t) for t in overdue)
     elif not processed:
         status, status_text = "waiting", "WAITING: opening snapshot %s 00:00 UTC" % state["test_start"]
+    elif nfail:
+        status, status_text = "attention", "ATTENTION: %d health check(s) failing" % nfail
     else:
-        status, status_text = "running", "RUNNING: %d of %d settlement days settled" % (len(processed) - 1, n)
+        status, status_text = "running", "RUNNING: %d of %d settlement days settled%s" % (len(processed) - 1, n, tail)
 
     nxt = None
     if not finished:
@@ -319,7 +373,10 @@ def overview(run, now_ts=None):
                     processed_dates=[_date(t) for t in processed],
                     next_snapshot_utc=_iso(nxt) if nxt else None,
                     next_run_utc=_iso(nxt + RUN_HOUR_OFFSET_S) if nxt else None,
-                    seconds_to_next=(nxt + RUN_HOUR_OFFSET_S - now_ts) if nxt else None)
+                    next_attempt_utc=None, in_progress_since=None, retry_times=["00:05", "02:05", "06:05", "12:05"],
+                    seconds_to_next=None)
+    if nxt:
+        schedule.update(_attempt_info(nxt, now_ts))
 
     arms_out = OrderedDict()
     for name, label in ARMS.items():
@@ -377,7 +434,6 @@ def _waiting_overview(runs, now_ts):
     """Live run whose first snapshot has not been processed yet (state.json does not exist)."""
     task = task_info()
     start_ts = int(dt.datetime.strptime(LIVE_START, "%Y-%m-%d").replace(tzinfo=dt.timezone.utc).timestamp())
-    nxt = start_ts
     checks = []
     overdue = start_ts + SNAPSHOT_LATENCY_MIN * 60 <= now_ts
     checks.append(_chk("Snapshots on schedule", "fail" if overdue else "pass",
@@ -388,12 +444,12 @@ def _waiting_overview(runs, now_ts):
     status = "attention" if overdue else "waiting"
     text = ("ATTENTION: opening snapshot overdue" if overdue
             else "WAITING: opening snapshot %s 00:00 UTC" % LIVE_START)
+    sched = dict(start=LIVE_START, n_days=LIVE_DAYS, end_date=_date(start_ts + LIVE_DAYS * 86400),
+                 processed_dates=[], next_snapshot_utc=_iso(start_ts), next_run_utc=_iso(start_ts + RUN_HOUR_OFFSET_S))
+    sched.update(_attempt_info(start_ts, now_ts))
     return dict(
         server_utc=_iso(now_ts), run=dict(name="live", is_live=True, state_mtime=None, runs=runs),
-        status=status, status_text=text,
-        schedule=dict(start=LIVE_START, n_days=LIVE_DAYS, end_date=_date(start_ts + LIVE_DAYS * 86400),
-                      processed_dates=[], next_snapshot_utc=_iso(nxt), next_run_utc=_iso(nxt + RUN_HOUR_OFFSET_S),
-                      seconds_to_next=nxt + RUN_HOUR_OFFSET_S - now_ts),
+        status=status, status_text=text, schedule=sched,
         task=task, host=host_info(), health=checks, alerts=[], arms=OrderedDict(), pnl=[],
         deltas={p: [] for p in POOLS}, coverage=OrderedDict(), delta_dates=[], detail=[], exec=[], meta=[],
         thresholds=dict(delta_lo=DELTA_LO, delta_hi=DELTA_HI, rot_lo=ROT_LO, rot_hi=ROT_HI, min_cov=MIN_COVERAGE),

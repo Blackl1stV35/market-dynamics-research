@@ -20,12 +20,13 @@
       <select id="run-select" aria-label="Run"></select>
       <button class="btn" id="btn-refresh" type="button">Refresh</button>
       <button class="btn" id="btn-theme" type="button" aria-label="Toggle colour theme">Theme</button>
-      <span class="stamp" id="stamp" role="status" aria-live="polite">Loading</span>
+      <span class="stamp" id="stamp">Loading</span>
     </div>
   </div>
 </header>
 
 <main class="wrap" id="main" tabindex="-1">
+  <div class="alertbar" id="alertbar" role="alert" hidden></div>
   <noscript><p class="notice">This dashboard needs JavaScript to draw its charts.</p></noscript>
   <p class="notice" id="notice" hidden></p>
 
@@ -39,7 +40,7 @@
   <div class="grid g-2">
     <section class="panel" aria-labelledby="h-health">
       <div class="ph"><h2 id="h-health">Pipeline health</h2></div>
-      <p class="sub">Every check mirrors the harness report. A missing item is shown as n/a, never as a pass.</p>
+      <p class="sub">Order-execution and margin checks appear once the first orders exist. A check that cannot be assessed shows n/a, never a pass. Two checks come from the dashboard itself: snapshots on schedule and the scheduler task result.</p>
       <ul class="checks" id="health"></ul>
     </section>
     <section class="panel" aria-labelledby="h-alerts">
@@ -57,26 +58,26 @@
     </section>
     <section class="panel" aria-labelledby="h-eq2">
       <div class="ph"><h2 id="h-eq2">Hedge effect</h2><button class="btn" type="button" data-toggle="eq2">Table</button></div>
-      <p class="sub">Primary against unhedged GM, percent since the first snapshot. The gap is the market exposure the hedge removes.</p>
+      <p class="sub">Primary against unhedged GM, percent since the first snapshot. The gap between the lines is the market exposure the hedge removes, net of hedge costs, funding and the capital held as margin.</p>
       <div id="eq2"></div>
     </section>
   </div>
 
   <section class="panel" aria-labelledby="h-arms">
     <div class="ph"><h2 id="h-arms">Arms</h2></div>
-    <p class="sub">Each arm holds $250,000 on paper. Liquidation value deducts the closing costs; it is only filled once the window is complete.</p>
-    <div class="tablewrap" id="arms"></div>
+    <p class="sub">Each arm holds $250,000 on paper.</p>
+    <div id="arms"></div>
   </section>
 
   <div class="grid g-3">
     <section class="panel" aria-labelledby="h-pnl">
       <div class="ph"><h2 id="h-pnl">Primary daily P&amp;L</h2><button class="btn" type="button" data-toggle="pnl">Table</button></div>
-      <p class="sub">USD per settled day. The LP and hedge legs are expected to nearly cancel.</p>
+      <p class="sub">USD per settled day. The LP and hedge legs are expected to nearly cancel. Hatched bars are the perp hedge; costs are shown as negative.</p>
       <div id="pnl"></div>
     </section>
     <section class="panel" aria-labelledby="h-cov">
       <div class="ph"><h2 id="h-cov">Margin coverage</h2><button class="btn" type="button" data-toggle="cov">Table</button></div>
-      <p class="sub">Margin balance divided by the 20% requirement, before any rotation. Capital rotates when it enters a shaded zone.</p>
+      <p class="sub">Margin balance divided by the requirement (20% of hedge notional), before any rotation. Capital rotates when it enters a shaded zone.</p>
       <div id="cov"></div>
     </section>
     <section class="panel" aria-labelledby="h-delta">
@@ -88,13 +89,13 @@
 
   <section class="panel" aria-labelledby="h-detail">
     <div class="ph"><h2 id="h-detail">Primary arm, day by day</h2></div>
-    <div class="tablewrap" id="detail"></div>
+    <div id="detail"></div>
   </section>
 
   <section class="panel" aria-labelledby="h-exec">
     <div class="ph"><h2 id="h-exec">Hedge orders and execution realism</h2></div>
     <p class="sub">Orders the primary arm would place. Slippage is measured against the live Binance book on live-timed runs only.</p>
-    <div class="tablewrap" id="exec"></div>
+    <div id="exec"></div>
   </section>
 
   <section class="panel" aria-labelledby="h-log">
@@ -104,7 +105,7 @@
 
   <footer>
     <p id="foot-src"></p>
-    <p>Read-only view. This page cannot place orders or change the schedule. Seven daily observations validate the pipeline, not the strategy.</p>
+    <p id="foot-note"></p>
   </footer>
 </main>
 <script src="./static/app.js" defer></script>
