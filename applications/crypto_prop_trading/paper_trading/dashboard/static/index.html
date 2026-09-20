@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Paper Test Monitor</title>
+<link rel="stylesheet" href="./static/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Paper Test Monitor</h1>
+      <p>Naive delta-neutral GM-pool LP &middot; bookkeeping only, no orders, no keys</p>
+    </div>
+    <div class="controls">
+      <select id="run-select" aria-label="Run"></select>
+      <button class="btn" id="btn-refresh" type="button">Refresh</button>
+      <button class="btn" id="btn-theme" type="button" aria-label="Toggle colour theme">Theme</button>
+      <span class="stamp" id="stamp" role="status" aria-live="polite">Loading</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main" tabindex="-1">
+  <noscript><p class="notice">This dashboard needs JavaScript to draw its charts.</p></noscript>
+  <p class="notice" id="notice" hidden></p>
+
+  <section class="panel" aria-labelledby="h-status">
+    <div class="ph"><h2 id="h-status">Status</h2></div>
+    <div class="banner" id="banner"></div>
+  </section>
+
+  <section class="grid g-status" id="cards" aria-label="Key figures"></section>
+
+  <div class="grid g-2">
+    <section class="panel" aria-labelledby="h-health">
+      <div class="ph"><h2 id="h-health">Pipeline health</h2></div>
+      <p class="sub">Every check mirrors the harness report. A missing item is shown as n/a, never as a pass.</p>
+      <ul class="checks" id="health"></ul>
+    </section>
+    <section class="panel" aria-labelledby="h-alerts">
+      <div class="ph"><h2 id="h-alerts">Alerts</h2></div>
+      <p class="sub">Raised by the harness plus dashboard-side schedule checks.</p>
+      <div id="alerts"></div>
+    </section>
+  </div>
+
+  <div class="grid g-2">
+    <section class="panel" aria-labelledby="h-eq1">
+      <div class="ph"><h2 id="h-eq1">Equity, hedged arms</h2><button class="btn" type="button" data-toggle="eq1">Table</button></div>
+      <p class="sub">Change since the first snapshot, percent. Same scale for all three arms.</p>
+      <div id="eq1"></div>
+    </section>
+    <section class="panel" aria-labelledby="h-eq2">
+      <div class="ph"><h2 id="h-eq2">Hedge effect</h2><button class="btn" type="button" data-toggle="eq2">Table</button></div>
+      <p class="sub">Primary against unhedged GM, percent since the first snapshot. The gap is the market exposure the hedge removes.</p>
+      <div id="eq2"></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="h-arms">
+    <div class="ph"><h2 id="h-arms">Arms</h2></div>
+    <p class="sub">Each arm holds $250,000 on paper. Liquidation value deducts the closing costs; it is only filled once the window is complete.</p>
+    <div class="tablewrap" id="arms"></div>
+  </section>
+
+  <div class="grid g-3">
+    <section class="panel" aria-labelledby="h-pnl">
+      <div class="ph"><h2 id="h-pnl">Primary daily P&amp;L</h2><button class="btn" type="button" data-toggle="pnl">Table</button></div>
+      <p class="sub">USD per settled day. The LP and hedge legs are expected to nearly cancel.</p>
+      <div id="pnl"></div>
+    </section>
+    <section class="panel" aria-labelledby="h-cov">
+      <div class="ph"><h2 id="h-cov">Margin coverage</h2><button class="btn" type="button" data-toggle="cov">Table</button></div>
+      <p class="sub">Margin balance divided by the 20% requirement, before any rotation. Capital rotates when it enters a shaded zone.</p>
+      <div id="cov"></div>
+    </section>
+    <section class="panel" aria-labelledby="h-delta">
+      <div class="ph"><h2 id="h-delta">Pool net delta</h2><button class="btn" type="button" data-toggle="delta">Table</button></div>
+      <p class="sub">Delta per $1 of GM at each 00:00 UTC block. The shaded band is the alert range.</p>
+      <div id="delta"></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="h-detail">
+    <div class="ph"><h2 id="h-detail">Primary arm, day by day</h2></div>
+    <div class="tablewrap" id="detail"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-exec">
+    <div class="ph"><h2 id="h-exec">Hedge orders and execution realism</h2></div>
+    <p class="sub">Orders the primary arm would place. Slippage is measured against the live Binance book on live-timed runs only.</p>
+    <div class="tablewrap" id="exec"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-log">
+    <div class="ph"><h2 id="h-log">Harness run log</h2></div>
+    <pre class="log" id="log" tabindex="0" aria-label="Last lines of the harness run log"></pre>
+  </section>
+
+  <footer>
+    <p id="foot-src"></p>
+    <p>Read-only view. This page cannot place orders or change the schedule. Seven daily observations validate the pipeline, not the strategy.</p>
+  </footer>
+</main>
+<script src="./static/app.js" defer></script>
+</body>
+</html>

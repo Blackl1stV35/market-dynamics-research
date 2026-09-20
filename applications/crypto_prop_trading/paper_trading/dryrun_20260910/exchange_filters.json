@@ -1,0 +1,17 @@
+{
+ "BTCUSDT": {
+  "step": 0.001,
+  "min_qty": 0.001,
+  "min_notional": 50.0
+ },
+ "ETHUSDT": {
+  "step": 0.001,
+  "min_qty": 0.001,
+  "min_notional": 20.0
+ },
+ "SOLUSDT": {
+  "step": 0.01,
+  "min_qty": 0.01,
+  "min_notional": 5.0
+ }
+}
