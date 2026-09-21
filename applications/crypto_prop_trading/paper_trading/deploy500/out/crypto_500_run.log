@@ -1,0 +1,66 @@
+[    0.0s] building feed from the repo caches ...
+[    0.9s] feed: 2023-09-28 .. 2026-09-09  snapshots=1078  daily returns=1077  years=2.951
+[    0.9s] cross-checking Binance USD-M filters (public exchangeInfo) ...
+[    1.5s]   live cross-check: matches=True err=None
+[    1.5s] STEP 1  anchor: engine replay + generalised ledger at $250k vs committed results.json
+[    1.7s]   [PASS] ETH+BTC+SOL imported_engine: rotations  (57 vs 57)
+[    1.7s]   [PASS] ETH+BTC+SOL imported_engine: rotation cost  (1343.482640 vs 1343.482640)
+[    1.7s]   [PASS] ETH+BTC+SOL imported_engine: worst margin coverage  (0.503080150 vs 0.503080150)
+[    1.7s]   [PASS] ETH+BTC+SOL imported_engine: n  (1077 vs 1077)
+[    1.7s]   [PASS] ETH+BTC+SOL imported_engine: ann_ret  (0.226508747866 vs 0.226508747866)
+[    1.7s]   [PASS] ETH+BTC+SOL imported_engine: ann_vol  (0.0783100262232 vs 0.0783100262232)
+[    1.7s]   [PASS] ETH+BTC+SOL imported_engine: sharpe  (2.6470133383 vs 2.6470133383)
+[    1.7s]   [PASS] ETH+BTC+SOL imported_engine: pf  (1.47962700796 vs 1.47962700796)
+[    1.7s]   [PASS] ETH+BTC+SOL imported_engine: max_dd  (-0.0215910389636 vs -0.0215910389636)
+[    1.7s]   [PASS] ETH+BTC+SOL generalised_ledger: rotations  (57 vs 57)
+[    1.7s]   [PASS] ETH+BTC+SOL generalised_ledger: rotation cost  (1343.482640 vs 1343.482640)
+[    1.7s]   [PASS] ETH+BTC+SOL generalised_ledger: worst margin coverage  (0.503080150 vs 0.503080150)
+[    1.7s]   [PASS] ETH+BTC+SOL generalised_ledger: n  (1077 vs 1077)
+[    1.7s]   [PASS] ETH+BTC+SOL generalised_ledger: ann_ret  (0.226508747866 vs 0.226508747866)
+[    1.7s]   [PASS] ETH+BTC+SOL generalised_ledger: ann_vol  (0.0783100262232 vs 0.0783100262232)
+[    1.7s]   [PASS] ETH+BTC+SOL generalised_ledger: sharpe  (2.6470133383 vs 2.6470133383)
+[    1.7s]   [PASS] ETH+BTC+SOL generalised_ledger: pf  (1.47962700796 vs 1.47962700796)
+[    1.7s]   [PASS] ETH+BTC+SOL generalised_ledger: max_dd  (-0.0215910389636 vs -0.0215910389636)
+[    1.7s]   [PASS] ETH+BTC+SOL: generalised equity path == engine equity path (max rel diff < 1e-9)  (0.000e+00)
+[    1.7s]   [PASS] ETH+BTC+SOL: pre-rotation min coverage engine == generalised  (-0.013766861 vs -0.013766861)
+[    1.7s]   [PASS] ETH+BTC imported_engine: rotations  (46 vs 46)
+[    1.7s]   [PASS] ETH+BTC imported_engine: rotation cost  (1069.968332 vs 1069.968332)
+[    1.7s]   [PASS] ETH+BTC imported_engine: worst margin coverage  (0.507605306 vs 0.507605306)
+[    1.7s]   [PASS] ETH+BTC imported_engine: n  (1077 vs 1077)
+[    1.7s]   [PASS] ETH+BTC imported_engine: ann_ret  (0.177263782121 vs 0.177263782121)
+[    1.7s]   [PASS] ETH+BTC imported_engine: ann_vol  (0.039419547984 vs 0.039419547984)
+[    1.7s]   [PASS] ETH+BTC imported_engine: sharpe  (4.16049380071 vs 4.16049380071)
+[    1.7s]   [PASS] ETH+BTC imported_engine: pf  (1.87336094628 vs 1.87336094628)
+[    1.7s]   [PASS] ETH+BTC imported_engine: max_dd  (-0.0134407085674 vs -0.0134407085674)
+[    1.7s]   [PASS] ETH+BTC generalised_ledger: rotations  (46 vs 46)
+[    1.7s]   [PASS] ETH+BTC generalised_ledger: rotation cost  (1069.968332 vs 1069.968332)
+[    1.7s]   [PASS] ETH+BTC generalised_ledger: worst margin coverage  (0.507605306 vs 0.507605306)
+[    1.7s]   [PASS] ETH+BTC generalised_ledger: n  (1077 vs 1077)
+[    1.7s]   [PASS] ETH+BTC generalised_ledger: ann_ret  (0.177263782121 vs 0.177263782121)
+[    1.7s]   [PASS] ETH+BTC generalised_ledger: ann_vol  (0.039419547984 vs 0.039419547984)
+[    1.7s]   [PASS] ETH+BTC generalised_ledger: sharpe  (4.16049380071 vs 4.16049380071)
+[    1.7s]   [PASS] ETH+BTC generalised_ledger: pf  (1.87336094628 vs 1.87336094628)
+[    1.7s]   [PASS] ETH+BTC generalised_ledger: max_dd  (-0.0134407085674 vs -0.0134407085674)
+[    1.7s]   [PASS] ETH+BTC: generalised equity path == engine equity path (max rel diff < 1e-9)  (0.000e+00)
+[    1.7s]   [PASS] ETH+BTC: pre-rotation min coverage engine == generalised  (0.167250597 vs 0.167250597)
+[    1.7s]   [PASS] exec machinery with non-binding filters == ideal ledger at $250k (max rel equity diff < 1e-6)  (4.917e-09, rotations 57 vs 57)
+[    1.7s] STEP 2  hedge sizing and placeability at $500
+[    1.7s]   ETH+BTC+SOL  ETH: placeable 100.0% track 880bp zero 0d  BTC: placeable 59.6% track 1846bp zero 0d  SOL: placeable 100.0% track 95bp zero 0d
+[    1.8s]   ETH+BTC      ETH: placeable 100.0% track 541bp zero 0d  BTC: placeable 99.6% track 1471bp zero 0d
+[    1.9s]   ETH+SOL      ETH: placeable 100.0% track 561bp zero 0d  SOL: placeable 100.0% track 55bp zero 0d
+[    1.9s]   ETH          ETH: placeable 100.0% track 205bp zero 0d
+[    1.9s]   headline executable set = ETH+BTC
+[    1.9s] STEP 3  variants at $500
+[    2.2s]   ETH+BTC+SOL  exec: end $792.11  ann 16.91% sharpe 1.98 rot 61 fixed drag 5.30%/yr | ideal_real end $812.40 ann 17.92%
+[    2.5s]   ETH+BTC      exec: end $744.61  ann 14.49% sharpe 3.05 rot 51 fixed drag 3.07%/yr | ideal_real end $760.34 ann 15.30%
+[    2.7s]   ETH+SOL      exec: end $847.94  ann 19.64% sharpe 1.77 rot 69 fixed drag 4.14%/yr | ideal_real end $867.86 ann 20.58%
+[    2.9s]   ETH          exec: end $767.15  ann 15.65% sharpe 2.78 rot 67 fixed drag 2.23%/yr | ideal_real end $775.64 ann 16.08%
+[    2.9s] STEP 4  by calendar year / full window
+[    2.9s] STEP 5  block bootstrap
+[    3.8s]   headline ETH_BTC: 365d median $573  P5 $541  P95 $609  P(final<500)=0.000  P(min<=250)=0.000  P(mdd>30%)=0.000
+[    3.8s] STEP 6  capital ladder
+[   40.4s] wrote D:\market-dynamics-research\applications\crypto_prop_trading\paper_trading\deploy500\out\crypto_500_results.json
+[   40.4s] wrote D:\market-dynamics-research\applications\crypto_prop_trading\paper_trading\deploy500\out\crypto_500_equity.csv  (18 variants)
+[   40.4s] wrote D:\market-dynamics-research\applications\crypto_prop_trading\paper_trading\deploy500\out\crypto_500_hedge_daily.csv
+[   40.4s] DONE
+exit=0

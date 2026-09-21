@@ -1,0 +1,13 @@
+{
+ "T_engine": 1078,
+ "T_mine": 1078,
+ "dates_equal": true,
+ "ts_equal": true,
+ "D_max_rel_diff": 0.0,
+ "GM_max_rel_diff": 0.0,
+ "PX_max_rel_diff": 0.0,
+ "FU_vs_FA_max_abs_diff_excluding_last_row": 4.336808689942018e-19,
+ "FU_vs_FB_max_abs_diff_excluding_last_row": 0.0012499399999999997,
+ "FU_vs_FB_days_differing_gt_1e-9": 542,
+ "FU_vs_FA_days_differing_gt_1e-9": 0
+}

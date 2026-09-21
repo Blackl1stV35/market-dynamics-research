@@ -1,0 +1,82 @@
+{
+ "first": "2023-09-28",
+ "last": "2026-09-09",
+ "T": 1078,
+ "missing_pool_days_in_grid": 0,
+ "nan_FA_last": 0,
+ "nan_FB_last": 0,
+ "funding_bin_stats": {
+  "ETH": {
+   "n_prints": 6238,
+   "days_with_3_prints_A": 672,
+   "days_with_2_prints_A": 203,
+   "days_with_4_prints_A": 203,
+   "days_other_A": 0,
+   "n_midnight_prints_stamped_exactly_000ms": 1110,
+   "n_midnight_prints_stamped_1_to_59999ms": 970
+  },
+  "BTC": {
+   "n_prints": 6238,
+   "days_with_3_prints_A": 672,
+   "days_with_2_prints_A": 203,
+   "days_with_4_prints_A": 203,
+   "days_other_A": 0,
+   "n_midnight_prints_stamped_exactly_000ms": 1110,
+   "n_midnight_prints_stamped_1_to_59999ms": 970
+  },
+  "SOL": {
+   "n_prints": 6315,
+   "days_with_3_prints_A": 672,
+   "days_with_2_prints_A": 203,
+   "days_with_4_prints_A": 203,
+   "days_other_A": 0,
+   "n_midnight_prints_stamped_exactly_000ms": 1110,
+   "n_midnight_prints_stamped_1_to_59999ms": 970
+  }
+ },
+ "sum_funding_A_vs_B": [
+  0.22643864,
+  0.22018790000000002,
+  0.15909983,
+  0.22649078,
+  0.22023665999999997,
+  0.15909044
+ ],
+ "px_summary": {
+  "ETH": {
+   "min": 1472.68,
+   "max": 4830.36,
+   "first": 1597.89,
+   "last": 2483.87
+  },
+  "BTC": {
+   "min": 26359.6,
+   "max": 124628.6,
+   "first": 26359.6,
+   "last": 78425.6
+  },
+  "SOL": {
+   "min": 19.12,
+   "max": 261.91,
+   "first": 19.12,
+   "last": 103.33
+  }
+ },
+ "D_summary": {
+  "ETH": {
+   "min": 0.17666159346003144,
+   "mean": 0.4715906706302997,
+   "max": 0.6620293167598925
+  },
+  "BTC": {
+   "min": 0.2757168746378018,
+   "mean": 0.49115561683601083,
+   "max": 0.8509742885746877
+  },
+  "SOL": {
+   "min": 0.19121458691496201,
+   "mean": 0.4743406096404755,
+   "max": 0.946921577018071
+  }
+ }
+}

@@ -1,0 +1,389 @@
+{
+ "jitter_ETH+BTC_450-800": {
+  "n": 17,
+  "ann_mean": 15.134513334572539,
+  "ann_sd": 0.8727668296594515,
+  "ann_min": 13.437632456824922,
+  "ann_max": 16.610452952848973,
+  "end_per_500_min": 724.6603994211306,
+  "end_per_500_max": 786.106768710648
+ },
+ "jitter_ETH+BTC_700-1500": {
+  "n": 19,
+  "ann_mean": 15.878646318691805,
+  "ann_sd": 0.9056200749943898,
+  "ann_min": 13.587005666764075,
+  "ann_max": 16.980616202886132,
+  "end_per_500_min": 727.4771637739091,
+  "end_per_500_max": 793.5014804479237
+ },
+ "jitter_ETH+BTC_1500-6000": {
+  "n": 32,
+  "ann_mean": 16.007710795779847,
+  "ann_sd": 0.3599890960530632,
+  "ann_min": 15.215116600107791,
+  "ann_max": 16.769771750406328,
+  "end_per_500_min": 758.6814419440773,
+  "end_per_500_max": 789.2863513782877
+ },
+ "jitter_ETH+BTC+SOL_450-800": {
+  "n": 17,
+  "ann_mean": 16.75048371566644,
+  "ann_sd": 1.5171354382746003,
+  "ann_min": 14.057130051864464,
+  "ann_max": 19.08808471678338,
+  "end_per_500_min": 736.4216593070279,
+  "end_per_500_max": 836.4494574665123
+ },
+ "jitter_ETH+BTC+SOL_700-1500": {
+  "n": 19,
+  "ann_mean": 18.98988625979025,
+  "ann_sd": 1.013178018070137,
+  "ann_min": 17.186939529955204,
+  "ann_max": 20.685398332710925,
+  "end_per_500_min": 797.6581321844504,
+  "end_per_500_max": 869.979188406815
+ },
+ "jitter_ETH+BTC+SOL_1500-6000": {
+  "n": 32,
+  "ann_mean": 20.50663657706877,
+  "ann_sd": 0.5441969825561301,
+  "ann_min": 19.552695283605814,
+  "ann_max": 21.70359164585991,
+  "end_per_500_min": 846.1106871825622,
+  "end_per_500_max": 891.8183204799276
+ },
+ "period_correct_placeable": {
+  "300": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.04638218923933209,
+    "btc": 0.04638218923933209
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.15398886827458255,
+    "btc": 0.15398886827458255
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "400": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.16326530612244897,
+    "btc": 0.16326530612244897
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.24953617810760667,
+    "btc": 0.24953617810760667
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "500": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.212430426716141,
+    "btc": 0.212430426716141
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.6103896103896104,
+    "btc": 0.6103896103896104
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "600": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.29777365491651203,
+    "btc": 0.29777365491651203
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.8024118738404453,
+    "btc": 0.8024118738404453
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "700": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.4397031539888683,
+    "btc": 0.4397031539888683
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9879406307977736,
+    "btc": 0.9879406307977736
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "850": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.6205936920222634,
+    "btc": 0.6205936920222634
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "1000": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.813543599257885,
+    "btc": 0.813543599257885
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "1200": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.9795918367346939,
+    "btc": 0.9795918367346939
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "1500": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "2000": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "2500": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "3000": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "4000": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "5000": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "6500": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "8000": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "10000": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  },
+  "15000": {
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "btc": 1.0
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "btc": null
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "btc": null
+   }
+  }
+ },
+ "claimed_fixed_drag_thresholds": {
+  "fixed_cost_drag_below_1pct_per_year__central_proportional": 2648.0,
+  "fixed_cost_drag_below_1pct_per_year__central_greedy": 948.0,
+  "fixed_cost_drag_below_1pct_per_year__low_proportional": 1975.0,
+  "fixed_cost_drag_below_1pct_per_year__high_proportional": 5790.0,
+  "fixed_cost_drag_below_1pct_per_year__model_5usd_ideal": 9915.0
+ }
+}

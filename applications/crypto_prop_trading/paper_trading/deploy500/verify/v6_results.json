@@ -1,0 +1,240 @@
+{
+ "ETH+BTC": {
+  "daily_snapshot": {
+   "min_cov_pre": 0.17675255285536723,
+   "days_cov_pre_lt0": 0,
+   "days_lt_0p05": 0,
+   "days_lt_0p25": 3,
+   "days_lt_0p5": 34,
+   "n": 1078
+  },
+  "post_rotation_bal_over_notional": {
+   "min": 0.1008334633990356,
+   "p05": 0.12352550379750599,
+   "median": 0.209362387992272
+  },
+  "intraday_hourly_worst": {
+   "min_buffer_over_notional": 0.012640876852374807,
+   "days_below_0": 0,
+   "days_below_0p5pct": 0,
+   "days_below_1pct": 0,
+   "days_below_2p5pct": 2,
+   "n": 1077
+  }
+ },
+ "ETH+BTC+SOL": {
+  "daily_snapshot": {
+   "min_cov_pre": 0.1466736372980694,
+   "days_cov_pre_lt0": 0,
+   "days_lt_0p05": 0,
+   "days_lt_0p25": 2,
+   "days_lt_0p5": 42,
+   "n": 1078
+  },
+  "post_rotation_bal_over_notional": {
+   "min": 0.10102749199057341,
+   "p05": 0.1241141622484712,
+   "median": 0.21017941288177738
+  },
+  "intraday_hourly_worst": {
+   "min_buffer_over_notional": -0.0007250501845469962,
+   "days_below_0": 1,
+   "days_below_0p5pct": 1,
+   "days_below_1pct": 1,
+   "days_below_2p5pct": 2,
+   "n": 1077
+  }
+ },
+ "ETH+SOL": {
+  "daily_snapshot": {
+   "min_cov_pre": -0.2050798692509422,
+   "days_cov_pre_lt0": 1,
+   "days_lt_0p05": 1,
+   "days_lt_0p25": 4,
+   "days_lt_0p5": 47,
+   "n": 1078
+  },
+  "post_rotation_bal_over_notional": {
+   "min": 0.10004832471790397,
+   "p05": 0.1281087039192589,
+   "median": 0.2182716867440424
+  },
+  "intraday_hourly_worst": {
+   "min_buffer_over_notional": -0.054622807448352434,
+   "days_below_0": 1,
+   "days_below_0p5pct": 1,
+   "days_below_1pct": 1,
+   "days_below_2p5pct": 2,
+   "n": 1077
+  }
+ },
+ "ETH": {
+  "daily_snapshot": {
+   "min_cov_pre": -0.2603619393637676,
+   "days_cov_pre_lt0": 1,
+   "days_lt_0p05": 1,
+   "days_lt_0p25": 9,
+   "days_lt_0p5": 43,
+   "n": 1078
+  },
+  "post_rotation_bal_over_notional": {
+   "min": 0.10059595695614874,
+   "p05": 0.12427438567814493,
+   "median": 0.22242022146050291
+  },
+  "intraday_hourly_worst": {
+   "min_buffer_over_notional": -0.07497145953327475,
+   "days_below_0": 2,
+   "days_below_0p5pct": 2,
+   "days_below_1pct": 2,
+   "days_below_2p5pct": 4,
+   "n": 1077
+  }
+ },
+ "adverse_moves": {
+  "ETH": {
+   "max_close_to_close_up": 0.2189897963129721,
+   "p99_up": 0.11228006263231595,
+   "max_intraday_up_from_open": 0.23029837635970885,
+   "p99_intraday_up": 0.12914350279760045,
+   "days_intraday_up_gt_5pct": 123,
+   "days_intraday_up_gt_10pct": 20,
+   "max_intraday_down": -0.27470485275761314
+  },
+  "BTC": {
+   "max_close_to_close_up": 0.1221032606361574,
+   "p99_up": 0.07604528323584733,
+   "max_intraday_up_from_open": 0.2001407539341058,
+   "p99_intraday_up": 0.0906301823050228,
+   "days_intraday_up_gt_5pct": 77,
+   "days_intraday_up_gt_10pct": 8,
+   "max_intraday_down": -0.1650189094534107
+  },
+  "SOL": {
+   "max_close_to_close_up": 0.25105396755325016,
+   "p99_up": 0.11693168630840374,
+   "max_intraday_up_from_open": 0.27078688886436386,
+   "p99_intraday_up": 0.14601177601928658,
+   "days_intraday_up_gt_5pct": 249,
+   "days_intraday_up_gt_10pct": 54,
+   "max_intraday_down": -0.3601739051673384
+  }
+ },
+ "tracking_by_btc_price": {
+  "BTC 0k-40k": {
+   "days": 71,
+   "btc_mean_abs_track_err_pct": 16.039182132087884,
+   "btc_share_days_zero_hedge": 0.0,
+   "btc_lot_usd_mean": 33.29896760563381,
+   "btc_target_usd_mean": 107.30992443925366,
+   "eth_mean_abs_track_err_pct": 6.151301826623986
+  },
+  "BTC 40k-60k": {
+   "days": 132,
+   "btc_mean_abs_track_err_pct": 14.699271804028127,
+   "btc_share_days_zero_hedge": 0.0,
+   "btc_lot_usd_mean": 49.782804545454546,
+   "btc_target_usd_mean": 124.10993631325695,
+   "eth_mean_abs_track_err_pct": 6.563717760069074
+  },
+  "BTC 60k-80k": {
+   "days": 422,
+   "btc_mean_abs_track_err_pct": 9.729433139381165,
+   "btc_share_days_zero_hedge": 0.0,
+   "btc_lot_usd_mean": 67.79193436018957,
+   "btc_target_usd_mean": 151.85800371599726,
+   "eth_mean_abs_track_err_pct": 5.043166838114412
+  },
+  "BTC 80k-100k": {
+   "days": 237,
+   "btc_mean_abs_track_err_pct": 13.618111940970321,
+   "btc_share_days_zero_hedge": 0.0,
+   "btc_lot_usd_mean": 90.70561476793249,
+   "btc_target_usd_mean": 165.05528149881488,
+   "eth_mean_abs_track_err_pct": 4.477345374527226
+  },
+  "BTC 100k-1000000k": {
+   "days": 216,
+   "btc_mean_abs_track_err_pct": 25.19025266783123,
+   "btc_share_days_zero_hedge": 0.0,
+   "btc_lot_usd_mean": 110.194625,
+   "btc_target_usd_mean": 161.1088573983298,
+   "eth_mean_abs_track_err_pct": 6.1972149571972075
+  }
+ },
+ "btc_price_dist": {
+  "mean": 76848.81530612244,
+  "median": 71484.9,
+  "p10": 43116.83,
+  "p90": 109563.2,
+  "last": 78425.6,
+  "share_days_below_60k": 0.18831168831168832,
+  "share_days_above_78k": 0.4452690166975881
+ },
+ "headline_stats": {
+  "daily_sharpe": 3.0497796025394672,
+  "sharpe_se_iid_lo2002": 0.5858519004167719,
+  "sharpe_95ci": [
+   1.9015098777225943,
+   4.19804932735634
+  ],
+  "weekly_sharpe": 3.9499160085137066,
+  "variance_ratio_7d": 0.585281779142845,
+  "autocorr": {
+   "1": -0.28092050321574374,
+   "2": -0.007986056664467419,
+   "3": 0.0011049111079733825,
+   "5": 0.0675245971401825,
+   "7": 0.03173337267518497
+  },
+  "mean_ann_pct": 13.630758489858522,
+  "sd_ann_pct": 4.469424111338592,
+  "se_mean_ann_pct": 2.601897286245405,
+  "tstat_mean": 5.238776550448693,
+  "rolling_365d_return_pct": {
+   "min": 6.007317886060459,
+   "p05": 7.992636183631673,
+   "median": 13.831625529733671,
+   "max": 24.68484200764287,
+   "n_windows": 713
+  },
+  "per_year": {
+   "2023": {
+    "days": 94,
+    "ret_pct": 4.347090925677399,
+    "ann_equiv_pct": 17.966526019813234,
+    "sharpe": 4.376148118799579
+   },
+   "2024": {
+    "days": 366,
+    "ret_pct": 22.588040466638205,
+    "ann_equiv_pct": 22.519845801036787,
+    "sharpe": 4.500320132762242
+   },
+   "2025": {
+    "days": 365,
+    "ret_pct": 10.919169066664725,
+    "ann_equiv_pct": 10.919169066664725,
+    "sharpe": 2.3575784508287474
+   },
+   "2026": {
+    "days": 252,
+    "ret_pct": 5.057887646208004,
+    "ann_equiv_pct": 7.408227471817019,
+    "sharpe": 1.5658939281995972
+   }
+  },
+  "attribution_usd": {
+   "lp": 489.65446566593124,
+   "hedge_pnl": -246.39663999999965,
+   "funding": 58.85733248225403,
+   "perp_trading_cost": -10.192978407011909,
+   "rot_prop": -1.7394967411903997,
+   "rot_fixed": -45.21999999999997
+  },
+  "n_days": 1077,
+  "years": 2.9506849315068493,
+  "worst_day_pct": -1.1846371468182348,
+  "best_day_pct": 1.414732485968928
+ }
+}

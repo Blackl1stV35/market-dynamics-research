@@ -1,0 +1,144 @@
+{
+ "ETH+BTC": {
+  "tracking": {
+   "ETH": {
+    "mean_signed_err_pct": -0.034598984005174756,
+    "mean_abs_err_pct": 5.409182619871292,
+    "median_abs_err_pct": 4.506200228517816,
+    "share_over_gt25": 0.0,
+    "share_under_gt25": 0.0,
+    "share_within10": 0.8153988868274582,
+    "hedge_usd_median": 126.41373000000002,
+    "target_usd_median": 125.89544606637241
+   },
+   "BTC": {
+    "mean_signed_err_pct": 0.26126008484330776,
+    "mean_abs_err_pct": 14.706394898506787,
+    "median_abs_err_pct": 13.637331613504816,
+    "share_over_gt25": 0.08534322820037106,
+    "share_under_gt25": 0.09554730983302412,
+    "share_within10": 0.36178107606679033,
+    "hedge_usd_median": 138.36005,
+    "target_usd_median": 152.66632106935324
+   }
+  },
+  "mean_equity": 640.6217970059749,
+  "fixed_drag_pct_of_initial": 3.0650510677808707,
+  "fixed_drag_pct_of_mean_equity": 2.3922469404770217,
+  "total_cost_pct_yr": 3.873844647928288,
+  "gross_alpha": {
+   "lp_plus_hedge": 243.2578256659316,
+   "funding": 58.85733248225403,
+   "costs": -57.15247514820228,
+   "funding_share_of_net": 0.24015821372619717
+  }
+ },
+ "ETH+BTC+SOL": {
+  "tracking": {
+   "ETH": {
+    "mean_signed_err_pct": -0.0371156436179464,
+    "mean_abs_err_pct": 8.481429167888612,
+    "median_abs_err_pct": 7.453048815777885,
+    "share_over_gt25": 0.00927643784786642,
+    "share_under_gt25": 0.0037105751391465678,
+    "share_within10": 0.6363636363636364,
+    "hedge_usd_median": 73.52520000000001,
+    "target_usd_median": 73.07631916787338
+   },
+   "BTC": {
+    "mean_signed_err_pct": 3.4923614306290007,
+    "mean_abs_err_pct": 18.084034115607288,
+    "median_abs_err_pct": 17.171714975245976,
+    "share_over_gt25": 0.15306122448979592,
+    "share_under_gt25": 0.07699443413729128,
+    "share_within10": 0.2847866419294991,
+    "hedge_usd_median": 90.07535,
+    "target_usd_median": 93.56130005281909
+   },
+   "SOL": {
+    "mean_signed_err_pct": -0.4158815587846764,
+    "mean_abs_err_pct": 2.921102424148762,
+    "median_abs_err_pct": 1.9767025155050169,
+    "share_over_gt25": 0.0,
+    "share_under_gt25": 0.0,
+    "share_within10": 1.0,
+    "hedge_usd_median": 127.25795,
+    "target_usd_median": 127.76169860666178
+   }
+  },
+  "mean_equity": 687.8779971941079,
+  "fixed_drag_pct_of_initial": 5.304531104921076,
+  "fixed_drag_pct_of_mean_equity": 3.855720873874837,
+  "total_cost_pct_yr": 5.9409233807764545,
+  "gross_alpha": {
+   "lp_plus_hedge": 326.79357462234293,
+   "funding": 53.298665223045816,
+   "costs": -87.64896549446907,
+   "funding_share_of_net": 0.18217440456188674
+  }
+ },
+ "3pool_250k_ideal_real_cost": {
+  "rot": 57,
+  "fixed_total": 73.16999999999997,
+  "drag_pct_yr": 0.009919052924791083,
+  "ann": 22.676092251744826,
+  "sharpe": 2.6497718825682393
+ },
+ "3pool_250k_exec_real_cost": {
+  "rot": 56,
+  "fixed_total": 71.93999999999997,
+  "drag_pct_yr": 0.009752311977715873,
+  "ann": 21.918874274488353,
+  "sharpe": 2.5632450282675583
+ },
+ "json_drag_table": [
+  {
+   "label": "$250k, model $5 per rotation (committed backtest)",
+   "rot": 57,
+   "drag": 0.03863509749303621,
+   "ann": 0.2265087478661083
+  },
+  {
+   "label": "$250k, real per-action fixed costs, ideal",
+   "rot": 57,
+   "drag": 0.009919052924791083,
+   "ann": 0.2267609225174494
+  },
+  {
+   "label": "$250k, real fixed costs, executable under filters",
+   "rot": 56,
+   "drag": 0.009752311977715873,
+   "ann": 0.21918874274488465
+  },
+  {
+   "label": "$500, model $5 per rotation (ideal)",
+   "rot": 71,
+   "drag": 24.062209842154132,
+   "ann": -0.04801787619011266
+  },
+  {
+   "label": "$500, real fixed costs, ideal, proportional rotation (n GM actions)",
+   "rot": 58,
+   "drag": 5.042896935933146,
+   "ann": 0.17916587815831453
+  },
+  {
+   "label": "$500, real fixed costs, executable ETH+BTC+SOL",
+   "rot": 61,
+   "drag": 5.304531104921076,
+   "ann": 0.1691061059850547
+  },
+  {
+   "label": "$500, real fixed costs, executable ETH+BTC (headline)",
+   "rot": 51,
+   "drag": 3.0650510677808707,
+   "ann": 0.14486353144090813
+  },
+  {
+   "label": "$500, real fixed costs, executable ETH+BTC+SOL, greedy single-pool rotation",
+   "rot": 62,
+   "drag": 2.0490157845868158,
+   "ann": 0.18434842998117995
+  }
+ ]
+}

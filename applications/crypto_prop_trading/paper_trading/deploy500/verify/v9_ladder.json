@@ -1,0 +1,5140 @@
+{
+ "thresholds": {
+  "ETH+BTC+SOL": {
+   "placeable95_stable": 700.0,
+   "placeable95_first_any": 700.0,
+   "placeable99_stable": 819.0,
+   "track_le10pct_stable": 1153.0,
+   "fixed_drag_lt1pct_stable": 2648.0,
+   "fixed_drag_lt1pct_first_any": 2648.0
+  },
+  "ETH+BTC": {
+   "placeable95_stable": 420.0,
+   "placeable95_first_any": 420.0,
+   "placeable99_stable": 478.0,
+   "track_le10pct_stable": 743.0,
+   "fixed_drag_lt1pct_stable": 1472.0,
+   "fixed_drag_lt1pct_first_any": 1272.0
+  },
+  "ETH+SOL": {
+   "placeable95_stable": 141.0,
+   "placeable95_first_any": 141.0,
+   "placeable99_stable": 171.0,
+   "track_le10pct_stable": 323.0
+  },
+  "ETH": {
+   "placeable95_stable": 100.0,
+   "placeable95_first_any": 100.0,
+   "placeable99_stable": 100.0,
+   "track_le10pct_stable": 134.0
+  }
+ },
+ "rows": [
+  {
+   "capital": 100.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.0,
+     "BTC": 0.0,
+     "SOL": 0.49814471243042674
+    },
+    "max_track_bp": 10000.0,
+    "fixed_drag_pct_yr": 47.538115134633266,
+    "rot": 111,
+    "end_per_dollar": 0.05955444206572773,
+    "ann_pct": -61.546179185101856
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.5742115027829313,
+     "BTC": 0.0
+    },
+    "max_track_bp": 9989.093720906354,
+    "fixed_drag_pct_yr": 23.885979572887628,
+    "rot": 80,
+    "end_per_dollar": 0.9801301101436907,
+    "ann_pct": -0.6420270821368312
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.14192949907235622,
+    "placeable": {
+     "ETH": 0.14192949907235622,
+     "SOL": 1.0
+    },
+    "max_track_bp": 4440.9698647818195
+   },
+   "ETH": {
+    "min_placeable": 0.9990723562152134,
+    "placeable": {
+     "ETH": 0.9990723562152134
+    },
+    "max_track_bp": 1530.4051560237067
+   }
+  },
+  {
+   "capital": 105.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.0,
+     "BTC": 0.0,
+     "SOL": 0.6465677179962894
+    },
+    "max_track_bp": 10000.0,
+    "fixed_drag_pct_yr": 48.450413405845154,
+    "rot": 119,
+    "end_per_dollar": 0.08331823308841904,
+    "ann_pct": -56.91166092743798
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.5862708719851577,
+     "BTC": 0.0
+    },
+    "max_track_bp": 9984.079040148808,
+    "fixed_drag_pct_yr": 24.252641818101406,
+    "rot": 85,
+    "end_per_dollar": 0.9390328110490546,
+    "ann_pct": -2.0745628822726014
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.24025974025974026,
+    "placeable": {
+     "ETH": 0.24025974025974026,
+     "SOL": 1.0
+    },
+    "max_track_bp": 3421.2136268103704
+   },
+   "ETH": {
+    "min_placeable": 0.9990723562152134,
+    "placeable": {
+     "ETH": 0.9990723562152134
+    },
+    "max_track_bp": 1500.9466336083103
+   }
+  },
+  {
+   "capital": 110.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.0,
+     "BTC": 0.0,
+     "SOL": 0.6688311688311688
+    },
+    "max_track_bp": 10000.0,
+    "fixed_drag_pct_yr": 46.30049801637545,
+    "rot": 119,
+    "end_per_dollar": 0.08000522133923268,
+    "ann_pct": -57.500191736360584
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.6549165120593692,
+     "BTC": 0.0
+    },
+    "max_track_bp": 9970.938911936579,
+    "fixed_drag_pct_yr": 25.35312737401871,
+    "rot": 93,
+    "end_per_dollar": 0.9177333506317998,
+    "ann_pct": -2.8335700571628375
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.3460111317254174,
+    "placeable": {
+     "ETH": 0.3460111317254174,
+     "SOL": 1.0
+    },
+    "max_track_bp": 3229.747299735258
+   },
+   "ETH": {
+    "min_placeable": 0.9990723562152134,
+    "placeable": {
+     "ETH": 0.9990723562152134
+    },
+    "max_track_bp": 1419.670282800204
+   }
+  },
+  {
+   "capital": 116.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.0,
+     "BTC": 0.0,
+     "SOL": 0.8441558441558441
+    },
+    "max_track_bp": 10000.0,
+    "fixed_drag_pct_yr": 52.667491115166584,
+    "rot": 142,
+    "end_per_dollar": 0.0944177067624204,
+    "ann_pct": -55.046296608102985
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.787569573283859,
+     "BTC": 0.0
+    },
+    "max_track_bp": 9949.295827531183,
+    "fixed_drag_pct_yr": 27.977139563922748,
+    "rot": 108,
+    "end_per_dollar": 0.8996170930008087,
+    "ann_pct": -3.488246793673222
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.5473098330241187,
+    "placeable": {
+     "ETH": 0.5473098330241187,
+     "SOL": 1.0
+    },
+    "max_track_bp": 3134.316868044644
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 1278.4818967897656
+   }
+  },
+  {
+   "capital": 122.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.0055658627087198514,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 10000.0,
+    "fixed_drag_pct_yr": 28.373517816643094,
+    "rot": 80,
+    "end_per_dollar": 0.9667239599198791,
+    "ann_pct": -1.1122244298786943
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.8116883116883117,
+     "BTC": 0.0
+    },
+    "max_track_bp": 9937.125329004424,
+    "fixed_drag_pct_yr": 26.417872962235695,
+    "rot": 107,
+    "end_per_dollar": 0.8629767842036022,
+    "ann_pct": -4.839067078050796
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.6706864564007421,
+    "placeable": {
+     "ETH": 0.6706864564007421,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2620.9770644958885
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 1203.47395505675
+   }
+  },
+  {
+   "capital": 128.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.03153988868274583,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 10000.0,
+    "fixed_drag_pct_yr": 25.370168871866312,
+    "rot": 75,
+    "end_per_dollar": 1.0244537707188786,
+    "ann_pct": 0.8507094569933038
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.8218923933209648,
+     "BTC": 0.0
+    },
+    "max_track_bp": 9926.064572972859,
+    "fixed_drag_pct_yr": 28.30645746285977,
+    "rot": 120,
+    "end_per_dollar": 0.8245705071703943,
+    "ann_pct": -6.296275130514273
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.8237476808905381,
+    "placeable": {
+     "ETH": 0.8237476808905381,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2488.172124262092
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 1066.8843582063662
+   }
+  },
+  {
+   "capital": 134.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.021335807050092765,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 10000.0,
+    "fixed_drag_pct_yr": 25.478526587120125,
+    "rot": 79,
+    "end_per_dollar": 0.9535470417198184,
+    "ann_pct": -1.5713682192193046
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.8330241187384044,
+     "BTC": 0.0
+    },
+    "max_track_bp": 9898.573020628397,
+    "fixed_drag_pct_yr": 27.29191784808545,
+    "rot": 121,
+    "end_per_dollar": 0.7915256311936918,
+    "ann_pct": -7.5866013221154605
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.9276437847866419,
+    "placeable": {
+     "ETH": 0.9276437847866419,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2157.091504701429
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 945.1719766594725
+   }
+  },
+  {
+   "capital": 141.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.20964749536178107,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9999.890780695143,
+    "fixed_drag_pct_yr": 22.69457450101083,
+    "rot": 74,
+    "end_per_dollar": 1.1251503067403268,
+    "ann_pct": 4.112994565579875
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.5556586270871985,
+     "BTC": 0.0
+    },
+    "max_track_bp": 9878.84397755051,
+    "fixed_drag_pct_yr": 27.69161118684022,
+    "rot": 130,
+    "end_per_dollar": 0.5933671214012535,
+    "ann_pct": -16.184828319746593
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.950834879406308,
+    "placeable": {
+     "ETH": 0.950834879406308,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2283.1827999846078
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 872.9408071102162
+   }
+  },
+  {
+   "capital": 148.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.310760667903525,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9996.771309951531,
+    "fixed_drag_pct_yr": 20.173969233857818,
+    "rot": 69,
+    "end_per_dollar": 1.1739826497846277,
+    "ann_pct": 5.622462166133402
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.5714285714285714,
+     "BTC": 0.0
+    },
+    "max_track_bp": 9768.358436468674,
+    "fixed_drag_pct_yr": 27.829086049838114,
+    "rot": 137,
+    "end_per_dollar": 0.583476081601922,
+    "ann_pct": -16.66118593230943
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.9712430426716141,
+    "placeable": {
+     "ETH": 0.9712430426716141,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2074.721727783505
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 901.2335689306636
+   }
+  },
+  {
+   "capital": 155.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.30612244897959184,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9993.092431791625,
+    "fixed_drag_pct_yr": 22.332704346002952,
+    "rot": 80,
+    "end_per_dollar": 1.0925713596626685,
+    "ann_pct": 3.0805655017210665
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.87847866419295,
+     "BTC": 0.0
+    },
+    "max_track_bp": 9722.654776310386,
+    "fixed_drag_pct_yr": 28.03285710006887,
+    "rot": 143,
+    "end_per_dollar": 0.703592753211961,
+    "ann_pct": -11.20293881696317
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.9823747680890538,
+    "placeable": {
+     "ETH": 0.9823747680890538,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2091.8581691918803
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 841.2783438319839
+   }
+  },
+  {
+   "capital": 163.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.42857142857142855,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9986.377876965495,
+    "fixed_drag_pct_yr": 21.81878770271889,
+    "rot": 82,
+    "end_per_dollar": 1.0565771114031224,
+    "ann_pct": 1.9164990896486378
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.8896103896103896,
+     "BTC": 0.0
+    },
+    "max_track_bp": 9589.853665614379,
+    "fixed_drag_pct_yr": 30.320505152348908,
+    "rot": 163,
+    "end_per_dollar": 0.6461949374588026,
+    "ann_pct": -13.72753337032384
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.9879406307977736,
+    "placeable": {
+     "ETH": 0.9879406307977736,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1731.3376230178292
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 822.3502261213196
+   }
+  },
+  {
+   "capital": 171.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.7476808905380334,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9969.72367579675,
+    "fixed_drag_pct_yr": 22.672900139547284,
+    "rot": 89,
+    "end_per_dollar": 1.0732200740460727,
+    "ann_pct": 2.4575535218046785
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.9953617810760668,
+     "BTC": 0.0
+    },
+    "max_track_bp": 8924.073835450805,
+    "fixed_drag_pct_yr": 28.1132070349194,
+    "rot": 158,
+    "end_per_dollar": 0.6737002563340874,
+    "ann_pct": -12.500342360479477
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.9944341372912802,
+    "placeable": {
+     "ETH": 0.9944341372912802,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1653.2847165083144
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 806.6134622165471
+   }
+  },
+  {
+   "capital": 180.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.8877551020408163,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9951.325742299647,
+    "fixed_drag_pct_yr": 23.224362942329545,
+    "rot": 96,
+    "end_per_dollar": 1.0465438829819893,
+    "ann_pct": 1.5870513199635061
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0009276437847866419,
+    "placeable": {
+     "ETH": 0.9953617810760668,
+     "BTC": 0.0009276437847866419
+    },
+    "max_track_bp": 8846.183895422479,
+    "fixed_drag_pct_yr": 26.519266480965648,
+    "rot": 157,
+    "end_per_dollar": 0.642418899333964,
+    "ann_pct": -13.899174469173747
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.9962894248608535,
+    "placeable": {
+     "ETH": 0.9962894248608535,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1695.57724753223
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 792.1615317403308
+   }
+  },
+  {
+   "capital": 189.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.9564007421150278,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9813.780270610583,
+    "fixed_drag_pct_yr": 28.2796863716084,
+    "rot": 122,
+    "end_per_dollar": 0.9928752174224876,
+    "ann_pct": -0.2096417845351639
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.0018552875695732839,
+    "placeable": {
+     "ETH": 0.6966604823747681,
+     "BTC": 0.0018552875695732839
+    },
+    "max_track_bp": 9500.987619493362,
+    "fixed_drag_pct_yr": 27.82064130717802,
+    "rot": 173,
+    "end_per_dollar": 0.5049443314869971,
+    "ann_pct": -20.646631454813747
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.9981447124304267,
+    "placeable": {
+     "ETH": 0.9981447124304267,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1729.1617097031656
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 743.2117314045735
+   }
+  },
+  {
+   "capital": 198.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.9758812615955473,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9695.626936713039,
+    "fixed_drag_pct_yr": 25.701959239563717,
+    "rot": 116,
+    "end_per_dollar": 0.9811928261118636,
+    "ann_pct": -0.609297818340282
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.00463821892393321,
+    "placeable": {
+     "ETH": 0.9833024118738405,
+     "BTC": 0.00463821892393321
+    },
+    "max_track_bp": 9251.395691132871,
+    "fixed_drag_pct_yr": 26.330130459656946,
+    "rot": 171,
+    "end_per_dollar": 0.5556076332146886,
+    "ann_pct": -18.033332257770095
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.9990723562152134,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1530.2465947566063
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 697.9926343400928
+   }
+  },
+  {
+   "capital": 208.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.9768089053803339,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9831.817101715278,
+    "fixed_drag_pct_yr": 25.26792729090781,
+    "rot": 120,
+    "end_per_dollar": 0.8856401249080197,
+    "ann_pct": -4.001460998689499
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.006493506493506494,
+    "placeable": {
+     "ETH": 0.9953617810760668,
+     "BTC": 0.006493506493506494
+    },
+    "max_track_bp": 8750.941512838815,
+    "fixed_drag_pct_yr": 29.592216627383806,
+    "rot": 201,
+    "end_per_dollar": 0.5629763227471681,
+    "ann_pct": -17.66672274829546
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.9990723562152134,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1578.6756907664728
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 660.1313403293346
+   }
+  },
+  {
+   "capital": 219.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.9814471243042672,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9784.313445869795,
+    "fixed_drag_pct_yr": 24.40575673166204,
+    "rot": 122,
+    "end_per_dollar": 0.8656165474847028,
+    "ann_pct": -4.7427887590483
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.01020408163265306,
+    "placeable": {
+     "ETH": 0.9953617810760668,
+     "BTC": 0.01020408163265306
+    },
+    "max_track_bp": 7380.0048939418575,
+    "fixed_drag_pct_yr": 30.54936552151043,
+    "rot": 219,
+    "end_per_dollar": 0.52056366074029,
+    "ann_pct": -19.82359798833605
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.9990723562152134,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1438.2608711224357
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 621.8371245889709
+   }
+  },
+  {
+   "capital": 230.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.9833024118738405,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9770.377672583694,
+    "fixed_drag_pct_yr": 22.307274635662687,
+    "rot": 117,
+    "end_per_dollar": 0.8405804997636851,
+    "ann_pct": -5.685758875896097
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.012059369202226345,
+    "placeable": {
+     "ETH": 0.9953617810760668,
+     "BTC": 0.012059369202226345
+    },
+    "max_track_bp": 7720.046825268402,
+    "fixed_drag_pct_yr": 23.378507125267475,
+    "rot": 176,
+    "end_per_dollar": 0.5209371136855128,
+    "ann_pct": -19.80429951539785
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.9990723562152134,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1468.4917946099174
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 567.219338884048
+   }
+  },
+  {
+   "capital": 241.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.9879406307977736,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9617.125715908078,
+    "fixed_drag_pct_yr": 22.94143482934386,
+    "rot": 126,
+    "end_per_dollar": 0.757668718663216,
+    "ann_pct": -8.947574882352649
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.013914656771799629,
+    "placeable": {
+     "ETH": 0.9953617810760668,
+     "BTC": 0.013914656771799629
+    },
+    "max_track_bp": 7301.119173633867,
+    "fixed_drag_pct_yr": 29.09515058349425,
+    "rot": 229,
+    "end_per_dollar": 0.4901441771954363,
+    "ann_pct": -21.442020571721354
+   },
+   "ETH+SOL": {
+    "min_placeable": 0.9990723562152134,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1390.8622871202206
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 547.1608315206538
+   }
+  },
+  {
+   "capital": 250.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.9916512059369202,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9357.432354229042,
+    "fixed_drag_pct_yr": 26.463008356545963,
+    "rot": 150,
+    "end_per_dollar": 0.7672048978990478,
+    "ann_pct": -8.560884404401003
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.10018552875695733,
+    "placeable": {
+     "ETH": 0.9944341372912802,
+     "BTC": 0.10018552875695733
+    },
+    "max_track_bp": 6071.293756369304,
+    "fixed_drag_pct_yr": 24.75628597957293,
+    "rot": 202,
+    "end_per_dollar": 0.45558744899175735,
+    "ann_pct": -23.364768902909884
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1308.8336301246973
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 520.6151180528258
+   }
+  },
+  {
+   "capital": 253.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.9944341372912802,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 8504.731904311215,
+    "fixed_drag_pct_yr": 22.393139338155695,
+    "rot": 129,
+    "end_per_dollar": 1.0890889272105666,
+    "ann_pct": 2.966667250130417
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.300556586270872,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "BTC": 0.300556586270872
+    },
+    "max_track_bp": 3135.0308683367284,
+    "fixed_drag_pct_yr": 6.3025495355639425,
+    "rot": 53,
+    "end_per_dollar": 1.3429977798016153,
+    "ann_pct": 10.546575271166315
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1342.056657518026
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 508.05289891912355
+   }
+  },
+  {
+   "capital": 266.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0,
+    "placeable": {
+     "ETH": 0.9962894248608535,
+     "BTC": 0.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 8496.177951479252,
+    "fixed_drag_pct_yr": 19.331563588637344,
+    "rot": 117,
+    "end_per_dollar": 1.2066143435509218,
+    "ann_pct": 6.605330241429241
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.34786641929499074,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "BTC": 0.34786641929499074
+    },
+    "max_track_bp": 2798.549850302345,
+    "fixed_drag_pct_yr": 5.083565459610026,
+    "rot": 45,
+    "end_per_dollar": 1.3194753487757682,
+    "ann_pct": 9.886198308676896
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1245.0577637106285
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 476.51915582429143
+   }
+  },
+  {
+   "capital": 279.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0009276437847866419,
+    "placeable": {
+     "ETH": 0.9981447124304267,
+     "BTC": 0.0009276437847866419,
+     "SOL": 1.0
+    },
+    "max_track_bp": 7381.16489305425,
+    "fixed_drag_pct_yr": 19.239807243671034,
+    "rot": 122,
+    "end_per_dollar": 1.1871988811259782,
+    "ann_pct": 6.0206911510078065
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.44434137291280146,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.44434137291280146
+    },
+    "max_track_bp": 2509.55036525022,
+    "fixed_drag_pct_yr": 5.1904600260247635,
+    "rot": 48,
+    "end_per_dollar": 1.3007381892439063,
+    "ann_pct": 9.354647564373542
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1122.9396763010634
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 457.5910067281456
+   }
+  },
+  {
+   "capital": 293.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.0037105751391465678,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "BTC": 0.0037105751391465678,
+     "SOL": 1.0
+    },
+    "max_track_bp": 6875.30472740835,
+    "fixed_drag_pct_yr": 16.779814362357843,
+    "rot": 112,
+    "end_per_dollar": 1.297830366300746,
+    "ann_pct": 9.270778730829665
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.46567717996289426,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.46567717996289426
+    },
+    "max_track_bp": 3049.6694244061414,
+    "fixed_drag_pct_yr": 5.3461295914260605,
+    "rot": 52,
+    "end_per_dollar": 1.2673904028606209,
+    "ann_pct": 8.396010969202305
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1029.834008978579
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 439.94689702490035
+   }
+  },
+  {
+   "capital": 308.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.017625231910946195,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "BTC": 0.017625231910946195,
+     "SOL": 1.0
+    },
+    "max_track_bp": 6029.153869122702,
+    "fixed_drag_pct_yr": 19.108484366144538,
+    "rot": 134,
+    "end_per_dollar": 1.0668762099117113,
+    "ann_pct": 2.249506831985726
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.5677179962894249,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.5677179962894249
+    },
+    "max_track_bp": 2790.7483297037284,
+    "fixed_drag_pct_yr": 4.793076004775165,
+    "rot": 49,
+    "end_per_dollar": 1.2939282191159236,
+    "ann_pct": 9.159735136313095
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1033.6175894084165
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 409.31296175444083
+   }
+  },
+  {
+   "capital": 323.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.00927643784786642,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "BTC": 0.00927643784786642,
+     "SOL": 1.0
+    },
+    "max_track_bp": 6367.242453920942,
+    "fixed_drag_pct_yr": 17.11729347947947,
+    "rot": 126,
+    "end_per_dollar": 1.0850628246697247,
+    "ann_pct": 2.8367645619944426
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.6437847866419295,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.6437847866419295
+    },
+    "max_track_bp": 2627.673491851364,
+    "fixed_drag_pct_yr": 4.483400455916127,
+    "rot": 48,
+    "end_per_dollar": 1.3078335181104879,
+    "ann_pct": 9.555694429235784
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 908.8437254988196
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 387.3110143765218
+   }
+  },
+  {
+   "capital": 340.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.07606679035250463,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "BTC": 0.07606679035250463,
+     "SOL": 1.0
+    },
+    "max_track_bp": 4866.778006478394,
+    "fixed_drag_pct_yr": 12.519525916216088,
+    "rot": 97,
+    "end_per_dollar": 1.2789289682304528,
+    "ann_pct": 8.728298388488298
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.7467532467532467,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.7467532467532467
+    },
+    "max_track_bp": 1888.2283140896081,
+    "fixed_drag_pct_yr": 4.524373259052922,
+    "rot": 51,
+    "end_per_dollar": 1.3390767334912477,
+    "ann_pct": 10.436983071590822
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 843.0416972764987
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 340.98932754874124
+   }
+  },
+  {
+   "capital": 357.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.08256029684601113,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "BTC": 0.08256029684601113,
+     "SOL": 1.0
+    },
+    "max_track_bp": 5023.711797372393,
+    "fixed_drag_pct_yr": 11.323392866896075,
+    "rot": 92,
+    "end_per_dollar": 1.2647831977800625,
+    "ann_pct": 8.320508096920044
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.8367346938775511,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.8367346938775511
+    },
+    "max_track_bp": 1725.3851149858895,
+    "fixed_drag_pct_yr": 4.040271633258687,
+    "rot": 48,
+    "end_per_dollar": 1.4632271990083034,
+    "ann_pct": 13.805534677305232
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 842.7775114772143
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 332.78660569427103
+   }
+  },
+  {
+   "capital": 374.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.19944341372912802,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "BTC": 0.19944341372912802,
+     "SOL": 1.0
+    },
+    "max_track_bp": 4118.65653860982,
+    "fixed_drag_pct_yr": 7.568260021152043,
+    "rot": 65,
+    "end_per_dollar": 1.490681088113141,
+    "ann_pct": 14.524115619848388
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9025974025974026,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9025974025974026
+    },
+    "max_track_bp": 1642.0226734523646,
+    "fixed_drag_pct_yr": 3.4497564536070167,
+    "rot": 43,
+    "end_per_dollar": 1.5235227586349844,
+    "ann_pct": 15.373430742498307
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 740.492372409418
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 313.50070633944495
+   }
+  },
+  {
+   "capital": 393.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.20500927643784786,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "BTC": 0.20500927643784786,
+     "SOL": 1.0
+    },
+    "max_track_bp": 4007.9916087145302,
+    "fixed_drag_pct_yr": 8.215628182138213,
+    "rot": 74,
+    "end_per_dollar": 1.3991704713957254,
+    "ann_pct": 12.091247773764735
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9081632653061225,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9081632653061225
+    },
+    "max_track_bp": 1664.9052840718393,
+    "fixed_drag_pct_yr": 3.1967391278667283,
+    "rot": 42,
+    "end_per_dollar": 1.4347594737894,
+    "ann_pct": 13.049808980566247
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 716.9979845246424
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 304.67941452031687
+   }
+  },
+  {
+   "capital": 400.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.26159554730983303,
+    "placeable": {
+     "ETH": 0.9990723562152134,
+     "BTC": 0.26159554730983303,
+     "SOL": 1.0
+    },
+    "max_track_bp": 3446.04653107582,
+    "fixed_drag_pct_yr": 7.0907265552460546,
+    "rot": 65,
+    "end_per_dollar": 1.3974908027139934,
+    "ann_pct": 12.045514933342272
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9304267161410018,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9304267161410018
+    },
+    "max_track_bp": 1647.5410400753906,
+    "fixed_drag_pct_yr": 3.4652971216341664,
+    "rot": 46,
+    "end_per_dollar": 1.4063358234441425,
+    "ann_pct": 12.285618560290779
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 744.7689870710888
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 277.11738805047037
+   }
+  },
+  {
+   "capital": 413.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.29035250463821893,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.29035250463821893,
+     "SOL": 1.0
+    },
+    "max_track_bp": 3294.7128508887595,
+    "fixed_drag_pct_yr": 6.435900548784737,
+    "rot": 61,
+    "end_per_dollar": 1.4366856045805245,
+    "ann_pct": 13.100671109140883
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9489795918367347,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9489795918367347
+    },
+    "max_track_bp": 1622.5400592291262,
+    "fixed_drag_pct_yr": 3.7927747464596506,
+    "rot": 52,
+    "end_per_dollar": 1.3905850913951887,
+    "ann_pct": 11.857706246360443
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 725.9819309841525
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 266.46702741478384
+   }
+  },
+  {
+   "capital": 420.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.3116883116883117,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.3116883116883117,
+     "SOL": 1.0
+    },
+    "max_track_bp": 3115.53332634878,
+    "fixed_drag_pct_yr": 6.937856479639211,
+    "rot": 67,
+    "end_per_dollar": 1.4717677934352926,
+    "ann_pct": 14.029168433490291
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9526901669758813,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9526901669758813
+    },
+    "max_track_bp": 1885.5009255717337,
+    "fixed_drag_pct_yr": 4.024892779767428,
+    "rot": 56,
+    "end_per_dollar": 1.3529478181194146,
+    "ann_pct": 10.823458889203707
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 729.9697200170685
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 270.06153179363326
+   }
+  },
+  {
+   "capital": 434.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.37569573283859,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.37569573283859,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2855.8713331907074,
+    "fixed_drag_pct_yr": 5.700465108318462,
+    "rot": 57,
+    "end_per_dollar": 1.4812769426541472,
+    "ann_pct": 14.278195480892908
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9795918367346939,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9795918367346939
+    },
+    "max_track_bp": 1808.0351593588662,
+    "fixed_drag_pct_yr": 3.4148128655721415,
+    "rot": 49,
+    "end_per_dollar": 1.4314860430795804,
+    "ann_pct": 12.963008739186588
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 667.385038108844
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 253.375617191454
+   }
+  },
+  {
+   "capital": 450.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.43042671614100186,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.43042671614100186,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2568.9719498809086,
+    "fixed_drag_pct_yr": 5.986557309398535,
+    "rot": 62,
+    "end_per_dollar": 1.4728433186140557,
+    "ann_pct": 14.057130051864464
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9879406307977736,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9879406307977736
+    },
+    "max_track_bp": 1714.580355956024,
+    "fixed_drag_pct_yr": 2.8799339729701834,
+    "rot": 43,
+    "end_per_dollar": 1.528080937558858,
+    "ann_pct": 15.490573590765045
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 647.8542594820767
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 238.36520166478653
+   }
+  },
+  {
+   "capital": 455.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.45083487940630795,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.45083487940630795,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2480.0236958234213,
+    "fixed_drag_pct_yr": 5.437366718703764,
+    "rot": 57,
+    "end_per_dollar": 1.4891524438763986,
+    "ann_pct": 14.483611289433362
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9879406307977736,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9879406307977736
+    },
+    "max_track_bp": 1723.8910478589328,
+    "fixed_drag_pct_yr": 2.8482863468935875,
+    "rot": 43,
+    "end_per_dollar": 1.547803045191017,
+    "ann_pct": 15.993490203795568
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 660.8088557847512
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 226.9418385363678
+   }
+  },
+  {
+   "capital": 478.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.5222634508348795,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.5222634508348795,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2631.0688530566963,
+    "fixed_drag_pct_yr": 4.9020601935486345,
+    "rot": 54,
+    "end_per_dollar": 1.524071826639313,
+    "ann_pct": 15.386298706421186
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9935064935064936,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9935064935064936
+    },
+    "max_track_bp": 1606.4588165737985,
+    "fixed_drag_pct_yr": 3.0175250482706093,
+    "rot": 48,
+    "end_per_dollar": 1.4831242447588755,
+    "ann_pct": 14.327308666800853
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 646.8476098642323
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 216.90258572719813
+   }
+  },
+  {
+   "capital": 500.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.5964749536178108,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.5964749536178108,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1846.4788269028616,
+    "fixed_drag_pct_yr": 5.304531104921076,
+    "rot": 61,
+    "end_per_dollar": 1.5842149097946705,
+    "ann_pct": 16.91061059850569
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9962894248608535,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9962894248608535
+    },
+    "max_track_bp": 1470.6394898506805,
+    "fixed_drag_pct_yr": 3.0650510677808707,
+    "rot": 51,
+    "end_per_dollar": 1.4892286807745365,
+    "ann_pct": 14.48635314409088
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 561.3010645665777
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 204.50648893928127
+   }
+  },
+  {
+   "capital": 502.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.5992578849721707,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.5992578849721707,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1837.6101699762098,
+    "fixed_drag_pct_yr": 5.283397514861631,
+    "rot": 61,
+    "end_per_dollar": 1.5567433823425623,
+    "ann_pct": 16.219533850437774
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9962894248608535,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9962894248608535
+    },
+    "max_track_bp": 1481.036684220787,
+    "fixed_drag_pct_yr": 3.3559633332963386,
+    "rot": 56,
+    "end_per_dollar": 1.4887453799607449,
+    "ann_pct": 14.473724553524047
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 546.6031224789364
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 205.94049987944825
+   }
+  },
+  {
+   "capital": 527.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.673469387755102,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.673469387755102,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1714.4489558097014,
+    "fixed_drag_pct_yr": 4.536302435431893,
+    "rot": 55,
+    "end_per_dollar": 1.5259068093023136,
+    "ann_pct": 15.433977506070896
+   },
+   "ETH+BTC": {
+    "min_placeable": 0.9981447124304267,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9981447124304267
+    },
+    "max_track_bp": 1522.227484909323,
+    "fixed_drag_pct_yr": 2.726025804337368,
+    "rot": 48,
+    "end_per_dollar": 1.4733735335143059,
+    "ann_pct": 14.072494829588567
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 529.2816310892591
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 192.65243269825513
+   }
+  },
+  {
+   "capital": 554.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.7374768089053804,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.7374768089053804,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1636.336529137017,
+    "fixed_drag_pct_yr": 4.712238836988693,
+    "rot": 60,
+    "end_per_dollar": 1.5815478674692591,
+    "ann_pct": 16.843495891148706
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 1419.156179850856,
+    "fixed_drag_pct_yr": 2.390071028964665,
+    "rot": 44,
+    "end_per_dollar": 1.5331131118513468,
+    "ann_pct": 15.619142739080939
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 486.7798627644813
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 176.8462000974426
+   }
+  },
+  {
+   "capital": 581.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.8070500927643784,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.8070500927643784,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1629.959118402103,
+    "fixed_drag_pct_yr": 4.565000950878724,
+    "rot": 61,
+    "end_per_dollar": 1.6339174500608014,
+    "ann_pct": 18.14044644340793
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 1176.85301235559,
+    "fixed_drag_pct_yr": 2.4825765457372655,
+    "rot": 48,
+    "end_per_dollar": 1.5330078028670255,
+    "ann_pct": 15.616176790945492
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 502.97923488052567
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 168.17767901925302
+   }
+  },
+  {
+   "capital": 611.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.8506493506493507,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.8506493506493507,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1628.2776255437636,
+    "fixed_drag_pct_yr": 4.4773093715190555,
+    "rot": 63,
+    "end_per_dollar": 1.568343710365001,
+    "ann_pct": 16.511594303357736
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 1140.8079439889195,
+    "fixed_drag_pct_yr": 2.360682443655239,
+    "rot": 48,
+    "end_per_dollar": 1.5105096220211622,
+    "ann_pct": 15.03892418429993
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 465.2518853513452
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 152.3349659786653
+   }
+  },
+  {
+   "capital": 641.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.8803339517625232,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.8803339517625232,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2141.248399547531,
+    "fixed_drag_pct_yr": 3.998648525328199,
+    "rot": 59,
+    "end_per_dollar": 1.5192805190224954,
+    "ann_pct": 15.264002787816233
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 1071.259467094542,
+    "fixed_drag_pct_yr": 2.01280641754918,
+    "rot": 43,
+    "end_per_dollar": 1.4857184048360488,
+    "ann_pct": 14.395287757321483
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 434.79319176088967
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 140.5408841772472
+   }
+  },
+  {
+   "capital": 650.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.9109461966604824,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9109461966604824,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2169.1370018742778,
+    "fixed_drag_pct_yr": 4.144539675737447,
+    "rot": 62,
+    "end_per_dollar": 1.567665209118093,
+    "ann_pct": 16.4951008164778
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 1128.776165633493,
+    "fixed_drag_pct_yr": 2.2190414970359247,
+    "rot": 48,
+    "end_per_dollar": 1.4493207988422612,
+    "ann_pct": 13.437632456824922
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 436.7517916132751
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 142.9031176632244
+   }
+  },
+  {
+   "capital": 673.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.935064935064935,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.935064935064935,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2164.191219600378,
+    "fixed_drag_pct_yr": 4.002898646700357,
+    "rot": 62,
+    "end_per_dollar": 1.607679689067993,
+    "ann_pct": 17.494326673337525
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 1020.5699853674628,
+    "fixed_drag_pct_yr": 2.051051225061083,
+    "rot": 46,
+    "end_per_dollar": 1.5443594042343902,
+    "ann_pct": 15.905691749325946
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 387.8871649971891
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 134.27628677798705
+   }
+  },
+  {
+   "capital": 700.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.9526901669758813,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9526901669758813,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2102.314936224774,
+    "fixed_drag_pct_yr": 3.72116991643454,
+    "rot": 60,
+    "end_per_dollar": 1.6001288715226396,
+    "ann_pct": 17.30685525198359
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 999.8407595632309,
+    "fixed_drag_pct_yr": 2.1007229075474183,
+    "rot": 49,
+    "end_per_dollar": 1.4944194725989044,
+    "ann_pct": 14.62215229011643
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 388.07883316984834
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 122.4025343103992
+   }
+  },
+  {
+   "capital": 707.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.9545454545454546,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9545454545454546,
+     "SOL": 1.0
+    },
+    "max_track_bp": 2080.1391634407196,
+    "fixed_drag_pct_yr": 3.818546200023902,
+    "rot": 62,
+    "end_per_dollar": 1.6687498161846002,
+    "ann_pct": 18.98814070870609
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 1001.5348915618581,
+    "fixed_drag_pct_yr": 2.1676457339327233,
+    "rot": 51,
+    "end_per_dollar": 1.572213537421296,
+    "ann_pct": 16.610452952848973
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 364.17140430430356
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 123.4039361969681
+   }
+  },
+  {
+   "capital": 743.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.974025974025974,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.974025974025974,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1915.4626969995231,
+    "fixed_drag_pct_yr": 3.337500984115439,
+    "rot": 57,
+    "end_per_dollar": 1.5964063628641885,
+    "ann_pct": 17.214102854230372
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 949.7221751469644,
+    "fixed_drag_pct_yr": 1.8199574862130103,
+    "rot": 45,
+    "end_per_dollar": 1.5129065233377808,
+    "ann_pct": 15.100403607559777
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 353.1722309892947
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 111.78305951672415
+   }
+  },
+  {
+   "capital": 750.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.9758812615955473,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9758812615955473,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1854.52783694128,
+    "fixed_drag_pct_yr": 3.0130857319715236,
+    "rot": 52,
+    "end_per_dollar": 1.6728989149330247,
+    "ann_pct": 19.08808471678338
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 916.8520889770659,
+    "fixed_drag_pct_yr": 1.7202785515320322,
+    "rot": 43,
+    "end_per_dollar": 1.5422307599694889,
+    "ann_pct": 15.851646656738039
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 354.7156969649243
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 111.4308741439117
+   }
+  },
+  {
+   "capital": 780.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.9860853432282004,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9860853432282004,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1573.1244305955272,
+    "fixed_drag_pct_yr": 3.0114694188510325,
+    "rot": 54,
+    "end_per_dollar": 1.6659554696700298,
+    "ann_pct": 18.92091071634676
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 879.4629899402191,
+    "fixed_drag_pct_yr": 1.6901768921267517,
+    "rot": 44,
+    "end_per_dollar": 1.5577529929158558,
+    "ann_pct": 16.24527051410629
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 333.32256609459176
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 103.8680446592125
+   }
+  },
+  {
+   "capital": 819.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.9916512059369202,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9916512059369202,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1483.6599505854983,
+    "fixed_drag_pct_yr": 3.5649097626813515,
+    "rot": 67,
+    "end_per_dollar": 1.6386877214629822,
+    "ann_pct": 18.257448841553426
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 879.8788494870342,
+    "fixed_drag_pct_yr": 1.5753466589121177,
+    "rot": 43,
+    "end_per_dollar": 1.5483941347757466,
+    "ann_pct": 16.00850234365032
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 324.96962323322424
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 98.61725282635916
+   }
+  },
+  {
+   "capital": 860.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.9944341372912802,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9944341372912802,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1385.216366502289,
+    "fixed_drag_pct_yr": 3.291313078966121,
+    "rot": 65,
+    "end_per_dollar": 1.6344028293157598,
+    "ann_pct": 18.15236732300578
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 869.5017610959571,
+    "fixed_drag_pct_yr": 1.7492982228844107,
+    "rot": 50,
+    "end_per_dollar": 1.5372078852673647,
+    "ann_pct": 15.723518288396976
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 297.0970278597524
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 91.09254468451613
+   }
+  },
+  {
+   "capital": 903.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 0.9972170686456401,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 0.9972170686456401,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1306.3053297354293,
+    "fixed_drag_pct_yr": 3.4243227208181555,
+    "rot": 71,
+    "end_per_dollar": 1.6413947636228603,
+    "ann_pct": 18.323268456871823
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 853.8140795923335,
+    "fixed_drag_pct_yr": 1.5973166922185507,
+    "rot": 48,
+    "end_per_dollar": 1.454954327547818,
+    "ann_pct": 13.587005666764075
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 272.78065760763087
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 82.50618282437848
+   }
+  },
+  {
+   "capital": 948.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1308.5125060738742,
+    "fixed_drag_pct_yr": 2.7098049355727145,
+    "rot": 59,
+    "end_per_dollar": 1.6870435297304012,
+    "ann_pct": 19.42877158254257
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 813.0533819737344,
+    "fixed_drag_pct_yr": 1.6523375214006704,
+    "rot": 52,
+    "end_per_dollar": 1.5638467127248266,
+    "ann_pct": 16.399361526923407
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 253.7313620779046
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 78.35826996083797
+   }
+  },
+  {
+   "capital": 996.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1097.3883784275445,
+    "fixed_drag_pct_yr": 2.573427414392947,
+    "rot": 59,
+    "end_per_dollar": 1.6828086255529944,
+    "ann_pct": 19.32690156337056
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 703.1091305744294,
+    "fixed_drag_pct_yr": 1.3859010787812338,
+    "rot": 46,
+    "end_per_dollar": 1.5834907549934594,
+    "ann_pct": 16.893106875275965
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 245.85517259621702
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 74.23774312234484
+   }
+  },
+  {
+   "capital": 1000.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1073.4618097304217,
+    "fixed_drag_pct_yr": 2.390631383472608,
+    "rot": 55,
+    "end_per_dollar": 1.6830965644423321,
+    "ann_pct": 19.333825919402447
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 697.5342975608223,
+    "fixed_drag_pct_yr": 1.3803574744661087,
+    "rot": 46,
+    "end_per_dollar": 1.583088288228291,
+    "ann_pct": 16.88299869853218
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 244.9947623372029
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 70.43163431441504
+   }
+  },
+  {
+   "capital": 1046.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1121.7013462311636,
+    "fixed_drag_pct_yr": 2.5356267231936314,
+    "rot": 61,
+    "end_per_dollar": 1.595316264368901,
+    "ann_pct": 17.186939529955204
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 652.6439245082911,
+    "fixed_drag_pct_yr": 1.3196534172716146,
+    "rot": 46,
+    "end_per_dollar": 1.5793807120095773,
+    "ann_pct": 16.789916254810166
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 226.6853036610457
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 66.03245357752796
+   }
+  },
+  {
+   "capital": 1098.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1022.235177610062,
+    "fixed_drag_pct_yr": 2.220471761775017,
+    "rot": 56,
+    "end_per_dollar": 1.684716527095783,
+    "ann_pct": 19.37286465730912
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 621.6299185837141,
+    "fixed_drag_pct_yr": 1.2827746235664397,
+    "rot": 47,
+    "end_per_dollar": 1.5017329623365043,
+    "ann_pct": 14.811688526942056
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 209.19808586259342
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 62.16452815937144
+   }
+  },
+  {
+   "capital": 1153.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 934.8479027699391,
+    "fixed_drag_pct_yr": 2.259166471382635,
+    "rot": 60,
+    "end_per_dollar": 1.7045633786137484,
+    "ann_pct": 19.847445335471225
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 619.6065833405916,
+    "fixed_drag_pct_yr": 1.0946052484294728,
+    "rot": 42,
+    "end_per_dollar": 1.5190152413367695,
+    "ann_pct": 15.257523724034062
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 197.56344710267354
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 58.59162597666791
+   }
+  },
+  {
+   "capital": 1211.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 929.8332596617939,
+    "fixed_drag_pct_yr": 1.8660729141029255,
+    "rot": 52,
+    "end_per_dollar": 1.73995837681363,
+    "ann_pct": 20.685398332710925
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 580.4932990169328,
+    "fixed_drag_pct_yr": 1.0421798938391265,
+    "rot": 42,
+    "end_per_dollar": 1.5389512890316248,
+    "ann_pct": 15.768137194012777
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 187.47249284091595
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 54.10127029071012
+   }
+  },
+  {
+   "capital": 1272.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 956.653994484821,
+    "fixed_drag_pct_yr": 2.0195716029268342,
+    "rot": 59,
+    "end_per_dollar": 1.6897826966668203,
+    "ann_pct": 19.494315809715836
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 572.8625727163045,
+    "fixed_drag_pct_yr": 0.894686206151492,
+    "rot": 38,
+    "end_per_dollar": 1.5438271540999184,
+    "ann_pct": 15.892444416189932
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 177.12270843687637
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 48.18000654976917
+   }
+  },
+  {
+   "capital": 1335.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 985.6471768384565,
+    "fixed_drag_pct_yr": 1.9242659767212986,
+    "rot": 59,
+    "end_per_dollar": 1.7233541928216929,
+    "ann_pct": 20.29388233060272
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 542.4558906228453,
+    "fixed_drag_pct_yr": 0.9410625297764976,
+    "rot": 42,
+    "end_per_dollar": 1.5870029608958474,
+    "ann_pct": 16.980616202886132
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 163.55683606641108
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 45.54006652257227
+   }
+  },
+  {
+   "capital": 1402.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 941.5236944426315,
+    "fixed_drag_pct_yr": 1.8620401681110812,
+    "rot": 60,
+    "end_per_dollar": 1.692136460382248,
+    "ann_pct": 19.550719411837303
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 484.6025905747238,
+    "fixed_drag_pct_yr": 1.0488630779480692,
+    "rot": 49,
+    "end_per_dollar": 1.5749749176986743,
+    "ann_pct": 16.67949332591747
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 158.13025965952403
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 40.76154935752228
+   }
+  },
+  {
+   "capital": 1472.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 778.0393705488107,
+    "fixed_drag_pct_yr": 1.7734920622905814,
+    "rot": 60,
+    "end_per_dollar": 1.7124745138939996,
+    "ann_pct": 20.035595593615607
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 472.23148257841143,
+    "fixed_drag_pct_yr": 0.8343678091316454,
+    "rot": 41,
+    "end_per_dollar": 1.5319738101319438,
+    "ann_pct": 15.590040989439302
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 147.27512909621117
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 38.21552100937367
+   }
+  },
+  {
+   "capital": 1546.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 706.750865287803,
+    "fixed_drag_pct_yr": 1.6309498499136952,
+    "rot": 58,
+    "end_per_dollar": 1.7129818562211299,
+    "ann_pct": 20.047819302266802
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 435.7403560252647,
+    "fixed_drag_pct_yr": 0.8163517797148656,
+    "rot": 42,
+    "end_per_dollar": 1.5302017133128147,
+    "ann_pct": 15.544776294938668
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 134.64499481450176
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 35.24265808947987
+   }
+  },
+  {
+   "capital": 1624.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 673.8511140561883,
+    "fixed_drag_pct_yr": 1.4463954105319,
+    "rot": 54,
+    "end_per_dollar": 1.705376073658094,
+    "ann_pct": 19.867049314677132
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 432.2153791326159,
+    "fixed_drag_pct_yr": 0.7735951214603598,
+    "rot": 42,
+    "end_per_dollar": 1.544028257255729,
+    "ann_pct": 15.897290528186737
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 125.67485872839127
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 31.210215561201323
+   }
+  },
+  {
+   "capital": 1705.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 648.5608383170264,
+    "fixed_drag_pct_yr": 1.3009554617066512,
+    "rot": 51,
+    "end_per_dollar": 1.6922213743651244,
+    "ann_pct": 19.552695283605814
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 419.86466393400764,
+    "fixed_drag_pct_yr": 0.7732187541694231,
+    "rot": 44,
+    "end_per_dollar": 1.54951660489336,
+    "ann_pct": 16.036793205369793
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 117.0864118671574
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 29.51817032221659
+   }
+  },
+  {
+   "capital": 1791.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 635.8199816875903,
+    "fixed_drag_pct_yr": 1.261761194292933,
+    "rot": 52,
+    "end_per_dollar": 1.7392882158665994,
+    "ann_pct": 20.669534237157116
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 393.4290776514228,
+    "fixed_drag_pct_yr": 0.73609043878217,
+    "rot": 44,
+    "end_per_dollar": 1.5173628838881545,
+    "ann_pct": 15.215116600107791
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 107.5396780266587
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 27.019237154504495
+   }
+  },
+  {
+   "capital": 1880.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 625.5396271294131,
+    "fixed_drag_pct_yr": 1.5499466603449301,
+    "rot": 67,
+    "end_per_dollar": 1.7030715055154388,
+    "ann_pct": 19.811880819919626
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 357.64344935567004,
+    "fixed_drag_pct_yr": 0.7821840613208474,
+    "rot": 49,
+    "end_per_dollar": 1.5283385444972915,
+    "ann_pct": 15.496904402375677
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 96.07752100031172
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 25.37127132454218
+   }
+  },
+  {
+   "capital": 1975.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 595.836069925374,
+    "fixed_drag_pct_yr": 1.2555763195938079,
+    "rot": 57,
+    "end_per_dollar": 1.7010453713728815,
+    "ann_pct": 19.763637906831335
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 358.3652004020763,
+    "fixed_drag_pct_yr": 0.6361106213932275,
+    "rot": 42,
+    "end_per_dollar": 1.5382033747666815,
+    "ann_pct": 15.74900563328303
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 89.4480964320547
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 24.212409772076953
+   }
+  },
+  {
+   "capital": 2000.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 595.3287710321068,
+    "fixed_drag_pct_yr": 1.1270264623955424,
+    "rot": 52,
+    "end_per_dollar": 1.7298560496603181,
+    "ann_pct": 20.44722352144328
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 361.1456752438966,
+    "fixed_drag_pct_yr": 0.5830849582172699,
+    "rot": 39,
+    "end_per_dollar": 1.5614196838745682,
+    "ann_pct": 16.338077877478362
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 90.77757711769534
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 23.816596102775122
+   }
+  },
+  {
+   "capital": 2073.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 568.7745189931196,
+    "fixed_drag_pct_yr": 1.1733317029625714,
+    "rot": 56,
+    "end_per_dollar": 1.7339512162430448,
+    "ann_pct": 20.543913895204202
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 343.9177357864607,
+    "fixed_drag_pct_yr": 0.6060388216360947,
+    "rot": 42,
+    "end_per_dollar": 1.5509224655450071,
+    "ann_pct": 16.07248222194848
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 83.36668758791049
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 21.848658124061018
+   }
+  },
+  {
+   "capital": 2177.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 501.0036224777707,
+    "fixed_drag_pct_yr": 1.1991641321505446,
+    "rot": 60,
+    "end_per_dollar": 1.735208609707582,
+    "ann_pct": 20.573587229945133
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 309.8185784967852,
+    "fixed_drag_pct_yr": 0.6469850880459123,
+    "rot": 47,
+    "end_per_dollar": 1.5620293301935797,
+    "ann_pct": 16.35351318797884
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 78.96607887603736
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 20.877283832880757
+   }
+  },
+  {
+   "capital": 2287.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 487.74974212788965,
+    "fixed_drag_pct_yr": 1.0063399806503912,
+    "rot": 53,
+    "end_per_dollar": 1.6987798295617478,
+    "ann_pct": 19.70950491130965
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 310.81404025852794,
+    "fixed_drag_pct_yr": 0.5764486120939512,
+    "rot": 44,
+    "end_per_dollar": 1.54591176376107,
+    "ann_pct": 15.945422692830213
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 73.10273600795638
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 19.488982752585503
+   }
+  },
+  {
+   "capital": 2400.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 480.15295569743444,
+    "fixed_drag_pct_yr": 1.1051106468585576,
+    "rot": 61,
+    "end_per_dollar": 1.7228296506483465,
+    "ann_pct": 20.28123926843335
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 287.3807441254425,
+    "fixed_drag_pct_yr": 0.5493074899411943,
+    "rot": 44,
+    "end_per_dollar": 1.5683170929206405,
+    "ann_pct": 16.512174429778035
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 67.94125920700166
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 17.327613277585485
+   }
+  },
+  {
+   "capital": 2401.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 480.0546340146375,
+    "fixed_drag_pct_yr": 1.1046503758686124,
+    "rot": 61,
+    "end_per_dollar": 1.7221811239313078,
+    "ann_pct": 20.265903700435395
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 289.0145640605207,
+    "fixed_drag_pct_yr": 0.5490787071465499,
+    "rot": 44,
+    "end_per_dollar": 1.5658843179695991,
+    "ann_pct": 16.45088758520099
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 67.90131611077257
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 17.136356216121303
+   }
+  },
+  {
+   "capital": 2521.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 465.6054718540936,
+    "fixed_drag_pct_yr": 1.0189984446342457,
+    "rot": 59,
+    "end_per_dollar": 1.716718463878705,
+    "ann_pct": 20.136507135347603
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 267.7098912119874,
+    "fixed_drag_pct_yr": 0.4871834252446578,
+    "rot": 41,
+    "end_per_dollar": 1.571766887034179,
+    "ann_pct": 16.598896795579577
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 65.74779311441443
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 16.129233559728448
+   }
+  },
+  {
+   "capital": 2648.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 443.65817517351894,
+    "fixed_drag_pct_yr": 0.8534041914571914,
+    "rot": 52,
+    "end_per_dollar": 1.7068870173673203,
+    "ann_pct": 19.90291177251433
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 264.41440668432864,
+    "fixed_drag_pct_yr": 0.5084845309927146,
+    "rot": 45,
+    "end_per_dollar": 1.5351059141750987,
+    "ann_pct": 15.669939643501873
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 59.789744240748774
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 15.272893584959421
+   }
+  },
+  {
+   "capital": 2781.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 392.837371070708,
+    "fixed_drag_pct_yr": 0.9387199984508219,
+    "rot": 60,
+    "end_per_dollar": 1.7414133643474332,
+    "ann_pct": 20.719454342310286
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 246.57368840067411,
+    "fixed_drag_pct_yr": 0.44163589178057616,
+    "rot": 41,
+    "end_per_dollar": 1.554089943131943,
+    "ann_pct": 16.15286491726067
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 54.08545544957276
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 14.568360525644293
+   }
+  },
+  {
+   "capital": 2900.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 387.1729484493907,
+    "fixed_drag_pct_yr": 0.8694649889539907,
+    "rot": 58,
+    "end_per_dollar": 1.748348350085687,
+    "ann_pct": 20.88220085955634
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 226.54854734523275,
+    "fixed_drag_pct_yr": 0.45459930202029875,
+    "rot": 44,
+    "end_per_dollar": 1.5498156286907372,
+    "ann_pct": 16.04444423168281
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 48.39784457395931
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 13.541597584844936
+   }
+  },
+  {
+   "capital": 2920.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 380.28608678510227,
+    "fixed_drag_pct_yr": 0.8329851439182911,
+    "rot": 56,
+    "end_per_dollar": 1.7132095384593002,
+    "ann_pct": 20.05325843396717
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 228.56067200476474,
+    "fixed_drag_pct_yr": 0.45148560817084465,
+    "rot": 44,
+    "end_per_dollar": 1.5465635595958973,
+    "ann_pct": 15.961831098428636
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 48.4432138179588
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 13.038012233730376
+   }
+  },
+  {
+   "capital": 3000.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 373.3272788561643,
+    "fixed_drag_pct_yr": 0.8999040544722996,
+    "rot": 62,
+    "end_per_dollar": 1.7357337111814728,
+    "ann_pct": 20.58577506546171
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 230.5002088547281,
+    "fixed_drag_pct_yr": 0.4601191581553696,
+    "rot": 46,
+    "end_per_dollar": 1.5670562788720144,
+    "ann_pct": 16.48032977805174
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 47.1215781938991
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 12.718391098051738
+   }
+  },
+  {
+   "capital": 3066.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 369.2465318001816,
+    "fixed_drag_pct_yr": 0.8378653225449881,
+    "rot": 59,
+    "end_per_dollar": 1.7135126708308344,
+    "ann_pct": 20.060451839623173
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 223.85587976742912,
+    "fixed_drag_pct_yr": 0.42998629349604256,
+    "rot": 44,
+    "end_per_dollar": 1.556122620583919,
+    "ann_pct": 16.20431308821937
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 44.20758672284634
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 12.287081506537248
+   }
+  },
+  {
+   "capital": 3220.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 370.61442061141895,
+    "fixed_drag_pct_yr": 0.7977935027710973,
+    "rot": 59,
+    "end_per_dollar": 1.7250584795936852,
+    "ann_pct": 20.3339980493616
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 211.8050313536111,
+    "fixed_drag_pct_yr": 0.4374181790919102,
+    "rot": 47,
+    "end_per_dollar": 1.551332597127873,
+    "ann_pct": 16.083023747269444
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 39.96687933495808
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 11.521751308783985
+   }
+  },
+  {
+   "capital": 3381.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 316.9532505214164,
+    "fixed_drag_pct_yr": 0.7598033359724736,
+    "rot": 59,
+    "end_per_dollar": 1.7560839470784857,
+    "ann_pct": 21.063123484725722
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 196.9206623081898,
+    "fixed_drag_pct_yr": 0.3632621754042538,
+    "rot": 41,
+    "end_per_dollar": 1.5465625000871543,
+    "ann_pct": 15.961823582117752
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 34.13831090697306
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 10.79791397862388
+   }
+  },
+  {
+   "capital": 3551.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 314.7490238201464,
+    "fixed_drag_pct_yr": 0.7485291260625448,
+    "rot": 61,
+    "end_per_dollar": 1.748551548901587,
+    "ann_pct": 20.886849637354608
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 197.56616098710916,
+    "fixed_drag_pct_yr": 0.37917967841979966,
+    "rot": 45,
+    "end_per_dollar": 1.559681570807023,
+    "ann_pct": 16.29428731778182
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 32.098226209572836
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 9.867627736726597
+   }
+  },
+  {
+   "capital": 3729.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 315.15727980841376,
+    "fixed_drag_pct_yr": 0.6888965081584697,
+    "rot": 59,
+    "end_per_dollar": 1.7603240187103921,
+    "ann_pct": 21.162186091947845
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 183.00628042076292,
+    "fixed_drag_pct_yr": 0.33690492819834383,
+    "rot": 42,
+    "end_per_dollar": 1.5389986793053394,
+    "ann_pct": 15.769347281353019
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 31.139241045514957
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 9.01120305301504
+   }
+  },
+  {
+   "capital": 3915.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 283.23051318043895,
+    "fixed_drag_pct_yr": 0.6334005699100308,
+    "rot": 57,
+    "end_per_dollar": 1.7604414595096438,
+    "ann_pct": 21.164877627650558
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 172.09393296124955,
+    "fixed_drag_pct_yr": 0.30652882575528484,
+    "rot": 40,
+    "end_per_dollar": 1.5460504029689448,
+    "ann_pct": 15.948847183351766
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 29.098246081372462
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 8.235358311601091
+   }
+  },
+  {
+   "capital": 4112.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 277.6613314263449,
+    "fixed_drag_pct_yr": 0.5712417671945053,
+    "rot": 54,
+    "end_per_dollar": 1.7206810542380013,
+    "ann_pct": 20.23037173204947
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 163.91603496989703,
+    "fixed_drag_pct_yr": 0.305524921510609,
+    "rot": 42,
+    "end_per_dollar": 1.5553077408605507,
+    "ann_pct": 16.18366215115328
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 27.47380114286367
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 7.948938613314753
+   }
+  },
+  {
+   "capital": 4318.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 263.2468977728477,
+    "fixed_drag_pct_yr": 0.5646313095018454,
+    "rot": 56,
+    "end_per_dollar": 1.7836366409598552,
+    "ann_pct": 21.70359164585991
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 157.8399727888728,
+    "fixed_drag_pct_yr": 0.32618956384343467,
+    "rot": 47,
+    "end_per_dollar": 1.5294493200977382,
+    "ann_pct": 15.52535975166709
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 24.70599658053763
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 7.189835547119727
+   }
+  },
+  {
+   "capital": 4534.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 250.4979092797527,
+    "fixed_drag_pct_yr": 0.6059018029054387,
+    "rot": 63,
+    "end_per_dollar": 1.7564350453172608,
+    "ann_pct": 21.071299280694443
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 146.07814701665777,
+    "fixed_drag_pct_yr": 0.2770883275808611,
+    "rot": 42,
+    "end_per_dollar": 1.5413192852053577,
+    "ann_pct": 15.828520049030548
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 23.227541951748023
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 6.877843537761603
+   }
+  },
+  {
+   "capital": 4761.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 236.84890166527032,
+    "fixed_drag_pct_yr": 0.5120936766286428,
+    "rot": 56,
+    "end_per_dollar": 1.7725057285794252,
+    "ann_pct": 21.44564352661915
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 135.38927825190373,
+    "fixed_drag_pct_yr": 0.2579687912291078,
+    "rot": 41,
+    "end_per_dollar": 1.528703526562549,
+    "ann_pct": 15.506300030031529
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 22.629892808809597
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 5.981482764298054
+   }
+  },
+  {
+   "capital": 5000.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 235.93536760610945,
+    "fixed_drag_pct_yr": 0.49595264623955415,
+    "rot": 57,
+    "end_per_dollar": 1.7356136219922413,
+    "ann_pct": 20.583058333802917
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 128.49516778238774,
+    "fixed_drag_pct_yr": 0.24563788300835643,
+    "rot": 41,
+    "end_per_dollar": 1.540983485821967,
+    "ann_pct": 15.819969212239315
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 20.675516256846144
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 5.478179874385627
+   }
+  },
+  {
+   "capital": 5251.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 206.48633875479894,
+    "fixed_drag_pct_yr": 0.5141329581826126,
+    "rot": 62,
+    "end_per_dollar": 1.7556078335664416,
+    "ann_pct": 21.051969686769745
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 125.94465021518883,
+    "fixed_drag_pct_yr": 0.2682320580224625,
+    "rot": 47,
+    "end_per_dollar": 1.5518768272231818,
+    "ann_pct": 16.09672662732835
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 18.876550011405303
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 5.07999313471045
+   }
+  },
+  {
+   "capital": 5514.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 206.25560457829366,
+    "fixed_drag_pct_yr": 0.48205058517375704,
+    "rot": 61,
+    "end_per_dollar": 1.7585627280422824,
+    "ann_pct": 21.12099527019813
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 119.0481610055325,
+    "fixed_drag_pct_yr": 0.24523547556334183,
+    "rot": 45,
+    "end_per_dollar": 1.5785727027565755,
+    "ann_pct": 16.769771750406328
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 17.832125164785513
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 4.792755764632883
+   }
+  },
+  {
+   "capital": 5790.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 189.57851980833843,
+    "fixed_drag_pct_yr": 0.4282838050427929,
+    "rot": 57,
+    "end_per_dollar": 1.7329333475975515,
+    "ann_pct": 20.51985725915715
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 109.92846626476802,
+    "fixed_drag_pct_yr": 0.2169807387308505,
+    "rot": 42,
+    "end_per_dollar": 1.5376144270910734,
+    "ann_pct": 15.734042569023554
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 16.65934565026766
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 4.590291449939564
+   }
+  },
+  {
+   "capital": 6080.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 189.74596596401688,
+    "fixed_drag_pct_yr": 0.4225156379807456,
+    "rot": 59,
+    "end_per_dollar": 1.7627825755060742,
+    "ann_pct": 21.21942076219272
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 107.40880242021407,
+    "fixed_drag_pct_yr": 0.22703247935297843,
+    "rot": 46,
+    "end_per_dollar": 1.5680529859601102,
+    "ann_pct": 16.5054611123741
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 15.679187733301486
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 4.102070299160475
+   }
+  },
+  {
+   "capital": 6385.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 175.84066231778397,
+    "fixed_drag_pct_yr": 0.3818446349927907,
+    "rot": 56,
+    "end_per_dollar": 1.7379058306645725,
+    "ann_pct": 20.63701440528827
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 102.91060592026295,
+    "fixed_drag_pct_yr": 0.17823662556377412,
+    "rot": 38,
+    "end_per_dollar": 1.5491033847592868,
+    "ann_pct": 16.02636417145591
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 14.83137674853268
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 3.8088873158479877
+   }
+  },
+  {
+   "capital": 6705.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 168.98568778772588,
+    "fixed_drag_pct_yr": 0.3636208791094659,
+    "rot": 56,
+    "end_per_dollar": 1.7656937789961118,
+    "ann_pct": 21.287276437440173
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 94.48075674555358,
+    "fixed_drag_pct_yr": 0.18317515511435975,
+    "rot": 41,
+    "end_per_dollar": 1.5364769767028728,
+    "ann_pct": 15.705041289608857
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 13.441698842889219
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 3.55657267214821
+   }
+  },
+  {
+   "capital": 7041.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 161.3648164827662,
+    "fixed_drag_pct_yr": 0.37750701983356005,
+    "rot": 61,
+    "end_per_dollar": 1.75550953172253,
+    "ann_pct": 21.049706206056396
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 88.9350825056388,
+    "fixed_drag_pct_yr": 0.1872373208150641,
+    "rot": 44,
+    "end_per_dollar": 1.5672511601947008,
+    "ann_pct": 16.485254603453026
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 12.39992565069968
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 3.3561121141364096
+   }
+  },
+  {
+   "capital": 7394.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 152.718859832916,
+    "fixed_drag_pct_yr": 0.35948430168354023,
+    "rot": 61,
+    "end_per_dollar": 1.769112999394918,
+    "ann_pct": 21.366832790140776
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 86.95827552705052,
+    "fixed_drag_pct_yr": 0.1661062232948042,
+    "rot": 41,
+    "end_per_dollar": 1.5486351649557326,
+    "ann_pct": 16.014503995930784
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 11.42641302954862
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 2.9941542558510115
+   }
+  },
+  {
+   "capital": 7764.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 143.21497805312754,
+    "fixed_drag_pct_yr": 0.31402344080744055,
+    "rot": 56,
+    "end_per_dollar": 1.7764687092302966,
+    "ann_pct": 21.53757418837552
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 80.06670708091114,
+    "fixed_drag_pct_yr": 0.16980138792618063,
+    "rot": 44,
+    "end_per_dollar": 1.5573969882762506,
+    "ann_pct": 16.236541968095587
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 10.916006439971492
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 2.8434047877454436
+   }
+  },
+  {
+   "capital": 8153.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 132.24637263261377,
+    "fixed_drag_pct_yr": 0.3420635362617517,
+    "rot": 64,
+    "end_per_dollar": 1.7856435524956082,
+    "ann_pct": 21.749957881413184
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 79.73812397828867,
+    "fixed_drag_pct_yr": 0.1506426364579642,
+    "rot": 41,
+    "end_per_dollar": 1.5484956938859653,
+    "ann_pct": 16.01095569111548
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9.600173893528536
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 2.6043033568551057
+   }
+  },
+  {
+   "capital": 8562.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 127.83552648072518,
+    "fixed_drag_pct_yr": 0.27434549716232254,
+    "rot": 54,
+    "end_per_dollar": 1.7787984981515172,
+    "ann_pct": 21.591592790064528
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 76.67997660084832,
+    "fixed_drag_pct_yr": 0.1329176423995209,
+    "rot": 38,
+    "end_per_dollar": 1.5479241516538491,
+    "ann_pct": 15.996484569708013
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 9.1840942716064
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 2.389013959899512
+   }
+  },
+  {
+   "capital": 8991.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 123.36003707598164,
+    "fixed_drag_pct_yr": 0.2711687236602123,
+    "rot": 56,
+    "end_per_dollar": 1.7579622568352367,
+    "ann_pct": 21.107015376081016
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 71.85426604502395,
+    "fixed_drag_pct_yr": 0.1535265792977543,
+    "rot": 46,
+    "end_per_dollar": 1.5339823334439122,
+    "ann_pct": 15.641320061529406
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 8.657751438848585
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 2.09568509585292
+   }
+  },
+  {
+   "capital": 9442.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 117.19924687638228,
+    "fixed_drag_pct_yr": 0.25821626714985896,
+    "rot": 56,
+    "end_per_dollar": 1.7784293334602863,
+    "ann_pct": 21.58302725767003
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 68.80710838567971,
+    "fixed_drag_pct_yr": 0.13962486505601213,
+    "rot": 44,
+    "end_per_dollar": 1.5619548135882086,
+    "ann_pct": 16.351731068574303
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 7.932701976563384
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 1.960392498552704
+   }
+  },
+  {
+   "capital": 9915.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 107.96246588615907,
+    "fixed_drag_pct_yr": 0.22791873918090194,
+    "rot": 52,
+    "end_per_dollar": 1.7519356556828511,
+    "ann_pct": 20.966174571630614
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 63.97121523417992,
+    "fixed_drag_pct_yr": 0.13296399151375354,
+    "rot": 44,
+    "end_per_dollar": 1.5581011259305535,
+    "ann_pct": 16.254361977546218
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 6.967426045035387
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 1.8322143640404465
+   }
+  },
+  {
+   "capital": 10000.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 106.65138127902756,
+    "fixed_drag_pct_yr": 0.2527209842154131,
+    "rot": 58,
+    "end_per_dollar": 1.7890202603564649,
+    "ann_pct": 21.827934420812213
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 63.354222792685476,
+    "fixed_drag_pct_yr": 0.13183379758588665,
+    "rot": 44,
+    "end_per_dollar": 1.5742028216873398,
+    "ann_pct": 16.660140738746733
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 7.0969366350597785
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 1.8001034583793873
+   }
+  },
+  {
+   "capital": 10412.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 100.15412520227002,
+    "fixed_drag_pct_yr": 0.23416039132049254,
+    "rot": 56,
+    "end_per_dollar": 1.780270744218712,
+    "ann_pct": 21.62568514199712
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 60.8468259615544,
+    "fixed_drag_pct_yr": 0.11795902948922225,
+    "rot": 41,
+    "end_per_dollar": 1.563309931655341,
+    "ann_pct": 16.385965847581673
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 6.58790042177034
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 1.6677394626138564
+   }
+  },
+  {
+   "capital": 10934.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 97.59669636305242,
+    "fixed_drag_pct_yr": 0.2229813420915464,
+    "rot": 56,
+    "end_per_dollar": 1.7932403796336052,
+    "ann_pct": 21.925273083529362
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 58.341248773284164,
+    "fixed_drag_pct_yr": 0.12057234094191205,
+    "rot": 44,
+    "end_per_dollar": 1.568358697779689,
+    "ann_pct": 16.51318746016026
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 6.084261320269565
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 1.5844095076378966
+   }
+  },
+  {
+   "capital": 11482.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 94.44306076667596,
+    "fixed_drag_pct_yr": 0.18542041582343477,
+    "rot": 49,
+    "end_per_dollar": 1.7599901677178154,
+    "ann_pct": 21.154360764583547
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 54.845522736349366,
+    "fixed_drag_pct_yr": 0.11481779967417406,
+    "rot": 44,
+    "end_per_dollar": 1.5773866798182987,
+    "ann_pct": 16.74006587274517
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 5.8390961134245165
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 1.6059198143143847
+   }
+  },
+  {
+   "capital": 25000.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 42.1118871287849,
+    "fixed_drag_pct_yr": 0.09752311977715875,
+    "rot": 56,
+    "end_per_dollar": 1.792318060651127,
+    "ann_pct": 21.90405003280369
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 24.615617081676362,
+    "fixed_drag_pct_yr": 0.05273351903435466,
+    "rot": 44,
+    "end_per_dollar": 1.563511163737189,
+    "ann_pct": 16.391091929869916
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 1.5994869551434918
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 0.5929400246468843
+   }
+  },
+  {
+   "capital": 50000.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 20.768339127612208,
+    "fixed_drag_pct_yr": 0.05316053853296193,
+    "rot": 61,
+    "end_per_dollar": 1.7870203325502403,
+    "ann_pct": 21.781897050958634
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 12.515745996252885,
+    "fixed_drag_pct_yr": 0.02636675951717733,
+    "rot": 44,
+    "end_per_dollar": 1.5643183202120488,
+    "ann_pct": 16.41156841094642
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 0.7071265752002814
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 0.27747379862072125
+   }
+  },
+  {
+   "capital": 100000.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 10.188586522604174,
+    "fixed_drag_pct_yr": 0.024380779944289686,
+    "rot": 56,
+    "end_per_dollar": 1.7933637972063312,
+    "ann_pct": 21.92836830030882
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 6.246284869229781,
+    "fixed_drag_pct_yr": 0.013183379758588664,
+    "rot": 44,
+    "end_per_dollar": 1.56687944639547,
+    "ann_pct": 16.476353203748495
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 0.3176915407434421
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 0.1327294809264227
+   }
+  },
+  {
+   "capital": 250000.0,
+   "ETH+BTC+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 4.022632811269488,
+    "fixed_drag_pct_yr": 0.009752311977715873,
+    "rot": 56,
+    "end_per_dollar": 1.7929332865330059,
+    "ann_pct": 21.918874274488353
+   },
+   "ETH+BTC": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "BTC": 1.0
+    },
+    "max_track_bp": 2.6237032899578345,
+    "fixed_drag_pct_yr": 0.005273351903435466,
+    "rot": 44,
+    "end_per_dollar": 1.5675802859456949,
+    "ann_pct": 16.494708710631876
+   },
+   "ETH+SOL": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0,
+     "SOL": 1.0
+    },
+    "max_track_bp": 0.12132755602882533
+   },
+   "ETH": {
+    "min_placeable": 1.0,
+    "placeable": {
+     "ETH": 1.0
+    },
+    "max_track_bp": 0.04833068793552142
+   }
+  }
+ ],
+ "grid_used": [
+  100.0,
+  105.0,
+  110.0,
+  116.0,
+  122.0,
+  128.0,
+  134.0,
+  141.0,
+  148.0,
+  155.0,
+  163.0,
+  171.0,
+  180.0,
+  189.0,
+  198.0,
+  208.0,
+  219.0,
+  230.0,
+  241.0,
+  250.0,
+  253.0,
+  266.0,
+  279.0,
+  293.0,
+  308.0,
+  323.0,
+  340.0,
+  357.0,
+  374.0,
+  393.0,
+  400.0,
+  413.0,
+  420.0,
+  434.0,
+  450.0,
+  455.0,
+  478.0,
+  500.0,
+  502.0,
+  527.0,
+  554.0,
+  581.0,
+  611.0,
+  641.0,
+  650.0,
+  673.0,
+  700.0,
+  707.0,
+  743.0,
+  750.0,
+  780.0,
+  819.0,
+  860.0,
+  903.0,
+  948.0,
+  996.0,
+  1000.0,
+  1046.0,
+  1098.0,
+  1153.0,
+  1211.0,
+  1272.0,
+  1335.0,
+  1402.0,
+  1472.0,
+  1546.0,
+  1624.0,
+  1705.0,
+  1791.0,
+  1880.0,
+  1975.0,
+  2000.0,
+  2073.0,
+  2177.0,
+  2287.0,
+  2400.0,
+  2401.0,
+  2521.0,
+  2648.0,
+  2781.0,
+  2900.0,
+  2920.0,
+  3000.0,
+  3066.0,
+  3220.0,
+  3381.0,
+  3551.0,
+  3729.0,
+  3915.0,
+  4112.0,
+  4318.0,
+  4534.0,
+  4761.0,
+  5000.0,
+  5251.0,
+  5514.0,
+  5790.0,
+  6080.0,
+  6385.0,
+  6705.0,
+  7041.0,
+  7394.0,
+  7764.0,
+  8153.0,
+  8562.0,
+  8991.0,
+  9442.0,
+  9915.0,
+  10000.0,
+  10412.0,
+  10934.0,
+  11482.0,
+  25000.0,
+  50000.0,
+  100000.0,
+  250000.0
+ ]
+}
