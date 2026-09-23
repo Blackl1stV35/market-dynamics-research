@@ -1,0 +1,50 @@
+{
+  "theorem_a_winfty_blowup": {
+    "claim": "W_infty(P_hat_K, P) = +infinity a.s. for any unbounded-support P",
+    "normal_gap_at_p1e-300": 33.615004484805105,
+    "normal_gap_monotone_increasing": true,
+    "pareto_gap_monotone_increasing": true
+  },
+  "theorem_b_no_free_lunch": {
+    "claim": "no a.s.-finite data-driven radius can certify a tail functional uniformly over the unbounded-support class",
+    "K_times_eps_union_bound": 0.025,
+    "P_no_detect_mc": 0.97513,
+    "P_no_detect_exact": 0.9753096072389015,
+    "tau_growth_factor_1e4_to_1e12": 100076899.57132725
+  },
+  "theorem_c_conditional_construction": {
+    "claim": "GIVEN a known deterministic tail envelope (not estimated), a finite-sample-certified W_1 radius exists and is numerically valid",
+    "required_c0_min": 0.757858283255199,
+    "coverage_by_envelope_spec": [
+      {
+        "label": "correctly_specified_c0_with_margin (c0=1.2)",
+        "coverage": 1.0,
+        "target": 0.9
+      },
+      {
+        "label": "borderline_tight_c0 (c0=c0_min)",
+        "coverage": 1.0,
+        "target": 0.9
+      },
+      {
+        "label": "deliberately_misspecified_c0 (c0=0.3 < c0_min)",
+        "coverage": 1.0,
+        "target": 0.9
+      }
+    ],
+    "shape_mismatch_coverage": [
+      {
+        "label": "matched_shape_control (alpha0=alpha_data=1.5, c0=0.819)",
+        "coverage": 1.0,
+        "margin_ratio": 5.070111523601441
+      },
+      {
+        "label": "MISMATCHED_shape (alpha_data=1.5, assumed alpha0=2.5, c0=1.2)",
+        "coverage": 1.0,
+        "margin_ratio": 2.7529929377012348
+      }
+    ],
+    "optimal_T_rate_predicted": -0.3,
+    "optimal_T_rate_empirical": -0.2996509105116758
+  }
+}

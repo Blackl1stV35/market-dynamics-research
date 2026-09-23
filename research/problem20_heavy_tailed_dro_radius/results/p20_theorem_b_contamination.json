@@ -1,0 +1,72 @@
+{
+  "K": 1000,
+  "beta": 0.1,
+  "epsilon": 2.5e-05,
+  "T": 10.0,
+  "tau_P0_exponential_rate1": 4.5399929762484854e-05,
+  "rows": [
+    {
+      "M": 10.0,
+      "tau_bump_component": 0.5,
+      "tau_P_M": 5.789879476424079e-05,
+      "tau_P_M_over_tau_P0": 1.275305822435084,
+      "TV_bound_P0_vs_P_M": 2.5e-05,
+      "P_no_sample_point_in_bump_exact": 0.9753096072389015
+    },
+    {
+      "M": 100.0,
+      "tau_bump_component": 90.5,
+      "tau_P_M": 0.002307898794764241,
+      "tau_P_M_over_tau_P0": 50.8348538607502,
+      "TV_bound_P0_vs_P_M": 2.5e-05,
+      "P_no_sample_point_in_bump_exact": 0.9753096072389015
+    },
+    {
+      "M": 10000.0,
+      "tau_bump_component": 9990.5,
+      "tau_P_M": 0.24980789879476423,
+      "tau_P_M_over_tau_P0": 5502.385138075412,
+      "TV_bound_P0_vs_P_M": 2.5e-05,
+      "P_no_sample_point_in_bump_exact": 0.9753096072389015
+    },
+    {
+      "M": 1000000.0,
+      "tau_bump_component": 999990.5,
+      "tau_P_M": 24.999807898794767,
+      "tau_P_M_over_tau_P0": 550657.4135595417,
+      "TV_bound_P0_vs_P_M": 2.5e-05,
+      "P_no_sample_point_in_bump_exact": 0.9753096072389015
+    },
+    {
+      "M": 1000000000.0,
+      "tau_bump_component": 999999990.5,
+      "tau_P_M": 24999.999807898796,
+      "tau_P_M_over_tau_P0": 550661640.6388572,
+      "TV_bound_P0_vs_P_M": 2.5e-05,
+      "P_no_sample_point_in_bump_exact": 0.9753096072389015
+    },
+    {
+      "M": 1000000000000.0,
+      "tau_bump_component": 999999999990.5,
+      "tau_P_M": 24999999.9998079,
+      "tau_P_M_over_tau_P0": 550661644865.9366,
+      "TV_bound_P0_vs_P_M": 2.5e-05,
+      "P_no_sample_point_in_bump_exact": 0.9753096072389015
+    }
+  ],
+  "monte_carlo_cross_check": {
+    "M": 1000000.0,
+    "n_replications": 200000,
+    "P_detect_bump_at_least_once_mc": 0.02487,
+    "P_no_detect_mc": 0.97513,
+    "P_no_detect_exact_closed_form": 0.9753096072389015
+  },
+  "crux_tension": {
+    "K_times_eps_union_bound": 0.025,
+    "beta_over_4": 0.025,
+    "tau_P_M_at_M_1e4": 0.24980789879476423,
+    "tau_P_M_at_M_1e12": 24999999.9998079,
+    "growth_factor_1e4_to_1e12": 100076899.57132725,
+    "interpretation": "The probability of ever seeing evidence of the bump (<= beta/4, fixed) does not change as M grows, while the true tail functional tau(P_M) grows without bound. Any data-driven radius that is a.s.-finite when the data looks like a plain P0 sample (true with probability >= 1-beta/4 here, whatever M is) therefore cannot certify tau(P_M) for M large enough -- this is the mechanism Theorem B formalizes."
+  }
+}

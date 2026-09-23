@@ -1,0 +1,219 @@
+{
+  "alpha_true": 2.5,
+  "x_m": 1.0,
+  "beta": 0.1,
+  "required_c0_min_for_validity_at_alpha0_eq_alpha_true": 0.757858283255199,
+  "experiment_1_coverage_by_envelope_specification": [
+    {
+      "label": "correctly_specified_c0_with_margin (c0=1.2)",
+      "K": 2000,
+      "T": 5.0,
+      "alpha0": 2.5,
+      "c0": 1.2,
+      "alpha_data": 2.5,
+      "n_reps": 2000,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 0.5215430660833661,
+      "mean_true_W1": 0.0793769335608693,
+      "mean_radius_over_mean_true_W1": 6.57046124972095
+    },
+    {
+      "label": "borderline_tight_c0 (c0=c0_min)",
+      "K": 2000,
+      "T": 5.0,
+      "alpha0": 2.5,
+      "c0": 0.757858283255199,
+      "alpha_data": 2.5,
+      "n_reps": 2000,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 0.39260577200190316,
+      "mean_true_W1": 0.08037686310644152,
+      "mean_radius_over_mean_true_W1": 4.8845620098657365
+    },
+    {
+      "label": "deliberately_misspecified_c0 (c0=0.3 < c0_min)",
+      "K": 2000,
+      "T": 5.0,
+      "alpha0": 2.5,
+      "c0": 0.3,
+      "alpha_data": 2.5,
+      "n_reps": 2000,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 0.33927935270653165,
+      "mean_true_W1": 0.08009713430013188,
+      "mean_radius_over_mean_true_W1": 4.235848831185625
+    }
+  ],
+  "experiment_2_fixed_T_radius_by_K": [
+    {
+      "label": "fixed_T=5.0_K=500",
+      "K": 500,
+      "T": 5.0,
+      "alpha0": 2.5,
+      "c0": 1.2,
+      "alpha_data": 2.5,
+      "n_reps": 500,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 0.7951212215946561,
+      "mean_true_W1": 0.14358206848711239,
+      "mean_radius_over_mean_true_W1": 5.537747366176331
+    },
+    {
+      "label": "fixed_T=5.0_K=2000",
+      "K": 2000,
+      "T": 5.0,
+      "alpha0": 2.5,
+      "c0": 1.2,
+      "alpha_data": 2.5,
+      "n_reps": 500,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 0.5229132320263594,
+      "mean_true_W1": 0.0813102219365713,
+      "mean_radius_over_mean_true_W1": 6.431088485212536
+    },
+    {
+      "label": "fixed_T=5.0_K=8000",
+      "K": 8000,
+      "T": 5.0,
+      "alpha0": 2.5,
+      "c0": 1.2,
+      "alpha_data": 2.5,
+      "n_reps": 500,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 0.3846134303192837,
+      "mean_true_W1": 0.0422669399276424,
+      "mean_radius_over_mean_true_W1": 9.099628006610153
+    },
+    {
+      "label": "fixed_T=5.0_K=32000",
+      "K": 32000,
+      "T": 5.0,
+      "alpha0": 2.5,
+      "c0": 1.2,
+      "alpha_data": 2.5,
+      "n_reps": 500,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 0.31604994234867545,
+      "mean_true_W1": 0.021959608655403445,
+      "mean_radius_over_mean_true_W1": 14.392330360172757
+    }
+  ],
+  "experiment_2_optimal_T_radius_by_K": [
+    {
+      "label": "optimal_T=3.836_K=500",
+      "K": 500,
+      "T": 3.8360180886860737,
+      "alpha0": 2.5,
+      "c0": 1.2,
+      "alpha_data": 2.5,
+      "n_reps": 500,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 0.7882393708589986,
+      "mean_true_W1": 0.14802040666897961,
+      "mean_radius_over_mean_true_W1": 5.325207439956241
+    },
+    {
+      "label": "optimal_T=5.062_K=2000",
+      "K": 2000,
+      "T": 5.061656213889193,
+      "alpha0": 2.5,
+      "c0": 1.2,
+      "alpha_data": 2.5,
+      "n_reps": 500,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 0.5205029912803704,
+      "mean_true_W1": 0.07908426792566549,
+      "mean_radius_over_mean_true_W1": 6.581624954404487
+    },
+    {
+      "label": "optimal_T=6.679_K=8000",
+      "K": 8000,
+      "T": 6.678895415839567,
+      "alpha0": 2.5,
+      "c0": 1.2,
+      "alpha_data": 2.5,
+      "n_reps": 500,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 0.3434066340092978,
+      "mean_true_W1": 0.04233020706141589,
+      "mean_radius_over_mean_true_W1": 8.112566836988472
+    },
+    {
+      "label": "optimal_T=8.813_K=32000",
+      "K": 32000,
+      "T": 8.812855336425127,
+      "alpha0": 2.5,
+      "c0": 1.2,
+      "alpha_data": 2.5,
+      "n_reps": 500,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 0.22672716494596057,
+      "mean_true_W1": 0.022247520633097522,
+      "mean_radius_over_mean_true_W1": 10.191120560583265
+    }
+  ],
+  "experiment_2_optimal_T_schedule": [
+    {
+      "K": 500,
+      "T_opt": 3.8360180886860737
+    },
+    {
+      "K": 2000,
+      "T_opt": 5.061656213889193
+    },
+    {
+      "K": 8000,
+      "T_opt": 6.678895415839567
+    },
+    {
+      "K": 32000,
+      "T_opt": 8.812855336425127
+    }
+  ],
+  "optimal_T_radius_rate": {
+    "predicted_exponent_-(alpha0-1)/(2*alpha0)": -0.3,
+    "empirical_log_log_fit_exponent": -0.2996509105116758
+  },
+  "experiment_3_shape_alpha0_misspecification": [
+    {
+      "label": "matched_shape_control (alpha0=alpha_data=1.5, c0=0.819)",
+      "K": 2000,
+      "T": 5.0,
+      "alpha0": 1.5,
+      "c0": 0.8189486824316676,
+      "alpha_data": 1.5,
+      "n_reps": 3000,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 2.477117521405336,
+      "mean_true_W1": 0.48857259053855495,
+      "mean_radius_over_mean_true_W1": 5.070111523601441
+    },
+    {
+      "label": "MISMATCHED_shape (alpha_data=1.5, assumed alpha0=2.5, c0=1.2)",
+      "K": 2000,
+      "T": 5.0,
+      "alpha0": 2.5,
+      "c0": 1.2,
+      "alpha_data": 1.5,
+      "n_reps": 3000,
+      "empirical_coverage": 1.0,
+      "target_coverage": 0.9,
+      "mean_radius": 1.3446326028843332,
+      "mean_true_W1": 0.48842573639404585,
+      "mean_radius_over_mean_true_W1": 2.7529929377012348
+    }
+  ],
+  "experiment_3_note": "alpha_data=1.5 has infinite variance in (X-T)_+ (E[(X-T)_+^2] requires alpha_data>2 to be finite), so the empirical tail-sum term in the radius no longer concentrates at a well-behaved rate on its own -- this is the regime where the deterministic envelope term is doing real, load-bearing work, unlike Experiment 1 (alpha=2.5, finite variance) where the empirical term alone already tracked the truth closely enough that even a wrong c0 (same shape) did not visibly break coverage at these sample sizes."
+}

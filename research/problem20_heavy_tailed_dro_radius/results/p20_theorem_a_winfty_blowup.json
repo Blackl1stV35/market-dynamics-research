@@ -1,0 +1,109 @@
+{
+  "normal_light_tailed_unbounded": {
+    "name": "Normal(0,1)",
+    "K": 1000,
+    "sample_max": 3.432091814556095,
+    "rows": [
+      {
+        "one_minus_u": 0.001,
+        "q_true": 3.090232306167813,
+        "q_hat_capped_at_sample_max": 3.432091814556095,
+        "gap": -0.3418595083882816
+      },
+      {
+        "one_minus_u": 1e-06,
+        "q_true": 4.753424308822899,
+        "q_hat_capped_at_sample_max": 3.432091814556095,
+        "gap": 1.3213324942668039
+      },
+      {
+        "one_minus_u": 1e-09,
+        "q_true": 5.9978070150076865,
+        "q_hat_capped_at_sample_max": 3.432091814556095,
+        "gap": 2.5657152004515917
+      },
+      {
+        "one_minus_u": 1e-15,
+        "q_true": 7.941345326170998,
+        "q_hat_capped_at_sample_max": 3.432091814556095,
+        "gap": 4.509253511614903
+      },
+      {
+        "one_minus_u": 1e-30,
+        "q_true": 11.464024688443613,
+        "q_hat_capped_at_sample_max": 3.432091814556095,
+        "gap": 8.031932873887518
+      },
+      {
+        "one_minus_u": 1e-100,
+        "q_true": 21.273453560965322,
+        "q_hat_capped_at_sample_max": 3.432091814556095,
+        "gap": 17.841361746409227
+      },
+      {
+        "one_minus_u": 1e-300,
+        "q_true": 37.0470962993612,
+        "q_hat_capped_at_sample_max": 3.432091814556095,
+        "gap": 33.615004484805105
+      }
+    ],
+    "gap_monotone_increasing_as_u_to_1": true,
+    "gap_at_loosest_level": -0.3418595083882816,
+    "gap_at_tightest_level": 33.615004484805105,
+    "gap_ratio_tightest_over_loosest": -98.32988014077824
+  },
+  "two_sided_pareto_heavy_tailed_unbounded": {
+    "name": "TwoSidedPareto(alpha=2.5,x_m=1.0)",
+    "K": 1000,
+    "sample_max": 13.210616351943079,
+    "rows": [
+      {
+        "one_minus_u": 0.001,
+        "q_true": 12.011244339814313,
+        "q_hat_capped_at_sample_max": 13.210616351943079,
+        "gap": -1.1993720121287659
+      },
+      {
+        "one_minus_u": 1e-06,
+        "q_true": 190.3653938715879,
+        "q_hat_capped_at_sample_max": 13.210616351943079,
+        "gap": 177.15477751964482
+      },
+      {
+        "one_minus_u": 1e-09,
+        "q_true": 3017.0881682725826,
+        "q_hat_capped_at_sample_max": 13.210616351943079,
+        "gap": 3003.8775519206397
+      },
+      {
+        "one_minus_u": 1e-15,
+        "q_true": 757858.2832551996,
+        "q_hat_capped_at_sample_max": 13.210616351943079,
+        "gap": 757845.0726388476
+      },
+      {
+        "one_minus_u": 1e-30,
+        "q_true": 757858283255.2002,
+        "q_hat_capped_at_sample_max": 13.210616351943079,
+        "gap": 757858283241.9896
+      },
+      {
+        "one_minus_u": 1e-100,
+        "q_true": 7.578582832552029e+39,
+        "q_hat_capped_at_sample_max": 13.210616351943079,
+        "gap": 7.578582832552029e+39
+      },
+      {
+        "one_minus_u": 1e-300,
+        "q_true": 7.578582832552107e+119,
+        "q_hat_capped_at_sample_max": 13.210616351943079,
+        "gap": 7.578582832552107e+119
+      }
+    ],
+    "gap_monotone_increasing_as_u_to_1": true,
+    "gap_at_loosest_level": -1.1993720121287659,
+    "gap_at_tightest_level": 7.578582832552107e+119,
+    "gap_ratio_tightest_over_loosest": -6.3187924646506275e+119
+  },
+  "interpretation": "In both cases the true quantile diverges while the empirical quantile is pinned at the (finite) sample max for every quantile level below 1 -- the gap grows without bound as u -> 1, for a LIGHT-tailed unbounded reference exactly as for a HEAVY-tailed one. Since W_infty is the SUP of this gap over all u in (0,1), W_infty(P_hat_K,P) is not merely 'large' at these levels -- it is +infinity exactly, for this or any other finite sample, whenever P has unbounded support. Tail weight (Definition 4.9's light vs heavy distinction) is irrelevant to this specific fact."
+}
