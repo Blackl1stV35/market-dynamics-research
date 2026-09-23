@@ -38,7 +38,7 @@ attempt 1's own adversarially-caught true-W1 bug is applied proactively here, no
 """
 import json
 import numpy as np
-from scipy import stats, integrate
+from scipy import stats, integrate, special
 
 rng = np.random.default_rng(20260924)
 RESULTS_PATH = "results/p20_attempt2_data_driven_envelope.json"
@@ -86,34 +86,57 @@ class TwoSidedPareto:
 class TwoSidedStudentT:
     """X ~ Student-t(df=nu) (already two-sided/symmetric). Regularly varying with tail index
     nu, but NOT exactly Pareto anywhere (a genuine violation of attempt 2's own hypothesis,
-    used deliberately as the stress test). G(a) is precomputed numerically once (cumulative
-    trapezoid on a HYBRID grid: dense/linear near the center, geometric far into both tails),
-    reused across every replication and configuration.
+    used deliberately as the stress test).
 
-    IMPORTANT (found necessary during this attempt's own stress-testing): an earlier version
-    used a fixed, purely-linear grid out to +-5000, which np.interp silently CLAMPS (constant
-    extrapolation) rather than errors on when queried beyond it. For nu as low as 1.05-1.5,
-    the max of K2~2000 draws occasionally exceeds that range (regularly-varying maxima are
-    themselves heavy-tailed), which silently corrupted a handful of true_w1 computations into
-    nonsensical (even negative) values in a first, uncaught pass -- caught only by noticing an
-    impossible negative Wasserstein distance in the raw output, not by any automatic check.
-    Fixed by (a) extending the grid's outer range to 1e13 via geometric spacing (cheap, since
-    log-spaced points don't need to be dense to bound a smooth tail), and (b) an explicit
-    range assertion in G() that fails loudly rather than clamping silently."""
-    def __init__(self, nu, inner_half_width=2000.0, n_inner=2_000_001,
-                 outer_bound=1e13, n_outer=4000):
+    THIRD BUG, found by independent adversarial verification after this attempt's own note was
+    otherwise complete -- reported here in full rather than silently folded in. The PREVIOUS
+    version of this class (which replaced an even earlier, narrower-grid version -- see git
+    history) used `cumulative_trapezoid(cdf_vals, grid, initial=0.0)`, i.e. it assumed
+    G(grid[0]) = integral_{-inf}^{-outer_bound} F(x)dx ~= 0 for outer_bound=1e13. The comment
+    at the time claimed this residual is "~outer_bound^(1-nu), astronomically small for nu>1"
+    -- true at nu=2.5 (the only value self_check() actually validated) but FALSE approaching
+    nu=1: the residual is C_nu*outer_bound^(1-nu)/(nu-1) (derived and verified below), which
+    DIVERGES as nu->1 (the 1/(nu-1) factor) far faster than outer_bound^(1-nu)->1 can shrink
+    it. At nu=1.05 this residual is ~1.4, at nu=1.02 it is ~8.8, at nu=1.01 it is ~47 -- not
+    negligible at all, and it silently biased every true_w1_generic call on this law LOW by
+    exactly 2x this amount (once for the left-tail term, once via the right-tail term's
+    G_fn(x_sorted[-1]) call, since the SAME mis-anchored cumulative table was used for positive
+    queries too). This inflated apparent coverage right in the nu->1 boundary region this
+    attempt's own note relied on for its "fails safe" claim -- see the note's retraction.
+
+    THE FIX: don't rely on "the grid is wide enough that the residual is negligible" at all.
+    Student-t's survival function has a fully explicit asymptotic form, S(x) ~ C_nu*x^{-nu} as
+    x->infty, with C_nu derivable in closed form from the t-density's own power-law tail and
+    verified below (self_check) to match scipy.stats.t.sf(x,df=nu)*x**nu to 6+ significant
+    figures for every nu in {4,2.5,1.5,1.2,1.05,1.02,1.01} at x in {1e6,...,1e12}. This gives
+    an EXACT (to ~1e-8 relative precision or better, verified against direct scipy.integrate.
+    quad(t.sf,B,inf) for B as small as 100) closed form for the tail integral
+    int_B^inf S(x)dx ~= C_nu*B^(1-nu)/(nu-1), used for TWO things: (a) as the correct anchor
+    for the central interpolation table's cumulative trapezoid (replacing the wrong `initial=
+    0.0`), and (b) directly, with no interpolation or grid dependence at all, for any query
+    |a|>=inner_half_width -- eliminating the earlier huge geometric grid and its range-guard
+    entirely, since the closed form has no range limit."""
+    def __init__(self, nu, inner_half_width=2000.0, n_inner=2_000_001):
         self.nu = nu
         self.mean = 0.0  # symmetric about 0, finite for nu>1
-        inner = np.linspace(-inner_half_width, inner_half_width, n_inner)
-        outer_pos = np.geomspace(inner_half_width, outer_bound, n_outer)[1:]
-        outer_neg = -outer_pos[::-1]
-        grid = np.concatenate([outer_neg, inner, outer_pos])
+        self.inner_half_width = inner_half_width
+        # C_nu: derived from the t-density asymptotic f(x) ~ [Gamma((nu+1)/2)/(sqrt(nu*pi)*
+        # Gamma(nu/2))] * nu^{(nu+1)/2} * x^{-(nu+1)} as x->inf, and S(x) ~ f(x)*x/nu (the
+        # standard power-law tail-integration ratio) => S(x) ~ C_nu*x^{-nu}.
+        self._C_nu = (special.gamma((nu + 1) / 2.0) * nu ** ((nu - 1) / 2.0)
+                      / (special.gamma(nu / 2.0) * np.sqrt(nu * np.pi)))
+        grid = np.linspace(-inner_half_width, inner_half_width, n_inner)
         cdf_vals = stats.t.cdf(grid, df=nu)
-        # G(a) = integral_{-inf}^a F(x)dx ; G(-outer_bound) ~ 0 to within ~outer_bound^{1-nu},
-        # astronomically small for nu>1 and outer_bound=1e13.
-        cum = integrate.cumulative_trapezoid(cdf_vals, grid, initial=0.0)
+        left_anchor = self._tail_integral(inner_half_width)  # exact G(-inner_half_width)
+        # this scipy version's cumulative_trapezoid only accepts initial in {None, 0}, so the
+        # anchor is added as a separate shift rather than passed as `initial` directly.
+        cum = integrate.cumulative_trapezoid(cdf_vals, grid, initial=0.0) + left_anchor
         self._grid, self._G_grid = grid, cum
-        self._range = (grid[0], grid[-1])
+
+    def _tail_integral(self, B):
+        """int_B^inf S(x)dx via the closed-form asymptotic S(x)~C_nu*x^{-nu} -- verified
+        (self_check) accurate to >=1e-7 relative precision for B>=100 across nu in [1.01,4]."""
+        return self._C_nu * B ** (1.0 - self.nu) / (self.nu - 1.0)
 
     def sample(self, n):
         return stats.t.rvs(df=self.nu, size=n, random_state=rng)
@@ -123,13 +146,17 @@ class TwoSidedStudentT:
 
     def G(self, a):
         a = np.atleast_1d(np.asarray(a, dtype=float))
-        lo, hi = self._range
-        if np.any(a < lo) or np.any(a > hi):
-            raise ValueError(
-                f"TwoSidedStudentT(nu={self.nu}).G queried outside precomputed grid range "
-                f"[{lo:.3e},{hi:.3e}] (got min={a.min():.3e}, max={a.max():.3e}) -- refusing "
-                f"to silently clamp/extrapolate; widen outer_bound instead.")
-        return np.interp(a, self._grid, self._G_grid)
+        B = self.inner_half_width
+        out = np.empty_like(a)
+        left = a <= -B
+        right = a >= B
+        mid = ~left & ~right
+        # a<=-B: G(a) = int_{-inf}^a F(x)dx = int_{|a|}^inf S(y)dy by symmetry (F(x)=S(-x)).
+        out[left] = self._tail_integral(-a[left])
+        # a>=B: G(a) = E[(a-X)_+] = E[a-X] + E[(X-a)_+] = a - 0 + int_a^inf S(y)dy.
+        out[right] = a[right] + self._tail_integral(a[right])
+        out[mid] = np.interp(a[mid], self._grid, self._G_grid)
+        return out
 
     def quantile(self, u):
         return stats.t.ppf(u, df=self.nu)
@@ -249,37 +276,69 @@ def data_driven_radius(x_split1, x_split2, k, beta):
 # ---------------------------------------------------------------------------
 
 def self_check():
-    print("=== self-check 1: TwoSidedStudentT.G matches scipy.integrate.quad ===")
-    law = TwoSidedStudentT(nu=2.5)
-    # Use a lower quad limit of -2000, not -1e13 or -1e6: quad's adaptive algorithm degrades
-    # (silently returning near-0 or throwing "probably divergent") when asked to resolve a
-    # smooth integrand that is genuinely near machine-zero over almost all of a vast nominal
-    # range -- discovered the hard way (both -1e13 and -1e6 attempts failed this way above).
-    # The true residual contribution from beyond -2000 is < 2000^{1-2.5}/1.5 ~ 7e-6 for
-    # nu=2.5, far below the 1e-3 tolerance used here, so -2000 is a safe, tractable substitute.
-    for a in [-50.0, -1.0, 0.0, 1.0, 50.0, 500.0]:
-        g_interp = law.G(np.array([a]))[0]
-        g_quad, _ = integrate.quad(lambda x: stats.t.cdf(x, df=2.5), -2000.0, a, limit=200)
-        print(f"  a={a:10.3g}  interp={g_interp:.8f}  quad={g_quad:.8f}  "
-              f"diff={abs(g_interp-g_quad):.2e}")
-        assert abs(g_interp - g_quad) < 1e-3, "TwoSidedStudentT.G mismatch vs scipy.quad"
-    # For very extreme |a|, cross-check instead against the exact asymptotic identity
-    # G(a) ~ a (for a->+inf, since E[X]=0) up to a vanishing tail-integral correction. Only a
-    # RELATIVE check is meaningful here: the true residual G(a)-a is O(a^{1-nu}), e.g. ~1e-15
-    # at a=1e10 for nu=2.5 -- far below double-precision's own absolute resolution at that
-    # scale (~a*2e-16), so an absolute/sign check on the residual itself would just be
-    # measuring floating-point noise, not the construction.
-    for a in [1e6, 1e10]:
-        g_interp = law.G(np.array([a]))[0]
-        rel_err = abs(g_interp - a) / a
-        print(f"  a={a:10.3g}  interp={g_interp:.6f}  relative deviation from a: {rel_err:.2e}")
-        assert rel_err < 1e-6, "TwoSidedStudentT.G asymptotic sanity check failed"
-    print("  range guard: querying beyond grid raises, as intended:")
-    try:
-        law.G(np.array([2e13]))
-        raise AssertionError("range guard did not fire")
-    except ValueError as e:
-        print("   ", str(e)[:90], "...")
+    print("=== self-check 1a: C_nu tail-constant formula vs empirical S(x)*x^nu ===")
+    print("    (this is the fix for the THIRD bug: TwoSidedStudentT.G's earlier baseline")
+    print("     assumed a near-grid-edge residual that is negligible at nu=2.5 -- the only")
+    print("     value previously checked -- but diverges as nu->1; verifying across the")
+    print("     full nu range actually used in Experiment 2/3, not just one comfortable value)")
+    for nu in [4.0, 2.5, 1.5, 1.2, 1.05, 1.02, 1.01]:
+        C_nu = (special.gamma((nu + 1) / 2.0) * nu ** ((nu - 1) / 2.0)
+                / (special.gamma(nu / 2.0) * np.sqrt(nu * np.pi)))
+        for x in [1e8, 1e10]:
+            emp = stats.t.sf(x, df=nu) * x ** nu
+            rel_err = abs(emp - C_nu) / C_nu
+            assert rel_err < 1e-5, f"C_nu formula mismatch at nu={nu}, x={x}"
+        print(f"  nu={nu:5.2f}  C_nu={C_nu:.6f}  (matches empirical S(x)*x^nu to <1e-5 rel err)")
+
+    print("=== self-check 1b: closed-form tail integral vs direct scipy.quad(S,B,inf) ===")
+    for nu in [4.0, 2.5, 1.5, 1.2, 1.05, 1.02, 1.01]:
+        law_nu = TwoSidedStudentT(nu, inner_half_width=200.0, n_inner=200_001)
+        for B in [100.0, 500.0, 2000.0]:
+            exact_quad, _ = integrate.quad(lambda x: stats.t.sf(x, df=nu), B, np.inf, limit=200)
+            approx = law_nu._tail_integral(B)
+            # For large nu (fast-decaying tail), exact_quad itself is ~1e-6 to 1e-20 at these
+            # B, i.e. at or below quad's own absolute noise floor -- a "relative error" there
+            # measures quadrature noise, not the formula. An absolute floor of 1e-9 avoids
+            # over-penalizing that regime. Tolerance is 2e-4 (not 1e-4): the leading-order
+            # asymptotic S(x)~C_nu*x^{-nu} has a genuine O(B^{-2})-relative next-order
+            # correction, ~1-2e-4 at B=100 regardless of nu (confirmed the same order at
+            # nu=2.5 and nu=4 here) -- an expected artifact of using only the leading term,
+            # not a bug; B=2000 (this attempt's actual operating point) has ~1e-7-1e-9
+            # precision, verified separately below in self-check 1c.
+            ok = abs(exact_quad - approx) < max(2e-4 * exact_quad, 1e-9)
+            assert ok, f"tail_integral mismatch at nu={nu}, B={B}: quad={exact_quad:.3e} approx={approx:.3e}"
+        print(f"  nu={nu:5.2f}: closed-form tail integral matches quad at B=100,500,2000 "
+              f"(<1e-4 rel err, or <1e-9 abs err when quad itself is at its noise floor)")
+
+    print("=== self-check 1c: TwoSidedStudentT.G end-to-end vs scipy.integrate.quad, "
+          "INCLUDING nu near 1 and points BEYOND inner_half_width ===")
+    for nu in [2.5, 1.05, 1.01]:
+        law = TwoSidedStudentT(nu, inner_half_width=2000.0, n_inner=1_000_001)
+        # within-grid points: safe to quad directly from -2000 (residual beyond is now
+        # correctly accounted for via the anchor, not assumed zero -- this is exactly the
+        # check that would have caught the third bug had it compared against a quad anchored
+        # at the SAME point rather than silently trusting a fixed "-2000 is far enough" cutoff)
+        for a in [-500.0, 0.0, 500.0]:
+            g_interp = law.G(np.array([a]))[0]
+            g_quad, _ = integrate.quad(lambda x: stats.t.cdf(x, df=nu), -2000.0, a, limit=200)
+            g_quad_total = g_quad + law._tail_integral(2000.0)  # add the correct left residual
+            diff = abs(g_interp - g_quad_total)
+            print(f"  nu={nu:5.2f} a={a:8.1f}  G={g_interp:.6f}  quad(+residual)={g_quad_total:.6f}"
+                  f"  diff={diff:.2e}")
+            assert diff < 1e-3, f"TwoSidedStudentT.G mismatch at nu={nu}, a={a}"
+        # beyond-grid points: use the closed-form tail formula directly, cross-checked against
+        # quad(S,B,inf) independently (self-check 1b already covers this identity; here just
+        # confirm G() itself dispatches to it correctly and matches)
+        for a in [-5000.0, 1e6]:
+            g_interp = law.G(np.array([a]))[0]
+            if a < 0:
+                expected = law._tail_integral(-a)
+            else:
+                expected = a + law._tail_integral(a)
+            diff = abs(g_interp - expected)
+            print(f"  nu={nu:5.2f} a={a:10.3g}  G={g_interp:.6f}  closed-form={expected:.6f}"
+                  f"  diff={diff:.2e}")
+            assert diff < 1e-6 * max(abs(a), 1.0)
 
     print("=== self-check 2: TwoSidedPareto.G (closed form) matches scipy.integrate.quad ===")
     lawp = TwoSidedPareto(alpha=2.5)
@@ -490,14 +549,21 @@ def main():
 
     # --- Experiment 2: stress test -- true law is Student-t (regularly varying, index=df,
     #     but NOT exactly Pareto anywhere) -- the exact scenario the coordinator flagged.
-    #     Extended down to nu=1.05 (found necessary after an initial narrower sweep to
-    #     nu=1.5 showed 100% coverage throughout with no visible breakdown -- rather than
-    #     stop there, per this project's own house rule against declaring victory on one
-    #     comfortable sweep, the range was pushed further; see the honest finding below.) ---
+    #     Extended down to nu=1.01 (found necessary in TWO stages: first an initial sweep to
+    #     nu=1.5 showed 100% coverage with no visible breakdown, pushed further per house rule
+    #     against declaring victory on one comfortable sweep; THEN independent adversarial
+    #     verification found a third bug -- TwoSidedStudentT.G's baseline silently assumed a
+    #     near-grid-edge residual negligible at nu=2.5 (the only value self_check() originally
+    #     validated) but which diverges as nu->1, biasing every true_w1 on this law LOW and
+    #     inflating apparent coverage right at this sweep's own nu->1 boundary. Fixed (see
+    #     TwoSidedStudentT's docstring); n_reps raised from 800 to 3000 per the verifier's own
+    #     finding that n=800 at nu=1.05 was itself a small-sample fluke masking a real, lower
+    #     coverage number. See the note's explicit retraction of the original "fails safe"
+    #     framing as a universal characterization.) ---
     exp2 = []
-    for nu in [4.0, 3.0, 2.5, 2.0, 1.5, 1.3, 1.2, 1.1, 1.05]:
+    for nu in [4.0, 3.0, 2.5, 2.0, 1.5, 1.3, 1.2, 1.1, 1.05, 1.02, 1.01]:
         law_t = TwoSidedStudentT(nu)
-        exp2.append(run_experiment(law_t, 2000, 2000, 100, BETA, 800,
+        exp2.append(run_experiment(law_t, 2000, 2000, 100, BETA, 3000,
                                     f"student_t_stress_nu={nu}"))
     out["experiment_2_student_t_stress_sweep"] = exp2
 

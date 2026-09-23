@@ -9,24 +9,30 @@ nobody hands you a known tail index in advance. Per standing full-autonomous-dri
 authorization on this thread, continued without a check-in after attempt 1's own
 adversarial-verification round closed clean.*
 
-**Status: a genuine, three-part result again, in the same spirit as attempt 1.** (1) A real,
+**Status: a genuine, three-part result again, in the same spirit as attempt 1 — but with a
+significant correction to part (2), found by independent adversarial verification AFTER this
+note was first written, reported here in full rather than smoothed over.** (1) A real,
 finite-sample-certified construction (Theorem D) that replaces attempt 1's known envelope with
 one estimated via sample-splitting — genuinely data-driven, at the cost of a strict, explicitly
 stated restriction (exact Pareto beyond an estimated threshold) that Theorem B (attempt 1)
-guarantees is unavoidable in some form. (2) An extensive, honest stress test (Student-t across
-`ν∈[1.05,4]`, and a wide `k`/threshold grid) that found the construction never silently
-undercovers in that realistic range — instead it **fails safe**, becoming vacuous (infinite
-radius, i.e. honestly refusing to certify anything) as the exact-Pareto hypothesis is pushed
-further from true. (3) A direct, concrete instantiation of attempt 1's own Theorem B
-contamination recipe **on this specific construction**, confirming it genuinely and severely
-fails (coverage collapses from 100% to ~1%) once the deviation from its hypothesis is hidden
-adversarially rather than naturally — closing the loop between the two attempts. **Two real
-implementation bugs were found and fixed during this attempt's own self-testing before any
-number below was trusted** — reported in §4.4, not smoothed over.
+guarantees is unavoidable in some form. This part stands unchanged. (2) A stress test
+(Student-t across a wide `ν` range and a wide `k`/threshold grid) — **originally reported as
+finding the construction never silently undercovers, degrading only via honest vacuity; this
+claim was WRONG, caused by a third implementation bug, and is retracted below (§4.4).** The
+corrected finding is genuinely nuanced: coverage holds cleanly for `ν≳1.1`, but there IS a real,
+silent-undercoverage region near `ν≈1.0–1.05` that the original (bugged) run's smaller sample
+size masked. (3) A direct, concrete instantiation of attempt 1's own Theorem B contamination
+recipe **on this specific construction**, confirming it genuinely and severely fails (coverage
+collapses from 100% to ~1%) once the deviation from its hypothesis is hidden adversarially
+rather than naturally — closing the loop between the two attempts; this part is unaffected by
+the bug and stands unchanged. **Three real implementation bugs (not two) were found and fixed
+during this attempt's own and an independent verifier's testing before any number below was
+trusted** — all three reported in §4.4/§4.5, not smoothed over.
 
 Code: `research/problem20_heavy_tailed_dro_radius/p20_attempt2_data_driven_envelope.py`.
 Every number below is emitted into `results/p20_attempt2_data_driven_envelope.json`; none is
-hand-transcribed. Total run time: under 2 minutes (self-checks + all 5 experiments).
+hand-transcribed. Total run time: under 3 minutes (self-checks + all 5 experiments, after the
+third-bug fix raised Experiment 2's sample size and grid size).
 
 ---
 
@@ -37,8 +43,8 @@ hand-transcribed. Total run time: under 2 minutes (self-checks + all 5 experimen
 | Can Theorem C's known-envelope requirement be replaced by an estimated one via sample-splitting? | **Yes, for a real but strictly narrower sub-class than "regularly varying."** Theorem D below: split the K calibration scores into `K1` (Hill-based tail-index estimation) + `K2` (DKW/Clopper-Pearson certification), never letting the two touch. Proven correct (union-bound combination of three independently-valid, exact finite-sample guarantees) under the hypothesis that the true law is **exactly Pareto beyond a threshold** (the classical Peaks-Over-Threshold/GPD idealization) — not merely asymptotically regularly varying. |
 | Does this contradict Theorem B? | **No — it restricts to a strict sub-class, exactly as Theorem B's own scope note (attempt 1, §4) said any escape must.** Theorem B rules out a uniform guarantee over *all* unbounded-support laws, even with a known shape but unconstrained scale. Theorem D's exact-Pareto-beyond-threshold class is a genuine restriction (excludes Student-t, GPD-with-second-order-correction, and every other "merely asymptotically Pareto" law) — not a way around the impossibility, a way to live inside the one hole Theorem B's proof leaves. |
 | Is the finite-sample tail-index bound built correctly, avoiding the classical Hill-estimator bias trap under second-order corrections? | **Yes, by sidestepping the trap rather than solving it.** The asymptotic Hill CLT (which needs a second-order regular-variation rate to control bias — the trap named in this round's own brief) is **not used at all**. Instead, an *exact*, finite-sample, non-asymptotic pivotal fact is used: under the exact-Pareto-beyond-threshold hypothesis, `k·α/α̂_Hill ~ Gamma(k,1)` **exactly**, for every finite `k` — no asymptotics, no bias term, no second-order parameter to know or misjudge. The price is that this exactness itself requires the (stronger, stated) exact-Pareto hypothesis — verified against 8000 Monte Carlo replications and a KS-consistent match to `Gamma(k,1)` (§4.1). |
-| Does this hold up under realistic (not adversarial) model misspecification — the coordinator's specific ask? | **A genuinely nuanced, informative finding, not a clean yes/no.** Stress-tested against two-sided Student-t at `ν` from 4.0 down to 1.05 (i.e. from mild to severe violation of "exactly Pareto"), and against a `k`/threshold grid from `k=30` (deep in the tail) to `k=1900` (deep in the body, out of 2000 split-1 points): **coverage among non-vacuous (finite-radius) replications stayed at 100% in every single configuration tested** — but the *vacuity* fraction (honest refusal to certify anything, because the Hill lower bound `α_L` fell at or below 1) climbed from 0% (`ν≥2.0`) to **91.9%** (`ν=1.05`). The construction degrades by giving up, not by silently lying. |
-| Does that mean it's actually safe more broadly than Theorem B suggests? | **No — directly checked and refuted.** A concrete instantiation of attempt 1's own Theorem B contamination construction, applied to this exact `(radius, threshold)` pair (Pareto(2.5) baseline + a hidden, tiny-probability bump at location `M`, `ε=β/(4(K1+K2))` per Theorem B's own prescription): coverage is **100% at `M=100,10⁴`**, then **collapses to 1.1% at `M=10⁶`** and stays catastrophically low (1–2.5%) through `M=10¹²` — a severe, genuine, silent-undercovering failure, exactly as Theorem B guarantees must eventually occur. Realistic heavy tails (Student-t) don't trigger this; a properly adversarial one does. |
+| Does this hold up under realistic (not adversarial) model misspecification — the coordinator's specific ask? | **RETRACTED AND CORRECTED (§4.4) — see the note below the table.** ~~Coverage among non-vacuous replications stayed at 100% in every configuration tested; the construction degrades by giving up (vacuity), not by silently lying.~~ That claim was an artifact of a third implementation bug plus too small a sample size at the boundary. **Corrected finding**: coverage holds cleanly (100% among finite replications) for `ν` down to about `1.1`–`1.2`; by `ν=1.05` it is borderline (~92.5%, based on few non-vacuous replications); by `ν=1.02` and `ν=1.01` it **collapses to 48.6% and 23.6%** respectively — a genuine, silent, dangerous undercoverage failure inside the "realistic," non-adversarial Student-t family itself, not only under Theorem B's deliberate contamination. |
+| Does that mean it's actually safe more broadly than Theorem B suggests? | **No — directly checked and refuted, twice over.** A concrete instantiation of attempt 1's own Theorem B contamination construction, applied to this exact `(radius, threshold)` pair (Pareto(2.5) baseline + a hidden, tiny-probability bump at location `M`, `ε=β/(4(K1+K2))` per Theorem B's own prescription): coverage is **100% at `M=100,10⁴`**, then **collapses to ~1% at `M=10⁶`** and stays catastrophically low through `M=10¹²`. And (once the third bug above was fixed) the realistic, non-adversarial Student-t family *also* shows genuine silent undercoverage of its own near `ν≈1.0–1.05` — so both the adversarial route (Theorem B, at any `ν`) and, it turns out, a purely natural route (Student-t specifically near `ν→1`) defeat this construction outside a bounded core region. |
 | Is the statistical cost of sample-splitting prohibitive? | **No — modest.** At matched `K2` and threshold `T`, this data-driven construction's radius is only **1.35×** attempt 1's *oracle* (known-envelope) radius using the identical `K2` points. The dominant cost is the `K1` points spent on estimation not appearing in the final certified empirical measure at all, not extra conservativeness in the formula itself. |
 
 ---
@@ -231,80 +237,137 @@ Clean, valid, no vacuity, and margins comparable to attempt 1's oracle Theorem C
 similar scale (there: ~6.5×) — the sample-split version is not materially more conservative
 *in this respect* than the oracle once you're inside its hypothesis class.
 
-### 4.4 Experiments 2–3 — the realistic stress test, and two bugs found catching it honestly
+### 4.4 Experiments 2–3 — the realistic stress test: a retraction, a third bug, and the corrected picture
 
-**Experiment 2** (Student-t, `K1=K2=2000,k=100,β=0.1,n=800` per `ν`), **Experiment 3** (`ν=2.5`
-fixed, `k` swept `30→1900` out of `K1=2000`):
+**This section originally reported a claim that was wrong. Quoted in full, then retracted, per
+this project's own standing discipline (attempt 1 §5.4) of not silently deleting a superseded
+finding:**
 
-| `ν` | vacuity | coverage among finite | margin (finite) |
-|---:|---:|---:|---:|
-| 4.0 | 0.0% | 100.0% | 7.26× |
-| 3.0 | 0.0% | 100.0% | 7.54× |
-| 2.5 | 0.0% | 100.0% | 7.58× |
-| 2.0 | 0.0% | 100.0% | 7.51× |
-| 1.5 | 3.1% | 100.0% | 10.05× |
-| 1.3 | 31.2% | 100.0% | 18.20× |
-| 1.2 | 60.3% | 100.0% | 15.46× |
-| 1.1 | 87.3% | 100.0% | 9.16× |
-| 1.05 | 91.9% | 100.0% | 7.01× |
+> *"The honest finding: across every (ν,k) combination tested ... the construction never showed
+> genuine silent undercoverage. Instead ... the construction honestly refuses to certify
+> anything (infinite radius) rather than certifying something false."*
 
-| `k` (out of `K1=2000`, `ν=2.5` fixed) | mean `T` | vacuity | coverage among finite |
-|---:|---:|---:|---:|
-| 30 | 6.01 | 0.1% | 100.0% |
-| 60–800 | 4.48→1.01 | 0.0% | 100.0% |
-| 1500 | 0.36 | **100.0%** | — |
-| 1900 | 0.07 | **100.0%** | — |
+**This was FALSE, caused by a third implementation bug, found by independent adversarial
+verification after this note was otherwise complete.** `TwoSidedStudentT.G(a)`'s numerical
+antiderivative was built via `cumulative_trapezoid(...,initial=0.0)`, implicitly treating
+`G(-\text{outer\_bound})\approx0` for `outer\_bound=10^{13}`. The docstring at the time claimed
+this residual is *"astronomically small for `ν>1`"* — **true at `ν=2.5` (the only value
+`self_check()` actually validated) but false approaching `ν=1`**: the true residual is
+`C_\nu\cdot\text{outer\_bound}^{1-\nu}/(\nu-1)` (derived and verified below, §self-check 1a/1b),
+which **diverges as `ν\to1`** (the `1/(\nu-1)` factor grows far faster than
+`\text{outer\_bound}^{1-\nu}\to1` can shrink it) — at `ν=1.05` the true residual at
+`\text{outer\_bound}=10^{13}` is `\approx1.4`, at `ν=1.01` it is `\approx47` — not remotely
+negligible. This silently biased every `true_w1_generic` call on this law **low**, inflating
+apparent coverage exactly in the `ν\to1` boundary region the retracted claim relied on, *and* the
+original `n=800` replications were too few to reliably resolve the (already-thin, high-vacuity)
+finite-replication coverage near that boundary even before the bug — a **second, compounding**
+reason the original run looked clean.
 
-**The honest finding**: across every `(ν,k)` combination tested — deliberately extended well
-past an initial, narrower sweep that itself found no breakdown (per this project's own house
-rule against declaring victory on one comfortable range) — the construction **never showed
-genuine silent undercoverage**. Instead, as the exact-Pareto hypothesis is pushed further from
-true (heavier `ν`, or `k` large enough to push the threshold `T` deep into the body of the
-distribution, where Student-t looks nothing like a Pareto tail), the Hill-based `α_L` is
-increasingly pushed to or below `1`, and the construction **honestly refuses to certify anything**
-(infinite radius) rather than certifying something false. A plausible (not rigorously proven
-here) mechanism: Student-t's survival function approaches its asymptotic power-law form from
-*above* in a way that tends to make finite-`k` Hill estimates read *heavier* than the asymptotic
-truth rather than lighter — i.e., the classical Hill bias this round's brief warned about seems
-to point in the *safe* direction for this specific, commonly-used stress distribution, though
-this is an empirical observation across the grid tested here, not a theorem, and should not be
-generalized past what was actually checked.
+**The fix**: `S(x)\sim C_\nu x^{-\nu}` as `x\to\infty` has a fully explicit closed form,
+`C_\nu=\Gamma(\tfrac{\nu+1}2)\nu^{(\nu-1)/2}/(\Gamma(\tfrac\nu2)\sqrt{\nu\pi})`, derived from the
+`t`-density's own asymptotic tail and verified (`self_check()` 1a) to match
+`\text{scipy.stats.t.sf}(x,\nu)\cdot x^\nu` to `<10^{-5}` relative error for every `ν` in
+`\{4,2.5,1.5,1.2,1.05,1.02,1.01\}` at `x\in\{10^8,10^{10}\}`; the resulting tail-integral formula
+`\int_B^\infty S(x)dx\approx C_\nu B^{1-\nu}/(\nu-1)` was independently verified against direct
+`scipy.integrate.quad(S,B,\infty)` to `<2\times10^{-4}` relative accuracy at `B=100` and
+`\sim10^{-7}$–$10^{-9}` at `B=2000` (`self_check()` 1b), for every one of those same `ν` values —
+not just the one value (`ν=2.5`) the original self-check happened to use. `G(a)` now uses this
+closed form directly (no interpolation, no grid-range limit at all) for `|a|\ge` the inner grid's
+half-width, and as the *correct* anchor (not `0`) for the interpolation table's own cumulative
+sum in between (`self_check()` 1c verifies the fixed `G` end-to-end against `scipy.quad`,
+including specifically at `ν=1.05,1.01` and at points beyond the inner grid, diffs `<10^{-6}`
+relative).
 
-**Two real bugs found and fixed during this stress-testing, reported honestly, not smoothed
-over**: (1) `TwoSidedStudentT`'s numerical antiderivative `G(a)` originally used a fixed
-linear grid out to `±5000`, silently clamped (not erroring) by `np.interp` when queried beyond
-it — for `ν` as low as `1.05-1.5`, the max of `K_2\sim2000` draws occasionally exceeded that
-range, corrupting a handful of `true_w1` computations into nonsensical (even negative)
-Wasserstein-distance values in a first, uncaught pass. Caught only by noticing an impossible
-negative `W_1` in the raw output, not by any automated check — fixed by extending the grid to
-`10^{13}` via a hybrid linear+geometric spacing and adding an explicit range-guard that now
-raises rather than silently clamping. (2) A more serious bug, described in §4.5.
+**The corrected sweep** (Experiment 2, `K1=K2=2000,k=100,β=0.1`, `n=3000` per `ν` — raised from
+`800`, per the verifier's own finding that `800` was itself part of the problem near the
+boundary; `ν` grid extended to `1.02,1.01`):
+
+| `ν` | vacuity | `n` finite | coverage among finite | margin (finite) |
+|---:|---:|---:|---:|---:|
+| 4.0 | 0.0% | 3000 | 100.0% | 7.32× |
+| 3.0 | 0.0% | 3000 | 100.0% | 7.39× |
+| 2.5 | 0.0% | 3000 | 100.0% | 7.54× |
+| 2.0 | 0.0% | 3000 | 100.0% | 7.17× |
+| 1.5 | 2.4% | 2927 | 100.0% | 9.46× |
+| 1.3 | 30.0% | 2100 | 100.0% | 27.11× |
+| 1.2 | 59.1% | 1228 | 100.0% | 13.03× |
+| 1.1 | 84.6% | 463 | 99.57% | 20.06× |
+| **1.05** | 93.8% | 187 | **92.51%** | 6.40× |
+| **1.02** | 96.4% | 107 | **48.60%** | 2.56× |
+| **1.01** | 97.6% | 72 | **23.61%** | 1.03× |
+
+**Experiment 3** (`k`-sensitivity, `ν=2.5` fixed, unaffected by this bug — `ν=2.5`'s residual was
+always negligible — re-run as a regression check, unchanged): coverage among finite stays 100%
+for `k=30` through `k=800`; fully vacuous (100%) at `k=1500,1900`. Consistent with before.
+
+**The corrected, honest characterization**: coverage holds cleanly (100% among finite
+replications, comfortably meeting the 90% target) for `ν` down to roughly `1.1`–`1.2`. By
+`ν=1.05` it is borderline — `92.51%` against a `90%` target, but from only `187` non-vacuous
+replications out of `3000` (normal-approximation `95\%` CI `\approx[88.7\%,96.3\%]` — genuinely
+uncertain, not a confident pass). By `ν=1.02` and `ν=1.01`, coverage among the (now rare —
+`3.6\%,2.4\%` of
+replications) finite-radius cases **collapses to `48.6\%` and `23.6\%`** — a real, severe,
+silent-undercoverage failure, not vacuity: the construction confidently reports a finite radius
+that is simply too small, most of the time, in this regime. **There is a genuine silent-failure
+region near `ν\approx1.0$–$1.05`** that neither refuses to certify (as the retracted claim said)
+nor achieves its target coverage — the construction is not safe there, full stop.
+
+**A pattern worth naming explicitly, per the verifier's own request.** This is the *third* time
+in this single round of work that a "we tested it and it holds" claim did not hold up because
+the test wasn't pushed far enough: first, an initial `ν` sweep stopping at `1.5` found no
+breakdown and was extended on this project's own house rule; second, the resulting wider sweep's
+own numerical machinery had a latent bug that specifically hid what a genuinely wider,
+larger-sample test would have found. Both self-correction and the eventual catch came from
+pushing further and from independent scrutiny, not from the first pass being right. The
+takeaway is not "this specific bug is fixed now" so much as "a clean-looking sweep in this kind
+of tail-estimation work should be treated as provisional until stressed at the actual numerical
+boundary (small `n`-among-finite, extreme parameter values) where the underlying estimator's own
+assumptions are most strained" — worth carrying into whatever comes after this thread.
+
+**Three real bugs found and fixed in this attempt, reported honestly, not smoothed over**: (1)
+`TwoSidedStudentT`'s numerical antiderivative `G(a)` originally used a fixed linear grid out to
+`±5000`, silently clamped (not erroring) by `np.interp` when queried beyond it — for `ν` as low
+as `1.05-1.5`, the max of `K_2\sim2000` draws occasionally exceeded that range, corrupting a
+handful of `true_w1` computations into nonsensical (even negative) Wasserstein-distance values in
+a first, uncaught pass. Caught only by noticing an impossible negative `W_1` in the raw output,
+not by any automated check — an intermediate fix extended the grid to `10^{13}` via a hybrid
+linear+geometric spacing with a range-guard. (2) A more serious bug, described in §4.5. (3) The
+mis-anchored `G(a)` baseline described in full just above — found only by independent
+adversarial verification, not by this attempt's own testing, after (1) and (2) had already been
+fixed and the note otherwise finalized.
 
 ### 4.5 Experiment 5 — a direct instantiation of Theorem B on this specific construction
 
-The natural question after §4.4's surprising robustness: does Theorem B's guaranteed failure
-actually show up somewhere concrete, or does this specific construction somehow evade it? Built
-`\mathrm{ContaminatedTwoSidedPareto}`: `\mathbb P_M := (1-\varepsilon)\cdot
+The motivating question when this experiment was first designed (before the §4.4 retraction):
+does Theorem B's guaranteed failure actually show up somewhere concrete, or does this specific
+construction somehow evade it? (After the retraction, §4.4 already answers a version of this on
+its own — Student-t near `ν\to1` genuinely fails too — but this experiment is independently
+valuable: it isolates the *adversarial* failure mode specifically, at a fixed, moderate,
+well-inside-the-hypothesis `α=2.5`, rather than relying on pushing a natural family to its own
+edge.) Built `\mathrm{ContaminatedTwoSidedPareto}`: `\mathbb P_M := (1-\varepsilon)\cdot
 \mathrm{Pareto}(2.5)+\varepsilon\cdot\mathrm{Uniform}(M,M+1)`, `\varepsilon=\beta/(4(K_1+K_2))`
 — exactly attempt 1's own Theorem B recipe (§4 there), now applied concretely to *this*
-`(r_K,\hat\alpha)` pair rather than treated abstractly. `K_1=K_2=1000,k=60,n=2000`:
+`(r_K,\hat\alpha)` pair rather than treated abstractly. Uses the closed-form `TwoSidedPareto.G`
+throughout, not `TwoSidedStudentT` — confirmed unaffected by the §4.4 bug and re-run as a
+regression check after that fix; numbers below are from the post-fix re-run.
+`K_1=K_2=1000,k=60,n=2000`:
 
 | `M` | coverage (incl. vacuous) | coverage (finite only) | margin (finite) |
 |---:|---:|---:|---:|
-| `10^2` | 100.0% | 100.0% | 6.44× |
-| `10^4` | 100.0% | 100.0% | 2.42× |
-| **`10^6`** | **1.1%** | **1.1%** | **0.50×** |
-| `10^9` | 1.1% | 0.85% | 0.41× |
-| `10^{12}` | 2.45% | 1.17% | 0.49× |
+| `10^2` | 100.0% | 100.0% | 6.28× |
+| `10^4` | 100.0% | 100.0% | 2.33× |
+| **`10^6`** | **0.95%** | **0.95%** | **0.47×** |
+| `10^9` | 1.30% | 1.10% | 0.47× |
+| `10^{12}` | 3.15% | 1.48% | 0.55× |
 
 **A genuine, severe, catastrophic collapse** — coverage falls from 100% to ~1% between
 `M=10^4` and `M=10^6`, and the margin drops *below 1* (the radius genuinely undershoots the
 true `W_1` on the vast majority of replications), exactly the silent, dangerous failure mode
-Theorem B guarantees must exist somewhere. This directly confirms: the robustness found in
-§4.4 against Student-t is a property of *that specific, non-adversarial* family, not a general
-escape from Theorem B — a properly hidden violation (mass placed beyond both splits' observed
-range, at a probability too small to reliably detect) defeats this construction exactly as it
-must defeat any data-driven construction.
+Theorem B guarantees must exist somewhere. Combined with the corrected §4.4, this construction is
+now known to fail via **two independent routes**: a natural one (Student-t specifically near
+`ν\to1`, no adversary needed) and an adversarial one (Theorem B's hidden-mass contamination, at
+any `ν` including deep inside the well-specified `α=2.5` case) — the "robustness" once claimed
+for the natural route did not hold up, and was never claimed for the adversarial route.
 
 **The second bug, found precisely because this experiment's first (buggy) run did not show
 the expected failure.** The original `true_w1_generic` computed the outer-right-tail
@@ -329,7 +392,7 @@ fit), comparing this attempt's radius against attempt 1's *oracle* Theorem C rad
 
 | | data-driven | oracle (same `K_2`, known envelope) | ratio |
 |---|---:|---:|---:|
-| mean radius | 0.545 | 0.403 | **1.354×** |
+| mean radius | 0.543 | 0.402 | **1.350×** |
 
 **A modest, not prohibitive, statistical cost.** The 35% inflation reflects the extra
 uncertainty from estimating `(α_L,\hat p)` rather than knowing them; the more substantial
@@ -354,19 +417,29 @@ halved relative to using all `K=K_1+K_2` points the way attempt 1's oracle const
   construction (§4.5), closing the loop between the two attempts.
 
 **Established empirically, with explicitly bounded scope (not proven as a theorem):**
-- Across an extensive `(ν,k)` grid, this specific construction never showed silent
-  undercoverage under Student-t data — it degrades via increasing, honestly-reported vacuity.
-  This is an empirical finding about one specific family and construction, not a proof that
-  `\mathcal P_\mathrm{POT}`'s hypothesis can be safely relaxed to "regularly varying" in general
-  — Experiment 5 shows definitively that *some* violation of the hypothesis (an adversarially
-  hidden one) does break it.
+- Across the corrected `(ν,k)` grid (§4.4, `n=3000` near the boundary), this specific
+  construction holds cleanly (100% coverage among finite-radius replications) for `ν` down to
+  roughly `1.1`–`1.2`, and shows **genuine, severe, silent undercoverage** (not vacuity) by
+  `ν=1.02$–$1.01` — a real, non-adversarial failure mode inside the Student-t family itself, not
+  only via Theorem B's deliberate contamination. This directly supersedes an earlier, wrong
+  version of this bullet (retracted in §4.4) that claimed the construction never silently
+  undercovers under Student-t and instead always "fails safe" via vacuity.
+- Experiment 5 (§4.5) separately and independently confirms Theorem B's adversarial failure mode
+  is real for this specific construction, at a fixed, well-inside-hypothesis `α=2.5` — a second,
+  distinct route to failure alongside the Student-t-near-`ν=1` one above.
 - The modest (1.35×) statistical cost of sample-splitting, at one specific `(K_1,K_2,k)`
   configuration — not swept exhaustively across configurations.
 
 **Explicitly NOT established / left open:**
-- No rigorous account of *why* Student-t specifically triggers vacuity rather than
-  undercoverage — the hypothesized mechanism (Hill's finite-sample bias direction on Student-t)
-  is stated as a plausible, unproven hypothesis, not a theorem.
+- **No characterization of the exact `ν` (or more generally, second-order-parameter) boundary
+  between "holds cleanly" and "silently fails"** — the corrected grid brackets it between `ν=1.1`
+  (clean) and `ν=1.05` (borderline, wide uncertainty from only 187 non-vacuous replications) and
+  `ν=1.02` (already severely failing), but no finer sweep or theoretical account of *why* the
+  transition happens exactly there was attempted.
+- No rigorous account of *why* Student-t triggers vacuity rather than undercoverage for
+  `ν\gtrsim1.2` but flips to undercoverage rather than vacuity nearer `ν=1` — an open question
+  about the interaction between the Hill estimator's own finite-sample behavior and how close
+  `α_L` sits to the `α_L>1` cutoff used by the envelope formula.
 - The caveat in §3 (the threshold `T` being data-dependent, requiring the model class to hold at
   *every* threshold beyond some `T_0`, not just one pre-registered value) was flagged but not
   stress-tested against a law that is exactly Pareto beyond *some* thresholds but not others.
@@ -388,20 +461,29 @@ halved relative to using all `K=K_1+K_2` points the way attempt 1's oracle const
   assumption is needed (a semi-parametric tail *shape*, with the *threshold and scale* now
   genuinely estimated) relative to attempt 1's Theorem C (a fully deterministic envelope) — a
   real improvement in *what* must be assumed, not a removal of the need to assume something.
-- **The empirical robustness against Student-t (§4.4) is easy to over-read.** It is tempting to
-  conclude "this construction is basically fine for realistic heavy tails" — Experiment 5 is
-  included specifically to prevent that over-generalization, mirroring attempt 1's own §5.4
-  self-correction discipline. The correct reading is narrower: *natural* deviations from the
-  exact-Pareto hypothesis (in the one family tested) degrade gracefully; *adversarial* ones do
-  not, and cannot, per Theorem B.
-- **Both implementation bugs in this attempt (§4.4, §4.5) were caught by manual scrutiny of
-  suspicious-looking numbers (a negative Wasserstein distance; a contamination experiment that
-  implausibly showed no effect), not by any automated invariant.** This is a real process gap:
-  neither `true_w1_generic` nor `TwoSidedStudentT.G` had an automated symmetry/range assertion
-  *before* being used in anger. Both now do (the range guard in `G()`, and self-check 5's
-  discriminating regression test), but the fact that two non-trivial, silently-wrong-answer bugs
-  survived initial implementation into a first full experimental run is itself worth recording
-  honestly as a limitation of this round's own process, not just of the mathematics.
+- **An earlier version of this note claimed the construction "fails safe" (vacuity, not silent
+  undercoverage) under any realistic Student-t deviation from its hypothesis — this was WRONG
+  (§4.4) and is retracted, not just softened.** The corrected picture is genuinely mixed: clean
+  through `ν\gtrsim1.1$–$1.2`, a real silent-undercoverage failure region near `ν\approx1.0$–
+  $1.05`. The general lesson — that a semi-parametric construction like this one can look robust
+  to "natural" misspecification right up until it doesn't, with no visible warning sign in the
+  coverage number itself until the sample size at the boundary is large enough to resolve it — is
+  arguably more important than the specific `ν` values found here, and should be treated as the
+  default expectation for constructions of this kind, not a one-off surprise.
+- **Three (not two) implementation bugs in this attempt, and the pattern behind them, worth
+  naming explicitly.** All three were caught by manual scrutiny of a suspicious-looking result
+  (a negative Wasserstein distance; a contamination experiment that implausibly showed no effect;
+  and, for the third, only by an *independent* verifier re-deriving the relevant tail constant
+  from scratch rather than trusting a comment that had only ever been checked at one value of
+  `ν`) — **not by any automated invariant catching it first**, and the third was not caught by
+  this attempt's own process at all. This is a real, recurring process gap across this round: a
+  numerical claim validated at a single, convenient parameter value (`ν=2.5`) was silently
+  extrapolated to a regime (`ν\to1`) where the same claim's own justification (*"astronomically
+  small"*) no longer held, and this happened even after two earlier bugs in the same file had
+  already been found and fixed. `self_check()` now validates the tail-constant formula and the
+  resulting `G()` across the *entire* `ν` range actually used in the experiments, not one value —
+  the general fix is "validate self-checks across the full parameter grid a claim will be used
+  on," not "add one more specific guard."
 - **The `k`/threshold choice embodies an unresolved bias-variance tradeoff**, made explicit but
   not optimized here (§4.4's `k`-sensitivity sweep varies it, but no principled selection rule —
   e.g. an adaptive Hill-plot-style procedure — was built or tested).
@@ -412,9 +494,9 @@ halved relative to using all `K=K_1+K_2` points the way attempt 1's oracle const
 
 ```
 cd research/problem20_heavy_tailed_dro_radius
-python p20_attempt2_data_driven_envelope.py    # self-checks (5) + all 5 experiments, ~2 min
+python p20_attempt2_data_driven_envelope.py    # self-checks (7 sub-checks) + all 5 experiments, ~3 min
 ```
 
 Output: `results/p20_attempt2_data_driven_envelope.json`. No external network calls. Depends
-only on `numpy` and `scipy` (`scipy.stats`, `scipy.integrate`), same environment as attempt 1's
-scripts.
+only on `numpy` and `scipy` (`scipy.stats`, `scipy.integrate`, `scipy.special`), same environment
+as attempt 1's scripts.
