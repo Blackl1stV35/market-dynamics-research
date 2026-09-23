@@ -1,0 +1,412 @@
+{
+  "beta": 0.1,
+  "experiment_1_cvar_synthetic_coverage": [
+    {
+      "alpha_true": 2.5,
+      "K1": 1500,
+      "K2": 1500,
+      "k": 80,
+      "beta": 0.1,
+      "cvar_level": 0.05,
+      "risk_budget": 0.05,
+      "n_reps": 1500,
+      "target_coverage": 0.9,
+      "n_vacuous_alpha_L_leq_1": 0,
+      "n_finite": 1500,
+      "coverage_among_finite": 1.0,
+      "mean_f_star": 0.003106230358944771,
+      "mean_kappa": 16.2511177722379,
+      "mean_true_cvar_at_f_star": 0.013004163152960836
+    },
+    {
+      "alpha_true": 2.5,
+      "K1": 1500,
+      "K2": 1500,
+      "k": 80,
+      "beta": 0.1,
+      "cvar_level": 0.01,
+      "risk_budget": 0.1,
+      "n_reps": 1500,
+      "target_coverage": 0.9,
+      "n_vacuous_alpha_L_leq_1": 0,
+      "n_finite": 1500,
+      "coverage_among_finite": 1.0,
+      "mean_f_star": 0.0014852085394420316,
+      "mean_kappa": 68.18305541378115,
+      "mean_true_cvar_at_f_star": 0.011836524161707473
+    },
+    {
+      "alpha_true": 1.5,
+      "K1": 1500,
+      "K2": 1500,
+      "k": 80,
+      "beta": 0.1,
+      "cvar_level": 0.05,
+      "risk_budget": 0.05,
+      "n_reps": 1500,
+      "target_coverage": 0.9,
+      "n_vacuous_alpha_L_leq_1": 70,
+      "n_finite": 1430,
+      "coverage_among_finite": 1.0,
+      "mean_f_star": 0.0005506916337070558,
+      "mean_kappa": 194.35664542353734,
+      "mean_true_cvar_at_f_star": 0.007668252413335945
+    },
+    {
+      "alpha_true": 1.5,
+      "K1": 1500,
+      "K2": 1500,
+      "k": 80,
+      "beta": 0.1,
+      "cvar_level": 0.01,
+      "risk_budget": 0.1,
+      "n_reps": 1500,
+      "target_coverage": 0.9,
+      "n_vacuous_alpha_L_leq_1": 80,
+      "n_finite": 1420,
+      "coverage_among_finite": 1.0,
+      "mean_f_star": 0.00023016515648428818,
+      "mean_kappa": 726.0339838564593,
+      "mean_true_cvar_at_f_star": 0.00937146533230913
+    }
+  ],
+  "experiment_2_dro_kelly_synthetic_coverage": [
+    {
+      "alpha_true": 2.5,
+      "K1": 1500,
+      "K2": 1500,
+      "k": 80,
+      "beta": 0.1,
+      "n_reps": 1000,
+      "target_coverage": 0.9,
+      "n_vacuous_alpha_L_leq_1": 0,
+      "n_finite": 1000,
+      "coverage_among_finite": 1.0,
+      "mean_f_star_dro_kelly": 0.01743675066463721,
+      "mean_f_star_plain_kelly": 0.4990427418890974,
+      "mean_guaranteed_value": 0.0007437539821973506,
+      "mean_true_growth_at_dro_f_star": 0.043530697418237646
+    },
+    {
+      "alpha_true": 1.5,
+      "K1": 1500,
+      "K2": 1500,
+      "k": 80,
+      "beta": 0.1,
+      "n_reps": 1000,
+      "target_coverage": 0.9,
+      "n_vacuous_alpha_L_leq_1": 54,
+      "n_finite": 946,
+      "coverage_among_finite": 1.0,
+      "mean_f_star_dro_kelly": 0.00010053538642225109,
+      "mean_f_star_plain_kelly": 0.5000464367600252,
+      "mean_guaranteed_value": -9.469559281027599e-05,
+      "mean_true_growth_at_dro_f_star": 0.19373810557274268
+    }
+  ],
+  "experiment_3_boundary_sweep_student_t": [
+    {
+      "nu": 4.0,
+      "n_reps": 400,
+      "frac_vacuous": 0.0,
+      "n_finite": 400,
+      "cvar_coverage_among_finite": 1.0,
+      "mean_f_star_cvar": 0.004464797367631088,
+      "mean_f_star_dro_kelly": 0.00010053538642225109,
+      "mean_kappa": 11.25114765256496
+    },
+    {
+      "nu": 2.5,
+      "n_reps": 400,
+      "frac_vacuous": 0.0,
+      "n_finite": 400,
+      "cvar_coverage_among_finite": 1.0,
+      "mean_f_star_cvar": 0.002694929669153027,
+      "mean_f_star_dro_kelly": 0.00010053538642225109,
+      "mean_kappa": 18.777154023176198
+    },
+    {
+      "nu": 1.5,
+      "n_reps": 400,
+      "frac_vacuous": 0.04,
+      "n_finite": 384,
+      "cvar_coverage_among_finite": 1.0,
+      "mean_f_star_cvar": 0.0006363495227916467,
+      "mean_f_star_dro_kelly": 0.00010053538642225109,
+      "mean_kappa": 192.84522074047186
+    },
+    {
+      "nu": 1.3,
+      "n_reps": 400,
+      "frac_vacuous": 0.4175,
+      "n_finite": 233,
+      "cvar_coverage_among_finite": 1.0,
+      "mean_f_star_cvar": 0.0003020431200944012,
+      "mean_f_star_dro_kelly": 0.00010053538642225109,
+      "mean_kappa": 327.11939927619954
+    },
+    {
+      "nu": 1.2,
+      "n_reps": 400,
+      "frac_vacuous": 0.68,
+      "n_finite": 128,
+      "cvar_coverage_among_finite": 1.0,
+      "mean_f_star_cvar": 0.00022621202982452582,
+      "mean_f_star_dro_kelly": 0.00010053538642225109,
+      "mean_kappa": 523.7097270331742
+    },
+    {
+      "nu": 1.1,
+      "n_reps": 400,
+      "frac_vacuous": 0.9175,
+      "n_finite": 33,
+      "cvar_coverage_among_finite": 1.0,
+      "mean_f_star_cvar": 0.00015071662879107632,
+      "mean_f_star_dro_kelly": 0.00010053538642225109,
+      "mean_kappa": 1778.177573921409
+    },
+    {
+      "nu": 1.05,
+      "n_reps": 400,
+      "frac_vacuous": 0.945,
+      "n_finite": 22,
+      "cvar_coverage_among_finite": 1.0,
+      "mean_f_star_cvar": 7.96269080896709e-05,
+      "mean_f_star_dro_kelly": 0.00010053538642225109,
+      "mean_kappa": 3867.8056880056715
+    },
+    {
+      "nu": 1.02,
+      "n_reps": 400,
+      "frac_vacuous": 0.96,
+      "n_finite": 16,
+      "cvar_coverage_among_finite": 1.0,
+      "mean_f_star_cvar": 9.791991905053006e-05,
+      "mean_f_star_dro_kelly": 0.00010053538642225109,
+      "mean_kappa": 2381.4261668060767
+    },
+    {
+      "nu": 1.01,
+      "n_reps": 400,
+      "frac_vacuous": 0.9725,
+      "n_finite": 11,
+      "cvar_coverage_among_finite": 1.0,
+      "mean_f_star_cvar": 8.341003534758344e-05,
+      "mean_f_star_dro_kelly": 0.00010053538642225109,
+      "mean_kappa": 1597.0686378058374
+    }
+  ],
+  "experiment_4_real_data": [
+    {
+      "label": "XAUUSD_1min_full",
+      "n_total": 3382559,
+      "K1": 4000,
+      "K2": 4000,
+      "k": 266,
+      "radius": 9.452407838070147e-05,
+      "threshold_T": 0.0005291909035314291,
+      "alpha_hill": 2.706432372947633,
+      "alpha_L": 2.390933448702357,
+      "vacuous": false,
+      "plain_kelly_f_star": 0.00010053538642225109,
+      "plain_kelly_growth_at_f_star": -3.3157871436144394e-10,
+      "dro_kelly_f_star": 0.00010053538642225109,
+      "dro_kelly_guaranteed_growth_at_f_star": -9.83729993644175e-09,
+      "dro_kelly_T_star": 8.838883526634693e-06,
+      "dro_kelly_guaranteed_growth_at_plain_kelly_f": -9.83729993644175e-09,
+      "cvar_sizing_alpha=0.05": {
+        "budget_0.01": {
+          "f_star": 1.0,
+          "kappa": 0.0026650999844278307,
+          "empirical_cvar_unit_f": 0.0007746184168138015
+        },
+        "budget_0.02": {
+          "f_star": 1.0,
+          "kappa": 0.0026650999844278307,
+          "empirical_cvar_unit_f": 0.0007746184168138015
+        },
+        "budget_0.05": {
+          "f_star": 1.0,
+          "kappa": 0.0026650999844278307,
+          "empirical_cvar_unit_f": 0.0007746184168138015
+        }
+      }
+    },
+    {
+      "label": "XAUUSD_hourly_full",
+      "n_total": 56375,
+      "K1": 4000,
+      "K2": 4000,
+      "k": 266,
+      "radius": 0.00118248798794525,
+      "threshold_T": 0.0038064333308689413,
+      "alpha_hill": 2.574978263503746,
+      "alpha_L": 2.274803435486301,
+      "vacuous": false,
+      "plain_kelly_f_star": 0.00010053538642225109,
+      "plain_kelly_growth_at_f_star": -1.2819407385466435e-09,
+      "dro_kelly_f_star": 0.00010053538642225109,
+      "dro_kelly_guaranteed_growth_at_f_star": -1.204497568041271e-07,
+      "dro_kelly_T_star": -0.00037182575123148164,
+      "dro_kelly_guaranteed_growth_at_plain_kelly_f": -1.204497568041271e-07,
+      "cvar_sizing_alpha=0.05": {
+        "budget_0.01": {
+          "f_star": 0.30212829516771184,
+          "kappa": 0.03309852191913699,
+          "empirical_cvar_unit_f": 0.009448762160231992
+        },
+        "budget_0.02": {
+          "f_star": 0.6042565903354237,
+          "kappa": 0.03309852191913699,
+          "empirical_cvar_unit_f": 0.009448762160231992
+        },
+        "budget_0.05": {
+          "f_star": 1.0,
+          "kappa": 0.03309852191913699,
+          "empirical_cvar_unit_f": 0.009448762160231992
+        }
+      }
+    },
+    {
+      "label": "XAUUSD_daily_full",
+      "n_total": 2348,
+      "K1": 1174,
+      "K2": 1174,
+      "k": 78,
+      "radius": 0.003438293525991799,
+      "threshold_T": 0.016930282991813428,
+      "alpha_hill": 3.3595962927087224,
+      "alpha_L": 2.6556214549706816,
+      "vacuous": false,
+      "plain_kelly_f_star": 0.9989994794296333,
+      "plain_kelly_growth_at_f_star": 0.0006240925490302997,
+      "dro_kelly_f_star": 0.00010053538642225109,
+      "dro_kelly_guaranteed_growth_at_f_star": -2.799859485062173e-07,
+      "dro_kelly_T_star": 0.00023431523380953133,
+      "dro_kelly_guaranteed_growth_at_plain_kelly_f": -0.0028107883603537176,
+      "cvar_sizing_alpha=0.05": {
+        "budget_0.01": {
+          "f_star": 0.1052689530616959,
+          "kappa": 0.09499477014974408,
+          "empirical_cvar_unit_f": 0.026228899629908112
+        },
+        "budget_0.02": {
+          "f_star": 0.2105379061233918,
+          "kappa": 0.09499477014974408,
+          "empirical_cvar_unit_f": 0.026228899629908112
+        },
+        "budget_0.05": {
+          "f_star": 0.5263447653084795,
+          "kappa": 0.09499477014974408,
+          "empirical_cvar_unit_f": 0.026228899629908112
+        }
+      }
+    },
+    {
+      "label": "XAUUSD_hourly_covid_crisis",
+      "n_total": 1656,
+      "K1": 828,
+      "K2": 828,
+      "k": 55,
+      "radius": 0.0009211295135846091,
+      "threshold_T": 0.007725026233627474,
+      "alpha_hill": 2.644062635032348,
+      "alpha_L": 1.9918698273233724,
+      "vacuous": false,
+      "plain_kelly_f_star": 0.9989994794296333,
+      "plain_kelly_growth_at_f_star": 7.704982866005429e-05,
+      "dro_kelly_f_star": 0.00010053538642225109,
+      "dro_kelly_guaranteed_growth_at_f_star": -8.47425947867761e-08,
+      "dro_kelly_T_star": -0.0003665604261447468,
+      "dro_kelly_guaranteed_growth_at_plain_kelly_f": -0.0008431591370058765,
+      "cvar_sizing_alpha=0.05": {
+        "budget_0.01": {
+          "f_star": 0.42361571993935493,
+          "kappa": 0.023606300543878793,
+          "empirical_cvar_unit_f": 0.005183710272186611
+        },
+        "budget_0.02": {
+          "f_star": 0.8472314398787099,
+          "kappa": 0.023606300543878793,
+          "empirical_cvar_unit_f": 0.005183710272186611
+        },
+        "budget_0.05": {
+          "f_star": 1.0,
+          "kappa": 0.023606300543878793,
+          "empirical_cvar_unit_f": 0.005183710272186611
+        }
+      }
+    },
+    {
+      "label": "BTCUSDT_hourly_full",
+      "n_total": 70058,
+      "K1": 4000,
+      "K2": 4000,
+      "k": 266,
+      "radius": 0.0011048562075115472,
+      "threshold_T": 0.008846436472166985,
+      "alpha_hill": 2.653131760766761,
+      "alpha_L": 2.3438462878431467,
+      "vacuous": false,
+      "plain_kelly_f_star": 0.00010053538642225109,
+      "plain_kelly_growth_at_f_star": -1.7799061381310426e-09,
+      "dro_kelly_f_star": 0.00010053538642225109,
+      "dro_kelly_guaranteed_growth_at_f_star": -1.1336036931040877e-07,
+      "dro_kelly_T_star": 0.0009335140302882668,
+      "dro_kelly_guaranteed_growth_at_plain_kelly_f": -1.1336036931040877e-07,
+      "cvar_sizing_alpha=0.05": {
+        "budget_0.01": {
+          "f_star": 0.30467738143047274,
+          "kappa": 0.03282160281491718,
+          "empirical_cvar_unit_f": 0.010724478664686243
+        },
+        "budget_0.02": {
+          "f_star": 0.6093547628609455,
+          "kappa": 0.03282160281491718,
+          "empirical_cvar_unit_f": 0.010724478664686243
+        },
+        "budget_0.05": {
+          "f_star": 1.0,
+          "kappa": 0.03282160281491718,
+          "empirical_cvar_unit_f": 0.010724478664686243
+        }
+      }
+    },
+    {
+      "label": "BTCUSDT_hourly_covid_crisis",
+      "n_total": 1677,
+      "K1": 838,
+      "K2": 838,
+      "k": 55,
+      "radius": 0.0051323095114241615,
+      "threshold_T": 0.023847490686694783,
+      "alpha_hill": 1.7472368022740241,
+      "alpha_L": 1.3162578758638308,
+      "vacuous": false,
+      "plain_kelly_f_star": 0.9989994794296333,
+      "plain_kelly_growth_at_f_star": 0.0003200500461932425,
+      "dro_kelly_f_star": 0.00010053538642225109,
+      "dro_kelly_guaranteed_growth_at_f_star": -4.820404314354305e-07,
+      "dro_kelly_T_star": -0.0039096638912531675,
+      "dro_kelly_guaranteed_growth_at_plain_kelly_f": -0.004807131009454315,
+      "cvar_sizing_alpha=0.05": {
+        "budget_0.01": {
+          "f_star": 0.08408004258215018,
+          "kappa": 0.11893428800573605,
+          "empirical_cvar_unit_f": 0.016288097777252823
+        },
+        "budget_0.02": {
+          "f_star": 0.16816008516430037,
+          "kappa": 0.11893428800573605,
+          "empirical_cvar_unit_f": 0.016288097777252823
+        },
+        "budget_0.05": {
+          "f_star": 0.4204002129107509,
+          "kappa": 0.11893428800573605,
+          "empirical_cvar_unit_f": 0.016288097777252823
+        }
+      }
+    }
+  ],
+  "wall_clock_seconds": 120.05322480201721
+}
