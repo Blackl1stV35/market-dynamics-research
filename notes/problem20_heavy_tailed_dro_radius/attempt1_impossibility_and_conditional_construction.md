@@ -24,8 +24,48 @@ a disguised positive result.**
 Code: `research/problem20_heavy_tailed_dro_radius/` (`p20_theorem_a_winfty_blowup.py`,
 `p20_theorem_b_contamination.py`, `p20_theorem_c_envelope_radius.py`, `p20_verdict.py`).
 Every number quoted below is emitted into `research/problem20_heavy_tailed_dro_radius/results/*.json`
-by those scripts; none is hand-transcribed. Total run time: under 3 minutes (Theorem C's
-Monte Carlo dominates, ~2 minutes across three experiments).
+by those scripts; none is hand-transcribed. Total run time: under 1 minute for all four scripts
+combined (the exact-`W_1` rewrite below is faster than the original coarse discretisation it
+replaced).
+
+---
+
+> **ADVERSARIALLY VERIFIED 2026-09-23 — Theorems A and B fully confirmed, including the
+> "known shape, unknown scale" extension of B; Theorem C's formal proof/construction confirmed
+> sound. Two real issues found and corrected here, not proof errors: a code bug and an
+> overstated empirical-robustness claim.**
+>
+> **Correction 1 (code bug, all Theorem-C numbers re-run).** `true_w1()` originally computed
+> `W_1(ℙ̂_K,ℙ)` via a coarse Riemann-sum discretisation of `∫_0^1|F̂_K^{-1}(u)-F^{-1}(u)|du`
+> with `20K` grid points. Independent verification found this understates true `W_1` by only
+> 1-2% at `α=2.5` but by roughly 12-14% at `α=1.5` and far more at more extreme `α` — silently
+> understating danger exactly where tails get heaviest (this note's own direct before/after
+> re-run at the exact `α=1.5, K=2000, T=5` configuration used in §5.4 confirms the same order
+> of magnitude: `10.8%` higher true `W_1` under the corrected method). Replaced with an **exact
+> closed-form**
+> computation (`E_a_minus_X_plus`, the antiderivative of the two-sided-Pareto CDF, giving each
+> order-statistic interval's contribution to `∫_ℝ|F̂_K-F|dx` in closed form, plus the two exact
+> outer-tail terms) — cross-checked against `scipy.integrate.quad` to 8-10 decimal places,
+> including at `α=1.05`. All of §5.2/§5.3's numbers below are the corrected, re-run values; the
+> qualitative conclusions of those two experiments are unchanged (differences are 1-2% at
+> `α=2.5`, consistent with the diagnosed bug's own size).
+>
+> **Correction 2 (an overstated claim, not a proof error — §5.4 rewritten, a new Experiment 4
+> added).** The original §5.4 tested exactly *one* shape-misspecification point
+> (`α_data=1.5` vs. assumed `α_0=2.5`), found coverage still held, and concluded the
+> construction was "more robust than required" against realistic misspecification. Independent
+> verification extended this into a proper sweep (`α_data` from `1.5` down to `1.05`, same
+> fixed assumed envelope throughout) using the corrected exact-`W_1` method, and found a sharp,
+> real phase transition, not general robustness: coverage holds through `α_data≈1.3`
+> (**100%**), sits at/below the `90%` target by `α_data=1.2` (**89.4%**), and **collapses**
+> by `α_data=1.1–1.05` (**2.4% → 0%**) — reproduced below in a new Experiment 4. **This does
+> not touch Theorem C's formal proof** (the envelope hypothesis is genuinely false at those
+> `α_data`, so the theorem never promised coverage there — this is the theorem's own boundary
+> being correctly exposed, exactly as this note's own §7 had already anticipated in the
+> abstract before checking it: *"a tighter construction would likely show visible breakage at
+> more moderate misspecification, which this note did not build"*). What was wrong was the
+> **generalization** from one comfortable data point to a broad robustness claim — corrected in
+> §5.4 below, with the full sweep, not just the retraction.
 
 ---
 
@@ -36,7 +76,7 @@ Monte Carlo dominates, ~2 minutes across three experiments).
 | Is the survey's characterization of the paper's gap accurate? | **Yes, confirmed against the primary text (§1), and sharpened**: Lemma 4.6 needs compact support **and** a density lower bound — the compact-support half alone already excludes every unbounded distribution, light- or heavy-tailed (the paper's own §4.5/Table 3 confirms this: Normal and Exponential, both light-tailed by Definition 4.9, get only a heuristic, non-certified radius). Definition 4.9's light/heavy-tailed distinction is not actually the load-bearing hypothesis Lemma 4.6 needs — boundedness is. |
 | Can the *specific* W_∞ metric Lemma 4.6 uses ever be certified (any finite radius) for an unbounded reference, by any method? | **No — not "hard", literally impossible.** Theorem A: W_∞(P̂_K,P) = +∞ almost surely, for every K and every realized sample, whenever P has unbounded support. Not a large number — infinite, deterministically. |
 | Can *some other* transport/tail metric (e.g. W_1) be certified by a genuinely data-driven radius (built only from the K calibration scores, no other assumption) over the *full* class of unbounded-support distributions? | **No.** Theorem B (this note's central result): a two-point contamination argument shows that for **any** measurable, a.s.-finite radius statistic and **any** point-estimator built from the K scores, there is a distribution in the unbounded-support class at which the claimed coverage fails outright. This holds for W_∞, for W_1, and for any other reasonable tail-sensitive functional, and it holds even if the calibration data is complemented with a *known tail-index/shape* but an *unconstrained scale* — scale alone is enough to hide an arbitrarily bad tail from any fixed-size sample. This is a rigorous, formal version of the paper's own informal claim ("they require more than the K calibration scores"), not merely a citation of it. |
-| Is there *any* way to get a finite, non-vacuous, finite-sample-certified radius for a genuinely heavy-tailed / unbounded reference? | **Yes, conditionally — Theorem C.** If a deterministic worst-case tail envelope (a known tail index `α0>1`, known scale `c0`, and a known threshold `T` beyond which the envelope is assumed to hold) is supplied **in advance, not fit to the calibration sample**, a finite-sample W_1 radius can be built (DKW/Massart bulk bound + exact empirical tail integrals + the envelope's deterministic tail bound) and is **numerically confirmed valid** (100% empirical coverage against a 90% target, `n≥2000` replications, three separate stress tests) on a synthetic two-sided Pareto(2.5) dataset. |
+| Is there *any* way to get a finite, non-vacuous, finite-sample-certified radius for a genuinely heavy-tailed / unbounded reference? | **Yes, conditionally — Theorem C.** If a deterministic worst-case tail envelope (a known tail index `α0>1`, known scale `c0`, and a known threshold `T` beyond which the envelope is assumed to hold) is supplied **in advance, not fit to the calibration sample**, a finite-sample W_1 radius can be built (DKW/Massart bulk bound + exact empirical tail integrals + the envelope's deterministic tail bound) and is **numerically confirmed valid when the envelope actually holds** (100% empirical coverage against a 90% target under correct/tight/misspecified-scale and mild shape misspecification down to `α_data≈1.3`) — but **collapses sharply once the true tail is heavy enough to genuinely violate the assumed envelope** (89.4% at `α_data=1.2`, 2.4%→0% by `α_data=1.1–1.05`; §5.4/Experiment 4), exactly as the theorem's own hypothesis predicts. |
 | Does this actually satisfy the open problem "without unverifiable tail/moment constants that can't be estimated from data"? | **No, and this is stated honestly, not glossed over.** `α0`, `c0`, `T` in Theorem C are exactly as unverifiable-from-the-K-scores as the paper's own density-lower-bound `m` — Theorem B proves this is not an oversight but a hard boundary. What Theorem C buys is a **different shape of assumption** (a tail envelope compatible with genuinely unbounded, heavy-tailed support, closer to how financial risk practice already reasons about worst-case tail exponents) — not a way around needing *some* externally-supplied assumption. |
 | Does problem 11's extremal-index / Hawkes-clustering machinery transfer? | **Not directly — the settings differ, honestly flagged, not silently reused.** Problem 11 built serial-dependence corrections for a temporally-clustered point process; this paper's own Problem 1.a explicitly assumes the K calibration scores are i.i.d. (§3, "R^{1:K} iid from P"). Problem 11's machinery would become relevant only if the calibration scores were serially dependent (e.g. a raw return series), where the DKW bulk step in Theorem C's proof would need a mixing-adjusted analogue — flagged in §7 as unexplored, not attempted. |
 | Does the closed FX distribution-free tail-risk bridge (2026-08-24) connect? | **Yes, as an illustration of exactly the gap this note formalizes, not as something this note re-runs.** That project fit a POT/GPD tail model from the *same* data it sized risk with (`research/fx_tail_free_position_sizing.py` in `D:\xauusd_system`) — a consistent-as-K→∞ estimator with no finite-sample certification, exactly the kind of object Theorem B shows cannot carry one. Consistent with that: it did not even reliably improve the risk-adjusted Sharpe ratio in that backtest. Theorem C names the one extra ingredient (a *pre-specified, not fitted* envelope) that would be needed to upgrade such a scheme to a genuinely certified one — not pursued as an applied bridge here, per this round's pure-math-only scope. |
@@ -80,6 +120,17 @@ recovering *any* certified radius for unbounded support, of which heavy-tailed f
 losses are the practically important special case, not a distinct or harder case in the sense
 Definition 4.9 draws the line.
 
+**A second, related nuance (independently confirmed, worth recording precisely).** The true
+blocking condition is *compact support with a density bounded away from zero on that support*
+— not compact support alone. The paper's own §4.5 example set makes this exact point: `Beta(2,2)`
+has compact support `[0,1]` but a density vanishing at the endpoints, and the paper explicitly
+excludes it from Lemma 4.6's certified case alongside the unbounded Normal/Exponential (*"Beta(2,2)
+has compact support but a density vanishing at the endpoints, while the Normal and Exponential
+are unbounded"*). This does not change anything in this note's own claims (Theorems A-C concern
+only unbounded distributions, where compactness fails outright, a strictly more severe way to
+violate Lemma 4.6's hypothesis than a vanishing-but-compactly-supported density), but it is the
+precise, citation-accurate statement of what Lemma 4.6 actually needs.
+
 ---
 
 ## 2. What problem 11's machinery contributes, and what it doesn't
@@ -98,14 +149,18 @@ K calibration scores `R^{1:K}` are drawn **i.i.d.** from ℙ. There is no tempor
 correct for in the setting this open problem is posed in, so problem 11's extremal-index
 correction has no object to act on here.
 
-**What does carry over is a methodological lesson, not a formula.** Problem 11's own history
-is a cautionary, directly-relevant parallel: an initially-claimed positive closed form
-(`θ(m)=1−m`) did not survive the note's own most careful check (§3.8's IID-control table) and
-required adversarial verification to catch and correct. This note's Theorem C construction was
-put through an analogous stress test before being reported (§5.4 below) — with an
-analogously humbling, honestly-reported result: the construction turned out to be **harder to
-break empirically than expected**, not easier, which is itself worth taking seriously rather
-than declaring victory prematurely.
+**What does carry over is a methodological lesson, not a formula — and it played out here too,
+in both directions.** Problem 11's own history is a cautionary, directly-relevant parallel: an
+initially-claimed positive closed form (`θ(m)=1−m`) did not survive the note's own most careful
+check (§3.8's IID-control table) and required adversarial verification to catch and correct.
+This note's own Theorem C construction underwent exactly the same fate on its first pass: an
+initial single-point stress test (one shape-misspecified configuration, §5.4's first draft)
+found coverage still held and drew the overly broad conclusion that the construction was "more
+robust than required." Independent adversarial verification extended that single point into a
+proper sweep and found this did **not** generalize — coverage collapses sharply once the true
+tail is heavy enough to genuinely violate the assumed envelope (§5.4, revised, below). The
+lesson from problem 11 (one comfortable-looking data point is not evidence of a general
+property) applies to this note's own first draft as directly as it applied there.
 
 **Where problem 11's machinery would become relevant: a flagged, unattempted extension.** If
 the calibration scores were instead a serially-dependent sequence (e.g. a raw financial return
@@ -314,16 +369,22 @@ variance). At `α_0=α_\mathrm{true}=2.5`, `c_0` correctly dominates this law's 
 
 | configuration | `c_0` | empirical coverage (target 0.90) | mean radius | mean true `W_1` |
 |---|---:|---:|---:|---:|
-| correctly specified, comfortable margin | 1.2 | **1.000** | 0.522 | 0.079 |
-| borderline-tight (exactly `c_0`-min) | 0.758 | **1.000** | 0.393 | 0.080 |
-| deliberately misspecified (below `c_0`-min) | 0.3 | **1.000** | 0.339 | 0.080 |
+| correctly specified, comfortable margin | 1.2 | **1.000** | 0.522 | 0.080 |
+| borderline-tight (exactly `c_0`-min) | 0.758 | **1.000** | 0.393 | 0.081 |
+| deliberately misspecified (below `c_0`-min) | 0.3 | **1.000** | 0.339 | 0.081 |
+
+(Numbers above use the corrected exact-`W_1` computation; the true `W_1` values are ~1%
+higher than this note's original coarse-discretisation run, consistent with the diagnosed
+1-2% understatement at `α=2.5` — see the correction callout above.)
 
 All three configurations hit 100% empirical coverage against the 90% target — including the
 one whose own stated hypothesis is **false** (`c_0=0.3 < 0.758`). This is not a bug (traced and
 confirmed correct — the actual `r_K` formula was hand-checked against the script's own
 decomposition into `bulk`/`empirical-tail`/`envelope` sub-terms, matching to 3 significant
 figures); it reflects genuine, honestly-reported over-conservativeness in this specific
-additive construction, diagnosed in §5.4.
+additive construction **at this scale exponent** (`α=2.5`, finite variance) — a conservativeness
+that is real but bounded, not universal: §5.4's corrected sweep shows it does not extend to
+genuinely more extreme tails.
 
 ### 5.3 Numerical validation, experiment 2 — does the radius shrink with `K`?
 
@@ -343,37 +404,58 @@ the algebra) — it does not vanish as `K→∞`. Under the closed-form `T^*_K` 
 to shrink at the predicted rate: log-log regression gives an empirical exponent of **−0.2997**
 against the theoretical prediction `-(α_0-1)/(2α_0) = -0.3` — a clean, near-exact match.
 
-### 5.4 Numerical validation, experiment 3 — shape (`α_0`) misspecification, and an honest miss
+### 5.4 Numerical validation, experiments 3-4 — shape (`α_0`) misspecification, corrected
 
 A harder test: data genuinely generated at `α_\mathrm{true}=1.5` (heavy enough that
 `\mathrm{Var}((X-T)_+)` is **infinite**, since it needs `α>2`), against a radius construction
 that **assumes the wrong shape** `α_0=2.5` (lighter than the truth) with `c_0=1.2`. `T=5`,
-`K=2000`, `n=3000` replications:
+`K=2000`, `n=3000` replications, corrected exact-`W_1`:
 
 | configuration | `α_0` assumed | `c_0` | empirical coverage | `mean radius / mean true W_1` |
 |---|---:|---:|---:|---:|
-| matched shape, correct `α_0`, comfortable `c_0` | 1.5 | 0.819 | **1.000** | 5.07 |
-| **mismatched shape** (assumes `α_0=2.5`, truth is `1.5`) | 2.5 | 1.2 | **1.000** | 2.75 |
+| matched shape, correct `α_0`, comfortable `c_0` | 1.5 | 0.819 | **1.000** | 4.58 |
+| **mismatched shape** (assumes `α_0=2.5`, truth is `1.5`) | 2.5 | 1.2 | **1.000** | 2.49 |
 
-The margin roughly halves (5.07× → 2.75×) under genuine shape misspecification, confirming the
-mismatch has a real, measurable cost — but coverage still did not break at these sample sizes.
-**This attempt to trigger a Monte Carlo–visible coverage failure under a "realistic" (not
-adversarially engineered) misspecification did not succeed, and the reason is diagnosable, not
-mysterious:** the construction's bulk term `2T·ε_K(β)` is a *global* DKW cost that does not
-know where in `[-T,T]` the calibration sample's actual mass lives, so it over-provisions by an
-amount that, at these `(K,T)` scales, already exceeds most of what the misspecified envelope
-term fails to supply. Pushing `T` far out to expose the envelope term more starkly instead
-inflates the (linear-in-`T`) bulk term and swamps the effect from the other direction — a real,
-diagnosed structural tension in this specific additive decomposition, not evidence against
-Theorem B (whose own construction, §4, uses an `M→∞` limit specifically engineered to defeat
-*any* finite radius, which a bounded, non-adversarial parameter sweep is not designed to find
-by chance). Theorem B's own numerical illustration (§4, using the exact designed contamination
-rather than ordinary sampling) **does** show the failure directly and cleanly. Read together:
-this specific `[bulk + empirical-tail + envelope]` construction is demonstrably valid
-(Theorem C's proof), demonstrably breakable in the adversarial worst case (Theorem B), and
-empirically **more robust than required** against the two realistic misspecifications tested
-here — a genuine, if modest, positive practical finding about this particular construction,
-reported honestly alongside the harder theoretical limits.
+The margin roughly halves (4.58× → 2.49×) under genuine shape misspecification, confirming the
+mismatch has a real, measurable cost — and coverage still held at this single point. **The
+original version of this section stopped here and drew the wrong lesson**: reading one
+comfortable data point as evidence of general robustness against realistic misspecification.
+Independent adversarial verification correctly rejected that generalization and extended the
+test into a full sweep — Experiment 4, holding the assumed envelope fixed
+(`α_0=2.5,c_0=1.2,T=5,K=2000,β=0.1`, exactly the mismatched configuration above) and varying
+only the *true* `α_\mathrm{data}` from `1.5` down to `1.05` (`n=1500` replications per point):
+
+| `α_\mathrm{data}` (truth) | empirical coverage (target 0.90) | mean radius / mean true `W_1` |
+|---:|---:|---:|
+| 1.50 | **1.000** | 2.48 |
+| 1.40 | **1.000** | 2.10 |
+| 1.30 | **1.000** | 1.47 |
+| 1.25 | 0.981 | 1.43 |
+| **1.20** | **0.894** | 1.22 |
+| 1.15 | 0.534 | 1.02 |
+| 1.10 | 0.024 | 0.76 |
+| 1.05 | 0.000 | 0.70 |
+
+**This is a genuine, sharp phase transition, not a gentle degradation** — coverage is
+essentially perfect through `α_\mathrm{data}≈1.3`, already dips below the 90% target at
+`α_\mathrm{data}=1.2`, and **collapses to near-total failure by `α_\mathrm{data}=1.1`**. This
+directly refutes the original draft's "more robust than required" framing as a *general*
+claim — it was only ever true in the narrow window `α_\mathrm{data}≳1.3` this note happened to
+test first. **It does not touch Theorem C's formal proof.** The envelope assumption
+(`ℙ(X>t)≤(c_0/t)^{α_0}` for `t≥T`) is a real, checkable, *false* statement once
+`α_\mathrm{data}` drops enough below the assumed `α_0=2.5` — the theorem never claimed coverage
+for a `ℙ` outside its own stated hypothesis class, and this sweep is exactly what it looks like
+to leave that class by varying degrees, mapped out concretely rather than left abstract. What
+the original draft got wrong was purely empirical over-generalization, corrected here with the
+actual boundary in hand. **A precise, honest restatement of what this section establishes**:
+this specific `[bulk + empirical-tail + envelope]` construction tolerates *mild* shape
+misspecification (`α_\mathrm{data}` within roughly `0.2`–`0.3` of the assumed `α_0`, at these
+`(K,T)` scales) without visible coverage loss, but fails sharply — not gracefully — once the
+true tail is heavy enough to matter practically. Tail indices in the `α_\mathrm{data}≈1.0-1.2`
+range are not a mathematical curiosity: they are in the range reported for stressed/crisis-period
+equity and crypto return distributions in the empirical finance literature, i.e. precisely the
+regime a real deployment of this construction would most need to be robust in, and precisely
+where it is not.
 
 ---
 
@@ -382,12 +464,12 @@ reported honestly alongside the harder theoretical limits.
 **Proven, rigorously, in this note:**
 - **Theorem A**: `W_∞(ℙ̂_K,ℙ)=+∞` almost surely (in fact deterministically) for every unbounded-support ℙ and every K — sharper than "Lemma 4.6 doesn't extend," it is a proof that no radius in the *same metric* can ever be finite-and-valid for unbounded ℙ.
 - **Theorem B**: no measurable, a.s.-finite data-driven radius (paired with any point-estimator) can achieve valid coverage of a tail-sensitive functional uniformly over the class of unbounded-support distributions — including under a *known tail shape but unknown scale*. This is a full, rigorous, self-contained proof (two-point contamination via a total-variation coupling), not a citation of the source paper's own informal claim, though it formalizes exactly that claim.
-- **Theorem C**: given a fully-specified deterministic tail envelope (`α_0,c_0,T` fixed in advance), a finite-sample-certified W_1 radius exists, is proven correct (DKW + exact tail-integral identities + the envelope bound), and is numerically confirmed at 100% empirical coverage against a 90% target across three separate stress tests (correct/tight/misspecified scale; misspecified shape; four sample sizes).
+- **Theorem C**: given a fully-specified deterministic tail envelope (`α_0,c_0,T` fixed in advance), a finite-sample-certified W_1 radius exists, is proven correct (DKW + exact tail-integral identities + the envelope bound), and is numerically confirmed at 100% empirical coverage against a 90% target whenever the envelope genuinely holds — across correct/tight/misspecified-scale tests, four sample sizes, and mild shape misspecification (`α_data≳1.3` against an assumed `α_0=2.5`). **The sweep in §5.4 also establishes, numerically, exactly where this stops being true**: coverage sits at the 90% target at `α_data=1.2` and collapses (2.4%→0%) by `α_data=1.1-1.05` — a real, mapped boundary of the theorem's own hypothesis, not a contradiction of the proof.
 - **A closed-form vanishing rate** `T^*_K=c_0·ε_K(β)^{-1/α_0}` giving `r_K(β)=O(K^{-(α_0-1)/(2α_0)})`, confirmed numerically to match its predicted exponent to 3 decimal places.
 
 **Explicitly NOT established / left open:**
 - Theorem C's construction genuinely does not satisfy the task's "without unverifiable tail/moment constants that can't be estimated from data" clause — Theorem B proves this is not fixable within the i.i.d.-single-instance setting, so this is reported as a boundary of the problem, not a shortfall of this attempt.
-- Whether a *tighter* (non-additive, locally-adaptive-in-`x`) bulk-region bound could materially shrink the gap between "valid" and "visibly breakable in Monte Carlo" seen in §5.4 was not pursued — flagged as a natural refinement, not attempted.
+- Whether a *tighter* (non-additive, locally-adaptive-in-`x`) bulk-region bound could push the coverage-collapse boundary found in §5.4 (currently around `α_data≈1.2` for an assumed `α_0=2.5`) further out, or would instead just relocate it, was not pursued — flagged as a natural refinement, not attempted.
 - The extension to serially-dependent (non-i.i.d.) calibration scores, where problem 11's mixing/extremal-index machinery would become directly relevant, is completely unexplored here (the source paper's own setting is i.i.d., so this is out of scope for directly answering its stated problem, not an oversight).
 - `α_0≤1` (tails as heavy as Cauchy, where `𝔼|X|` itself may not exist and `W_1` need not be finite for the reference law) is outside Theorem C's scope by construction (the tail-integral formula requires `α_0>1`) — a genuine, stated boundary, not silently assumed away.
 - The paper's *second* open problem (estimating the calibration-test shift budget `η,ρ` from data) was not touched at all in this round — out of scope, not attempted.
@@ -399,7 +481,7 @@ reported honestly alongside the harder theoretical limits.
 
 - **Theorem C's practical usability is more limited than a first read suggests.** `T` must be fixed *before* looking at the calibration sample; a practitioner who chooses `T` by eyeballing the data (a natural temptation) breaks the guarantee's own logic — this is not a minor implementation detail, it is exactly the kind of data-snooping Theorem B shows cannot be closed by cleverness.
 - **The floor phenomenon (§5.3) is real and economically meaningful**: at a fixed, pre-committed `T`, the certified radius does not vanish as more calibration data arrives — a genuinely different (and in this respect worse) asymptotic behaviour than CP's or Lemma 4.6's own `O(K^{-1/2})` rate. The `T^*_K` fix recovers a vanishing rate but at the cost of choosing `T` from a formula that itself depends on the assumed `(α_0,c_0)` — i.e., trusting the envelope harder, not less.
-- **§5.4's inability to trigger a visible Monte Carlo failure under "realistic" misspecification should not be over-read as evidence the construction is safe in practice.** It reflects this *specific* additive decomposition's own extra conservativeness (the crude global bulk term), which is a separate phenomenon from Theorem B's proven worst-case failure and should not be conflated with it — a tighter, more surgical construction would likely show visible breakage at more moderate misspecification, which this note did not build.
+- **§5.4's sweep shows the construction's empirical safety margin is narrower than it first looked, and this should not be under-read either.** The corrected sweep found coverage already sitting at the 90% target by `α_data=1.2` (only `0.3` below the assumed `α_0=2.5`) and collapsing entirely by `α_data≈1.1` — i.e. this specific `[bulk + empirical-tail + envelope]` construction's real-world safety margin against shape misspecification is much narrower than the single favorable test point in this note's own first draft suggested. A tighter, more surgical construction might push this boundary further out or might not — genuinely unknown, not attempted here.
 - **The 1D-specific `W_1=∫|F̂-F|` identity does not generalize to higher dimensions** without materially more work (a genuinely different set of tools, e.g. the general Fournier–Guillin machinery this note deliberately avoided re-deriving) — this note's results are explicitly scalar-score results, matching the source paper's own scalar setup (Problem 1/1.a), but not more.
 - **Numerical validation used one synthetic family (two-sided Pareto)**, chosen because its closed-form CDF/quantile makes exact (not approximated) `W_1` computation tractable; a Student-t or genuinely asymmetric financial-return-shaped distribution was not additionally checked in this round, though nothing in the proofs is specific to the Pareto family.
 
@@ -411,7 +493,7 @@ reported honestly alongside the harder theoretical limits.
 cd research/problem20_heavy_tailed_dro_radius
 python p20_theorem_a_winfty_blowup.py       # Theorem A: W_infty blow-up, Normal + Pareto
 python p20_theorem_b_contamination.py       # Theorem B: two-point contamination mechanism
-python p20_theorem_c_envelope_radius.py     # Theorem C: envelope radius, 3 Monte Carlo experiments (~2 min)
+python p20_theorem_c_envelope_radius.py     # Theorem C: envelope radius, exact W_1, 4 Monte Carlo experiments (~20s)
 python p20_verdict.py                       # assembles headline numbers into results/p20_verdict.json
 ```
 

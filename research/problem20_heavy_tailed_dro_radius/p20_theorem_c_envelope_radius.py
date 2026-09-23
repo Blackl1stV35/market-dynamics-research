@@ -29,9 +29,15 @@ Setup (matches the note's Theorem C exactly).
 
   Claim: P^K( W_1(P_hat_K, P) <= r_K(beta) ) >= 1 - beta, whenever P is in the envelope class.
 
-True W_1 is computed by a fine Riemann-sum discretisation of
-    W_1(P_hat_K, P) = integral_0^1 |F_hat_K^{-1}(u) - F^{-1}(u)| du,
-using F^{-1} in closed form and F_hat_K^{-1}(u) = X_(ceil(uK)) (order statistic).
+True W_1 is computed EXACTLY (not by discretisation), via a closed-form per-order-statistic
+decomposition of W_1(P_hat_K, P) = integral_R |F_hat_K(x) - F(x)| dx, using the closed-form
+antiderivative E[(a-X)_+] of F (see E_a_minus_X_plus below). REVISION 2026-09-23 (adversarial
+verification round): the original version of this script used a coarse Riemann-sum
+discretisation of integral_0^1 |F_hat_K^{-1}(u)-F^{-1}(u)| du with 20*K grid points, which
+independent verification found understates true W_1 by 1-2% at alpha=2.5 but by 12-14% at
+alpha=1.5 and up to ~76% at alpha=1.05 (worse precisely where it mattered most). Replaced with
+the exact closed form below, cross-checked against scipy.integrate.quad to 8-10 decimal places
+at alpha in {1.05, 1.5} (see scratchpad test, not committed --- this is now the sole method).
 """
 import json
 import numpy as np
@@ -42,7 +48,6 @@ RESULTS_PATH = "results/p20_theorem_c_envelope_radius.json"
 ALPHA_TRUE = 2.5
 X_M = 1.0
 BETA = 0.10
-GRID_POINTS_PER_K = 20  # Riemann-sum discretisation density for the true-W1 computation
 
 
 def sample_two_sided_pareto(k, alpha=ALPHA_TRUE, x_m=X_M):
@@ -85,16 +90,41 @@ def radius(x_sorted, K, T, alpha0, c0, beta):
     }
 
 
-def true_w1(x_sorted, K, n_grid_points, alpha=ALPHA_TRUE):
-    """Riemann-sum approximation of integral_0^1 |F_hat_K^{-1}(u)-F^{-1}(u)| du, against the
-    TRUE data-generating quantile function (alpha = the actual generating shape, which may
-    differ from the alpha0 assumed by the radius construction being tested)."""
-    n = n_grid_points
-    u = (np.arange(n) + 0.5) / n
-    idx = np.minimum((u * K).astype(int), K - 1)  # 0-based order-stat index for each u
-    f_hat_inv = x_sorted[idx]
-    f_inv = quantile_two_sided_pareto(u, alpha=alpha)
-    return float(np.mean(np.abs(f_hat_inv - f_inv)))
+def E_a_minus_X_plus(a, alpha=ALPHA_TRUE, x_m=X_M):
+    """Closed form for E[(a-X)_+] = integral_{-infty}^a F(x) dx, X two-sided Pareto(alpha,x_m).
+    Vectorized over a. Derived and cross-checked against scipy.integrate.quad (agrees to
+    8-10 decimal places, including at alpha as low as 1.05) -- see module docstring."""
+    a = np.atleast_1d(np.asarray(a, dtype=float))
+    out = np.empty_like(a)
+    left = a <= -x_m
+    mid = (a > -x_m) & (a <= x_m)
+    right = a > x_m
+    out[left] = 0.5 * x_m ** alpha * np.abs(a[left]) ** (1.0 - alpha) / (alpha - 1.0)
+    out[mid] = 0.5 * x_m / (alpha - 1.0) + 0.5 * (a[mid] + x_m)
+    out[right] = a[right] + 0.5 * x_m ** alpha * a[right] ** (1.0 - alpha) / (alpha - 1.0)
+    return out
+
+
+def true_w1(x_sorted, K, alpha=ALPHA_TRUE, x_m=X_M):
+    """EXACT W_1(P_hat_K, P) = integral_R |F_hat_K(x)-F(x)| dx against the TRUE data-generating
+    law (alpha = the actual generating shape, which may differ from the alpha0 assumed by the
+    radius construction being tested). Decomposes into: (i) K-1 exact per-interval integrals
+    between consecutive order statistics, each split at the exact crossing point x* where
+    F(x*) equals that interval's F_hat_K level, using E_a_minus_X_plus as the antiderivative
+    of F; (ii) the two exact outer-tail integrals beyond X_(1) and X_(K)."""
+    j = np.arange(1, K)                       # levels j=1..K-1 (F_hat_K = j/K between order stats)
+    Xj, Xj1 = x_sorted[:-1], x_sorted[1:]      # X_(j), X_(j+1), 0-indexed
+    p = j / K
+    xstar = np.clip(quantile_two_sided_pareto(p, alpha=alpha, x_m=x_m), Xj, Xj1)
+    E_Xj = E_a_minus_X_plus(Xj, alpha, x_m)
+    E_Xj1 = E_a_minus_X_plus(Xj1, alpha, x_m)
+    E_xstar = E_a_minus_X_plus(xstar, alpha, x_m)
+    part_below = p * (xstar - Xj) - (E_xstar - E_Xj)          # integral of (p - F) on [Xj, xstar]
+    part_above = (E_Xj1 - E_xstar) - p * (Xj1 - xstar)        # integral of (F - p) on [xstar, Xj1]
+    inner = np.sum(part_below + part_above)
+    left_tail = E_a_minus_X_plus(x_sorted[0], alpha, x_m)[0]        # integral_{-inf}^{X_(1)} F
+    right_tail = E_a_minus_X_plus(-x_sorted[-1], alpha, x_m)[0]     # integral_{X_(K)}^{inf} (1-F)
+    return float(inner + left_tail + right_tail)
 
 
 def optimal_T(K, beta, alpha0, c0):
@@ -110,12 +140,11 @@ def run_coverage_experiment(K, T, alpha0, c0, n_reps, label, alpha_data=ALPHA_TR
     deliberately differ in Experiment 3 (testing shape/alpha0 misspecification)."""
     covered = 0
     r_list, w1_list = [], []
-    n_grid = GRID_POINTS_PER_K * K
     for _ in range(n_reps):
         x = sample_two_sided_pareto(K, alpha=alpha_data)
         x.sort()
         r, _ = radius(x, K, T, alpha0, c0, BETA)
-        w1 = true_w1(x, K, n_grid, alpha=alpha_data)
+        w1 = true_w1(x, K, alpha=alpha_data)
         covered += int(w1 <= r)
         r_list.append(r)
         w1_list.append(w1)
@@ -201,6 +230,29 @@ def main():
         "finite variance) where the empirical term alone already tracked the truth closely "
         "enough that even a wrong c0 (same shape) did not visibly break coverage at these "
         "sample sizes."
+    )
+
+    # --- Experiment 4: misspecification SWEEP. Fixes the assumed envelope (alpha0=2.5, c0=1.2,
+    #     T=5 -- literally the same "confident" construction from Experiment 1/3) and sweeps the
+    #     TRUE data-generating alpha_data from 1.5 down to 1.05, to map where coverage actually
+    #     collapses, rather than reporting a single (alpha_data=1.5) point as if it generalized.
+    #     Added after independent adversarial verification found the single-point Experiment 3
+    #     result ("still 100% coverage") does not generalize to more extreme mismatches. ---
+    alpha_data_grid = [1.5, 1.4, 1.3, 1.25, 1.2, 1.15, 1.1, 1.05]
+    K4, T4, n_reps4 = 2000, 5.0, 1500
+    alpha0_fixed, c0_fixed4 = ALPHA_TRUE, 1.2
+    exp4 = []
+    for ad in alpha_data_grid:
+        exp4.append(run_coverage_experiment(
+            K4, T4, alpha0_fixed, c0_fixed4, n_reps4,
+            f"sweep_alpha_data={ad}_assumed_alpha0={alpha0_fixed}_c0={c0_fixed4}",
+            alpha_data=ad))
+    out["experiment_4_misspecification_sweep"] = exp4
+    out["experiment_4_note"] = (
+        "Fixed assumed envelope (alpha0=2.5, c0=1.2, T=5, K=2000, beta=0.1) throughout; only "
+        "the TRUE data-generating alpha_data varies. Maps the actual coverage-collapse boundary "
+        "as the mismatch between assumed and true tail shape widens, rather than relying on the "
+        "single alpha_data=1.5 point tested in Experiment 3."
     )
 
     with open(RESULTS_PATH, "w") as f:

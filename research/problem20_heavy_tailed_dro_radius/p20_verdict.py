@@ -44,6 +44,11 @@ def main():
                  "margin_ratio": r["mean_radius_over_mean_true_W1"]}
                 for r in c["experiment_3_shape_alpha0_misspecification"]
             ],
+            "misspecification_sweep_alpha_data_vs_coverage": [
+                {"alpha_data": r["alpha_data"], "coverage": r["empirical_coverage"],
+                 "margin_ratio": r["mean_radius_over_mean_true_W1"]}
+                for r in c["experiment_4_misspecification_sweep"]
+            ],
             "optimal_T_rate_predicted": c["optimal_T_radius_rate"][
                 "predicted_exponent_-(alpha0-1)/(2*alpha0)"],
             "optimal_T_rate_empirical": c["optimal_T_radius_rate"][

@@ -36,12 +36,54 @@
       {
         "label": "matched_shape_control (alpha0=alpha_data=1.5, c0=0.819)",
         "coverage": 1.0,
-        "margin_ratio": 5.070111523601441
+        "margin_ratio": 4.577357348105086
       },
       {
         "label": "MISMATCHED_shape (alpha_data=1.5, assumed alpha0=2.5, c0=1.2)",
         "coverage": 1.0,
-        "margin_ratio": 2.7529929377012348
+        "margin_ratio": 2.485309789912796
+      }
+    ],
+    "misspecification_sweep_alpha_data_vs_coverage": [
+      {
+        "alpha_data": 1.5,
+        "coverage": 1.0,
+        "margin_ratio": 2.48325943516219
+      },
+      {
+        "alpha_data": 1.4,
+        "coverage": 1.0,
+        "margin_ratio": 2.1012085474483726
+      },
+      {
+        "alpha_data": 1.3,
+        "coverage": 1.0,
+        "margin_ratio": 1.471077295179525
+      },
+      {
+        "alpha_data": 1.25,
+        "coverage": 0.9813333333333333,
+        "margin_ratio": 1.4293612288471027
+      },
+      {
+        "alpha_data": 1.2,
+        "coverage": 0.894,
+        "margin_ratio": 1.2164678088717884
+      },
+      {
+        "alpha_data": 1.15,
+        "coverage": 0.534,
+        "margin_ratio": 1.0167850949997275
+      },
+      {
+        "alpha_data": 1.1,
+        "coverage": 0.024,
+        "margin_ratio": 0.7578841880068606
+      },
+      {
+        "alpha_data": 1.05,
+        "coverage": 0.0,
+        "margin_ratio": 0.6976072919435516
       }
     ],
     "optimal_T_rate_predicted": -0.3,
