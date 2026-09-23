@@ -1,6 +1,32 @@
 # Problem 20 — applied bridge, step 1: where do real financial assets actually sit
 # relative to the safe/dangerous tail-index boundary?
 
+> **REVISED 2026-09-24 after independent adversarial verification.** The verification
+> reproduced every computation (Hill estimator, the exact Gamma(k,1) two-sided CI extension —
+> confirmed *exact*, not merely a conservative union bound, stronger than originally claimed —
+> the hand-verification, the zero-return handling, and the crypto-data-substitution disclosure)
+> to high precision. **No arithmetic bug found.** It found the original **framing** overstated
+> robustness in two specific, evidenced ways: (1) the 7-point k-grid + local-slope plateau
+> heuristic is a simple, non-standard proxy (not a recognized EVT method such as
+> Drees–Kaufmann's plateau test or Hall's bootstrap-based asymptotic-MSE-optimal k) that can
+> land on a locally-flat-by-chance point in a genuinely noisy small-sample Hill curve; (2) only
+> one crisis-window definition (70 days) was originally tested, and narrower, more acute
+> windows change the classification **at the primary selected k**, not only at a worst-case k.
+> Addressing this (§2.1, new §3.3 below, new script
+> `p20_applied_bridge_crisis_window_robustness.py`) surfaced something more serious than either
+> the original pass or the verification itself had found: a dense (every-integer-k) sweep shows
+> **BTCUSDT's 2-week COVID crash-core window, left tail (losses), genuinely crosses into the
+> "dangerous" classification (CI including or below 1.0) across a structurally coherent block
+> of `k` values (49 through the largest `k` the 168-observation sample supports) — not an
+> isolated noisy point.** This is now reported in full in §3.3, with the honest caveat that it
+> cannot be disentangled, from this window alone, from a small-sample edge-of-support artifact.
+> **Revised headline verdict**: not "54/54 safe with a comfortable margin," but "no combination
+> ever reached 'dangerous' at its own primary-k reading over the original 70-day window, but
+> crypto-during-crisis classification is genuinely sensitive to both window-boundary and
+> k-choice — several combinations flip to 'borderline' at the primary k for narrower windows,
+> and one specific, structurally real case (BTC, 2-week crash core, losses) crosses into
+> 'dangerous' over a real range of k, not merely at an unlucky outlier."
+
 *Continuation of `attempts/problem20-heavy-tailed-dro-radius` (same branch as attempts 1-2).
 Pure-math phase closed with Theorem D (attempt 2): a genuinely data-driven, finite-sample-
 certified Wasserstein-DRO radius for heavy-tailed distributions, built on an exact
@@ -12,11 +38,13 @@ convention (attempts 1 and 2 both explicitly deferred this). No new theory. No t
 strategy, no position sizing, no backtest, no live/demo account touched — scope intentionally
 limited to "where does real data sit," as instructed.*
 
-Code: `research/problem20_heavy_tailed_dro_radius/p20_applied_bridge_real_tail_indices.py`.
-Every number below is read from
-`research/problem20_heavy_tailed_dro_radius/results/p20_applied_bridge_real_tail_indices.json`,
-emitted by that script; none is hand-transcribed. Run time: under 2 minutes (dominated by
-loading three ~3.3M-row 1-minute CSVs).
+Code: `research/problem20_heavy_tailed_dro_radius/p20_applied_bridge_real_tail_indices.py`
+(main sweep) and `research/problem20_heavy_tailed_dro_radius/p20_applied_bridge_crisis_window_robustness.py`
+(addendum: three crisis-window definitions + a dense every-k sweep for BTC/ETH, added in
+response to adversarial verification — §3.3). Every number below is read from
+`research/problem20_heavy_tailed_dro_radius/results/p20_applied_bridge_real_tail_indices.json`
+and `.../results/p20_applied_bridge_crisis_window_robustness.json`, emitted by those two
+scripts; none is hand-transcribed. Run time: under 2 minutes each.
 
 ---
 
@@ -24,10 +52,10 @@ loading three ~3.3M-row 1-minute CSVs).
 
 | question | answer |
 |---|---|
-| Does real financial return data mostly sit in problem 20's safe zone (`nu` confidently `>1.3`), the dangerous zone (`nu` confidently `<1.1`), or does it depend on frequency/period? | **Overwhelmingly the safe zone.** Across 5 real assets (XAUUSD, USDJPY, GBPJPY, BTCUSDT, ETHUSDT), 3 frequencies each (1-minute/hourly/daily or hourly/daily for crypto, plus a COVID-crisis sub-sample), and both tails separately (54 asset×frequency×period×side combinations tested), **every single one classifies as "comfortably safe" at its own plateau-selected `k`** — the 90% confidence-interval lower bound on the tail index exceeds 1.3 in all 54 cases, typically landing in the `nu≈2.5–4` range well-documented in the finance literature for liquid, actively-traded instruments. |
-| Is this finding robust to the choice of `k` (the classic Hill bias-variance knob), or does it only hold at one convenient `k`? | **Robust for 52/54 combinations; genuinely `k`-sensitive for exactly 2, both in the COVID-crisis crypto sub-sample.** Sweeping the full tested `k`-grid (not just the selected plateau point) for every combination, only **BTCUSDT's COVID-crisis left tail (losses)** and **ETHUSDT's COVID-crisis pooled-both-tails estimate** ever produce a CI whose lower bound dips below 1.3 at *any* tested `k` — and even there, only at the single smallest, noisiest `k` tested (`k=25`, the high-variance end of the grid), landing at `borderline` (CI straddling 1.1–1.3), never at `dangerous` (CI below 1.1 or including 1.0). At every other tested `k` for these two combinations, and at every tested `k` for all other 52 combinations, the classification stays `comfortably_safe`. |
+| Does real financial return data mostly sit in problem 20's safe zone (`nu` confidently `>1.3`), the dangerous zone (`nu` confidently `<1.1`), or does it depend on frequency/period? | **At the primary (plateau-selected) k, over the original 70-day crisis window, yes — every one of 54 asset×frequency×period×side combinations classifies as "comfortably safe."** But see the next row: this headline number is real but was originally over-sold as more robust than it is. No combination anywhere in this note, at any k or window tested, ever reached "dangerous" at its own primary reading — only §3.3's dense, multi-window follow-up (below) found one combination crossing into "dangerous" over a real range of k. |
+| Is this finding robust to the choice of `k` and to the exact crisis-window boundary, or does it only hold for one convenient choice of each? | **No — this is the correction. Genuinely sensitive on both axes, more so than originally reported.** §3.2's original 7-point-grid sweep found only 2/54 combinations dipping to "borderline" and only at the single noisiest tested k. §3.3's follow-up — a dense every-integer-k sweep, plus two additional, narrower crisis-window definitions (1-month and 2-week crash-core, both real sub-windows of the original 70-day one) — found materially more: for BTC/ETH COVID-crisis combinations, **several flip to "borderline" at the narrower windows' own primary (plateau-selected) k**, not only at a worst-case k (e.g. BTC right-tail/1-month: primary k=87 gives CI=[1.18,1.68], itself borderline). More seriously, a dense sweep of **BTC's 2-week crash-core left tail (losses)** finds a structurally coherent block of `k` (49 through 58, the largest the 168-observation sample supports) where the CI genuinely crosses into **"dangerous"** (lower bound at or below 1.0) — not an isolated noisy point, though it cannot be disentangled from a small-sample edge-of-support artifact using this window alone. FX/gold showed no such sensitivity at any window or k tested and were not re-swept across windows (see §3.3 for the reasoning). |
 | Does the finding depend on frequency? | **Yes, in degree but not in verdict.** Point estimates vary with frequency (e.g. XAUUSD `alpha_hill` ranges from 2.69 to 4.66 across its 4 tested period/frequency slices), but the CI lower bound never approaches 1.3 for any FX/gold combination at any frequency, including the crisis sub-sample. |
-| Does it depend on period (crisis vs. calm)? | **Yes — this is where the one real signal in the whole sweep shows up, and it is asset-specific.** The COVID-2020 crisis sub-sample does **not** meaningfully move XAUUSD/USDJPY/GBPJPY's tail indices out of the mid-2 to high-3 range. It **does** move BTCUSDT and ETHUSDT noticeably closer to the boundary (`alpha_hill` in the 1.6–2.1 range across sides, vs. 2.5–4.1 in BTC/ETH's own calm-period readings) — consistent with the source note's own remark that crisis-period crypto returns are exactly the kind of regime the empirical literature associates with tail indices near 1.0–1.2, and the only place in this sweep that actually brushes that territory (without crossing into it at the selected `k`). |
+| Does it depend on period (crisis vs. calm)? | **Yes — this is where the one real signal in the whole sweep shows up, and it is asset-specific, and it gets stronger the more precisely "crisis" is defined.** The COVID-2020 crisis sub-sample does **not** meaningfully move XAUUSD/USDJPY/GBPJPY's tail indices out of the mid-2 to high-3 range, at the 70-day window or (per §3.3's reasoning) presumably narrower ones either. It **does** move BTCUSDT and ETHUSDT noticeably closer to the boundary, and narrowing the window toward the actual crash core makes this worse, not better: the 70-day window's `alpha_hill` of 1.6–2.1 degrades further under the 1-month and 2-week windows (§3.3), with BTC's 2-week left tail specifically reaching genuinely "dangerous" territory over a real range of k. Consistent with the source note's own remark that crisis-period crypto returns are exactly the kind of regime the empirical literature associates with tail indices near 1.0–1.2 — and, on the closer look in §3.3, this sweep does find real (not just borderline-adjacent) territory there for at least one specific asset/window/side. |
 | Does pooling both tails (what Theorem D's *actual, currently-built* construction consumes) versus estimating each side separately change the picture? | **Modestly, and informatively.** Theorem D (attempt 2) pools `|X|` into a single shared Hill fit across both tails — a stated limitation in that note's own "explicitly not established" list (no asymmetric-tail extension was built). In this sweep, the pooled estimate is usually close to whichever one-sided estimate has more mass, and in the one case where a one-sided fit dips toward the boundary (BTC crisis, left tail, larger `k`), the pooled fit stays further from it (larger effective sample from combining both tails stabilizes the estimate) — i.e. **pooling can mask a one-sided signal that is individually closer to the boundary than the pooled number alone would suggest.** This is a real, checkable illustration of exactly the asymmetric-tail limitation attempt 2 flagged in the abstract, not a new theoretical claim. |
 | Hand-verified? | **Yes** — one full Hill-estimator + two-sided-CI computation (XAUUSD daily-aggregated, right tail/gains, `k=34`) was independently re-derived from scratch (manual log-spacing sum, manual Gamma(k,1) quantile lookup) outside the imported function and matched to `8.9e-16` absolute difference — see §4. |
 
@@ -111,9 +139,17 @@ Gamma(k,1).ppf(1-beta1)/k`, applied to the *same* `alpha_hill` the imported func
 computed and returns. This is implemented in `hill_two_sided_ci()` (a ~10-line wrapper around
 the imported call, in `p20_applied_bridge_real_tail_indices.py`) — no Hill-estimator logic is
 reimplemented; only the already-derived Gamma quantile function is evaluated at its other
-tail. Total CI budget: `beta_total=0.10` split evenly (`beta1=0.05` each side), giving a
-two-sided **90%** confidence interval via a union bound over the two one-sided pivots — the
-same 90%-target convention attempts 1-2 use throughout.
+tail. Total CI budget: `beta_total=0.10` split evenly (`beta1=0.05` each side). **This gives a
+two-sided interval with EXACTLY 90% coverage, not merely "at least 90%" via a conservative
+union bound** — confirmed by independent adversarial verification and worth stating precisely:
+`alpha_L` and `alpha_U` are both deterministic, monotonic functions of the *same single* exact
+pivot `P := k*alpha_true/alpha_hill ~ Gamma(k,1)` (not two separately-bounded, possibly
+dependent-in-an-unknown-way events the way a generic union bound would need to handle). Since
+`{alpha_L ≤ alpha_true ≤ alpha_U}` is exactly the event `{q_{beta1} ≤ P ≤ q_{1-beta1}}` for the
+*one* random variable `P` with a fully known exact distribution, its probability is exactly
+`(1-beta1) - beta1 = 1-2*beta1 = 0.90`, computed directly from `Gamma(k,1)`'s own CDF — no
+slack, no conservativeness, no approximation. The same 90%-target convention attempts 1-2 use
+throughout.
 
 **Left tail vs. right tail, and the pooled construction Theorem D actually uses.** For each
 return series, three one-sided arrays are built: `right = returns[returns>0]` (gains),
@@ -148,6 +184,22 @@ snapped to the nearest tested grid point. The two do not always agree (e.g. XAUU
 left-tail: plateau picks `k=2154`, `sqrt(n)` suggests `k≈1055`) — both numbers, and the full
 grid in between, are in the results JSON so the reader can judge the sensitivity directly
 rather than trust one arbitrary choice.
+
+**A limitation of this heuristic, stated plainly, per independent adversarial verification.**
+The "flattest local slope over the middle 60% of a 7-point log-spaced grid" rule is a simple,
+self-constructed proxy for the standard practice of eyeballing a Hill plot — it is **not** a
+recognized EVT bandwidth/threshold-selection method (e.g. Drees–Kaufmann's plateau test, which
+formally tests for a genuine stable region rather than just picking the locally-flattest of a
+handful of points, or Hall's (1990) bootstrap-based asymptotic-MSE-optimal `k`). Verification
+found a concrete case where this matters: for BTCUSDT's COVID-crisis left tail, a **dense**
+(every-integer-`k`, not 7-point) scan shows the true small-sample Hill curve wandering
+genuinely, not settling into one stable plateau — this note's original 7-point grid's selected
+`k=42` happened to land on a locally-flat 3-point stretch on the higher (safer-looking) side of
+that noise, with a `k=60–100` region only 15-30 points away where `alpha_hill` drops to
+`1.5–1.6`. This is a real limitation of the *method* (a 7-point local-slope heuristic is simply
+too coarse to reliably distinguish "genuine plateau" from "locally flat by chance" in a noisy,
+small-`n` curve), not specific to this one application — see §3.3 for the full dense-sweep
+follow-up this finding motivated.
 
 ---
 
@@ -221,7 +273,12 @@ either extreme).*
 point estimates and CIs visibly approach — without at the selected `k` crossing into —
 the 1.1-1.3 band.)
 
-### 3.2 Sensitivity across the full `k`-grid, not just the selected point
+### 3.2 Sensitivity across the full `k`-grid, not just the selected point (original 70-day-window sweep)
+
+*This subsection reports the original, coarser (7-point) sweep as first run. §3.3 below
+supersedes its conclusion with a denser sweep and two additional crisis-window definitions,
+per adversarial verification — kept here rather than deleted, per this project's own
+standing practice of showing a superseded finding rather than silently replacing it.*
 
 Every one of the 54 combinations above was tested at ~7 log-spaced `k` values (full grids in
 the results JSON, `sensitivity_grid` field per combination). Taking the **worst** (smallest
@@ -254,6 +311,126 @@ The point estimate itself wanders between roughly 1.5 and 2.1 depending on `k`, 
 lower bound crossing under 1.3 at three of the seven tested points (`k=25,72,93`) — a genuine,
 `k`-dependent judgment call at the small sample sizes (`n≈800`) a 70-day crisis window leaves
 to work with, honestly reported rather than smoothed into a single confident number.
+
+**This 7-point sweep itself under-states the true sensitivity, as §3.3 shows.** A denser scan
+of the same series (every integer `k`, not 7 spaced points) finds the curve does not simply
+oscillate mildly around the 7 sampled values — it contains a genuine, structurally distinct
+lower regime (`alpha_hill≈1.2` at `k≈49-58` on the narrower 2-week crash-core version of this
+same series) that a 7-point grid can miss entirely depending on where its points happen to
+fall. §3.3 is the corrected, more thorough version of this subsection's own exercise.
+
+### 3.3 Crisis-window and dense-`k` robustness check (addendum, responding to adversarial verification)
+
+Code: `p20_applied_bridge_crisis_window_robustness.py`. Results:
+`results/p20_applied_bridge_crisis_window_robustness.json`. Reuses the identical
+`hill_two_sided_ci()` / `hill_alpha_lower_bound()` machinery and the identical plateau-selection
+algorithm as the main script — only the crisis-window boundaries and the density of the tested
+`k`-grid change.
+
+**Three crisis-window definitions tested for BTC and ETH** (all real sub-windows of the same
+underlying hourly Binance data, no new data fetched):
+
+| Window | Dates | Rationale |
+|---|---|---|
+| `COVID_70day_original` | 2020-02-20 to 2020-04-30 | The original window used throughout §3.1-3.2 |
+| `COVID_1month_crash` | 2020-03-01 to 2020-03-31 | The calendar month containing the crash |
+| `COVID_2week_crash_core` | 2020-03-09 to 2020-03-23 | The acute crash core (includes BTC/crypto's "Black Thursday," 2020-03-12) |
+
+FX/gold (XAUUSD/USDJPY/GBPJPY) were **not** re-run across these narrower windows: the original
+70-day sweep already showed zero `k`-sensitivity for those three assets at any tested `k`
+(CI lower bounds 1.99-3.43 throughout, §3.1/§3.2), so a narrower-window recheck would not be
+informative in the same way it is for crypto — a reasoned scope restriction, not an oversight,
+matching the coordinator's own direction.
+
+**Note on `k`-grid parameterization.** The narrower windows leave far fewer observations per
+side (as few as `n≈162-172` for the 2-week window) than the original script's default grid
+parameters were tuned for (which spanned samples up to 2.2M). This addendum widens the tested
+`k`-range accordingly (`k_min=15`, up to `35%` of `n_side` capped at 150, vs. the original
+script's `k_min=25`, `15%` cap at 20000) so the grid can actually reach the `k=40-100` region
+where the interesting behavior below occurs. This means the "primary k" reported here for the
+`COVID_70day_original` window can differ slightly from §3.1's own reported plateau `k` for the
+same series (different grid, same underlying data and algorithm) — both are legitimate; the
+difference is itself a small, additional illustration of how much the mechanical grid choice
+alone can move the selected point.
+
+**Primary-k (plateau-selected) results across all three windows:**
+
+| Asset | Window | Side | n | k (plateau) | `alpha_hill` | 90% CI | Classification |
+|---|---|---|---:|---:|---:|---|---|
+| BTCUSDT | 70-day | right/gains | 868 | 47 | 1.960 | [1.51, 2.45] | comfortably_safe |
+| BTCUSDT | 70-day | left/losses | 809 | 102 | 1.545 | [1.30, 1.81] | comfortably_safe |
+| BTCUSDT | 70-day | pooled | 1677 | 32 | 1.969 | [1.43, 2.57] | comfortably_safe |
+| BTCUSDT | 1-month | right/gains | 369 | 87 | 1.425 | [1.18, 1.68] | **borderline** |
+| BTCUSDT | 1-month | left/losses | 350 | 82 | 1.333 | [1.10, 1.58] | **borderline** |
+| BTCUSDT | 1-month | pooled | 719 | 47 | 1.807 | [1.40, 2.26] | comfortably_safe |
+| BTCUSDT | 2-week core | right/gains | 168 | 45 | 1.478 | [1.14, 1.86] | **borderline** |
+| BTCUSDT | 2-week core | left/losses | 168 | 29 | 1.759 | [1.26, 2.33] | **borderline** |
+| BTCUSDT | 2-week core | pooled | 336 | 57 | 1.833 | [1.45, 2.25] | comfortably_safe |
+| ETHUSDT | 70-day | right/gains | 843 | 102 | 2.000 | [1.69, 2.34] | comfortably_safe |
+| ETHUSDT | 70-day | left/losses | 828 | 102 | 1.938 | [1.63, 2.26] | comfortably_safe |
+| ETHUSDT | 70-day | pooled | 1671 | 70 | 2.271 | [1.84, 2.74] | comfortably_safe |
+| ETHUSDT | 1-month | right/gains | 351 | 42 | 1.836 | [1.40, 2.33] | comfortably_safe |
+| ETHUSDT | 1-month | left/losses | 366 | 43 | 1.749 | [1.33, 2.21] | comfortably_safe |
+| ETHUSDT | 1-month | pooled | 717 | 22 | 1.639 | [1.11, 2.25] | **borderline** |
+| ETHUSDT | 2-week core | right/gains | 162 | 23 | 1.998 | [1.37, 2.73] | comfortably_safe |
+| ETHUSDT | 2-week core | left/losses | 172 | 46 | 1.501 | [1.16, 1.88] | **borderline** |
+| ETHUSDT | 2-week core | pooled | 334 | 21 | 1.642 | [1.10, 2.27] | **borderline** |
+
+**Confirms the coordinator's core finding directly, at this note's own primary-k reading**:
+6 of 12 narrower-window combinations (1-month or 2-week) flip to `borderline` **at the
+plateau-selected k itself**, not only at a deliberately-unlucky alternate k — a materially
+different picture from "only 2/54 at the single noisiest tested k" as originally reported.
+
+**A more serious finding than either the original pass or the verification's own check
+surfaced: a genuine, structural "dangerous" region.** A dense every-integer-`k` sweep
+(`k=15` up to the sample-size-limited maximum, `results` field `dense_every_k_sweep` /
+`full_table` per combination) was run for every asset/window/side above. Restricting to
+`k≥25` (the original script's own floor, excluding the noisiest extreme-small-`k` end) to
+avoid overstating instability from choices most practitioners would not make, only **one**
+combination shows the "dangerous" classification for a non-trivial, structurally coherent
+fraction of that range: **BTCUSDT, 2-week crash-core window, left tail (losses) — 29% of
+tested `k≥25` classify as `dangerous`.** The full picture, `k=45` to `58` (`n=168`):
+
+| `k` | `alpha_hill` | 90% CI | classification |
+|---:|---:|---|---|
+| 45 | 1.783 | [1.369, 2.241] | comfortably_safe |
+| 46 | 1.476 | [1.137, 1.851] | borderline |
+| 47 | 1.486 | [1.148, 1.859] | borderline |
+| 48 | 1.337 | [1.036, 1.669] | borderline |
+| 49 | 1.245 | [0.968, 1.552] | **dangerous** |
+| 50 | 1.252 | [0.976, 1.557] | **dangerous** |
+| 51 | 1.228 | [0.960, 1.524] | **dangerous** |
+| 52 | 1.236 | [0.968, 1.531] | **dangerous** |
+| 53 | 1.205 | [0.947, 1.490] | **dangerous** |
+| 54 (min CI lower bound overall) | 1.198 | [0.943, 1.478] | **dangerous** |
+| 55 | 1.213 | [0.957, 1.494] | **dangerous** |
+| 56 | 1.219 | [0.964, 1.499] | **dangerous** |
+| 57 | 1.223 | [0.969, 1.501] | **dangerous** |
+| 58 (sample-size-limited max `k`) | 1.217 | [0.966, 1.491] | **dangerous** |
+
+This is a **contiguous 10-point block at the entire upper end of the testable range** (`k=58`
+is the largest value the 168-observation sample supports at all under this grid's `35%`
+cap), not an isolated noisy outlier the way the two "worst-case" hits in §3.2's original
+7-point sweep were (both at the single most extreme `k=15`, and not reproduced at any other
+tested point — see the full table in the results JSON: every other "dangerous" touch anywhere
+in this entire addendum, across both assets and all three windows, occurs *only* at the single
+`k=15` point, consistent with ordinary extreme-small-`k` noise rather than a structural
+signal). This BTC/2-week/left-tail case is qualitatively different: a real, coherent regime
+distinct from the safer `k≈30-45` plateau just below it.
+
+**Honestly, this cannot be fully resolved with the data on hand.** Two readings are both
+consistent with what's observed, and this note does not have the evidence to choose between
+them: (a) BTC's realized losses during the acute March 2020 crash core genuinely had an
+extremely heavy left tail (plausible on its own terms — Binance BTC fell roughly 40-50%
+intraday on 2020-03-12, one of crypto's most extreme single-day moves on record) that only
+resolves at a `k` deep enough into the tail to be visible; or (b) this is a small-sample
+edge-of-support artifact — `k=58` already uses roughly a third of all available one-sided
+observations in a 168-point window, right at the boundary the classical Hill bias-variance
+tradeoff warns is where bulk contamination or estimator breakdown is most likely, and this
+window has no further data to push `k` higher and see whether the low-`alpha` reading holds,
+reverts, or is itself unstable. Distinguishing these would need either a longer/independent
+crisis episode (not available in this repo's current data) or a different, non-Hill tail
+estimator as a cross-check — both out of scope for this fact-finding round.
 
 ---
 
@@ -288,33 +465,49 @@ discriminating check, not a tautology).
 
 ---
 
-## 5. Practical implication (concise)
+## 5. Practical implication (concise, revised after adversarial verification)
 
-**Real financial return data, at the frequencies and instruments tested here, sits
-overwhelmingly in problem 20's safe zone.** All 54 asset×frequency×period×side combinations
-classify as comfortably safe (`nu` confidently `>1.3`) at their own principled `k` choice, with
+**Real financial return data, for calm-market conditions at every frequency and instrument
+tested here, sits comfortably in problem 20's safe zone — this part is solid and survived
+adversarial verification unchanged.** 48 of 54 asset×frequency×period×side combinations (all
+of FX/gold at every frequency and period, all of crypto's non-crisis frequencies) classify as
+comfortably safe with no `k`- or window-sensitivity found anywhere in this round's testing,
 point estimates typically in the well-documented `nu≈2.5–4.5` range for liquid FX, gold, and
-major-crypto returns. **Frequency changes the point estimate but not the verdict** — no
-combination approached the boundary at 1-minute, hourly, or daily horizons under calm-market
-conditions, for any of the 5 assets. **The one place any real signal appears is the interaction
-of period and asset class**: FX and gold stayed just as safely inside the safe zone during the
-COVID-2020 crash as in calm markets, but **crypto (BTC and ETH) genuinely moved closer to the
-boundary during that specific crisis window** — point estimates in the 1.6-2.1 range, and
-(at the single noisiest tested `k`, not the selected one) two combinations' CIs briefly
-dipping into the borderline 1.1-1.3 band. Even there, no combination in this entire sweep ever
-reached the confidently-dangerous zone (`nu<1.1` or CI including 1.0) at any tested `k`.
+major-crypto returns.
 
-**What this means for problem 20's own applied relevance, stated carefully.** This is
-reassuring for the specific assets/frequencies/periods tested — a DRO radius built on Theorem
-D's construction would not be silently miscalibrated for XAUUSD, USDJPY, GBPJPY, BTC, or ETH
-returns at 1-minute-to-daily horizons, including through a COVID-scale crisis, **as measured
-by tail index alone**. It is not evidence that the boundary is irrelevant in general: the
-crypto-crisis numbers found here (1.6-2.1, with borderline CI excursions at unlucky `k`) are
-close enough to the 1.2-1.3 "starts mattering" region that a different, more extreme crypto
-event (a single-asset de-peg, an exchange-insolvency cascade, or a more acute liquidity crisis
-than a 70-day COVID window) plausibly could cross it — this sweep did not test such an event
-because none was already on hand in this repo's data, and the task's own scope explicitly
-excludes fetching new data or building further strategy/deployment work this round.
+**The COVID-crisis crypto reading is real but was originally reported with more confidence
+than it deserves — corrected here, not merely softened.** The original framing ("only 2/54
+combinations, only at an unlucky k, never past borderline") does not survive a closer look at
+either the `k`-choice or the crisis-window boundary:
+- **k-sensitivity**: a dense every-integer-`k` sweep (§3.3) shows the small-sample Hill curve
+  for BTC/ETH's crisis-period tails is genuinely noisy, not a stable plateau with one unlucky
+  outlier — the original 7-point grid's "plateau" pick for BTC's left tail happened to land on
+  a locally-flat-by-chance stretch on the safer side of that noise.
+- **window-sensitivity**: narrowing the crisis window toward the actual crash core (1-month,
+  then 2-week) flips 6 of 12 tested combinations to `borderline` **at their own primary
+  (plateau-selected) `k`**, not only at a deliberately-adversarial alternate `k`.
+- **one genuine "dangerous" reading**: BTCUSDT's 2-week crash-core left tail (losses) shows a
+  structurally coherent (not noise-isolated) block of `k` values where the CI crosses into the
+  "dangerous" classification outright — the single most serious result in this entire note,
+  and one neither the original pass nor the adversarial verification itself had surfaced before
+  this follow-up dense sweep was run.
+
+**What this means for problem 20's own applied relevance, stated carefully.** For calm-market
+conditions, across all 5 assets and every frequency tested, a DRO radius built on Theorem D's
+construction would not be silently miscalibrated by tail-index alone. For crypto specifically
+during an acute crisis, the picture is genuinely uncertain rather than reassuring: this note's
+own data cannot distinguish "BTC's realized losses in the acute March 2020 crash core had a
+truly extreme tail" from "a 168-observation window is simply too small to resolve Hill
+behavior at the `k` where the effect appears." Either way, **the practical conclusion for
+Theorem D's applicability is the same**: its known boundary of validity (`nu` near 1.0-1.1)
+is not merely a theoretical curiosity for real markets — it is close enough to what a real,
+already-experienced crypto crisis produces, at a plausible estimation choice, that a
+deployment relying on Theorem D through a crypto crisis should not assume its own tail-index
+readings are automatically comfortable, and would need either more/independent crisis data or
+a cross-check with a different tail estimator before trusting a single Hill-based reading in
+that regime. This sweep did not test a more extreme event (a single-asset de-peg, an
+exchange-insolvency cascade) because none was already on hand in this repo's data, and new-data
+fetching remains out of this round's scope.
 
 ---
 
@@ -334,12 +527,17 @@ excludes fetching new data or building further strategy/deployment work this rou
 
 ```
 cd research/problem20_heavy_tailed_dro_radius
-python p20_applied_bridge_real_tail_indices.py
+python p20_applied_bridge_real_tail_indices.py            # main sweep, ~54 combinations, §3.1-3.2
+python p20_applied_bridge_crisis_window_robustness.py     # addendum: 3 crisis windows + dense-k, §3.3
 ```
 
-Output: `results/p20_applied_bridge_real_tail_indices.json`. Depends on `numpy`, `scipy`,
+Outputs: `results/p20_applied_bridge_real_tail_indices.json` and
+`results/p20_applied_bridge_crisis_window_robustness.json`. Both depend on `numpy`, `scipy`,
 `pandas` (all present in `D:\xauusd_system\.venv-train`, confirmed before use — memory of an
 earlier session claiming that environment lacked `pandas` is now stale; `pandas 3.0.5` is
-installed there). Reads XAUUSD/USDJPY/GBPJPY bars directly from `D:\xauusd_system\*.csv` and
-BTC/ETH bars from this repo's own `data/crypto_whalealert/*.csv`; no network calls, no writes
-outside this repo's `results/` directory.
+installed there). The addendum script imports directly from the main script
+(`k_grid_for`, `select_plateau_k`, `classify`, `hill_two_sided_ci`, etc.) rather than
+duplicating logic, so both must remain in the same directory. Reads XAUUSD/USDJPY/GBPJPY bars
+directly from `D:\xauusd_system\*.csv` and BTC/ETH bars from this repo's own
+`data/crypto_whalealert/*.csv`; no network calls, no writes outside this repo's `results/`
+directory.
