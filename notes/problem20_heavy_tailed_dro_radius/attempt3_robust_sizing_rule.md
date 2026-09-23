@@ -395,6 +395,37 @@ downside within the certified ambiguity ball (`-2.8e-3` to `-4.8e-3` per period)
 directly quantified illustration of the exact overfitting-to-a-lucky-sample danger that
 motivated building a robust version in the first place.
 
+**A scope caveat on every row of this table, stated plainly and not new math — a
+previously-scoped-out limitation of Theorem D itself, now made explicit exactly where a
+"real data" claim first gets attached to it in this thread.** All three of Theorem D's own
+building blocks (the exact Hill-Gamma pivot, Clopper-Pearson, DKW) require the `K1`/`K2`
+calibration draws to be i.i.d. Attempt 1 already scoped this out explicitly (§2: "the
+source paper's own Problem 1.a explicitly assumes the K calibration scores are i.i.d.";
+§6: "the extension to serially-dependent (non-i.i.d.) calibration scores... is completely
+unexplored here") — real financial return series are NOT i.i.d. (volatility clustering
+means consecutive extreme observations are dependent, effectively shrinking the sample's
+genuinely-independent tail information relative to its raw count `K2`), and neither this
+note nor the applied bridge's own note previously restated that caveat at the point of
+actually touching real data. It matters concretely here: §5.1-5.3's clean, `>=90%`-target
+coverage numbers were obtained by drawing i.i.d. samples and shuffling before splitting
+into `K1`/`K2` (`rng.shuffle(x_all)` in the code) — exactly the regime Theorem D's proof
+needs. `apply_sizing_rules_to_real_series` (§5.4, this section) does neither: it takes the
+`K1`+`K2` most recent observations in strict chronological order, with no shuffle and no
+stationarity check. So **the synthetic coverage validation in §5.1-5.3 does not actually
+exercise the splitting mode §5.4's real-data rows use**, and the two kinds of claim in this
+table need to stay separate: the table demonstrates that the FORMULAS (`kappa`, `f*`,
+`T*`, `V(f)`) compute correctly on real return numbers — confirmed, and independently
+re-verified from raw XAUUSD/BTC data by a separate implementation — but it does NOT
+demonstrate that the underlying `1-beta` probabilistic coverage guarantee actually holds
+at that same rate on real, serially-dependent data. "Sane sizes on real data" and
+"certified coverage on real data" are different claims; only the first is established by
+this table as it stands. This does not overturn anything proven above (§2-§3's composition
+proofs are about the i.i.d. setting Theorem D is stated for, and remain correct there); it
+means real-data deployment of either sizing rule would need Theorem D's own i.i.d.
+assumption addressed first (e.g. via a mixing-adjusted/block-bootstrap analogue of the
+DKW/Clopper-Pearson steps, or an explicit block-splitting scheme for `K1`/`K2` — neither
+attempted here, matching attempt 1's own "flagged, unattempted extension").
+
 ---
 
 ## 6. What is proven vs. what remains open
@@ -425,6 +456,14 @@ confirmed via an independent brute-force LP, then corrected and re-verified on a
 independent example.
 
 **Explicitly NOT established / left open:**
+- **The `1-beta` coverage guarantee is not established on real data** (see §5.4's own
+  caveat paragraph, added after independent adversarial verification flagged this): Theorem
+  D's three building blocks all require i.i.d. calibration draws (already scoped out in
+  attempt 1), real returns violate this via volatility clustering, and §5.4's real-data
+  application uses strict chronological (non-shuffled) splitting with no stationarity check
+  — a genuinely different regime from §5.1-5.3's i.i.d.-shuffled synthetic coverage tests.
+  The real-data table demonstrates the FORMULAS compute correctly on real numbers, not that
+  the probabilistic guarantee holds at that rate on real, serially-dependent data.
 - Neither rule extends the exact-Pareto-beyond-threshold restriction Theorem D itself
   needed; both inherit that restriction and its `nu~1.0-1.1` danger zone exactly, by
   direct, provable composition, not as a new assumption of this round's own.
@@ -453,10 +492,16 @@ independent example.
 ## 7. Honest assessment
 
 **Is this a genuine, usable addition to risk-sizing methodology?** For CVaR-DRO sizing:
-yes, with real substance — a provably-composed, LP-verified, finite-sample-certified
-formula that produces sane, differentiated position sizes on real XAUUSD/BTC data across a
-range of risk budgets and horizons, inheriting (not introducing new versions of) Theorem
-D's own precisely-known limitations. For DRO-Kelly: also a genuine, now-correctly-derived
+yes, with real substance, but stated as two SEPARATE claims, not one (per §5.4's own
+caveat): the formula itself is provably-composed and LP-verified — that part of the claim
+is unconditional. Its finite-sample `1-beta` COVERAGE guarantee is established rigorously
+for i.i.d. calibration draws (§2.3, §5.1), which real financial return series are not
+(volatility clustering, already scoped out in attempt 1, restated explicitly at §5.4 now
+that a real-data claim is actually being made). What IS demonstrated on real XAUUSD/BTC
+data is that the formula produces sane, differentiated position sizes across a range of
+risk budgets and horizons — a real, useful, and independently-adversarially-reproduced
+fact, but a narrower one than "certified coverage on real data," which remains open. For
+DRO-Kelly: also a genuine, now-correctly-derived
 result (after catching and fixing a real error in this attempt's own first pass), but its
 practical usefulness AS A SIZING TOOL is limited by its own honest verdict on every real
 series tested: bet approximately nothing. That verdict is itself a valuable, independently
@@ -466,8 +511,9 @@ actionable sizing guidance the way CVaR-DRO sizing does.
 
 **On the paper-trading question, stated explicitly per the task's own instruction (a
 decision point for the orchestrating session, not started here):** the CVaR-DRO sizing
-component itself clears a real verification bar this round (provable composition, LP
--verified formula, sane real-data behavior). But a sizing rule is a downstream multiplier
+component itself clears a real verification bar this round (provable composition and LP
+-verified formula in the i.i.d. setting Theorem D is proven for; sane, if not yet
+coverage-certified, behavior on real data — see §5.4's caveat). But a sizing rule is a downstream multiplier
 on an underlying trading decision, not a substitute for one — it answers "how much,"
 not "whether." This project's own standing, repeatedly-confirmed conclusion across many
 independent lines of evidence (FX universe sweep, actor-veto null result, HFM cost-basis
