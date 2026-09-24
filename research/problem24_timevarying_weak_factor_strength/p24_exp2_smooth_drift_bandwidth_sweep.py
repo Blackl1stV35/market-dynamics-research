@@ -1,4 +1,10 @@
 """
+NOTE (added after adversarial review; see the note, section 5 item 4): prediction (a) below
+("a d^gamma/T_eff threshold") and the "slope 2 after subtracting a floor" method in (c) were
+over-readings; p24_analysis1_first_principles.py replaces them with an exact first-principles
+decomposition (smoothing bias + deterministic idiosyncratic-noise bias + sqrt(2/T_eff)/log d
+sampling error). The raw results file is unchanged.
+
 Experiment 2 -- the central test. Factor 2's strength drifts smoothly and LINEARLY over
 time, alpha2(u) = 0.55 + 0.15*u for u in [0,1] (Lipschitz/Hoelder-1, slope=0.15). We
 estimate alpha2(u0=0.5) with the local (kernel-boxcar) estimator across a wide grid of
