@@ -1,4 +1,14 @@
 """
+CORRECTION NOTICE (2026-09-25).  The output of THIS script is gap-contaminated and its headline reading
+(second-factor strength ~0.8 in mid-2022..late-2023) is RETRACTED.  `panel.dropna(how="any")` below silently
+deletes 334 calendar days (five symbols -- FTT, CVC, LUNA, STRAX, QUICK -- have trading-history holes), so the
+1370 retained rows span 1703 calendar days and np.log(P[1:]/P[:-1]) turns the holes into multi-day "daily"
+returns (18, 311 and 8 days).  The 311-day row dominates the second singular direction (87% of its whole-sample
+sum of squares) and every window containing it reads ~0.80.  This script is left UNCHANGED so its stored JSON
+stays reproducible (p24_exp4b_gap_artefact_diagnostic.py reproduces it to 1e-11 and then corrects it); the
+"half_window" wording in the config below is also wrong: the window is 182 ROWS wide (half-width ~91 rows).
+See the "Corrections" section of the note.
+
 Experiment 4 -- applied bridge (descriptive only, no ground truth available; per this
 project's standing instruction, this does NOT validate or invalidate Theorem L1's rate --
 real alpha_j(t) paths are never known, so there is nothing to check the rate AGAINST. What

@@ -10,10 +10,15 @@ after Experiments 1–4 had finished and before Experiment 5 wrote a result; eve
 (all four surviving result files parse and match the console output recorded before the crash) and Experiment 5
 was re-run from scratch in a lighter form (see §8, item 8).*
 
-Code: `research/problem24_timevarying_weak_factor_strength/` (`p24_common.py`, `p24_exp1..exp6_*.py`,
-`p24_analysis1_first_principles.py`, `p24_analysis2_bias_lemma_checks.py`, `p24_make_tables.py`, `run_light.ps1`).
+Code: `research/problem24_timevarying_weak_factor_strength/` (`p24_common.py`, `p24_exp1..exp6_*.py`, `p24_exp4b_gap_artefact_diagnostic.py`, `p24_exp4b_xcheck_v2.py`
+(both added 2026-09-25, see Corrections), `p24_analysis1_first_principles.py`, `p24_analysis2_bias_lemma_checks.py`, `p24_make_tables.py`, `run_light.ps1`).
 Every number in §6–§7 is emitted by `p24_make_tables.py` from `results/*.json` (table text in
 `results/p24_tables.md`); none is hand-transcribed.
+
+> **CORRECTED 2026-09-25 — read the "Corrections" section (immediately below the citation box) first.** An independent referee found that
+> the real-data reading in §7 (and in the "Applied check" row of §0) was an artefact of a data-construction bug in Experiment 4. That
+> reading is **retracted**; §7 is rewritten, and §0, §8 and §10 carry labelled corrections. Everything in §4–§6 (theory and simulations) is
+> unaffected: none of it uses the real panel.
 
 > **Citation integrity (per project rule 3).** Author lists below were checked against structured metadata, not
 > memory: arXiv API (`export.arxiv.org/api/query`) for 2405.07294 (Weilin Chen, Clifford Lam), 2404.01546 (Bin Chen,
@@ -33,6 +38,44 @@ Every number in §6–§7 is emitted by `p24_make_tables.py` from `results/*.jso
 
 ---
 
+## Corrections (dated 2026-09-25; added after an independent referee's review; the original text elsewhere is amended only with labelled `[CORRECTED 2026-09-25]` tags)
+
+Each referee finding was checked independently before anything was changed (fresh code, `p24_exp4b_gap_artefact_diagnostic.py`, which first
+reproduces the stored Experiment 4 output to `1.3e-11` and then diagnoses and corrects it). Its numbers are in `results/p24_exp4b_gap_artefact_diagnostic.json`
+and `results/p24_tables.md`.
+
+**C1. The real-data reading of the 2026-09-24 draft is RETRACTED (referee finding: confirmed, with two numerical details that differ from the referee's report).**
+*Retracted claims:* (i) "second factor `≈ 0.8` across mid-2022 to late 2023, falling below `0.3` from 2024"; (ii) the "stress-period" reading of that plateau;
+(iii) "the qualitative pattern that motivated this problem"; (iv) the global (whole-sample) strengths `[0.869, 0.425, 0.251, 0.145]`; (v) the
+`0.05–0.30` post-2024 range as a *contrast* with a high plateau (the post-2024 values themselves are re-estimated below).
+*What was wrong.* Experiment 4 formed its panel as an inner join of dates over 169 symbols. Five of those symbols have holes in their daily history
+(missing calendar days in the CSVs: FTTUSDT 310, CVCUSDT 153, LUNAUSDT 17, STRAXUSDT 7, QUICKUSDT 3; I did not check why, a halt or delisting is the obvious candidate), so the
+join silently deleted 334 calendar days: the 1370 retained price rows span **1703 calendar days**, with gaps of **18** (2022-05-13→05-31), **311**
+(2022-11-15→2023-09-22) and **8** (2024-03-20→03-28) days. `log(P[1:]/P[:-1])` then turned each gap into one "daily" return. After standardisation the 311-day row
+has squared norm `12,801` against a median row of `92`, and its squared projection on the whole-sample second singular direction is `10,605`, i.e. **87.4% of that
+direction's whole-sample sum of squares comes from this single row** (the second direction is essentially the cross-section of that one 311-day return; its largest-magnitude loadings are
+QUICK, LAZIO, INJ, CFX, FET; only 0.09% of the row's squared norm is in the FTT column). Every 182-row window containing the row is therefore
+dominated by it: in those windows the row supplies 96–98% of the second direction's window sum of squares, which is why the value is flat at `0.796–0.801`
+(`log(10605/182)/log 169 ≈ 0.79`) in all of them.
+*Verification (mine, fresh code).* Exact reproduction of the stored windows (max abs difference `1.3e-11`); the corrected V2 panel's 51 windows were reproduced by a second implementation (`p24_exp4b_xcheck_v2.py`: different loader logic, eigendecomposition of the covariance instead of an SVD, pandas date windows) to `1.4e-15` (same agent, same data files); the referee's numbers `12,801 / 92 / 10,605` and `T=1369` return rows (1370 price rows) over `1703` calendar days reproduce.
+Leaving only that row out of the window sums (with the contaminated `Qhat` kept fixed) takes the direction-2 value from `0.796–0.801` to `0.179, 0.107, 0.100, 0.094, 0.022, 0.005, 0.011`
+in the seven affected windows; the window-rank-2 value goes to `0.526` (first window, where a *different* direction, the third, takes over) and then `0.230–0.085`. The first window free of the row
+(centre 2024-01-21) reads `0.13`. *Where I differ from the referee's report (details, not substance):* (a) I count **7** windows containing the row (centres 2022-08-19 … 2023-12-22 at 30-row steps), not 8;
+(b) the referee's "`0.09–0.18` after removal" matches the first four windows only; the last three go lower, as above. The finding itself is fully confirmed.
+*Not reported by the referee, found by my own check.* The other two gap rows are also spurious multi-day returns. The 18-day row (squared norm `3123`) supplies `31.7%` of the *third* direction's whole-sample sum of squares
+and is the largest single day, at `55–66%` of that direction's window sum of squares, in each of the five windows that contain it (centres 2022-04-04 … 2022-08-19); the early-2022 window-rank-2 values `0.50–0.52` in the retracted table
+(which are that third direction) were therefore also contaminated. The 8-day row (squared norm `1859`) has no comparable influence (`≤ 1.2%` of any direction's whole-sample sum of squares).
+*What the corrected runs show* (details in the rewritten §7): on two gap-free panels (V1: 169 symbols, the 3 gap-spanning returns dropped; V2: the 164 complete-history symbols, 1703 consecutive daily returns,
+no gap by construction) everything re-estimated, the global strengths are `[0.878, 0.258, 0.153, 0.126]` (V1) and `[0.876, 0.271, 0.142, 0.120]` (V2), and the window-rank-2 strength never exceeds
+`0.46` (V1) / `0.51` (V2); there is **no plateau near `0.8`**. Consequently the statement that the second factor was "comparable in strength to the first" in a "stress period" has no support in this panel.
+**C2. Mislabelled window width (my own check, not a referee finding).** §7 and the table caption said "local windows of half-width 182 days". The code uses `h = 0.5·182/T` in rescaled time, i.e. a window **182 rows wide (half-width ≈ 91)**;
+the JSON field `T_eff = 182` was right, the words were wrong. Corrected in §7 and in the `p24_make_tables.py` caption; the Experiment 4 script now carries a header notice (its behaviour is deliberately unchanged so its stored JSON stays reproducible).
+**C3. Caveat list of §7 was incomplete.** Caveat (g) covered a discrete regime change inside a window but not (h) data-construction integrity (calendar continuity of an inner-joined panel), nor (i) the fragility of a whole-sample-SVD `Qhat` to a
+single observation, nor (j) single-day dominance that *remains* in gap-free windows. All three are now in §7. Lesson recorded: the whole-sample second direction was an outlier row, so a plateau *identical across windows* should have been read as a single-observation fingerprint at the time.
+**C4. Effect on the rest of the note.** No effect on the *results* of §1–§6 and §9 (theory and simulations do not use the real panel; the §5 bullet about the first data loader is amended only to record that its fix was insufficient), and none on the status of Theorem L1 (see the amended §8 item 5: a referee's review of this note does not upgrade L1's status). Amended, with tags: §0 ("Applied check"), §5 (last "smaller items" bullet), §7 (rewritten), §8 (items 5 and 7 amended; new item 9 = round 4), §10 (last row).
+
+---
+
 ## 0. Verdict, stated first
 
 | question | answer |
@@ -42,7 +85,7 @@ Every number in §6–§7 is emitted by `p24_make_tables.py` from `results/*.jso
 | Can smoothness of `alpha(t)` improve the rate? | **No (Prop. 3 + Cor.).** `1/log d` is unbeatable by *any* estimator over the unknown-scale class (a two-point observational-equivalence argument that is uniform in `u0`, `T`, `h`, `beta`). Regularity `beta` only enters the *required sample size*, through a `(log d)^(1/beta)` factor. This is the honest content of "the classical bias–variance bandwidth trade-off degenerates". |
 | Smoothing bias? | **Exact, elementary, and not what my first draft said.** Bias Lemma (Prop. 1): `|B| <= L h^beta + kappa/log d`, unconditionally and sharp on a cusp. Linear ramp + symmetric window: `B = (1/theta) log(sinh(theta s h)/(theta s h))`, `theta = log d` (Prop. 2) — quadratic `theta s^2 h^2/6` only while `theta s h <~ 1`, and **first order `s h` at fixed `h` as `d -> infinity`**. Exponential sensitivity `d^alpha` makes the estimator log-mean-exp-dominated by the *stronger* end of the window (step function: `0.775`, not the naive midpoint `0.70`, predicted to 3 digits). |
 | Verification | Round 1 (fresh-notation re-derivation + independent deterministic checks, `analysis2`), round 2 (fresh code, RNG family and seeds, `exp5`), round 3 bonus (`exp6`, asymmetric window and non-smooth path) plus a first-principles re-prediction of Exps 2–3 (`analysis1`). They caught **four errors in my own first draft** (§5) and **one implicit step in the source paper's proof** (§4, Assumption R). |
-| Applied check | A real large-`N` panel exists (`data/crypto_xsec_vision`, 663 Binance spot pairs, daily; 169 symbols survive a common-history filter, 1369 days). The local estimator gives stable output and a striking *descriptive* pattern (2nd factor near `0.8` in mid-2022–late-2023, `<0.3` from 2024). **Not** a test of the theorem; several assumptions are visibly violated there (§7). |
+| Applied check | A real large-`N` panel exists (`data/crypto_xsec_vision`, 663 Binance spot pairs, daily; 169 symbols survive a common-history filter). **[CORRECTED 2026-09-25]** The 2026-09-24 text here reported "a striking descriptive pattern (2nd factor near `0.8` in mid-2022–late-2023, `<0.3` from 2024)" on 1369 days. **That pattern is RETRACTED: it was a single-observation artefact of a 311-day hole in the inner-joined panel (Corrections C1).** On gap-free panels (V1: 169 symbols, 3 gap-spanning returns dropped; V2: 164 complete-history symbols, 1703 consecutive daily returns) the window-rank-2 strength stays within `0.06–0.51` (V2; `0.07–0.46` V1) with no plateau near `0.8`, and several windows are dominated by a single day. Levels are identified only to `≈ 1/log d ≈ 0.2`; no regime claim is made. **Not** a test of the theorem; several assumptions are visibly violated there (§7). |
 | Not done / open | Matching lower bound for the *sampling* part; removing the conservative local rate condition (numerics say it is not binding in the fixed-`Q` design); drifting loading directions `Q(u)`; crossing strength paths; the faster known-constant regime (Chen–Lam Thm 2); data-driven bandwidth; the latent-factor analogue of Massacci's stability test. §9. |
 
 ---
@@ -191,7 +234,7 @@ consistent with exp5's deterministic agreement, untested as a theorem).
    bias common to both, so the comparison only shows no localisation cost above `≈0.0005`; (c) "slope 2.08 after subtracting a floor" — a crude estimator of a quantity Prop. 2a gives exactly
    (analytic slope 1.9966).
 Smaller items: the first real-data loader (`min_rows >= 1500` then a global inner join) silently admitted symbols with 1500+ rows from non-overlapping histories and left 227 days —
-replaced by a start-date/still-listed filter (169 symbols, 1369 days); Exp 1's first configuration was so easy that no structure showed, and after hardening it the plateau/upturn
+replaced by a start-date/still-listed filter (169 symbols, 1369 days) **[CORRECTED 2026-09-25: this replacement was itself insufficient — it kept the inner join of dates, which is not calendar-continuous when some symbols have trading-history holes; the resulting 311-day/18-day/8-day "daily" returns invalidated the real-data reading (Corrections C1)]**; Exp 1's first configuration was so easy that no structure showed, and after hardening it the plateau/upturn
 at large `d` (below) is what is reported, not a "`1/log d` replication".
 
 ## 6. Numerical validation (all figures from `results/*.json`)
@@ -227,24 +270,41 @@ Cusp path (`beta = 1/2`) at `u0 = 0.5`, `h = 0.02, 0.05, 0.10, 0.20`: `0.0315, 0
 **Analysis 2 (deterministic, fresh code).** 4000 random Hölder-envelope paths: 0 violations of the sandwich (but note the random paths average out and sit far from the bound — max slack `-0.0057` — so this is weak evidence; the cusp/tightness test above is the strong one).
 Closed form vs brute-force window sums: max relative error `5.0e-6` (discretisation), including `d` up to `1e150`, where `B = 0.1219` approaches `s h = 0.135` as Prop. 2a says.
 
-## 7. Applied bridge (real data; descriptive only)
+## 7. Applied bridge (real data; descriptive only) — **[REWRITTEN 2026-09-25; the 2026-09-24 reading is retracted, see Corrections C1]**
 
 *Feasibility, checked honestly:* `D:/xauusd_system/data` holds two `.npz` training buffers only (no cross-section); the CFTC COT material found is a single gold series (`xauusd_system/research/cnn_lstm_attention/cot_gold_*`); `market-dynamics-research/data` has two smaller crypto sets (`realpair_spot`, 58 hourly series; `pinnedpair`, 67 files) and no equity or FX-universe panel (directory listing plus a name search; not an exhaustive filesystem search). The one real large-`N` panel is
-`D:/market-dynamics-research/data/crypto_xsec_vision/spot_1d`, with **663** Binance USDT spot pairs (daily bars, 2017–2026). Filter: listed by 2022-01-01 and still listed at the panel end, inner join of dates → **`d = 169`, `T = 1369`** log returns
-(2022-01-02..2026-08-31), each column standardised, top `r = 4` directions from the whole-sample SVD, local windows of half-width 182 days stepped by 30 days (`T_eff = 182`).
-Global (whole-sample) `alphahat`: `[0.869, 0.425, 0.251, 0.145]`. Local `alphahat`, descending (window centre → top 4):
+`D:/market-dynamics-research/data/crypto_xsec_vision/spot_1d`, with **663** Binance USDT spot pairs (daily bars, 2017–2026). Filter: listed by 2022-01-01 and still listed at the panel end → 169 symbols.
 
-| window centre | `alphahat` |
-|---|---|
-| 2022-04-04 | 0.984, 0.503, 0.230, 0.147 |
-| 2022-08-19 | 0.994, 0.801, 0.536, 0.258 |
-| 2023-10-23 | 0.862, 0.796, 0.215, 0.123 |
-| 2024-02-20 | 0.850, 0.119, 0.034, 0.000 |
-| 2024-10-24 | 0.890, 0.304, 0.185, 0.019 |
-| 2025-06-21 | 0.817, 0.149, 0.050, −0.049 |
-| 2026-02-16 | 0.744, 0.061, 0.053, −0.071 |
+**Panel construction (corrected).** The 2026-09-24 draft then took an *inner join of dates* (`d = 169`, `T = 1369`), which is **not calendar-continuous**: five symbols have holes in their daily history (missing calendar days: FTTUSDT 310, CVCUSDT 153, LUNAUSDT 17, STRAXUSDT 7, QUICKUSDT 3), the 1370 retained rows span 1703 calendar days, and three returns span 18, 311 and 8 days. Two corrected panels are used, each **fully re-estimated** (standardisation, whole-sample SVD, windows):
+**V1** = the same 169 symbols with the 3 gap-spanning returns dropped (`T = 1366`); **V2** = the 164 symbols with complete history (the five above dropped), `T = 1703` consecutive daily returns 2022-01-02..2026-08-31, gap-free by construction (asserted in the code).
+Common to both: each column standardised over the whole sample, top `r = 4` directions from the whole-sample SVD (fixed `Qhat`), windows = the returns falling in a **182-calendar-day window** (centre ± 91 days; *not* "half-width 182 days" as the earlier draft said, Corrections C2), centres every 30 days; V1 skips a window with fewer than 146 returns (14 of 51 windows, all near the 311-day hole; the threshold was fixed before looking at results).
+Global (whole-sample) `alphahat`, top 4: V1 `[0.878, 0.258, 0.153, 0.126]`, V2 `[0.876, 0.271, 0.142, 0.120]` (the retracted panel: `[0.869, 0.425, 0.251, 0.145]`; `log d = 5.10` for V2). Local `alphahat`, descending, V2, every 3rd window (all windows, V1 and the by-direction values: `results/p24_exp4b_gap_artefact_diagnostic.json`; table text in `results/p24_tables.md`); the last column is the largest share that a *single day* contributes to any of the four directions' window sum of squares:
 
-The second factor's estimated strength is ≈0.8 (comparable to the first) across the 2022-mid–2023 stress period and falls to ≈0.05–0.30 from 2024 — the qualitative pattern that motivated this problem. **What this does *not* show:** (a) no ground truth, so nothing tests the rate; (b) `log d = 5.13`, so `1/log d ≈ 0.19` — *levels* are only identified to that scale (Prop. 3); the swings are several times larger, and *contrasts* are the more trustworthy object (conjecture C2); (c) returns are heavy-tailed and dependent, (V2/V3) fail; (d) a fixed `Qhat` is a strong assumption for crypto (the second direction is a *fixed* direction, not a period-specific second eigenvector); (e) `alphahat ≈ 0` means "indistinguishable from idiosyncratic scale" (standardised returns), and small negative values are estimation noise around that floor; (f) the economic identity of the factor was not examined; (g) a 6-month window contains a *discrete* market-regime change more often than a smooth drift — Exp 3's step-function behaviour (log-mean-exp domination by the stronger side) applies. Illustration and motivation only.
+| window centre | T_eff | `alphahat` (top 4, descending) | largest single-day share |
+|---|---|---|---|
+| 2022-04-03 | 182 | 1.015, 0.466, 0.211, 0.176 | 0.23 |
+| 2022-07-02 | 182 | 0.995, 0.505, 0.194, 0.176 | 0.19 |
+| 2022-09-30 | 182 | 0.887, 0.405, 0.103, 0.060 | 0.18 |
+| 2022-12-29 | 182 | 0.897, 0.282, 0.095, 0.060 | 0.17 |
+| 2023-03-29 | 182 | 0.831, 0.207, 0.016, −0.001 | 0.18 |
+| 2023-06-27 | 182 | 0.727, 0.212, −0.003, −0.033 | 0.18 |
+| 2023-09-25 | 182 | 0.710, 0.080, 0.049, 0.028 | 0.13 |
+| 2023-12-24 | 182 | 0.799, 0.143, 0.099, 0.058 | 0.11 |
+| 2024-03-23 | 182 | 0.868, 0.179, 0.150, 0.059 | 0.13 |
+| 2024-06-21 | 182 | 0.871, 0.105, 0.061, 0.060 | 0.14 |
+| 2024-09-19 | 182 | 0.897, 0.365, 0.262, 0.206 | 0.62 |
+| 2024-12-18 | 182 | 0.940, 0.376, 0.300, 0.231 | 0.59 |
+| 2025-03-18 | 182 | 0.913, 0.178, 0.117, 0.106 | 0.20 |
+| 2025-06-16 | 182 | 0.844, 0.240, 0.057, 0.023 | 0.12 |
+| 2025-09-14 | 182 | 0.894, 0.221, 0.133, 0.035 | 0.28 |
+| 2025-12-13 | 182 | 0.896, 0.149, 0.148, 0.077 | 0.28 |
+| 2026-03-13 | 182 | 0.780, 0.111, 0.078, 0.071 | 0.23 |
+
+**What the corrected runs show, and no more.** Across all windows the window-rank-2 strength is `0.056–0.513` (V2) and `0.071–0.461` (V1): there is **no plateau near `0.8`** and no window in which the second factor is comparable to the first (rank-1 minus rank-2: min `0.470`, median `0.620`, max `0.767` in V2; `0.509 / 0.638 / 0.769` in V1). Descriptively, V2's rank-2 value is `≈0.47–0.51` in the windows centred April–early August 2022, `≈0.28–0.42` from late August 2022 to January 2023, `≈0.06–0.22` from February to November 2023, and `≈0.10–0.26` in most 2024–2026 windows, with a bump to `0.36–0.38` in the six windows centred 2024-09-19..2025-02-16 (and `0.23–0.26` around July–August 2024). **Two reasons this is not a regime finding:** (1) the rank-1 value moves with it (range `0.674–1.015`, Pearson correlation of rank-1 and rank-2 across V2's windows `0.794`; `0.809` in V1), so much of the variation looks like a common *level* component, which the global standardisation would produce if market-wide volatility changes (the rank-1 values slightly above 1 in early 2022 are at least consistent with this: a window's variance along a fixed direction can exceed the whole-sample average) — *conjectured, not tested*; (2) the bump and several other windows are single-day driven (below). So I make **no** claim about time variation of the second factor's strength in this panel; the descriptive contrast with the retracted reading is only that the plateau is gone.
+
+**Retracted 2026-09-24 reading, kept for the record (do not cite).** "The second factor's estimated strength is ≈0.8 (comparable to the first) across the 2022-mid–2023 stress period and falls to ≈0.05–0.30 from 2024 — the qualitative pattern that motivated this problem", on the gap-contaminated panel: global `[0.869, 0.425, 0.251, 0.145]`; windows (row-based, 182 rows) 2022-04-04 `0.984, 0.503, 0.230, 0.147`; 2022-08-19 `0.994, 0.801, 0.536, 0.258`; 2023-10-23 `0.862, 0.796, 0.215, 0.123`; 2024-02-20 `0.850, 0.119, 0.034, 0.000`; 2024-10-24 `0.890, 0.304, 0.185, 0.019`; 2025-06-21 `0.817, 0.149, 0.050, −0.049`; 2026-02-16 `0.744, 0.061, 0.053, −0.071`. Its `≈0.8` plateau is the 311-day row (Corrections C1).
+
+**What this does *not* show:** (a) no ground truth, so nothing tests the rate; (b) `log d = 5.10`, so `1/log d ≈ 0.2` — *levels* are only identified to that scale (Prop. 3); the corrected rank-2 range (`≈0.06–0.51`) is only about 2–2.5 times that scale, and *contrasts* are the more trustworthy object (conjecture C2) [the 2026-09-24 draft said "the swings are several times larger"; that referred to the artefact and is withdrawn]; (c) returns are heavy-tailed and dependent, (V2/V3) fail; (d) a fixed `Qhat` is a strong assumption for crypto (the second direction is a *fixed* direction, not a period-specific second eigenvector); (e) `alphahat ≈ 0` means "indistinguishable from idiosyncratic scale" (standardised returns), and small negative values are estimation noise around that floor; (f) the economic identity of the factor was not examined; (g) a 6-month window contains a *discrete* market-regime change more often than a smooth drift — Exp 3's step-function behaviour (log-mean-exp domination by the stronger side) applies. **Added 2026-09-25:** (h) *data integrity*: a panel built by inner-joining dates is not calendar-continuous when any symbol has a trading-history hole, and every return computed across a hole is a multi-day return; this is what produced the retracted reading, and the fix used here (V1 drops those returns, V2 drops the symbols) is not the only possible one; V2 also removes FTT, LUNA and other symbols whose collapse/halts are themselves part of the 2022 events, so V2's universe is conditioned on complete history (a survivorship-type restriction that the "still listed at the panel end" filter already imposed); (i) *robustness of the fixed `Qhat`*: the whole-sample SVD is not robust to a single observation, and the retracted second direction *was* one observation (87.4% of its whole-sample sum of squares); the corrected panels are much less extreme (largest row squared norm over the median row: `139` in the retracted panel, `65` in V2, `63` in V1) but not free of it; (j) *single-day dominance remains* in the gap-free panels: in V2 the largest single-day share of some direction's window sum of squares exceeds `0.30` in 8 of 51 windows (up to `0.62`), and the single largest day for the third direction is 2024-12-03 (`20.7%` of that direction's whole-sample sum of squares) while the second direction's is 2022-05-11 (`6.5%`); the largest row squared norms in V2 are on 2022-05-11, 2025-10-10, 2022-11-09, 2022-05-09, 2024-12-09 and 2022-11-10, all with a strongly negative (or, for 2022-11-10, positive) mean standardised return; I did not verify these dates against any external event record, and no economic interpretation is offered; (k) window-rank ordering sorts the four fixed-direction values, so "rank-2" is not one fixed direction across windows (the by-direction values are in the JSON). Illustration only; nothing here motivates or supports Theorem L1.
 
 ## 8. Adversarial verification log
 
@@ -252,8 +312,9 @@ The second factor's estimated strength is ≈0.8 (comparable to the first) acros
 2. **Round 2 — fresh code, RNG family (Philox vs the default in Exps 1–3), seeds, precision (float32) and DGP parameters (`exp5`).** Designed to *refute* the corrected `log d` dependence (and thereby to confirm or refute the first-draft claim): the wrong claim predicts a flat/declining `0.003–0.004`, the corrected one `0.018–0.025`; the data gave `0.017–0.025`. Survived.
 3. **Round 3 (bonus) — asymmetric window and a non-differentiable path (`exp6`);** first-order behaviour and slope `≈0.5` observed as Prop. 1 says. Survived. `analysis1` re-predicted Exps 2–3 from first principles without any simulation: exact at the jump (`0.7753`), close (factor ≈1.3) elsewhere → errors 4(a–c).
 4. **What round-3 style checks did *not* refute but could not reach:** the stochastic part of Theorem L1 is a proof adaptation; the numerics test bias laws and rate *ranges*, not the `O_p` constants or the (V3)–(V5) conditions themselves (the fixed-`Q` numerics suggest the local `d^gamma/T_eff` condition is *not* binding; see §9, item 2).
-5. **Independence caveat.** The three "rounds" were run by the same agent; only the RNG family, seeds, code path and precision differ. Round 1's fresh-notation derivation and `analysis2` are the closest to an independent proof check. A human/second-model referee has not seen Theorem L1's adaptation.
-6. Citation check: §0 box. 7. `exp1–4` result files re-validated after the crash. 8. `exp5`'s first draft (d up to 13500, `T = 20000`, float64 ≈ 2.2 GB) was never run to completion (the crash), and could not be afforded on a shared machine; the reported `exp5` is the lighter float32 rewrite (≤ 130 MB), with a steeper ramp and smaller `sigma_e` chosen *before* looking at results so the smoothing bias exceeds noise.
+5. **Independence caveat.** The three "rounds" were run by the same agent; only the RNG family, seeds, code path and precision differ. Round 1's fresh-notation derivation and `analysis2` are the closest to an independent proof check. A human/second-model referee has not seen Theorem L1's adaptation. **[AMENDED 2026-09-25]** An independent referee has since reviewed this note; the only *material* finding relayed to me concerned §7 (the data-gap artefact, Corrections C1). I have no record that the referee re-derived the adaptation behind Theorem L1, so **L1's status is unchanged** (still "proved by adaptation, not independently referee-checked"); a referee's review that found an error elsewhere is not evidence about L1 either way.
+6. Citation check: §0 box. 7. `exp1–4` result files re-validated after the crash **[CORRECTED 2026-09-25: that re-validation only confirmed that the stored JSON matched the console output recorded before the crash, i.e. file integrity; it could not detect that Experiment 4's panel was not calendar-continuous. Experiment 4's content is retracted, Corrections C1; exp1–3 are simulations and unaffected]**. 8. `exp5`'s first draft (d up to 13500, `T = 20000`, float64 ≈ 2.2 GB) was never run to completion (the crash), and could not be afforded on a shared machine; the reported `exp5` is the lighter float32 rewrite (≤ 130 MB), with a steeper ramp and smaller `sigma_e` chosen *before* looking at results so the smoothing bias exceeds noise.
+9. **Round 4 (added 2026-09-25) — independent referee, then my own re-check of its finding.** *What it found:* the real-data reading in §7 is a single-observation artefact of a 311-day hole in the inner-joined panel — the one place where none of rounds 1–3 looked, since they were aimed at the theory and the simulations (the note's own §7 already said the section was descriptive only, but it still reported the pattern as "the qualitative pattern that motivated this problem"). *Outcome:* finding confirmed; claim retracted; two small differences from the referee's numbers, one extra affected direction (the 18-day row / third direction), one extra mislabel (window width) and three extra caveats found and recorded in Corrections C1–C3; corrected runs (`p24_exp4b_gap_artefact_diagnostic.py`, whose V0 branch reproduces the retracted output to `1.3e-11` before changing anything); status of Theorem L1 and of §4–§6 unchanged. *Independence caveat for the correction itself:* the re-check and the corrected runs were done by the same agent that wrote the note (fresh code, no shared code path with `p24_common.py`/Experiment 4, but not a second referee); the corrected §7 makes no substantive claim beyond the numbers in the JSON, plus statements explicitly labelled conjectured/untested.
 
 ## 9. Honest residue and open questions
 
@@ -280,4 +341,4 @@ The second factor's estimated strength is ≈0.8 (comparable to the first) acros
 | Local rate condition is unnecessary in the fixed-`Q` design | **Conjecture**, numerically suggestive |
 | Contrasts identified beyond `1/log d` under constant `C` | **Conjecture** |
 | Drifting `Q(u)`; crossing paths; known-`C` faster rates; inference | **Open / not attempted** |
-| Crypto-panel time variation | **Descriptive illustration only** |
+| Crypto-panel time variation | **[CORRECTED 2026-09-25]** The 2026-09-24 reading (2nd factor `≈0.8` in mid-2022–late-2023) is **RETRACTED — a data-gap artefact** (Corrections C1). On gap-free panels: no plateau near `0.8`, window-rank-2 `≈0.06–0.51`, partly common level movement and single-day-driven windows; **no claim of time variation is made**; descriptive only, not a test of anything |
