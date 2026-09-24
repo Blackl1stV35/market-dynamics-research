@@ -8,9 +8,66 @@ regime-adaptive regret for heavy-tailed piecewise-stationary bandits"). Code and
 `p27_summary_2026-09-25.png`). Numbers are read from those JSON/log files; the only hand arithmetic is in Sections 5.4 and 6,
 labelled as such.*
 
-*Verification status: self-verified only (Section 10: two required adversarial rounds, plus one MC re-check that caught a real
-bug in my own experiment). No independent referee has read this note yet. Three early hypotheses of mine were wrong and are
-retracted in Section 10 (C2, C3, C5).*
+*Verification status: **self-verified, then independently refereed once** (Section 10: two required adversarial rounds, plus one
+MC re-check that caught a real bug in my own experiment; then one independent referee round on 2026-09-25, verdict
+MINOR_ISSUES, no material findings, see Section R). The referee did NOT re-run the author's Monte Carlo, pooling DP or LP, did
+not re-derive BB1, and did not read the theorem statements of the closest prior papers beyond abstracts and this note's
+quotations (full list in Section R.3). Three early hypotheses of mine were wrong and are retracted in Section 10 (C2, C3, C5).
+Edits made in response to the referee are tagged `[REFEREE 2026-09-25]` throughout; none alters Theorem 1, Theorem 2, a proof
+or a number that was already in the note, but three of them NARROW a stated scope (the Corollary's `T`-range, the XAUUSD
+real-data headline, the reach of the pooling-DP certificate), and Section R says so. Two other-than-referee additions of mine
+are labelled as such (the XAU Hill-heterogeneity sensitivity and the reproducible script).*
+
+---
+
+## R. Independent referee round (2026-09-25)
+
+Inserted after the referee's report; the numbered sections below are unchanged. Everything tagged `[REFEREE 2026-09-25]` elsewhere
+in the note traces back to this section.
+
+### R.1 Verdict and what the referee did
+
+Verdict **MINOR_ISSUES**. The referee could not refute any stated theorem, rate or conclusion. **Material findings: none. Minor
+findings: four** (below). The referee re-derived Theorem 1(a), Theorem 1(b) (Lemma B1) and Theorem 2 by hand in fresh notation and
+found the proofs valid with the constants as stated; ran fresh code for a pure explore-`n`-then-commit learner against the whole
+`p`-family (`F/T^d = 0.33-0.36`, `F/(c_a T^d) = 7.1-9.1` for `T = 1e3..1e7`, consistent with this note's `6.9-8.7x`); checked the
+Lemma B1 Bayes minimum for `L = 1..199`, `1000`, `5000`; recomputed the `eps = 1` exponent table (max gap `1/6` at `beta = 1/3`,
+`0` at `beta = 1`); and confirmed the bylines and arXiv IDs of 2505.20051, 2607.29460, 2607.27073v3, 2310.02975, 2410.03284,
+2101.08980 and 1209.1727 through the arXiv API, and that 2605.20269 is a low-rank-bandit paper (correctly non-relevant). Its own web
+searches found no bandit paper with unknown tail parameters and change points jointly, consistent with Section 1.5. The
+referee found the gap claim not overstated: the note says the sandwich is not closed and claims no new joint minimax rate.
+
+### R.2 Findings and how the note now treats each (numerics recomputed by me: `p27_referee_recompute.py`, `results/p27_referee_recompute.log`)
+
+| # | severity | referee finding | my recomputation | treatment now |
+|---|---|---|---|---|
+| 1 | minor | The Corollary (stationary tightness) states `c_a T^d <= F*(T,0)`, dropping the `min{T/64, .}` guard of Theorem 1(a). | **Confirmed.** `c_a T^d <= T/64` iff `T^{eps/(1+2eps)} >= 64 c_a`; `64 c_a = 2^{(1+4eps)/(1+2eps)}` exactly, so the pure form holds iff `T >= 2^{4+1/eps}` = **32** (`eps = 1`), **64** (`0.5`), **256** (`0.25`), `16384` (`0.1`), with equality at the threshold (float brute-force scan agrees, up to `16385` vs `16384` at `eps = 0.1` from equality rounding). The referee's `~33 / ~256` came from rounded `64 c_a`; `eps = 1` is exactly `32`. | Corollary (Sec. 2.2) and Sec. 5.4 restated with the `min` and the threshold. **Narrows** the Corollary's lower half from "all `T`" to "`T >= 2^{4+1/eps}`" (the `min` form is valid for all `T`). Asymptotic statements (`F*(T,0) = Theta~(T^d)`, Sec. 0 and 11) are unaffected. |
+| 2 | minor | Headline "scale drifts by 2.5x (XAU)" is driven by one partial year (2026, Jan-Jun, `n = 2772`); the hygiene paragraph reports the partial year but Sec. 0 and Sec. 9 headlines do not flag the dependence. | **Confirmed, and it reaches further than the referee stated.** XAU scale max/min `2.505` (2026 vs 2023) becomes **`1.473`** on the six full years (2020 `0.002010` / 2023 `0.001364`; the referee's `~1.48` used rounded log digits), max/median `2.136` becomes **`1.291`**. The 2026 scale (`0.003417`) is not a single-bar artefact (dropping the largest `|r|^1.5` term changes it by `1.7%`), so it may be a genuine H1-2026 regime; this data cannot tell an incomplete-window effect from a real regime. **Extension by me, not a referee finding:** the XAU Hill-heterogeneity statistic `Q = 16.8` (df 6, `p = 0.010`) is also 2026-driven: full years only, `Q = 7.49` (df 5, **`p = 0.187`**), Hill range `2.50-3.02`. BTC is not affected: extremes are full years (2021 max, 2023 min), `2.163` unchanged; full years 2019-2025 `Q = 21.80` (df 6, `p = 0.0013`). (Same per-year bootstrap SEs reused; reproduces the note's all-years `16.81 / 0.0100` and `29.93 / 2.2e-4`.) | Sec. 0 real-data row and Sec. 9 (table footnote and Reading) carry the full-year figures. **Narrows** the XAU headline (the `2.5x` scale drift and "statistically visible" tail-index drift depend on 2026); BTC statements unchanged. The vol-tercile ratio `1.74` (XAU) was **not** recomputed without 2026. |
+| 3 | minor | Barrier argument 7.1(iii) and Proposition 4 cover only the common-`p` hidden-tail family; heterogeneous-scale epochs (different `p_j` with `D_j p_j^{-a}` equalised) are only argued away informally, so Conjecture 5 is genuinely open. | Agreed; no new computation. The note already labels 7.1(iii) informal and Prop 4 a computation, but Sec. 0 listed "independent scales" next to the exp5 result as if covered by it. | Sec. 0 row, 7.1(iii), Prop 4, 7.2 and the Sec. 11 barrier row now state the reach explicitly: exp5 covers one common `p` for all on-epochs, one pooling learner, a 70-point `p` grid, `m <= 64`, `L <= 2e4`. **Narrows** what the certificate is claimed to cover; no heterogeneous-`p_j` family has been tested by me or by the referee. Conjecture 5 stays conjectural. |
+| 4 | minor | Theorem 2's explicit bound is vacuous at realistic `T` (below `2 s T` only for `T > ~3e10`, `eps = 1`, `Upsilon = 1`); only the exponent is informative. Also, the `eps = 1` RMETC rate `Upsilon^{1/4} T^{3/4}` is weaker than the restarted-UCB-style `Upsilon^{1/3} T^{2/3}` in the bounded case, because scale-unaware ETC is used. | Already stated by the note itself (Sec. 0 row, Sec. 6 "Vacuity", C5). The referee checked structural consistency of the vacuity constants with Sec. 5.2, not the thresholds themselves. I recomputed the exponent gap by hand: `(3+beta)/4 - (2+beta)/3 = (1-beta)/12` (`0.083` at `beta = 0`, `0` at `beta = 1`), the standard restart calculation, my arithmetic, no theorem cited. | No claim changed. One `[REFEREE]` sentence added to Sec. 6 quantifying the gap as the price of scale-unaware ETC (cf. C5). |
+
+*Chart not regenerated.* Panel (4) of `p27_summary_2026-09-25.png` still carries the all-years title ("moment scale drifts ~2-2.5x across years; Hill 2.1-3.0, Q = 17 (df 6), 30 (df 8)"); its x-axis label already flags 2026 as partial, but the title is superseded for XAUUSD by finding 2 above. Left as is to keep this round to text edits.
+
+Referee items that were **checked and survived** (no edit): Theorem 1(a) two-instance coupling and side conditions; its numerics;
+Theorem 1(b)/Lemma B1 including the conditioning-on-history step; Theorem 2 constants and exponent algebra (`d a = eps/(1+2eps)`,
+`2-d = (1+3eps)/(1+2eps)`, `1-1/(2-d) = eps/(1+3eps)`, `2-a' = (3+5eps)/(3+3eps)`, `(3+eps)/(3+3eps) >= 2/3` iff `eps <= 1`,
+`Upsilon = 0` reproducing Genalti-Metelli's `T^{(3+eps)/(3(1+eps))}`); the Sec. 6 exponent table; the byline/ID checks; the
+survey-premise verdict and its five qualifications; the three labelled retractions (C2, C3, C5); the real-data hygiene numbers
+against `results/p27_real_data_check.log`.
+
+### R.3 Not independently checked (the referee's `not_checked` list, plus what I resolved or added)
+
+The referee did **not** check, and this note is therefore still self-verified only on:
+
+1. The author's RMETC Monte Carlo (exp2/exp3), the pooling DP (exp5) and the LP of adversarial round 1 were not re-run. The referee used independent light code only for the two-point ETC comparison and the Lemma B1 Bayes minimum.
+2. The proof of BCL13 Lemma 2 (BB1) was not re-derived; the referee recalled its statement from memory (it matches BB1) but did not open the paper.
+3. The theorem statements of Genalti-Metelli Thm 4/7 and Genalti et al. 2025 Thm 2.5 were not read beyond abstracts and this note's quotations. The referee's arXiv listing search was rate-limited (HTTP 429), so its literature search used web search and abstracts, not a systematic arXiv keyword sweep; journal-only or September 2026 papers are not excluded.
+4. Aggarwal's OCO result, Wei-Srivastava and the other cited papers were not opened (title, authors, abstract only for Aggarwal, Wei-Srivastava, Genalti et al. 2025).
+5. Real-data numerics (Hill estimates, block-bootstrap `Q`, `p`-values) were not recomputed by the referee, only checked for internal consistency. *Resolved by me, in part:* the weekend-filler rule is `tick_volume <= 1` in the code (`p27_real_data_check.py` lines 28-29, counted and dropped with the same predicate), matching this note; the docstring on line 11 of that script says `==1` and is stale (script left untouched). *Added by me:* the all-years `Q` values were reproduced from the stored per-year Hill estimates and SEs (item 2 above), but the bootstrap itself and the raw-data pipeline were not re-run in this round.
+6. Conjecture 5 and the `H` heuristic (scale-free detector power) were not attacked with a new construction; no heterogeneous-`p_j` lower-bound family was tested.
+7. The vacuity thresholds (`2.9e10` etc.) were not recomputed, only checked for structural consistency with Sec. 5.2. **Not recomputed by me in this round either.**
+
+Also not checked by anyone in this round: the XAU volatility-tercile ratio without 2026; the Corollary's upper half at small `T` (it inherits assumption A6); `K > 2`.
 
 ---
 
@@ -21,15 +78,15 @@ retracted in Section 10 (C2, C3, C5).*
 | Is the gap real, or already closed? | **Real for bandits, with qualifications; not closed.** The survey's premise ("one paper solves unknown-regime/known-tails, the other known-regime/unknown-tails, neither attempts the conjunction") is **true as far as my searches reach** (Section 1.5): Genalti-Bhatt-Gatti-Metelli (arXiv:2505.20051) needs known `(eps, v)` and an epoch-length assumption, and names unknown `(v, eps)` as future work; Genalti-Metelli (arXiv:2607.29460, July 2026) resolves unknown `(eps, u)` for the STATIONARY problem only. Five qualifications (C0, Section 10): the "solves" is too strong for the first paper; "known-regime" is really "no regime at all"; the impossibility in the second paper is without truncated non-positivity; the **online-convex-optimisation analogue of the conjunction IS closed** (Aggarwal, arXiv:2607.27073, July 2026) but with full-information gradient feedback, where no exploration price exists; heavy-tailed non-stationary bandits with known variation budget exist only for `eps = 1` (Wei-Srivastava 2021). |
 | Residue attacked | The minimax **u-unaware** (unknown moment scale `u`) regret over piecewise-stationary (PS) instances with `Upsilon` switches, `K = 2`, `eps` known, and its `eps`-unknown variant. |
 | The precise claim | Let `F*(T, Upsilon)` be the smallest moment-free rate (`E R_T <= u^{1/(1+eps)} F` for every `u > 0` and every PS instance with at most `Upsilon` switches whose reward laws all have `E|X|^{1+eps} <= u`). **Theorem 1 (lower bounds):** `F* >= max{ min(T/64, c_a T^{(1+eps)/(1+2 eps)}), (3/16) (Upsilon+1)^{eps/(1+eps)} T^{1/(1+eps)} }`, valid even if the learner is told `Upsilon`, the switch times and `eps`. **Theorem 2 (upper bound):** an algorithm that never sees `u`, never sees `eps` (second form), never detects anything, obtains `F* <= C (Upsilon+1)^{eps/(1+3 eps)} T^{(1+2 eps)/(1+3 eps)} (ln T)^{eps/(1+eps)}` (`eps` known) and `(Upsilon+1)^{2 eps/(3+5 eps)} T^{(3+3 eps)/(3+5 eps)}` (`eps` unknown), `Upsilon` needed only to tune a restart length. For `Upsilon = 0` the two bounds match up to a log: the u-unaware stationary rate for `K = 2` is `T^{(1+eps)/(1+2 eps)}`. |
-| What the sandwich says about "does joint adaptation cost more than either alone?" | **Not decided.** Between the proved bounds the exponent gap of `T` is at most `0.167` (`eps = 1`, `Upsilon = T^{1/3}`), `0.100` (`eps = 0.5`). What IS shown: every natural lower-bound construction I tried (hidden rare-event epochs: single epoch, Bayes mixture with common scale, independent scales) yields only `max` of the two bounds, and on that whole family a scale-pooling learner has worst-case ratio `0.33-0.53` of that max (Section 7, exact DP, `m <= 64`, `L <= 2e4`): **none of the hidden-tail constructions I analysed (7.1, 7.2) produces a super-additive price**. I conjecture the truth is the additive rate (Conjecture 5). Unproved. |
+| What the sandwich says about "does joint adaptation cost more than either alone?" | **Not decided.** Between the proved bounds the exponent gap of `T` is at most `0.167` (`eps = 1`, `Upsilon = T^{1/3}`), `0.100` (`eps = 0.5`). What IS shown: every natural lower-bound construction I tried (hidden rare-event epochs: single epoch, Bayes mixture with common scale, independent scales) yields only `max` of the two bounds, and on that whole family a scale-pooling learner has worst-case ratio `0.33-0.53` of that max (Section 7, exact DP, `m <= 64`, `L <= 2e4`): **none of the hidden-tail constructions I analysed (7.1, 7.2) produces a super-additive price**. *[REFEREE 2026-09-25, scope stated plainly: the exact DP behind the `0.33-0.53` covers only the common-`p` family (one `p` for all on-epochs), one specific pooling learner and a 70-point `p` grid. "Independent scales" (epochs with different `p_j`) is treated only by the informal argument of 7.1(iii); no heterogeneous-`p_j` family has been computed or proved either way.]* I conjecture the truth is the additive rate (Conjecture 5). Unproved. |
 | Key mechanism | The u-unaware price is a *hidden-mass* price: a rare event of probability `p` and size `2D/p` moves the mean by `D` but is invisible to any learner that pulls the arm fewer than `~1/p` times, while the moment budget `u^{1/(1+eps)}` it is allowed to lose grows like `p^{-eps/(1+eps)}`. Exploration needed in the null instance is `~(T/F)^{(1+eps)/eps}`, which forces `F >= T^{(1+eps)/(1+2 eps)}`. Switching adds the known-scale price `Upsilon^{eps/(1+eps)} T^{1/(1+eps)}`. |
 | Proved? | Theorem 1 and Theorem 2: yes, elementary (Section 3-5). One black box: median-of-means concentration (Bubeck-Cesa-Bianchi-Lugosi 2013, Lemma 2), statement read, proof not re-derived. Proposition 4 (barrier) is a **computation** (grid-limited, one specific learner), not a theorem. |
 | Independent rederivation status | Theorem 1(a) is the free-rate content of Genalti-Metelli's frontier (their Thm 4 with eq. (5) and Section 6 remark "best possible ... unaware of u"); Theorem 1(b) is the raw-moment version of Genalti et al. 2025 Thm 2.5. I re-prove both with different, elementary arguments and explicit constants; neither is claimed as new. Theorem 2 is a routine restart reduction; the explicit **joint (unknown eps, unknown u) PS rate** `Upsilon^{2eps/(3+5eps)} T^{(3+3eps)/(3+5eps)}` is, to my knowledge, not stated in the literature, but is not deep. |
 | Retracted | (C2) "adapting jointly provably costs more" (rate `H`): not established; the natural constructions I analysed do not support it as a *forced* price. (C3) "change detection with false-alarm control is impossible under unknown `u`": false for distribution-free (rank/permutation) tests. (C5) "the restart price is a heavy-tail phenomenon": exp2 shows the restart worst case is visible switches of bounded arms; it is an artefact of obliviousness. |
 | Numerics | Exact two-point LP/DP agree with the closed forms and sit 6.4x-8.7x above the proof's constants (Sec. 8); analytic restart-ETC on the hard family fits exponents `0.77-0.87` versus proved `0.75-0.82` (log factors); MC found an off-by-one in my own `P_pick` (C1, fixed). |
-| Verification | Two adversarial rounds (fresh notation, fresh code, fresh RNGs, LP/enumeration/MC), plus a literature-refutation search (50 distinct arXiv hits, 25 title/abstract candidates, none closes the conjunction for bandits). No refutation of any theorem. Six labelled corrections C0-C5 (Section 10). |
-| Real data | Hourly XAUUSD (2020-2026) and BTCUSDT (2018-2026), hygiene reported: moment scale drifts `2.5x` / `2.2x` (max/min year), Hill index `2.1-3.0`, year-heterogeneity `Q = 16.8` (df 6, `p = 0.010`) / `29.9` (df 8, `p = 2e-4`) under a 24-hour block bootstrap. Tests only "does scale/tail index drift across regimes", not any regret bound. |
-| Where bounds are vacuous | Theorem 2's explicit constant makes the bound smaller than the trivial `2 s T` only for `T > 2.9e10` (`eps = 1`), `1.6e12` (`eps = 0.5`), `1e16` (`eps = 0.25`). Theorem 1's constants (`c_a = 0.050, 0.044, 0.039`) are valid at every `T` but 7-9x below the exact value on their own two instances. |
+| Verification | Two adversarial rounds (fresh notation, fresh code, fresh RNGs, LP/enumeration/MC), plus a literature-refutation search (50 distinct arXiv hits, 25 title/abstract candidates, none closes the conjunction for bandits). No refutation of any theorem. Six labelled corrections C0-C5 (Section 10). **Then one independent referee round (Section R): MINOR_ISSUES, no material findings, four minor findings folded in, referee's not-checked list in R.3.** Self-verified, then independently refereed once; not more. |
+| Real data | Hourly XAUUSD (2020-2026) and BTCUSDT (2018-2026), hygiene reported: moment scale drifts `2.5x` / `2.2x` (max/min year), Hill index `2.1-3.0`, year-heterogeneity `Q = 16.8` (df 6, `p = 0.010`) / `29.9` (df 8, `p = 2e-4`) under a 24-hour block bootstrap. Tests only "does scale/tail index drift across regimes", not any regret bound. **[REFEREE 2026-09-25, narrowing of the XAUUSD figures]: the XAUUSD `2.5x` (and its `Q = 16.8`, `p = 0.010`) depend on 2026, a PARTIAL year (Jan-Jun, `n = 2772`); on the six full years 2020-2025 the XAU max/min scale ratio is `1.47` (max/median `1.29`), Hill range `2.50-3.02`, and `Q = 7.49` (df 5, `p = 0.19`, not significant). BTCUSDT is unaffected (its `2.16x` is 2021 vs 2023, both full years; full-years `Q = 21.8`, df 6, `p = 0.0013`). Recomputed in `p27_referee_recompute.py`.** |
+| Where bounds are vacuous | Theorem 2's explicit constant makes the bound smaller than the trivial `2 s T` only for `T > 2.9e10` (`eps = 1`), `1.6e12` (`eps = 0.5`), `1e16` (`eps = 0.25`). Theorem 1's constants (`c_a = 0.050, 0.044, 0.039`) are valid at every `T` in the `min{T/64, c_a T^d}` form of Theorem 1(a) [REFEREE 2026-09-25: the pure `c_a T^d` form needs `T >= 2^{4+1/eps}`, see Corollary] but 7-9x below the exact value on their own two instances. |
 | What is NOT covered | `K > 2`; a matching bound; high-probability bounds; dependent data (returns are dependent, problem 25); a scale-free change detector with a regret proof; unknown-`eps` lower bound with switches; the truncated-non-positivity subclass. |
 
 ---
@@ -153,14 +210,15 @@ RMETC uses neither `u` nor (for `zeta = 2/3`) `eps`, and never tests for change.
 * **(ii)** `eps` known, `zeta = d`, `H = ceil((T/max(Upsilon,1))^{1/(2-d)})`: `F* <= 900 max(Upsilon,1)^{eps/(1+3 eps)} T^{(1+2 eps)/(1+3 eps)} L_H^{eps/(1+eps)}`. For `Upsilon = 0` (`H = T`): `F* <= 410 T^d L_T^{eps/(1+eps)}`.
 * **(iii)** `eps` unknown, `zeta = 2/3`: exponent `a' = (3+eps)/(3(1+eps))`, `H = ceil((T/max(Upsilon,1))^{1/(2-a')})`: `F* <= C max(Upsilon,1)^{2 eps/(3+5 eps)} T^{(3+3 eps)/(3+5 eps)} L_H^{eps/(1+eps)}` (`C = 900`).
 
-**Corollary (stationary tightness, `K = 2`).** `c_a T^d <= F*(T,0) <= 410 T^d (1/8 + ln T)^{eps/(1+eps)}`.
+**Corollary (stationary tightness, `K = 2`).** `min{T/64, c_a T^d} <= F*(T,0) <= 410 T^d (1/8 + ln T)^{eps/(1+eps)}`, and `c_a T^d <= F*(T,0)` once `T >= 2^{4+1/eps}` (`= 32, 64, 256` for `eps = 1, 0.5, 0.25`; equality of `c_a T^d` and `T/64` at that `T`).
+*[REFEREE 2026-09-25: the Corollary was previously stated as `c_a T^d <= F*(T,0) <= ...` with no `T`-range, dropping the `min{T/64, .}` guard of Theorem 1(a); as written it was not implied for `T < 2^{4+1/eps}`. This edit NARROWS the pure `c_a T^d` lower half to `T >= 2^{4+1/eps}`; the `min` form holds for every `T`. The asymptotic statement `F*(T,0) = Theta~(T^d)` is unaffected. Recomputed: `p27_referee_recompute.py`.]*
 
 **Proposition 3 (exponent arithmetic).** With `Upsilon = T^beta` and the exponent of `T` in each rate: lower `max{d, (1+beta eps)/(1+eps)}`,
 upper (ii) `(1+2eps+beta eps)/(1+3eps)`; the gap is `0.083` at `beta = 0`, maximal `0.167` at `beta = 1/3` (`eps = 1`), `0.050 / 0.100`
 (`eps = 0.5`), `0.024 / 0.043` (`eps = 0.25`), and `0` at `beta = 1`. Table in Section 6.
 
 **Proposition 4 (barrier certificate; a COMPUTATION, not a theorem).** Let `G(p, S)` be the hidden-rare-event family of Section 7.2
-(arm 1 constant, arm 2 in the on-epochs `S` equal to `M = 2/p` w.p. `p`), with the moment-free normalisation. For `eps in {1, 0.5}`,
+(arm 1 constant, arm 2 in the on-epochs `S` equal to `M = 2/p` w.p. `p`; [REFEREE 2026-09-25: ONE common `p` for all on-epochs, no heterogeneous `p_j`]), with the moment-free normalisation. For `eps in {1, 0.5}`,
 `L in {2000, 20000}`, `m in {1, 4, 16, 64}` the value of the game restricted to `G` is at most `0.33-0.53` times
 `max{T^d, m^{eps/(1+eps)} T^{1/(1+eps)}}` (exact DP for a specific pooling learner; `p` on a 70-point grid).
 
@@ -274,7 +332,7 @@ It shows an achievable jointly-adaptive rate. It does **not** show that heavy ta
 
 ### 5.4 The consistency check of Theorem 1 and 2 (hand arithmetic, labelled)
 
-For `Upsilon = 0`: `c_a T^d <= F* <= 410 T^d L_T^{eps/(1+eps)}`; the constants differ by `~ 410 L_T^{eps/(1+eps)}/0.05 ~ 10^4`, of which a factor `7-9` is lossy proof constants in (a) (Section 8), and the rest are the BB1 constants (`12, 16`) and the `4 delta` union bounds in (ii). The rates match.
+For `Upsilon = 0`: `c_a T^d <= F* <= 410 T^d L_T^{eps/(1+eps)}` [REFEREE 2026-09-25: the lower half for `T >= 2^{4+1/eps}`, otherwise `T/64`, see the Corollary]; the constants differ by `~ 410 L_T^{eps/(1+eps)}/0.05 ~ 10^4`, of which a factor `7-9` is lossy proof constants in (a) (Section 8), and the rest are the BB1 constants (`12, 16`) and the `4 delta` union bounds in (ii). The rates match.
 
 ---
 
@@ -297,6 +355,13 @@ For `eps = 0.5`: LB `0.750, 0.750, 0.750, 0.778, 0.833, 0.917, 1`; H `0.750, 0.7
 Order relations (checked on 200000 random `(eps, T, Upsilon)`, adversarial round 2, S5): `LB-terms sum <= 2 H` and `H <= R`. By hand, `H/R = (Upsilon/T)^{eps^2/((1+2eps)(1+3eps))}`.
 
 **Vacuity of the explicit Theorem 2 bound** (constants of 5.2; `p27_exp4_exponent_table.py`): the bound falls below the trivial regret `2 s T` only for `T > 2.9e10` (`eps = 1`, `Upsilon = 1`), `2.9e11` (`Upsilon = 10`), `1.6e12 / 1.5e13` (`eps = 0.5`, known), `3.2e13 / 3.1e14` (`eps = 0.5`, unknown), `1.1e16` (`eps = 0.25`, known), `4e19` (`eps = 0.25`, unknown). At realistic sizes (`T <= 1e7` hourly bars) **the bound is vacuous; only the exponent is informative.**
+*[REFEREE 2026-09-25, no claim changed; quantifies a cost this note already attributes to obliviousness (C5).] The referee agrees
+the bound is vacuous at realistic `T` and checked only that the vacuity constants match Section 5.2, not the thresholds above (which
+I did not recompute in this round either). It also observes that at `eps = 1` the RMETC rate `Upsilon^{1/4} T^{3/4}` is weaker than
+the restarted-UCB-style `Upsilon^{1/3} T^{2/3}` available when the scale is known (bounded case). Hand arithmetic, not a cited
+theorem: with `Upsilon = T^beta` the `T`-exponents differ by `(3+beta)/4 - (2+beta)/3 = (1-beta)/12`, i.e. `0.083` at `beta = 0`,
+`0` at `beta = 1` (`p27_referee_recompute.py`, part 3). This gap is the price of the scale-unaware ETC, not evidence about heavy
+tails.*
 
 ---
 
@@ -309,6 +374,7 @@ Order relations (checked on 200000 random `(eps, T, Upsilon)`, adversarial round
 (ii) *Bayes mixture with known `(p, M)`* (Theorem 1(b)): exact per-epoch Bayes risk `(1/2) min_n [n + (L-n)(1-p)^n]`; taking `p = 1/L` gives the known-scale rate; smaller `p` has bigger budget `p^{-eps/(1+eps)}` and gains nothing.
 
 (iii) *Scale-varying epochs (informal argument, not a proof).* The budget of an instance is set by its largest scale, i.e. by the smallest `p_j` present; epochs with larger `p_j` are cheaper to handle and only enlarge the slack. Mixing scales therefore cannot beat a common smallest scale.
+*[REFEREE 2026-09-25: this is the ONLY treatment of heterogeneous-scale epochs in the note and it is informal. The exact DP of 7.2 (Proposition 4) covers only the common-`p` family. Epochs with different `p_j` and `D_j p_j^{-a}` equalised are argued away here but neither proved nor computed; the referee found no counterexample and did not test such a family. Conjecture 5 is therefore genuinely open, not "barrier-certified" for heterogeneous hidden structure.]*
 
 ### 7.2 Computational certificate (Proposition 4)
 
@@ -316,7 +382,7 @@ Family `G(p, S)`, `m` known epochs of length `L`: arm 1 `= 1`; arm 2 `= 0` (off)
 
 `results/p27_exp5_pooling_family_value.json`: `V / max{T^d, m^{eps/(1+eps)} T^{1/(1+eps)}}` = 0.36, 0.43, 0.48, 0.51 for `m = 1, 4, 16, 64` (`eps = 1`, `L = 20000`) and 0.34, 0.41, 0.45, 0.39 (`eps = 0.5`); `V/H` falls from 0.37 to 0.13 (`eps = 1`) and 0.34 to 0.17 (`eps = 0.5`). **On this family the value is `Theta(max{.,.})`, not `H`.**
 
-*Limits of the certificate.* One specific learner; one family (common `p` across on-epochs); a 70-point `p` grid; `m <= 64`, `L <= 2e4`; the learner is designed for the family and is not a valid strategy for the whole class. It certifies an *upper* bound on what this family can prove, nothing about other families.
+*Limits of the certificate.* One specific learner; one family (common `p` across on-epochs); a 70-point `p` grid; `m <= 64`, `L <= 2e4`; the learner is designed for the family and is not a valid strategy for the whole class. It certifies an *upper* bound on what this family can prove, nothing about other families. *[REFEREE 2026-09-25: in particular nothing about heterogeneous-`p_j` families; see the note after 7.1(iii).]*
 
 ### 7.3 Where `H` and `A` come from (heuristics, not proofs)
 
@@ -352,7 +418,17 @@ Family `G(p, S)`, `m` known epochs of length `L`: arm 1 `= 1`; arm 2 `= 0` (off)
 | XAUUSD | 2.50 | 2.14 | 1.74 | 2.50, 2.64, 2.56, 2.71, 2.89, 3.02, 2.12 (SE 0.14-0.18) | 16.8 (6) | 0.010 |
 | BTCUSDT | 2.16 | 1.41 | 1.93 | 2.11, 2.23, 2.19, 2.91, 2.57, 2.40, 2.73, 2.65, 2.77 (SE 0.11-0.20) | 29.9 (8) | 2e-4 |
 
-(Vol regimes use the trailing 720-return RMS, shifted by one bar, so the label uses only past data; tercile scale ratios are compressed by construction.) **Reading.** The scale drifts by a factor `~2-2.5` across years, so in the uniform-`u` benchmark the calm regimes have `~2x` slack; tail-index drift is statistically visible but modest (`2.1-3.0`, Hill at 3%/5%/8% differ by up to 0.7 within a year, so the level is estimator-dependent). Hill under volatility clustering is biased and the block-bootstrap SE may be too small, so the `p`-values are indicative only. Every year's Hill point estimate exceeds 2 while several intervals reach 2: `eps = 1` (finite variance) is borderline for hourly returns in some years, which matters for which regime of the rates applies. The data do not decide between Conjecture 5 and `H`.
+*[REFEREE 2026-09-25, partial-year sensitivity (`p27_referee_recompute.py`, `results/p27_referee_recompute.log`).]* The XAUUSD row's
+`2.50` and `2.14` use 2026 as one of the "years", but 2026 is a partial year (Jan-Jun, `n = 2772`; largest-observation share of the
+second-moment sum `6.8%`, `2.6%` at the 1.5-moment). Its scale (`0.003417`) is the maximum and 2023 (`0.001364`) the minimum. On the six
+full years 2020-2025: max/min **`1.47`**, max/median **`1.29`**, Hill `2.50-3.02`, heterogeneity `Q = 7.49` (df 5, `p = 0.19`; not
+significant, same per-year bootstrap SEs). Dropping the single largest bar changes 2026's scale by only `1.7%`, so the 2026 level is a
+broad H1-2026 effect, and this data cannot say whether it is a genuine regime or an incomplete-window effect. The row as printed is
+therefore correct but **its XAU headline depends on that one partial year**; the `1.74` tercile ratio was not recomputed without
+2026. BTCUSDT: extremes are 2021 and 2023 (both full years), so `2.16` and `1.41` stand; full years 2019-2025 give `Q = 21.80`
+(df 6, `p = 0.0013`), unchanged in conclusion.
+
+(Vol regimes use the trailing 720-return RMS, shifted by one bar, so the label uses only past data; tercile scale ratios are compressed by construction.) **Reading.** The scale drifts by a factor `~2-2.5` across years, so in the uniform-`u` benchmark the calm regimes have `~2x` slack; tail-index drift is statistically visible but modest (`2.1-3.0`, Hill at 3%/5%/8% differ by up to 0.7 within a year, so the level is estimator-dependent). Hill under volatility clustering is biased and the block-bootstrap SE may be too small, so the `p`-values are indicative only. Every year's Hill point estimate exceeds 2 while several intervals reach 2: `eps = 1` (finite variance) is borderline for hourly returns in some years, which matters for which regime of the rates applies. The data do not decide between Conjecture 5 and `H`. *[REFEREE 2026-09-25, narrows the first sentences of this paragraph for XAUUSD only: "a factor `~2-2.5` across years", "`~2x` slack" and "statistically visible" tail-index drift hold for XAUUSD only if the partial year 2026 is counted; on full years XAUUSD scale drift is `~1.5x` (max/median `~1.3x`) and Hill heterogeneity is not significant (`p = 0.19`). The BTCUSDT statements (`2.16x`, `Q` significant) are unaffected. The intra-sample volatility-tercile ratio (`1.74` XAU, `1.93` BTC) still supports scale variation across volatility regimes, but the XAU tercile figure was not recomputed without 2026.]*
 
 ---
 
@@ -387,7 +463,7 @@ Family `G(p, S)`, `m` known epochs of length `L`: arm 1 `= 1`; arm 2 `= 0` (off)
 
 ### 10.4 Not checked
 
-Proof of BB1; lemma numbers of any classical result; the theorem statements of Wei-Luo, Auer-Gajane-Ortner, Besbes-Gur-Zeevi, HTINF, uniINF (abstract-level only); Aggarwal's proofs; that no journal-only or very recent (Sep 2026) paper closes the bandit conjunction (arXiv keyword search only); `K > 2`; Thm 2's explicit constants were not optimised; the pooling learner of Section 7.2 was not tested outside family `G`.
+*[REFEREE 2026-09-25: the independent referee's own not-checked list, and what it leaves this note still self-verified on, is Section R.3.]* Proof of BB1; lemma numbers of any classical result; the theorem statements of Wei-Luo, Auer-Gajane-Ortner, Besbes-Gur-Zeevi, HTINF, uniINF (abstract-level only); Aggarwal's proofs; that no journal-only or very recent (Sep 2026) paper closes the bandit conjunction (arXiv keyword search only); `K > 2`; Thm 2's explicit constants were not optimised; the pooling learner of Section 7.2 was not tested outside family `G`.
 
 ---
 
@@ -399,7 +475,7 @@ Proof of BB1; lemma numbers of any classical result; the theorem statements of W
 | Theorem 1(b): `F >= (3/16) m^{eps/(1+eps)} T^{1/(1+eps)}` | **proved** (Sec. 4); exact DP/enumeration; raw-moment version of a known bound |
 | Theorem 2: RMETC `F <= C Upsilon^{eps/(1+3eps)} T^{(1+2eps)/(1+3eps)}`, unknown-`eps` form `Upsilon^{2eps/(3+5eps)} T^{(3+3eps)/(3+5eps)}` | **proved** modulo BB1 (Sec. 5); vacuous below `T ~ 1e10` |
 | `F*(T,0) = Theta~(T^d)` for `K = 2` | **proved** (Corollary) |
-| Barrier: the hidden-rare-event constructions analysed give only `max` of the two lower bounds | 7.1(i) **proved inequality**, 7.1(ii) exact computation, 7.1(iii) informal; 7.2 **computational** (grid-limited) |
+| Barrier: the hidden-rare-event constructions analysed give only `max` of the two lower bounds | 7.1(i) **proved inequality**, 7.1(ii) exact computation, 7.1(iii) informal; 7.2 **computational** (grid-limited; [REFEREE 2026-09-25] common-`p` family and one pooling learner only, heterogeneous `p_j` informal) |
 | Conjecture 5: `F* = Theta~(T^d + m^{eps/(1+eps)} T^{1/(1+eps)})` | **conjectured**, evidence exp5 + pooling heuristic |
 | `H`-rate as a forced price of joint adaptation | **tested and failed** (C2) |
 | Uniform false-alarm control impossible under unknown `u` | **tested and failed** (C3) |
@@ -414,5 +490,5 @@ Proof of BB1; lemma numbers of any classical result; the theorem statements of W
 
 `research/problem27_heavy_tailed_regime_adaptive_bandit_regret/`: `p27_arxiv_search.py`, `p27_lit_check.py`, `p27_adv2_premise_refutation_search.py` (literature);
 `p27_exp1_two_point_exact.py`, `p27_exp2_restart_etc_hard_family.py`, `p27_exp3_mc_validation.py`, `p27_exp4_exponent_table.py`, `p27_exp5_pooling_family_value.py` (numerics);
-`p27_real_data_check.py`; `p27_adv1_fresh_rederivation.py`, `p27_adv2_stress.py` (adversarial); `p27_chart.py`, `p27_summary_2026-09-25.png`; `results/*.json`, `results/*.log`.
+`p27_real_data_check.py`; `p27_adv1_fresh_rederivation.py`, `p27_adv2_stress.py` (adversarial); `p27_referee_recompute.py` (referee round, Section R: Corollary threshold, partial-year sensitivity, exponent difference; reads only `results/p27_real_data_check.json`; output `results/p27_referee_recompute.log`); `p27_chart.py`, `p27_summary_2026-09-25.png`; `results/*.json`, `results/*.log`.
 Machine discipline: one Python process at a time, `OMP/MKL/OPENBLAS_NUM_THREADS = 1`, all runs `< 3` minutes, no GPU, no network beyond the arXiv/Crossref APIs; free RAM `~1.3 GB` before each run.
