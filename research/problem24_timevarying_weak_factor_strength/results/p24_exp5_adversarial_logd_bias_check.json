@@ -1,0 +1,83 @@
+{
+  "config": {
+    "T": 6000,
+    "sigma_e": 0.5,
+    "alpha1": 1.0,
+    "a_lo": 0.5,
+    "a_hi": 0.8,
+    "u0": 0.5,
+    "h": 0.45,
+    "n_seeds": 10,
+    "alpha2_u0_true": 0.65,
+    "dtype": "float32",
+    "rng": "Philox",
+    "seed_base": 777000
+  },
+  "rows": [
+    {
+      "d": 300,
+      "log_d": 5.703782474656201,
+      "median_signed_err": 0.016704887925680312,
+      "mean_signed_err": 0.01721412082473921,
+      "se_of_mean": 0.001127441964957655,
+      "pred_first_principles_total": 0.017968683426377585,
+      "pred_smoothing_part_exact_sum": 0.016995168015307982,
+      "pred_smoothing_closed_form_(1/theta)log(sinh x/x)": 0.016995168609451973,
+      "pred_smoothing_quadratic_corrected_(logd*s^2h^2/6)": 0.017325239266768214,
+      "pred_smoothing_WRONG_original_(s^2h^2/6)": 0.0030375000000000016,
+      "pred_total_if_original_claim_were_true": 0.004011015411069605,
+      "x_theta_s_h": 0.7700106340785873,
+      "n_ok": 10
+    },
+    {
+      "d": 900,
+      "log_d": 6.802394763324311,
+      "median_signed_err": 0.020101161814572055,
+      "mean_signed_err": 0.021140217454909894,
+      "se_of_mean": 0.0008033520369193285,
+      "pred_first_principles_total": 0.020495330246819377,
+      "pred_smoothing_part_exact_sum": 0.020110702697662353,
+      "pred_smoothing_closed_form_(1/theta)log(sinh x/x)": 0.020110703406245094,
+      "pred_smoothing_quadratic_corrected_(logd*s^2h^2/6)": 0.0206622740935976,
+      "pred_smoothing_WRONG_original_(s^2h^2/6)": 0.0030375000000000016,
+      "pred_total_if_original_claim_were_true": 0.0034221275491570255,
+      "x_theta_s_h": 0.9183232930487822,
+      "n_ok": 10
+    },
+    {
+      "d": 2700,
+      "log_d": 7.90100705199242,
+      "median_signed_err": 0.02324254466670228,
+      "mean_signed_err": 0.02292490551172447,
+      "se_of_mean": 0.0012139603407230594,
+      "pred_first_principles_total": 0.02330471243647303,
+      "pred_smoothing_part_exact_sum": 0.02314977014615227,
+      "pred_smoothing_closed_form_(1/theta)log(sinh x/x)": 0.023149770969173776,
+      "pred_smoothing_quadratic_corrected_(logd*s^2h^2/6)": 0.02399930892042698,
+      "pred_smoothing_WRONG_original_(s^2h^2/6)": 0.0030375000000000016,
+      "pred_total_if_original_claim_were_true": 0.0031924422903207603,
+      "x_theta_s_h": 1.0666359520189768,
+      "n_ok": 10
+    },
+    {
+      "d": 5400,
+      "log_d": 8.594154232552366,
+      "median_signed_err": 0.02451620271639321,
+      "mean_signed_err": 0.02497442684219866,
+      "se_of_mean": 0.00071059188808079,
+      "pred_first_principles_total": 0.02511234610509816,
+      "pred_smoothing_part_exact_sum": 0.02502442040523456,
+      "pred_smoothing_closed_form_(1/theta)log(sinh x/x)": 0.02502442130045895,
+      "pred_smoothing_quadratic_corrected_(logd*s^2h^2/6)": 0.026104743481377823,
+      "pred_smoothing_WRONG_original_(s^2h^2/6)": 0.0030375000000000016,
+      "pred_total_if_original_claim_were_true": 0.003125425699863602,
+      "x_theta_s_h": 1.1602108213945697,
+      "n_ok": 10
+    }
+  ],
+  "linear_fit_mean_signed_err_vs_logd": {
+    "slope": 0.0025687304755571618,
+    "intercept": 0.002939262134702912
+  },
+  "verdict_rule": "corrected formula supported iff observed mean signed error rises with log d and lies near pred_first_principles_total, and the wrong original claim is refuted iff observed values are far above pred_total_if_original_claim_were_true."
+}

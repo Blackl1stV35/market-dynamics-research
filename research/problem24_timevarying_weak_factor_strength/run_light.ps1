@@ -1,11 +1,16 @@
 # Light runner for problem 24 scripts on a shared/busy machine.
-# - refuses to start if free RAM < MinFreeMB (default 600)
-# - single-threaded BLAS/OpenMP, BelowNormal priority, output tee'd to logs/<script>.log
-# usage: powershell -File run_light.ps1 p24_exp5_adversarial_logd_bias_check.py
-param([Parameter(Mandatory=$true)][string]$Script, [int]$MinFreeMB = 600)
-$os = Get-CimInstance Win32_OperatingSystem
-$free = [math]::Round($os.FreePhysicalMemory / 1024)
-if ($free -lt $MinFreeMB) { Write-Output "REFUSING to start: free RAM $free MB < $MinFreeMB MB"; exit 2 }
+# - WAITS (polling every 10 s, up to WaitMinutes) until free RAM >= MinFreeMB, then starts at once
+#   (avoids the race between a separate "wait" step and the launch); exits 2 if it never gets there
+# - single-threaded BLAS/OpenMP, BelowNormal priority, output to logs/<script>.log
+# usage: powershell -File run_light.ps1 -Script p24_exp5_adversarial_logd_bias_check.py
+param([Parameter(Mandatory=$true)][string]$Script, [int]$MinFreeMB = 600, [int]$WaitMinutes = 25)
+$deadline = (Get-Date).AddMinutes($WaitMinutes)
+while ($true) {
+    $free = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)
+    if ($free -ge $MinFreeMB) { break }
+    if ((Get-Date) -gt $deadline) { Write-Output "GAVE UP: free RAM $free MB < $MinFreeMB MB for $WaitMinutes min"; exit 2 }
+    Start-Sleep -Seconds 10
+}
 $env:OMP_NUM_THREADS = "1"; $env:MKL_NUM_THREADS = "1"; $env:OPENBLAS_NUM_THREADS = "1"
 $env:PYTHONUNBUFFERED = "1"
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
