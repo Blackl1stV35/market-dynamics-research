@@ -1,0 +1,608 @@
+{
+ "n_queries": 15,
+ "n_hits": 50,
+ "candidates": [
+  {
+   "date": "2026-09-11",
+   "id": "2609.13594v1",
+   "title": "Distribution-Free Changepoint Inference for Rainfall Patterns",
+   "authors": "Aaditya Jain, Abhishek Bhattacharjee",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2026-08-09",
+   "id": "2608.08424v1",
+   "title": "ARC: Augmented-Rank Conformalization for Changepoint Localization --- Finite-Sample Validity and Distribution-Robust Efficiency",
+   "authors": "Chenchen Peng, Mixia Wu, Qijing Yan, Zhiqi Shen, Jie Zhang",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2026-08-03",
+   "id": "2608.01691v1",
+   "title": "ARM: Detector-Agnostic Changepoint Attribution with Finite-Sample Error Control",
+   "authors": "Chenchen Peng, Mixia Wu, Qijing Yan, Da Chen, Zhiqi Shen",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2026-07-31",
+   "id": "2608.00219v1",
+   "title": "An Optimal False Discovery Rate Controlling Procedure for Changepoint Detection",
+   "authors": "Louis Davis, Guenther Walther",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2026-07-29",
+   "id": "2607.27073v3",
+   "title": "Parameter-Free Dynamic Regret under Heavy-Tailed Noise",
+   "authors": "Vaneet Aggarwal",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:restart AND all:heavy-tailed AND all:regret"
+  },
+  {
+   "date": "2026-05-18",
+   "id": "2605.20269v1",
+   "title": "Catching a Moving Subspace: Low-Rank Bandits Beyond Stationarity",
+   "authors": "Hamed Khosravi, Xiaoming Huo",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:unknown AND all:moment AND all:non-stationary AND all:bandits"
+  },
+  {
+   "date": "2026-04-27",
+   "id": "2604.24551v1",
+   "title": "GSC-QEMit: A Telemetry-Driven Hierarchical Forecast-and-Bandit Framework for Adaptive Quantum Error Mitigation",
+   "authors": "Steven Szachara, Sheeraja Rajakrishnan, Dylan Jay Van Allen, Jason Pollack, Travis Desell, Daniel Krutz",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:regime AND all:switching AND all:bandit AND all:heavy"
+  },
+  {
+   "date": "2026-04-11",
+   "id": "2604.10250v1",
+   "title": "Organizational Security Resource Estimation via Vulnerability Queueing",
+   "authors": "Abdullah Y. Etcibasi, Zachary Dobos, C. Emre Koksal",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:piecewise-stationary"
+  },
+  {
+   "date": "2026-03-15",
+   "id": "2603.14603v2",
+   "title": "Latent Dynamics-Aware OOD Monitoring for Trajectory Prediction with Provable Guarantees",
+   "authors": "Tongfei Guo, Lili Su",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2026-03-14",
+   "id": "2603.13818v1",
+   "title": "PA-Net: Precipitation-Adaptive Mixture-of-Experts for Long-Tail Rainfall Nowcasting",
+   "authors": "Xinyu Xiao, Sen Lei, Eryun Liu, Shiming Xiang, Hao Li, Cheng Yuan, Yuan Qi, Qizhao Jin",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:variation AND all:budget AND all:heavy-tailed"
+  },
+  {
+   "date": "2026-01-28",
+   "id": "2601.20830v1",
+   "title": "VSCOUT: A Hybrid Variational Autoencoder Approach to Outlier Detection in High-Dimensional Retrospective Monitoring",
+   "authors": "Waldyn G. Martinez",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2025-05-26",
+   "id": "2505.20051v1",
+   "title": "Catoni-Style Change Point Detection for Regret Minimization in Non-Stationary Heavy-Tailed Bandits",
+   "authors": "Gianmarco Genalti, Sujay Bhatt, Nicola Gatti, Alberto Maria Metelli",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:piecewise-stationary"
+  },
+  {
+   "date": "2025-04-27",
+   "id": "2504.19306v1",
+   "title": "Spatial-Sign based High dimensional Change Point Inference",
+   "authors": "Jixuan Liu, Long Feng, Liuhua Peng, Zhaojun Wang",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2024-10-21",
+   "id": "2410.15713v2",
+   "title": "Nonparametric method of structural break detection in stochastic time series regression model",
+   "authors": "Archi Roy, Moumanti Podder, Soudeep Deb",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2023-11-01",
+   "id": "2311.00564v1",
+   "title": "Online Student-$t$ Processes with an Overall-local Scale Structure for Modelling Non-stationary Data",
+   "authors": "Taole Sha, Michael Minyi Zhang",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:non-stationary AND all:online AND all:learning"
+  },
+  {
+   "date": "2023-04-18",
+   "id": "2304.08903v1",
+   "title": "Functional Limit Theorems for Dynamical Systems with Correlated Maximal Sets",
+   "authors": "Raquel Couto",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:piecewise-stationary"
+  },
+  {
+   "date": "2023-03-03",
+   "id": "2303.01745v1",
+   "title": "Queue Scheduling with Adversarial Bandit Learning",
+   "authors": "Jiatai Huang, Leana Golubchik, Longbo Huang",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:unknown AND all:moment AND all:non-stationary AND all:bandits"
+  },
+  {
+   "date": "2021-01-22",
+   "id": "2101.08980v1",
+   "title": "Nonstationary Stochastic Multiarmed Bandits: UCB Policies and Minimax Regret",
+   "authors": "Lai Wei, Vaibhav Srivastava",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:sliding AND all:window AND all:bandit"
+  },
+  {
+   "date": "2020-08-05",
+   "id": "2008.01889v3",
+   "title": "Scalable Multiple Changepoint Detection for Functional Data Sequences",
+   "authors": "Trevor Harris, Bo Li, James Derek Tucker",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2020-07-10",
+   "id": "2007.05208v2",
+   "title": "Random Composition of L-S-V Maps Sampled Over Large Parameter Ranges",
+   "authors": "Christopher Bose, Anthony Quas, Matteo Tanzi",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:piecewise-stationary"
+  },
+  {
+   "date": "2019-10-28",
+   "id": "1910.12486v3",
+   "title": "Two-stage data segmentation permitting multiscale change points, heavy tails and dependence",
+   "authors": "Haeran Cho, Claudia Kirch",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:piecewise-stationary"
+  },
+  {
+   "date": "2019-09-05",
+   "id": "1909.02626v1",
+   "title": "Changepoint analysis of historical battle deaths",
+   "authors": "Brennen T. Fagan, Marina I. Knight, Niall J. MacKay, A. Jamie Wood",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2019-05-29",
+   "id": "1905.12370v3",
+   "title": "Cascading Non-Stationary Bandits: Online Learning to Rank in the Non-Stationary Cascade Model",
+   "authors": "Chang Li, Maarten de Rijke",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:unknown AND all:moment AND all:non-stationary AND all:bandits"
+  },
+  {
+   "date": "2017-06-01",
+   "id": "1706.00676v1",
+   "title": "Extreme events and their optimal mitigation in nonlinear structural systems excited by stochastic loads: Application to ocean engineering systems",
+   "authors": "Han Kyul Joo, Mustafa A. Mohamad, Themistoklis P. Sapsis",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:piecewise-stationary"
+  },
+  {
+   "date": "2016-09-23",
+   "id": "1609.07363v2",
+   "title": "Changepoint Detection in the Presence of Outliers",
+   "authors": "Paul Fearnhead, Guillem Rigaill",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  }
+ ],
+ "all_hits": [
+  {
+   "date": "2025-05-26",
+   "id": "2505.20051v1",
+   "title": "Catoni-Style Change Point Detection for Regret Minimization in Non-Stationary Heavy-Tailed Bandits",
+   "authors": "Gianmarco Genalti, Sujay Bhatt, Nicola Gatti, Alberto Maria Metelli",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:piecewise-stationary"
+  },
+  {
+   "date": "2019-10-28",
+   "id": "1910.12486v3",
+   "title": "Two-stage data segmentation permitting multiscale change points, heavy tails and dependence",
+   "authors": "Haeran Cho, Claudia Kirch",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:piecewise-stationary"
+  },
+  {
+   "date": "2026-04-11",
+   "id": "2604.10250v1",
+   "title": "Organizational Security Resource Estimation via Vulnerability Queueing",
+   "authors": "Abdullah Y. Etcibasi, Zachary Dobos, C. Emre Koksal",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:piecewise-stationary"
+  },
+  {
+   "date": "2023-04-18",
+   "id": "2304.08903v1",
+   "title": "Functional Limit Theorems for Dynamical Systems with Correlated Maximal Sets",
+   "authors": "Raquel Couto",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:piecewise-stationary"
+  },
+  {
+   "date": "2020-07-10",
+   "id": "2007.05208v2",
+   "title": "Random Composition of L-S-V Maps Sampled Over Large Parameter Ranges",
+   "authors": "Christopher Bose, Anthony Quas, Matteo Tanzi",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:piecewise-stationary"
+  },
+  {
+   "date": "2017-06-01",
+   "id": "1706.00676v1",
+   "title": "Extreme events and their optimal mitigation in nonlinear structural systems excited by stochastic loads: Application to ocean engineering systems",
+   "authors": "Han Kyul Joo, Mustafa A. Mohamad, Themistoklis P. Sapsis",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:piecewise-stationary"
+  },
+  {
+   "date": "2021-01-22",
+   "id": "2101.08980v1",
+   "title": "Nonstationary Stochastic Multiarmed Bandits: UCB Policies and Minimax Regret",
+   "authors": "Lai Wei, Vaibhav Srivastava",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:sliding AND all:window AND all:bandit"
+  },
+  {
+   "date": "2024-06-10",
+   "id": "2406.06802v4",
+   "title": "Satisficing Regret Minimization in Bandits: Constant Rate and Light-Tailed Distribution",
+   "authors": "Qing Feng, Tianyi Ma, Ruihao Zhu",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:heavy-tailed AND all:dynamic AND all:regret AND all:bandit"
+  },
+  {
+   "date": "2025-01-31",
+   "id": "2501.19239v1",
+   "title": "Multi-agent Multi-armed Bandit with Fully Heavy-tailed Dynamics",
+   "authors": "Xingyu Wang, Mengfan Xu",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:heavy-tailed AND all:dynamic AND all:regret AND all:bandit"
+  },
+  {
+   "date": "2020-04-28",
+   "id": "2004.13465v1",
+   "title": "Nearly Optimal Regret for Stochastic Linear Bandits with Heavy-Tailed Payoffs",
+   "authors": "Bo Xue, Guanghui Wang, Yimu Wang, Lijun Zhang",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:heavy-tailed AND all:dynamic AND all:regret AND all:bandit"
+  },
+  {
+   "date": "2024-10-14",
+   "id": "2410.10258v2",
+   "title": "Revisiting Matrix Sketching in Linear Bandits: Achieving Sublinear Regret via Dyadic Block Sketching",
+   "authors": "Dongxie Wen, Hanyan Yin, Xiao Zhang, Peng Zhao, Lijun Zhang, Zhewei Wei",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:heavy-tailed AND all:dynamic AND all:regret AND all:bandit"
+  },
+  {
+   "date": "2024-10-04",
+   "id": "2410.03284v2",
+   "title": "uniINF: Best-of-Both-Worlds Algorithm for Parameter-Free Heavy-Tailed MABs",
+   "authors": "Yu Chen, Jiatai Huang, Yan Dai, Longbo Huang",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:heavy-tailed AND all:dynamic AND all:regret AND all:bandit"
+  },
+  {
+   "date": "2024-04-26",
+   "id": "2404.17709v1",
+   "title": "Low-rank Matrix Bandits with Heavy-tailed Rewards",
+   "authors": "Yue Kang, Cho-Jui Hsieh, Thomas C. M. Lee",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:heavy-tailed AND all:dynamic AND all:regret AND all:bandit"
+  },
+  {
+   "date": "2011-06-30",
+   "id": "1106.6104v3",
+   "title": "Deterministic Sequencing of Exploration and Exploitation for Multi-Armed Bandit Problems",
+   "authors": "Sattar Vakili, Keqin Liu, Qing Zhao",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:heavy-tailed AND all:dynamic AND all:regret AND all:bandit"
+  },
+  {
+   "date": "2012-01-24",
+   "id": "1201.4906v1",
+   "title": "Adaptive Shortest-Path Routing under Unknown and Stochastically Varying Link States",
+   "authors": "Keqin Liu, Qing Zhao",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:heavy-tailed AND all:dynamic AND all:regret AND all:bandit"
+  },
+  {
+   "date": "2026-01-27",
+   "id": "2601.19280v1",
+   "title": "Group Distributionally Robust Optimization-Driven Reinforcement Learning for LLM Reasoning",
+   "authors": "Kishan Panaganti, Zhenwen Liang, Wenhao Yu, Haitao Mi, Dong Yu",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:heavy-tailed AND all:dynamic AND all:regret AND all:bandit"
+  },
+  {
+   "date": "2020-08-05",
+   "id": "2008.01889v3",
+   "title": "Scalable Multiple Changepoint Detection for Functional Data Sequences",
+   "authors": "Trevor Harris, Bo Li, James Derek Tucker",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2016-09-23",
+   "id": "1609.07363v2",
+   "title": "Changepoint Detection in the Presence of Outliers",
+   "authors": "Paul Fearnhead, Guillem Rigaill",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2026-07-31",
+   "id": "2608.00219v1",
+   "title": "An Optimal False Discovery Rate Controlling Procedure for Changepoint Detection",
+   "authors": "Louis Davis, Guenther Walther",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2019-09-05",
+   "id": "1909.02626v1",
+   "title": "Changepoint analysis of historical battle deaths",
+   "authors": "Brennen T. Fagan, Marina I. Knight, Niall J. MacKay, A. Jamie Wood",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2026-09-11",
+   "id": "2609.13594v1",
+   "title": "Distribution-Free Changepoint Inference for Rainfall Patterns",
+   "authors": "Aaditya Jain, Abhishek Bhattacharjee",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2026-08-03",
+   "id": "2608.01691v1",
+   "title": "ARM: Detector-Agnostic Changepoint Attribution with Finite-Sample Error Control",
+   "authors": "Chenchen Peng, Mixia Wu, Qijing Yan, Da Chen, Zhiqi Shen",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2026-08-09",
+   "id": "2608.08424v1",
+   "title": "ARC: Augmented-Rank Conformalization for Changepoint Localization --- Finite-Sample Validity and Distribution-Robust Efficiency",
+   "authors": "Chenchen Peng, Mixia Wu, Qijing Yan, Zhiqi Shen, Jie Zhang",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2025-04-27",
+   "id": "2504.19306v1",
+   "title": "Spatial-Sign based High dimensional Change Point Inference",
+   "authors": "Jixuan Liu, Long Feng, Liuhua Peng, Zhaojun Wang",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2026-01-28",
+   "id": "2601.20830v1",
+   "title": "VSCOUT: A Hybrid Variational Autoencoder Approach to Outlier Detection in High-Dimensional Retrospective Monitoring",
+   "authors": "Waldyn G. Martinez",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2026-03-15",
+   "id": "2603.14603v2",
+   "title": "Latent Dynamics-Aware OOD Monitoring for Trajectory Prediction with Provable Guarantees",
+   "authors": "Tongfei Guo, Lili Su",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2024-10-21",
+   "id": "2410.15713v2",
+   "title": "Nonparametric method of structural break detection in stochastic time series regression model",
+   "authors": "Archi Roy, Moumanti Podder, Soudeep Deb",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:changepoint"
+  },
+  {
+   "date": "2023-11-01",
+   "id": "2311.00564v1",
+   "title": "Online Student-$t$ Processes with an Overall-local Scale Structure for Modelling Non-stationary Data",
+   "authors": "Taole Sha, Michael Minyi Zhang",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:heavy-tailed AND all:non-stationary AND all:online AND all:learning"
+  },
+  {
+   "date": "2024-07-02",
+   "id": "2407.02322v1",
+   "title": "Stochastic Differential Equations models for Least-Squares Stochastic Gradient Descent",
+   "authors": "Adrien Schertzer, Loucas Pillaud-Vivien",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:heavy-tailed AND all:non-stationary AND all:online AND all:learning"
+  },
+  {
+   "date": "2019-02-03",
+   "id": "1902.00980v3",
+   "title": "A New Algorithm for Non-stationary Contextual Bandits: Efficient, Optimal, and Parameter-free",
+   "authors": "Yifang Chen, Chung-Wei Lee, Haipeng Luo, Chen-Yu Wei",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:parameter-free AND all:non-stationary AND all:bandit"
+  },
+  {
+   "date": "2017-08-05",
+   "id": "1708.01799v4",
+   "title": "Efficient Contextual Bandits in Non-stationary Worlds",
+   "authors": "Haipeng Luo, Chen-Yu Wei, Alekh Agarwal, John Langford",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:parameter-free AND all:non-stationary AND all:bandit"
+  },
+  {
+   "date": "2019-02-05",
+   "id": "1902.01575v2",
+   "title": "Efficient Change-Point Detection for Tackling Piecewise-Stationary Bandits",
+   "authors": "Lilian Besson, Emilie Kaufmann, Odalric-Ambrym Maillard, Julien Seznec",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:parameter-free AND all:non-stationary AND all:bandit"
+  },
+  {
+   "date": "2021-03-09",
+   "id": "2103.05324v2",
+   "title": "A Simple Approach for Non-stationary Linear Bandits",
+   "authors": "Peng Zhao, Lijun Zhang, Yuan Jiang, Zhi-Hua Zhou",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:parameter-free AND all:non-stationary AND all:bandit"
+  },
+  {
+   "date": "2020-02-10",
+   "id": "2002.03580v2",
+   "title": "Combinatorial Semi-Bandit in the Non-Stationary Environment",
+   "authors": "Wei Chen, Liwei Wang, Haoyu Zhao, Kai Zheng",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:parameter-free AND all:non-stationary AND all:bandit"
+  },
+  {
+   "date": "2018-02-22",
+   "id": "1802.07917v1",
+   "title": "Regional Multi-Armed Bandits",
+   "authors": "Zhiyang Wang, Ruida Zhou, Cong Shen",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:parameter-free AND all:non-stationary AND all:bandit"
+  },
+  {
+   "date": "2026-03-04",
+   "id": "2603.03778v1",
+   "title": "Inverse Contextual Bandits without Rewards: Learning from a Non-Stationary Learner via Suffix Imitation",
+   "authors": "Yuqi Kong, Xiao Zhang, Weiran Shen",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:parameter-free AND all:non-stationary AND all:bandit"
+  },
+  {
+   "date": "2025-04-23",
+   "id": "2504.16415v1",
+   "title": "Natural Policy Gradient for Average Reward Non-Stationary RL",
+   "authors": "Neharika Jali, Eshika Pathak, Pranay Sharma, Guannan Qu, Gauri Joshi",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:parameter-free AND all:non-stationary AND all:bandit"
+  },
+  {
+   "date": "2020-06-24",
+   "id": "2006.14389v1",
+   "title": "Reinforcement Learning for Non-Stationary Markov Decision Processes: The Blessing of (More) Optimism",
+   "authors": "Wang Chi Cheung, David Simchi-Levi, Ruihao Zhu",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:parameter-free AND all:non-stationary AND all:bandit"
+  },
+  {
+   "date": "2025-01-31",
+   "id": "2502.00108v1",
+   "title": "Tracking Most Significant Shifts in Infinite-Armed Bandits",
+   "authors": "Joe Suk, Jung-hun Kim",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:parameter-free AND all:non-stationary AND all:bandit"
+  },
+  {
+   "date": "2019-03-04",
+   "id": "1903.01461v4",
+   "title": "Hedging the Drift: Learning to Optimize under Non-Stationarity",
+   "authors": "Wang Chi Cheung, David Simchi-Levi, Ruihao Zhu",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:parameter-free AND all:non-stationary AND all:bandit"
+  },
+  {
+   "date": "2019-06-07",
+   "id": "1906.02922v4",
+   "title": "Non-Stationary Reinforcement Learning: The Blessing of (More) Optimism",
+   "authors": "Wang Chi Cheung, David Simchi-Levi, Ruihao Zhu",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:parameter-free AND all:non-stationary AND all:bandit"
+  },
+  {
+   "date": "2026-04-27",
+   "id": "2604.24551v1",
+   "title": "GSC-QEMit: A Telemetry-Driven Hierarchical Forecast-and-Bandit Framework for Adaptive Quantum Error Mitigation",
+   "authors": "Steven Szachara, Sheeraja Rajakrishnan, Dylan Jay Van Allen, Jason Pollack, Travis Desell, Daniel Krutz",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:regime AND all:switching AND all:bandit AND all:heavy"
+  },
+  {
+   "date": "2026-03-16",
+   "id": "2603.15596v1",
+   "title": "Robust and Computationally Efficient Linear Contextual Bandits under Adversarial Corruption and Heavy-Tailed Noise",
+   "authors": "Naoto Tani, Futoshi Futami",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:corruption AND all:heavy-tailed AND all:bandit"
+  },
+  {
+   "date": "2022-03-07",
+   "id": "2203.03186v2",
+   "title": "Bandits Corrupted by Nature: Lower Bounds on Regret and Robust Optimistic Algorithm",
+   "authors": "Debabrota Basu, Odalric-Ambrym Maillard, Timoth\u00e9e Mathieu",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:corruption AND all:heavy-tailed AND all:bandit"
+  },
+  {
+   "date": "2024-02-04",
+   "id": "2402.02461v5",
+   "title": "Median Clipping for Zeroth-order Non-Smooth Convex Optimization and Multi-Armed Bandit Problem with Heavy-tailed Symmetric Noise",
+   "authors": "Nikita Kornilov, Yuriy Dorn, Aleksandr Lobanov, Nikolay Kutuzov, Innokentiy Shibaev, Eduard Gorbunov, Alexander Nazin, Alexander Gasnikov",
+   "ht_and_nonstationary_in_abstract": false,
+   "query": "all:corruption AND all:heavy-tailed AND all:bandit"
+  },
+  {
+   "date": "2026-07-29",
+   "id": "2607.27073v3",
+   "title": "Parameter-Free Dynamic Regret under Heavy-Tailed Noise",
+   "authors": "Vaneet Aggarwal",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:restart AND all:heavy-tailed AND all:regret"
+  },
+  {
+   "date": "2026-03-14",
+   "id": "2603.13818v1",
+   "title": "PA-Net: Precipitation-Adaptive Mixture-of-Experts for Long-Tail Rainfall Nowcasting",
+   "authors": "Xinyu Xiao, Sen Lei, Eryun Liu, Shiming Xiang, Hao Li, Cheng Yuan, Yuan Qi, Qizhao Jin",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:variation AND all:budget AND all:heavy-tailed"
+  },
+  {
+   "date": "2019-05-29",
+   "id": "1905.12370v3",
+   "title": "Cascading Non-Stationary Bandits: Online Learning to Rank in the Non-Stationary Cascade Model",
+   "authors": "Chang Li, Maarten de Rijke",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:unknown AND all:moment AND all:non-stationary AND all:bandits"
+  },
+  {
+   "date": "2026-05-18",
+   "id": "2605.20269v1",
+   "title": "Catching a Moving Subspace: Low-Rank Bandits Beyond Stationarity",
+   "authors": "Hamed Khosravi, Xiaoming Huo",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:unknown AND all:moment AND all:non-stationary AND all:bandits"
+  },
+  {
+   "date": "2023-03-03",
+   "id": "2303.01745v1",
+   "title": "Queue Scheduling with Adversarial Bandit Learning",
+   "authors": "Jiatai Huang, Leana Golubchik, Longbo Huang",
+   "ht_and_nonstationary_in_abstract": true,
+   "query": "all:unknown AND all:moment AND all:non-stationary AND all:bandits"
+  }
+ ]
+}

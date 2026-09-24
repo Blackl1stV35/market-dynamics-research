@@ -1,0 +1,35 @@
+A1 1.0 100 sup_q V = 7.261  bound = 1.069  ratio 6.79
+A1 1.0 400 sup_q V = 18.755  bound = 2.693  ratio 6.96
+A1 1.0 1500 sup_q V = 45.897  bound = 6.500  ratio 7.06
+A1 0.5 100 sup_q V = 10.222  bound = 1.398  ratio 7.31
+A1 0.5 400 sup_q V = 29.659  bound = 3.953  ratio 7.50
+A1 0.5 1500 sup_q V = 81.293  bound = 10.652  ratio 7.63
+A1 0.2 100 sup_q V = 16.440  bound = 1.562  ratio 10.52
+A1 0.2 400 sup_q V = 55.401  bound = 6.250  ratio 8.86
+A1 0.2 1500 sup_q V = 175.681  bound = 20.101  ratio 8.74
+A1 proof-chain violations: 0
+A2 {'L': 1, 'brute': 0.5, 'closed': 0.5, 'thm_3L_over_8': 0.375, 'ok': True}
+A2 {'L': 2, 'brute': 0.75, 'closed': 0.75, 'thm_3L_over_8': 0.75, 'ok': True}
+A2 {'L': 3, 'brute': 1.1666666666666667, 'closed': 1.1666666666666667, 'thm_3L_over_8': 1.125, 'ok': True}
+A2 {'L': 4, 'brute': 1.5625, 'closed': 1.5625, 'thm_3L_over_8': 1.5, 'ok': True}
+A2 {'L': 5, 'brute': 1.9600000000000002, 'closed': 1.9600000000000002, 'thm_3L_over_8': 1.875, 'ok': True}
+A2 {'L': 6, 'brute': 2.368055555555556, 'closed': 2.368055555555556, 'thm_3L_over_8': 2.25, 'ok': True}
+A2 {'L': 7, 'brute': 2.7594752186588924, 'closed': 2.7594752186588924, 'thm_3L_over_8': 2.625, 'ok': True}
+A2 {'L': 8, 'brute': 3.17236328125, 'closed': 3.17236328125, 'thm_3L_over_8': 3.0, 'ok': True}
+A3 {'avg_regret': 96.7165, 'thm_bound': 90.0, 'ok': True}
+A4 cov {'a': 1.0, 'alpha': 2.2, 'n': 200, 'delta': 0.1, 'k': 19, 'viol_rate': np.float64(0.0), 'allowed_2delta': 0.2}
+A4 cov {'a': 1.0, 'alpha': 2.2, 'n': 200, 'delta': 0.01, 'k': 37, 'viol_rate': np.float64(0.0), 'allowed_2delta': 0.02}
+A4 cov {'a': 1.0, 'alpha': 2.2, 'n': 2000, 'delta': 0.1, 'k': 19, 'viol_rate': np.float64(0.0), 'allowed_2delta': 0.2}
+A4 cov {'a': 1.0, 'alpha': 2.2, 'n': 2000, 'delta': 0.01, 'k': 37, 'viol_rate': np.float64(0.0), 'allowed_2delta': 0.02}
+A4 cov {'a': 0.5, 'alpha': 1.7, 'n': 200, 'delta': 0.1, 'k': 19, 'viol_rate': np.float64(0.0), 'allowed_2delta': 0.2}
+A4 cov {'a': 0.5, 'alpha': 1.7, 'n': 200, 'delta': 0.01, 'k': 37, 'viol_rate': np.float64(0.0), 'allowed_2delta': 0.02}
+A4 cov {'a': 0.5, 'alpha': 1.7, 'n': 2000, 'delta': 0.1, 'k': 19, 'viol_rate': np.float64(0.0), 'allowed_2delta': 0.2}
+A4 cov {'a': 0.5, 'alpha': 1.7, 'n': 2000, 'delta': 0.01, 'k': 37, 'viol_rate': np.float64(0.0), 'allowed_2delta': 0.02}
+A4 cov {'a': 0.25, 'alpha': 1.4, 'n': 200, 'delta': 0.1, 'k': 19, 'viol_rate': np.float64(0.0), 'allowed_2delta': 0.2}
+A4 cov {'a': 0.25, 'alpha': 1.4, 'n': 200, 'delta': 0.01, 'k': 37, 'viol_rate': np.float64(0.0), 'allowed_2delta': 0.02}
+A4 cov {'a': 0.25, 'alpha': 1.4, 'n': 2000, 'delta': 0.1, 'k': 19, 'viol_rate': np.float64(0.0), 'allowed_2delta': 0.2}
+A4 cov {'a': 0.25, 'alpha': 1.4, 'n': 2000, 'delta': 0.01, 'k': 37, 'viol_rate': np.float64(0.0), 'allowed_2delta': 0.02}
+
+real	0m13.569s
+user	0m0.015s
+sys	0m0.030s

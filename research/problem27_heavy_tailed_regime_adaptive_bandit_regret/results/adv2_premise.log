@@ -1,0 +1,42 @@
+query done: all:heavy-tailed AND all:piecewise-stationary | total distinct hits so far: 6
+query done: all:infinite AND all:variance AND all:non-stationary AND all:bandit | total distinct hits so far: 6
+query done: all:heavy-tailed AND all:sliding AND all:window AND all:bandit | total distinct hits so far: 7
+query done: all:heavy-tailed AND all:dynamic AND all:regret AND all:bandit | total distinct hits so far: 16
+query done: all:nonstationary AND all:bandit AND all:median-of-means | total distinct hits so far: 16
+query done: all:heavy-tailed AND all:changepoint | total distinct hits so far: 27
+query done: all:heavy-tailed AND all:non-stationary AND all:online AND all:learning | total distinct hits so far: 29
+query done: all:tail AND all:index AND all:bandit AND all:adaptive AND all:non-stationary | total distinct hits so far: 29
+query done: all:parameter-free AND all:non-stationary AND all:bandit | total distinct hits so far: 41
+query done: all:regime AND all:switching AND all:bandit AND all:heavy | total distinct hits so far: 42
+query done: all:corruption AND all:heavy-tailed AND all:bandit | total distinct hits so far: 45
+query done: all:restart AND all:heavy-tailed AND all:regret | total distinct hits so far: 46
+query done: all:variation AND all:budget AND all:heavy-tailed | total distinct hits so far: 47
+query done: all:heavy-tailed AND all:drift AND all:bandits | total distinct hits so far: 47
+query done: all:unknown AND all:moment AND all:non-stationary AND all:bandits | total distinct hits so far: 50
+
+=== candidate refutations (heavy tails AND non-stationarity in title/abstract): 25 of 50 hits ===
+2026-09-11 2609.13594v1 | Distribution-Free Changepoint Inference for Rainfall Patterns | Aaditya Jain, Abhishek Bhattacharjee
+2026-08-09 2608.08424v1 | ARC: Augmented-Rank Conformalization for Changepoint Localization --- Finite-Sample Validity and Distribution- | Chenchen Peng, Mixia Wu, Qijing Yan, Zhiqi Shen, Jie Zhang
+2026-08-03 2608.01691v1 | ARM: Detector-Agnostic Changepoint Attribution with Finite-Sample Error Control | Chenchen Peng, Mixia Wu, Qijing Yan, Da Chen, Zhiqi Shen
+2026-07-31 2608.00219v1 | An Optimal False Discovery Rate Controlling Procedure for Changepoint Detection | Louis Davis, Guenther Walther
+2026-07-29 2607.27073v3 | Parameter-Free Dynamic Regret under Heavy-Tailed Noise | Vaneet Aggarwal
+2026-05-18 2605.20269v1 | Catching a Moving Subspace: Low-Rank Bandits Beyond Stationarity | Hamed Khosravi, Xiaoming Huo
+2026-04-27 2604.24551v1 | GSC-QEMit: A Telemetry-Driven Hierarchical Forecast-and-Bandit Framework for Adaptive Quantum Error Mitigation | Steven Szachara, Sheeraja Rajakrishnan, Dylan Jay Van Allen, Jason Pol
+2026-04-11 2604.10250v1 | Organizational Security Resource Estimation via Vulnerability Queueing | Abdullah Y. Etcibasi, Zachary Dobos, C. Emre Koksal
+2026-03-15 2603.14603v2 | Latent Dynamics-Aware OOD Monitoring for Trajectory Prediction with Provable Guarantees | Tongfei Guo, Lili Su
+2026-03-14 2603.13818v1 | PA-Net: Precipitation-Adaptive Mixture-of-Experts for Long-Tail Rainfall Nowcasting | Xinyu Xiao, Sen Lei, Eryun Liu, Shiming Xiang, Hao Li, Cheng Yuan, Yua
+2026-01-28 2601.20830v1 | VSCOUT: A Hybrid Variational Autoencoder Approach to Outlier Detection in High-Dimensional Retrospective Monit | Waldyn G. Martinez
+2025-05-26 2505.20051v1 | Catoni-Style Change Point Detection for Regret Minimization in Non-Stationary Heavy-Tailed Bandits | Gianmarco Genalti, Sujay Bhatt, Nicola Gatti, Alberto Maria Metelli
+2025-04-27 2504.19306v1 | Spatial-Sign based High dimensional Change Point Inference | Jixuan Liu, Long Feng, Liuhua Peng, Zhaojun Wang
+2024-10-21 2410.15713v2 | Nonparametric method of structural break detection in stochastic time series regression model | Archi Roy, Moumanti Podder, Soudeep Deb
+2023-11-01 2311.00564v1 | Online Student-$t$ Processes with an Overall-local Scale Structure for Modelling Non-stationary Data | Taole Sha, Michael Minyi Zhang
+2023-04-18 2304.08903v1 | Functional Limit Theorems for Dynamical Systems with Correlated Maximal Sets | Raquel Couto
+2023-03-03 2303.01745v1 | Queue Scheduling with Adversarial Bandit Learning | Jiatai Huang, Leana Golubchik, Longbo Huang
+2021-01-22 2101.08980v1 | Nonstationary Stochastic Multiarmed Bandits: UCB Policies and Minimax Regret | Lai Wei, Vaibhav Srivastava
+2020-08-05 2008.01889v3 | Scalable Multiple Changepoint Detection for Functional Data Sequences | Trevor Harris, Bo Li, James Derek Tucker
+2020-07-10 2007.05208v2 | Random Composition of L-S-V Maps Sampled Over Large Parameter Ranges | Christopher Bose, Anthony Quas, Matteo Tanzi
+2019-10-28 1910.12486v3 | Two-stage data segmentation permitting multiscale change points, heavy tails and dependence | Haeran Cho, Claudia Kirch
+2019-09-05 1909.02626v1 | Changepoint analysis of historical battle deaths | Brennen T. Fagan, Marina I. Knight, Niall J. MacKay, A. Jamie Wood
+2019-05-29 1905.12370v3 | Cascading Non-Stationary Bandits: Online Learning to Rank in the Non-Stationary Cascade Model | Chang Li, Maarten de Rijke
+2017-06-01 1706.00676v1 | Extreme events and their optimal mitigation in nonlinear structural systems excited by stochastic loads: Appli | Han Kyul Joo, Mustafa A. Mohamad, Themistoklis P. Sapsis
+2016-09-23 1609.07363v2 | Changepoint Detection in the Presence of Outliers | Paul Fearnhead, Guillem Rigaill
