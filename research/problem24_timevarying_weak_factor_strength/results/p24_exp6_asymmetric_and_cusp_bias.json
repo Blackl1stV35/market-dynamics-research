@@ -1,0 +1,72 @@
+{
+  "config": {
+    "d": 1000,
+    "T": 6000,
+    "sigma_e": 0.5,
+    "n_seeds": 10,
+    "seed_base": 555000,
+    "rng": "Philox"
+  },
+  "rows": [
+    {
+      "case": "ramp_symmetric_interior",
+      "u0": 0.5,
+      "h": 0.1,
+      "T_eff": 1200,
+      "mean_signed_err": 0.000793687030887058,
+      "se": 0.002291028691698902,
+      "pred_first_principles": 0.001437302953496311,
+      "n": 10
+    },
+    {
+      "case": "ramp_asymmetric_boundary",
+      "u0": 0.05,
+      "h": 0.1,
+      "T_eff": 900,
+      "mean_signed_err": 0.009953956257472274,
+      "se": 0.0017569139316179513,
+      "pred_first_principles": 0.009054887642773624,
+      "n": 10
+    },
+    {
+      "case": "cusp_h0.02",
+      "u0": 0.5,
+      "h": 0.02,
+      "T_eff": 240,
+      "mean_signed_err": 0.0314971352638044,
+      "se": 0.004764978364854378,
+      "pred_first_principles": 0.034447358937059636,
+      "n": 10
+    },
+    {
+      "case": "cusp_h0.05",
+      "u0": 0.5,
+      "h": 0.05,
+      "T_eff": 600,
+      "mean_signed_err": 0.055052966299428616,
+      "se": 0.0028450809080382677,
+      "pred_first_principles": 0.05443188532499377,
+      "n": 10
+    },
+    {
+      "case": "cusp_h0.10",
+      "u0": 0.5,
+      "h": 0.1,
+      "T_eff": 1200,
+      "mean_signed_err": 0.07669436659005217,
+      "se": 0.0014984714525633908,
+      "pred_first_principles": 0.07732437888174559,
+      "n": 10
+    },
+    {
+      "case": "cusp_h0.20",
+      "u0": 0.5,
+      "h": 0.2,
+      "T_eff": 2400,
+      "mean_signed_err": 0.10872916746355368,
+      "se": 0.0009482926569775798,
+      "pred_first_principles": 0.11033947797792198,
+      "n": 10
+    }
+  ]
+}
