@@ -201,6 +201,23 @@ def check_1c():
     return rows, worst, n_bad, spot
 
 
+
+def check_1d():
+    """crossing-length ratio a_{1/8}/a_{4/5} for exponential and polynomial betabar (claim (M) needs it bounded)."""
+    rows = []
+    for c0, c1 in ((1.0, 1.0), (1.0, 0.2), (5.0, 1.0)):
+        bb = lambda k, a=c0, b=c1: min(1.0, a * math.exp(-b * k))
+        for n in (10 ** 3, 10 ** 5, 10 ** 8, 10 ** 12, 10 ** 15):
+            lo_, up_ = a_c(n, bb, 4.0 / 5.0), a_c(n, bb, 1.0 / 8.0)
+            rows.append({"family": "exp", "c0": c0, "c1": c1, "n": n, "a_4/5": lo_, "a_1/8": up_, "ratio": up_ / lo_})
+    for g in (0.25, 0.5, 1.0, 2.0, 5.0):
+        bb = lambda k, gg=g: min(1.0, k ** (-gg))
+        for n in (10 ** 3, 10 ** 6, 10 ** 12):
+            lo_, up_ = a_c(n, bb, 4.0 / 5.0), a_c(n, bb, 1.0 / 8.0)
+            rows.append({"family": "poly", "gamma": g, "n": n, "a_4/5": lo_, "a_1/8": up_, "ratio": up_ / lo_,
+                         "theory_(32/5)^(1/(1+g))": (32.0 / 5.0) ** (1.0 / (1 + g))})
+    return rows
+
 def main():
     out = {}
     print("== 1a: window-TV vs analytic beta bound ==")
@@ -235,6 +252,11 @@ def main():
                        "n_violations": n_bad, "a_up_over_m_min": min(r["a_up_over_m"] for r in used),
                        "a_up_over_m_max": max(r["a_up_over_m"] for r in used), "ru_spot_checks": spot,
                        "skipped_examples": skipped[:6], "rows": used}
+    print("== 1d: crossing-length ratios ==")
+    d1 = check_1d()
+    for r in d1:
+        print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()})
+    out["check_1d"] = d1
     os.makedirs(os.path.dirname(RES), exist_ok=True)
     with open(RES, "w") as f:
         json.dump(out, f, indent=1)
