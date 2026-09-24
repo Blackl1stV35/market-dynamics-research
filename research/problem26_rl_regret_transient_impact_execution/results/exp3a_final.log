@@ -1,0 +1,37 @@
+﻿checks {'dB_finite_difference_err': 3.7382319462153646e-11, 'B_vs_state_recursion_err': 2.220446049250313e-16, 'xstar_closed_form_err': 9.159339953157541e-16, 'dxstar_closed_form_err': 3.503464185428129e-11}
+TANGENT m 10 a_c 0.7 ell 0.2 nu 0.25 slope_LB 0.1697 c_sharp 1.1867 ratio 0.143 LB(1e3) 0.0503 LB(1e5) 0.5767 LB(1e9) 2.07
+TANGENT m 10 a_c 0.7 ell 0.1 nu 0.1 slope_LB 0.474 c_sharp 1.1867 ratio 0.399 LB(1e3) 0.0237 LB(1e5) 0.8179 LB(1e9) 4.895
+TANGENT m 10 a_c 0.7 ell 0.4 nu 0.25 slope_LB 0.0183 c_sharp 1.1867 ratio 0.015 LB(1e3) 0.0264 LB(1e5) 0.0983 LB(1e9) 0.257
+TANGENT m 20 a_c 0.7 ell 0.2 nu 0.25 slope_LB 0.2879 c_sharp 2.4542 ratio 0.117 LB(1e3) 0.0367 LB(1e5) 0.689 LB(1e9) 3.114
+TANGENT m 10 a_c 0.5 ell 0.2 nu 0.25 slope_LB 0.345 c_sharp 1.2665 ratio 0.272 LB(1e3) 0.0299 LB(1e5) 0.7763 LB(1e9) 3.839
+TANGENT m 10 a_c 0.85 ell 0.1 nu 0.25 slope_LB 0.1443 c_sharp 0.7313 ratio 0.197 LB(1e3) 0.0314 LB(1e5) 0.4398 LB(1e9) 1.699
+m 10 sig_tau 1.0 a in (0.5, 0.9) c_R/(2beta) 0.0002077360186085293 sharp slope [0.49387410589017633, 1.2798855572484957] LB(1e5) 0.0026748683404591036 LB(1e9) 0.006495595855986202 K_first>1 None
+m 10 sig_tau 1.0 a in (0.6, 0.8) c_R/(2beta) 0.0021879945095333924 sharp slope [0.9319379785812258, 1.275154154009525] LB(1e5) 0.01770133570490742 LB(1e9) 0.0579022469628727 K_first>1 None
+m 20 sig_tau 1.0 a in (0.5, 0.9) c_R/(2beta) 0.00016849480313871487 sharp slope [1.8373231794137777, 2.6998833177317363] LB(1e5) 0.0019713908860894604 LB(1e9) 0.005070085983295274 K_first>1 None
+m 10 sig_tau 0.1 a in (0.5, 0.9) c_R/(2beta) 2.0773601860852933e-06 sharp slope [0.0049387410589017645, 0.01279885557248496] LB(1e5) 4.386152732084973e-05 LB(1e9) 8.209539577535568e-05 K_first>1 None
+m 10 sig_tau 0.02 a in (0.5, 0.9) c_R/(2beta) 8.309440744341173e-08 sharp slope [0.00019754964235607056, 0.0005119542228993983] LB(1e5) 1.9029926748231508e-06 LB(1e9) 3.4335191516314727e-06 K_first>1 None
+6 0.3 c_sharp 0.79 1/2trHinvS 2.979 SGD 3.312 True True ratio 4.2
+6 0.5 c_sharp 0.697 1/2trHinvS 3.833 SGD 4.702 True True ratio 6.7
+6 0.7 c_sharp 0.441 1/2trHinvS 6.218 SGD 8.254 True True ratio 18.7
+6 0.8 c_sharp 0.28 1/2trHinvS 9.397 SGD 12.828 True True ratio 45.9
+6 0.9 c_sharp 0.127 1/2trHinvS 19.219 SGD 26.725 True True ratio 211.0
+6 0.95 c_sharp 0.059 1/2trHinvS 39.117 SGD 54.666 True True ratio 919.2
+10 0.3 c_sharp 1.129 1/2trHinvS 7.455 SGD 9.697 True True ratio 8.6
+10 0.5 c_sharp 1.267 1/2trHinvS 8.667 SGD 14.12 True True ratio 11.1
+10 0.7 c_sharp 1.187 1/2trHinvS 13.066 SGD 25.318 True True ratio 21.3
+10 0.8 c_sharp 0.932 1/2trHinvS 19.259 SGD 39.63 True True ratio 42.5
+10 0.9 c_sharp 0.494 1/2trHinvS 38.722 SGD 82.927 True True ratio 167.9
+10 0.95 c_sharp 0.242 1/2trHinvS 78.397 SGD 169.813 True True ratio 701.9
+20 0.3 c_sharp 1.411 1/2trHinvS 24.965 SGD 38.53 True True ratio 27.3
+20 0.5 c_sharp 1.837 1/2trHinvS 24.727 SGD 56.589 True True ratio 30.8
+20 0.7 c_sharp 2.454 1/2trHinvS 32.432 SGD 102.349 True True ratio 41.7
+20 0.8 c_sharp 2.7 1/2trHinvS 45.476 SGD 160.731 True True ratio 59.5
+20 0.9 c_sharp 2.165 1/2trHinvS 88.421 SGD 337.075 True True ratio 155.7
+20 0.95 c_sharp 1.232 1/2trHinvS 177.188 SGD 690.63 True True ratio 560.4
+40 0.3 c_sharp 1.561 1/2trHinvS 86.933 SGD 150.615 True True ratio 96.5
+40 0.5 c_sharp 2.165 1/2trHinvS 73.587 SGD 221.155 True True ratio 102.1
+40 0.7 c_sharp 3.383 1/2trHinvS 80.181 SGD 400.725 True True ratio 118.4
+40 0.8 c_sharp 4.573 1/2trHinvS 103.796 SGD 629.972 True True ratio 137.8
+40 0.9 c_sharp 5.921 1/2trHinvS 191.034 SGD 1322.346 True True ratio 223.3
+40 0.95 c_sharp 4.811 1/2trHinvS 376.752 SGD 2710.173 True True ratio 563.3
+chain_all_ok True

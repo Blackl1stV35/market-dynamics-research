@@ -1,0 +1,11 @@
+﻿A exact: {'n': 28, 'lemma2a_ok': True, 'optimum_palindromic_ok': True, 'reflected_gradient_exact_on_palindromic': True, 'generic_discrepancy_formula_ok': True, 'generic_discrepancy_nonzero_frac': 1.0, 'seconds': 0.31941795349121094}
+A symbolic m=4: {'JLJ_eq_LT': True, 'reflected_gradient_on_palindromic': True, 'JGammaJ_eq_Gamma': True}
+B property test: {'n_cases': 300, 'n_violations': 0, 'violations': [], 'min_bound_over_actual': 1.649715919080582, 'median_bound_over_actual': 4.446562200378132, 'max_bound_over_actual': 13.338903143539193}
+C k 50 mse/bound 1.155 MLE var*k*I1 1.015
+C k 500 mse/bound 1.095 MLE var*k*I1 1.026
+C k 5000 mse/bound 1.036 MLE var*k*I1 1.067
+D 3 gauss z: {10: np.float64(-1.19), 100: np.float64(-1.09), 1000: np.float64(-1.38), 3000: np.float64(-1.47)}
+D 4 gauss z: {10: np.float64(2.14), 100: np.float64(1.07), 1000: np.float64(1.32), 3000: np.float64(1.68)}
+D 5 gauss z: {10: np.float64(-3.09), 100: np.float64(-2.47), 1000: np.float64(-2.52), 3000: np.float64(-2.78)}
+D 8 student_t6 z: {10: np.float64(1.22), 100: np.float64(0.99), 1000: np.float64(-0.79), 3000: np.float64(-0.84)}
+D 8 gauss z: {10: np.float64(-0.35), 100: np.float64(-0.42), 1000: np.float64(-0.64), 3000: np.float64(-0.66)}

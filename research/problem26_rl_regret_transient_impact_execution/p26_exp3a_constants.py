@@ -1,10 +1,13 @@
 """Exp 3a -- deterministic constants.
- (i) Theorem-B lower-bound constants for the OW subfamily (lambda known, a unknown) and the implied
-     lower bound LB(K) (solved from the self-consistent inequality), plus where it is vacuous;
- (ii) the constant chain  c_sharp(a) <= (1/2) tr(H^-1 Sigma) <= c_asym(SGD)  over a grid of a and m
-     (parametric sharp Bayes-regret constant <= nonparametric optimal-averaging constant <= SGD-R constant).
-     The first inequality MUST hold if the Fisher-information/noise bookkeeping is right (parametric
-     family is a sub-class); a violation would falsify an identity."""
+ (i) Theorem-B lower-bound constants for the OW subfamily (lambda known, a unknown): a crude version (nearest-point
+     projection + mu_min) and the sharper TANGENT-FUNCTIONAL version; implied lower bound LB(K) from the
+     self-consistent inequality, and where it is vacuous;
+ (ii) the constant ordering  c_sharp(a) <= (1/2) tr(H^-1 Sigma) <= c_asym(SGD-R)  over a grid of a and m, where
+     c_sharp = 1/2 (dx*/da)'Gamma(dx*/da)/I_1 is the heuristic sharp Bayes-regret constant of the parametric
+     (1-parameter) learner, (1/2) tr(H^-1 Sigma) is the regret constant of SGD preconditioned by the TRUE Hessian
+     (an oracle reference, not an attainable algorithm here), and c_asym is the constant of SGD-R (proved upper bound).
+     The second inequality is algebra (beta^2/(2 beta-1) >= 1); the first is only an OBSERVED ordering,
+     not a theorem (the parametric learner is not shown to dominate an oracle-Hessian learner)."""
 import json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))

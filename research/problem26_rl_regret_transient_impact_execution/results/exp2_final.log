@@ -1,0 +1,5 @@
+﻿OW_a0.5_lam1 kappa 4.09 c_asym 14.12 slope_exact 14.104 slope_sim 14.343 zcum 1.43 zper 2.4 bound/exact 4.34 t 26.7
+OW_a0.7_lam1 kappa 6.48 c_asym 25.318 slope_exact 25.275 slope_sim 25.266 zcum 2.76 zper 3.98 bound/exact 4.49 t 27.2
+OW_a0.7_g0=1.5(temp impact) kappa 2.53 c_asym 8.14 slope_exact 8.134 slope_sim 8.327 zcum 1.17 zper 2.16 bound/exact 3.99 t 27.3
+powerlaw_gamma0.45_g0=1.2 kappa 1.62 c_asym 8.502 slope_exact 8.498 slope_sim 8.294 zcum 1.82 zper 2.7 bound/exact 3.64 t 27.6
+oscillating_g0=1.0 kappa 3.95 c_asym 10.65 slope_exact 10.639 slope_sim 10.51 zcum 1.31 zper 3.35 bound/exact 3.96 t 26.9

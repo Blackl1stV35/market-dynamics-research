@@ -1,0 +1,6 @@
+﻿sim seconds 119.2
+SGD-R slope vs lnK 0.373 loglog slope 0.147 final cum 3.15 LB viol 0
+CE-MLE(a) slope vs lnK 0.011 loglog slope 0.116 final cum 0.11 LB viol 0
+Bayes-CE(a) slope vs lnK 0.011 loglog slope 0.161 final cum 0.08 LB viol 0
+CE-MLE(lam,a) slope vs lnK 0.032 loglog slope 0.147 final cum 0.27 LB viol 0
+E_prior c_sharp 0.011757094465399303 SGD c_asym(center) 0.36634397056666557
