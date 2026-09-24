@@ -11,9 +11,9 @@ Nothing here is Monte Carlo: every number is an exact finite sum.
 1b. Exact TV(P_1^(n), P_2^(n)) of the observed vector Z_1..Z_n for small n, compared with the
     Pinsker/KL bound of section 4.4, and with the i.i.d. Bernoulli(p_th) analogue at n and at n/m.
 1c. Closed-form ingredients of section 4.3/4.5: R_alpha(h_B) = p b / alpha by direct numerical
-    minimisation, moment constraints, and the inequality
+    minimisation, moment constraints, (hypothesis h_A = c*1{U<=alpha} with an auxiliary independent uniform coordinate U; only p_2 <= alpha is needed) and the inequality
         Delta >= 0.1875 * alpha^-1 M^(1/(1+eps)) (m/(5n))^(eps/(1+eps))
-    over a wide parameter grid (with the assumption checks 2 <= m <= 5n/8 and p_2 <= alpha^(1+1/eps)).
+    over a wide parameter grid (with the assumption checks 2 <= m <= 5n/8 and p_2 <= alpha; NOTE the first draft required p_2 <= alpha^(1+1/eps) because h_A was a constant loss -- see note section 4.3 and round-1 correction).
 """
 import itertools
 import json
@@ -172,15 +172,15 @@ def check_1c():
                             continue
                         p1 = 1 - (1 - p0) ** m
                         p2 = 1 - (1 - 2 * p0) ** m
-                        ok_p = p2 <= alpha ** (1 + 1 / eps)
+                        ok_p = p2 <= alpha        # corrected condition (round-1 finding): auxiliary-coordinate h_A needs only p2 <= alpha
                         # mixing constraint of Claim 4.2 with th=2 at every k<m
                         mix_ok = all(2 * (m - k) * 2 * p0 <= bb(k) + 1e-18 for k in range(1, m)) if m <= 5000 else (4 * (m - 1) * p0 <= bb(m - 1))
                         if not ok_p:
-                            rows.append({"gamma": gamma, "c0": c0, "n": n, "eps": eps, "alpha": alpha, "skipped": "p2 > alpha^(1+1/eps)", "m": m, "p2": p2})
+                            rows.append({"gamma": gamma, "c0": c0, "n": n, "eps": eps, "alpha": alpha, "skipped": "p2 > alpha", "m": m, "p2": p2})
                             continue
                         b = (M / p2) ** (1 / (1 + eps))
                         c = (p1 + p2) * b / (2 * alpha)
-                        mom_ok = (p2 * b ** (1 + eps) <= M * (1 + 1e-12)) and (c ** (1 + eps) <= M * (1 + 1e-12))
+                        mom_ok = (p2 * b ** (1 + eps) <= M * (1 + 1e-12)) and (alpha * c ** (1 + eps) <= M * (1 + 1e-12))   # h_A = c*1{U<=alpha}: E l^(1+eps) = alpha c^(1+eps)
                         Delta = (p2 - p1) * b / (2 * alpha)
                         bound = 0.1875 * alpha ** -1 * M ** (1 / (1 + eps)) * (m / (5.0 * n)) ** (eps / (1 + eps))
                         ratio = Delta / bound

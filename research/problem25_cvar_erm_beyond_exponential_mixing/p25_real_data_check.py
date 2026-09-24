@@ -117,7 +117,7 @@ def analyse(name, r, B=600):
     se_iid = float(est.std(ddof=1))
     out["se_iid"] = se_iid
     out["block"] = {}
-    for ell in (24, 72, 168, 500):
+    for ell in (24, 72, 168, 500, 1000, 2000):
         est_b = np.array([cvar(L[stationary_bootstrap_idx(n, ell)]) for _ in range(B)])
         se_b = float(est_b.std(ddof=1))
         vif = (se_b / se_iid) ** 2

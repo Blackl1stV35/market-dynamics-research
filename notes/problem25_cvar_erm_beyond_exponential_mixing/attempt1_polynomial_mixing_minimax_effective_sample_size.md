@@ -162,7 +162,7 @@ hence `R_alpha(h^) - R_alpha(h*) <= 2 max_h |R^ - R|` on the same event. Taking 
 `R(h^) - R(h*) <= 96 C_eps rho(n / (2 a*(n))) / alpha`.
 
 **(L) Lower bound.** Let `m := a_{4/5}(n) = min{a : 5 n betabar(a) <= 4a}`, `p0 := 1/(5n)`,
-`p_th := 1-(1-th p0)^m` for `th in {1,2}`. Suppose `2 <= m <= 5n/8` and `p_2 <= alpha^{1+1/eps}`.
+`p_th := 1-(1-th p0)^m` for `th in {1,2}`. Suppose `2 <= m <= 5n/8` and `p_2 <= alpha` (see 4.3 and Correction C1: the first draft required the far stronger `p_2 <= alpha^{1+1/eps}`).
 There is a two-hypothesis problem and two laws `P_1, P_2 in P(M,eps,betabar)` such that for
 **every** (possibly randomized) learner `h^` based on `Z_1..Z_n`,
 ```
@@ -318,13 +318,30 @@ Hence `P_th in P(M, eps, betabar)` as soon as `2 (m-1) 2 p0 <= betabar(m-1)` (wo
 
 ### 4.3 The two-hypothesis problem and the moment bound
 
-`Z in {0,1}`. `H = {h_A, h_B}`: `ell(h_B, z) = b z`, `ell(h_A, z) = c` (constant). Under `P_th`, if
-`p_th <= alpha` then VaR `= 0` and `R_alpha(h_B) = p_th b / alpha` (minimising `t + p_th (b-t)_+/alpha`
-over `t in [0,b]`: slope `1 - p_th/alpha >= 0`, so `t=0`). `R_alpha(h_A) = c`.
-Set `b := (M/p_2)^{1/(1+eps)}` and `c := (p_1+p_2) b /(2 alpha)`. Then `E ell(h_B,Z)^{1+eps} = p_th b^{1+eps} <= M`
-for both `th`, and `c^{1+eps} <= M p_2^{eps} alpha^{-(1+eps)} <= M` iff `p_2 <= alpha^{(1+eps)/eps}` (assumed).
-Under `th=1` the best hypothesis is `h_B`, and choosing `h_A` costs `Delta := (p_2 - p_1) b/(2 alpha)`;
-under `th=2` the best is `h_A`, and choosing `h_B` costs the same `Delta`.
+Data are `Z_t = (Y_t, U_t)` where `Y_t` is the moving-window process of 4.2 (I write `Y` for what 4.2 calls `Z`) and
+`U_t` is an **auxiliary i.i.d. Uniform(0,1) coordinate independent of `Y`** `[ASSUMPTION-ADDED; needed only to
+make h_A cheap in moment, see Correction C1]`. The pair process is stationary and its beta-mixing coefficients equal
+those of `Y` (independent i.i.d. coordinate adds nothing to the past/future dependence), so 4.2 applies verbatim.
+`H = {h_A, h_B}`: `ell(h_B, z) = b y`, `ell(h_A, z) = c 1{u <= alpha}`.
+
+* **h_B.** Under `P_th`, if `p_th <= alpha` then VaR `= 0` and `R_alpha(h_B) = p_th b / alpha` (minimising
+  `t + p_th (b-t)_+/alpha` over `t in [0,b]`: slope `1 - p_th/alpha >= 0`, so `t=0`).
+* **h_A.** The loss equals `c` with probability exactly `alpha` (independent of `Y`, hence of `th`), so
+  `t + E(X-t)_+/alpha = c` for every `t in [0,c]` and `R_alpha(h_A) = c` under both laws.
+
+Set `b := (M/p_2)^{1/(1+eps)}` and `c := (p_1+p_2) b /(2 alpha)`. Moments: `E ell(h_B)^{1+eps} = p_th b^{1+eps} <= M`
+for both `th`; `E ell(h_A)^{1+eps} = alpha c^{1+eps} <= alpha (p_2 b/alpha)^{1+eps} = alpha^{-eps} p_2^{eps} M <= M`
+**iff `p_2 <= alpha`**, which is the same condition as the VaR-`0` formula for `h_B`.
+Under `th=1` the best hypothesis is `h_B` and choosing `h_A` costs `Delta := (p_2 - p_1) b/(2 alpha)`; under `th=2`
+the best is `h_A` and choosing `h_B` costs the same `Delta`. The auxiliary coordinate carries no information
+about `th`, so section 4.4 is unchanged (it conditions on nothing: `U` has the same law under both hypotheses).
+
+**Correction C1 (adversarial round 1, my own first draft).** The first draft used a constant loss for `h_A`
+(`c^{1+eps} <= M` iff `p_2 <= alpha^{1+1/eps}`), which is a much stronger, purely artefactual restriction (for
+`alpha=0.05`, `eps=1/2`, polynomial `gamma=1` it would push the threshold sample size to ~`alpha^{-6} ~ 6e7`
+instead of ~`alpha^{-2}`-scale). The round-1 fresh optimiser (below) exposed it: it found the "formula" point
+infeasible under the fresh script's own feasibility check while the rate scaling was right. The fix is the
+auxiliary-coordinate `h_A` above. The rate, constants (`0.1875`) and proofs are otherwise unchanged.
 
 ### 4.4 Indistinguishability (Le Cam)
 
