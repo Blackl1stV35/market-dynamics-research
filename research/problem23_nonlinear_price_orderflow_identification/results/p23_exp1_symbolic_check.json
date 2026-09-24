@@ -1,0 +1,24 @@
+{
+  "order_h2_leading_terms": {
+    "Var_x1": "(c**2*tau_r2 + tau_f2)/(b**2*c**2 - 2*b*c + 1)",
+    "Var_y1": "(b**2*tau_f2 + tau_r2)/(b**2*c**2 - 2*b*c + 1)",
+    "Cov_x1y1": "(b*tau_f2 + c*tau_r2)/(b**2*c**2 - 2*b*c + 1)"
+  },
+  "order_h3_cov_xy": {
+    "derived_by_sympy_from_scratch": "(2*b**3*mu3_f*q + b*c*mu3_f*p + b*c*mu3_r*q + 2*c**3*mu3_r*p + mu3_f*p + mu3_r*q)/(b**4*c**4 - 4*b**3*c**3 + 6*b**2*c**2 - 4*b*c + 1)",
+    "claimed_closed_form": "(mu3_f*(2*b**3*q + p*(b*c + 1)) + mu3_r*(2*c**3*p + q*(b*c + 1)))/(-b*c + 1.0)**4",
+    "difference_simplified": "0",
+    "matches_exactly": true
+  },
+  "order_h3_var_x": {
+    "derived_by_sympy_from_scratch": "2*(c*mu3_r*(c**3*p + q) + mu3_f*(b**2*q + c*p))/(b**4*c**4 - 4*b**3*c**3 + 6*b**2*c**2 - 4*b*c + 1)",
+    "claimed_closed_form": "(2.0*mu3_f*(b**2*q + c*p) + 2.0*mu3_r*(c**4*p + c*q))/(-b*c + 1.0)**4",
+    "difference_simplified": "0",
+    "matches_exactly": true
+  },
+  "symmetric_shock_blindness_check": {
+    "note": "setting mu3_r=mu3_f=0 in the derived (not claimed) O(h^3) coefficients must annihilate them identically, for ANY p,q -- this is the curvature-blindness claim, checked independently here.",
+    "C3_derived_at_mu3_zero": "0",
+    "varx3_derived_at_mu3_zero": "0"
+  }
+}
