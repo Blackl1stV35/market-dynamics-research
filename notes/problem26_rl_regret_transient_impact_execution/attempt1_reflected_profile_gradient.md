@@ -9,6 +9,10 @@ below: `research/problem26_rl_regret_transient_impact_execution/` (`p26_*.py`, `
 `results/*.log`, chart `results/p26_summary_2026-09-25.png`). All numbers below are read from those JSON files, none is
 hand-transcribed except the arithmetic in Section 12, which is labelled.*
 
+*Verification status [REFEREE 2026-09-25]: self-verified (Section 10), then independently refereed once (verdict
+MINOR_ISSUES, no material findings; Section 0.1). Referee-round edits are tagged `[REFEREE 2026-09-25]`; none changes a
+formula, a rate or a number (one, F1, makes an implicit well-posedness hypothesis on the kernel class explicit).*
+
 ---
 
 ## 0. Verdict, stated first
@@ -17,15 +21,54 @@ hand-transcribed except the arithmetic in Section 12, which is labelled.*
 |---|---|
 | Is the gap real, or already closed? | **Partly closed; the survey's premise is false.** The survey says no RL algorithm has a proven regret guarantee under non-Markovian impact. Two exist: Park-Van Roy (Oper. Res. 2015; log^2 T, finite sum of exponentials with KNOWN decay rates, infinite horizon) and Neuman-Zhang (Ann. Appl. Probab. 2026; NONPARAMETRIC propagator, episodic, regret O(N^{3/4}) for regular kernels). Neither proves a regret lower bound. (Correction C0.) |
 | Residue attacked | (R1) no lower bound anywhere; (R2) is Neuman-Zhang's polynomial price of nonparametric kernel learning intrinsic? (R3) does the answer depend on what the learner observes? |
-| The precise claim | **Theorem A** (upper bound): in the risk-neutral episodic class with unknown stationary symmetric kernel, a stochastic-gradient learner that never estimates the kernel has regret `O(log K)`, non-asymptotic bound with explicit constants, exact asymptotic constant, dimension-free when a temporary-impact term is present. **Theorem B** (lower bound): `Omega(log K)` for every learner already for the Obizhaeva-Wang subfamily (only the resilience unknown). Together `Theta(log K)`: Neuman-Zhang's `N^{3/4}` is not the minimax rate of this subclass. |
-| Key mechanism | The observed impact PROFILE is half of the cost gradient; the other half is its TIME REVERSAL, because the optimal schedule of every symmetric stationary kernel is palindromic (Lemma 2). So the gradient is available (noisily) from the quotes; no kernel estimation, no Markov augmentation, no ill-posed inverse problem. |
+| The precise claim | **Theorem A** (upper bound): in the risk-neutral episodic class with unknown stationary symmetric kernel, a stochastic-gradient learner that never estimates the kernel has regret `O(log K)`, non-asymptotic bound with explicit constants, exact asymptotic constant, dimension-free when a temporary-impact term is present. **Theorem B** (lower bound): `Omega(log K)` for every learner already for the Obizhaeva-Wang subfamily (only the resilience unknown). Together `Theta(log K)`: Neuman-Zhang's `N^{3/4}` is not the minimax rate of this subclass. [REFEREE 2026-09-25] "This subclass" is the symmetric, risk-neutral, known-`g0`, fixed-grid-size, in-expectation, no-signal class of Section 2; R2 is answered only there (Section 2.2, scope note). |
+| Key mechanism | The observed impact PROFILE is half of the cost gradient; the other half is its TIME REVERSAL, because the optimal schedule of every symmetric stationary kernel is palindromic (Lemma 2) [REFEREE 2026-09-25: for kernels with `Gamma` positive definite on `1-perp`, Section 2.1]. So the gradient is available (noisily) from the quotes; no kernel estimation, no Markov augmentation, no ill-posed inverse problem. |
 | Proved? | Theorem A: yes, elementary, **no black box** (Section 4). Theorem B: yes, the one-dimensional van Trees inequality is re-proved (Section 5); constants evaluated numerically on a grid (not interval arithmetic). The technique is classical (OGD/SGD for strongly convex objectives; van Trees); the content is the reduction (the gradient oracle) and the explicit constants. |
 | Retracted | **Proposition C** (pre-registered: Omega(sqrt K) when only the scalar episode cost is observed) is FALSE as stated: with no noise floor a block trade reveals the impact scale exactly (Correction C1). With a floor it is unproved. |
 | Numerics | Exact covariance recursion vs explicit trade-by-trade simulation agree (Section 6, 10). Bayes regret of four learners never falls below the Theorem-B bound (margin 6x for the best learner at K=1e5). |
-| Verification | Two required adversarial rounds plus four re-checks; eight labelled corrections C0-C7 (Section 14); two flagged anomalies resolved as chance with 20-40x more samples. |
+| Verification | **Self-verified, then independently refereed once** [REFEREE 2026-09-25]. Self-verification: two required adversarial rounds plus four re-checks; eight labelled corrections C0-C7 (Section 14); two flagged anomalies resolved as chance with 20-40x more samples. Referee: verdict MINOR_ISSUES, no material findings, four minor scope/wording findings, all handled by labelled edits (Section 0.1), with an honest list of what the referee did not check. |
 | Real data | **None usable.** Only market-wide observational data exist (BTC/ETH 1-minute klines with taker-buy volume, depth-band snapshots); no own-trade experiments, no metaorders. Not faked (Section 11). |
 | Where bounds are vacuous | Theorem B's rigorous slope is 1.5%-40% of the heuristic sharp constant and its value stays below 1 (in cost units where the true regret is ~10) for all K <= 1e5 in the tested configurations (Section 5.6). Theorem A's non-asymptotic bound is 3.6-4.5x above the exact regret (typical) and up to 13x in the property test. The parametric-vs-nonparametric constant gap is 4x-900x (Section 7). |
 | What is NOT covered | Risk aversion, predictive signals, time-inhomogeneous kernels, unknown `g0`, cost-only feedback, high-probability bounds, a rigorous continuous-time limit. |
+
+---
+
+## 0.1 Independent referee round (2026-09-25) [REFEREE 2026-09-25]
+
+One independent referee reviewed this note (and the code and JSON it cites). Verdict: **MINOR_ISSUES**. The referee reports
+it could not refute any stated theorem, rate or numeric. There are **no material findings**; four minor findings, all
+scope, well-posedness or wording issues. Every finding and how the note now treats it:
+
+| # | severity | finding (referee) | how the note now treats it |
+|---|---|---|---|
+| F1 | minor | The class `C(mu0, Lam)` bounds `Gamma` only on the palindromic zero-sum subspace `V`, but the definition of `x*` and Lemma 2 need `Gamma` positive definite on all of `1-perp`. A stationary symmetric kernel can be indefinite on antisymmetric zero-sum directions: for `m = 3`, `d = (1,0,-1)` gives `d' Gamma d = 2(g0 - G(2))`, negative when `G(2) > g0`; then the true minimum is `-infinity` (a price-manipulation kernel) and "every stationary symmetric kernel" is wrong. The OW subfamily of Theorem B is unaffected (`Gamma = lam KMS` is positive definite). | **Accepted; hypothesis made explicit; formulas, rates and numbers of the theorems unchanged.** A well-posedness hypothesis (`Gamma > 0` on `1-perp`, no price manipulation) is now stated with the class (Section 2.1), as assumption A8 (Section 2.3) and under Lemma 2 (Section 4). For kernels without it, regret in Theorem A is measured against the best palindromic schedule, not the true optimum. I re-checked the algebra and the `m = 3` example numerically (`g0 = 1, G(1) = 0.1, G(2) = 1.5`: `d' Gamma d = -1.0` on `(1,0,-1)`, `+8.2` on the palindromic `(1,-2,1)`). |
+| F2 | minor | The closed form `kappa <= 1 + 2 lam/(rho eps)` in Theorem A(d) is slightly off: the top symbol of `Gamma = (eps/tau) I + lam KMS(a)` is `eps/tau + lam coth(rho tau/2)` and `coth x > 1/x`. Uniformity in `m` still holds since `coth x <= 1/x + x/3`. | **Accepted; closed form flagged, number left as written.** A tagged remark after Theorem A(d) gives the corrected bound. I re-computed it (`rho = 3, lam = 0.5, eps = 0.05, T = 1, m = 8`: claimed 7.667, corrected 7.745; actual spectral ratio of that `Gamma` is 5.74, so nothing measured is contradicted). The rate, the `ln K` constant and the burn-in structure are unaffected; only the burn-in factor, which scales with `kappa`, is affected, through an additive `O(tau^2)` term in `kappa` (+0.078 at `m = 8` in this example; the referee quoted "about 7.8"). |
+| F3 | minor | Scope of the comparison with Neuman-Zhang's `N^{3/4}` (question R2): `Theta(log K)` is shown at fixed grid size `m`, in expectation, with known `g0`, `mu0`, `Lam`, no signal, no risk aversion, no time-inhomogeneity; Neuman-Zhang have a signal, an unknown temporary coefficient and high-probability bounds. The dimension-free constant in A(d) is the only support for a continuum reading and needs a known `eps > 0`. "Not intrinsic" must be read as "not intrinsic for this symmetric, risk-neutral, known-`g0` subclass". | **Accepted; scope sentence added** to Section 0 and to Section 2.2 (after Corollary D). R2 is answered only for that subclass. No claim is made about Neuman-Zhang's full class. |
+| F4 | minor | Citation categorisation: Tsaknaki-Lillo-Mazzarisi (arXiv:2307.02375) is listed under "empirical RL with unknown impact", but its title is "Online Learning of Order Flow and Market Impact with Bayesian Change-Point Detection Methods", not an RL execution paper. | **Accepted; tagged note in Section 1.2.** I re-checked the title and the three authors (Tsaknaki, Lillo, Mazzarisi) on the arXiv API. Cosmetic: no claim relies on it. |
+
+**What the referee reports as checked and surviving** (the referee's account; I did not repeat these checks in this
+round except where marked above): Lemma 1 for adaptive policies (1e6-path simulation, difference -2.5e-4 +- 8.3e-4);
+Lemmas 2-3 and the trace formula by hand and exactly for `m = 3..11`; Theorem A(a),(c) line by line plus a scalar adversarial sweep
+(300 random settings, worst per-episode ratio 0.999999997 at `k = 1`, i.e. tight but not violated; worst cumulative ratio 0.69) and
+A(b)'s fixed-point constant; full-matrix SGD-R in fresh code (Monte Carlo cumulative regret 2.6177 vs exact recursion 2.6195, -0.07%; bound 4.2x
+above the actual regret); the Theorem-B chain (van Trees, `Jp`, fixed point, Cauchy-Schwarz step) and four rows of the Section 5.6 table
+reproduced exactly; the OW closed form `x*(a)`; Proposition E(ii); the byline and title of 10 arXiv items plus the Neuman-Zhang and
+Park-Van Roy journal records (Crossref); the survey-premise correction C0 (abstract-level support); the summary tables' candour about vacuity, the
+retraction of Proposition C and the 4x-900x constant gaps; the real-data section (1,928,160 bars = 1339 days x 1440, consistent with the stated span).
+
+**Not independently checked by the referee (honest list; these remain self-verified only, or unverified):**
+
+1. Neuman-Zhang and Park-Van Roy full texts: only abstracts and Crossref metadata were checked by the referee, not the theorem statements,
+   their Remarks 2.12 and 2.20, or their assumptions on what the learner observes (revenue vs price only).
+2. Lemma numbers of any cited classical result (van Trees, Hazan et al., Gill-Levit, etc.) (the note says the same in 1.3).
+3. Experiments exp4 to exp7 (dimension scaling, failure controls, cost-only, OLS-CE) and the four-learner Bayes simulation in exp3b were not
+   re-run by the referee. Only the Theorem-B constants, the SGD-R recursion and the identities were reproduced.
+4. Whether the interchange and regularity conditions behind the functional van Trees inequality hold for adaptive randomised learners (the
+   note assumes standard regularity, Section 2.4).
+5. Whether a matching upper bound with the sharp parametric constant `c_sharp` exists (labelled conjectured), and the minimax nonparametric constant.
+6. Literature coverage: the referee's search was arXiv API keyword queries only; journal-only or very recent works with regret lower bounds
+   for execution or propagator learning could have been missed.
+7. The summary chart PNG.
 
 ---
 
@@ -61,6 +104,10 @@ downloaded the arXiv PDF and read model, theorems and remarks; "abstract only" =
 
 Micheli-Monod arXiv:2410.13493; Meng-Voss-Detering-Farolfi-Osher-Menz arXiv:2501.15106; Chen-Ludkovski-Voss, Quant.
 Finance 24(1):15-34 (2023); Espana-Hafsi-Lillo-Vittori arXiv:2511.15262; Tsaknaki-Lillo-Mazzarisi arXiv:2307.02375.
+[REFEREE 2026-09-25] Categorisation correction: arXiv:2307.02375 is titled "Online Learning of Order Flow and Market
+Impact with Bayesian Change-Point Detection Methods" (authors Tsaknaki, Lillo, Mazzarisi, re-checked on the arXiv API); it is
+an online-learning paper on order flow and impact, not an RL execution paper, so it does not belong in this list. No claim in
+this note relies on it.
 
 ### 1.3 Classical background (cited for the model or technique, not re-proved unless stated)
 
@@ -100,6 +147,12 @@ observes (empirical RL papers feed the agent a reward, not the impact path).
   convention as Neuman-Zhang).
 * Class `C(mu0, Lam)`: symmetric-Toeplitz `Gamma` whose restriction to `V` (below) has spectrum in `[mu, Lam]` with
   `mu >= mu0`.
+  [REFEREE 2026-09-25] Well-posedness hypothesis (implicit above, now explicit): `Gamma` is also positive definite on the
+  whole zero-sum subspace `1-perp` (no price manipulation). The spectral condition on `V` alone does not imply it: for `m = 3`,
+  `d = (1,0,-1)` gives `d' Gamma d = 2(g0 - G(2))`, negative when `G(2) > g0`, and then `min J = -infinity`. For such a kernel
+  "`x*`" in this note is to be read as the best PALINDROMIC schedule (the minimiser over `x0 + V`), and the regret of
+  Theorem A is measured against it, not against the (non-existent) true optimum. The OW subfamily of Theorem B satisfies the
+  hypothesis (`Gamma = lam KMS(a)` is positive definite).
 
 Notation: `Jr` = time reversal `(Jr x)_t = x_{m-1-t}`; palindromic means `Jr x = x`; `V = {d : 1'd = 0, Jr d = d}`;
 `Pi` = orthogonal projector on `V` (`Pi = (I + Jr)/2 - 11'/m`); `H = Pi Gamma Pi |_V`; `d = dim V = ceil(m/2) - 1`.
@@ -121,6 +174,12 @@ episode and knows `g0`, a lower bound `mu0 <= lambda_min(H)` and an upper bound 
 (d) if `Gamma >= (eps/tau) I` with `eps` fixed and `mu0 = eps/tau`: `s^2/(2 mu0) <= sigma^2 T^2/(12 eps)` for every `m`
     (dimension-free constant in the `ln K` term; the burn-in factor `1 + t1` depends on `kappa = Lam/mu0`, which for OW plus
     temporary impact is bounded by `1 + 2 lam/(rho eps)` uniformly in `m`, measured 2.1).
+    [REFEREE 2026-09-25] Wording correction to the closed form (statement above left as written): for OW plus temporary impact,
+    `Gamma = (eps/tau) I + lam KMS(a)`, `a = exp(-rho tau)`, whose top symbol is `eps/tau + lam coth(rho tau/2)`, and
+    `coth x > 1/x`. So, relative to `mu0 = eps/tau`, `kappa <= 1 + (lam tau/eps) coth(rho tau/2)`, which slightly exceeds
+    `1 + 2 lam/(rho eps)` at finite `tau`. Since `coth x <= 1/x + x/3`, `kappa <= 1 + 2 lam/(rho eps) + lam rho tau^2/(6 eps)`, still uniform in
+    `m` (`tau <= T/3`). Example (`rho = 3, lam = 0.5, eps = 0.05, T = 1, m = 8`): closed form 7.667, corrected bound 7.745,
+    actual spectral ratio of that `Gamma` 5.74 (nothing measured is contradicted). Affects only the burn-in factor `1 + t1`.
 (e) (only needs) `E[xi_k | F_{k-1}] = 0` and `E[xi_k xi_k' | F_{k-1}] <= Sigma_bar` (Loewner): not Gaussianity, not independence
     across episodes, not knowledge of `sigma`; the bounds hold with `s^2 = tr Sigma_bar`.
 
@@ -135,6 +194,14 @@ episodes) that sees the quote increments `q_{t+1} - q_t`, `t = 0..m-1` (the mart
 
 **Corollary D.** The minimax regret of the risk-neutral episodic class `C(mu0, Lam)` (and of the OW subfamily inside it)
 is `Theta(log K)`. Constants differ (Section 7). In particular `O(N^{3/4})` is not the minimax rate of this subclass.
+[REFEREE 2026-09-25] Scope of this comparison (research question R2), stated once: `Theta(log K)` is shown for a FIXED grid
+size `m` (so every kernel is a finite-dimensional parameter, where a log-regret rate with a non-degenerate information matrix is
+the expected outcome, cf. Basei-Guo-Hu-Zhang, cited in 1.3), IN EXPECTATION (Neuman-Zhang prove high-probability bounds), with
+known `g0`, `mu0`, `Lam` (their temporary coefficient is unknown), and with no signal, no risk aversion and no
+time-inhomogeneity (Proposition E: an over-estimated `mu0` costs a polynomial rate, and SGD-R has linear regret when the
+optimum is not palindromic). The only support for a continuum reading is the dimension-free constant of A(d), which needs a
+known lower bound `eps > 0` and whose Hilbert-space limit is unwritten (Section 13). So "the `N^{3/4}` price is not intrinsic"
+means: not intrinsic for this symmetric, risk-neutral, known-`g0` subclass. Nothing here bounds Neuman-Zhang's full class.
 
 **Proposition C (pre-registered; RETRACTED).** "If the learner sees only the scalar episode shortfall, regret is
 `Omega(sqrt K)`." False without a noise floor (Section 8). Not claimed.
@@ -151,6 +218,8 @@ is `Theta(log K)`. Constants differ (Section 7). In particular `O(N^{3/4})` is n
   (Proposition E(ii)).
 * (A6) The learner sees all quotes `q_0..q_{m-1}` with no noise other than the martingale.
 * (A7) Regret is measured on expected shortfall given the past.
+* (A8) [REFEREE 2026-09-25] Well-posedness: `Gamma` is positive definite on all of `1-perp` (no price manipulation), not only
+  on `V` (Section 2.1). Without it the true optimum can be `-infinity` and "`x*`" means the best palindromic schedule.
 
 ### 2.4 Black boxes
 
@@ -188,6 +257,11 @@ palindromic `x`: `L' x = Jr L x`.
 *Proof.* `(Jr L Jr)[t,s] = L[m-1-t, m-1-s] = G(s-t) 1{s>t} = L'[t,s]`. If `x*` minimises over the `Jr`-invariant
 affine set, so does `Jr x*`; strict convexity gives uniqueness, so `Jr x* = x*`. For `Jr x = x`:
 `L' x = Jr L Jr x = Jr L x`. ∎ (Checked exactly in rational arithmetic, `m = 3..9`, and symbolically for `m = 4`.)
+[REFEREE 2026-09-25] The uniqueness step ("strict convexity") needs `Gamma` positive definite on `1-perp`, not only on `V`;
+this is the well-posedness hypothesis of Section 2.1 / A8. Without it the minimum over `1'x = X0` may not exist, and the
+palindromic `x*` used in Lemmas 1 and 3 is the minimiser over `x0 + V`. (By a hand re-reading, not a new experiment: the proofs of
+Lemma 3 and Theorem A, and Lemma 1 restricted to palindromic `x`, use only `H` on `V` and `Pi Gamma x* = 0`; Lemma 1 for
+non-palindromic adaptive schedules is used only in Theorem B, whose OW subfamily is well posed.)
 
 **Lemma 3 (reflected gradient).** In an episode with palindromic `x`, `r_t := -(q_t - q_0) = (Lx)_t - M_t` (because
 `D_0 = 0`, `q_0 = P_0`). So `ghat = g0 x + r + Jr r = Gamma x - (I + Jr) M`, an unbiased estimate of `grad J(x)`, and
@@ -387,6 +461,9 @@ unproved, and its analysis needs the positive-definiteness projection and contro
 
 ## 10. Adversarial verification (two required rounds by me, plus re-checks)
 
+[REFEREE 2026-09-25] This section is SELF-verification. One independent referee round followed (Section 0.1: MINOR_ISSUES,
+no material findings, with an explicit list of what the referee did not check). Nothing below was re-run or altered by the referee round.
+
 Scripts: `p26_adv1_derivation_attack.py`, `p26_adv1b_odd_m_recheck.py`, `p26_adv1c_per_episode_bound.py`,
 `p26_adv2_independent_market.py`, `p26_adv2b_accounting_recheck.py`, `p26_adv2c_perepisode_recheck.py`.
 
@@ -484,6 +561,12 @@ learner is ~10-30x cheaper in episodes when its family is correctly specified an
 * **C5.** Two single-run anomalies (z = -3.09, z = -3.98) were resolved as chance (Section 10.4).
 * **C6.** The claim "risk-averse case needs sqrt K exploration" was dropped (Section 9).
 * **C7.** exp6 at `sig_tau = 0.1` was noise-swamped; the runs at 0.005 were added and both are reported.
+* **Referee-round edits (2026-09-25), tagged `[REFEREE 2026-09-25]` in place, all minor** (Section 0.1): F1 well-posedness
+  hypothesis added (2.1, A8, Lemma 2); F2 finite-`tau` correction to the condition-number closed form (after A(d)); F3 scope of the
+  Neuman-Zhang comparison (Section 0, 2.2); F4 miscategorised citation arXiv:2307.02375 (1.2). No theorem statement, rate or
+  numerical result was changed. F1 makes an implicit hypothesis explicit, so the class the theorems apply to is now stated as the
+well-posed one (an honest narrowing of the wording of the class, not of any formula); F2 corrects a closed-form remark; F3 and F4
+are scope and citation wording.
 
 ---
 
