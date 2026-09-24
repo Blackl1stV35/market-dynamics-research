@@ -1,0 +1,14 @@
+delta=0.0 seed=0  mse=0.4193  wh_resid=0.0012  nl_share=0.0000  contam=0.5246  align_corr_diag~[0.83206108 0.79286369]
+delta=0.0 seed=1  mse=0.3568  wh_resid=0.0012  nl_share=0.0000  contam=0.8407  align_corr_diag~[0.69553942 0.74359547]
+delta=0.0 seed=2  mse=0.3620  wh_resid=0.0012  nl_share=0.0000  contam=0.7803  align_corr_diag~[0.75460888 0.77749531]
+delta=0.5 seed=0  mse=0.4188  wh_resid=0.0012  nl_share=0.0023  contam=0.5319  align_corr_diag~[0.82985003 0.78962816]
+delta=0.5 seed=1  mse=0.3580  wh_resid=0.0012  nl_share=0.0009  contam=0.8489  align_corr_diag~[0.69113236 0.7386124 ]
+delta=0.5 seed=2  mse=0.3643  wh_resid=0.0012  nl_share=0.0003  contam=0.8111  align_corr_diag~[0.74052371 0.76291419]
+delta=1.0 seed=0  mse=0.4161  wh_resid=0.0012  nl_share=0.0426  contam=0.5326  align_corr_diag~[0.82908735 0.78419096]
+delta=1.0 seed=1  mse=0.3587  wh_resid=0.0012  nl_share=0.0215  contam=0.8611  align_corr_diag~[0.681573  0.7308073]
+delta=1.0 seed=2  mse=0.3734  wh_resid=0.0012  nl_share=0.0205  contam=0.7377  align_corr_diag~[0.73152578 0.7543261 ]
+delta=2.0 seed=0  mse=0.4147  wh_resid=0.0012  nl_share=0.1883  contam=0.5358  align_corr_diag~[0.83150442 0.78160414]
+delta=2.0 seed=1  mse=0.3606  wh_resid=0.0012  nl_share=0.1391  contam=0.7795  align_corr_diag~[0.69578461 0.76256122]
+delta=2.0 seed=2  mse=0.3901  wh_resid=0.0012  nl_share=0.2733  contam=0.5457  align_corr_diag~[0.7592876  0.78528257]
+
+Wrote results/p22_exp3_whitening_sweep.json

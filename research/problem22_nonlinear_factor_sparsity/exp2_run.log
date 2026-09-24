@@ -1,0 +1,17 @@
+N=  200 seed=0  PCA: mse=0.1573 contam=0.1922  |  AE: mse=0.1590 contam=0.7642  corr(diag)=[0.7797354  0.44800449]  (14.2s)
+N=  200 seed=1  PCA: mse=0.1581 contam=0.2132  |  AE: mse=0.1591 contam=0.7613  corr(diag)=[-0.90031804 -0.64042995]  (12.4s)
+N=  200 seed=2  PCA: mse=0.1580 contam=0.2536  |  AE: mse=0.1606 contam=0.6641  corr(diag)=[ 0.73156069 -0.36711751]  (11.3s)
+N=  200 seed=3  PCA: mse=0.1583 contam=0.2420  |  AE: mse=0.1598 contam=0.7107  corr(diag)=[-0.90944949 -0.651428  ]  (11.6s)
+N=  200 seed=4  PCA: mse=0.1583 contam=0.1900  |  AE: mse=0.1593 contam=0.6748  corr(diag)=[ 0.7709199  -0.47565341]  (11.5s)
+N=  500 seed=0  PCA: mse=0.1588 contam=0.1198  |  AE: mse=0.1594 contam=0.7952  corr(diag)=[0.8750664  0.60057393]  (24.7s)
+N=  500 seed=1  PCA: mse=0.1591 contam=0.1068  |  AE: mse=0.1593 contam=0.7532  corr(diag)=[-0.80585686 -0.42219776]  (24.3s)
+N=  500 seed=2  PCA: mse=0.1591 contam=0.1182  |  AE: mse=0.1597 contam=0.8074  corr(diag)=[0.88006171 0.539366  ]  (24.2s)
+N=  500 seed=3  PCA: mse=0.1588 contam=0.1575  |  AE: mse=0.1590 contam=0.7396  corr(diag)=[-0.87245497  0.65089649]  (24.1s)
+N=  500 seed=4  PCA: mse=0.1588 contam=0.1756  |  AE: mse=0.1592 contam=0.7878  corr(diag)=[0.86335178 0.65448938]  (24.5s)
+N= 1500 seed=0  PCA: mse=0.1594 contam=0.1002  |  AE: mse=0.1687 contam=0.7714  corr(diag)=[-0.87333296 -0.60330848]  (94.2s)
+N= 1500 seed=1  PCA: mse=0.1596 contam=0.0842  |  AE: mse=0.1872 contam=0.7691  corr(diag)=[0.83100472 0.42771576]  (100.2s)
+N= 1500 seed=2  PCA: mse=0.1595 contam=0.0982  |  AE: mse=0.1721 contam=0.8454  corr(diag)=[-0.78953279 -0.48320329]  (86.9s)
+N= 1500 seed=3  PCA: mse=0.1595 contam=0.0873  |  AE: mse=0.1710 contam=0.8161  corr(diag)=[-0.79879613  0.50280026]  (85.7s)
+N= 1500 seed=4  PCA: mse=0.1596 contam=0.0881  |  AE: mse=0.1789 contam=0.8215  corr(diag)=[-0.87176139 -0.53970487]  (87.9s)
+
+Wrote results/p22_exp2_ae_gauge.json
