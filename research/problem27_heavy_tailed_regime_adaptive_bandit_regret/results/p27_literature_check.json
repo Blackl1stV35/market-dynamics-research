@@ -1,0 +1,175 @@
+{
+ "BCL2013_heavy_tail_bandits": [
+  {
+   "date": "2012-09-08",
+   "id": "1209.1727v1",
+   "title": "Bandits with heavy tail",
+   "authors": "S\u00e9bastien Bubeck, Nicol\u00f2 Cesa-Bianchi, G\u00e1bor Lugosi"
+  },
+  {
+   "date": "2025-10-04",
+   "id": "2510.03798v3",
+   "title": "Batched Bandits with Heavy-Tailed Rewards",
+   "authors": "Yunwen Guo, Yunlun Shu, Gongyi Zhuo, Tianyu Wang"
+  },
+  {
+   "date": "2020-08-14",
+   "id": "2008.06244v1",
+   "title": "Cooperative Multi-Agent Bandits with Heavy Tails",
+   "authors": "Abhimanyu Dubey, Alex Pentland"
+  }
+ ],
+ "Lee2020_heavy_tail_MAB": [
+  {
+   "date": "2020-10-24",
+   "id": "2010.12866v2",
+   "title": "Optimal Algorithms for Stochastic Multi-Armed Bandits with Heavy Tailed Rewards",
+   "authors": "Kyungjae Lee, Hongjun Yang, Sungbin Lim, Songhwai Oh"
+  }
+ ],
+ "Huang2022_HTINF": [
+  {
+   "date": "2022-01-28",
+   "id": "2201.11921v2",
+   "title": "Adaptive Best-of-Both-Worlds Algorithm for Heavy-Tailed Multi-Armed Bandits",
+   "authors": "Jiatai Huang, Yan Dai, Longbo Huang"
+  }
+ ],
+ "Genalti2024_eps_u_adaptive": [
+  {
+   "date": "2023-10-04",
+   "id": "2310.02975v2",
+   "title": "$(\u03b5, u)$-Adaptive Regret Minimization in Heavy-Tailed Bandits",
+   "authors": "Gianmarco Genalti, Lupo Marsigli, Nicola Gatti, Alberto Maria Metelli"
+  }
+ ],
+ "Chen2024_uniINF": [
+  {
+   "date": "2024-10-04",
+   "id": "2410.03284v2",
+   "title": "uniINF: Best-of-Both-Worlds Algorithm for Parameter-Free Heavy-Tailed MABs",
+   "authors": "Yu Chen, Jiatai Huang, Yan Dai, Longbo Huang"
+  }
+ ],
+ "Cheng2024_SAO_HT": [],
+ "Auer2019_ADSWITCH": [],
+ "Besbes2014_nonstationary": [],
+ "WeiLuo2021_MASTER": [
+  {
+   "date": "2021-02-10",
+   "id": "2102.05406v3",
+   "title": "Non-stationary Reinforcement Learning without Prior Knowledge: An Optimal Black-box Approach",
+   "authors": "Chen-Yu Wei, Haipeng Luo"
+  }
+ ],
+ "MukherjeeMaillard2019": [
+  {
+   "date": "2019-05-30",
+   "id": "1905.13159v2",
+   "title": "Distribution-dependent and Time-uniform Bounds for Piecewise i.i.d Bandits",
+   "authors": "Subhojyoti Mukherjee, Odalric-Ambrym Maillard"
+  }
+ ],
+ "Cao2019_MonitoredUCB": [
+  {
+   "date": "2018-02-11",
+   "id": "1802.03692v4",
+   "title": "Nearly Optimal Adaptive Procedure with Change Detection for Piecewise-Stationary Bandit",
+   "authors": "Yang Cao, Zheng Wen, Branislav Kveton, Yao Xie"
+  }
+ ],
+ "Liu2018_CUSUMUCB": [
+  {
+   "date": "2017-11-08",
+   "id": "1711.03539v2",
+   "title": "A Change-Detection based Framework for Piecewise-stationary Multi-Armed Bandit Problem",
+   "authors": "Fang Liu, Joohyun Lee, Ness Shroff"
+  }
+ ],
+ "HadijiStoltz2020": [
+  {
+   "date": "2020-06-05",
+   "id": "2006.03378v3",
+   "title": "Adaptation to the Range in $K$-Armed Bandits",
+   "authors": "H\u00e9di Hadiji, Gilles Stoltz"
+  }
+ ],
+ "SukKpotufe2022": [
+  {
+   "date": "2021-12-27",
+   "id": "2112.13838v6",
+   "title": "Tracking Most Significant Arm Switches in Bandits",
+   "authors": "Joe Suk, Samory Kpotufe"
+  }
+ ],
+ "Chen2019_COLT_nonstat_ctx": [
+  {
+   "date": "2019-02-03",
+   "id": "1902.00980v3",
+   "title": "A New Algorithm for Non-stationary Contextual Bandits: Efficient, Optimal, and Parameter-free",
+   "authors": "Yifang Chen, Chung-Wei Lee, Haipeng Luo, Chen-Yu Wei"
+  }
+ ],
+ "Cheung2019_BOB": [
+  {
+   "date": "2018-10-06",
+   "id": "1810.03024v6",
+   "title": "Learning to Optimize under Non-Stationarity",
+   "authors": "Wang Chi Cheung, David Simchi-Levi, Ruihao Zhu"
+  },
+  {
+   "date": "2019-03-04",
+   "id": "1903.01461v4",
+   "title": "Hedging the Drift: Learning to Optimize under Non-Stationarity",
+   "authors": "Wang Chi Cheung, David Simchi-Levi, Ruihao Zhu"
+  }
+ ],
+ "Zhang2018_Ader": [
+  {
+   "date": "2018-10-25",
+   "id": "1810.10815v1",
+   "title": "Adaptive Online Learning in Dynamic Environments",
+   "authors": "Lijun Zhang, Shiyin Lu, Zhi-Hua Zhou"
+  }
+ ],
+ "Aggarwal2026_dynamic_HT_OCO": [
+  {
+   "date": "2026-07-29",
+   "id": "2607.27073v3",
+   "title": "Parameter-Free Dynamic Regret under Heavy-Tailed Noise",
+   "authors": "Vaneet Aggarwal"
+  }
+ ],
+ "GenaltiMetelli2026": [
+  {
+   "date": "2026-07-31",
+   "id": "2607.29460v1",
+   "title": "Parameter-Free Heavy-Tailed Bandits",
+   "authors": "Gianmarco Genalti, Alberto Maria Metelli"
+  }
+ ],
+ "Genalti2025_CPD": [
+  {
+   "date": "2025-05-26",
+   "id": "2505.20051v1",
+   "title": "Catoni-Style Change Point Detection for Regret Minimization in Non-Stationary Heavy-Tailed Bandits",
+   "authors": "Gianmarco Genalti, Sujay Bhatt, Nicola Gatti, Alberto Maria Metelli"
+  }
+ ],
+ "Tajdini2025_linear_HT": [
+  {
+   "date": "2025-06-05",
+   "id": "2506.04775v3",
+   "title": "Improved Regret Bounds for Linear Bandits with Heavy-Tailed Rewards",
+   "authors": "Artin Tajdini, Jonathan Scarlett, Kevin Jamieson"
+  }
+ ],
+ "Lugosi_Mendelson_MoM": [
+  {
+   "date": "2019-06-10",
+   "id": "1906.04280v1",
+   "title": "Mean estimation and regression under heavy-tailed distributions--a survey",
+   "authors": "Gabor Lugosi, Shahar Mendelson"
+  }
+ ]
+}

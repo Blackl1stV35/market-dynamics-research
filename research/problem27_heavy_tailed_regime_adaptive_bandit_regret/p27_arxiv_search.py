@@ -4,13 +4,13 @@ No result is trusted from memory: every byline quoted in the note was read off t
 import sys, re, urllib.request, urllib.parse, time
 
 def search(q, n=20, sort="relevance"):
-    qq = urllib.parse.quote(q, safe=':+()"').replace("%20", "+")
+    qq = urllib.parse.quote(q, safe=':+()').replace("%20", "+")
     url = ("https://export.arxiv.org/api/query?search_query=%s&max_results=%d&sortBy=%s&sortOrder=descending"
            % (qq, n, sort))
     import subprocess
     t = ""
-    for attempt in range(6):          # arXiv throttles to ~1 request / 3 s and answers 429 otherwise
-        time.sleep(4 + 12 * attempt)
+    for attempt in range(3):          # arXiv throttles to ~1 request / 3 s and answers 429 otherwise
+        time.sleep(3 + 15 * attempt)
         t = subprocess.run(["curl", "-s", "-L", "-m", "60", "-A", "Mozilla/5.0", url], capture_output=True).stdout.decode("utf8", "replace")
         if "<feed" in t:
             break
