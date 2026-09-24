@@ -1,0 +1,5 @@
+﻿OLS-CE phi 0.0 slope vs lnK 0.1313 loglog 0.097 final cum 1.5806 per-episode at end 6.45e-06
+SGD-R phi 0.0 slope vs lnK 0.2478 loglog 0.174 final cum 1.8544 per-episode at end 1.243e-05
+OLS-CE phi 0.15 slope vs lnK 0.0569 loglog 0.071 final cum 0.8977 per-episode at end 2.95e-06
+SGD-R(reflected; biased) phi 0.15 slope vs lnK 366.4853 loglog 0.995 final cum 1416.3281 per-episode at end 0.07074717
+SGD c_asym (risk-neutral) 0.2531762403674885 seconds 35.7
