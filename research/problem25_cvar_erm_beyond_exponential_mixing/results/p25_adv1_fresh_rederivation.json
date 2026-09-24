@@ -155,77 +155,84 @@
    "n": 10000,
    "m_formula": 539,
    "Delta_formula": 0.6895914385379587,
-   "Delta_opt": 0.2187777642933255,
-   "m_opt": 2,
-   "p0_opt": 0.00016761448095883869,
-   "opt_over_formula": 0.3172570772589179,
-   "formula_is_feasible_point_so_opt_ge_formula": false
+   "Delta_opt": 1.038210081799118,
+   "m_opt": 270,
+   "p0_opt": 0.00014640174352631384,
+   "opt_over_formula": 1.5055437521096335,
+   "formula_feasible_(p2<=alpha)": true,
+   "opt_ge_formula_when_formula_feasible": true
   },
   {
    "gamma": 0.5,
    "n": 100000,
    "m_formula": 2500,
    "Delta_formula": 0.5363690982647116,
-   "Delta_opt": 0.23872854234738067,
-   "m_opt": 26,
-   "p0_opt": 1.6762727661517873e-05,
-   "opt_over_formula": 0.44508258048371413,
-   "formula_is_feasible_point_so_opt_ge_formula": false
+   "Delta_opt": 0.8272450679821971,
+   "m_opt": 1146,
+   "p0_opt": 1.6577115045074416e-05,
+   "opt_over_formula": 1.5423056075723642,
+   "formula_feasible_(p2<=alpha)": true,
+   "opt_ge_formula_when_formula_feasible": true
   },
   {
    "gamma": 0.5,
    "n": 1000000,
    "m_formula": 11604,
    "Delta_formula": 0.41621963444480675,
-   "Delta_opt": 0.2346849074810807,
-   "m_opt": 247,
-   "p0_opt": 1.6763174039702287e-06,
-   "opt_over_formula": 0.563848718463572,
-   "formula_is_feasible_point_so_opt_ge_formula": false
+   "Delta_opt": 0.6405576657966563,
+   "m_opt": 5713,
+   "p0_opt": 1.5041652944148912e-06,
+   "opt_over_formula": 1.5389895449096074,
+   "formula_feasible_(p2<=alpha)": true,
+   "opt_ge_formula_when_formula_feasible": true
   },
   {
    "gamma": 0.5,
    "n": 10000000,
    "m_formula": 53861,
    "Delta_formula": 0.32259794006818043,
-   "Delta_opt": 0.24952753760513013,
-   "m_opt": 1702519,
-   "p0_opt": 2.9238422950147076e-10,
-   "opt_over_formula": 0.7734938963106615,
-   "formula_is_feasible_point_so_opt_ge_formula": false
+   "Delta_opt": 0.5029228899921924,
+   "m_opt": 24588,
+   "p0_opt": 1.672621109949368e-07,
+   "opt_over_formula": 1.5589773756332748,
+   "formula_feasible_(p2<=alpha)": true,
+   "opt_ge_formula_when_formula_feasible": true
   },
   {
    "gamma": 1.0,
    "n": 10000,
    "m_formula": 112,
    "Delta_formula": 0.4113666430350106,
-   "Delta_opt": 0.24809198203765598,
-   "m_opt": 2044,
-   "p0_opt": 2.393526372830989e-07,
-   "opt_over_formula": 0.6030921228986021,
-   "formula_is_feasible_point_so_opt_ge_formula": false
+   "Delta_opt": 0.7294562382507432,
+   "m_opt": 78,
+   "p0_opt": 0.00016436554898093358,
+   "opt_over_formula": 1.7732508228399566,
+   "formula_feasible_(p2<=alpha)": true,
+   "opt_ge_formula_when_formula_feasible": true
   },
   {
    "gamma": 1.0,
    "n": 100000,
    "m_formula": 354,
    "Delta_formula": 0.2805684940322667,
-   "Delta_opt": 0.24956400786710387,
-   "m_opt": 2008,
-   "p0_opt": 2.480119363184714e-07,
-   "opt_over_formula": 0.889494056443853,
-   "formula_is_feasible_point_so_opt_ge_formula": false
+   "Delta_opt": 0.5016783398913305,
+   "m_opt": 245,
+   "p0_opt": 1.666000266560043e-05,
+   "opt_over_formula": 1.7880779580106207,
+   "formula_feasible_(p2<=alpha)": true,
+   "opt_ge_formula_when_formula_feasible": true
   },
   {
    "gamma": 1.0,
    "n": 1000000,
    "m_formula": 1119,
    "Delta_formula": 0.1912005378258049,
-   "Delta_opt": 0.245558437511949,
-   "m_opt": 2108,
-   "p0_opt": 2.2503951693917475e-07,
-   "opt_over_formula": 1.2842978388254713,
-   "formula_is_feasible_point_so_opt_ge_formula": true
+   "Delta_opt": 0.3411890228768519,
+   "m_opt": 761,
+   "p0_opt": 1.6754564332033262e-06,
+   "opt_over_formula": 1.7844563972288374,
+   "formula_feasible_(p2<=alpha)": true,
+   "opt_ge_formula_when_formula_feasible": true
   },
   {
    "gamma": 1.0,
@@ -236,29 +243,32 @@
    "m_opt": 2657,
    "p0_opt": 1.416501219324251e-07,
    "opt_over_formula": 1.7454664619753197,
-   "formula_is_feasible_point_so_opt_ge_formula": true
+   "formula_feasible_(p2<=alpha)": true,
+   "opt_ge_formula_when_formula_feasible": true
   },
   {
    "gamma": 2.0,
    "n": 10000,
    "m_formula": 24,
    "Delta_formula": 0.24652668216028054,
-   "Delta_opt": 0.23676606892380564,
-   "m_opt": 63,
-   "p0_opt": 6.748731238527168e-06,
-   "opt_over_formula": 0.9604074773937493,
-   "formula_is_feasible_point_so_opt_ge_formula": false
+   "Delta_opt": 0.4765449185280536,
+   "m_opt": 22,
+   "p0_opt": 0.00015873015873015876,
+   "opt_over_formula": 1.9330358659442208,
+   "formula_feasible_(p2<=alpha)": true,
+   "opt_ge_formula_when_formula_feasible": true
   },
   {
    "gamma": 2.0,
    "n": 100000,
    "m_formula": 50,
    "Delta_formula": 0.14618894754087755,
-   "Delta_opt": 0.24458525651680557,
-   "m_opt": 60,
-   "p0_opt": 7.812500000000012e-06,
-   "opt_over_formula": 1.673076252556058,
-   "formula_is_feasible_point_so_opt_ge_formula": true
+   "Delta_opt": 0.287791174189409,
+   "m_opt": 47,
+   "p0_opt": 1.6259105098855377e-05,
+   "opt_over_formula": 1.968624708163635,
+   "formula_feasible_(p2<=alpha)": true,
+   "opt_ge_formula_when_formula_feasible": true
   },
   {
    "gamma": 2.0,
@@ -269,7 +279,8 @@
    "m_opt": 99,
    "p0_opt": 1.6765654744232965e-06,
    "opt_over_formula": 1.9730992641671457,
-   "formula_is_feasible_point_so_opt_ge_formula": true
+   "formula_feasible_(p2<=alpha)": true,
+   "opt_ge_formula_when_formula_feasible": true
   },
   {
    "gamma": 2.0,
@@ -280,7 +291,8 @@
    "m_opt": 225,
    "p0_opt": 1.4814814814815106e-07,
    "opt_over_formula": 1.9267289015326314,
-   "formula_is_feasible_point_so_opt_ge_formula": true
+   "formula_feasible_(p2<=alpha)": true,
+   "opt_ge_formula_when_formula_feasible": true
   }
  ],
  "D_markov_family": [

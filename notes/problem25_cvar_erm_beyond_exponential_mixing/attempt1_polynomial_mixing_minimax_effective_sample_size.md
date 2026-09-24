@@ -338,8 +338,8 @@ about `th`, so section 4.4 is unchanged (it conditions on nothing: `U` has the s
 
 **Correction C1 (adversarial round 1, my own first draft).** The first draft used a constant loss for `h_A`
 (`c^{1+eps} <= M` iff `p_2 <= alpha^{1+1/eps}`), which is a much stronger, purely artefactual restriction (for
-`alpha=0.05`, `eps=1/2`, polynomial `gamma=1` it would push the threshold sample size to ~`alpha^{-6} ~ 6e7`
-instead of ~`alpha^{-2}`-scale). The round-1 fresh optimiser (below) exposed it: it found the "formula" point
+`alpha=0.05`, `eps=1/2`, polynomial `gamma=1`, `c0=1` it would push the threshold sample size to
+`n >~ 0.2 alpha^{-6} ~ 1e7`, versus `n >~ 0.2 alpha^{-2} ~ 80` under the corrected condition). The round-1 fresh optimiser (below) exposed it: it found the "formula" point
 infeasible under the fresh script's own feasibility check while the rate scaling was right. The fix is the
 auxiliary-coordinate `h_A` above. The rate, constants (`0.1875`) and proofs are otherwise unchanged.
 
