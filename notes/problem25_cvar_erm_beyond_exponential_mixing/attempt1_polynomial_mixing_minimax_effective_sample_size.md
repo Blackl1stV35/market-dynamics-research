@@ -58,13 +58,17 @@ sufficient.
 * **Shen, Zhang, Zhou, "SGD with Dependent Data: Optimal Estimation, Regret, and Inference",
   arXiv:2601.01371 (Jan 2026).** Uses a physical-dependence framework (Wu) that they state is
   *incomparable* with strong mixing. Not a mixing result; does not address CVaR.
-* **Mohri-Rostamizadeh / Kuznetsov-Mohri line (bounded losses, beta/phi-mixing, Rademacher
-  and stability bounds via Yu-type blocking)**; for algebraic mixing their blocking argument
-  gives an effective sample size `n^{r/(r+1)}`. This is a bounded-loss *upper* bound obtained by
-  the same blocking device; the survey found no lower bound matching it, and for bounded losses
-  it is known to be loose (Bernstein-type inequalities for strongly mixing sequences, e.g.
-  Merlevede-Peligrad-Rio, give `n^{-1/2}` under summable mixing). What is new below is that for
-  the *heavy-tailed moment-class* the same blocking exponent is **sharp**.
+* **Mohri & Rostamizadeh, "Stability Bounds for Stationary phi-mixing and beta-mixing
+  Processes", JMLR 11 (2010) 789-814** (byline and Theorem 12 read directly from the JMLR PDF).
+  Bounded costs; an explicit *algebraic* beta-mixing case `beta(k) = beta0 k^{-r}`, `r > 1`,
+  handled by Yu-type blocking with the block size tuned to the mixing rate (their block size
+  scales like `eps^{-1/(r+1)}`). So polynomial mixing *is* treated in the bounded-loss
+  stability literature, with the same blocking device; it is an upper bound only, for bounded
+  costs, and for bounded costs blocking is known to be loose under summable mixing (Bernstein-type
+  inequalities under strong mixing, Merlevede-Peligrad-Rio, give `n^{-1/2}`). Kuznetsov-Mohri
+  (Machine Learning 2016, Crossref-verified) extends to non-stationary mixing, again bounded
+  losses. Nothing here is heavy-tailed or a lower bound. What is new below is that in the
+  *heavy-tailed moment class* the blocking exponent is **sharp** (section 4).
 * **Bartkiewicz-Jakubowski-Mikosch-Wintenberger, "Stable limits for sums of dependent infinite
   variance random variables", arXiv:0906.2717.** For a *fixed* regularly varying stationary
   process, clustering of extremes enters the limit through cluster/extremal-index quantities,
@@ -205,4 +209,159 @@ is *necessary*, not just sufficient.
 
 ---
 
-(sections 3-9 below are written progressively)
+## 3. Proof of (U): the upper bound (self-contained; does not use the anchor's proof)
+
+Notation. Fix one hypothesis; `X_t := ell(h, Z_t) >= 0`, stationary, `E X^{1+eps} <= M`.
+`Fbar(s) := P(X > s) <= min(1, M s^{-(1+eps)})` (Markov). `G(t) := t + E(X-t)_+/alpha`,
+`R = inf_t G(t)`, `G^(t) := t + P_n (X-t)_+/alpha`, `R^ = inf_t G^(t)`.
+`rho := M^{1/(1+eps)} N^{-eps/(1+eps)}`, truncation level **`B := (M N)^{1/(1+eps)}`**,
+so that `M B^{-eps} = rho`. Assume `n = 2 N a` and `N >= alpha^{-(1+eps)}` (`[ASSUMPTION-ADDED]`: `n`
+divisible by `2a`; a remainder of `< 2a` points is dropped from the *analysis* and costs a
+relative `O(a/n)`; the estimator still uses all data).
+
+**Step 0 (location of minimisers).** For `alpha < 1` and `X >= 0`, `G` and `G^` are convex
+piecewise linear, decreasing to the left of `0` (slope `1 - 1/alpha < 0`), so minimisers `t0` of
+`G` and `t^` of `G^` lie in `[0, infty)`. Markov gives `P(X > (M/alpha)^{1/(1+eps)}) <= alpha`, so
+a minimiser `t0` (a `(1-alpha)`-quantile) satisfies `t0 <= (M/alpha)^{1/(1+eps)}`, and
+`R <= G(0) = E X / alpha <= M^{1/(1+eps)}/alpha`. Since `N >= alpha^{-(1+eps)}`,
+`B >= M^{1/(1+eps)}/alpha >= max(t0, R)`.
+
+**Step 1 (truncation deficit).** For `t <= B`: `(x-t)_+ = (min(x,B) - t)_+ + (x-B)_+`.
+`E (X-B)_+ <= E[X 1{X>B}] <= M B^{-eps} = rho`.
+
+**Step 2 (deviation functional).** Put `D := sup_{t in [0,B]} | (P_n - P)(min(X,B) - t)_+ |`. Then
+* upper direction: `R^ <= G^(t0)`, so `R^ - R <= (1/alpha)[(P_n-P)(X-t0)_+] <= (D + P_n (X-B)_+)/alpha`
+  (using Step 1 at `t0 <= B`);
+* lower direction: if `t^ <= B`, `R^ = G^(t^) >= t^ + (1/alpha) P_n (min(X,B) - t^)_+ >= t^ + (1/alpha)[P(min(X,B) - t^)_+ - D]
+  >= G(t^) - (D + rho)/alpha >= R - (D+rho)/alpha`; if `t^ > B` then `R^ >= t^ > B >= R`.
+
+**Step 3 (blocking; Yu / Berbee).** Split `1..n` into `2N` consecutive blocks of length `a`; "odd"
+blocks `O_1..O_N` and "even" blocks `E_1..E_N`. Within each parity, consecutive blocks are
+separated by a gap of exactly `a`. By Berbee's coupling lemma (Berbee 1979; in this form Yu 1994,
+Lemma 4.1) there exist blocks `O~_1..O~_N` that are **independent**, each with the law of
+`(X_1..X_a)`, and `P(exists j: O_j != O~_j) <= (N-1) beta(a)`; likewise for even blocks. Hence
+with probability `>= 1 - 2N beta(a) = 1 - (n/a) beta(a)` all odd and even blocks equal their
+coupled copies. Write `P_n = (1/2)(P_odd + P_even)`; then `D <= (D_odd + D_even)/2`.
+
+**Step 4 (the sup-of-integral trick; no log factor, no VC machinery).** For `x >= 0`, `t <= B`:
+`(min(x,B) - t)_+ = int_t^B 1{x > s} ds`. Therefore, on the coupled independent blocks,
+```
+D~_odd = sup_t | int_t^B D_N(s) ds | <= int_0^B |D_N(s)| ds,
+D_N(s) := (1/N) sum_j ( W_j(s) - Fbar(s) ),   W_j(s) := (1/a) sum_{i in O~_j} 1{X~_i > s} in [0,1].
+```
+The `W_j(s)` are i.i.d. across `j` with mean `Fbar(s)` (stationarity) and `Var W_j <= E W_j^2 <= E W_j = Fbar(s)`
+(because `0 <= W_j <= 1`). So `E D_N(s)^2 <= Fbar(s)/N`, and by Jensen and Fubini
+```
+E D~_odd <= int_0^B sqrt( min(1, M s^{-(1+eps)}) / N ) ds
+         <= N^{-1/2} [ s0 + M^{1/2} int_{s0}^B s^{-(1+eps)/2} ds ],   s0 := M^{1/(1+eps)}
+         <= N^{-1/2} [ M^{1/(1+eps)} + (2/(1-eps)) M^{1/2} B^{(1-eps)/2} ]        (eps < 1)
+         =  N^{-1/2} M^{1/(1+eps)} + (2/(1-eps)) M^{1/(1+eps)} N^{-eps/(1+eps)}
+         <= (1 + 2/(1-eps)) rho  =: Psi.
+```
+(Exponent bookkeeping: `M^{1/2} B^{(1-eps)/2} = M^{1/(1+eps)} N^{(1-eps)/(2(1+eps))}`, and
+`(1-eps)/(2(1+eps)) - 1/2 = -eps/(1+eps)`; the first term uses `eps/(1+eps) <= 1/2`.) The same holds for
+the even blocks. `[This is the step where the heavy-tail exponent enters, and where the block length a
+enters ONLY through N = n/(2a): the within-block averaging W_j is used only through 0 <= W_j <= 1, which
+is exactly what a worst-case cluster saturates.]`
+
+**Step 5 (Markov, constant confidence).** `P(D~_odd > Psi/delta) <= delta`, same for even, and
+`P(P_n (X-B)_+ > rho/delta) <= delta` (mean `<= rho` by stationarity -- no coupling needed).
+On the intersection with the coupling event (probability `>= 1 - (n/a)beta(a) - 3 delta`):
+`D <= Psi/delta`, `P_n (X-B)_+ <= rho/delta`, hence by Step 2
+```
+| R^ - R | <= (Psi + rho) / (alpha delta) = C_eps rho / (alpha delta),      C_eps = 2 + 2/(1-eps).
+```
+**Step 6 (finite class, ERM).** Union bound over `K` hypotheses (each with `delta`): failure
+probability `<= (n/a) beta(a) + 3K delta`. `R(h^) - R(h*) = [R(h^) - R^(h^)] + [R^(h^) - R^(h*)]
++ [R^(h*) - R(h*)] <= 2 max_h |R^ - R|`. With `a = a_{1/8}(n)` (so `(n/a) betabar(a) <= 1/8`),
+`K = 2`, `delta = 1/48`: failure `<= 1/8 + 1/8 = 1/4`. `QED (U)`.
+
+**What (U) does and does not prove.** It is a fixed/finite-class, constant-confidence statement with
+an explicit constant; the `K/delta` (rather than `log(K/delta)`) price is the cost of using Markov
+in Step 5. It does **not** prove the anchor's VC/pseudo-dimension version, nor a `log(1/delta)`
+dependence. `[GAP, flagged in section 8.]`
+
+---
+
+## 4. Proof of (L): the lower bound (an explicit rare-event-cluster construction)
+
+### 4.1 The mechanism in one paragraph
+
+beta-mixing coefficients measure dependence *at the resolution of event probabilities*: an event of
+probability `p` can be perfectly correlated over a stretch of length `m` without violating
+`beta(k) <= betabar(k)` as long as `p <~ betabar(m)`. A heavy-tailed class (only a `(1+eps)`-moment
+bound) *lives on such events*: the CVaR/mean is carried by atoms of probability `p ~ 1/N`. So a
+worst-case member of the class fires its extremes in clusters of length `m ~ betabar^{-1}(p)`,
+and the number of *independent* extreme-event opportunities in a sample of size `n` is
+`n p / m`, not `n p`. This is exactly Yu-Berbee blocking's block length, now shown *necessary*.
+
+### 4.2 The construction ("moving-window rare-event process")
+
+Fix `m >= 2` and `p0 in (0, 1/(8m)]`. Let `(xi_s)_{s in Z}` be i.i.d. Bernoulli(`th p0`), `th in {1,2}`
+(law `P_th`). Define
+```
+Z_t := 1{ xi_s = 1 for some s in {t-m+1, ..., t} }  in {0,1}.
+```
+Stationary; `p_th := P(Z_t=1) = 1-(1-th p0)^m`, and `m th p0 (1 - m th p0/2) <= p_th <= m th p0`.
+It is **(m-1)-dependent**: `Z_t` depends on `xi_{t-m+1..t}`, so `beta(k)=0` for `k >= m`.
+
+**Claim 4.2 (mixing coefficients).** For `1 <= k <= m-1`: `beta(k) <= 2 (m-k) th p0`.
+*Proof.* Past `= (Z_s)_{s<=0} = f(xi_{<=0})`; Future `= (Z_s)_{s>=k} = g(xi_{>= k-m+1})`. The two share
+exactly the index set `O = {k-m+1,...,0}`, `|O| = m-k`. Let `xi'_O` be an independent copy of `xi_O` and
+`Future' := g(xi'_O, xi_{>0})`. Then `(Past, Future')` has law `P_Past (x) P_Future` (product), while on the
+event `{xi_O = 0} cap {xi'_O = 0}` we have `Future' = Future`. Since beta is the total-variation
+distance between the joint law and the product law, the coupling inequality gives
+`beta(k) <= P(xi_O != 0) + P(xi'_O != 0) <= 2 (m-k) th p0`. `QED`
+
+Hence `P_th in P(M, eps, betabar)` as soon as `2 (m-1) 2 p0 <= betabar(m-1)` (worst case `th=2`, `k` near 1,
+`betabar` nonincreasing), i.e. `p0 <= betabar(m-1)/(4(m-1))`, **and** the moment bound holds (4.3).
+
+### 4.3 The two-hypothesis problem and the moment bound
+
+`Z in {0,1}`. `H = {h_A, h_B}`: `ell(h_B, z) = b z`, `ell(h_A, z) = c` (constant). Under `P_th`, if
+`p_th <= alpha` then VaR `= 0` and `R_alpha(h_B) = p_th b / alpha` (minimising `t + p_th (b-t)_+/alpha`
+over `t in [0,b]`: slope `1 - p_th/alpha >= 0`, so `t=0`). `R_alpha(h_A) = c`.
+Set `b := (M/p_2)^{1/(1+eps)}` and `c := (p_1+p_2) b /(2 alpha)`. Then `E ell(h_B,Z)^{1+eps} = p_th b^{1+eps} <= M`
+for both `th`, and `c^{1+eps} <= M p_2^{eps} alpha^{-(1+eps)} <= M` iff `p_2 <= alpha^{(1+eps)/eps}` (assumed).
+Under `th=1` the best hypothesis is `h_B`, and choosing `h_A` costs `Delta := (p_2 - p_1) b/(2 alpha)`;
+under `th=2` the best is `h_A`, and choosing `h_B` costs the same `Delta`.
+
+### 4.4 Indistinguishability (Le Cam)
+
+`(Z_1..Z_n)` is a measurable function of the `n+m-1` variables `xi_{2-m..n}`. By data processing,
+`TV(P_1^{(n)}, P_2^{(n)}) <= sqrt( KL/2 )`, `KL <= (n+m-1) * KL(Bern(2 p0) || Bern(p0))` and
+`KL(Bern(2a)||Bern(a)) <= chi^2 = a + a^2/(1-a) <= 1.15 a` for `a <= 1/8`. With `m <= n`,
+`KL <= 2n * 1.15 p0`, and with **`p0 = 1/(5n)`** this is `<= 0.46`, so `TV <= sqrt(0.23) < 0.48`.
+For any test `psi`: `P_1(psi=2) + P_2(psi=1) >= 1 - TV > 0.52`, hence
+`max_th P_th(wrong) >= 0.26 >= 1/4`. `[Any learner is a test: it picks h_A or h_B. Randomised learners
+are mixtures of tests.]`
+
+### 4.5 Choice of `m` and the size of `Delta`
+
+Mixing constraint (4.2) with `p0 = 1/(5n)`: need `5 n betabar(m-1) >= 4 (m-1)`. Take
+**`m := a_{4/5}(n) = min{a : 5 n betabar(a) <= 4a}`**; by minimality the inequality is (strictly)
+reversed at `a = m-1`, i.e. `5 n betabar(m-1) > 4(m-1)` `[requires m >= 2]`. The `1/(8m)` cap on `p0`
+holds iff `m <= 5n/8`. Then `m p0 = m/(5n) <= 1/8`, so
+`p_2 - p_1 = (1-p0)^m - (1-2p0)^m >= m p0 (1 - 2 m p0) >= 0.75 m p0` (mean-value theorem) and
+`p_2 <= 2 m p0`. Therefore
+```
+Delta = (p_2-p_1) b/(2 alpha) >= (0.75 m p0 /(2 alpha)) (M/(2 m p0))^{1/(1+eps)}
+      = 0.375 * 2^{-1/(1+eps)} * alpha^{-1} M^{1/(1+eps)} (m p0)^{eps/(1+eps)}
+      >= 0.1875 * alpha^{-1} M^{1/(1+eps)} ( m/(5n) )^{eps/(1+eps)}.        QED (L)
+```
+(Using `2^{-1/(1+eps)} >= 1/2` for `eps in (0,1)`.)
+
+### 4.6 Matching, and the named regimes
+
+* `a_c(n)` is nondecreasing as `c` decreases, so `a_{1/8} >= a_{4/5}`. Both crossings are within a
+  constant factor when `betabar` is regularly varying (polynomial) or exponential:
+  polynomial `a_c = ceil((c0 n/c)^{1/(1+gamma)})`, ratio `(32/5)^{1/(1+gamma)}`; exponential,
+  `a_c = (1/c1) ln(c0 n/(c a_c)) + O(1)`, ratio `-> 1`.
+* Then (U) and (L) match up to absolute constants **and up to the `1/delta` and `C_eps` factors**:
+  `rate = alpha^{-1} M^{1/(1+eps)} (a*/n)^{eps/(1+eps)}`. Section 2.2 states the corollaries.
+* Sanity limits: `m0`-dependent class (`betabar = 1{k<m0}`): `a_{1/8} = a_{4/5} = m0` for `n` large, both
+  bounds `(m0/n)^{eps/(1+eps)}` (`alpha^{-1} M^{1/(1+eps)}` times a constant). `m0 = 1`: recovers i.i.d.
+
+---
+
+(sections 5-9 below are written progressively)
