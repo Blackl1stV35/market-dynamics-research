@@ -8,10 +8,19 @@
 `papers/market_dynamics_survey_area11.md`'s ranked shortlist: Maran & Restelli,
 "Online Market Making and the Value of Observing the Order Book," COLT 2026,
 arXiv:2605.19584 (fetched and read in full via the arXiv HTML source, not
-abstract-only — see §1). The survey names two explicit, author-flagged open gaps:
-(1) no matching Ω(T^{2/3}) lower bound for the paper's own Explore-Then-Perturb
-(ETP) algorithm's Õ(T^{2/3}) oblivious-adversarial regret bound (Theorem 5), and
-(2) the adaptive-adversary case, entirely unaddressed by the source paper.*
+abstract-only — see §1). The survey names two gaps, of different textual status
+— checked directly against the primary source, not assumed: (1) no matching
+Ω(T^{2/3}) lower bound for the paper's own Explore-Then-Perturb (ETP)
+algorithm's Õ(T^{2/3}) oblivious-adversarial regret bound (Theorem 5) — an
+**unaddressed absence**, not something the authors themselves flag; a search of
+the introduction, §5, and the conclusion/future-work found no statement
+anywhere about the rate's tightness or optimality, the paper is simply silent
+on it (the survey document itself already gets this right, describing it as
+"no matching lower bound, no tightness discussion"); and (2) the
+**adaptive-adversary** case, which *is* genuinely author-flagged — the paper
+states outright that "generalizing to a sequence that can adapt to the agent's
+actions may be even more difficult" (§5, quoted in full in §1) — but is then
+left entirely unaddressed (no algorithm, no bound, no further discussion).*
 
 **Status: gap (1) attempted (see §2 for why, over gap (2)). Genuine, mixed result —
 no forcing. A new, fully-proven information-theoretic lemma (Theorem CR-1) shows
