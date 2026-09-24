@@ -1,0 +1,95 @@
+{
+  "config": {
+    "d": 3000,
+    "T": 20000,
+    "sigma_e": 2.0,
+    "alpha1": 1.0,
+    "a_lo": 0.55,
+    "a_hi": 0.85,
+    "u_break": 0.5,
+    "n_seeds": 8
+  },
+  "away_from_jump": {
+    "u0": 0.25,
+    "true_alpha2": 0.55,
+    "rows": [
+      {
+        "h": 0.01,
+        "median_est": 0.5560180781967703,
+        "median_abs_err_vs_regime_local": 0.006984039566227396
+      },
+      {
+        "h": 0.02,
+        "median_est": 0.5560427584872429,
+        "median_abs_err_vs_regime_local": 0.00604275848724295
+      },
+      {
+        "h": 0.05,
+        "median_est": 0.5596990283681116,
+        "median_abs_err_vs_regime_local": 0.00969902836811154
+      },
+      {
+        "h": 0.1,
+        "median_est": 0.5567493335346375,
+        "median_abs_err_vs_regime_local": 0.0067493335346374694
+      },
+      {
+        "h": 0.15,
+        "median_est": 0.5556586283708034,
+        "median_abs_err_vs_regime_local": 0.005658628370803331
+      },
+      {
+        "h": 0.2,
+        "median_est": 0.5553154640533284,
+        "median_abs_err_vs_regime_local": 0.005315464053328334
+      }
+    ]
+  },
+  "at_jump": {
+    "u0": 0.5,
+    "naive_midpoint": 0.7,
+    "regime_domination_prediction": "estimate should sit closer to a_hi=0.85 than to the midpoint 0.70",
+    "rows": [
+      {
+        "h": 0.002,
+        "median_est": 0.7781454971658273,
+        "median_abs_err_vs_regime_local": 0.07814549716582725
+      },
+      {
+        "h": 0.005,
+        "median_est": 0.7767616351422792,
+        "median_abs_err_vs_regime_local": 0.0767616351422793
+      },
+      {
+        "h": 0.01,
+        "median_est": 0.7745129655014256,
+        "median_abs_err_vs_regime_local": 0.07451296550142567
+      },
+      {
+        "h": 0.02,
+        "median_est": 0.7756184579612027,
+        "median_abs_err_vs_regime_local": 0.07561845796120265
+      },
+      {
+        "h": 0.05,
+        "median_est": 0.7724083547794298,
+        "median_abs_err_vs_regime_local": 0.07240835477942992
+      },
+      {
+        "h": 0.1,
+        "median_est": 0.7748218629243236,
+        "median_abs_err_vs_regime_local": 0.07482186292432369
+      },
+      {
+        "h": 0.2,
+        "median_est": 0.7745253829997365,
+        "median_abs_err_vs_regime_local": 0.0745253829997366
+      },
+      {
+        "h": 0.3,
+        "median_est": 0.7749432272190979,
+        "median_abs_err_vs_regime_local": 0.07494322721909796
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "rows": [
+    {
+      "d": 200,
+      "T": 1500,
+      "median_abs_err_alpha1": 0.0032548774562588534,
+      "median_abs_err_alpha2": 0.04188990425396488,
+      "mean_abs_err_alpha2": 0.04194105534533102,
+      "n_seeds": 8
+    },
+    {
+      "d": 500,
+      "T": 1500,
+      "median_abs_err_alpha1": 0.004511343247798449,
+      "median_abs_err_alpha2": 0.02654943985374747,
+      "mean_abs_err_alpha2": 0.02720271185292701,
+      "n_seeds": 8
+    },
+    {
+      "d": 1000,
+      "T": 1500,
+      "median_abs_err_alpha1": 0.004770812617984566,
+      "median_abs_err_alpha2": 0.023149380647733475,
+      "mean_abs_err_alpha2": 0.021852652373336334,
+      "n_seeds": 8
+    },
+    {
+      "d": 2000,
+      "T": 1500,
+      "median_abs_err_alpha1": 0.0035328595580760846,
+      "median_abs_err_alpha2": 0.02070371129523013,
+      "mean_abs_err_alpha2": 0.020157232990517332,
+      "n_seeds": 8
+    },
+    {
+      "d": 5000,
+      "T": 1500,
+      "median_abs_err_alpha1": 0.0033164582908936646,
+      "median_abs_err_alpha2": 0.018796335487176352,
+      "mean_abs_err_alpha2": 0.018695853238924587,
+      "n_seeds": 8
+    },
+    {
+      "d": 10000,
+      "T": 1500,
+      "median_abs_err_alpha1": 0.0018182818611699458,
+      "median_abs_err_alpha2": 0.019483327464518085,
+      "mean_abs_err_alpha2": 0.0198712585626291,
+      "n_seeds": 8
+    },
+    {
+      "d": 20000,
+      "T": 1500,
+      "median_abs_err_alpha1": 0.0027754080445726026,
+      "median_abs_err_alpha2": 0.023224135461563378,
+      "mean_abs_err_alpha2": 0.02352210425136568,
+      "n_seeds": 8
+    }
+  ],
+  "err2_times_logd": [
+    0.2219460071918166,
+    0.1649943639236719,
+    0.15991025637454784,
+    0.1573668901055639,
+    0.16009202063495384,
+    0.1794480775268833,
+    0.22999993646200578
+  ],
+  "note": "if the O(1/log d) rate holds, err2_times_logd should be roughly flat across d"
+}
