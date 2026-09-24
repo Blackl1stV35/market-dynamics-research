@@ -12,9 +12,28 @@ is flagged with the tag `[ASSUMPTION-ADDED]`; every step I could not close is ta
 
 ---
 
-## 0. Status and verdict (placeholder until section 9 is filled in at the end)
+## 0. Status and verdict
 
-(see section 9)
+**Status: complete first attempt, self-verified only (two adversarial rounds by me, one wrong-assumption correction
+found and fixed). Not stalled.** No independent referee has seen the proofs yet.
+
+* **Gap:** real. No paper I could find treats CVaR (or any tail functional) generalization beyond exponential mixing;
+  the anchor (arXiv:2602.18053) assumes exponential beta-mixing, and its dependent-data lower-bound *proof* (arXiv v1)
+  does not establish a dependence-driven bound.
+* **Claim proved:** over stationary beta-mixing classes with a `(1+eps)` moment bound, the minimax effective sample size of
+  CVaR-ERM is `N*(n) = n / a*(n)`, where `a*` is the block length at which `n betabar(a) ~ a` (upper bound by Yu-Berbee
+  blocking with a log-free integral argument, matching lower bound by an explicit rare-event cluster construction).
+  Exponential mixing: `n/ln n` (anchor's claim, now with a valid lower-bound proof). **Polynomial mixing `betabar = c0 k^-gamma`:
+  `N* ~ n^{gamma/(1+gamma)}`, rate `n^{-gamma eps/((1+gamma)(1+eps))}` -- a power of `n`, not a log.**
+* **Scope:** two-hypothesis lower bound / finite-class upper bound, constant confidence, `eps in (0,1)`; worst case over the
+  class (a fixed process with bounded clusters loses only `~1/theta`). Long memory in the covariance sense, alpha-mixing
+  upper bounds, VC classes, `delta -> 0` are open.
+* **Numerics** (after the proofs): exact enumeration, exact-likelihood Bayes error (~0.42 vs floor 0.26), slopes matching the
+  theory to 0.01 (three polynomial rates plus i.i.d.), a second admissible family, a multi-scale adversary, exponential-mixing
+  log-loss, boundary `eps`.
+* **Real data (XAUUSD/BTC hourly):** CVaR_5% sampling variance is inflated 4-40x with no plateau up to 2000-hour blocks, while
+  the extremal-index cluster size is ~2 -- a caution for problem 20's sizing rule (dependence scale that matters for a
+  tail *mean* is much longer than the exceedance-cluster scale).
 
 ---
 
@@ -127,7 +146,7 @@ The candidate therefore reduces to a precise question the literature leaves open
 
 * `(Z_t)_{t in Z}` strictly stationary, values in a measurable space, observed `Z_1..Z_n`.
 * Hypothesis class `H`, loss `ell(h,z) >= 0`, uniform moment bound `sup_h E ell(h,Z)^{1+eps} <= M`,
-  with **`eps in (0,1)`** (open interval; see 5.4 for `eps = 1`).
+  with **`eps in (0,1)`** (open interval; `eps = 1` is not covered, see section 7).
 * Tail level `alpha in (0,1)`. `R_alpha(h) = inf_{t in R} { t + E (ell(h,Z)-t)_+ / alpha }` and
   `R^_alpha(h)` the same with the empirical measure `P_n`. ERM: `h^ in argmin_h R^_alpha(h)`.
 * beta-mixing coefficients `beta(k) = sup_j beta( sigma(Z_s: s<=j), sigma(Z_s: s>=j+k) )`
@@ -200,8 +219,8 @@ is *necessary*, not just sufficient.
   `theta > 0`), the actual loss is the constant factor `~1/theta`, not `n^{1/(1+gamma)}`
   (section 6.2). The polynomial loss is the price of *certifying from mixing alone*.
 * It is **not** a statement about long memory in the covariance sense (fractional noise with
-  Hurst `H > 1/2`): such processes are generally not beta-mixing, and I do not prove anything for
-  them (section 7).
+  Hurst `H > 1/2`): I did not establish (or find a verified citation for) whether such processes are
+  beta-mixing at any rate, so nothing is claimed for them (section 7).
 * Constant confidence only (probability 3/4 upper / 1/4 lower). The dependence on the confidence
   level `delta -> 0` is **open** (section 8).
 * Upper bound proved for a **finite** class (union bound, `K/delta` cost); a VC/pseudo-dimension
@@ -381,4 +400,238 @@ Delta = (p_2-p_1) b/(2 alpha) >= (0.75 m p0 /(2 alpha)) (M/(2 m p0))^{1/(1+eps)}
 
 ---
 
-(sections 5-9 below are written progressively)
+## 5. Numerics (run only AFTER sections 2-4 were written and committed)
+
+All code is in `research/problem25_cvar_erm_beyond_exponential_mixing/`, every number below is read from
+`results/*.json`. One python process at a time, `OMP/MKL/OPENBLAS_NUM_THREADS=1`, BelowNormal priority, RAM
+checked (>= 600 MB free) before each run; the largest job used well under 200 MB. Summary figure:
+`p25_summary_2026-09-25.png`.
+
+### 5.1 Exact (enumeration) checks of the construction -- `p25_check1_construction_exact.py`
+
+* **1a (Claim 4.2).** Window-TV (a lower bound on the true beta) never exceeds the analytic bound
+  `2(m-k)q` in 15 exact cells (m = 3,4; windows of 6; q from 0.02 to 0.2). Ratios 0.33-0.92. No violation.
+  (Round 2/E below shows the ratio tends to **1** as `q -> 0`: the constant 2 is sharp.)
+* **1b (section 4.4).** Exact `TV(P_1^(n), P_2^(n))` for n = 14, 16 (all `2^(n+m-1)` configurations): 0.23-0.33,
+  each `<=` the Pinsker bound from the exact KL of `Z` `<=` the Pinsker bound from the KL of `xi`
+  (chain verified in all four cells). The cluster-process TV lies **between** the i.i.d. TV at `n` samples
+  (0.36-0.53) and at `n/m` samples (0.17-0.27), as the effective-sample-size story predicts.
+* **1c (sections 4.3/4.5).** Direct numerical minimisation of the RU objective equals `p b/alpha` (six random
+  cells). Over a grid of 360 cells (`gamma in {.5,1,2,3}`, `c0 in {1,.3}`, `n` from 1e3 to 1e12,
+  `eps in {.2,.5,.9}`, `alpha in {.05,.1,.25}`; all satisfy the corrected assumptions): the mixing
+  constraint at every `k`, both moment constraints, and `Delta >= 0.1875 alpha^-1 M^{1/(1+eps)} (m/(5n))^{eps/(1+eps)}`
+  hold in every cell; minimum `Delta/bound = 1.47`.
+* **1d (matching, claim (M)).** `a_{1/8}/a_{4/5}`: exponential `betabar` -> 1 (1.06 at `n = 1e15`), polynomial
+  equals `(32/5)^{1/(1+gamma)}` exactly (2.53 for `gamma=1`, 1.86 for `gamma=2`, 4.4 for `gamma=.25`). Bounded, as needed.
+
+### 5.2 Exact Bayes-optimal test against the Le Cam floor -- `p25_check2_bayes_error_schedule.py`
+
+The proof bounds the two-point error through Pinsker (`TV < 0.48`, error `>= 0.26`). Here the **exact-likelihood-ratio
+test** is run (forward filter on the hidden "age since last trigger" state; the filter is verified against full
+enumeration, max abs difference `3.3e-17`) with Monte-Carlo error, along the proof's schedule `m = a_{4/5}(n)`,
+`p0 = 1/(5n)`, for `gamma in {0.5, 1, 2}` and `n` up to `1e9`:
+
+* cluster-process Bayes error **0.415-0.435 in all 14 cells** (about 20 MC standard errors above the 0.26 floor);
+* i.i.d. process with the same marginals: 0.27 -> 0.0 as `n` grows. So the same marginal tail events are
+  learnable from i.i.d. data and NOT learnable from the clustered process at the same `n`.
+* **5.2b (n_eff = n/m).** Fixed `(p0, m)`: cluster-process Bayes error at `n` equals i.i.d. Bayes error at `n/m`
+  within Monte-Carlo noise (e.g. `(0.002, 10)`: 0.334 vs 0.336, 0.235 vs 0.236, 0.114 vs 0.121, 0.020 vs 0.022;
+  `(0.0005, 60)`: 0.409 vs 0.416, 0.359 vs 0.368, 0.292 vs 0.281, 0.150 vs 0.156), while i.i.d. at `n` is
+  3.5x to more than 1000x smaller.
+
+### 5.3 The minimax exponent, by simulation -- `p25_check4_minimax_exponent_simulation.py`, `p25_check3_*.py`
+
+The worst case (over trigger probability `q` and cluster length `m <= m_max(q)`, `m_max` from the EXACT
+constraint of Claim 4.2) of the 75%-quantile of the ERM estimation error `|R^ - R|` for the moment-saturating
+two-point loss, `n = 1e3 ... 1e8`, `eps = 1/2`, `alpha = 0.1`, `M = 1`, `c0 = 1`:
+
+| family | empirical log-log slope | predicted `-gamma eps/((1+gamma)(1+eps))` |
+|---|---|---|
+| i.i.d. (m = 1) | -0.333 | -0.333 |
+| polynomial gamma = 2 | -0.221 | -0.222 |
+| polynomial gamma = 1 | -0.166 | -0.167 |
+| polynomial gamma = 0.5 | -0.101 | -0.111 (pre-asymptotic: cluster length is ~n^{2/3}) |
+
+* **3a (upper-bound lemma, Step 4).** `E sup_t |...|` on i.i.d. moment-saturating Pareto samples
+  (`eps in {.2,.5,.8}`, `N = 1e2..1e5`; the sup over `t` computed exactly, including interior maxima): ratio to `Psi` is
+  0.016-0.039 (bound holds with > 25x slack) and the ratio to `rho` is flat in `N` (0.10-0.21), i.e. the exponent is right.
+* **3b (sandwich).** In all 18 `(gamma, n)` cells, `Delta_lower <= grid-Q75 <= U_upper (delta = 1/48)`. The two ratios
+  settle to constants as `n` grows: `Q75/Delta -> 9.9 (gamma=.5), 11.1 (gamma=1), 11.9 (gamma=2)`;
+  `U/Q75 -> 503, 407, 343`. So the exponents match; the **constants are loose** (dominated by `1/delta = 48` and
+  `C_eps`), which is a statement about the proof, not the rate.
+
+### 5.4 One real-data check tied to problem 20 -- `p25_real_data_check.py`
+
+Data: hourly XAUUSD (from `D:\xauusd_system\bars_2020_2026.csv`, weekend filler bars dropped exactly as in problem 20's
+applied bridge; n = 38,127 hourly returns) and hourly BTCUSDT spot (`data/crypto_whalealert`, n = 70,058). Empirical CVaR
+at alpha = 5% of hourly losses, its bootstrap standard error under (i) the i.i.d. bootstrap and (ii) the Politis-Romano
+stationary bootstrap with mean block length `ell` (600 resamples per setting; two independent runs differ by up to
+~10% in VIF, so read the numbers to that precision).
+
+| | CVaR_5% | SE_iid (relative) | VIF at ell = 24 / 72 / 168 / 500 / 1000 / 2000 | Ferro-Segers cluster size `1/theta` (q = .95/.975/.99) |
+|---|---|---|---|---|
+| XAUUSD | 0.00568 | 1.7% | 3.9 / 8.4 / 12.3 / 24 / 32 / 41 | 1.7 / 2.0 / 2.3 |
+| BTCUSDT | 0.01623 | 1.3% | 3.7 / 5.5 / 9.7 / 17 / 24 / 27 | 2.2 / 2.3 / 2.6 |
+
+Findings (descriptive; **not** a mixing estimate -- a mixing coefficient is not identifiable from one path):
+
+1. The extremal-index cluster size is ~2, but the variance of the 5%-tail mean is inflated by a factor that keeps growing
+   with the block length (no plateau up to `ell = 2000`; beyond ~500 the bootstrap has fewer than ~75 blocks, so SE is
+   biased *down*, i.e. the true VIF is if anything larger). Data-implied `n_eff = n/VIF <= 1,600 (XAUUSD) / 4,200 (BTC)`
+   at `ell = 500`, and `<= 920 / 2,600` at `ell = 2000`. The relative SE of `CVaR^` becomes ~8-11% (XAUUSD) and
+   ~5-7% (BTC), versus 1.3-1.7% under the i.i.d. bootstrap.
+2. The mixing certificate `betabar = k^-gamma, c0 = 1` would certify `N* = 35 (gamma=1) / 280 (gamma=2)` for XAUUSD and
+   `47 / 420` for BTC. The real data sit in between the extremal-index picture (`n_eff ~ n/2`) and the certificate
+   -- as they must, since the certificate is a worst case over a class.
+3. **Consequence for problem 20.** Attempt 4's extremal-index thinning (cluster size ~2) targets the clustering of
+   *threshold exceedances*, which is the right object for a Hill/Pareto tail fit. It says nothing about the much slower
+   dependence (volatility regimes) that governs the sampling error of a 5%-tail *mean*, which is what the sizing rule's
+   `CVaR_alpha(-X; P^)` term is. The `CVaR^` term in `kappa` is therefore uncertain by 5-11%, not 1-2%, before the
+   radius `r/alpha` is even added. Whether this is long memory or non-stationarity (COVID-2020, BTC regimes) cannot be
+   separated on one path; both make an i.i.d.-calibrated interval over-confident. I did **not** recompute the full
+   sizing rule with a dependent-data radius.
+
+---
+
+## 6. What the result means (and does not)
+
+**6.1 Relative to the anchor.** Same Yu-Berbee blocking device, different bookkeeping: the block length is the
+crossing point `a*(n)` of `n betabar(a)` and `a`, and the loss in effective sample size is `a*`, not always `log n`.
+The two consequences that were not in the literature I found: (i) polynomial mixing gives `N* ~ n^{gamma/(1+gamma)}`,
+and (ii) **this is sharp**, including the exponential case where the anchor's lower-bound *statement* is right but
+its proof does not establish it.
+
+**6.2 Worst case vs fixed process (the honest limitation).** The clustered worst case has cluster length
+`m ~ betabar^{-1}(1/N)`, i.e. it grows with `n`. A *fixed* process (fixed GARCH, fixed extremal index) has clusters of
+bounded size, and its cost is a constant factor `~1/theta` (Bartkiewicz et al. for stable limits; problem 20 attempt 4
+for the DRO radius). The polynomial loss is thus **the price of certifying from a mixing rate alone**, not a claim that
+real return series lose a power of `n`. The theorem also explains *why* an extremal-index correction cannot be derived
+from mixing: it needs a cluster-size hypothesis that no beta-mixing rate implies. Section 5.4 adds the complementary
+empirical caution: the cluster size at the threshold scale (~2) understates the dependence that governs a 5%-tail mean.
+
+**6.3 m0-dependent and "structured" classes.** For `betabar = 1{k < m0}` the rate is `(m0/n)^{eps/(1+eps)}`, tight:
+if a domain argument bounds cluster length by `m0`, blocking with `a = m0` is optimal. What is needed for problem 20 is
+a *scale-appropriate* `m0` (regime persistence), not the exceedance-cluster size.
+
+---
+
+## 7. What is not covered
+
+* **Long memory in the covariance sense** (fractional noise, ARFIMA `d > 0`, long-memory stochastic volatility):
+  I did not establish, and did not find a verified citation for, whether such processes are beta-mixing at any rate.
+  Nothing here is claimed for them. (Non-summable *mixing coefficients*, `gamma <= 1`, ARE covered.)
+* **alpha-mixing / rho-mixing / phi-mixing.** The lower-bound processes have `alpha(k) <= beta(k)/2` (Bradley 2005:
+  `2 alpha <= beta`), so the lower bound transfers verbatim to alpha-mixing classes with `alphabar = betabar/2`.
+  The *upper* bound uses Berbee's beta-coupling and does not transfer; for alpha-mixing, Bradley-type couplings
+  lose more. Open. Conjecture (unproven): under phi-mixing the cluster construction is inadmissible
+  (`phi(k) ~ 1` for `k < m`) and no polynomial loss arises.
+* **Hypothesis classes beyond finite `K`** (VC/pseudo-dimension, the anchor's `d log n`), **`delta -> 0`** (`log(1/delta)`
+  dependence), **`eps = 1`** (`C_eps` blows up; probably a log factor), **unknown `betabar`** (adaptivity), and the
+  **"decision-level stability"** half of candidate 6: none attempted here.
+
+## 8. Open items and flagged gaps (for the referee)
+
+1. `[GAP]` (U) is proved for finite classes with `K/delta` price (Markov). A `log(K/delta)` / VC extension is
+   plausible (Step 4's integral trick is class-free; a symmetrisation over blocks should carry the VC term) but I did not do it.
+2. `[GAP]` Confidence-level dependence. For failure probability `delta`, blocking needs `(n/a) betabar(a) <= delta`
+   (polynomial: `a ~ (n/delta)^{1/(1+gamma)}`, a `delta^{-1/(1+gamma)}` price) whereas the Le Cam route gives only
+   `log(1/delta)`. Whether the gap is real is open.
+3. `[GAP]` The `n` divisible by `2a` and `N >= alpha^{-(1+eps)}` conditions (`[ASSUMPTION-ADDED]`) are analysis
+   conveniences; the remainder term was not carried through explicitly.
+4. `[ASSUMPTION-ADDED]` Auxiliary uniform coordinate `U` in the lower-bound data (section 4.3). Removing it needs a
+   different `h_A`; the price is only the stronger condition `p_2 <= alpha^{1+1/eps}`.
+5. `[ASSUMPTION-ADDED]` Berbee's coupling lemma is used as a black box in the form standard in Yu (1994); I did not
+   re-read the exact lemma number (`[UNVERIFIED: lemma number; Berbee 1979 book byline not independently checked]`).
+6. `[LIMITATION]` Literature coverage: arXiv API, Crossref, a web search. A journal-only prior result on
+   polynomial-mixing tail-functional lower bounds could exist.
+7. The anchor's defects (section 1.3) are statements about arXiv v1 as I read it (text and page images).
+
+---
+
+## 9. Verdict and proved / conjectured / tested / open table
+
+**Verdict: a real, precise, partly-novel result -- not a stall.** The gap is real and open in the literature I could
+search. Attacking it produced (a) a self-contained upper bound with no VC machinery and no log factor, (b) an explicit
+matching lower-bound construction, which together determine the constant-confidence minimax rate of CVaR-ERM over
+beta-mixing classes as a function of the mixing rate, (c) the polynomial law `N* ~ n^{gamma/(1+gamma)}`, (d) a valid
+proof of the anchor's exponential-mixing `n/log n` lower-bound *statement* (two-hypothesis) whose original proof does
+not establish it, and (e) a real-data observation about the scale of dependence that matters for problem 20's sizing rule.
+Novelty is moderate: the upper-bound device is classical; the sharpness/lower bound and its crossing-length
+formulation, and the diagnosis of the anchor's proof, are what I did not find elsewhere. It is **self-verified only.**
+
+| Claim | Status |
+|---|---|
+| (U) `\|R^-R\| <= C_eps rho(N)/(alpha delta)` w.p. `1 - (n/a)betabar(a) - 3K delta`, finite class, `eps<1`, `N>=alpha^{-(1+eps)}` | **Proved** (section 3), numerics consistent (5.3) |
+| (L) two-hypothesis lower bound `Delta >= 0.1875 alpha^{-1} M^{1/(1+eps)} (m/5n)^{eps/(1+eps)}`, prob `>=1/4`, any learner | **Proved** (section 4); exact enumerations + exact-LR Bayes error (5.1, 5.2) |
+| (M) matching up to constants when `a_{1/8} <= C a_{4/5}` | **Proved** for exponential and polynomial `betabar` (1d) |
+| Polynomial: `N* ~ c0^{-1/(1+gamma)} n^{gamma/(1+gamma)}`, rate `n^{-gamma eps/((1+gamma)(1+eps))}` | **Proved** (corollary) + slopes reproduced (5.3) |
+| Exponential: `N* ~ n/ln n` recovered, lower bound valid | **Proved** (two-hypothesis); anchor's own lower-bound proof **not valid as written** |
+| Constant 2 in `beta(k) <= 2(m-k)q` sharp | **Tested** (ratio -> 1) |
+| alpha-mixing lower bound transfer | **Proved** (one line, uses `2 alpha <= beta`) |
+| alpha-mixing *upper* bound; VC classes; `delta -> 0`; `eps = 1`; unknown `betabar`; decision stability | **Open** (section 8) |
+| phi-mixing avoids the polynomial loss | **Conjectured**, unproved |
+| Long-memory (covariance) processes | **Not addressed** |
+| Real returns lose a power of `n` | **Not claimed; contradicted in spirit** -- worst case only (6.2) |
+| Real 5%-tail-mean variance is inflated 4-40x, growing with block length, while extremal-index cluster size is ~2 | **Tested, descriptive** (5.4); long memory vs non-stationarity not separable |
+| Multi-scale mixtures beat single-scale worst case by only a constant (~1.3x in a 220-config random search) | **Tested**, not exhaustive |
+
+---
+
+## 10. Verification log, corrections, citations
+
+### 10.1 Round 1 (adversarial; fresh notation, code, seeds) -- `p25_adv1_fresh_rederivation.py`
+
+Attacks: (A) every exponent identity re-derived symbolically (sympy) and numerically at 20 random exact-rational
+parameter draws: residual exactly 0; (B) a **second lower-bound route** (Hellinger instead of KL+Pinsker) gives
+`TV <~ 0.19` (Bayes-error floor 0.40-0.41) and is consistent with the exact-LR Bayes error 0.415-0.435 (valid, sharper than the
+proof's 0.26); (C) a **fresh optimiser** over `(m, p0)` with the exact mixing constraint at every `k` and the Hellinger
+constraint: after Correction C1 it returns `Delta_opt/Delta_formula in [1.5, 1.97]` in all 12 cells (bounded ratio: the
+closed form has the right scaling); (D) a **different admissible family** (two-state Markov cluster process, exact
+`beta(k) = 2 pi0 pi1 lambda^k`): worst-case slopes -0.168 (gamma=1) and -0.223 (gamma=2), i.e. NOT shallower than
+predicted, and its worst case sits at 0.87-0.95 of the moving-window family; (E) the constant 2 in the mixing bound is
+sharp (ratio 0.979 at `q = .005`, 0.996 at `q = .001`).
+
+### 10.2 Round 2 (hostile stress) -- `p25_adv2_stress.py`
+
+(F) Exponential mixing: `Q75 / n^{-1/3}` grows like `(ln n)^{0.37}` (predicted 0.333; i.i.d. control 0.0):
+the log loss is real and not larger. (G) Multi-scale two-component adversary (220 random configs, budget-split beta):
+best 2.40 vs single-scale 1.85 at `n = 1e5, gamma = 1`, factor 1.3. (H) Boundary `eps`: slopes -0.0442 (eps = 0.1,
+predicted -0.0455) and -0.2362 (eps = 0.9, predicted -0.2368).
+
+### 10.3 Corrections (labelled, none silent)
+
+* **C1 (own first draft, found by round 1).** `h_A` was a constant loss, forcing `p_2 <= alpha^{1+1/eps}`; replaced by
+  `h_A = c 1{U <= alpha}` with an auxiliary independent uniform coordinate, requiring only `p_2 <= alpha` (section 4.3);
+  `check1` and the theorem statement were updated and re-run (360 cells all valid after the fix; before it, 146 of 360
+  cells had been skipped as violating the assumption).
+* **C2 (own suspicion retracted).** Early on I suspected the anchor's exponential-mixing lower bound *statement* (`n/log n`
+  for fixed `c0, c1`) was false, reasoning that fixed constants only permit `O(1)` clusters. That reasoning ignored that
+  beta only sees events at probability level `p ~ 1/N`; clusters of length `(1/c1) ln(1/p)` are admissible. The statement is
+  true; only its proof is defective (section 1.3). Retracted before any write-up.
+* **C3 (own recall error).** I first wrote from memory that Mohri-Rostamizadeh's algebraic-mixing bound has effective sample
+  size `n^{r/(r+1)}`; reading the JMLR paper (Theorem 12) showed their block size scales as `eps^{-1/(r+1)}` in a stability
+  bound; section 1.2 was rewritten accordingly.
+* **C4 (own code error, caught before the reported run).** The first version of the exact `sup_t` in `check3` evaluated only
+  knots; `emp - pop` is concave between knots (empirical piece linear, population piece convex), so interior maxima were
+  added.
+* **C5 (numeric discipline).** The real-data bootstrap was first run with `ell <= 500` (VIF appeared to be still rising) and
+  extended to 2000 rather than interpreted; two runs differ by up to ~10% in VIF (Monte-Carlo noise), stated in 5.4.
+* **C6 (draft hygiene).** Section 2's first crossing-length definitions (`m*(n) - 1`) were confusing; replaced by the
+  single family `a_c(n)`.
+
+### 10.4 Citation log (bylines checked live, not from memory)
+
+arXiv API: Mulumudi-Manupriya-Aminian-Raj 2602.18053; Roy-Balasubramanian-Erdogdu 2109.02224; Shen-Zhang-Zhou 2601.01371;
+Bartkiewicz-Jakubowski-Mikosch-Wintenberger 0906.2717; Holland-Haress 2006.02001 (title "Learning with CVaR-based feedback
+under potentially heavy tails"; the anchor cites it as 2021/2022 -- the arXiv v1 is June 2020). Crossref: Yu, Ann. Probab. 1994
+(10.1214/aop/1176988849); Bradley, Probab. Surveys 2005 (10.1214/154957805100000104); Merlevede-Peligrad-Rio, PTRF 2010
+(10.1007/s00440-010-0304-9); Kolla-Prashanth-Bhat-Jagannathan, Oper. Res. Lett. 2019 (10.1016/j.orl.2018.11.005);
+Rockafellar-Uryasev, J. Risk 2000 (10.21314/jor.2000.038); Ferro-Segers, JRSS-B 2003 (10.1111/1467-9868.00401);
+Politis-Romano, JASA 1994 (10.1080/01621459.1994.10476870); Kuznetsov-Mohri, Mach. Learn. 2016 (10.1007/s10994-016-5588-2).
+Read directly from the JMLR PDF: Mohri-Rostamizadeh, JMLR 11 (2010) 789-814. **Not independently verified:** Berbee (1979)
+(cited only as the coupling lemma's origin; used via Yu 1994).
+
+### 10.5 Housekeeping
+
+Worktree `D:/mdr-p25`, branch `attempts/problem25-cvar-erm-beyond-exponential-mixing`; not merged, no PR, no live capital, no
+cloud. `ROADMAP.md` / `SYNTHESIS.md` were **not** updated (shared files; left for the coordinator). Worktree left in place.
