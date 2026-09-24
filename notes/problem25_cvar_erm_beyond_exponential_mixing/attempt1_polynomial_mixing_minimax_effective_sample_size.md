@@ -7,19 +7,26 @@
 Status line is at the top of section 0 and is updated as work lands; this file is committed
 early and often (WIP commits) so a crash cannot lose it.*
 
-**This is a self-verified draft. An independent referee reads it next. Every assumption I added
-is flagged with the tag `[ASSUMPTION-ADDED]`; every step I could not close is tagged `[GAP]`.**
+**[REFEREE 2026-09-25] Verification status: self-verified in two rounds by the author, then independently
+refereed once (2026-09-25). The referee found NO error in any stated theorem, rate or conclusion, and reported five
+minor findings; all five are now stated in this note (see "Independent referee round" after section 0). Every
+assumption I added is flagged with the tag `[ASSUMPTION-ADDED]`; every step I could not close is tagged `[GAP]`;
+every edit made after the referee round is tagged `[REFEREE 2026-09-25]`.**
 
 ---
 
 ## 0. Status and verdict
 
-**Status: complete first attempt, self-verified only (two adversarial rounds by me, one wrong-assumption correction
-found and fixed). Not stalled.** No independent referee has seen the proofs yet.
+**Status: complete first attempt. Self-verified in two adversarial rounds by me (one wrong-assumption correction found
+and fixed), then independently refereed once (2026-09-25) with only minor findings, all now stated in this note.
+Not stalled.** `[REFEREE 2026-09-25]` The referee found no error in any stated theorem, rate or conclusion; the five
+minor findings (upper bound numerically vacuous, conditions of the matching, Berbee/Yu lemma number unverified, anchor
+defect only partly confirmed, real-data section descriptive) are listed in the next section.
 
 * **Gap:** real. No paper I could find treats CVaR (or any tail functional) generalization beyond exponential mixing;
   the anchor (arXiv:2602.18053) assumes exponential beta-mixing, and its dependent-data lower-bound *proof* (arXiv v1)
-  does not establish a dependence-driven bound.
+  does not establish a dependence-driven bound. `[REFEREE 2026-09-25]` (This defect is CONFIRMED for the lower bound;
+  a defect in the anchor's upper-bound proof is only PLAUSIBLE, see section 1.3.)
 * **Claim proved:** over stationary beta-mixing classes with a `(1+eps)` moment bound, the minimax effective sample size of
   CVaR-ERM is `N*(n) = n / a*(n)`, where `a*` is the block length at which `n betabar(a) ~ a` (upper bound by Yu-Berbee
   blocking with a log-free integral argument, matching lower bound by an explicit rare-event cluster construction).
@@ -27,13 +34,115 @@ found and fixed). Not stalled.** No independent referee has seen the proofs yet.
   `N* ~ n^{gamma/(1+gamma)}`, rate `n^{-gamma eps/((1+gamma)(1+eps))}` -- a power of `n`, not a log.**
 * **Scope:** two-hypothesis lower bound / finite-class upper bound, constant confidence, `eps in (0,1)`; worst case over the
   class (a fixed process with bounded clusters loses only `~1/theta`). Long memory in the covariance sense, alpha-mixing
-  upper bounds, VC classes, `delta -> 0` are open.
+  upper bounds, VC classes, `delta -> 0` are open. `[REFEREE 2026-09-25]` The "matching" of (U) and (L) holds only in the
+  joint regime `N >= alpha^{-(1+eps)}` and `p_2 <= alpha` (`m/n <~ alpha`), up to `C_eps`, the `1/delta` price and the
+  3/4-versus-1/4 confidence; (L) is proved for `K = 2` hypotheses only. The upper bound (U) is **numerically vacuous** at
+  realistic sample sizes (see the referee section): only its exponent, not its guarantee, is meaningful.
 * **Numerics** (after the proofs): exact enumeration, exact-likelihood Bayes error (~0.42 vs floor 0.26), slopes matching the
   theory to 0.01 (three polynomial rates plus i.i.d.), a second admissible family, a multi-scale adversary, exponential-mixing
   log-loss, boundary `eps`.
 * **Real data (XAUUSD/BTC hourly):** CVaR_5% sampling variance is inflated 4-40x with no plateau up to 2000-hour blocks, while
   the extremal-index cluster size is ~2 -- a caution for problem 20's sizing rule (dependence scale that matters for a
-  tail *mean* is much longer than the exceedance-cluster scale).
+  tail *mean* is much longer than the exceedance-cluster scale). `[REFEREE 2026-09-25]` Descriptive only: the variance
+  ratio cannot separate long memory from non-stationarity, and the reading for problem 20 is a heuristic, not a
+  consequence of the mixing theorem (section 5.4).
+
+---
+
+## Independent referee round (2026-09-25)
+
+**What the referee found, plainly.** An independent referee (a separate reviewer with fresh notation and fresh code,
+not the author) re-derived (U), (L), (M), the polynomial and exponential corollaries and Claim 4.2 by hand and found
+**no error in any stated theorem, rate or conclusion**: no wrong sign, no exponent slip, no failed step. Verdict:
+*minor issues only*. Independent code (a fresh exact enumeration of the beta coefficients, a Poisson calculation of the
+Bayes-error floor, a fresh stationary bootstrap on XAUUSD) agreed with the note. The five minor findings below are
+statements about **how strongly the note may speak**, not corrections to any proof. **No theorem, proof, rate,
+constant, code or numerical result was changed in response to them**; only wording, scope statements and caveats were
+added, each tagged `[REFEREE 2026-09-25]`.
+
+Verification status after this round: **self-verified in two rounds, then independently refereed once with only
+minor findings, all now stated in the note.**
+
+### R.1 The five minor findings and how the note now treats each
+
+1. **(U) is numerically vacuous at realistic sample sizes.** With `delta = 1/48`, `K = 2` and `C_eps = 6` (at
+   `eps = 0.5`), the guaranteed excess risk `96 C_eps rho(N) / alpha` exceeds the trivial scale
+   `M^{1/(1+eps)} / alpha` (which already bounds the excess risk, since `R <= E X / alpha` by Step 0) until
+   `N ~ 2e8`. For `gamma = 1`, `c0 = 1`, `a* = ceil((8n)^{1/2})`, the referee's ratio (guarantee over trivial scale) is
+   221 at `n = 1e4`, 103 at `1e6`, 47.6 at `1e8`, 22.1 at `1e10`, 10.3 at `1e12`; the side condition
+   `N >= alpha^{-1.5}` also fails at `n = 1e4` for `alpha = 0.05`. `[REFEREE 2026-09-25]` Extending the same
+   formula (I recomputed it), the ratio is still 4.8 at `n = 1e14` and reaches 1 only near `n ~ 1e18`
+   (the referee's summary wording "n around 1e14 or more" is true but understates this). **Consequence: only the
+   exponent of (U), not its guarantee, is meaningful.** The note already called the constants "loose" (`U/Q75` of
+   about 350-500 in 5.3); the correct reading is stronger: the stated bound is uninformative at every practical `n`.
+   This says nothing against (U) as a theorem; it is a statement about its usefulness.
+2. **The "matching Theta" in (M) hides conditions that the corollaries do not state jointly.** (U) needs
+   `N >= alpha^{-(1+eps)}`, i.e. `a*/n <~ alpha^{1+eps}/2`. (L) needs `p_2 <= alpha`, i.e. (sufficient) `2m/(5n) <= alpha`,
+   `m/n <~ alpha`. The two bounds match **only where both hold**, and only up to `C_eps` (which blows up as
+   `eps -> 1`), the `1/delta = 48` price, and the 3/4-versus-1/4 constant confidence. The lower bound is proved only
+   for `K = 2` hypotheses; the upper bound only for finite `K` with a `K/delta` price; so **no "minimax over all finite
+   classes" statement follows.** The note stated each piece separately, but its summary table row read as an
+   unconditional Theta. `[REFEREE 2026-09-25]` Now stated in 2.2 (M), 2.3, 4.6 and the section-9 table.
+3. **Berbee's coupling lemma is a black box.** It is taken from Yu (1994, Ann. Probab., DOI 10.1214/aop/1176988849) as
+   "Lemma 4.1". The referee confirmed Yu's byline and DOI and that Berbee wrote *Random Walks with Stationary Increments
+   and Renewal Theory* (Crossref review records), but **the lemma number and exact text were NOT verified against the
+   paper.** The coupling bound `(N-1) beta(a)` for `N` blocks separated by gaps of `a` is the standard form, so the
+   mathematics is not in doubt; the residual risk is a citation pointer only. (The referee also checked the index
+   convention: separation `a+1` gives `beta(a+1) <= betabar(a)` since `betabar` is nonincreasing, and
+   `2N beta(a) = (n/a) beta(a)`.) `[REFEREE 2026-09-25]` Flagged at Step 3, in item 5 of section 8, and in 10.4.
+4. **The anchor-defect claim is CONFIRMED for the lower bound, only PLAUSIBLE for the upper bound.**
+   *Lower bound, confirmed:* in the arXiv v1 PDF (the only version the arXiv API lists, checked 2026-09-25) the proof
+   partitions into blocks, applies Berbee coupling, and then says "any estimator based on the original data induces an
+   estimator based on the blocks ... Henceforth, we assume we observe `N` i.i.d. samples". **That reduction goes the wrong
+   way**: an estimator on blocks is a special case of an estimator on the data, so a lower bound for block-estimators does
+   not bound full-data estimators. *Upper bound, plausible only:* the referee's text extraction of steps (60)-(64) is
+   garbled; a rough re-balancing with a `B`-scaled envelope, `C B (D/N)^{eps/(1+eps)} + M B^{-eps}`, gives exponent
+   `eps^2/(1+eps)^2` rather than the printed `eps/(1+eps)`, which is consistent with a gap but **not conclusive**, and it
+   was not reproduced against the paper's Theorem 3.2 / Lemma G.9. Nothing in this note depends on the anchor's proof
+   (U is re-proved independently). `[REFEREE 2026-09-25]` Section 1.3, section 8 item 7 and the section-9 table now carry the split status.
+5. **The real-data section over-reads a descriptive variance-inflation ratio.** The referee reproduced the XAUUSD
+   stationary-bootstrap variance-inflation factor with independent code (`n = 38,127`, weekend filler dropped, fresh seed,
+   300 resamples): VIF 3.9 at `ell = 24`, 12.6 at 168, 20.5 at 500, versus the author's 3.9 / 12.3 / 24, consistent within
+   Monte-Carlo noise. But the ratio **cannot separate long-range dependence from non-stationarity** (COVID 2020, volatility
+   regimes), and it is biased downward once there are fewer than about 100 blocks. The "consequence for problem 20"
+   (`CVaR^` uncertain by 5-11 percent, not 1-2 percent) is a **heuristic reading** of that ratio; it is **not implied by
+   the mixing theorem**, which is a worst-case statement over a class. `[REFEREE 2026-09-25]` Reworded in 5.4 and 6.2.
+
+### R.2 What the referee re-derived and found correct (independent of the author)
+
+* (U) Steps 0-6 by hand: truncation level `B = (MN)^{1/(1+eps)}`, minimiser location, both directions of Step 2, the
+  identity `(min(x,B)-t)_+ = int_t^B 1{x>s} ds`, Jensen and Fubini with `Var W <= Fbar`, all exponent bookkeeping, the
+  constants `C_eps = 2 + 2/(1-eps)` and `Psi`, and the union bound giving failure probability `1/4` at `delta = 1/48`,
+  `K = 2`, `(n/a) betabar(a) <= 1/8`.
+* Claim 4.2 (`beta(k) <= 2(m-k) th p0`): the coupling proof is valid and also covers the pair process `(Y,U)`; the
+  admissibility condition covers every `k < m` by monotonicity of `betabar`. Exact enumeration through a different code
+  path (window TV over joint versus product patterns; `m = 3, 4`, `q in {0.1, 0.02, 0.005}`) never exceeded `2(m-k)q`; the
+  ratio is 0.48-0.64 at `q = 0.1` and 0.966-0.979 at `q = 0.005` (sharpness of the constant 2 supported).
+* (L): the Le Cam arithmetic (`chi^2` bound, `TV < 0.48`, error `>= 0.26`), the RU minimisations for `h_B` and `h_A`,
+  both moment conditions, `p_2 - p_1 >= 0.75 m p0`, the final constant `0.1875`, and the auxiliary-uniform fix C1.
+* Bayes-error floor: actual Bayes error about 0.43 (a Poisson hand model gives 0.4258; author's exact-likelihood 0.415-0.435),
+  above the proof's 0.26, so the rare-event mechanism is real.
+* Corollaries (polynomial, exponential, `m0`-dependent, alpha-mixing transfer of the lower bound) re-derived; consistent with
+  the classical fact (Davydov, Bradley counterexamples) that two moments plus fast mixing do not give a CLT, and the i.i.d.
+  limit recovers the known `n^{-eps/(1+eps)}` CVaR rate with `(1+eps)` moments.
+* Literature gap: arXiv-API searches over CVaR, expected shortfall, spectral risk, beta-mixing, polynomial mixing,
+  heavy-tailed, minimax, effective sample size and dependent data returned only the anchor (2602.18053) as a
+  CVaR-under-dependence paper; no prior polynomial-mixing CVaR-ERM result and no dependence-driven lower bound found.
+
+### R.3 Not independently checked (the referee's own list)
+
+* The numerics in `check2`, `check3`, `check4` and `adv1`/`adv2` were **not re-run** by the referee, apart from the fresh
+  exact beta enumeration and the real-data VIF rerun. In particular the log-log slopes and the 220-config multi-scale
+  adversary were **not reproduced**.
+* The referee **could not read Yu (1994) Lemma 4.1 or Berbee (1979) directly**. Mohri-Rostamizadeh (JMLR 2010),
+  Kuznetsov-Mohri, Roy et al. 2109.02224, Shen et al. 2601.01371 and Bartkiewicz et al. 0906.2717 were **not re-read**.
+* The **BTC half of the real-data check was not reproduced** (only XAUUSD).
+* The literature search was **arXiv API only** (no Google Scholar, no journal databases): a journal-only prior result
+  cannot be excluded.
+* The anchor's Theorem 3.2 and Lemma G.9 were **not read**, so the claim that steps (60)-(64) cannot be reproduced rests on
+  garbled text extraction.
+* Other citations in section 10.4 were not re-checked beyond the anchor byline (arXiv API), Yu 1994 (Crossref) and the
+  Berbee 1979 book (Crossref reviews).
 
 ---
 
@@ -113,7 +222,13 @@ web search; a journal-only result could have been missed. `[LIMITATION]`)
 observations sharpen it (both about the anchor's own dependent-data theorem):
 
 1. **(Novel gap.) Nothing beyond exponential mixing.** No rate at all for polynomial mixing.
-2. **(A defect in the anchor, found while attacking the gap.)** The anchor's *lower-bound proof*
+2. **(A defect in the anchor, found while attacking the gap.)** `[REFEREE 2026-09-25]` Status split: the defect in the
+   anchor's *lower-bound proof* is **CONFIRMED** by the independent referee (the reduction "assume we observe `N` i.i.d.
+   samples" goes the wrong way: an estimator on blocks is a special case of an estimator on the data, so a bound for
+   block-estimators does not bound full-data estimators). The defect claimed in the *upper-bound proof* (steps (60)-(64),
+   last part of this item) is only **PLAUSIBLE**: it rests on arXiv v1 text extraction that was not reproduced against the
+   paper's Theorem 3.2 / Lemma G.9 (a rough re-balancing is consistent with a gap but not conclusive). The anchor's
+   *statements* are not claimed false. The anchor's *lower-bound proof*
    for Theorem 3.4 (page 27 of the arXiv v1 PDF) is not a valid proof of a dependence-driven
    lower bound. It cuts the sample into `N ~ n/log n` blocks and says "for minimax lower bounds
    it suffices to work with the independent block model ... Henceforth, we assume we observe
@@ -195,6 +310,14 @@ between the two crossings), constant-confidence minimax excess risk is
 `Theta( alpha^{-1} M^{1/(1+eps)} (a*(n)/n)^{eps/(1+eps)} )` -- the Yu-Berbee block length `a*`
 is *necessary*, not just sufficient.
 
+> `[REFEREE 2026-09-25]` **Read the "Theta" in (M) with these conditions attached.** The matching holds **only where
+> both** (U)'s condition `N >= alpha^{-(1+eps)}` (i.e. `a*/n <~ alpha^{1+eps}/2`) **and** (L)'s condition `p_2 <= alpha`
+> (`m/n <~ alpha`; sufficient: `2m/(5n) <= alpha`) hold, and then **only up to** `C_eps = 2 + 2/(1-eps)` (which blows up
+> as `eps -> 1`), the `1/delta = 48` price, and the 3/4-versus-1/4 constant confidence. The lower bound (L) is proved for
+> `K = 2` hypotheses; the upper bound (U) is proved for finite `K` with a `K/delta` price. Hence **no "minimax over all
+> finite classes" statement follows**, and the "Theta" is a statement about the exponent (and the block length `a*`), not
+> about constants. Separately, (U) is numerically vacuous at realistic `n` (see "Independent referee round", R.1 item 1).
+
 **Corollaries.**
 
 * **(Exponential)** `betabar(k) = c0 e^{-c1 k}`: `a_{1/8}, a_{4/5} ~ (1/c1) ln n`, `N* ~ c1 n / ln n`. This
@@ -212,6 +335,10 @@ is *necessary*, not just sufficient.
 * **(m0-dependent)** `betabar(k) = 1{k < m0}`: rate `(m0/n)^{eps/(1+eps)}`, tight.
 * **(Slowly mixing)** `betabar(k) = (log k)^{-r}`: `N* ~ (log n)^r`, consistent only logarithmically.
 
+`[REFEREE 2026-09-25]` Every "minimax rate" / "Theta" above is a rate **in the joint regime of (M)** (both side
+conditions hold), **up to** `C_eps`, `1/delta` and the constant confidence, and is proved for `K = 2` (lower) / finite `K`
+(upper). It is a statement about exponents and effective sample sizes, not a usable finite-`n` guarantee.
+
 ### 2.3 What the claim is NOT (scope, stated up front)
 
 * It is a statement about the **worst case over a class defined by a beta-mixing certificate
@@ -225,6 +352,10 @@ is *necessary*, not just sufficient.
   level `delta -> 0` is **open** (section 8).
 * Upper bound proved for a **finite** class (union bound, `K/delta` cost); a VC/pseudo-dimension
   extension is what the anchor claims and I do **not** re-prove here `[GAP, flagged]`.
+* `[REFEREE 2026-09-25]` The lower bound is proved for **`K = 2`** hypotheses only, and (U) for finite `K`, so no statement
+  "minimax over all finite classes" follows; the (U)/(L) matching is in the joint regime of (M) only (see 2.2); and (U) is
+  **numerically vacuous** at realistic sample sizes (the guaranteed excess risk exceeds the trivial scale
+  `M^{1/(1+eps)}/alpha` until `N ~ 2e8`), so only the **exponent** of (U), not its guarantee, is meaningful.
 
 ---
 
@@ -261,6 +392,11 @@ Lemma 4.1) there exist blocks `O~_1..O~_N` that are **independent**, each with t
 `(X_1..X_a)`, and `P(exists j: O_j != O~_j) <= (N-1) beta(a)`; likewise for even blocks. Hence
 with probability `>= 1 - 2N beta(a) = 1 - (n/a) beta(a)` all odd and even blocks equal their
 coupled copies. Write `P_n = (1/2)(P_odd + P_even)`; then `D <= (D_odd + D_even)/2`.
+`[REFEREE 2026-09-25]` **Berbee's coupling lemma is used as a black box.** The pointer "Yu 1994, Lemma 4.1" was NOT
+verified against the paper (lemma number and exact text unchecked; Yu's byline and DOI 10.1214/aop/1176988849 were
+verified by the referee via Crossref). The coupling bound `(N-1) beta(a)` for `N` blocks separated by gaps of `a` is the
+standard form and the referee checked the index bookkeeping, so the mathematics is not in doubt; the residual risk is a
+citation pointer only.
 
 **Step 4 (the sup-of-integral trick; no log factor, no VC machinery).** For `x >= 0`, `t <= B`:
 `(min(x,B) - t)_+ = int_t^B 1{x > s} ds`. Therefore, on the coupled independent blocks,
@@ -299,6 +435,15 @@ probability `<= (n/a) beta(a) + 3K delta`. `R(h^) - R(h*) = [R(h^) - R^(h^)] + [
 an explicit constant; the `K/delta` (rather than `log(K/delta)`) price is the cost of using Markov
 in Step 5. It does **not** prove the anchor's VC/pseudo-dimension version, nor a `log(1/delta)`
 dependence. `[GAP, flagged in section 8.]`
+
+`[REFEREE 2026-09-25]` **(U) is numerically vacuous at realistic sample sizes.** The excess risk of any learner is
+already bounded by the trivial scale `M^{1/(1+eps)}/alpha` (Step 0: `R <= E X/alpha`), and the guarantee
+`96 C_eps rho(N)/alpha` (`delta = 1/48`, `K = 2`, `C_eps = 6` at `eps = 0.5`) exceeds that trivial scale until
+`N ~ 2e8` (`N` solves `96 C_eps N^{-eps/(1+eps)} = 1`). For `gamma = 1`, `c0 = 1` (`a* = ceil((8n)^{1/2})`) the ratio of the
+guarantee to the trivial scale is 221 at `n = 1e4`, 103 at `1e6`, 47.6 at `1e8`, 22.1 at `1e10`, 10.3 at `1e12` (referee's
+table), 4.8 at `1e14`, reaching 1 near `n ~ 1e18` (my extension of the same formula). The side condition
+`N >= alpha^{-(1+eps)}` also fails at `n = 1e4` for `alpha = 0.05`. **Only the exponent of (U), not its guarantee, is
+meaningful.** This does not change the theorem; it limits what it may be used for.
 
 ---
 
@@ -395,6 +540,9 @@ Delta = (p_2-p_1) b/(2 alpha) >= (0.75 m p0 /(2 alpha)) (M/(2 m p0))^{1/(1+eps)}
   `a_c = (1/c1) ln(c0 n/(c a_c)) + O(1)`, ratio `-> 1`.
 * Then (U) and (L) match up to absolute constants **and up to the `1/delta` and `C_eps` factors**:
   `rate = alpha^{-1} M^{1/(1+eps)} (a*/n)^{eps/(1+eps)}`. Section 2.2 states the corollaries.
+  `[REFEREE 2026-09-25]` This matching is **only in the joint regime** where both `N >= alpha^{-(1+eps)}` (for (U)) and
+  `p_2 <= alpha`, i.e. `m/n <~ alpha` (for (L)) hold; `C_eps` blows up as `eps -> 1`; (L) is `K = 2` and (U) is finite `K`
+  with the `K/delta` price (see the note under (M) in 2.2).
 * Sanity limits: `m0`-dependent class (`betabar = 1{k<m0}`): `a_{1/8} = a_{4/5} = m0` for `n` large, both
   bounds `(m0/n)^{eps/(1+eps)}` (`alpha^{-1} M^{1/(1+eps)}` times a constant). `m0 = 1`: recovers i.i.d.
 
@@ -458,7 +606,10 @@ two-point loss, `n = 1e3 ... 1e8`, `eps = 1/2`, `alpha = 0.1`, `M = 1`, `c0 = 1`
 * **3b (sandwich).** In all 18 `(gamma, n)` cells, `Delta_lower <= grid-Q75 <= U_upper (delta = 1/48)`. The two ratios
   settle to constants as `n` grows: `Q75/Delta -> 9.9 (gamma=.5), 11.1 (gamma=1), 11.9 (gamma=2)`;
   `U/Q75 -> 503, 407, 343`. So the exponents match; the **constants are loose** (dominated by `1/delta = 48` and
-  `C_eps`), which is a statement about the proof, not the rate.
+  `C_eps`), which is a statement about the proof, not the rate. `[REFEREE 2026-09-25]` "Loose" understates it: the
+  stated bound (U) is numerically **vacuous** at realistic `n` (its guarantee exceeds the trivial scale until
+  `N ~ 2e8`, see section 3 and the referee section), so only the exponent is meaningful. The referee did **not** re-run
+  these simulations (`check2`-`check4`, `adv1`/`adv2`); they remain self-verified only.
 
 ### 5.4 One real-data check tied to problem 20 -- `p25_real_data_check.py`
 
@@ -486,10 +637,19 @@ Findings (descriptive; **not** a mixing estimate -- a mixing coefficient is not 
 3. **Consequence for problem 20.** Attempt 4's extremal-index thinning (cluster size ~2) targets the clustering of
    *threshold exceedances*, which is the right object for a Hill/Pareto tail fit. It says nothing about the much slower
    dependence (volatility regimes) that governs the sampling error of a 5%-tail *mean*, which is what the sizing rule's
-   `CVaR_alpha(-X; P^)` term is. The `CVaR^` term in `kappa` is therefore uncertain by 5-11%, not 1-2%, before the
-   radius `r/alpha` is even added. Whether this is long memory or non-stationarity (COVID-2020, BTC regimes) cannot be
+   `CVaR_alpha(-X; P^)` term is. On this heuristic reading of the variance ratio, the `CVaR^` term in `kappa` is
+   plausibly uncertain by 5-11%, not 1-2%, before the radius `r/alpha` is even added. Whether this is long memory or
+   non-stationarity (COVID-2020, BTC regimes) cannot be
    separated on one path; both make an i.i.d.-calibrated interval over-confident. I did **not** recompute the full
    sizing rule with a dependent-data radius.
+
+`[REFEREE 2026-09-25]` **Status of this whole subsection: descriptive only.** The independent referee reproduced the
+XAUUSD stationary-bootstrap VIF (VIF 3.9 / 12.6 / 20.5 at `ell = 24 / 168 / 500` against the author's 3.9 / 12.3 / 24,
+consistent within Monte-Carlo noise; `n = 38,127`, weekend filler dropped, fresh seed, 300 resamples) but did **not**
+reproduce the BTC half. The VIF (i) cannot separate long-range dependence from non-stationarity, and (ii) is biased
+downward once there are fewer than about 100 blocks. The "Consequence for problem 20" (finding 3: `CVaR^` uncertain by
+5-11%) is a **heuristic reading of the variance ratio, not a consequence of the mixing theorem** (which is a worst-case
+statement over a class and says nothing about the realised path), and it does not by itself change problem 20's sizing rule.
 
 ---
 
@@ -508,6 +668,8 @@ for the DRO radius). The polynomial loss is thus **the price of certifying from 
 real return series lose a power of `n`. The theorem also explains *why* an extremal-index correction cannot be derived
 from mixing: it needs a cluster-size hypothesis that no beta-mixing rate implies. Section 5.4 adds the complementary
 empirical caution: the cluster size at the threshold scale (~2) understates the dependence that governs a 5%-tail mean.
+`[REFEREE 2026-09-25]` That caution is a **descriptive, heuristic** reading of a bootstrap variance ratio (it cannot
+separate long memory from non-stationarity), not something the mixing theorem implies.
 
 **6.3 m0-dependent and "structured" classes.** For `betabar = 1{k < m0}` the rate is `(m0/n)^{eps/(1+eps)}`, tight:
 if a domain argument bounds cluster length by `m0`, blocking with `a = m0` is optimal. What is needed for problem 20 is
@@ -542,9 +704,20 @@ a *scale-appropriate* `m0` (regime persistence), not the exceedance-cluster size
    different `h_A`; the price is only the stronger condition `p_2 <= alpha^{1+1/eps}`.
 5. `[ASSUMPTION-ADDED]` Berbee's coupling lemma is used as a black box in the form standard in Yu (1994); I did not
    re-read the exact lemma number (`[UNVERIFIED: lemma number; Berbee 1979 book byline not independently checked]`).
+   `[REFEREE 2026-09-25]` The referee confirmed Yu's byline and DOI and the existence/byline of Berbee's 1979 book (Crossref
+   review records), but **could not read Yu (1994) Lemma 4.1 or Berbee (1979)**: the lemma number and exact text remain
+   **unverified against the paper**. The coupling bound is the standard form (mathematics not in doubt); citation pointer only.
 6. `[LIMITATION]` Literature coverage: arXiv API, Crossref, a web search. A journal-only prior result on
-   polynomial-mixing tail-functional lower bounds could exist.
+   polynomial-mixing tail-functional lower bounds could exist. `[REFEREE 2026-09-25]` The referee's own search was
+   **arXiv API only** (no Google Scholar, no journal databases), so a journal-only prior result cannot be excluded there either.
 7. The anchor's defects (section 1.3) are statements about arXiv v1 as I read it (text and page images).
+   `[REFEREE 2026-09-25]` Status split: **CONFIRMED** for the lower-bound proof (the block reduction goes the wrong way);
+   only **PLAUSIBLE** for the upper-bound proof (steps (60)-(64); not conclusive, not reproduced against the paper's
+   Theorem 3.2 / Lemma G.9).
+8. `[REFEREE 2026-09-25]` **Not independently checked** by the referee: the numerics of `check2`, `check3`, `check4`,
+   `adv1`/`adv2` (log-log slopes, 220-config multi-scale adversary) were not re-run; the BTC half of the real-data check was
+   not reproduced; Mohri-Rostamizadeh, Kuznetsov-Mohri, Roy et al., Shen et al. and Bartkiewicz et al. were not re-read. Full
+   list in "Independent referee round", R.3.
 
 ---
 
@@ -557,22 +730,31 @@ beta-mixing classes as a function of the mixing rate, (c) the polynomial law `N*
 proof of the anchor's exponential-mixing `n/log n` lower-bound *statement* (two-hypothesis) whose original proof does
 not establish it, and (e) a real-data observation about the scale of dependence that matters for problem 20's sizing rule.
 Novelty is moderate: the upper-bound device is classical; the sharpness/lower bound and its crossing-length
-formulation, and the diagnosis of the anchor's proof, are what I did not find elsewhere. It is **self-verified only.**
+formulation, and the diagnosis of the anchor's proof, are what I did not find elsewhere.
+`[REFEREE 2026-09-25]` **Verification status: self-verified in two rounds, then independently refereed once with only
+minor findings, all now stated in this note.** The referee found no error in any stated theorem, rate or conclusion.
+Qualifiers the verdict must carry: (a) (U) is numerically vacuous at realistic `n`, so only its exponent is meaningful;
+(b) the matching (M) holds only in the joint regime of 2.2, up to `C_eps`, `1/delta` and the constant confidence, with
+(L) proved for `K = 2` and (U) for finite `K`; (c) Berbee's lemma is a black box from Yu (1994) with the lemma number
+unverified; (d) the anchor's lower-bound proof defect is confirmed, its upper-bound proof defect only plausible; (e) the
+real-data part (item (e) above) is descriptive and its problem-20 reading is heuristic.
 
 | Claim | Status |
 |---|---|
-| (U) `\|R^-R\| <= C_eps rho(N)/(alpha delta)` w.p. `1 - (n/a)betabar(a) - 3K delta`, finite class, `eps<1`, `N>=alpha^{-(1+eps)}` | **Proved** (section 3), numerics consistent (5.3) |
-| (L) two-hypothesis lower bound `Delta >= 0.1875 alpha^{-1} M^{1/(1+eps)} (m/5n)^{eps/(1+eps)}`, prob `>=1/4`, any learner | **Proved** (section 4); exact enumerations + exact-LR Bayes error (5.1, 5.2) |
-| (M) matching up to constants when `a_{1/8} <= C a_{4/5}` | **Proved** for exponential and polynomial `betabar` (1d) |
-| Polynomial: `N* ~ c0^{-1/(1+gamma)} n^{gamma/(1+gamma)}`, rate `n^{-gamma eps/((1+gamma)(1+eps))}` | **Proved** (corollary) + slopes reproduced (5.3) |
-| Exponential: `N* ~ n/ln n` recovered, lower bound valid | **Proved** (two-hypothesis); anchor's own lower-bound proof **not valid as written** |
+| (U) `\|R^-R\| <= C_eps rho(N)/(alpha delta)` w.p. `1 - (n/a)betabar(a) - 3K delta`, finite class, `eps<1`, `N>=alpha^{-(1+eps)}` | **Proved** (section 3), numerics consistent (5.3). `[REFEREE 2026-09-25]` Re-derived by the referee, no error; **numerically vacuous at realistic `n`** (guarantee exceeds the trivial scale until `N ~ 2e8`), only the exponent is meaningful; Berbee/Yu Lemma 4.1 pointer unverified (black box) |
+| (L) two-hypothesis lower bound `Delta >= 0.1875 alpha^{-1} M^{1/(1+eps)} (m/5n)^{eps/(1+eps)}`, prob `>=1/4`, any learner | **Proved** (section 4); exact enumerations + exact-LR Bayes error (5.1, 5.2). `[REFEREE 2026-09-25]` Re-derived by the referee, no error; proved for `K = 2` hypotheses only, and needs `p_2 <= alpha` (`m/n <~ alpha`) |
+| (M) matching up to constants when `a_{1/8} <= C a_{4/5}` | **Proved** for exponential and polynomial `betabar` (1d). `[REFEREE 2026-09-25]` **Conditional, not an unconditional Theta:** holds only where both `N >= alpha^{-(1+eps)}` and `p_2 <= alpha` (`m/n <~ alpha`) hold, up to `C_eps` (blows up as `eps -> 1`), the `1/delta = 48` price and the 3/4-versus-1/4 constant confidence; (L) is `K = 2` and (U) is finite `K`, so no "minimax over all finite classes" statement |
+| Polynomial: `N* ~ c0^{-1/(1+gamma)} n^{gamma/(1+gamma)}`, rate `n^{-gamma eps/((1+gamma)(1+eps))}` | **Proved** (corollary) + slopes reproduced (5.3). `[REFEREE 2026-09-25]` Re-derived by the referee; same joint-regime and constants caveats as (M); the simulated slopes were not re-run by the referee |
+| Exponential: `N* ~ n/ln n` recovered, lower bound valid | **Proved** (two-hypothesis); anchor's own lower-bound proof **not valid as written** (`[REFEREE 2026-09-25]` **CONFIRMED** by the referee: the block reduction goes the wrong way) |
+| Anchor's upper-bound proof (steps (60)-(64)) is defective | `[REFEREE 2026-09-25]` **Only PLAUSIBLE**, not confirmed: arXiv v1 text extraction, not reproduced against Theorem 3.2 / Lemma G.9; nothing here depends on it (U is re-proved) |
+| Berbee's coupling lemma as cited (Yu 1994, Lemma 4.1) | `[REFEREE 2026-09-25]` **Black box, lemma number and exact text NOT verified** (byline and DOI verified); standard form, mathematics not in doubt |
 | Constant 2 in `beta(k) <= 2(m-k)q` sharp | **Tested** (ratio -> 1) |
 | alpha-mixing lower bound transfer | **Proved** (one line, uses `2 alpha <= beta`) |
 | alpha-mixing *upper* bound; VC classes; `delta -> 0`; `eps = 1`; unknown `betabar`; decision stability | **Open** (section 8) |
 | phi-mixing avoids the polynomial loss | **Conjectured**, unproved |
 | Long-memory (covariance) processes | **Not addressed** |
 | Real returns lose a power of `n` | **Not claimed; contradicted in spirit** -- worst case only (6.2) |
-| Real 5%-tail-mean variance is inflated 4-40x, growing with block length, while extremal-index cluster size is ~2 | **Tested, descriptive** (5.4); long memory vs non-stationarity not separable |
+| Real 5%-tail-mean variance is inflated 4-40x, growing with block length, while extremal-index cluster size is ~2 | **Tested, descriptive** (5.4); long memory vs non-stationarity not separable. `[REFEREE 2026-09-25]` XAUUSD VIF reproduced by the referee (BTC not); the "CVaR-hat uncertain by 5-11% for problem 20" reading is a **heuristic, not implied by the mixing theorem** |
 | Multi-scale mixtures beat single-scale worst case by only a constant (~1.3x in a 220-config random search) | **Tested**, not exhaustive |
 
 ---
@@ -630,8 +812,22 @@ Rockafellar-Uryasev, J. Risk 2000 (10.21314/jor.2000.038); Ferro-Segers, JRSS-B 
 Politis-Romano, JASA 1994 (10.1080/01621459.1994.10476870); Kuznetsov-Mohri, Mach. Learn. 2016 (10.1007/s10994-016-5588-2).
 Read directly from the JMLR PDF: Mohri-Rostamizadeh, JMLR 11 (2010) 789-814. **Not independently verified:** Berbee (1979)
 (cited only as the coupling lemma's origin; used via Yu 1994).
+`[REFEREE 2026-09-25]` The referee confirmed the anchor's byline (arXiv API; only v1 exists), Yu 1994 (Crossref) and the
+existence/byline of Berbee's 1979 book (Crossref review records). **Still unverified against the paper:** Yu (1994)
+Lemma 4.1 (lemma number and exact statement). The other citations above were not re-checked by the referee.
 
 ### 10.5 Housekeeping
 
 Worktree `D:/mdr-p25`, branch `attempts/problem25-cvar-erm-beyond-exponential-mixing`; not merged, no PR, no live capital, no
 cloud. `ROADMAP.md` / `SYNTHESIS.md` were **not** updated (shared files; left for the coordinator). Worktree left in place.
+`[REFEREE 2026-09-25]` After the referee-round documentation commit the worktree `D:/mdr-p25` was removed (the branch is
+retained); still not merged, no PR, `ROADMAP.md` / `SYNTHESIS.md` still untouched.
+
+### 10.6 Round 3: independent referee (2026-09-25)
+
+`[REFEREE 2026-09-25]` One independent referee round (fresh notation, fresh code, fresh seeds; the referee did not modify
+the branch). Result: **no error found in any stated theorem, rate or conclusion; five minor findings**, all stated in the
+section "Independent referee round" after section 0 (with the referee's re-derived items in R.2 and its not-checked list in
+R.3). This round changed **only documentation**: no theorem, proof, rate, constant, code file or numerical result was edited;
+the additions are tagged `[REFEREE 2026-09-25]` throughout. Verification status: **self-verified in two rounds, then
+independently refereed once with only minor findings, all now stated in the note.**
