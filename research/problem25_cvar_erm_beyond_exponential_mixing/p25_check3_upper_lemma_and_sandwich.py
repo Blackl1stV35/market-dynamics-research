@@ -59,8 +59,18 @@ def sup_dev(x, s0, kappa, B):
                        (s0 - t) + tail * (s0 ** (1 - kappa) - B ** (1 - kappa)),
                        tail * (np.maximum(t, s0) ** (1 - kappa) - B ** (1 - kappa)))
         return out
-    pv = pop(knots)
-    return float(np.max(np.abs(emp - pv)))
+    # emp - pop is CONCAVE between consecutive knots (emp linear, pop convex), so the maximum of (emp - pop) may be
+    # interior: it sits where the empirical survival fraction c equals Fbar(t), i.e. t* = s0 * c^(-1/kappa).
+    c = (N - idx) / N                                  # survival fraction on (knot_i, knot_{i+1})
+    cand = np.where(c > 0, s0 * np.maximum(c, 1e-300) ** (-1.0 / kappa), np.inf)
+    nxt = np.append(knots[1:], np.inf)
+    ok = (c > 0) & (c <= 1) & (cand > knots) & (cand < nxt) & (cand <= B)
+    cand = cand[ok]
+    tt = np.concatenate([knots, cand])
+    ys_idx = np.searchsorted(y, tt, side="right")
+    emp2 = ((cs[N] - cs[ys_idx]) - (N - ys_idx) * tt) / N
+    pv = pop(tt)
+    return float(np.max(np.abs(emp2 - pv)))
 
 
 def main():
