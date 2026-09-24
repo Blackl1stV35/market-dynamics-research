@@ -17,8 +17,8 @@ with open(os.path.join(HERE, "results", "p21_safe_comparison.json")) as f:
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
 
 for ax, key, title in [
-    (axes[0], "beta22__constant", "Bounded-recurrence instance (constant $M_t$)"),
-    (axes[1], "beta22__ramp", "One-shot drift instance (linear ramp $M_t$)"),
+    (axes[0], "beta22__constant", "Constant $M_t$"),
+    (axes[1], "beta22__ramp", "Linear-ramp $M_t$ (heavy-tailed, benchmark-confounded)"),
 ]:
     d = comp[key]
     ds = safe[key]
@@ -38,7 +38,10 @@ for ax, key, title in [
     ax.set_title(title + f"\nETP fitted slope={d['etp_loglog_slope']:.2f} (theory: 2/3=0.667)")
     ax.legend(fontsize=8)
 
-fig.suptitle("Problem 21: ETP's own $T^{2/3}$ burn-in is a design choice, not a universal floor")
+# CORRECTION 2026-09-25 (independent referee round): the original suptitle read "ETP's own
+# T^{2/3} burn-in is a design choice, not a universal floor", which over-read 6-seed numerics
+# as a proof about rates. Retitled to say only what the plot shows.
+fig.suptitle("Problem 21: ETP vs CR-ETP, 6 seeds. Fitted slopes are finite-T local slopes, not proved rates")
 fig.tight_layout()
 out = os.path.join(HERE, "..", "problem21_etp_vs_cretp_2026-09-24.png")
 out = os.path.abspath(out)

@@ -1,71 +1,188 @@
 # Problem 21 — Is Explore-Then-Perturb's Õ(T^{2/3}) oblivious-adversarial regret
-# bound tight? A generalized information lemma, a continual-refinement algorithm
-# that beats it on a broad natural subclass, an honest failure mode, and an
-# unfinished lower-bound sketch for the general case
+# bound tight? Numerical evidence that a heuristic beats it on two easy price
+# sequences, an honest ramp result, a failed lower-bound attempt, and what an
+# independent referee round corrected (corrected 2026-09-25)
 
 *Branch `attempts/problem21-adversarial-market-making-tp23` (from
-`survey/area11-financial-ml-theory`). Written 2026-09-24, attacking candidate #2 of
+`survey/area11-financial-ml-theory`). Written 2026-09-24, corrected 2026-09-25 after
+one independent referee round. It attacks candidate #2 of
 `papers/market_dynamics_survey_area11.md`'s ranked shortlist: Maran & Restelli,
 "Online Market Making and the Value of Observing the Order Book," COLT 2026,
 arXiv:2605.19584 (fetched and read in full via the arXiv HTML source, not
-abstract-only — see §1). The survey names two gaps, of different textual status
-— checked directly against the primary source, not assumed: (1) no matching
-Ω(T^{2/3}) lower bound for the paper's own Explore-Then-Perturb (ETP)
-algorithm's Õ(T^{2/3}) oblivious-adversarial regret bound (Theorem 5) — an
-**unaddressed absence**, not something the authors themselves flag; a search of
-the introduction, §5, and the conclusion/future-work found no statement
-anywhere about the rate's tightness or optimality, the paper is simply silent
-on it (the survey document itself already gets this right, describing it as
-"no matching lower bound, no tightness discussion"); and (2) the
-**adaptive-adversary** case, which *is* genuinely author-flagged — the paper
-states outright that "generalizing to a sequence that can adapt to the agent's
-actions may be even more difficult" (§5, quoted in full in §1) — but is then
-left entirely unaddressed (no algorithm, no bound, no further discussion).*
+abstract-only; bylines re-verified through the arXiv API on 2026-09-25). The survey names
+two gaps of different textual status: (1) no matching Ω(T^{2/3}) lower bound for the
+paper's own Explore-Then-Perturb (ETP) algorithm's Õ(T^{2/3}) oblivious-adversarial regret
+bound (Theorem 5). **Corrected 2026-09-25:** the paper makes no claim about the rate's
+tightness or optimality and states no lower bound, so this is an unaddressed absence, not
+something the authors flag as open; but it is not "silent" on the rate either: §5 of the
+paper lists "the bound scales roughly with `T^{2/3}`, which is worse than `√T`" as one of
+two "drawbacks" of Theorem 5, without saying whether the gap can be closed. (2) the
+**adaptive-adversary** case, which *is* genuinely author-flagged ("Generalizing to a
+sequence that can adapt to the agent's actions may be even more difficult", §5) and is left
+entirely unaddressed.*
 
-**Status: gap (1) attempted (see §2 for why, over gap (2)). Genuine, mixed result —
-no forcing. A new, fully-proven information-theoretic lemma (Theorem CR-1) shows
-the source paper's own Proposition 1 generalizes further than they used it. Built
-on that lemma: an algorithm (CR-ETP) that empirically and consistently beats
-ETP's own T^{2/3} rate (log-log slope ≈0.39–0.50 vs. ETP's ≈0.64–0.67, i.e.
-close to the stochastic-case Θ(√T)) on a broad, explicit, natural subclass of
-oblivious adversarial sequences (bounded-recurrence: constant, periodic/
-oscillating) — a genuine, numerically-robust counterexample to any claim that
-T^{2/3} is unconditionally necessary for ALL oblivious sequences. On the
-complementary subclass (one-shot monotonic drift, e.g. a price ramp), the same
-aggressive construction is empirically no better and sometimes worse than ETP —
-an honest, explained failure mode, not swept under the rug. A "safe" variant
-(same burn-in length as ETP, refine afterward) empirically tracks ETP almost
-exactly everywhere tested. A genuine attempt at a matching Ω(T^{2/3}) lower bound
-for the FULL oblivious class (a Kleinberg-style multi-epoch needle construction)
-is sketched with the correct scaling worked through, but is explicitly NOT
-completed to full rigor — the precise remaining gaps are named in §6, not
-glossed over. The general question "is T^{2/3} the right minimax rate over the
-full oblivious class" is therefore left honestly OPEN, but is now split into a
-proven positive piece, a proven negative/failure piece, and a genuinely
-unresolved general piece — a real advance on "nothing is known," not a
-disguised non-result.**
+**Verification status (updated 2026-09-25, exact wording).** Self-verified by the
+authoring agent, then **independently refereed once** (one referee, verdict
+`MATERIAL_ISSUES`, 8 findings). All 8 findings were checked again by the correcting agent
+(re-derivation by hand, primary-source re-reading, and fresh-seed reruns with new scripts)
+and all were accepted, with qualifications recorded below. **The corrected text has not
+itself been refereed a second time.** Parts of the branch the referee did not cover are
+listed in the referee section below. Nothing in this note has been verified twice by
+independent parties.
+
+**Status (corrected): gap (1) attempted; no lower bound obtained; a mixed-to-negative
+result, with some useful numerics.**
+- **Theorem CR-1** (every round yields a valid `𝟙(V_t≤x)` for every grid `x` in that
+  round's band) is correct but trivial, and it is **already stated in the source paper**
+  just before its Proposition 1. It is not a new lemma (§3).
+- The original **Corollary CR-1′ was false as stated** (adaptive-stopping bias). It is
+  withdrawn and replaced by a correct, standard time-uniform statement; the bias is
+  measured in §3.1.
+- **CR-ETP**, a heuristic (no proved regret bound) that keeps refining `F̂` after a
+  `⌈√T⌉`-round burn-in instead of freezing it, has *lower mean regret than ETP on constant
+  and fast-oscillating `M_t`* at every tested `T` (12 fresh seeds: ratio at `T=80,000` of
+  `3.3`–`5.1`, 90% bootstrap intervals `2.5`–`7.5`; the original 6-seed table gave
+  `4.5`–`7.8`). Fitted local log-log slopes: CR-ETP `0.35`–`0.51`, ETP `0.59`–`0.68`
+  (§5.3). This is **not a counterexample to any claim of the paper**: on constant `M_t`,
+  `93`–`96%` of ETP's regret is its deterministic burn-in floor, the paper's own stochastic
+  algorithm OPSR covers constant `M_t` with `Õ(√T)` and is the right baseline (not run
+  here), and slopes below `0.5` on constant `M_t` cannot be asymptotic exponents because
+  of the exact `⌈√T⌉J*` floor.
+- **Ramp `M_t`:** inconclusive for Beta(2,2) (three seed sets, three different verdicts);
+  CR-ETP is worse for Beta(20,20) in all three seed sets (heavy-tailed: paired z `-1.6` at
+  `T=80,000` in my rerun, `-1.9` to `-6.0` at smaller `T`), and the ramp comparison is
+  confounded by the static benchmark (§5.4).
+- The **multi-epoch lower-bound sketch is retracted as invalid** as written (§6).
+- The phrases "provably a design artifact", "rigorous proof", and "rigorous numerical
+  proof" are **retracted** (§4). Nothing here is proved about the minimax rate of the
+  problem. The question "is `Õ(T^{2/3})` improvable for oblivious `M_t` under this mixed
+  feedback" remains fully open, as does gap 2.
 
 Code: `research/problem21_adversarial_market_making_tp23/`
 (`p21_common.py`, `p21_algorithms.py`, `p21_sweep_calibration.py`,
-`p21_sweep_comparison.py`, `p21_sweep_safe.py`, `p21_chart.py`). Every regret
-number quoted below is emitted into
-`research/problem21_adversarial_market_making_tp23/results/*.json` by those
-scripts; none is hand-transcribed. Total sweep run time: under 12 minutes for
-all three sweeps combined.
+`p21_sweep_comparison.py`, `p21_sweep_safe.py`, `p21_chart.py`; added 2026-09-25:
+`p21_referee_rerun.py`, `p21_referee_bias_check.py`, `p21_referee_arith_checks.py`).
+Every regret number in §5 comes from `results/*.json` emitted by those scripts, none
+hand-transcribed. (Qualification added 2026-09-25: the original §4/§8 sanity-check numbers
+`435.10` and "oracle gives exactly `0.0`" had no committed script; they are now
+reproduced by `p21_referee_arith_checks.py`.)
 
 ---
 
-## 0. Verdict, stated first
+## Independent referee round (2026-09-25)
+
+One independent referee reviewed this note (verdict **MATERIAL_ISSUES**). The referee
+re-implemented ETP and CR-ETP with fresh code and disjoint seeds (12 seeds, `T=1000`–`80000`)
+and re-read the paper. Below, each finding, the correcting agent's own check, and how the
+note now treats it. "Accepted" means I re-derived or re-measured it myself first.
+
+| # | Referee finding | Sev. | My check | Treatment now |
+|---|---|---|---|---|
+| 1 | CR-1 is called "new"; the paper states it verbatim before Prop 1 | material | **Confirmed** in the arXiv v1 text: *"If `x∈[B_t,A_t]`, then `{V_t^clip≤x}` corresponds to `{V_t≤x}`, whichever the value of `V_t`"*; Prop 1 uses `1/t` over `∩𝒜_τ` because OPSR's sets are monotone by design | Accepted. §3 banner; CR-1 relabelled "the paper's own identity"; status, §7, code docstring fixed. Also added a scope caveat (atomic `F` at `x=A_t`) |
+| 2 | Corollary CR-1′ (`F̂` is a mean of `N_t(x)` iid draws given `N_t`) is false: band depends on past `F̂` | minor per referee; I rate it substantive because it is a false stated theorem | **Confirmed twice.** (a) exact toy enumeration: `E[F̂∣N=1]=0`, `E[F̂]=p(1+p)/2≠p`. (b) measured on CR-ETP (Beta(2,2), const, `T=15000`, 300 seeds): near the optimal bid `x=0.317`, `corr(N,error)=0.70`, mean error `-0.0125±0.0012`, low-`N` half `-0.026`, high-`N` half `+0.0008` (§3.1) | Accepted. Corollary withdrawn; replaced by the correct "n-th covered sample is iid, time-uniform bound over `n`" statement; "whole technical justification" wording removed; no regret bound for CR-ETP is proved |
+| 3 | "Provably a design artifact", "rigorous numerical proof", "counterexample" are unsupported; the right baseline is OPSR | material | **Confirmed.** The `κ` vs `T/√κ` balance is inside an *upper-bound proof*; the authors themselves call ETP "essentially based on the principles of Explore-then-Commit" and say it "no longer attempts to improve `F̂`". Theorem 5 is a worst-case bound. Assumption 4 (`M_t` independent with mean `μ`) includes constant `M_t`, and Theorem 2 gives OPSR `Õ(√T)` whp | Accepted in full. All three phrases retracted (§4, §5.3, §7). OPSR **not run** (see not-checked list) |
+| 4 | §6 lower-bound sketch is invalid: ignores static benchmark, violates `M_t∈[0,1]`, invalid CDF plateau, KL asserted | material | **Confirmed, all four.** `μ̂_T=1` for the construction; Jensen (convexity of `J*`) gives tracking-oracle regret `≤0` (recomputed `-4815` Beta(2,2), `-10729` Beta(20,20) on the ramp at `T=80000`); `μ_i` reaches `1.95`, half the epochs infeasible; monotone bump needs `γ≲δ`; KL claim unsupported and suspect | Accepted. §6 rewritten as a retracted failed attempt; "sketch and ramp independently point at the same phenomenon" withdrawn |
+| 5 | Ratios "5–8×" and slopes overstated; `0.20` slope is a finite-`T` artefact | minor | **Recomputed.** Stored 6-seed ratios `7.81, 4.65, 4.45, 4.56` (range `4.5`–`7.8`); my 12 fresh seeds `5.08, 4.98, 4.49, 3.30` (`3.3`–`5.1`); referee's `3.4`–`5.5`. Stored `0.201` did not replicate (`0.350`, 90% interval `0.29`–`0.40`). On constant `M_t`, regret `≥⌈√T⌉J*` exactly, so asymptotic slope `≥1/2` | Accepted. All ranges replaced by the full table in §5.3 |
+| 6 | Ramp: CR-ETP "worse" verdict rests on a heavy-tailed 6-seed slope; ETP has negative regret on Beta(20,20) ramp (confound); mechanism untested | minor | **Confirmed and sharpened.** Beta(2,2) ramp at `T=80000`: stored CR `191` vs ETP `414` (CR better); referee `683±194` vs `393±33` (CR worse); mine `383±142` vs `412±33`, paired z within `±0.5` at every `T` (indistinguishable). Beta(20,20) ramp: CR worse in all three seed sets (`173.5` vs `14.3`; referee `547` vs `≈21`; mine `298±187` vs `-3.4±20`, paired z `-1.6` at `T=80000`), and ETP's own regret is ≤0 because it beats the static comparator | Accepted. §5.4 rewritten; "failure mode" downgraded to "inconclusive for Beta(2,2), CR-ETP worse for Beta(20,20), confounded by benchmark"; mechanism relabelled untested hypothesis |
+| 7 | Slope / speedup ranges inconsistent across the note | minor | **Confirmed** (header `0.39`–`0.50`, table `0.49/0.47`, §5.3/§7 `0.20`–`0.50` vs `0.59`–`0.67`, header omitted the `0.201` row) | Accepted. One table (stored and rerun) is now the only source of these numbers |
+| 8 | "Paper does not flag gap 1 / is silent" slightly too strong | minor | **Confirmed** in the paper text: §5 lists `T^{2/3}` worse than `√T` as a "drawback"; no tightness claim, no lower bound. Bylines checked through the arXiv API: Maran & Restelli; Cesa-Bianchi, Cesari, Colomboni, Foscari, Pathak (2411.13993) | Accepted. Header and §1/§2 wording corrected |
+
+**Additional problems the correcting agent found (not in the referee report).**
+1. *Phantom theorem in code.* The docstrings of `cr_etp` and `p21_sweep_safe.py` cited a
+   "Theorem CR-2" monotonicity proof that does not exist (the note says the property is not
+   proved). Comments corrected; behaviour unchanged.
+2. *Wrong mechanism detail in §5.4.* It said the price target sweeps all of `[0,1]`; the
+   algorithms' decision variable is the running mean `μ̂_t`, which on the ramp sweeps only
+   `[0,1/2]`.
+3. *Uncommitted sanity check.* §4/§8 cited an oracle/always-explore sanity check with no
+   script. Re-derived and now committed (`p21_referee_arith_checks.py`). The wording
+   "an oracle playing the exact true optimum every round gives `0.0` regret" holds only for
+   constant `M` or a fixed optimum at `μ̂_T`; a per-round-tracking oracle has regret `≤0`
+   (Jensen), strictly negative for non-constant `M`.
+4. *Chart title over-claimed* ("not a universal floor"). Retitled; PNG regenerated from
+   the same stored JSON (numbers unchanged).
+5. *"Broad natural subclass" over-stated.* Only two sequences were tested (constant, and
+   period-2 alternation `0.9/0.1`); "bounded recurrence" is not a defined class.
+6. *The ETC structure of ETP was presented as read off the proof by this note;* the
+   authors state it themselves.
+7. *§5.2 calibration is weaker than "reproduces Theorem 5".* On constant `M`, `93`–`96%` of
+   ETP's regret is `κJ*∝(log 3T)^{1/3}T^{2/3}`, so the calibration mainly confirms the
+   burn-in scaling, not the FTPL analysis. Re-run ETP slopes (`0.678, 0.673, 0.641, 0.585`)
+   agree with the stored ones (`0.675, 0.666, 0.643, 0.597`).
+
+**Honest not-independently-checked list (the referee's `not_checked`, with what I did).**
+1. Cesa-Bianchi et al. (2411.13993) theorem statements. *Referee: not checked.* **I read
+   the statements and proof sketches of Theorems 2 and 3 and Table 1 in the arXiv v2 PDF
+   (§6); I did not read the appendix proofs. My reading has not been refereed.**
+2. Kleinberg (2004) theorem conditions (Lipschitz vs smooth). *Not checked by the referee
+   or me* (not on arXiv; not fetched).
+3. Appendix D telescoping proof of Theorem 5 (P1/P2). *Not re-derived by the referee or
+   me.* The note's §1 description of the proof structure is therefore not independently
+   verified.
+4. Whether CR-ETP or CR-ETP-safe admits a proved regret bound. None is claimed; none proved.
+5. Fresh runs of block8 and of the safe variant. *Referee: not run.* **I re-ran block8
+   (12 fresh seeds, both `F`, §5.3); the CR-ETP-safe results (§5.5) remain the original
+   stored 6-seed numbers, checked by nobody.**
+6. Size of the adaptive-stopping bias. *Referee: reasoned, not measured.* **I measured it
+   in one configuration (§3.1); other instances and the regret impact are unmeasured.**
+7. The published PMLR/COLT camera-ready. Only arXiv v1 was read, by the referee and by me.
+8. *Additionally, by me:* the OPSR baseline was **not run** (an implementation from the
+   paper's pseudo-code would itself be an unreviewed number); the paper's Prop. 1 and
+   Theorem 2 proofs were not re-derived; the corrected Corollary CR-1′ proof sketch and
+   §6 flaws 3-4 are my own derivations and have not been refereed.
+
+**Parts of the branch that remain unrefereed** (the branch is one long note plus
+sweeps, and the referee's independent reruns covered only constant/oscillating/ramp for
+ETP and small-burn-in CR-ETP): the whole of §5.5 (CR-ETP-safe), block8 and the
+Beta(20,20) calibration rows, §1's extraction of the Appendix D proof, and §2's reasoning
+for choosing gap 1 over gap 2.
+
+---
+
+## Corrections log (dated 2026-09-25)
+
+Every change made in this round. Original wording is quoted so that no edit is silent;
+the pre-correction file is also in git history (`12c2231`).
+
+| Where | Was | Now |
+|---|---|---|
+| Title, provenance paragraph | "A generalized information lemma, a continual-refinement algorithm that beats it on a broad natural subclass... unfinished lower-bound sketch"; gap 1 "the paper is simply silent on it" | Title and paragraph rewritten; paper's "drawback" sentence acknowledged; "lemma" and "broad natural subclass" removed |
+| Status paragraph | "A new, fully-proven information-theoretic lemma"; "genuine, numerically-robust counterexample"; slopes "≈0.39–0.50 vs ≈0.64–0.67"; "close to the stochastic-case Θ(√T)"; sketch "with the correct scaling worked through" | Replaced (see Status above) |
+| Verification wording | (none stating verification level) | "Self-verified, then independently refereed once; corrected text not re-refereed" |
+| §0 verdict table rows 2, 3, 4, 5, 7 | "Provably the latter"; "Yes, decisively"; ramp slope `0.86` vs `0.74` as failure; sketch "reproduces T^{2/3} exactly" | Rewritten (see §0) |
+| §1 related-work paragraph, Appendix D "textbook ETC" sentence | ETC structure as this note's own reading; CB lower bounds only as cited by the paper | Authors' own ETC statement quoted; CB Theorems 2, 3 and Table 1 read (statements only) |
+| §2 | "revealed something the survey did not anticipate": ETP's bound "visibly ... an Explore-Then-Commit rate" | Correction note: authors state the ETC structure themselves; judgment call not refereed |
+| §3 | "new fully-proven lemma"; "generalization of Prop 1"; Corollary CR-1′ as a theorem | Banner: CR-1 is the paper's own identity; scope caveat; CR-1′ withdrawn and replaced; new §3.1 measures the bias |
+| §4 | Title "Why ETP's T^{2/3} is a design choice"; "avoidable in principle"; "concrete numeric form of ... not an environment-imposed floor" | Retitled; retraction banner; precision on when `κJ*` is a floor; arithmetic re-verified |
+| §5.1 | CR-ETP observations described as "valid" without qualification | Added: running mean is adaptively stopped (§3.1); heuristic, no proved bound |
+| §5.2 | "reasonable confirmation that the implementation is faithful" | Kept, with the burn-in-dominance caveat and rerun ETP slopes |
+| §5.3 | "`5–8×`"; "`0.20`–`0.50` ... close to Θ(√T)"; "genuine, numerically robust counterexample"; "holds at every single tested T" | Ratios `4.5`–`7.8` (stored) / `3.3`–`5.1` (rerun); counterexample framing withdrawn; floor argument; full rerun table |
+| §5.4 | "honest failure mode"; ramp slope `0.86` vs `0.74`; mechanism "stated precisely"; target sweeps `[0,1]` | "Inconclusive / confounded"; three seed sets; mechanism = untested hypothesis; `μ̂_t` sweeps `[0,1/2]` |
+| §5.5 | Heading "...avoid the failure mode?"; "track ETP's own almost exactly"; "clean, mechanistically-understood explanation"; "no systematic degradation of the same order as the small-burn-in failure" | Heading softened; "within the 6-seed noise" (ramp rows differ by up to about 20%); mechanism quantified for constant `M` only; not-re-run flag |
+| §5.6 | Chart caption "visually confirming..." | Caption revised to match retitled chart; chart panel titles and suptitle changed |
+| §6 | Whole lower-bound sketch and "sketch and ramp independently point at the same phenomenon" | Retracted; flaws 1-6; CB related bound |
+| §7, §8, §9 | "Proven, rigorously"; "genuinely i.i.d."; "genuinely, consistently, numerically robustly better"; "replicated on 4 designs" | Rewritten with proven / tested / retracted / open split; reproduction section extended |
+| `p21_algorithms.py`, `p21_sweep_safe.py` docstrings | "Theorem CR-2 ... never asymptotically worse" | Corrected (comment-only change) |
+| `p21_chart.py`, `problem21_etp_vs_cretp_2026-09-24.png` | Suptitle "design choice, not a universal floor" | Retitled; PNG regenerated from unchanged JSON |
+| New files | | `p21_referee_rerun.py`, `p21_referee_bias_check.py`, `p21_referee_arith_checks.py`; `results/p21_referee_*.json` |
+
+**Edits that narrow a stated class or assumption:** CR-1 now needs `P(V_t=A_t)=0` for the
+`x=A_t` case (excludes atomic `F`, which the paper's model allows); the "broad natural
+subclass" claim is narrowed to two specific sequences.
+
+---
+
+## 0. Verdict, stated first (corrected 2026-09-25)
 
 | question | answer |
 |---|---|
-| Which gap did this note attempt? | **Gap 1** (the missing lower bound for ETP's oblivious-adversarial Õ(T^{2/3}) bound), not gap 2 (adaptive adversary) — see §2 for the reasoning. |
-| Is ETP's own Õ(T^{2/3}) bound driven by the *environment* (an unavoidable information-theoretic cost) or by *ETP's own algorithm design* (a one-shot explore-then-commit choice)? | **Provably the latter, at least in part.** ETP's own published proof (Appendix D, reproduced exactly in §1) derives the bound by balancing an exploration-phase cost of `Θ(κ)` against an exploitation-residual cost of `Θ(T/√κ)`, optimized at `κ=Θ(T^{2/3})` — a textbook Explore-Then-Commit (ETC) trade-off. ETC algorithms are known, in general bandit theory, to be strictly suboptimal relative to fully-adaptive (elimination/UCB-style) algorithms whenever adaptive refinement is safe. This note's Theorem CR-1 shows continual refinement *is* statistically safe here (every round, trade or no-trade, yields a fully valid CDF sample — not just no-trade rounds), which is exactly the missing ingredient. |
-| Does replacing ETP's one-shot commit with continual refinement actually recover a better rate in practice? | **Yes, decisively, on a broad and explicit subclass.** On constant and periodic/oscillating oblivious `M_t` (`beta22__constant`, `beta22__fast_osc`), CR-ETP's empirical log-log regret-vs-`T` slope is `0.49` and `0.47` respectively, against ETP's own `0.67` (theory: `2/3=0.667`) on the identical instances, with CR-ETP's *absolute* regret lower at every tested `T` from `1{,}000` to `80{,}000` (§5.2–5.3, Fig. `problem21_etp_vs_cretp_2026-09-24.png`). |
-| Does it work everywhere (i.e. is T^{2/3} simply *wrong* as stated)? | **No — and this is reported honestly, not glossed over.** On a one-shot monotonic-drift instance (a linear ramp `M_t: 0→1`), the same small-burn-in CR-ETP is empirically *no better, and sometimes numerically worse*, than ETP (fitted slope `0.86` vs. ETP's own `0.74` on `beta22__ramp`) — the mechanism is explained mechanistically in §5.4: a region of price-space visited only once, briefly, never gets to benefit from the "more data over time" effect continual refinement relies on. |
-| Is there a "safe" version that is never worse than ETP? | **Empirically yes (no violation of the same order found), but NOT proven to full rigor.** CR-ETP-safe (same `Θ(T^{2/3})` burn-in as ETP, refine afterward) tracks ETP's regret almost exactly on every tested instance (§5.5) — plausible via a monotonicity argument (more valid data can only help), but this note found, on trying to actually write the proof, that ETP's own P1/P2 telescoping argument (Appendix D) uses a *frozen* `F̂`, and does not trivially extend to a time-varying `F̂_t` without redoing the telescoping step — flagged honestly in §7 as an unclosed, but plausible, technical step, not asserted as a theorem. |
-| Is there a matching Ω(T^{2/3}) lower bound for the FULL oblivious class? | **Attempted, not completed.** §6 gives a detailed proof *sketch* (a Kleinberg (2004)-style continuum-bandit multi-epoch construction, adapted to this problem's action-dependent feedback) whose scaling calculation reproduces `T^{2/3}` exactly (`K≈T^{1/3}` epochs, gap `Δ≈T^{-1/3}` each) — but two concrete technical steps (the exact two-point testing bound under the mixed censored/exact feedback, and formal verification of the forcing mechanism) are explicitly NOT closed. This is reported as a genuine, precisely-scoped open residue, not as a completed theorem. |
-| Does this touch gap 2 (adaptive adversary)? | **No, deliberately out of scope this round** — the task asked to pick one gap; §2 records the reasoning for picking gap 1. |
+| Which gap did this note attempt? | **Gap 1** (the missing lower bound for ETP's oblivious-adversarial Õ(T^{2/3}) bound), not gap 2 (adaptive adversary). No lower bound was obtained. |
+| Is ETP's own Õ(T^{2/3}) bound driven by the environment or by ETP's design? | **Not determined.** (Original answer "provably the latter" is retracted.) ETP's *upper-bound proof* balances `Θ(κ)` against `Θ(T/√κ)` at `κ=Θ(T^{2/3})`, an explore-then-commit trade-off that the authors describe themselves. That says nothing about the minimax rate, and no algorithm-independent statement is proved either way. |
+| Does keeping `F̂` refined after a short burn-in (CR-ETP) lower regret in practice? | **On two specific sequences, numerically yes; no bound is proved.** Constant and fast-oscillating `M_t`: mean regret lower than ETP at every tested `T`; ratio at `T=80,000` `3.3`–`5.1` (12 fresh seeds; stored 6-seed `4.5`–`7.8`); local slopes `0.35`–`0.51` vs ETP `0.59`–`0.68`. But ETP's regret on constant `M_t` is `93`–`96%` its burn-in floor, slopes below `0.5` cannot be asymptotic there (`R_T≥⌈√T⌉J*`), and the right baseline (the paper's OPSR, `Õ(√T)` on constant `M_t`) was not run. Not a counterexample to anything the paper claims. |
+| Does it work everywhere? | **Unresolved.** Ramp: Beta(2,2) three seed sets give three verdicts (CR better, worse, equal); Beta(20,20) CR-ETP worse in all three (heavy-tailed); the ramp comparison is confounded by the static benchmark (a per-round-tracking oracle has regret `-4815` / `-10729`). block8: Beta(2,2) CR lower mean (`3.5×`, interval `1.9`–`14.8`) with slope `0.69` vs `0.67`; Beta(20,20) no consistent ordering. |
+| Is there a "safe" variant never worse than ETP? | **Empirical only, original 6-seed data, not re-run by anyone, no proof.** ETP's `P1` telescoping step assumes a frozen `F̂` and was not redone for a time-varying `F̂_t`. |
+| Is there a matching Ω(T^{2/3}) lower bound for the full oblivious class? | **No progress.** The §6 multi-epoch sketch is invalid as written (static benchmark, `M_t∈[0,1]`, monotone `F`, unproved KL) and is retracted. Open. |
+| Does this touch gap 2 (adaptive adversary)? | **No**, deliberately out of scope; §2 records why. |
 
 ---
 
@@ -147,19 +264,29 @@ proved inline, not cited — that the running mean's increment
 `M_t`, adversarial or not** (a deterministic fact about running averages, used
 via the FTPL stability identity `𝔼[f(B_t)]≤𝔼[f(B_{t-1})]+√(T/(t+1)^2)`).
 Combining and substituting `κ=⌈(log 3T)^{1/3}T^{2/3}⌉` gives the stated bound.
-**The two terms `κ` and `√(6log 3T)T/√κ` are exactly balanced at
-`κ=Θ(T^{2/3})` — a textbook Explore-Then-Commit trade-off, not a bound derived
-from an information-theoretic obstruction.** This single observation, read
-directly off their own proof (not conjectured), is the starting point for
-everything in §4–§5.
+**The two terms `κ` and `√(6log 3T)T/√κ` are balanced at
+`κ=Θ(T^{2/3})` — an explore-then-commit trade-off inside the upper-bound
+proof.** *(Corrected 2026-09-25: the original text continued "not a bound derived from
+an information-theoretic obstruction. This single observation, read directly off their
+own proof, is the starting point for everything in §4–§5", presenting the ETC structure
+as this note's discovery and as evidence about the rate. The authors state the ETC
+structure themselves in the text of §5 ("essentially based on the principles of the
+Explore-then-Commit algorithm", "the subsequent part of the algorithm no longer attempts
+to improve the estimate `F̂`"), and a balance inside an upper-bound proof is not evidence
+about what is achievable by other algorithms or about the minimax rate. I did not
+re-derive the Appendix D proof (P1/P2); this paragraph's description of it is as the
+original note gave it, not independently verified.)*
 
 **Related work, verbatim citation used in §6**: Cesa-Bianchi, Cesari,
 Colomboni, Foscari & Pathak, "Market making without regret," arXiv:2411.13993
 (2024) — the fully-censored (pure bandit) predecessor, whose own lower bounds
 give `Ω(T^{2/3})` stochastic / `Ω(T)` adversarial (without a Lipschitz-cdf
-assumption) under bandit feedback; and Kleinberg, "Nearly tight bounds for the
-continuum-armed bandit problem," NeurIPS 2004 — the classical continuum-bandit
-`Θ(T^{2/3})` lower-bound technique this note's §6 sketch is built on.
+assumption) under bandit feedback *(as cited by Maran & Restelli; on 2026-09-25 I read
+CB's Theorems 2 and 3 and Table 1 in the arXiv v2 PDF: statements and proof sketches only,
+see §6)*; and Kleinberg, "Nearly tight bounds for the continuum-armed bandit problem,"
+NeurIPS 2004 — the classical continuum-bandit `Θ(T^{2/3})` lower-bound technique that the
+original §6 sketch imitated *(retracted; Kleinberg's theorem conditions were not checked
+by anyone, see the referee section)*.
 
 ---
 
@@ -175,6 +302,11 @@ starting point than a blind two-instance construction attempt would have been,
 and it directly matches this project's own established practice (e.g. problem
 20) of reading the primary proof in full before attempting anything, and
 preferring a tractable, checkable first move over a harder-but-vaguer target.
+*(Correction 2026-09-25: the authors state ETP's explore-then-commit structure themselves
+in §5 of the paper, so this was not something "the survey did not anticipate" in the
+paper; and an ETC trade-off in an upper-bound proof does not by itself suggest that the
+rate is improvable. §2's reasoning for choosing gap 1 is a judgment call and was not
+refereed.)*
 Gap 2
 (adaptive adversary) was set aside for a cleaner reason than "it looked
 harder": the source paper gives **zero** formal content to react to for gap 2
@@ -188,19 +320,27 @@ existing proof and ask whether it's necessary."
 ---
 
 ## 3. Theorem CR-1 — every round is informative for grid points in its band,
-## not just no-trade rounds
+## not just no-trade rounds (CORRECTED 2026-09-25: this is the source paper's own
+## per-round identity, restated; it is not a new lemma)
 
-This is the fully-proven technical lemma the rest of this note is built on. It
-is a direct, honest generalization of the source paper's own Proposition 1 (not
-a new idea imported from elsewhere): Proposition 1 states the identity
-`F̂_t(x)=(1/t)Σχ_τ(x)` only for `x` in the **monotone intersection**
-`∩_{τ=1}^t 𝒜_τ` — a special case forced by OPSR's own permanent-elimination
-design (`𝒜_τ` shrinks and never grows). This note needed the identity for a
-**non-monotone**, freely-moving band (since ETP/CR-ETP's `(B_t,A_t)` is not
-produced by elimination), so it is restated and reproved in the general,
-per-round form that is actually needed.
+> **CORRECTION 2026-09-25 (referee finding 1, accepted; verified against the primary
+> source).** The original text of this section called CR-1 "the fully-proven technical
+> lemma the rest of this note is built on", "a direct, honest generalization of the
+> source paper's own Proposition 1", and said the note "needed" and "reproved" a
+> per-round form that the authors did not have. That is a misattribution. The source
+> paper (arXiv:2605.19584v1, OPSR subsection, text immediately before Proposition 1)
+> states the same per-round identity verbatim: *"If `x∈[B_t,A_t]`, then
+> `{V_t^clip ≤ x}` corresponds to `{V_t ≤ x}`, whichever the value of `V_t`"*, and
+> says that outside the band the estimate of `F̂_t` "gets more difficult, if not
+> impossible". Proposition 1 is restricted to `x∈∩_τ 𝒜_τ` because OPSR's estimator
+> divides by `t` (every retained point is in every band), not because the per-round
+> identity needed a restriction. The only thing CR-ETP does beyond the paper is to
+> normalise by a coverage count `N_t(x)` instead of by `t`, which is a bookkeeping
+> change. CR-1 is correct, and its three-case proof below is correct, but it is
+> **trivial and already in the paper**. It is kept here only because CR-ETP's code uses
+> it. It is **not** a new result of this note.
 
-**Theorem CR-1.** *For any round `t` and any `x∈[0,1]` with `x∈[B_t,A_t]`,*
+**Theorem CR-1 (the paper's own per-round identity, restated).** *For any round `t` and any `x∈[0,1]` with `x∈[B_t,A_t]`,*
 `χ_t(x):=𝟙(V_t^{clip}≤x) = 𝟙(V_t≤x)` *exactly — regardless of which of the
 three outcomes (buy / no-trade / sell) occurs at round `t`.*
 
@@ -217,37 +357,114 @@ trivially. ✓
 (c) *Sell trade* (`V_t>A_t`): `V_t^{clip}=A_t+0.01>A_t≥x` (since `x≤A_t`), so
 `χ_t(x)=0`. Also `V_t>A_t≥x`, so `𝟙(V_t≤x)=0`. Equal. ✓ ∎
 
-**Corollary CR-1′ (statistical validity of coverage-based sampling).** *Let
-`N_t(x):=|{τ≤t : x∈[B_τ,A_τ]}|` and `F̂_t(x):=(1/N_t(x))Σ_{τ≤t: x∈[B_τ,A_τ]}
-χ_τ(x)`. Then, conditionally on `N_t(x)>0`, `F̂_t(x)` is the sample mean of
-`N_t(x)` i.i.d. `Bernoulli(F(x))` draws.*
+*Scope (added 2026-09-25, from the referee's "checked and survived" remark).* Case (c)
+uses `V_t>A_t` strictly. Under the reward convention `𝟙(a≤v)` a sale also occurs at
+`V_t=A_t`, and the agent then cannot tell `V_t=A_t` from `V_t>A_t`, so for `x=A_t`
+the identity fails on an atom at `A_t`. CR-1 as stated therefore needs `P(V_t=A_t)=0`,
+which holds for all continuous `F` used in this note (Beta laws) but **not** for the
+fully nonparametric class (atomic `F`) that the paper's model allows.
 
-*Proof.* `(B_τ,A_τ)` is a function only of `(V_1,\dots,V_{τ-1},M_1,\dots,M_τ,
-ε)` — i.e. it is decided **before** `V_τ` is drawn (predictable w.r.t. the
-natural filtration). Hence the event `\{x\in[B_\tau,A_\tau]\}` is
-`\mathcal F_{\tau-1}`-measurable, and `V_\tau\sim F` independently of
-`\mathcal F_{\tau-1}` (Assumption 2). By Theorem CR-1, on this event
-`\chi_\tau(x)=\mathbb 1(V_\tau\le x)`, which is therefore `Bernoulli(F(x))`
-and independent across the (randomly, but predictably, selected) rounds where
-it is included — a standard optional-skipping argument: conditioning on a
-predictable inclusion event does not bias a Bernoulli trial whose randomness
-(`V_\tau`) arrives strictly after the inclusion decision. ∎
+**Corollary CR-1′ — ORIGINAL STATEMENT, WITHDRAWN (false as stated).** The original text
+claimed: *"Let `N_t(x):=|{τ≤t : x∈[B_τ,A_τ]}|` and `F̂_t(x):=(1/N_t(x))Σ_{τ≤t:
+x∈[B_τ,A_τ]}χ_τ(x)`. Then, conditionally on `N_t(x)>0`, `F̂_t(x)` is the sample mean
+of `N_t(x)` i.i.d. `Bernoulli(F(x))` draws."* This is **false** for CR-ETP, because the
+band `(B_τ,A_τ)`, hence the count `N_t(x)`, is a function of the past `F̂`. It is an
+adaptive-stopping situation: if the early samples at `x` read low, the argmax moves
+away, `x` stops being covered, and the low estimate freezes. The original "proof"
+(optional skipping) is correct for the statement it actually proves, namely that each
+*individual* covered sample is `Bernoulli(F(x))` given the past, but that does **not**
+imply that the sample mean is unbiased conditional on the (data-dependent) number of
+samples.
 
-This is the whole technical justification for CR-ETP's design in §5: it is not
-"reusing stale data" or "double-counting," it is exploiting real, valid,
-i.i.d. Bernoulli information that ETP's own frozen-`F̂` design (using only the
-first `κ` rounds) simply discards from every one of the remaining `T-κ`
-rounds.
+*Exact toy check of the failure (independent of CR-ETP; `p21_referee_bias_check.py`,
+part 1, also hand-checkable).* Let `X_1,X_2` be i.i.d. `Bernoulli(p)`. Cover `x` in
+round 1 always, and in round 2 iff `X_1=1` (a predictable rule). Then `N=1` exactly when
+`X_1=0`, so `F̂=0` and `E[F̂ | N=1]=0≠p`; on `N=2`, `E[F̂ | N=2]=(1+p)/2≠p`; and
+unconditionally `E[F̂]=p(1+p)/2≠p`.
+
+**Corollary CR-1′ (corrected, what is actually true).** *Fix a grid point `x` and let
+`τ_n(x)` be the round of the `n`-th covering of `x` (`∞` if fewer than `n`), and
+`Y_n:=𝟙(V_{τ_n}≤x)` on `{τ_n<∞}`, extended by independent auxiliary
+`Bernoulli(F(x))` draws otherwise. Then `Y_1,Y_2,…` are i.i.d. `Bernoulli(F(x))`, and
+`F̂_t(x)` equals the mean of the first `N_t(x)` terms of this sequence.* Hence, by
+Hoeffding plus a union bound over `n≤T` and over the grid, with probability at least
+`1-δ`, simultaneously for all `t` and all grid `x` with `N_t(x)>0`,
+`|F̂_t(x)-F(x)| ≤ √(log(2(⌈√T⌉+1)T/δ)/(2N_t(x)))`.
+
+*Proof sketch (standard optional-skipping / stack-of-samples argument; re-derived
+2026-09-25 but not machine-checked).* `{τ_n=t}` is determined by `V_1,…,V_{t-1}` and `ε`
+(the band at round `t` is decided before `V_t` is drawn), so it is
+`𝓕_{t-1}`-measurable; `V_t` is independent of `𝓕_{t-1}` with law `F`; the earlier
+`Y_1,…,Y_{n-1}` are `𝓕_{τ_n-1}`-measurable. Hence
+`P(Y_n=1 | 𝓕_{τ_n-1}) = F(x)` on `{τ_n<∞}`, which gives i.i.d.-ness of `(Y_n)`. The
+uniform bound then holds for the *`n`-th sample mean for every `n`*, not for the mean at
+a data-dependent stopping count in isolation, which is the whole point of the union
+bound over `n`. ∎ (Every claim about the *unconditional* or *conditional-on-`N`* law of
+`F̂_t(x)` is not covered by this and is in general false, as the toy shows.)
+
+**What this does and does not buy (corrected 2026-09-25).** The original text said this
+was "the whole technical justification for CR-ETP's design", meaning that CR-ETP's
+estimate is unbiased and uses genuinely i.i.d. information. The corrected statement gives
+a time-uniform confidence radius in terms of the coverage count. **No regret upper bound
+is proved for CR-ETP or CR-ETP-safe**, so this corollary does not establish that
+continual refinement helps; it only shows that the estimator has a valid uniform
+concentration guarantee in coverage counts. The size of the adaptive-stopping bias in
+CR-ETP itself is measured in §3.1.
+
+### 3.1 Measured adaptive-stopping bias in CR-ETP (added 2026-09-25)
+
+`p21_referee_bias_check.py` (results: `results/p21_referee_bias_check.json`). CR-ETP
+unchanged; `Beta(2,2)`, constant `M_t=0.5`, `T=15{,}000` (`κ_0=123`, grid of `124` points),
+300 seeds (`default_rng([515151,s])`). `V` is reproduced from the seed and the coverage
+counts/sums are rebuilt offline from the returned bands exactly as `cr_etp`'s update rule
+defines them. For each grid point: the error `F̂_T(x)-F(x)`, the count `N_T(x)`, their
+correlation across seeds, and the mean error in the lower and upper half of `N_T(x)`
+(medians split).
+
+| grid `x` | `F(x)` | mean `N_T(x)` | `corr(N,err)` | mean err | err, low-`N` half | err, high-`N` half |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0.301 | 0.217 | 2635 | +0.51 | `-0.0161±0.0012` | `-0.0295` | `-0.0028` |
+| 0.317 (near `b*`) | 0.238 | 7832 | +0.70 | `-0.0125±0.0012` | `-0.0257` | `+0.0008` |
+| 0.447 (always covered) | 0.421 | 14999 | `-0.07` | `+0.0002±0.0002` | `+0.0004` | `-0.0002` |
+| 0.683 (near `a*`) | 0.762 | 7309 | `-0.70` | `+0.0124±0.0011` | `+0.0253` | `-0.0006` |
+| 0.748 | 0.841 | 231 | `-0.36` | `+0.0099±0.0013` | `+0.0217` | `-0.0051` |
+
+(The toy check of part 1 of the script reproduces `E[F̂∣N=1]=0`, `E[F̂∣N=2]=(1+p)/2`,
+`E[F̂]=p(1+p)/2` exactly for `p=0.3,0.5,0.7`.)
+
+What this shows and does not show. The referee's objection is confirmed quantitatively:
+the coverage count and the estimation error are strongly correlated for exactly the grid
+points the algorithm is deciding between (near the optimal bid and ask), and the estimate
+there is biased **against** the point that would be chosen (bid side `F̂` too low, ask side
+`F̂` too high, i.e. `Ŝ` too low): points that read poorly early stop being covered and their
+poor readings freeze. The bias is about a third of the burn-in-only standard error
+(`√(0.238·0.762/123)=0.038`), so it is measurable but not dominant. **Not shown:** whether
+this bias changes CR-ETP's regret (not measured), whether it is the cause of any regret
+difference in §5, or how it behaves on other instances (only this one configuration was
+run).
 
 ---
 
-## 4. Why ETP's T^{2/3} is a design choice, made concrete
+## 4. ETP's upper bound is an explore-then-commit trade-off; an exact exploration cost
 
-§1's Appendix-D extraction already shows algebraically that `κ` and
-`√(6\log 3T)\,T/\sqrt\kappa` are balanced by construction. This section makes
-the point concrete with an exact, checkable number for a specific instance,
-underscoring that the exploration-phase cost is real, self-inflicted, and
-avoidable in principle.
+> **CORRECTION 2026-09-25 (referee finding 3, accepted).** This section's original title
+> was "Why ETP's T^{2/3} is a design choice, made concrete", and the surrounding note
+> claimed that ETP's `T^{2/3}` is "provably a design artifact" (verdict table), that §3-§4
+> give "a rigorous proof that the published bound's rate is a design artifact" (§6), and
+> that §5 gives "rigorous numerical proof" (§6). **No such proof exists, and all three
+> phrases are retracted.** What is true: the Appendix-D *upper-bound proof* has a
+> `κ` versus `T/√κ` balance, i.e. ETP's *analysis* is an explore-then-commit trade-off.
+> The authors say this themselves in the text ("This initial phase … is essentially based
+> on the principles of the Explore-then-Commit algorithm", and "The subsequent part of the
+> algorithm no longer attempts to improve the estimate `F̂`"), so it is not a discovery of
+> this note either. A trade-off inside one algorithm's upper-bound proof says nothing about
+> the minimax rate of the problem, and CR-ETP has no proved upper bound. "Rigorous
+> numerical proof" is not a thing; §5 is numerics, reported with seed counts.
+
+§1's Appendix-D extraction shows that `κ` and `√(6\log 3T)\,T/\sqrt\kappa` are balanced
+in ETP's own upper-bound proof. This section gives an exact, checkable number for the
+cost of ETP's burn-in on a specific instance. That cost is real and is a property of
+ETP; it does not show that any algorithm can avoid a comparable cost.
 
 **Exact exploration cost for a concrete instance.** Take `F=\mathrm{Beta}(2,2)`
 (bounded density on `[0,1]`, `\min f = 1.5>0` at the endpoints — a "nice,"
@@ -262,20 +479,26 @@ exploration rounds the realized reward is **exactly** `0` (a.s., since
 expected regret, deterministically, for *this* instance — not an upper bound,
 an exact identity. With `\kappa_{\mathrm{ETP}}(T)=\lceil(\log 3T)^{1/3}T^{2/3}
 \rceil`, this is `4297` rounds at `T=80{,}000` (`5.37\%` of the horizon) and
-`24{,}615` rounds at `T=10^6` (`2.46\%`) — computed directly, not estimated.
-**This entire cost is paid before a single round of exploitation happens, and
-is fixed by ETP's own choice of `\kappa`, independent of whether the specific
-realized `M_t` sequence turns out to be easy (e.g. constant) or hard (e.g. a
-ramp).** This is the concrete, numeric form of "the burn-in cost is a design
-choice, not an environment-imposed floor" — the qualitative claim in the
-verdict table.
+`24{,}615` rounds at `T=10^6` (`2.46\%`) — recomputed 2026-09-25 by the referee-round
+check (`\kappa=4297`, `24615`; `J^\star(0.5)=0.087019`; `5000\times0.087019=435.095`),
+all consistent. (Precision note added 2026-09-25: the "matches a direct simulation to 5
+significant figures" statement is a code sanity check that `F(0)=0`, `S(1)=0` make
+`J_t(0,1)=0`, i.e. an arithmetic identity, not a statistical confirmation.)
+**This cost is paid before a single round of exploitation happens, and is fixed by ETP's
+own choice of `\kappa`, independent of whether the realized `M_t` sequence is easy or
+hard.** Two precision points added 2026-09-25: (i) the per-round regret contribution of a
+burn-in round is `J^\star(\hat\mu_T)-0`, so `\kappa J^\star(\hat\mu_T)` is an exact
+*component* of the regret, but the remaining rounds' contribution can be negative when
+`M_t` varies (static benchmark), so this gives a regret *floor* only for constant `M_t`,
+where every round's reward is at most `J^\star(\mu)`; (ii) the note's original sentence
+"this is the concrete, numeric form of 'the burn-in cost is a design choice, not an
+environment-imposed floor'" is **withdrawn**: the exact identity shows ETP's burn-in is
+costly, not that a shorter burn-in is safe against every oblivious sequence.
 
-The natural question this raises — and the one this note actually attempts —
-is whether the *other* half of the trade-off (the `T/\sqrt\kappa`
-exploitation-residual term, which forces `\kappa` to be large in the first
-place) can be avoided by *continuing* to learn `F` during exploitation instead
-of freezing it. Theorem CR-1 says yes, information-theoretically; §5 tests
-whether it helps in practice.
+The question this raises, and the one §5 tests numerically, is whether continuing to learn
+`F` during exploitation (CR-ETP) reduces regret in practice compared with freezing `F̂`.
+Corollary CR-1′ (corrected) says the resulting estimator has a valid coverage-count
+confidence radius; it does not say the regret improves, and no regret bound is proved.
 
 ---
 
@@ -292,6 +515,9 @@ machinery to ETP (same grid `\mathcal A`, same one-shot `\varepsilon\sim
   Theorem CR-1/Corollary CR-1′, every grid point `x\in[B_t,A_t]` gets a fresh,
   valid `\mathrm{Bernoulli}(F(x))` observation, folded into a running
   coverage-weighted estimate `\hat F_t(x)=\mathrm{sums}(x)/\mathrm{counts}(x)`.
+  *(Added 2026-09-25: each individual observation is valid, but the running mean is an
+  adaptively-stopped mean and is biased in the way measured in §3.1. CR-ETP is a heuristic
+  with no proved regret bound.)*
 
 **CR-ETP-safe** (same function, `safe_kappa=True`): identical, except
 `\kappa_0` is set to ETP's own `\Theta(T^{2/3})` value — i.e. it never
@@ -326,91 +552,172 @@ to trust the implementation. **This is treated as reasonable confirmation
 that the implementation is faithful to the published algorithm**, not as a
 new finding (full numbers: `results/p21_calibration.json`).
 
-### 5.3 Head-to-head: ETP vs. CR-ETP (small burn-in)
+*(Caveat added 2026-09-25, referee-round check.)* This calibration is weaker than the
+heading suggests. On constant `M_t`, `93`–`96%` of ETP's regret at `T=80000` is the
+deterministic burn-in floor `\kappa_{\rm ETP}J^\star\propto(\log 3T)^{1/3}T^{2/3}` (§5.3),
+so the fitted slopes near `2/3` mainly confirm the burn-in scaling and that the code
+implements the burn-in, not the FTPL part of Theorem 5's analysis. The ETP slopes were
+re-measured on fresh seeds in the rerun (`0.678, 0.673, 0.641, 0.585` for beta22/constant,
+beta22/fast_osc, beta2020/constant, beta2020/fast_osc) and agree with the stored values
+(`0.675, 0.666, 0.643, 0.597`); the referee's independent implementation gave `0.69, 0.68,
+0.66, 0.57`. The Beta(20,20)/block8 and ramp rows above were not independently re-checked;
+the only fresh block8 data (§5.4) give an ETP slope of `0.087` for beta2020/block8 against
+`0.522` here, a reminder that those means straddle zero and their slopes are not stable.
 
-`p21_sweep_comparison.py`, same grid, `6` seeds/point (paired: identical
-`V_t,\varepsilon` draws between the two algorithms at each seed, for variance
-reduction), same instances plus the direct comparison:
+### 5.3 Head-to-head: ETP vs. CR-ETP (small burn-in) — corrected 2026-09-25
 
-| instance | ETP slope | CR-ETP slope | ETP regret @ T=80000 | CR-ETP regret @ T=80000 |
-|---|---:|---:|---:|---:|
-| beta22 / constant | 0.670 | **0.495** | 389.8 | **49.9** |
-| beta22 / fast_osc | 0.667 | **0.474** | 401.2 | **86.2** |
-| beta2020 / constant | 0.637 | **0.390** | 124.7 | **28.0** |
-| beta2020 / fast_osc | 0.590 | **0.201** | 127.2 | **27.9** |
-| beta22 / block8 | 0.671 | 0.736 | 354.1 | 182.5 |
-| beta22 / ramp | 0.742 | 0.860 | 414.4 | 191.4 |
+**Original 6-seed sweep (unchanged numbers).** `p21_sweep_comparison.py`, same grid, `6`
+seeds/point (paired: identical `V_t,\varepsilon` draws between the two algorithms at each
+seed), stored in `results/p21_comparison.json`. The `ratio` column is added; the original
+table did not have it.
 
-On `constant` and `fast\_osc` (a bounded-recurrence subclass: the price target
-either never moves, or oscillates between the same two levels every round —
-formally, `\hat\mu_t` after any transient revisits values within a bounded set
-throughout the horizon) the improvement is **large, consistent across both
-tested `F`'s, and holds at every single tested `T`, not just asymptotically**:
-CR-ETP's absolute regret is `5$–$8\times` lower than ETP's at `T=80{,}000` in
-every one of these four rows, and its fitted slope is `0.20$–$0.50`, well
-below ETP's `0.59$–$0.67` and close to the stochastic-case `\Theta(\sqrt T)`
-benchmark (slope `0.5`). **This is a genuine, numerically robust
-counterexample to reading "`\tilde O(T^{2/3})` is the right rate for the
-oblivious-adversarial case" as a statement about every oblivious sequence**:
-it manifestly is not, for this natural and explicit subclass.
+| instance | ETP slope | CR-ETP slope | ETP regret @ T=80000 | CR-ETP regret @ T=80000 | ratio |
+|---|---:|---:|---:|---:|---:|
+| beta22 / constant | 0.670 | 0.495 | 389.8 | 49.9 | 7.8 |
+| beta22 / fast_osc | 0.667 | 0.474 | 401.2 | 86.2 | 4.65 |
+| beta2020 / constant | 0.637 | 0.390 | 124.7 | 28.0 | 4.45 |
+| beta2020 / fast_osc | 0.590 | 0.201 | 127.2 | 27.9 | 4.56 |
+| beta22 / block8 | 0.671 | 0.736 | 354.1 | 182.5 | 1.94 |
+| beta22 / ramp | 0.742 | 0.860 | 414.4 | 191.4 | 2.17 |
 
-`block8` (an `8`-block alternation between `0.1` and `0.9`) and `ramp` are
-qualitatively different and are reported honestly, not folded into the same
-success story — see §5.4.
+(The stored JSON also holds `beta2020/block8` and `beta2020/ramp`, omitted from the original
+table; there CR-ETP's `T=80000` regret is worse than ETP's, ratios `0.53` and `0.08`.)
 
-### 5.4 The honest failure mode: one-shot drift defeats a short burn-in
+**Fresh 12-seed rerun with disjoint seeds (2026-09-25).** `p21_referee_rerun.py`, seeds
+`default_rng([424242, s, T])` instead of `1000*s+T`, `12` seeds/point, paired, same code
+(`results/p21_referee_rerun.json`, per-seed values stored). Slope intervals are 90%
+bootstrap over seeds; "min paired z" is the smallest, over the six `T`, of the mean paired
+difference (ETP minus CR-ETP) divided by its standard error.
 
-On `ramp` (`M_t` a linear sweep `0\to1` across the whole horizon — the price
-target visits every region of `[0,1]` exactly once, briefly, and never
-returns), CR-ETP's fitted slope (`0.86` on beta22) is **worse** than ETP's own
-(`0.74`), and the regret trajectory is visibly non-monotone/erratic at the
-larger `T` values tested (`110.0\to278.1\to191.4` for beta22 across the last
-three `T`'s — see `results/p21_comparison.json`), unlike ETP's cleanly
-increasing sequence. `block8` shows a milder version of the same pattern
-(CR-ETP's slope `0.74`, marginally worse than ETP's `0.67`, though its
-absolute regret is still numerically lower at every tested `T` here — the
-slope comparison is the more meaningful one for an asymptotic claim, and the
-finite-`T` numbers should not be over-read given only `6` seeds).
+| instance | ETP slope [90%] | CR-ETP slope [90%] | ETP @ 80000 (±se) | CR-ETP @ 80000 (±se) | ratio [90%] | min paired z |
+|---|---:|---:|---:|---:|---:|---:|
+| beta22 / constant | 0.678 [0.669, 0.687] | 0.506 [0.415, 0.581] | 391.0 ± 5.0 | 76.9 ± 18.7 | 5.08 [3.55, 7.55] | 7.2 |
+| beta22 / fast_osc | 0.673 [0.663, 0.684] | 0.474 [0.395, 0.549] | 393.5 ± 6.0 | 79.0 ± 18.3 | 4.98 [3.59, 7.18] | 7.3 |
+| beta2020 / constant | 0.641 [0.620, 0.662] | 0.391 [0.306, 0.475] | 121.5 ± 1.4 | 27.0 ± 6.6 | 4.49 [3.19, 7.23] | 3.8 |
+| beta2020 / fast_osc | 0.585 [0.567, 0.607] | 0.350 [0.291, 0.401] | 124.7 ± 1.7 | 37.8 ± 6.8 | 3.30 [2.50, 4.52] | 1.9 |
 
-**The mechanism, stated precisely, not just gestured at.** CR-ETP's short
-burn-in (`\kappa_0=\sqrt T`) gives every grid point only `O(1/T^{1/4})`
-baseline accuracy (`DKW` at `\sqrt T` samples). Corollary CR-1′ says this
-improves over time — **but only for grid points the algorithm's own band keeps
-revisiting**. Under a ramp, the induced "currently relevant" region sweeps
-monotonically through `\Theta(\sqrt T)` distinct grid cells (the grid itself
-has `\Theta(\sqrt T)` points) over the full horizon, each visited for only a
-brief, one-time dwell — so almost no grid point ever accumulates meaningfully
-more than its `\kappa_0=\sqrt T`-sample baseline before the target has already
-moved on. The short burn-in's larger baseline *error* is therefore never
-repaired where it matters, and — because a smaller `\kappa_0` was chosen
-specifically to *reduce* the up-front sunk cost identified in §4 — the
-algorithm ends up paying a worse combination of both terms simultaneously
-(small `\kappa_0` **and** no compensating refinement) on precisely this
-instance family. This is the same intuition Kleinberg's classical
-continuum-bandit lower bound formalizes for a structurally similar "must probe
-many distinct regions, each only briefly" obstruction (§6 attempts to make
-this precise), and it is reported here as the concrete reason a universal
-"CR-ETP beats T^{2/3} everywhere" claim would be **false and is not being
-made**.
+The referee's independent implementation (own code, seeds 7001+, 12 seeds) gave ratios
+`5.5, 5.1, 5.1, 3.4` on the same four rows, and slopes ETP `0.69, 0.68, 0.66, 0.57` vs
+CR-ETP `0.53, 0.47, 0.42, 0.35`. The three seed/implementation sets agree on direction and
+roughly on size.
 
-### 5.5 CR-ETP-safe: does a larger, ETP-matched burn-in avoid the failure mode?
+**Corrected reading.**
+- *Ratio.* The original "`5–8×`" is wrong: the stored table's ratios are `4.5`–`7.8`, the
+  rerun's `3.3`–`5.1`, the referee's `3.4`–`5.5`. The `7.8` on beta22/constant is a
+  6-seed outlier relative to its rerun interval. Use "about `3`–`8×`, typically `4`–`5×`,
+  at `T=80{,}000`, with large seed-to-seed spread in CR-ETP".
+- *Slopes.* The original "`0.20`–`0.50`, close to Θ(√T)" mixes a non-replicating value:
+  the stored `0.201` (beta2020/fast_osc) is `0.350` [`0.29`, `0.40`] in the rerun.
+  Rerun CR-ETP slopes are `0.35`–`0.51`. These are **finite-`T` local slopes over
+  `T∈[10^3, 8·10^4]`, not asymptotic exponents**: on constant `M_t` the regret is at least
+  `⌈√T⌉J^\star` *exactly* (every burn-in round earns `0`, every other round earns at most
+  `J^\star`), so the limiting slope there is `≥1/2`. For CR-ETP on beta22/constant the
+  floor is `24.6` at `T=80000` against `76.9` observed, and the excess over the floor
+  (`4.8` at `T=1000`, `52.3` at `T=80000`) grows with a two-endpoint slope of about `0.55`. For fast_osc I did not prove a floor (the two
+  algorithms act on `M_t` only through `\hat\mu_t`, which barely moves, so the same
+  floor should hold approximately, but this is not proved).
+- *Baseline.* On constant `M_t`, `93`–`96%` of ETP's regret at `T=80000` is its
+  deterministic burn-in floor `\kappa_{\rm ETP}J^\star` (`373.9` of `391.0` for beta22;
+  `115.8` of `121.5` for beta2020). CR-ETP's burn-in is `15.2\times` shorter
+  (`283` vs `4297` rounds). Constant `M_t` also satisfies the paper's Assumption 4
+  (independent `M_t` with mean `\mu`), so the paper's own OPSR has an `Õ(\sqrt T)`
+  high-probability guarantee there (Theorem 2); OPSR, not ETP, is the right baseline.
+  **OPSR was not run.**
+- *Withdrawn.* The sentence calling this "a genuine, numerically robust counterexample to
+  reading `Õ(T^{2/3})` as the right rate for the oblivious-adversarial case" is retracted.
+  Nobody claimed that `T^{2/3}` is the right rate for every oblivious sequence; Theorem 5
+  is a worst-case bound over sequences. The numerics show only that ETP's worst-case-tuned
+  burn-in is wasteful on two easy sequences and that a heuristic with a much shorter
+  burn-in does better on them at these `T`. CR-ETP has no proved regret bound, and the
+  corrected Corollary CR-1′ (with the measured bias of §3.1) does not supply one.
+- *"Holds at every tested T".* True for the mean regrets in both the stored and the
+  rerun data, but the smallest gaps (beta2020, `T≤2500`) are only about `2`–`4` standard
+  errors (min paired z above).
+- *"Bounded-recurrence subclass".* Only two sequences were tested: constant, and
+  period-2 alternation between `0.9` and `0.1`. "Bounded recurrence" is not a defined class
+  and the phrase "broad natural subclass" is withdrawn.
+
+### 5.4 Ramp and block8: inconclusive (corrected 2026-09-25; was "The honest failure mode: one-shot drift defeats a short burn-in")
+
+Three seed sets are now available for the ramp (stored 6 seeds; the referee's 12 seeds,
+own implementation, as reported by the referee; my 12-seed rerun), and two for block8
+(stored; my rerun). All values are mean regret at `T=80000`.
+
+| instance | ETP: stored / referee / rerun | CR-ETP: stored / referee / rerun |
+|---|---|---|
+| beta22 / ramp | 414 / 393 ± 33 / 412 ± 33 | 191 / 683 ± 194 / 383 ± 142 |
+| beta2020 / ramp | 14.3 / ≈21 / −3.4 ± 20 | 173.5 / 547 ± 174 / 298 ± 187 |
+| beta22 / block8 | 354 / not run / 350 ± 7 | 182.5 / not run / 99 ± 61 |
+| beta2020 / block8 | 43.1 / not run / 16.6 ± 5.3 | 80.8 / not run / 37.8 ± 52.6 |
+
+Rerun slopes (all-six-point fit, 90% bootstrap): beta22/ramp ETP `0.755` [`0.72`, `0.80`]
+vs CR-ETP `0.745` [`0.57`, `0.90`]; beta2020/ramp CR-ETP `0.849` [`0.55`, `1.11`] (ETP
+slope undefined: its mean regret is negative or near zero); beta22/block8 ETP `0.667` vs
+CR-ETP `0.689` [`0.45`, `0.87`]; beta2020/block8 ETP `0.087`, CR-ETP `0.521`, both with
+very wide intervals.
+
+**What can and cannot be said.**
+- *beta22/ramp: no reliable ordering.* The three seed sets give CR-ETP better (stored),
+  worse (referee), and indistinguishable (rerun: paired z within `±0.5` at every `T`,
+  slopes `0.755` vs `0.745`). CR-ETP's per-seed regret at `T=80000` ranges from `-92` to
+  `+1664` (median `194`) against ETP's `201` to `595` (median `427`): a much heavier tail
+  with a lower median. The original "CR-ETP's fitted slope is worse (`0.86` vs `0.74`)" is
+  **not reproduced**; "failure mode" is withdrawn for this row.
+- *beta2020/ramp: CR-ETP worse in all three seed sets* (direction robust), but heavy-tailed
+  (rerun paired z: `-5.3` at `T=1000`, `-1.6` at `T=80000`).
+- *The ramp comparison is confounded by the static benchmark.* On the ramp a
+  per-round-tracking oracle has static regret `-4815` (Beta(2,2)) and `-10729` (Beta(20,20))
+  at `T=80000` (`p21_referee_arith_checks.py`), and ETP's own regret is near or below zero
+  for Beta(20,20) because its running mean `\hat\mu_t` tracks the drift and so beats the
+  single fixed comparator tuned to `\hat\mu_T=0.5`. The static-regret numbers on a drifting
+  sequence therefore do not show that the ramp is a "hard instance". What they show is how
+  the algorithm's lagged policy compares with one fixed action.
+- *block8:* on Beta(2,2) CR-ETP has lower mean regret at all six `T` (paired z `4.2`–`12.1`;
+  ratio at `T=80000` `3.5`, interval `1.9`–`14.8`) but with slope `0.689` vs `0.667` and a
+  wide interval; on Beta(20,20) there is no consistent ordering (paired z from `+2.3` to
+  `-3.1`), with negative mean regrets in several cells.
+
+**The original mechanism paragraph, relabelled as an untested hypothesis.** The original
+text said that CR-ETP's short burn-in leaves every grid point at `O(T^{-1/4})` baseline
+accuracy, that refinement only happens for points the band keeps revisiting, and that on a
+ramp "the price target visits every region of `[0,1]` exactly once", so no grid point
+accumulates data before the target moves on; it added that this "is the same intuition
+Kleinberg's classical continuum-bandit lower bound formalizes". **Status: hypothesis,
+untested** (no experiment isolates it), and two parts are corrected. (i) The algorithms'
+decision variable is the running mean `\hat\mu_t`, which on the linear ramp sweeps only
+`[0,1/2]`, not `[0,1]`. (ii) The appeal to Kleinberg's lower bound is withdrawn together
+with §6. The measured adaptive-stopping bias of §3.1 is a second, different candidate
+mechanism (frozen pessimistic estimates at points that stop being covered); it has not
+been tested against the regret either.
+
+### 5.5 CR-ETP-safe: does a larger, ETP-matched burn-in change anything? (heading softened 2026-09-25; original: "...avoid the failure mode?")
 
 `p21_sweep_safe.py` re-runs the comparison using `\kappa_0=\kappa_{\rm ETP}(T)`
 (ETP's own, larger value) for the continual-refinement variant. Result,
 across all eight `(F,M)` combinations tested: **CR-ETP-safe's mean regret and
-fitted slope track ETP's own almost exactly** (e.g. beta22/constant: ETP slope
+fitted slope track ETP's own within the 6-seed noise on the constant, fast_osc and block8
+rows** *(softened 2026-09-25 from "almost exactly": on the ramp rows they differ by up to
+about `20%` at `T=80000`, `502` vs `414` on beta22, and `-67` vs `+14` on beta2020, which is
+inside the ramp's heavy-tailed noise but is not "exactly")* (e.g. beta22/constant: ETP slope
 `0.670` vs. safe `0.681`; beta22/ramp: `0.742` vs. `0.782`; beta2020/fast_osc:
 `0.590` vs. `0.546` — full table in `results/p21_safe_comparison.json`). The
 dramatic improvement seen in §5.3 **disappears** once `\kappa_0` is this
-large. The reason, on reflection, is simple and important: **the §4 exact
-identity shows the burn-in-phase regret cost `\kappa_0\cdot J^\star` is
-already fully incurred and irreversible by the time exploitation starts** — no
-amount of subsequent refinement can undo *already-realized* zero-reward
-rounds. Continual refinement only helps the *other* (exploitation-residual)
-term, which is already small once `\kappa_0=\Theta(T^{2/3})` is this large;
-the marginal extra accuracy from further data is real but numerically
-negligible against an already-large fixed baseline. This is a clean,
-mechanistically-understood explanation, not a mysterious null result.
+large. The reason is simple: **the §4 exact identity shows the burn-in-phase regret
+cost `\kappa_0\cdot J^\star` is already fully incurred and irreversible by the time
+exploitation starts** — no amount of subsequent refinement can undo *already-realized*
+zero-reward rounds. (Quantified 2026-09-25 for constant `M_t`, where the floor is exact:
+on `Beta(2,2)`, `T=80{,}000`, `\kappa_{\rm ETP}J^\star=4297\times0.087019=373.9`, versus the
+stored 6-seed means `389.8` for ETP and `381.2` for CR-ETP-safe, i.e. `96\%` and `98\%` of
+their regret is the deterministic burn-in; on `Beta(20,20)`, `4297\times0.026947=115.8`
+versus `124.7` and `121.4`.) So on constant `M_t` the burn-in *is* almost the whole regret
+of ETP and of CR-ETP-safe, and the small-burn-in CR-ETP wins there mostly because its
+floor is smaller (`283\times0.087019=24.6`; `283\times0.026947=7.6`). This is an accurate
+accounting of the constant-`M_t` numbers; it is not evidence about the worst case.
+The earlier sentence calling this "a clean, mechanistically-understood explanation" is
+softened: it explains the constant-`M_t` rows only, and the claim that further data is
+"numerically negligible" on the other rows is an untested hypothesis.
+**The CR-ETP-safe results were not re-run by the referee or in this correction round;
+they are the original stored 6-seed numbers.**
 
 A per-seed diagnostic (does CR-ETP-safe ever do measurably worse than ETP on
 the *same* realized `V_t,\varepsilon` draws?) found violations in `9`–`26`
@@ -418,217 +725,201 @@ out of `36` paired seed/`T` combinations across the eight instances — i.e.
 CR-ETP-safe is **not** pathwise dominant over ETP (expected: the two
 algorithms' action sequences diverge after round `\kappa_0`, so a per-path
 comparison is not the right way to check a worst-case/expectation-level
-claim), but the **mean**-regret comparison shows no systematic degradation of
-the same order as the small-burn-in failure in §5.4. This is reported as
-"empirically no visible harm," explicitly **not** as a proven "never worse"
-theorem — see §7 for exactly why the natural monotonicity argument does not
-immediately go through as a rigorous proof.
+claim), but the **mean**-regret comparison shows no large systematic degradation on
+the stored 6-seed data. This is reported as "empirically no visible harm" at that
+sample size, explicitly **not** as a proven "never worse" theorem — see §7 for exactly
+why the natural monotonicity argument does not immediately go through as a rigorous
+proof. (Wording edited 2026-09-25: the original said "no systematic degradation of the
+same order as the small-burn-in failure in §5.4", which leaned on the §5.4 "failure mode"
+that is now withdrawn for beta22/ramp.)
 
-### 5.6 Chart
+### 5.6 Chart (caption corrected 2026-09-25; chart regenerated with corrected titles)
 
 `research/problem21_etp_vs_cretp_2026-09-24.png` (generated by `p21_chart.py`
-from the JSON above, no numbers redrawn by hand) shows both contrasting cases
-side by side: the left panel (`constant`) shows CR-ETP's regret curve
-sitting visibly and consistently below both ETP and CR-ETP-safe (which track
-each other almost exactly) at every tested `T`; the right panel (`ramp`) shows
-all three curves interleaving/crossing with no consistent ordering, visually
-confirming the "no free improvement, no reliable degradation either, for the
-safe variant" reading of §5.4–5.5.
+from the stored 6-seed JSON, no numbers redrawn by hand; the file name keeps its original
+date so that links do not break) shows the stored means for `constant` (left) and `ramp`
+(right), for ETP, CR-ETP and CR-ETP-safe. Left: CR-ETP sits below both ETP and
+CR-ETP-safe at every tested `T` (the latter two nearly coincide). Right: the curves
+interleave with no consistent ordering, consistent with §5.4's "no reliable ordering" for
+beta22/ramp. **No error bars are drawn and the 12-seed rerun (`p21_referee_rerun.json`)
+is not plotted; the panel titles and suptitle were changed on 2026-09-25 because the
+originals ("Bounded-recurrence instance", "One-shot drift instance", "a design choice, not
+a universal floor") claimed more than the data support.**
 
 ---
 
-## 6. An attempted, unfinished matching lower bound for the full oblivious class
+## 6. The attempted lower-bound sketch — RETRACTED as invalid as written (kept as a record of a failed attempt)
 
-This section is a genuine attempt at gap 1's original ask — a lower bound
-matching ETP's own `\tilde O(T^{2/3})` over the **entire** oblivious class, not
-just the "one-shot drift" subclass §5.4 found empirically hard. **It is
-reported honestly as an incomplete sketch, not a theorem** — per the task's own
-instruction to state exactly what is and is not proven.
+> **CORRECTION 2026-09-25 (referee finding 4, accepted; each flaw below re-derived by
+> hand or recomputed by me).** The original §6 presented a "Kleinberg-style multi-epoch
+> needle construction" whose scaling calculation "reproduces `T^{2/3}` exactly", named two
+> technical gaps (mixed-feedback testing bound; forcing under the perturbed `F`), and
+> concluded that "the sketch and the empirical failure mode independently point at the
+> same phenomenon". **That sketch is invalid as written, for reasons beyond the two gaps
+> the note named, and it does not support even a conjectured `T^{2/3}` lower bound. The
+> "independent corroboration" claim is withdrawn.** The original text is preserved in git
+> history (commit `12c2231` and its parent `7c85bdd` on this branch). Summary of what it
+> did: split `[0,T]` into `K` epochs; set `M_t=μ_i:=2c_i` in epoch `i` with
+> `c_i=(i-1/2)/K`, so that the optimal bid for `F_0=Uniform(0,1)` (`b*(μ)=μ/2`, correct)
+> is forced into the `i`-th cell; hide a plateau of height `γ`, width `δ≪1/K`, in each
+> cell; then argued `K=T^{1/3}`, `Δ=γ=T^{-1/3}`, `τ=T^{2/3}` epoch length.
 
-**The construction (a Kleinberg (2004)-style multi-epoch needle sweep).**
-Partition `[0,T]` into `K` epochs of equal length `\tau=T/K`. Take a base
-`F_0=\mathrm{Uniform}(0,1)`, for which the optimal bid solves
-`b^\star(\mu)=\mu/2` (a direct calculus check: `J(b,a;\mu)=b(\mu-b)+(1-a)(a-\mu)`
-gives `\partial_b J=\mu-2b=0`). Choose the oblivious sequence to hold
-`M_t=\mu_i:=2c_i` constant through epoch `i`, where `c_i:=(i-\tfrac12)/K` is
-the center of the `i`-th equal sub-interval `I_i:=[(i-1)/K,i/K)\subset[0,1]` —
-so `b^\star(\mu_i)=c_i`, i.e. **epoch `i`'s optimal bid is forced to land
-inside `I_i`**, sweeping the "currently relevant" region through all `K`
-disjoint cells exactly once, matching §5.4's empirically-hard "ramp" structure
-by design (a ramp *is*, in essence, this construction with `K=T`, one round
-per epoch). Within each `I_i`, following Kleinberg's own technique, hide a
-rectangular plateau perturbation of height `\gamma` over a sub-interval of
-unknown location and width `\delta\ll1/K` (not a smooth bump — genuine
-localization is needed, since a smooth/quadratic perturbation would only cost
-a learner a *second-order*, `O(\delta^2)`, not first-order, penalty for
-guessing the wrong location, which — checked directly against the classical
-literature on smooth/strongly-concave bandit optimization achieving
-`O(\sqrt T)` via gradient-based methods — would **not** reproduce `T^{2/3}` at
-all; this is a genuine subtlety this note caught in its own first-draft
-sketch and corrected before writing it up, not an error left standing).
+The flaws:
 
-**The scaling calculation (this part is fully worked through and checked for
-consistency, even though the underlying testing bound is not).** Distinguishing
-the plateau's location to precision better than the cell width requires, by
-the classical two-point/Le Cam testing bound (KL divergence `\Theta(\gamma^2)`
-per informative round), `\tau=\Theta(1/\gamma^2)` samples per candidate
-location; not knowing the location and playing "safely" in the middle of `I_i`
-costs `\Theta(\gamma)` regret per round for the whole `\tau`-round epoch if
-wrong. Requiring the `K` windows (each of width `1/K`) to be genuinely
-distinct (`\Delta\lesssim1/K`, identifying `\gamma\sim\Delta\sim1/K`) and
-`\tau=T/K=\Theta(1/\Delta^2)=\Theta(K^2)` together give `K^3=\Theta(T)`, i.e.
-`K=\Theta(T^{1/3})`, `\Delta=\Theta(T^{-1/3})`, and total forced regret
-`\Theta(K\cdot\Delta\cdot\tau)=\Theta(T^{1/3}\cdot T^{-1/3}\cdot T^{2/3})=
-\Theta(T^{2/3})` — **the calculation reproduces the exact target exponent**,
-which is a meaningful consistency check (a wrong mechanism would very likely
-not land on exactly `2/3`) but is not, by itself, a proof.
+1. **It ignores the static benchmark (fatal).** Regret is measured against ONE fixed
+   `(b,a)`, namely the best action for the grand average `μ̂_T` (eq. 5 of the paper; the
+   note's own §1 calls this "load-bearing"). In the construction `μ̂_T = mean_i(2c_i) = 1`
+   exactly (recomputed: `1.0000` for `K=20`), and forcing a *different* optimal bid in each
+   epoch is irrelevant to a single-comparator regret. Worse, it is the wrong direction:
+   `J^\star(\mu)=\sup_b(\mu-b)F(b)+\sup_a(a-\mu)S(a)` is a supremum of affine functions of
+   `μ`, hence convex, so by Jensen the average over rounds of `J^\star(M_t)` is at least
+   `J^\star(\hat\mu_T)`. A learner that tracks the per-epoch optima therefore has regret
+   `≤0` against the static comparator, for every `M`. Recomputed on the note's own linear
+   ramp at `T=80{,}000`: the per-round-tracking oracle has static regret `-4815` for
+   `Beta(2,2)` and `-10729` for `Beta(20,20)`, versus ETP regrets of order `10^2`. So
+   "epoch `i`'s optimal bid lies in cell `I_i`" cannot force regret on anything.
+2. **It violates Assumption 1 (`M_t∈[0,1]`).** `μ_i=2c_i` ranges over `[1/K, 2-1/K]`; for
+   `K=20` it reaches `1.95`, and exactly half of the epochs have `μ_i>1`. Only half of the
+   cells are feasible.
+3. **A "plateau of height `γ` on width `δ`" in `F` is not a valid CDF perturbation**
+   (`F` must be non-decreasing; adding `γ` on a window and dropping back is not). A
+   monotone bump `F_0+γφ((x-θ)/δ)` around a unit-slope base needs `γ‖φ'‖_∞/δ ≤ 1`, i.e.
+   `γ ≲ δ`, which conflicts with the sketch's `γ≈1/K`, `δ≪1/K`. (My derivation, not
+   checked by anyone else.)
+4. **"KL `Θ(γ²)` per informative round" was asserted, not derived, and is suspect for
+   exact-observation rounds.** For a CDF bump of height `γ` and width `δ`, an exact
+   observation of `V_t` inside the bump carries chi-square information of order
+   `γ²/δ`, not `γ²` (back-of-envelope; unchecked). Exact observations occur precisely
+   in the no-trade rounds, which is the whole novelty of the feedback model.
+5. **The exponent bookkeeping is not evidence.** `K³=Θ(T)` follows from choosing
+   `γ≈Δ≈1/K` and `τ≈1/γ²`; that this gives `2/3` is the same arithmetic as in the
+   classical continuum-bandit bound and does not test whether the mechanism is correct.
+   The original sentence "a wrong mechanism would very likely not land on exactly `2/3`"
+   is withdrawn.
+6. **"A ramp is this construction with `K=T`" is also wrong,** for the reason in 1. And
+   the algorithms' decision variable is the running mean `μ̂_t`, which on the ramp only
+   sweeps `[0,1/2]`, not `[0,1]` as §5.4's original mechanism paragraph assumed (see the
+   correction in §5.4).
 
-**What is explicitly NOT closed, stated precisely rather than glossed over:**
-1. **The exact two-point testing bound has not been re-derived for this
-   problem's specific mixed feedback.** Kleinberg's own bound is for ordinary
-   bandit feedback (reward of the played arm only); here, a no-trade round
-   reveals the *exact* real-valued `V_t` (more informative than a single
-   reward realization), while a trade round reveals only a coarse side
-   (Theorem CR-1's censored case). This note argues informally in §-adjacent
-   reasoning that the *order* `\Theta(1/\gamma^2)` should be unaffected
-   (Pinsker/KL scaling is generic to any bounded-per-round information gain of
-   size `\Theta(\gamma^2)`, regardless of whether that gain comes from an exact
-   sample or a coarse threshold), but this has not been formally verified —
-   e.g. by explicitly bounding the KL divergence between the *induced
-   distribution over the algorithm's actual observation sequence* under the
-   two candidate plateau locations, accounting for the fact that the
-   algorithm's own chosen `(B_t,A_t)` band determines which of "exact" or
-   "coarse" feedback it gets each round, in a way that could in principle be
-   exploited to localize the plateau *faster* than the classical bound allows.
-2. **The forcing argument is checked only for the unperturbed base `F_0`.**
-   `b^\star(\mu_i)=c_i` was verified for `\mathrm{Uniform}(0,1)`; once the
-   plateau perturbation of height `\gamma` is actually added within `I_i`, the
-   true `b^\star` shifts by some `O(\gamma\cdot\text{width})` amount that was
-   not explicitly re-derived — plausible that this is a lower-order
-   correction that does not change the construction's validity, but not
-   checked.
-3. **No simulation of this specific construction was run** (unlike §5, which
-   is fully numerically validated) — building a correct simulated
-   two-candidate-plateau environment and confirming empirically that even a
-   well-tuned algorithm cannot beat `\Omega(T^{2/3})` on it was judged, given
-   the scope of this round, as a second, separate piece of work not completed
-   here.
+**Related lower bound I could check (2026-09-25).** I read the statements and proof
+sketches of Cesa-Bianchi et al. (arXiv:2411.13993v2) Theorems 2 and 3 in the arXiv PDF
+(not the appendix proofs). Theorem 2 is an `Ω(T^{2/3})` lower bound for **fully censored
+(bandit) feedback**, under i.i.d. `(M_t,V_t)`, independence of prices and valuations, and
+Lipschitz cdfs; its hard instance is a base distribution whose expected utility is
+maximised on a whole segment of pairs `(b,1)`, with `K` perturbed instances carrying an
+`ε=Θ(1/K)` spike, reducing to repeated first-price auctions with unknown valuations.
+Theorem 3 gives linear regret when both Lipschitzness and price-valuation independence
+are dropped, even for i.i.d. sequences, and their Table 1 lists `T` for (adv), `T^{2/3}`
+for (adv+lip), and says "all the rates are optimal up to constant factors", which is
+consistent with the note's earlier paraphrase "`Ω(T)` adversarial without a Lipschitz
+cdf" (I did not read the appendix proofs behind Table 1's adversarial entries).
+Because Maran-Restelli prove `Õ(√T)` for the i.i.d.-price case under the *mixed*
+feedback, the bandit-feedback lower bound cannot transfer to that case; whether any
+`T^{2/3}` lower bound holds for oblivious `M_t` under mixed feedback is **open, and this
+note makes no partial progress on it**.
 
-**Honest bottom line on gap 1's original, full-generality ask**: this note
-does **not** deliver a complete matching lower bound. It delivers (a) a
-rigorous proof that the published bound's rate is a *design* artifact, not an
-established necessity (§3–§4); (b) rigorous numerical proof that it is not
-necessary on an explicit, natural subclass (§5); (c) an honest, explained
-counter-example subclass where a naive fix fails (§5.4); and (d) a structurally
-plausible but incomplete sketch for why the FULL adversarial class might still
-force `T^{2/3}` via a mechanism that is qualitatively exactly the "one-shot
-drift through many regions" pattern §5.4 already found hard empirically —
-i.e. **the sketch and the empirical failure mode independently point at the
-same phenomenon**, which this note reads as a meaningful (if informal)
-corroboration, not as a proof.
+**Bottom line for gap 1 (replaces the original "honest bottom line").** This note does
+**not** deliver a lower bound, a partial lower bound, or a valid construction. What it
+delivers on gap 1 is: (a) numerics comparing ETP with the heuristic CR-ETP on specific
+instances (§5), with the caveats in §5; (b) a list of pitfalls that any real construction
+must respect: the static benchmark (`μ̂_T` comparator, Jensen), `M_t∈[0,1]`, monotone `F`,
+and the exact-observation rounds. The question "is `Õ(T^{2/3})` improvable for oblivious
+`M_t` under mixed feedback" remains entirely open.
 
 ---
 
-## 7. What is actually proven vs. what remains open
+## 7. What is proven, tested, retracted, and open (rewritten 2026-09-25)
 
-**Proven, rigorously, in this note:**
-- **Theorem CR-1**: every round, trade or no-trade, gives a fully valid,
-  exact `\mathbb 1(V_t\le x)` observation for every grid point `x` within that
-  round's own played band `[B_t,A_t]` — a genuine, correctly-generalized
-  extension of the source paper's own Proposition 1 (which only handled the
-  special monotone-intersection case OPSR's permanent elimination produces).
-- **Corollary CR-1′**: the resulting coverage-weighted estimator is built from
-  genuinely i.i.d. `\mathrm{Bernoulli}(F(x))` samples (a predictable-selection
-  argument), not a biased or double-counted quantity.
-- **The exact accounting in §4**: ETP's own published proof balances a
-  `\Theta(\kappa)` exploration cost against a `\Theta(T/\sqrt\kappa)`
-  exploitation-residual cost at `\kappa=\Theta(T^{2/3})` — read directly off
-  Appendix D, not inferred — plus an exact, checked numeric identity
-  (`\kappa\cdot J^\star`, confirmed to 5 significant figures against a direct
-  simulation) for the size of the exploration-phase cost on a concrete
-  instance.
-- **§5.2's calibration**: the ETP implementation used throughout reproduces
-  the published `\tilde O(T^{2/3})` rate (fitted slopes `0.64$–$0.68` on the
-  "regular" `\mathrm{Beta}(2,2)` instances, matching `2/3=0.667` closely).
-- **§5.3's comparison**: CR-ETP achieves a genuinely, consistently, and
-  numerically robustly *better* empirical rate (slopes `0.20$–$0.50`) than
-  ETP on an explicit, natural subclass of oblivious sequences (bounded
-  recurrence: constant, periodic oscillation) — a real counterexample to
-  reading the published bound as tight for every oblivious instance.
+The original §7 was headed "What is actually proven vs. what remains open" and listed
+"Proven, rigorously" items that included the withdrawn Corollary CR-1′ and the
+"genuinely, consistently, numerically robustly better empirical rate" of CR-ETP. This is
+the corrected split.
 
-**Explicitly NOT established / left open:**
-- **A general theorem characterizing exactly which oblivious sequences admit
-  sub-`T^{2/3}` regret.** §5.4's "bounded recurrence helps, one-shot drift
-  doesn't" is a numerically-grounded and mechanistically-explained pattern,
-  not a proven, quantified dichotomy (no formal definition of a "recurrence
-  measure" `K` with a proven matching rate `f(K,T)` interpolating the two
-  extremes was derived, despite this note attempting exactly such a
-  derivation partway through and finding the balance calculation genuinely
-  ambiguous once burn-in size, revisit dwell time, and grid resolution are
-  all allowed to interact — reported as a real dead end reached, not silently
-  dropped).
-- **CR-ETP-safe's "never asymptotically worse than ETP" claim is plausible
-  but NOT proven.** On attempting the natural argument ("more valid data can
-  only help"), this note found that ETP's own P1 telescoping step
-  (Appendix D) is a "be-the-leader" induction that holds *because* `\hat F` is
-  literally the same fixed function throughout — swapping in a time-varying
-  `\hat F_t` requires redoing this step (analogous to how the paper's own P2
-  term already handles a time-varying `\hat\mu_t` via a slow-variation
-  argument), which was judged, correctly, as a real additional piece of work
-  and was not completed. The empirical evidence in §5.5 (no visible systematic
-  degradation across 8 tested instances) is offered as suggestive support,
-  explicitly not as a substitute for the missing proof.
-- **§6's lower-bound sketch is exactly that — a sketch.** The scaling
-  calculation is fully worked through and self-consistently reproduces
-  `T^{2/3}`, but the two named technical gaps (the exact testing bound under
-  mixed censored/exact feedback; the forcing-mechanism check under the
-  perturbed, not base, `F`) are not closed. No claim of a proven lower bound
-  is being made.
-- **Gap 2 (adaptive adversary) is untouched**, per the deliberate single-gap
-  scoping decision in §2.
-- **No applied bridge was run this round**, per this project's standing
-  "crack the math first" rule (matching problem 20's own practice).
+**Proven (elementary; re-checked in the referee-correction round):**
+1. **Theorem CR-1** (per-round identity `χ_t(x)=𝟙(V_t≤x)` for `x∈[B_t,A_t]`): correct,
+   trivial, and stated in the source paper. Needs `P(V_t=A_t)=0` when `x=A_t`.
+2. **Corollary CR-1′ (corrected):** the covered samples at a grid point form an i.i.d.
+   `Bernoulli(F(x))` sequence, giving a time-uniform confidence radius in the coverage
+   count. A standard argument; my re-derivation, proof sketch only, not machine-checked and
+   not refereed. **No statement about the law of `F̂_t(x)` given `N_t(x)` is true in general.**
+3. **A toy counterexample** to the withdrawn CR-1′ (exact enumeration, §3).
+4. **Exact burn-in accounting:** each burn-in round contributes `J^\star(\hat\mu_T)` to the
+   regret, and on constant `M_t` the regret is at least `κ_0J^\star` (numbers in §4, §5.3,
+   `p21_referee_arith_checks.py`).
+5. **The static-benchmark fact:** `J^\star` is convex, so a per-round-tracking oracle has
+   static regret `≤0` (§6, flaw 1). Hence the §6 construction cannot force regret.
+
+**Tested numerically (seed counts stated; no proof):**
+1. ETP's regret has local log-log slope about `2/3` on the tested instances (stored, rerun,
+   and the referee's independent implementation agree). On constant `M_t` this is mostly the
+   burn-in floor.
+2. CR-ETP has lower mean regret than ETP on constant and fast-oscillating `M_t` at every
+   tested `T` (ratio at `T=80{,}000`: `3.3`–`5.1` in 12 fresh seeds, `4.5`–`7.8` in the stored
+   6-seed data). Not a counterexample to any claim of the paper; OPSR baseline not run.
+3. The adaptive-stopping bias in CR-ETP's `F̂`, measured in one configuration (§3.1).
+4. Ramp and block8: inconclusive for beta22; CR-ETP worse on beta2020/ramp in all three seed
+   sets; both confounded by the static benchmark (§5.4).
+5. CR-ETP-safe shows no large degradation relative to ETP on the original 6-seed data
+   (not re-run by anyone).
+
+**Retracted in this round (each labelled where it occurred):** "new fully-proven lemma";
+the original Corollary CR-1′; "provably a design artifact"; "rigorous proof" and "rigorous
+numerical proof"; "genuine numerically robust counterexample"; "`5–8×`"; the slope ranges
+`0.39`–`0.50` and `0.20`–`0.50`; the ramp "failure mode" on beta22; the §6 sketch and its
+"independent corroboration"; "Theorem CR-2" (referred to in code docstrings, never proved);
+"broad natural subclass".
+
+**Open / not established:**
+- **A lower bound** for oblivious `M_t` under the mixed feedback: not obtained, no partial
+  result, and the only construction tried is invalid. Whether `Õ(T^{2/3})` is improvable
+  here is fully open.
+- **Any regret upper bound for CR-ETP or CR-ETP-safe.** ETP's `P1` telescoping step is a
+  "be-the-leader" induction that holds because `\hat F` is one fixed function; a
+  time-varying `\hat F_t` (and, per §3.1, an adaptively-stopped one) requires redoing it, and
+  this was not done. (The Appendix D proof itself was not re-derived by the referee or me.)
+- **Which oblivious sequences admit sub-`T^{2/3}` regret.** No theorem, no defined
+  "recurrence" statistic; the original attempt at a balance calculation was reported as a dead
+  end (burn-in size, dwell time and grid resolution interact) and remains so.
+- **The OPSR baseline on constant `M_t`** (and on any sequence covered by Assumption 4).
+- **Gap 2 (adaptive adversary)** is untouched, per §2.
+- **No applied bridge was run**, per the project's "crack the math first" rule.
 
 ---
 
-## 8. Limitations and honest residue
+## 8. Limitations and honest residue (edited 2026-09-25)
 
-- **The numerical comparison uses a modest seed count (`6`–`12` per point) and
-  a moderate `T` range (up to `80{,}000`)**, chosen to keep the full three-sweep
-  run under 12 minutes on this machine (per the project's standing
-  sequential-workflow/RAM-headroom constraint). The fitted log-log slopes,
-  especially for `\mathrm{Beta}(20,20)`/`block8` combinations, show visible
-  noise (e.g. some individual mean-regret values are negative, breaking the
-  slope fit for `beta2020/ramp` entirely) — the *qualitative* pattern
-  (bounded-recurrence helps, drift doesn't) is consistent and robust across
-  both tested `F`'s and replicated on 4 different `M_t` designs, but the
-  *precise* numeric slope values should be read as indicative, not as
-  precision estimates of a true asymptotic exponent.
-- **Only two `F`'s were tested** (`\mathrm{Beta}(2,2)`, a regular bounded-density
-  case, and `\mathrm{Beta}(20,20)`, a concentrated/thinner-tailed case). The
-  paper's own class is fully nonparametric (any cdf on `[0,1]`); this note's
-  numerical evidence does not cover, e.g., discrete or highly irregular `F`.
-- **The regret quantity computed is the paper's own pathwise static regret**
-  (§1's eq. 3–5, using the realized `\hat\mu_T`), which can be, and in this
-  note's own simulations sometimes is, **negative** for a single Monte Carlo
-  path (a well-known, correct feature of external/static regret against a
-  variable comparator sequence — verified directly in this note via an
-  explicit sanity check: an oracle strategy playing the exact true optimum
-  every round gives exactly `0.0` regret, and a trivial always-explore
-  strategy gives regret matching `T\cdot J^\star` to machine precision,
-  confirming the sign convention and implementation are correct).
-- **The "recurrence" language in §5.4/§7 is descriptive, not a formally
-  defined statistic** of the `M_t` sequence — turning it into one (e.g. a
-  precise "number of `\epsilon`-distinct target-price epochs" complexity
-  measure with a proven matching upper *and* lower bound in terms of it) is
-  exactly the kind of clean general theorem this note explicitly could not
-  close (see §7) and is the most natural next step for a second attempt.
-- **CR-ETP's implementation keeps `\hat F_t(x)` at a coarse `\lceil\sqrt T
-  \rceil`-point grid**, identical to ETP's own action grid, for a fair,
-  apples-to-apples comparison; a finer or adaptively-refined grid was not
-  explored and might change the numeric constants (unlikely to change the
-  qualitative bounded-recurrence-vs-drift finding, since that finding is about
-  *revisitation*, not grid resolution, but not checked).
+- **Seed counts and horizon.** `6` seeds per point (stored sweeps), `12` (calibration,
+  rerun, referee), `T` up to `80{,}000`, chosen to keep runs short on this machine. CR-ETP
+  regret is heavy-tailed on ramp and block8 (CR-ETP per-seed range `-580` to `+1664` at `T=80000` across the ramp and block8 rows),
+  means straddle zero on Beta(20,20) block8/ramp, and slopes there are unstable (e.g. ETP
+  on beta2020/block8: `0.522`, `0.270`, `0.087` across three runs). Fitted slopes are
+  finite-`T` local slopes, not exponents. The original sentence "the qualitative pattern
+  (bounded-recurrence helps, drift doesn't) is consistent and robust across both tested `F`'s
+  and replicated on 4 different `M_t` designs" is **withdrawn**: "helps" holds on constant
+  and fast_osc only, and "drift doesn't" is inconclusive for beta22.
+- **Only two `F`'s were tested** (`Beta(2,2)` and `Beta(20,20)`), both continuous and
+  smooth. The paper's class is fully nonparametric; CR-1 additionally needs
+  `P(V_t=A_t)=0`, which fails for atomic `F`.
+- **The regret quantity is the paper's pathwise static regret** (§1, eq. 3–5, realized
+  `\hat\mu_T`), computed exactly from `F` (not from realized `V_t`). It can be negative for
+  a single path, and it is very weak against a tracking policy on non-constant `M_t`
+  (tracking oracle: `-4815`, `-10729` on the ramp; `-9204`, `-19499` on fast_osc, at
+  `T=80000`, Beta(2,2) and Beta(20,20)). *(Correction 2026-09-25: the original text said an
+  oracle playing the exact true optimum every round gives exactly `0.0` regret. That holds
+  for constant `M_t` or a fixed optimum at `\hat\mu_T`; a per-round-tracking oracle has regret
+  `≤0`, strictly negative for non-constant `M_t`. The always-explore identity
+  `T·J^\star=435.095` at `T=5000` is now reproduced by `p21_referee_arith_checks.py`; the
+  original check had no committed script.)*
+- **"Recurrence" is descriptive, not a defined statistic.** Turning it into one with proven
+  matching upper and lower bounds is the natural next step and is not done.
+- **CR-ETP uses the same coarse `\lceil\sqrt T\rceil`-point grid as ETP.** A finer or
+  adaptively refined grid was not explored.
+- **Sources.** Only the arXiv v1 HTML of the source paper was read (not the PMLR/COLT
+  camera-ready). Cesa-Bianchi et al. were read as an arXiv v2 PDF for theorem statements and
+  proof sketches only; Kleinberg (2004) was not read.
+- **Referee coverage.** See the referee section: CR-ETP-safe (§5.5), the Appendix D
+  extraction, block8 and Beta(20,20) calibration rows were not independently checked by the
+  referee; the safe variant and Appendix D were not checked by me either.
 
 ---
 
@@ -636,17 +927,25 @@ corroboration, not as a proof.
 
 ```
 cd research/problem21_adversarial_market_making_tp23
-python p21_sweep_calibration.py   # confirms ETP's implementation matches Theorem 5 (~2 min)
-python p21_sweep_comparison.py    # ETP vs CR-ETP (small burn-in), all 8 instances (~5 min)
-python p21_sweep_safe.py          # ETP vs CR-ETP-safe (ETP's own burn-in) (~4.5 min)
-python p21_chart.py               # regenerates the summary PNG from the JSON above
+python p21_sweep_calibration.py   # ETP calibration (~2 min)
+python p21_sweep_comparison.py    # ETP vs CR-ETP (small burn-in), 8 instances, 6 seeds (~5 min)
+python p21_sweep_safe.py          # ETP vs CR-ETP-safe, 6 seeds (~4.5 min)
+python p21_chart.py               # regenerates the summary PNG from the stored 6-seed JSON
+
+# added 2026-09-25 (referee-correction round); run ONE python process at a time on this machine
+python p21_referee_rerun.py           # constant/fast_osc/ramp, 12 disjoint seeds, per-seed output (~7.5 min)
+python p21_referee_rerun.py block8    # block8 only -> results/p21_referee_rerun_block8.json (~2.2 min)
+python p21_referee_bias_check.py      # toy enumeration + adaptive-stopping bias measurement, 300 seeds
+python p21_referee_arith_checks.py    # deterministic arithmetic: kappa, J*, floors, Jensen tracking oracle, sec-6 construction
 ```
 
-All outputs land in `research/problem21_adversarial_market_making_tp23/results/*.json`,
-committed alongside this note, plus
-`research/problem21_etp_vs_cretp_2026-09-24.png`. The source paper
-(arXiv:2605.19584) was fetched once (HTML source, `~84,000` characters of
-extracted text with inline LaTeX preserved) and quoted directly in §1; no
-numbers in §1 are transcribed from the survey document, all are read from the
-primary source text, cross-checked against the exact proof structure in
-Appendix D.
+All outputs land in `research/problem21_adversarial_market_making_tp23/results/*.json`
+(original: `p21_calibration.json`, `p21_comparison.json`, `p21_safe_comparison.json`, none
+overwritten; added: `p21_referee_rerun.json`, `p21_referee_rerun_block8.json`,
+`p21_referee_bias_check.json`, `p21_referee_arith_checks.json`), committed alongside this
+note, plus `research/problem21_etp_vs_cretp_2026-09-24.png`. The `block8` command-line option
+was added to `p21_referee_rerun.py` after its default run; the default behaviour is
+unchanged. The source paper (arXiv:2605.19584v1) was fetched and quoted in §1; on
+2026-09-25 the CR-1 sentence, Proposition 1's scope, Assumption 4, Theorem 2, Theorem 5 and
+the "drawbacks" sentence were re-checked against the arXiv HTML text, and the bylines of
+both cited papers against the arXiv API (`export.arxiv.org/api/query`).

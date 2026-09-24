@@ -9,10 +9,17 @@ Algorithms under test:
                    updated EVERY round (not frozen after a one-shot exploration
                    phase), using the fact -- proved in p21 Lemma CR-1 (see the note) --
                    that for any grid point x with x in [B_t,A_t], BOTH a trade and a
-                   no-trade round give a fully valid, unbiased indicator 1(V_t<=x),
-                   not just no-trade rounds (a direct generalization of the paper's
-                   own Proposition 1, which only handles the special monotonic-
-                   intersection case that OPSR's permanent elimination produces).
+                   no-trade round give a fully valid indicator 1(V_t<=x), not just
+                   no-trade rounds. [CORRECTION 2026-09-25, independent referee round:
+                   this per-round identity is stated verbatim in the source paper's own
+                   text just before its Proposition 1 ("If x in [B_t,A_t], then
+                   {V_t^clip <= x} corresponds to {V_t <= x}, whichever the value of
+                   V_t"), so it is NOT a new lemma and not a generalization the authors
+                   lacked. The paper's Prop. 1 is restricted to the monotone intersection
+                   only because its estimator divides by t rather than by a coverage
+                   count. Also: because the band depends on past F-hat, F-hat_t(x) is an
+                   ADAPTIVELY-STOPPED mean and is not, conditionally on N_t(x), a mean of
+                   N_t(x) iid draws; see the note's corrected Corollary CR-1'.]
 Both use the same sqrt(T)-sized decision grid A as the paper's own OPSR/ETP.
 """
 import numpy as np
@@ -68,16 +75,18 @@ def cr_etp(cdf, sampler, M, rng, kappa0=None, safe_kappa=False):
 
     kappa0 controls the burn-in length:
       - if safe_kappa=True (CR-ETP-safe): kappa0 defaults to ETP's OWN T^(2/3)
-        burn-in -- the monotonicity argument in the note (Theorem CR-2) shows
-        this variant can never do asymptotically worse than plain ETP, since
-        every grid point's post-burn-in F-hat is an average over a WEAKLY
-        LARGER valid sample than the frozen kappa0-sample estimate ETP itself
-        would use.
+        burn-in. [CORRECTION 2026-09-25: an earlier version of this docstring said a
+        "monotonicity argument (Theorem CR-2)" shows this variant can never do
+        asymptotically worse than plain ETP. That was WRONG: no such theorem exists
+        in the note; ETP's P1 telescoping step assumes a frozen F-hat and was not
+        redone for a time-varying F-hat_t. The "never worse" property is only an
+        empirical observation on the tested instances.]
       - else (CR-ETP, the aggressive/uncapped test): kappa0 defaults to a much
         smaller ceil(sqrt(T)) burn-in, to test whether continual refinement can
-        substitute for most of ETP's long burn-in (it can, on returning/
-        oscillating oblivious sequences; it cannot on one-shot drift such as a
-        ramp -- see the note's Experiment 2)."""
+        substitute for most of ETP's long burn-in. Observed numerically (12-seed
+        rerun, see the note's corrections): lower mean regret than ETP on constant
+        and fast-oscillating M_t; on the one-shot ramp the evidence is mixed and
+        heavy-tailed. No regret upper bound is proved for either CR-ETP variant."""
     T = len(M)
     A_grid = _grid(T)
     N1 = len(A_grid)

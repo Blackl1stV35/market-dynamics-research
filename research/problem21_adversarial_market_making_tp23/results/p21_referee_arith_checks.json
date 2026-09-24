@@ -1,0 +1,77 @@
+{
+ "kappa_ETP_T80000": {
+  "kappa": 4297,
+  "fraction_of_horizon": 0.0537125
+ },
+ "kappa_ETP_T1000000": {
+  "kappa": 24615,
+  "fraction_of_horizon": 0.024615
+ },
+ "Jstar_0.5_beta22": 0.087019052484,
+ "constantM_floor_T80000_beta22": {
+  "ETP_burnin_floor_kappa_Jstar": 373.920868523748,
+  "CR_ETP_burnin_floor_ceil_sqrtT_Jstar": 24.626391852972002,
+  "kappa_ETP": 4297,
+  "kappa0_CR": 283
+ },
+ "Jstar_0.5_beta2020": 0.026947101657552597,
+ "constantM_floor_T80000_beta2020": {
+  "ETP_burnin_floor_kappa_Jstar": 115.79169582250351,
+  "CR_ETP_burnin_floor_ceil_sqrtT_Jstar": 7.626029769087385,
+  "kappa_ETP": 4297,
+  "kappa0_CR": 283
+ },
+ "always_explore_T5000_beta22": {
+  "realized_sum_J": 0.0,
+  "regret": 435.09526242000004,
+  "T_times_Jstar": 435.09526242000004
+ },
+ "tracking_oracle_static_regret_beta22_ramp_T80000": {
+  "static_benchmark": 6961.524198720001,
+  "tracking_oracle_total": 11776.280056797874,
+  "oracle_static_regret": -4814.755858077873
+ },
+ "tracking_oracle_static_regret_beta22_fast_osc_T80000": {
+  "static_benchmark": 6961.52419872,
+  "tracking_oracle_total": 16165.212725390626,
+  "oracle_static_regret": -9203.688526670627
+ },
+ "tracking_oracle_static_regret_beta22_constant_T80000": {
+  "static_benchmark": 6961.524198720001,
+  "tracking_oracle_total": 6961.524198720001,
+  "oracle_static_regret": 0.0
+ },
+ "tracking_oracle_static_regret_beta2020_ramp_T80000": {
+  "static_benchmark": 2155.768132604208,
+  "tracking_oracle_total": 12885.088620774428,
+  "oracle_static_regret": -10729.32048817022
+ },
+ "tracking_oracle_static_regret_beta2020_fast_osc_T80000": {
+  "static_benchmark": 2155.768132604208,
+  "tracking_oracle_total": 21654.339048942493,
+  "oracle_static_regret": -19498.570916338285
+ },
+ "tracking_oracle_static_regret_beta2020_constant_T80000": {
+  "static_benchmark": 2155.768132604208,
+  "tracking_oracle_total": 2155.7681326042075,
+  "oracle_static_regret": 4.547473508864641e-13
+ },
+ "sec6_construction_K10": {
+  "mu_min": 0.1,
+  "mu_max": 1.9,
+  "share_epochs_mu_gt_1": 0.5,
+  "grand_mean_mu_hat_T": 1.0
+ },
+ "sec6_construction_K20": {
+  "mu_min": 0.05,
+  "mu_max": 1.95,
+  "share_epochs_mu_gt_1": 0.5,
+  "grand_mean_mu_hat_T": 1.0000000000000002
+ },
+ "sec6_construction_K100": {
+  "mu_min": 0.01,
+  "mu_max": 1.99,
+  "share_epochs_mu_gt_1": 0.5,
+  "grand_mean_mu_hat_T": 1.0
+ }
+}

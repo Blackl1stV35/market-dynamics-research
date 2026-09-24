@@ -1,9 +1,10 @@
 """
 Head-to-head: ETP vs CR-ETP-safe (same T^(2/3) burn-in as ETP, but continues
-refining F-hat afterward instead of freezing it). Tests the monotonicity claim
-(Theorem CR-2: CR-ETP-safe's worst-case rate is never worse than ETP's) and
-whether it strictly improves on returning/oscillating oblivious sequences while
-matching (not improving on) ETP on the one-shot-drift ramp instance.
+refining F-hat afterward instead of freezing it). Empirically probes whether it is
+ever visibly worse than ETP and whether it improves on returning/oscillating
+oblivious sequences. [CORRECTION 2026-09-25: an earlier version of this docstring
+called the "never worse" property "Theorem CR-2". No such theorem is proved in the
+note; it is an empirical observation only.]
 """
 import json
 import time
