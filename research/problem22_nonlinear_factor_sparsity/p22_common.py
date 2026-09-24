@@ -2,7 +2,7 @@
 Shared simulation utilities for problem 22 (nonlinear/autoencoder analogue of the PCA
 sparse-weak-factor near-sparsity preservation theorem).
 
-DGP: exactly the Uematsu & Yamagata (arXiv:2305.05934) sparse weak factor model,
+DGP: exactly the Wei & Zhang (arXiv:2305.05934) sparse weak factor model,
 specialized to r=2 factors:
 
     X_it = lambda0_i1 * F0_t1 + lambda0_i2 * F0_t2 + e_it,   i=1..N, t=1..T
@@ -21,7 +21,7 @@ import numpy as np
 
 def make_supports(N, alpha1, alpha2, rng):
     """Random supports of size ~N^alpha1, ~N^alpha2 (independent uniform subsets of
-    {0,...,N-1}, allowed to overlap -- Uematsu-Yamagata's Assumption 2 does not require
+    {0,...,N-1}, allowed to overlap -- Wei-Zhang's Assumption 2 does not require
     disjoint supports, and overlap is the more generic/realistic case)."""
     n1 = max(2, int(round(N ** alpha1)))
     n2 = max(2, int(round(N ** alpha2)))
@@ -52,7 +52,7 @@ def simulate_dgp(N, T, alpha1, alpha2, sigma_e, seed):
 
 
 def pca_estimate(X, r=2):
-    """Standard PC estimator per Bai-Ng / Uematsu-Yamagata convention:
+    """Standard PC estimator per Bai-Ng / Wei-Zhang convention:
     Ftilde = sqrt(T) * (top-r eigenvectors of X'X/(N*T)), in decreasing eigenvalue order;
     Lambda_tilde = X @ Ftilde / T.
     Returns Ftilde (T,r), Lambda_tilde (N,r), eigenvalues (r,) of X'X/(N*T)."""
@@ -68,7 +68,7 @@ def pca_estimate(X, r=2):
 
 
 def rotation_Q(Ftilde, F0):
-    """Q = T^{-1} Ftilde' F0, exactly as defined in Uematsu-Yamagata Section 3.2."""
+    """Q = T^{-1} Ftilde' F0, exactly as defined in Wei-Zhang Section 3.2."""
     T = Ftilde.shape[0]
     return (Ftilde.T @ F0) / T
 
@@ -103,7 +103,7 @@ def align_and_orient(Ftilde, F0):
 def contamination_stat(loadings, supp_weak_idx_set, supp_strong_only_idx, true_lambda1_strong):
     """Median |loading on the weak-factor readout| for stocks that are ON the strong
     support but OFF the weak support (i.e. true weak loading is exactly zero). This is
-    the direct empirical readout of Uematsu-Yamagata's own diagnostic quantity
+    the direct empirical readout of Wei-Zhang's own diagnostic quantity
     (their Remark discussing lambda*_{i2} = Q_21 lambda0_{i1} + Q_22 lambda0_{i2}):
     on this specific set of stocks lambda0_{i2}=0, so any systematic nonzero reading is
     contamination from factor 1, not signal."""

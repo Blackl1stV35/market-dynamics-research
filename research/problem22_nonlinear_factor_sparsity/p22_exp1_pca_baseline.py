@@ -1,5 +1,5 @@
 """
-Experiment 1 (baseline / sanity check): replicate Uematsu-Yamagata's Proposition 3.2 on
+Experiment 1 (baseline / sanity check): replicate Wei-Zhang's Proposition 3.2 on
 synthetic data -- confirm PCA's rotation matrix Q is (near-)upper-triangular, i.e. the
 strong-into-weak contamination entry Q_21 shrinks at rate ~ N^{alpha2-alpha1} = N^{-zeta}
 as N grows, while Q_12 (weak-into-strong) stays O(1). Also directly checks the sparsity

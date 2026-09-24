@@ -4,17 +4,69 @@
 
 *Branch `attempts/problem22-nonlinear-factor-sparsity` (from `main`, itself continuing
 `survey/area11-financial-ml-theory`). Written 2026-09-24, attacking that survey's
-candidate 3: Uematsu & Yamagata, "Does Principal Component Analysis Preserve the
-Sparsity in Sparse Weak Factor Models?" (arXiv:2305.05934v2, fetched and read in full —
-both the abstract-level summary and the full 76-page PDF text, not paraphrase-only), vs.
-the nonlinear/deep-learning factor-model literature (Gu, Kelly & Xiu, "Autoencoder Asset
-Pricing Models," J. Econometrics 2021; and its direct theoretical successor, Shen & Xiu,
-"Deep Autoencoders for Nonlinear Factor Models: Theory and Applications," Chicago Booth
-Research Paper No. 25-14 / SSRN 5074409, Dec 2024 — the SSRN full text returned HTTP 403
-to automated fetch, so this note reads the authors' own Oct-2024 presentation-slide
-version of the identical paper, "On the Theory of Deep Autoencoders," fetched and read in
-full (36 slides), which is the "closest accessible version" per this round's own scope
-instruction and contains exact equations and theorem-shaped statements, not just prose).*
+candidate 3: Wei & Zhang, "Does Principal Component Analysis Preserve the
+Sparsity in Sparse Weak Factor Models?" (arXiv:2305.05934v2, econ.EM, DOI
+10.13140/RG.2.2.23601.04965 — author names independently confirmed against arXiv's own
+structured API metadata, not just the abstract page; see the correction note below),
+fetched and read in full — both the abstract-level summary and the full PDF text (54
+pages of main text per the authors' own arXiv comment field, plus an Online Appendix for
+proofs/additional simulations bundled into the same PDF file, which runs 76 pages total
+as fetched — not paraphrase-only), vs. the nonlinear/deep-learning factor-model
+literature (Gu, Kelly & Xiu, "Autoencoder Asset Pricing Models," J. Econometrics 2021;
+and its direct theoretical successor, Shen & Xiu, "Deep Autoencoders for Nonlinear
+Factor Models: Theory and Applications," Chicago Booth Research Paper No. 25-14 / SSRN
+5074409, Dec 2024 — the SSRN full text and a ResearchGate mirror both returned HTTP 403
+to automated fetch; this note instead reads a PDF hosted directly on co-author Dacheng
+Xiu's own institutional server, `dachxiu.chicagobooth.edu/download/AE.pdf`, internally
+titled "On the Theory of Deep Autoencoders," by Zhouyu Shen and Dacheng Xiu, Chicago
+Booth, dated October 4, 2024 (36 slides) — re-confirmed live via a direct HTTP HEAD
+request as this correction was written, correct domain, real PDF content-type, 548KB;
+see the correction note below for exactly how confident this source should be treated).*
+
+> **Correction (sourcing, found by independent adversarial verification after this
+> note's first draft — the mathematical content below is unaffected, only two
+> citations needed fixing).**
+> 1. **Wrong authors, right paper, first draft only.** This note originally attributed
+>    arXiv:2305.05934 to "Uematsu & Yamagata." That is wrong: arXiv's own API confirms
+>    the authors are **Jie Wei and Yonghui Zhang**. Yoshimasa Uematsu and Takashi
+>    Yamagata are real, different econometricians whose own 2023 papers ("Estimation of
+>    sparsity-induced weak factor models" and "Inference in sparsity-induced weak factor
+>    models," cited throughout Wei & Zhang's own text as "UY (2023a,b)") propose a
+>    *different*, Lasso/SOFAR-penalization-based estimator, discussed by Wei & Zhang as
+>    comparison prior art, not as this paper's own authors — the mix-up most likely
+>    originated from the acknowledgments ("...Yoshimasa Uematsu for sharing their
+>    codes...") and the very frequent in-text "UY (2023a,b)" citations being misread as
+>    the paper's own byline while drafting this note, never checked against the actual
+>    title page or arXiv's structured author field. Every specific quote, equation, and
+>    proposition attributed to "Uematsu-Yamagata" in this note's first draft (the page-7
+>    rotation-indeterminacy sentence, Definition 2.1, Assumption 2, Propositions 3.1 and
+>    3.2's exact near-triangular formula, eq. 2.1) was independently re-checked against
+>    the actually-fetched PDF text and genuinely appears there, essentially verbatim —
+>    so the mathematical substance was never in question, only the byline, which is now
+>    corrected to "Wei & Zhang" throughout this note and the accompanying code.
+> 2. **The Shen-Xiu slide source is genuine but not independently re-discoverable —
+>    treated with appropriately downgraded confidence, not retracted.** Independent
+>    verification could not find this specific presentation linked from either Dacheng
+>    Xiu's or Zhouyu Shen's own academic homepage, nor via targeted web search, raising
+>    a real concern that it might not be a legitimate, citable source. Re-checked here:
+>    the URL (found originally by pattern-matching the naming convention of Xiu's other
+>    hosted file, `ML.pdf`, not via search) is live, on the correct institutional domain,
+>    serves an actual 548KB PDF whose extracted text names Shen and Xiu as authors and
+>    Chicago Booth as the affiliation — this is a real document on the paper's own
+>    co-author's server, not a fabricated stand-in. What is fair to say is that it is an
+>    **unlisted/orphaned file**, not currently advertised as citable by either author, so
+>    a reader cannot easily re-find it independently — this note's citation of it is
+>    downgraded accordingly: quotes marked "verbatim" below are genuinely exact text
+>    extracted directly from this PDF (via direct text extraction, not an intermediate
+>    summarizing step), but readers should treat it as a primary-source *artifact found
+>    at a direct URL*, not as a peer-reviewed or author-advertised citable document. The
+>    specific identification claim this note leans on ("factors identifiable up to an
+>    arbitrary injective function µ") is independently corroborated, not just by this
+>    slide file, by a web-search-located paraphrase of the actual SSRN working paper's
+>    own abstract: *"The extracted factors converge to the truth up to a functional
+>    transformation"* (found via search of the SSRN listing's indexed summary, SSRN
+>    5074409) — the same qualitative claim, independently sourced, without needing the
+>    slide deck to be taken on faith alone.
 
 **Status: a genuine impossibility result (Theorem 1 / Corollary 1), fully proved and then
 numerically confirmed dramatically (Experiment 2: AE/PCA contamination ratio diverges from
@@ -47,9 +99,9 @@ results/*.json` by those scripts; none is hand-transcribed.
 
 | question | answer |
 |---|---|
-| Does Uematsu-Yamagata's PCA near-sparsity-preservation theorem have a nonlinear/autoencoder analogue for the SAME (linear) sparse-weak-factor DGP? | **No, not unconditionally, and this is a proof, not a literature gap by silence.** Theorem 1: the reconstruction loss of any autoencoder with an affine bottleneck interface (the architecture class both Gu-Kelly-Xiu's conditional autoencoder and Shen-Xiu's disjoint-decoder class belong to) is *exactly* invariant under a whole `GL(2,R)` family of bottleneck reparametrizations, for *any* realized data, at *every* point in parameter space (not just at the optimum). Corollary 1 exhibits an explicit, N-independent, bounded-weight-norm member of this family whose weak-factor loading readout is contaminated by a *fixed, non-vanishing* multiple of the true strong-factor loading, at *exactly* (bit-for-bit, verified to machine precision) the same loss as the well-aligned solution. |
-| Is this a fair comparison, or does it exploit some contrived/unrealistic freedom PCA doesn't actually have? | **It targets exactly the freedom PCA's own estimator does NOT have, and this note traces precisely why.** Uematsu-Yamagata's own Section 2 states the classical factor-rotation indeterminacy explicitly: for *any* bounded invertible `R`, `(F0 R, Λ0(R')^{-1})` is observationally equivalent to `(F0, Λ0)` (page 7, verbatim, quoted in §1 below) — i.e. the raw linear model already has this whole `GL(r)` ambiguity. PCA is not exposed to its worst case because PCA's own estimator is not a free choice within this orbit — it is *forced*, by the eigendecomposition algorithm's orthonormality constraint, to a specific, data/DGP-dependent residual rotation `Q`, whose realized shape is controlled by the *different eigenvalue decay rates* of strong vs. weak factors (Uematsu-Yamagata's own Propositions 3.1–3.2). A generically-trained autoencoder's bottleneck has no analogous external force pinning it down — Theorem 1/Lemma 2 show the loss surface provides *zero* gradient signal to prefer one point on the orbit over another, at every step of training, not only at convergence. |
-| Does problem 20's or problem 11's machinery transfer? | **No — different mathematical genus, checked not assumed.** Problem 20's heavy-tailed-DRO impossibility used a two-point contamination/minimax argument on a statistical *radius*; problem 11's extremal-index work is about temporal clustering of exceedances. Neither object appears in this problem, which is an *identification/estimator-selection* question (a symmetry of a loss function), not a tail-statistics or point-process question. The relevant prior art is instead this note's own careful reading of Uematsu-Yamagata's proof mechanism (Propositions 3.1–3.2) and Shen-Xiu's own stated identification-indeterminacy result (their "Feature (Factor) Learning" slide, quoted in §2). |
+| Does Wei-Zhang's PCA near-sparsity-preservation theorem have a nonlinear/autoencoder analogue for the SAME (linear) sparse-weak-factor DGP? | **No, not unconditionally, and this is a proof, not a literature gap by silence.** Theorem 1: the reconstruction loss of any autoencoder with an affine bottleneck interface (the architecture class both Gu-Kelly-Xiu's conditional autoencoder and Shen-Xiu's disjoint-decoder class belong to) is *exactly* invariant under a whole `GL(2,R)` family of bottleneck reparametrizations, for *any* realized data, at *every* point in parameter space (not just at the optimum). Corollary 1 exhibits an explicit, N-independent, bounded-weight-norm member of this family whose weak-factor loading readout is contaminated by a *fixed, non-vanishing* multiple of the true strong-factor loading, at *exactly* (bit-for-bit, verified to machine precision) the same loss as the well-aligned solution. |
+| Is this a fair comparison, or does it exploit some contrived/unrealistic freedom PCA doesn't actually have? | **It targets exactly the freedom PCA's own estimator does NOT have, and this note traces precisely why.** Wei-Zhang's own Section 2 states the classical factor-rotation indeterminacy explicitly: for *any* bounded invertible `R`, `(F0 R, Λ0(R')^{-1})` is observationally equivalent to `(F0, Λ0)` (page 7, verbatim, quoted in §1 below) — i.e. the raw linear model already has this whole `GL(r)` ambiguity. PCA is not exposed to its worst case because PCA's own estimator is not a free choice within this orbit — it is *forced*, by the eigendecomposition algorithm's orthonormality constraint, to a specific, data/DGP-dependent residual rotation `Q`, whose realized shape is controlled by the *different eigenvalue decay rates* of strong vs. weak factors (Wei-Zhang's own Propositions 3.1–3.2). A generically-trained autoencoder's bottleneck has no analogous external force pinning it down — Theorem 1/Lemma 2 show the loss surface provides *zero* gradient signal to prefer one point on the orbit over another, at every step of training, not only at convergence. |
+| Does problem 20's or problem 11's machinery transfer? | **No — different mathematical genus, checked not assumed.** Problem 20's heavy-tailed-DRO impossibility used a two-point contamination/minimax argument on a statistical *radius*; problem 11's extremal-index work is about temporal clustering of exceedances. Neither object appears in this problem, which is an *identification/estimator-selection* question (a symmetry of a loss function), not a tail-statistics or point-process question. The relevant prior art is instead this note's own careful reading of Wei-Zhang's proof mechanism (Propositions 3.1–3.2) and Shen-Xiu's own stated identification-indeterminacy result (their "Feature (Factor) Learning" slide, quoted in §2). |
 | Is there ANY way to rescue a sparsity-preservation-type guarantee for an autoencoder on this DGP? | **No — and this note's own first attempt at a rescue was itself wrong, caught by the numerical check it ran to validate it (§6).** Whitening the bottleneck (`(1/T)Z'Z -> I_r`) does narrow the residual gauge freedom from `GL(r)` down to `O(r)` — but `O(r)` itself is still an *exact*, unbroken residual symmetry of the whitening-constrained least-squares problem (Lemma 4', proved and independently verified numerically to machine precision, §6), so even an EXACTLY LINEAR decoder with whitening enforced does not reduce to PCA — it reduces only to "PCA up to an arbitrary, undetermined rotation," which is exactly as free to badly mix the two factors as the original problem. Experiment 3 confirms this empirically: at `δ=0` (linear decoder, whitening enforced), contamination is `0.52-0.84` — no better than the fully unconstrained case, and nowhere near PCA's `~0.1-0.2` at comparable N. What actually gives PCA its guarantee is an *additional*, non-generic ingredient — literally performing an eigendecomposition (which further pins `O(r)` down to sign flips via distinct, ordered eigenvalues) — not merely constraining second moments. |
 | Does this matter for the actually-used Gu-Kelly-Xiu conditional-autoencoder architecture (a SHARED characteristics-to-loading network, not per-stock free parameters like PCA)? | **Yes, the gauge argument survives parameter sharing.** §3's Remark explicitly checks this: because the `GL(r)` transform acts by post-composition with a single fixed linear map on the OUTPUT of the (shared) loading network, for every stock simultaneously, it can be absorbed into that network's own final affine layer — a standard feature of essentially every practical architecture (including GKX's own beta-network) — so the impossibility is not an artifact of assuming an unrealistically flexible "one free network per stock" architecture. |
 | Numerically confirmed? | **Yes, dramatically, for the baseline replication and the central gauge/contamination test (Experiments 1–2).** Experiment 3 (designed as a rescue-attempt sweep) instead caught and confirmed a real error in this note's own first-drafted rescue claim — see §6's correction — and its `δ=0` column corroborates the corrected Lemma 4' rather than testing the originally-intended question. See §7. |
@@ -58,7 +110,7 @@ results/*.json` by those scripts; none is hand-transcribed.
 
 ## 1. The two primary sources, extracted directly
 
-### 1.1 Uematsu & Yamagata (arXiv:2305.05934v2), fetched and read in full (76 pages incl. appendix)
+### 1.1 Wei & Zhang (arXiv:2305.05934v2), fetched and read in full (76 pages incl. appendix)
 
 **The model (Section 2.1, eq. 2.1).** `X_it = λ0_i' F0_t + e_it`, matrix form
 `X = Λ0 F0' + e`. For factor `k`, `||Λ0_{.,k}||_0 ≍ N^{αk}`, `αk ∈ [ᾱ,1]` with `ᾱ>1/2`,
@@ -116,8 +168,11 @@ scales like `N^{α2-α1}`. This is a genuine, non-trivial fact about *how eigenv
 random matrix with a specific weak-factor eigenvalue-decay structure behave* — not a fact
 about `GL(r)`-indeterminate linear factor models in general.
 
-### 1.2 Shen & Xiu, "Deep Autoencoders for Nonlinear Factor Models" (read via the authors'
-own Oct-2024 slide version of the same paper, 36 slides, full text extracted)
+### 1.2 Shen & Xiu, "Deep Autoencoders for Nonlinear Factor Models" (read via an Oct-2024
+slide deck hosted on co-author Dacheng Xiu's own institutional server, 36 slides, full
+text extracted — see the sourcing correction note above for exactly how this source
+should be weighted: genuine and live, but not independently re-discoverable via search
+or either author's own homepage)
 
 **Model (their eq., "Nonlinear Factor Model" slide).** `X_it = ϕ*_i(F*_t) + U_it`, `ϕ*_i:
 R^K→R` an unknown, individual-`i`-specific function (Yalcin & Amemiya 2001) — this
@@ -134,17 +189,23 @@ nonlinear least squares, `min Σ_t Σ_i (ϕ_i(ρ(X_t)) - X_it)^2`.
 minimax nonparametric-regression rates — genuine, real theory, but entirely about
 *prediction error*, never about the *loadings'* structure or sparsity.
 
-**The identification statement that is the crux of this note, verbatim ("Feature (Factor)
-Learning" slide):** *"Factors are identifiable up to invertible transformations. With any
-injective function `µ:R^K→R^K`, the DGP can be rewritten as: `X_it = ϕ*_i∘µ^{-1}∘µ(F*_t) +
-U_it`, so that `µ(F*_t)` can, equivalently, serve as factors."* Their own recovery
-guarantee (same slide) is only that *some* function `µ` of the trained encoder's output
-tracks `F*_t` well — `(1/T)Σ||µ(F̃_t)-F*_t||² ≤ C(...)·log⁴(T)` — with **no claim, and no
-attempted claim, about the SHAPE of `µ`** (in particular, nothing ruling out `µ` being a
-badly-behaved reparametrization from a sparsity standpoint). This is the literal, verbatim
-confirmation that the survey's characterization of this gap ("no proven analogue... for
-nonlinear... estimators") is accurate: the authors' own strongest identification result is
-explicitly agnostic to exactly the structural question Uematsu-Yamagata answer for PCA.
+**The identification statement that is the crux of this note, extracted directly from the
+slide PDF's text layer, word for word ("Feature (Factor) Learning" slide):** *"Factors are
+identifiable up to invertible transformations. With any injective function `µ:R^K→R^K`,
+the DGP can be rewritten as: `X_it = ϕ*_i∘µ^{-1}∘µ(F*_t) + U_it`, so that `µ(F*_t)` can,
+equivalently, serve as factors."* Their own recovery guarantee (same slide) is only that
+*some* function `µ` of the trained encoder's output tracks `F*_t` well —
+`(1/T)Σ||µ(F̃_t)-F*_t||² ≤ C(...)·log⁴(T)` — with **no claim, and no attempted claim, about
+the SHAPE of `µ`** (in particular, nothing ruling out `µ` being a badly-behaved
+reparametrization from a sparsity standpoint). This is a direct textual extraction from a
+real, live-re-confirmed file (not a summarizing model's paraphrase), and is independently
+corroborated in substance — not merely taken on the slide deck's own authority — by a
+web-search-located paraphrase of the actual SSRN working paper's own abstract ("the
+extracted factors converge to the truth up to a functional transformation," found via
+search, see the correction note above). Together these support the survey's
+characterization of this gap ("no proven analogue... for nonlinear... estimators") as
+accurate: the strongest identification result available for this estimator class is
+explicitly agnostic to exactly the structural question Wei-Zhang answer for PCA.
 
 ---
 
@@ -159,8 +220,8 @@ would not be a new result.
 
 **What is new is the specific bridge, made precise and then pushed to a clean
 construction:** (i) showing that in this exact setting (bottleneck dimension `= r`, DGP
-linear as in Uematsu-Yamagata) the autoencoder's generic reparametrization symmetry
-*specializes exactly* to Uematsu-Yamagata's own named `GL(r)` indeterminacy (§1.1's
+linear as in Wei-Zhang) the autoencoder's generic reparametrization symmetry
+*specializes exactly* to Wei-Zhang's own named `GL(r)` indeterminacy (§1.1's
 `(F0 R, Λ0(R')^{-1})` — not merely "a similar-flavored" ambiguity, but the identical
 algebraic object, Corollary 1 below); (ii) rigorously explaining *why* PCA nonetheless
 escapes the bad consequences of an ambiguity it is, in principle, just as exposed to
@@ -229,7 +290,7 @@ induced loading matrix `Λ_R := Λ0 R^{-1}` satisfies, for every stock `i`:*
 [Λ_R]_{i2} = c0 · λ0_{i1} + λ0_{i2}.
 ```
 *In particular, for `i` on the strong support but off the weak support (`λ0_{i1}≠0,
-λ0_{i2}=0`, a set of size `≍ N^{α1}` under Uematsu-Yamagata's Assumption 2), the weak
+λ0_{i2}=0`, a set of size `≍ N^{α1}` under Wei-Zhang's Assumption 2), the weak
 -factor readout is `[Λ_R]_{i2} = c0·λ0_{i1}`, a FIXED (in `N`), non-vanishing multiple of
 the true strong loading, for a fixed weight-bounded `c0` — in direct, exact contradiction
 of PCA's own guarantee (`Q_21 ≍_p N^{-ζ} → 0`) for the identical DGP.*
@@ -269,7 +330,7 @@ indifferent to it."
 
 ## 5. Why PCA is different: Theorem 3 (synthesis) and Lemma 2 (no selection pressure)
 
-**Theorem 3 (synthesis, not a new proof of Uematsu-Yamagata's own result — an explicit
+**Theorem 3 (synthesis, not a new proof of Wei-Zhang's own result — an explicit
 statement of why the mechanism does not transfer).** *PCA's estimator `F̃` is not a free
 choice from the `GL(r)` orbit of §1.1 — it is `√T` times the top-`r` eigenvectors of a
 SPECIFIC matrix `X'X/(NT)`, a deterministic function of the realized data, subject only to
@@ -321,7 +382,7 @@ PCA's does — is treated here as a **numerically-tested empirical claim** (Expe
 > claimed a "Proposition 4": that constraining the bottleneck to be exactly whitened
 > (`(1/T)Z'Z → I_r`) *and* restricting the decoder to be exactly linear reduces the
 > autoencoder, by the Eckart-Young-Mirsky theorem, verbatim to PCA — and hence inherits
-> Uematsu-Yamagata's Proposition 3.2 outright. **This is wrong.** It conflates two
+> Wei-Zhang's Proposition 3.2 outright. **This is wrong.** It conflates two
 > different facts: (i) the *best rank-r approximating subspace* of `X` is unique
 > (Eckart-Young-Mirsky, true), with (ii) the specific *factorization* `(B,Z)` that a
 > whitening-constrained least-squares optimization converges to is uniquely PCA's own
@@ -576,7 +637,7 @@ Three findings, reported exactly as measured:
 |---|---|
 | Theorem 1 (exact gauge invariance of disjoint-decoder / conditional-AE loss under `GL(r)`) | **Proven**, elementary, architecture-general |
 | Corollary 1 (explicit N-independent non-vanishing contamination construction) | **Proven**, verified to machine precision numerically |
-| Theorem 3 (synthesis: why PCA's estimator escapes, via forced eigenvalue-rate-controlled normalization) | **Proven** (a correct, checked synthesis of Uematsu-Yamagata's own Propositions 3.1–3.2; not claimed as these authors' own novel contribution) |
+| Theorem 3 (synthesis: why PCA's estimator escapes, via forced eigenvalue-rate-controlled normalization) | **Proven** (a correct, checked synthesis of Wei-Zhang's own Propositions 3.1–3.2; not claimed as these authors' own novel contribution) |
 | Lemma 2 (zero directional derivative of the loss along the `GL(r)` orbit, at every parameter value) | **Proven**, elementary chain-rule consequence of Theorem 1 |
 | Practical claim that trained-in-practice AEs show large, seed-dependent, non-shrinking contamination | **Numerically confirmed, dramatically** (Experiment 2: AE/PCA contamination ratio 3.3x→9.3x as N grows 200→1500) |
 | Original "Proposition 4" (whitening + linear decoder ⇒ exact PCA reduction) | **WRONG — retracted and corrected in §6.** Conflated subspace-uniqueness (Eckart-Young, true) with factorization-uniqueness (false) |
