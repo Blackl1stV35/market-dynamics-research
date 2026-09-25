@@ -1,0 +1,22 @@
+{
+ "monotone_payoffs": {
+  "arrays": 2500,
+  "rep_maxerr": 5.329070518200751e-15,
+  "brute_maxerr": 1.2434497875801753e-13,
+  "concavity_viol": 0,
+  "F_closed_maxerr": 1.6973422596322507e-06,
+  "theta_pm_maxerr": 0.0004999697969442218,
+  "n_intervals_gt1": 0,
+  "F_recross_down": 0,
+  "F_multi_cross": 0,
+  "arrays_with_collusive_region": 2496,
+  "rho_c_first_le_last": 0
+ },
+ "hunt_without_Mon": {
+  "arrays": 6000,
+  "two_intervals": 0,
+  "non_concave": 804,
+  "F_recross_down": 0,
+  "example": null
+ }
+}
