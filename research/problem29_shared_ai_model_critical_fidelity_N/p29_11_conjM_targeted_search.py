@@ -77,6 +77,6 @@ for mon in (True, False):
         if s > best:
             best, barr = s, (piH.copy(), piL.copy(), z)
     key = "Mon" if mon else "no_Mon"
-    res[key] = {"evaluations": nev, "largest_decrease_found": best}
+    res[key] = {"evaluations": nev, "largest_decrease_found": best, "piH": barr[0].tolist(), "piL": barr[1].tolist(), "z": barr[2]}
     print(f"{key}: evaluations {nev}, largest decrease of Delta(z;rho) along rho found: {best:.3e}  (positive = violation)", flush=True)
 save_json(res, os.path.join(RES, "11_conjM_targeted_search.json"))

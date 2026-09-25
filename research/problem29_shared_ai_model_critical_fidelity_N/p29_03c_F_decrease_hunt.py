@@ -75,9 +75,9 @@ for st in range(200):
         cb = (s, (piH.copy(), piL.copy()))
 print("climb Mon phase: evaluations", nev, "largest decrease of F while positive:", cb[0], flush=True)
 if cb[1] is None:
-    print("no decrease of F while positive found under (D),(P),(Mon): F is nondecreasing on the rho grid for every array tried")
+    print("no decrease of F while F>0 found under (D),(P),(Mon) (F may still decrease while NEGATIVE, see p29_12)")
     save_json({"random_largest_decrease": best[0], "climb_largest_decrease": cb[0], "array": None,
-               "note": "F(rho) nondecreasing in rho on a 400-point grid for all arrays tried (40000 random + ~50000 climb evaluations)"},
+               "note": "no decrease of F(rho) while F>0 found on a 400-point rho grid (40000 random + ~50000 climb evaluations); F can decrease while negative (p29_12)"},
               os.path.join(RES, "03c_F_decrease_hunt.json"))
 else:
     piH, piL = cb[1]
