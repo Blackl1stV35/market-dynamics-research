@@ -1,0 +1,160 @@
+{
+ "A_exact_equalities": {
+  "points": 720,
+  "mismatches": 0
+ },
+ "A_rho_c_r1.5": "0.7886751345948128822545743902509787278238",
+ "A_example1": {
+  "s": "0.5204081632653061224489795918367346938775",
+  "theta_minus": "0.1537371530416907847089685303269530930838",
+  "theta_plus": "0.8462628469583092152910314696730469069162",
+  "pHH": "0.6148839928708164507037220287711328348413",
+  "payoff": "2.742383992870816450703722028771132834841"
+ },
+ "A_delta_at_theta_pm": [
+  "-4.591774807899560578002877098524397178979e-41",
+  "0.0"
+ ],
+ "A_symmetry_max_abs": "0",
+ "B1_pairwise_average": [
+  {
+   "N": 2,
+   "mismatches_vs_N2": 0
+  },
+  {
+   "N": 3,
+   "mismatches_vs_N2": 0
+  },
+  {
+   "N": 4,
+   "mismatches_vs_N2": 0
+  },
+  {
+   "N": 5,
+   "mismatches_vs_N2": 0
+  },
+  {
+   "N": 6,
+   "mismatches_vs_N2": 0
+  },
+  {
+   "N": 7,
+   "mismatches_vs_N2": 0
+  },
+  {
+   "N": 8,
+   "mismatches_vs_N2": 0
+  },
+  {
+   "N": 9,
+   "mismatches_vs_N2": 0
+  }
+ ],
+ "B1b_general_affine": [
+  {
+   "N": 2,
+   "mismatches": 0
+  },
+  {
+   "N": 3,
+   "mismatches": 0
+  },
+  {
+   "N": 4,
+   "mismatches": 0
+  },
+  {
+   "N": 5,
+   "mismatches": 0
+  },
+  {
+   "N": 6,
+   "mismatches": 0
+  },
+  {
+   "N": 7,
+   "mismatches": 0
+  }
+ ],
+ "B2": {
+  "common_symmetric_psi": "0",
+  "common_asymmetric_psi": "144/625",
+  "symmetric_psi_on_H_only": "167/125"
+ },
+ "B2_unnormalised_additive": [
+  {
+   "N": 2,
+   "D0": -0.5,
+   "a": 1.05,
+   "b": 1.05
+  },
+  {
+   "N": 3,
+   "D0": -0.5,
+   "a": 2.1,
+   "b": 2.1
+  },
+  {
+   "N": 4,
+   "D0": -0.5,
+   "a": 3.15,
+   "b": 3.15
+  },
+  {
+   "N": 5,
+   "D0": -0.5,
+   "a": 4.2,
+   "b": 4.2
+  },
+  {
+   "N": 6,
+   "D0": -0.5,
+   "a": 5.25,
+   "b": 5.25
+  }
+ ],
+ "B3_kernel_dimension": [
+  {
+   "N": 2,
+   "n_unknowns": 4,
+   "rank": 3,
+   "kernel_dim": 1,
+   "predicted_ceil(N/2)": 1
+  },
+  {
+   "N": 3,
+   "n_unknowns": 6,
+   "rank": 4,
+   "kernel_dim": 2,
+   "predicted_ceil(N/2)": 2
+  },
+  {
+   "N": 4,
+   "n_unknowns": 8,
+   "rank": 6,
+   "kernel_dim": 2,
+   "predicted_ceil(N/2)": 2
+  },
+  {
+   "N": 5,
+   "n_unknowns": 10,
+   "rank": 7,
+   "kernel_dim": 3,
+   "predicted_ceil(N/2)": 3
+  },
+  {
+   "N": 6,
+   "n_unknowns": 12,
+   "rank": 9,
+   "kernel_dim": 3,
+   "predicted_ceil(N/2)": 3
+  },
+  {
+   "N": 7,
+   "n_unknowns": 14,
+   "rank": 10,
+   "kernel_dim": 4,
+   "predicted_ceil(N/2)": 4
+  }
+ ]
+}
