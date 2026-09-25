@@ -1,0 +1,146 @@
+{
+ "A_symbolic_G2_Vpp_over_V_for_V=p^a q^(1-a)": "a**2 - a",
+ "A_survey_family_ratio_of_each_monomial": [
+  "k**2 - 1/4",
+  "k**2 - 1/4"
+ ],
+ "A_survey_cosh_form_equals_two_monomials_checked_at": "k=0.3,p=0.37 and k=0.11,p=0.9 to 1e-50",
+ "B_exact_rational_ratio_table": [
+  {
+   "m/n": "1/2",
+   "rho_exact_symbolic": "1/4",
+   "equals_a(1-a)": true,
+   "a(1-a)": "1/4",
+   "spot_values_exact": [
+    "1/4",
+    "1/4",
+    "1/4"
+   ]
+  },
+  {
+   "m/n": "1/4",
+   "rho_exact_symbolic": "3/16",
+   "equals_a(1-a)": true,
+   "a(1-a)": "3/16",
+   "spot_values_exact": [
+    "3/16",
+    "3/16",
+    "3/16"
+   ]
+  },
+  {
+   "m/n": "3/10",
+   "rho_exact_symbolic": "21/100",
+   "equals_a(1-a)": true,
+   "a(1-a)": "21/100",
+   "spot_values_exact": [
+    "21/100",
+    "21/100",
+    "21/100"
+   ]
+  },
+  {
+   "m/n": "1/10",
+   "rho_exact_symbolic": "9/100",
+   "equals_a(1-a)": true,
+   "a(1-a)": "9/100",
+   "spot_values_exact": [
+    "9/100",
+    "9/100",
+    "9/100"
+   ]
+  },
+  {
+   "m/n": "1/20",
+   "rho_exact_symbolic": "19/400",
+   "equals_a(1-a)": true,
+   "a(1-a)": "19/400",
+   "spot_values_exact": [
+    "19/400",
+    "19/400",
+    "19/400"
+   ]
+  },
+  {
+   "m/n": "2/5",
+   "rho_exact_symbolic": "6/25",
+   "equals_a(1-a)": true,
+   "a(1-a)": "6/25",
+   "spot_values_exact": [
+    "6/25",
+    "6/25",
+    "6/25"
+   ]
+  },
+  {
+   "m/n": "9/20",
+   "rho_exact_symbolic": "99/400",
+   "equals_a(1-a)": true,
+   "a(1-a)": "99/400",
+   "spot_values_exact": [
+    "99/400",
+    "99/400",
+    "99/400"
+   ]
+  }
+ ],
+ "C_survey_k03_ratio_at_7_points": [
+  "0.16",
+  "0.16",
+  "0.16",
+  "0.16",
+  "0.16",
+  "0.16",
+  "0.16"
+ ],
+ "C_survey_k03_max_abs_residual": "1.9447e-62",
+ "C_paper_CPMM_ratio_at_7_points": [
+  "0.25",
+  "0.25",
+  "0.25",
+  "0.25",
+  "0.25",
+  "0.25",
+  "0.25"
+ ],
+ "D_correct_exponents_for_minus_Vpp_eq_c_over_p2_V": [
+  "1/2 - sqrt(1 - 4*c)/2",
+  "sqrt(1 - 4*c)/2 + 1/2"
+ ],
+ "D_printed_exponents_solve": "V'' = +(c/p^2) V",
+ "D_numeric_c=1/5_correct": [
+  "0.27639320",
+  "0.72360680"
+ ],
+ "D_numeric_c=1/5_printed": [
+  "1.1708204",
+  "-0.17082039"
+ ],
+ "E_boundary_term_sqrt_pq": [
+  {
+   "eps": "0.01",
+   "int_Vp2": "1.31755992507",
+   "int_minusVpp_V": "2.29755992507",
+   "difference": "0.98",
+   "boundary_term_-[VV']": "0.98"
+  },
+  {
+   "eps": "0.0001",
+   "int_Vp2": "3.60532018349",
+   "int_minusVpp_V": "4.60512018349",
+   "difference": "0.9998",
+   "boundary_term_-[VV']": "0.9998"
+  },
+  {
+   "eps": "1.0e-6",
+   "int_Vp2": "5.90775677898",
+   "int_minusVpp_V": "6.90775477898",
+   "difference": "0.999998",
+   "boundary_term_-[VV']": "0.999998"
+  }
+ ],
+ "E_Va_prime_over_V": "(-a + p)/(p**2 - p)",
+ "F_Thm13_G_squared_from_Va": "p**4 - 2*p**3 + p**2",
+ "G_X_of_Va_limit_p_to_0_for_a=3/10": "oo",
+ "G_X_of_CPMM_limit_p_to_0": "oo"
+}
