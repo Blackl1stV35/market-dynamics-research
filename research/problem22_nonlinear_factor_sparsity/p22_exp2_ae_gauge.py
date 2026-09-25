@@ -1,4 +1,11 @@
 """
+[REFEREE-2 2026-09-25 docstring correction; comment-only, no executable line changed.]
+"Theorem A" below is Theorem 1 of the note (renamed). "The central empirical test" is the
+first-draft framing and is superseded: the read-out `b_i` measured here is the RAW decoder
+column, which is gauge-dependent (Theorem 1); after the gauge fix of Experiment 4 the same AEs'
+contamination equals PCA's (note, sections 7.2 and 7.4). This script is a raw-read-out
+experiment; its contamination numbers are not evidence that autoencoders lose the sparse
+structure.
 Experiment 2 (the central empirical test): fit a small *unconstrained* nonlinear
 autoencoder (bottleneck = 2 = true r, disjoint-per-stock nonlinear decoder head, no
 orthogonality/whitening constraint on the bottleneck -- i.e. exactly the architecture

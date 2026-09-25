@@ -1,0 +1,203 @@
+{
+ "positive": {
+  "pca_contam": 0.11313234525533403,
+  "max_prod_err": 2.398081733190338e-14,
+  "max_rel_err_product_svd": 9.33543863228003e-16,
+  "median_rel_err_decoder_svd": 0.3367628051806544,
+  "max_rel_err_decoder_svd": 1.0178214074925773,
+  "min_dec_cos_diag": 0.30910930671064996,
+  "median_contam_decoder_svd": 0.2956893007058935,
+  "max_contam_decoder_svd": 0.5946808307360169,
+  "n_G": 25,
+  "rows": [
+   {
+    "cond": 3.0283621392097353,
+    "prod_err": 2.6645352591003757e-15,
+    "rel_err_product_svd": 3.974874267342103e-16,
+    "dec_cos_diag": [
+     0.9521516526456493,
+     0.9521516526456495
+    ],
+    "dec_cos_offdiag_max": 0.3056259648069177,
+    "rel_err_decoder_svd": 0.3092648712489562,
+    "contam_decoder_svd": 0.2956893007058935
+   },
+   {
+    "cond": 2.295504965851612,
+    "prod_err": 2.6645352591003757e-15,
+    "rel_err_product_svd": 5.343014598677084e-16,
+    "dec_cos_diag": [
+     0.8719885077982705,
+     0.8719885077982708
+    ],
+    "dec_cos_offdiag_max": 0.4895263448148072,
+    "rel_err_decoder_svd": 0.5058952673822018,
+    "contam_decoder_svd": 0.3971190367414569
+   },
+   {
+    "cond": 19.838712084148415,
+    "prod_err": 2.398081733190338e-14,
+    "rel_err_product_svd": 9.33543863228003e-16,
+    "dec_cos_diag": [
+     0.4946267336443262,
+     0.4946267336443263
+    ],
+    "dec_cos_offdiag_max": 0.8691055139419752,
+    "rel_err_decoder_svd": 1.0047015777786246,
+    "contam_decoder_svd": 0.5912374106390207
+   },
+   {
+    "cond": 3.946973069014628,
+    "prod_err": 3.885780586188048e-15,
+    "rel_err_product_svd": 4.022355282569899e-16,
+    "dec_cos_diag": [
+     0.9382664545557371,
+     0.9382664545557369
+    ],
+    "dec_cos_offdiag_max": 0.3459133710272094,
+    "rel_err_decoder_svd": 0.35129333598060475,
+    "contam_decoder_svd": 0.31839628957847366
+   },
+   {
+    "cond": 1.2240366386597206,
+    "prod_err": 1.7763568394002505e-15,
+    "rel_err_product_svd": 3.850316716966388e-16,
+    "dec_cos_diag": [
+     0.9976561780964348,
+     0.9976561780964349
+    ],
+    "dec_cos_offdiag_max": 0.06842623989388102,
+    "rel_err_decoder_svd": 0.06839282293341427,
+    "contam_decoder_svd": 0.155180717505756
+   },
+   {
+    "cond": 1.4247365296304069,
+    "prod_err": 1.7763568394002505e-15,
+    "rel_err_product_svd": 5.391852076540633e-16,
+    "dec_cos_diag": [
+     0.9850994735000214,
+     0.9850994735000216
+    ],
+    "dec_cos_offdiag_max": 0.17198554389826234,
+    "rel_err_decoder_svd": 0.16467380760579595,
+    "contam_decoder_svd": 0.009319922877869875
+   },
+   {
+    "cond": 5.599886396008865,
+    "prod_err": 6.217248937900877e-15,
+    "rel_err_product_svd": 3.204090430076484e-16,
+    "dec_cos_diag": [
+     0.30910930671064996,
+     0.3091093067106505
+    ],
+    "dec_cos_offdiag_max": 0.9510265172458976,
+    "rel_err_decoder_svd": 0.9007590736448282,
+    "contam_decoder_svd": 0.551770329871587
+   },
+   {
+    "cond": 1.8150141991215503,
+    "prod_err": 1.7763568394002505e-15,
+    "rel_err_product_svd": 2.964148505825574e-16,
+    "dec_cos_diag": [
+     0.9875927658272676,
+     0.9875927658272681
+    ],
+    "dec_cos_offdiag_max": 0.1570367119040863,
+    "rel_err_decoder_svd": 0.15026024233092228,
+    "contam_decoder_svd": 0.01587025772631283
+   },
+   {
+    "cond": 2.517357239492446,
+    "prod_err": 2.6645352591003757e-15,
+    "rel_err_product_svd": 3.7220067620779963e-16,
+    "dec_cos_diag": [
+     0.8902324855476433,
+     0.8902324855476433
+    ],
+    "dec_cos_offdiag_max": 0.45550644526248507,
+    "rel_err_decoder_svd": 0.4684552658794135,
+    "contam_decoder_svd": 0.37883247295276146
+   },
+   {
+    "cond": 4.977781784234862,
+    "prod_err": 2.6645352591003757e-15,
+    "rel_err_product_svd": 3.7732444563986645e-16,
+    "dec_cos_diag": [
+     0.9432667872327933,
+     0.9432667872327938
+    ],
+    "dec_cos_offdiag_max": 0.33203579340716116,
+    "rel_err_decoder_svd": 0.3367628051806544,
+    "contam_decoder_svd": 0.3107646388725518
+   },
+   {
+    "cond": 2.033147835743261,
+    "prod_err": 2.6645352591003757e-15,
+    "rel_err_product_svd": 3.296894778659687e-16,
+    "dec_cos_diag": [
+     0.9767788596426281,
+     0.9767788596426279
+    ],
+    "dec_cos_offdiag_max": 0.21424999266101966,
+    "rel_err_decoder_svd": 0.20102120778911411,
+    "contam_decoder_svd": 0.020324580710383046
+   },
+   {
+    "cond": 8.33057178626694,
+    "prod_err": 5.773159728050814e-15,
+    "rel_err_product_svd": 5.011432001329754e-16,
+    "dec_cos_diag": [
+     0.9976727232773278,
+     0.997672723277328
+    ],
+    "dec_cos_offdiag_max": 0.06818458204316191,
+    "rel_err_decoder_svd": 0.06815075921439404,
+    "contam_decoder_svd": 0.15503419394035628
+   },
+   {
+    "cond": 4.712987691561091,
+    "prod_err": 4.440892098500626e-15,
+    "rel_err_product_svd": 4.516174359321328e-16,
+    "dec_cos_diag": [
+     0.8027413363748754,
+     0.8027413363748754
+    ],
+    "dec_cos_offdiag_max": 0.5963273822952285,
+    "rel_err_decoder_svd": 0.446418171716236,
+    "contam_decoder_svd": 0.27144477274730416
+   },
+   {
+    "cond": 3.227136574590292,
+    "prod_err": 4.3298697960381105e-15,
+    "rel_err_product_svd": 4.3460836661616953e-16,
+    "dec_cos_diag": [
+     0.9046717616177882,
+     0.9046717616177882
+    ],
+    "dec_cos_offdiag_max": 0.4261091453270728,
+    "rel_err_decoder_svd": 0.43655333989043194,
+    "contam_decoder_svd": 0.3628741056960956
+   },
+   {
+    "cond": 4.362653861307912,
+    "prod_err": 2.6645352591003757e-15,
+    "rel_err_product_svd": 4.705707356869523e-16,
+    "dec_cos_diag": [
+     0.8155009464582599,
+     0.8155009464582603
+    ],
+    "dec_cos_offdiag_max": 0.5787557397777423,
+    "rel_err_decoder_svd": 0.607356159650643,
+    "contam_decoder_svd": 0.4446267153422173
+   },
+   {
+    "cond": 1.762662159840816,
+    "prod_err": 2.6645352591003757e-15,
+    "rel_err_product_svd": 4.586218446023487e-16,
+    "dec_cos_diag": [
+     0.9830332460932869,
+     0.9830332460932866
+    ],
+    "dec_cos_offdiag_max": 0.1834274708850752,
+    "rel_err_decoder_svd": 0.18413114495023614,
+    "contam_decoder_svd": 0.22271

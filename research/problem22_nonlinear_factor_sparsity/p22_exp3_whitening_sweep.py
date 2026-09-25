@@ -1,4 +1,12 @@
 """
+[REFEREE-2 2026-09-25 docstring correction; comment-only, no executable line changed.]
+"Theorem A" below is Theorem 1 of the note (renamed). The question asked below ("does whitening
+restore near-sparsity preservation") was answered NO for the raw read-out (Lemma 4': an exact
+O(r) symmetry survives whitening) and the AEs here did not reach the rank-2 fit (mean MSE
+0.379-0.389 vs the rank-1 floor 0.363). A post-hoc gauge fix (Experiment 4, note section 7.4B)
+brings their contamination to 0.11-0.17 (PCA 0.13-0.19). "Whitening residual" values reported
+by this script sit at the ddof=1 floor sqrt(2)/T, not at a measured penalty tightness. See the
+note's corrections C10 and C11.
 Experiment 3 (conditional-rescue test, limited/illustrative scope -- see note's
 Section on honest limitations): does adding an explicit whitening penalty on the
 bottleneck (forcing (1/T) Z_std'Z_std -> I_2, i.e. restricting the encoder's own

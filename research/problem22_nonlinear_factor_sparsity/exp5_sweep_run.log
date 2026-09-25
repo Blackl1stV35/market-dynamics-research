@@ -1,0 +1,182 @@
+{
+ "positive_N300": {
+  "pca_contam_median": 0.1734008199808713,
+  "by_phi": {
+   "0.0": {
+    "excess_mse_median": 0.0,
+    "excess_over_noise_var_median": 0.0,
+    "contam_median": 0.1734008199808713,
+    "contam_min": 0.1464841676436615,
+    "contam_max": 0.2445476384982689,
+    "ratio_to_pca_median": 1.0
+   },
+   "0.05": {
+    "excess_mse_median": 0.0012000491341049302,
+    "excess_over_noise_var_median": 0.007500307088155812,
+    "contam_median": 0.17397889392714963,
+    "contam_min": 0.14659968145228086,
+    "contam_max": 0.24606035067120025,
+    "ratio_to_pca_median": 1.0033337440177161
+   },
+   "0.1": {
+    "excess_mse_median": 0.004788206042155102,
+    "excess_over_noise_var_median": 0.02992628776346938,
+    "contam_median": 0.17369710479006592,
+    "contam_min": 0.14605901182491596,
+    "contam_max": 0.23860386797593308,
+    "ratio_to_pca_median": 0.9988496160228706
+   },
+   "0.2": {
+    "excess_mse_median": 0.0189619335037777,
+    "excess_over_noise_var_median": 0.1185120843986106,
+    "contam_median": 0.16631376814241366,
+    "contam_min": 0.1389056251619317,
+    "contam_max": 0.23779778924638387,
+    "ratio_to_pca_median": 0.9591290754032221
+   },
+   "0.4": {
+    "excess_mse_median": 0.07285406164996774,
+    "excess_over_noise_var_median": 0.4553378853122983,
+    "contam_median": 0.17533063305325142,
+    "contam_min": 0.1608195906542731,
+    "contam_max": 0.2245864872809541,
+    "ratio_to_pca_median": 1.0233155574592343
+   },
+   "0.8": {
+    "excess_mse_median": 0.24722395040938475,
+    "excess_over_noise_var_median": 1.5451496900586543,
+    "contam_median": 0.2741492032503786,
+    "contam_min": 0.21908502583142297,
+    "contam_max": 0.3019544545191161,
+    "ratio_to_pca_median": 1.4956225601415907
+   }
+  }
+ },
+ "positive_N800": {
+  "pca_contam_median": 0.12234603180436822,
+  "by_phi": {
+   "0.0": {
+    "excess_mse_median": 0.0,
+    "excess_over_noise_var_median": 0.0,
+    "contam_median": 0.12234603180436822,
+    "contam_min": 0.1029914381124028,
+    "contam_max": 0.14613727965336787,
+    "ratio_to_pca_median": 1.0
+   },
+   "0.05": {
+    "excess_mse_median": 0.0007091692514017978,
+    "excess_over_noise_var_median": 0.004432307821261235,
+    "contam_median": 0.1182428701292362,
+    "contam_min": 0.1023345065914851,
+    "contam_max": 0.14791015983569075,
+    "ratio_to_pca_median": 0.9972143959064012
+   },
+   "0.1": {
+    "excess_mse_median": 0.0028295912208673446,
+    "excess_over_noise_var_median": 0.0176849451304209,
+    "contam_median": 0.11970101496187352,
+    "contam_min": 0.10161571469671915,
+    "contam_max": 0.14487288606839155,
+    "ratio_to_pca_median": 0.9884203802757163
+   },
+   "0.2": {
+    "excess_mse_median": 0.011205558010784877,
+    "excess_over_noise_var_median": 0.07003473756740547,
+    "contam_median": 0.11803175359277332,
+    "contam_min": 0.10272221430580855,
+    "contam_max": 0.1378686595101367,
+    "ratio_to_pca_median": 0.9647370809827862
+   },
+   "0.4": {
+    "excess_mse_median": 0.043053120821110846,
+    "excess_over_noise_var_median": 0.26908200513194275,
+    "contam_median": 0.13425108283962395,
+    "contam_min": 0.11735530860722806,
+    "contam_max": 0.14061340104558503,
+    "ratio_to_pca_median": 1.0973063928570397
+   },
+   "0.8": {
+    "excess_mse_median": 0.14609703791102585,
+    "excess_over_noise_var_median": 0.9131064869439114,
+    "contam_median": 0.19733715475842284,
+    "contam_min": 0.18456519487680523,
+    "contam_max": 0.20117497572867823,
+    "ratio_to_pca_median": 1.6329162640499961
+   }
+  }
+ },
+ "signed_N300": {
+  "pca_contam_median": 0.05157312326142075,
+  "by_phi": {
+   "0.0": {
+    "excess_mse_median": 0.0,
+    "excess_over_noise_var_median": 0.0,
+    "contam_median": 0.05157312326142075,
+    "contam_min": 0.036019371007405654,
+    "contam_max": 0.07006551420071469,
+    "ratio_to_pca_median": 1.0
+   },
+   "0.05": {
+    "excess_mse_median": 0.001148365940350643,
+    "excess_over_noise_var_median": 0.007177287127191517,
+    "contam_median": 0.05339695446945074,
+    "contam_min": 0.03864906334821788,
+    "contam_max": 0.07014316601910553,
+    "ratio_to_pca_median": 1.0313301613035937
+   },
+   "0.1": {
+    "excess_mse_median": 0.004581989668525965,
+    "excess_over_noise_var_median": 0.028637435428287276,
+    "contam_median": 0.056647437321073774,
+    "contam_min": 0.04278622140839953,
+    "contam_max": 0.06963013600652146,
+    "ratio_to_pca_median": 1.1014138263071118
+   },
+   "0.2": {
+    "excess_mse_median": 0.018145289205324183,
+    "excess_over_noise_var_median": 0.11340805753327612,
+    "contam_median": 0.07788531939404607,
+    "contam_min": 0.07272833812604268,
+    "contam_max": 0.08750574107580106,
+    "ratio_to_pca_median": 1.5101920238425455
+   },
+   "0.4": {
+    "excess_mse_median": 0.06971641463449987,
+    "excess_over_noise_var_median": 0.4357275914656241,
+    "contam_median": 0.1334565019593979,
+    "contam_min": 0.13143221217739343,
+    "contam_max": 0.17368723899040472,
+    "ratio_to_pca_median": 2.587714172029406
+   },
+   "0.8": {
+    "excess_mse_median": 0.23657661692396975,
+    "excess_over_noise_var_median": 1.4786038557748107,
+    "contam_median": 0.24307909434743136,
+    "contam_min": 0.23092911405064356,
+    "contam_max": 0.2933481463158559,
+    "ratio_to_pca_median": 4.51998091313273
+   }
+  }
+ },
+ "signed_N800": {
+  "pca_contam_median": 0.010333942009186593,
+  "by_phi": {
+   "0.0": {
+    "excess_mse_median": 0.0,
+    "excess_over_noise_var_median": 0.0,
+    "contam_median": 0.010333942009186593,
+    "contam_min": 0.009521868669676066,
+    "contam_max": 0.025371038681520967,
+    "ratio_to_pca_median": 1.0
+   },
+   "0.05": {
+    "excess_mse_median": 0.0007290262583682372,
+    "excess_over_noise_var_median": 0.004556414114801482,
+    "contam_median": 0.016438486629025383,
+    "contam_min": 0.01589503165532125,
+    "contam_max": 0.025502018030953855,
+    "ratio_to_pca_median": 1.5737567896779638
+   },
+   "0.1": {
+    "excess_mse_median": 0.0029088208440834484,
+    "excess_over_noise_var_median": 0.01818013027552
