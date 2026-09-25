@@ -161,6 +161,8 @@ Under (D),(P),(E),(Norm) and `F_N(rho) > 0`, `rho < 1`:
 
 ## 4. Numerics (small; all run AFTER the claims in `CLAIMS_FROZEN_BEFORE_CODE.md` were frozen)
 
+**Claims added after the freeze** (so *not* pre-registered; each was derived by hand and then tested, except where noted): the Peano-kernel identity B4 and the un-normalised closed form (hand-derived before `p29_07`); Lemma 2 under (D) alone (suggested by the `p29_02` hunt, then proved); the explicit quadratic `F_N` (hand-derived before `p29_13`); **B8, the two-channel law, was formulated after the logit scans `p29_05`/`p29_14` showed that curvature alone could not explain the decreasing family-B cases (post hoc)**; the up-set counterexamples (search outputs, then independently verified); the derivative formula of 3.3 (hand-derived, sign error caught by the check). The four claims frozen in `CLAIMS_FROZEN_BEFORE_CODE.md` (C1-C7) were all stated before any script ran.
+
 One python process at a time, `OMP/MKL/OPENBLAS_NUM_THREADS=1`, BelowNormal priority, each run under about 150 MB; the free-RAM gate in `p29_common.start` waits for 600 MB and refuses below 150 MB (the machine fluctuated between about 180 and 1050 MB free during the session; runs started when the gate saw at least 600 MB, except that all were tiny). Seeds are in the scripts. JSON in `research/problem29_shared_ai_model_critical_fidelity_N/results/`.
 
 | script | what it tests | result |
