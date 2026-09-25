@@ -1,0 +1,34 @@
+[p29_22] available RAM at start: 1164 MB (need 600, floor 150)
+s = 0.520408  theta_- = 0.153737  theta_+ = 0.846263
+Var(R_N | theta), theta = [0.154, 0.5, 0.846]   [rounded (note)]
+   N=2      22.1861  20.3348  26.3976
+   N=6      15.8704  14.7889  14.4587
+   N=26     13.7365  12.8287  10.1620
+   N=2000   13.1203  12.2575  8.9055
+   N=inf    13.1123  12.2500  8.8889
+Var(R_N | theta), theta = [0.15374, 0.5, 0.84626]   [exact separatrices]
+   N=2      22.1862  20.3348  26.4108
+   N=6      15.8673  14.7889  14.4592
+   N=26     13.7324  12.8287  10.1578
+   N=2000   13.1160  12.2575  8.8999
+   N=inf    13.1079  12.2500  8.8834
+sd ratio at theta_-: sd(N=inf)/sd(N=2) = 0.7686  (sd 4.7102 -> 3.6205)
+max |E[R_N] - Delta| over these N is tested in p29_06; here mean(N=2, theta_-) = -4.440892098500626e-16
+
+B. family A (1.3, 1.0, c=1): rho_inf = 0.860904838581
+   N =  100: rho_c = 0.8592217904   N (rho_c - rho_inf) = -0.16830
+   N =  400: rho_c = 0.8604879649   N (rho_c - rho_inf) = -0.16675
+   N =  800: rho_c = 0.8606967221   N (rho_c - rho_inf) = -0.16649
+   two-point 1/N extrapolation of N(rho_c - rho_inf): from (100,400) -0.16623, from (400,800) -0.16624  (note's B8 prediction -0.1662)
+   family B (1.6, 1.2, v=1) rho_c at N = 2, 3, 4, 6, 10: [np.float64(0.9175), np.float64(0.8497), np.float64(0.8241), np.float64(0.802), np.float64(0.7865)]
+
+C. Example 2, N=2, b= 1: P(theta_T > 1/2) = 0.3985  (se 0.0035, 20000 paths)   [paper: 0.15 of 20 paths; note (2000 paths): 0.386]
+
+C. Example 2, N=2, b= 4: P(theta_T > 1/2) = 0.6589  (se 0.0034, 20000 paths)   [paper: 0.7 of 20 paths; note (2000 paths): 0.651]
+
+C. Example 2, N=2, b=16: P(theta_T > 1/2) = 0.8845  (se 0.0023, 20000 paths)   [paper: 0.95 of 20 paths; note (2000 paths): 0.889]
+
+C. Example 2, N=2, b=64: P(theta_T > 1/2) = 0.9952  (se 0.0010, 5000 paths)   [paper: 1.0 of 20 paths; note (2000 paths): 0.992]
+   exact P(<= 3 of 20 paths collusive | p = 0.399) = 0.0165
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\22_referee_round_recompute.json
+done
