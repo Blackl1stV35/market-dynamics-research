@@ -1,0 +1,6 @@
+{
+ "random_largest_decrease": 0.0,
+ "climb_largest_decrease": 0.0,
+ "array": null,
+ "note": "F(rho) nondecreasing in rho on a 400-point grid for all arrays tried (40000 random + ~50000 climb evaluations)"
+}

@@ -39,7 +39,7 @@ def free_ram_mb():
         return float("nan")
 
 
-def start(name, need_mb=600, floor_mb=300, wait_s=120):
+def start(name, need_mb=600, floor_mb=150, wait_s=900):
     """Wait (up to wait_s) for >= need_mb of available RAM; proceed with a logged note if >= floor_mb (these runs are tiny,
     < 150 MB); refuse below floor_mb."""
     import time

@@ -74,11 +74,15 @@ for st in range(200):
     if s > cb[0]:
         cb = (s, (piH.copy(), piL.copy()))
 print("climb Mon phase: evaluations", nev, "largest decrease of F while positive:", cb[0], flush=True)
-piH, piL = cb[1]
-F = F_curve(piH, piL)
-print("best array piH", np.round(piH, 3).tolist(), "piL", np.round(piL, 3).tolist())
-idx = np.linspace(0, len(RH) - 1, 25).astype(int)
-print("F on rho grid:", [(round(float(RH[i]), 3), round(float(F[i]), 4)) for i in idx])
-save_json({"random_largest_decrease": best[0], "climb_largest_decrease": cb[0],
-           "array": [piH.tolist(), piL.tolist()], "rho": RH[idx].tolist(), "F": F[idx].tolist()},
-          os.path.join(RES, "03c_F_decrease_hunt.json"))
+if cb[1] is None:
+    print("no decrease of F while positive found under (D),(P),(Mon): F is nondecreasing on the rho grid for every array tried")
+    save_json({"random_largest_decrease": best[0], "climb_largest_decrease": cb[0], "array": None,
+               "note": "F(rho) nondecreasing in rho on a 400-point grid for all arrays tried (40000 random + ~50000 climb evaluations)"},
+              os.path.join(RES, "03c_F_decrease_hunt.json"))
+else:
+    piH, piL = cb[1]
+    F = F_curve(piH, piL)
+    idx = np.linspace(0, len(RH) - 1, 25).astype(int)
+    save_json({"random_largest_decrease": best[0], "climb_largest_decrease": cb[0],
+               "array": [piH.tolist(), piL.tolist()], "rho": RH[idx].tolist(), "F": F[idx].tolist()},
+              os.path.join(RES, "03c_F_decrease_hunt.json"))
