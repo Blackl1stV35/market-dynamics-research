@@ -56,7 +56,7 @@ out.append(f"\ncusp log-log slope of bias in h: observed {np.polyfit(np.log(hs),
 
 # Analysis 2
 a2 = L("p24_analysis2_bias_lemma_checks.json")
-out.append(f"\n### Analysis2: L1 sandwich {a2['L1']}; L3 closed form vs brute force max rel err {a2['L3_max_rel_err_bruteforce_vs_closedform']:.2e}")
+out.append(f"\n### Analysis2 (script-local labels; NOT Theorem L1): Bias-Lemma sandwich (note Prop. 1; JSON key 'L1') {a2['L1']}; ramp closed form (note Prop. 2a; JSON key 'L3') vs brute force max rel err {a2['L3_max_rel_err_bruteforce_vs_closedform']:.2e}")
 
 # Exp 4
 e4 = L("p24_exp4_real_data_crypto_xsec.json")
@@ -115,6 +115,40 @@ sd = e4b["V2_single_day_dominance"]
 out.append("V2 largest row squared norms (date, sumsq, mean standardised return; median row = %.1f): %s" % (sd["median_row_sumsq_V2"], [(x["date"], round(x["sumsq"]), round(x["mean_standardised_return"], 2)) for x in sd["top6_row_sumsq_days_V2"]]))
 out.append("V2 single largest day per direction (date, share of that direction's whole-sample sum of squares): %s" % [(x["direction"], x["date"], round(x["share_of_whole_sample_SS"], 3)) for x in sd["top_day_by_direction_V2"]])
 out.append(f"V2 number of windows with largest single-day share > 0.30 = {sum(1 for r in v2 if max(r['max_single_day_share_by_direction']) > 0.30)} of {len(v2)}; log d (V2) = {np.log(e4b['V2_shape'][1]):.3f}")
+
+# ---- Second referee pass (2026-09-25): tables for the added checks ----
+import os
+if os.path.exists("results/p24_r2_check_deterministic_and_hygiene.json"):
+    r2a = L("p24_r2_check_deterministic_and_hygiene.json")
+    out.append("\n### Second referee pass, Part A -- Prop. 3 two-point pairs (data law depends on d_j = C_j d^alpha_j only)\n")
+    out.append("| d | kappa0 | max rel diff of d_j, up-shift pair | max rel diff of d_j, mirror pair (alpha_1 = 1) | mirror partner's alpha_1 | alpha the up-shift partner would need at alpha_1 = 1 | C the down-shift partner would need at the corner (1, C = 1) |\n|---|---|---|---|---|---|---|")
+    for r in r2a["partA_prop3_pairs"]:
+        out.append(f"| {r['d']:g} | {r['kappa0']} | {r['up_pair_rel_diff_d_j']:.1e} | {r['mirror_pair_rel_diff_d_j_at_alpha1']:.1e} | {r['mirror_partner_alpha_1']:.4f} | {r['up_pair_at_alpha1_needs_alpha']:.4f} (> 1: outside class) | {r['down_pair_at_corner_needs_C']:.4f} (> 1: outside class) |")
+    out.append("\n### Second referee pass, Part B -- ramp bias times theta = log(sinh x / x), x = theta*s*h\n")
+    out.append("| x | theta*B | x^2/6 | x | theta*B / (x^2/6) | theta*B / x |\n|---|---|---|---|---|---|")
+    for r in r2a["partB_ramp_theta_B"]:
+        out.append(f"| {r['x']} | {r['theta_times_B']:.4f} | {r['quadratic_x2_over_6']:.4f} | {r['linear_x']} | {r['ratio_to_quadratic']:.3f} | {r['ratio_to_linear']:.3f} |")
+    hy = r2a["partC_hygiene"]
+    out.append("\n### Second referee pass, Part C -- filler / duplicate hygiene of the corrected panels\n")
+    for k in ["V2_n_symbols", "V2_price_rows", "V2_all_consecutive_days", "duplicate_open_time_rows_dropped_in_selected_files", "V2_zero_volume_cells",
+              "V2_trades_le_1_cells", "V2_nonpositive_price_cells", "V2_nan_volume_or_trades_cells", "V2_total_exact_zero_return_share",
+              "V2_n_columns_with_ge_2pct_exact_zero_returns", "V2_n_columns_with_gt_1pct_exact_zero_returns",
+              "V2_min_trades_on_any_exact_zero_return_day", "V2_min_volume_on_any_exact_zero_return_day"]:
+        out.append(f"- {k}: {hy[k]}")
+    out.append("- top exact-zero-return columns (symbol, share of days, min trades that day): " + str([(t["symbol"], round(t["share_exact_zero_return"], 4), t["min_trades_on_zero_days"]) for t in hy["V2_top12_exact_zero_return_columns"][:9]]))
+    out.append(f"- windows with a single day above 0.30 of some direction's window sum of squares: V1 {hy['V1_rows_windows_with_a_single_day_above_0.30']} of {hy['V1_rows_windows_used']} used (of {hy['V1_rows_windows_total']}); V2 {hy['V2_rows_windows_with_a_single_day_above_0.30']} of {hy['V2_rows_windows_used']}")
+    out.append("\n### Second referee pass, Part D -- independent re-implementation of V1/V2 window statistics (same agent, same data files)\n")
+    for nm, v in r2a["partD_independent_recompute_V1_V2"].items():
+        out.append(f"- {nm}: shape {v['shape']}, windows used {v['n_windows_used']} of {v['n_windows_total']}; max |alphahat diff| vs stored exp4b JSON {v['max_abs_diff_alpha_vs_stored_json']:.1e}; "
+                   f"rank-1 minus rank-2 (min, median, max) = {[round(x, 3) for x in v['rank1_minus_rank2_min_median_max']]}; rank-1 range {[round(x, 3) for x in v['rank1_range']]}; rank-2 range {[round(x, 3) for x in v['rank2_range']]}; "
+                   f"Pearson(rank-1, rank-2) = {v['pearson_rank1_rank2']:.3f}; max row sumsq / median = {v['max_row_sumsq_over_median']:.1f}; windows with single-day share > 0.30: {v['windows_with_single_day_share_gt_0.30']}; "
+                   f"top-6 row-sumsq days {[(d, round(s), round(m, 2)) for d, s, m in v['top6_row_sumsq_days']]}; top day per direction {[(x['direction'], x['date'], round(x['share_of_whole_sample_SS'], 3)) for x in v['top_day_by_direction']]}")
+if os.path.exists("results/p24_r2_check_v4loc_probe.json"):
+    pr = L("p24_r2_check_v4loc_probe.json")
+    out.append(f"\n### Second referee pass, Part E -- probe of (V4-loc), d = {pr['d']}, sigma = {pr['sigma']}, u0 = {pr['u0']}, h = {pr['h']}, {pr['n_seeds']} seeds, alpha_1 = 1, C = 1; ONE family, not a test of Theorem L1\n")
+    out.append("| config | T | window n | d^gamma | V4-loc rate d^(a2(u0)-1) | half-exponent rate | mean ‖Qhat_2 - Q_2‖ | mean / max abs M12 = Q_1'Qhat_2 | mean R_2 = Shat_22 / dbar_2 (min) | mean local error alphahat_2 - alpha_2(u0) | 1/log d |\n|---|---|---|---|---|---|---|---|---|---|---|")
+    for r in pr["rows"]:
+        out.append(f"| {r['config']} | {r['T']} | {r['n_window']} | {r['d^gamma']:.1f} | {r['V4loc_rate_d^(a2(u0)-1)']:.4f} | {r['half_exponent_rate']:.4f} | {r['e2_mean']:.4f} | {r['M12_mean']:.4f} / {r['M12_max']:.4f} | {r['R2_mean']:.3f} ({r['R2_min']:.3f}) | {r['alpha_err2_mean']:+.4f} | {r['one_over_logd']:.4f} |")
 
 open("results/p24_tables.md", "w").write("\n".join(out))
 print("\n".join(out))

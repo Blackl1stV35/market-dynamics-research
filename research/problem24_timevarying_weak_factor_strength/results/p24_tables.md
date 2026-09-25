@@ -78,7 +78,7 @@ linear fit of observed mean signed error on log d: {'slope': 0.00256873047555716
 
 cusp log-log slope of bias in h: observed 0.535, first-principles 0.505 (beta=0.5 predicts ~0.5 first-order; a quadratic law would give 2)
 
-### Analysis2: L1 sandwich {'n_tests': 4000, 'violations': 0, 'max(|B|-bound) (should be <=0)': -0.005676715623191825}; L3 closed form vs brute force max rel err 5.00e-06
+### Analysis2 (script-local labels; NOT Theorem L1): Bias-Lemma sandwich (note Prop. 1; JSON key 'L1') {'n_tests': 4000, 'violations': 0, 'max(|B|-bound) (should be <=0)': -0.005676715623191825}; ramp closed form (note Prop. 2a; JSON key 'L3') vs brute force max rel err 5.00e-06
 
 ### Exp4 -- ORIGINAL, RETRACTED (gap-contaminated: the panel silently contains a 311-day return; see Exp4b). 169 symbols, 1369 rows spanning 1703 calendar days; window = 182 consecutive ROWS (half-width ~91 rows; the 2026-09-24 draft mislabelled this 'half-window 182 days'); every 4th window
 
@@ -176,3 +176,66 @@ V2: window-rank-1 minus window-rank-2 alphahat over the 51 windows: min 0.470, m
 V2 largest row squared norms (date, sumsq, mean standardised return; median row = 97.1): [('2022-05-11', 6348, -5.83), ('2025-10-10', 5367, -5.38), ('2022-11-09', 3326, -4.27), ('2022-05-09', 2528, -3.8), ('2024-12-09', 2293, -3.59), ('2022-11-10', 1800, 3.13)]
 V2 single largest day per direction (date, share of that direction's whole-sample sum of squares): [(1, '2022-05-11', 0.037), (2, '2022-05-11', 0.065), (3, '2024-12-03', 0.207), (4, '2024-12-03', 0.046)]
 V2 number of windows with largest single-day share > 0.30 = 8 of 51; log d (V2) = 5.100
+
+### Second referee pass, Part A -- Prop. 3 two-point pairs (data law depends on d_j = C_j d^alpha_j only)
+
+| d | kappa0 | max rel diff of d_j, up-shift pair | max rel diff of d_j, mirror pair (alpha_1 = 1) | mirror partner's alpha_1 | alpha the up-shift partner would need at alpha_1 = 1 | C the down-shift partner would need at the corner (1, C = 1) |
+|---|---|---|---|---|---|---|
+| 300 | 0.25 | 1.2e-16 | 0.0e+00 | 0.9562 | 1.0438 (> 1: outside class) | 1.2840 (> 1: outside class) |
+| 300 | 0.5 | 1.2e-16 | 0.0e+00 | 0.9123 | 1.0877 (> 1: outside class) | 1.6487 (> 1: outside class) |
+| 300 | 1.0 | 1.2e-16 | 1.3e-16 | 0.8247 | 1.1753 (> 1: outside class) | 2.7183 (> 1: outside class) |
+| 3000 | 0.25 | 3.5e-16 | 1.9e-16 | 0.9688 | 1.0312 (> 1: outside class) | 1.2840 (> 1: outside class) |
+| 3000 | 0.5 | 2.3e-16 | 2.5e-16 | 0.9375 | 1.0625 (> 1: outside class) | 1.6487 (> 1: outside class) |
+| 3000 | 1.0 | 3.5e-16 | 4.1e-16 | 0.8751 | 1.1249 (> 1: outside class) | 2.7183 (> 1: outside class) |
+| 1e+06 | 0.25 | 0.0e+00 | 1.5e-16 | 0.9819 | 1.0181 (> 1: outside class) | 1.2840 (> 1: outside class) |
+| 1e+06 | 0.5 | 0.0e+00 | 1.9e-16 | 0.9638 | 1.0362 (> 1: outside class) | 1.6487 (> 1: outside class) |
+| 1e+06 | 1.0 | 2.3e-16 | 3.2e-16 | 0.9276 | 1.0724 (> 1: outside class) | 2.7183 (> 1: outside class) |
+
+### Second referee pass, Part B -- ramp bias times theta = log(sinh x / x), x = theta*s*h
+
+| x | theta*B | x^2/6 | x | theta*B / (x^2/6) | theta*B / x |
+|---|---|---|---|---|---|
+| 0.25 | 0.0104 | 0.0104 | 0.25 | 0.998 | 0.042 |
+| 0.5 | 0.0413 | 0.0417 | 0.5 | 0.992 | 0.083 |
+| 1.0 | 0.1614 | 0.1667 | 1.0 | 0.969 | 0.161 |
+| 2.0 | 0.5952 | 0.6667 | 2.0 | 0.893 | 0.298 |
+| 4.0 | 1.9202 | 2.6667 | 4.0 | 0.720 | 0.480 |
+| 8.0 | 5.2274 | 10.6667 | 8.0 | 0.490 | 0.653 |
+| 16.0 | 12.5343 | 42.6667 | 16.0 | 0.294 | 0.783 |
+
+### Second referee pass, Part C -- filler / duplicate hygiene of the corrected panels
+
+- V2_n_symbols: 164
+- V2_price_rows: 1704
+- V2_all_consecutive_days: True
+- duplicate_open_time_rows_dropped_in_selected_files: 0
+- V2_zero_volume_cells: 0
+- V2_trades_le_1_cells: 0
+- V2_nonpositive_price_cells: 0
+- V2_nan_volume_or_trades_cells: 0
+- V2_total_exact_zero_return_share: 0.009763974621543044
+- V2_n_columns_with_ge_2pct_exact_zero_returns: 9
+- V2_n_columns_with_gt_1pct_exact_zero_returns: 60
+- V2_min_trades_on_any_exact_zero_return_day: 208
+- V2_min_volume_on_any_exact_zero_return_day: 103.531
+- top exact-zero-return columns (symbol, share of days, min trades that day): [('PAXGUSDT', 0.0335, 1042), ('BARUSDT', 0.0317, 1135), ('CITYUSDT', 0.0258, 1626), ('RAREUSDT', 0.0241, 321), ('RADUSDT', 0.0241, 1266), ('GTCUSDT', 0.0217, 351), ('FLOWUSDT', 0.0211, 1136), ('XVSUSDT', 0.0211, 1166), ('PSGUSDT', 0.0206, 1613)]
+- windows with a single day above 0.30 of some direction's window sum of squares: V1 11 of 37 used (of 51); V2 8 of 51
+
+### Second referee pass, Part D -- independent re-implementation of V1/V2 window statistics (same agent, same data files)
+
+- V2: shape [1703, 164], windows used 51 of 51; max |alphahat diff| vs stored exp4b JSON 1.7e-15; rank-1 minus rank-2 (min, median, max) = [0.47, 0.62, 0.767]; rank-1 range [0.674, 1.015]; rank-2 range [0.056, 0.513]; Pearson(rank-1, rank-2) = 0.794; max row sumsq / median = 65.4; windows with single-day share > 0.30: 8; top-6 row-sumsq days [('2022-05-11', 6348, -5.83), ('2025-10-10', 5367, -5.38), ('2022-11-09', 3326, -4.27), ('2022-05-09', 2528, -3.8), ('2024-12-09', 2293, -3.59), ('2022-11-10', 1800, 3.13)]; top day per direction [(1, '2022-05-11', 0.037), (2, '2022-05-11', 0.065), (3, '2024-12-03', 0.207), (4, '2024-12-03', 0.046)]
+- V1: shape [1366, 169], windows used 37 of 51; max |alphahat diff| vs stored exp4b JSON 0.0e+00; rank-1 minus rank-2 (min, median, max) = [0.509, 0.638, 0.769]; rank-1 range [0.663, 1.003]; rank-2 range [0.071, 0.461]; Pearson(rank-1, rank-2) = 0.809; max row sumsq / median = 63.5; windows with single-day share > 0.30: 11; top-6 row-sumsq days [('2022-05-11', 6298, -5.69), ('2025-10-10', 5191, -5.21), ('2022-11-09', 3373, -4.2), ('2022-05-09', 2459, -3.68), ('2024-12-09', 2213, -3.48), ('2022-11-08', 2061, -3.14)]; top day per direction [(1, '2022-05-11', 0.043), (2, '2022-05-11', 0.089), (3, '2024-12-03', 0.222), (4, '2025-10-10', 0.042)]
+
+### Second referee pass, Part E -- probe of (V4-loc), d = 300, sigma = 1.0, u0 = 0.5, h = 0.17, 5 seeds, alpha_1 = 1, C = 1; ONE family, not a test of Theorem L1
+
+| config | T | window n | d^gamma | V4-loc rate d^(a2(u0)-1) | half-exponent rate | mean ‖Qhat_2 - Q_2‖ | mean / max abs M12 = Q_1'Qhat_2 | mean R_2 = Shat_22 / dbar_2 (min) | mean local error alphahat_2 - alpha_2(u0) | 1/log d |
+|---|---|---|---|---|---|---|---|---|---|---|
+| const05 | 1000 | 340 | 300.0 | 0.0577 | 0.2403 | 0.1365 | 0.0040 / 0.0081 | 1.012 (0.875) | +0.0015 | 0.1753 |
+| const05 | 4000 | 1360 | 300.0 | 0.0577 | 0.2403 | 0.0666 | 0.0049 / 0.0111 | 1.049 (1.021) | +0.0083 | 0.1753 |
+| const05 | 16000 | 5440 | 300.0 | 0.0577 | 0.2403 | 0.0336 | 0.0017 / 0.0024 | 1.056 (1.036) | +0.0095 | 0.1753 |
+| dip | 1000 | 340 | 300.0 | 0.0577 | 0.2403 | 0.0617 | 0.0137 / 0.0287 | 0.980 (0.858) | +0.0878 | 0.1753 |
+| dip | 4000 | 1360 | 300.0 | 0.0577 | 0.2403 | 0.0330 | 0.0138 / 0.0302 | 1.016 (0.972) | +0.0946 | 0.1753 |
+| dip | 16000 | 5440 | 300.0 | 0.0577 | 0.2403 | 0.0153 | 0.0037 / 0.0071 | 1.030 (1.012) | +0.0970 | 0.1753 |
+| peak | 1000 | 340 | 3.1 | 0.5653 | 0.7519 | 0.0763 | 0.0115 / 0.0226 | 0.952 (0.818) | -0.0878 | 0.1753 |
+| peak | 4000 | 1360 | 3.1 | 0.5653 | 0.7519 | 0.0383 | 0.0097 / 0.0227 | 1.006 (0.980) | -0.0772 | 0.1753 |
+| peak | 16000 | 5440 | 3.1 | 0.5653 | 0.7519 | 0.0187 | 0.0041 / 0.0068 | 1.004 (0.984) | -0.0775 | 0.1753 |

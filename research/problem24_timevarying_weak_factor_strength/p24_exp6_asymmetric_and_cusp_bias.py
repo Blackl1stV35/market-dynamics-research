@@ -1,6 +1,6 @@
 """
 Experiment 6 -- adversarial round 3 (bonus), light. Tries to refute the note's claim that the
-symmetric-interior "quadratic bias" of a smooth path is NOT a general property: Bias Lemma L1 says
+symmetric-interior "quadratic bias" of a smooth path is NOT a general property: the Bias Lemma (note Prop. 1; "L1" in analysis2's script-local numbering, NOT Theorem L1) says
 the general (asymmetric window or non-differentiable path) bias is first-order, O(h^beta), and is
 sharp. Two configurations, fresh code path (float32, Philox, fresh seeds), d=1000, T=6000:
 

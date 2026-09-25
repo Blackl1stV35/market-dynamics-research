@@ -1,4 +1,5 @@
 {
+  "STATUS": "RETRACTED 2026-09-25 -- do not cite. This panel was an inner join of dates that silently deleted 334 calendar days (FTT, CVC, LUNA, STRAX, QUICK have history holes), so it contains 18-, 311- and 8-day returns; the 311-day row supplies 87.4% of the whole-sample second direction and produced the flat ~0.80 window values. Corrected panels: results/p24_exp4b_gap_artefact_diagnostic.json. See the Corrections section of the note. No computed value in this file was changed.",
   "config": {
     "start_cutoff": "2022-01-01",
     "N_symbols": 169,

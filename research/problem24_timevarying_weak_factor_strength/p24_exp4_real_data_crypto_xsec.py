@@ -4,10 +4,12 @@ CORRECTION NOTICE (2026-09-25).  The output of THIS script is gap-contaminated a
 deletes 334 calendar days (five symbols -- FTT, CVC, LUNA, STRAX, QUICK -- have trading-history holes), so the
 1370 retained rows span 1703 calendar days and np.log(P[1:]/P[:-1]) turns the holes into multi-day "daily"
 returns (18, 311 and 8 days).  The 311-day row dominates the second singular direction (87% of its whole-sample
-sum of squares) and every window containing it reads ~0.80.  This script is left UNCHANGED so its stored JSON
+sum of squares) and every window containing it reads ~0.80.  This script's CODE is left UNCHANGED so its stored JSON
 stays reproducible (p24_exp4b_gap_artefact_diagnostic.py reproduces it to 1e-11 and then corrects it); the
 "half_window" wording in the config below is also wrong: the window is 182 ROWS wide (half-width ~91 rows).
 See the "Corrections" section of the note.
+SECOND-PASS ADDENDUM (2026-09-25): only this DOCSTRING was edited (aim (iii) below is struck) and the stored
+results/p24_exp4_real_data_crypto_xsec.json now carries a top-level "STATUS" key saying RETRACTED; no computed value changed.
 
 Experiment 4 -- applied bridge (descriptive only, no ground truth available; per this
 project's standing instruction, this does NOT validate or invalidate Theorem L1's rate --
@@ -16,10 +18,12 @@ this experiment CAN honestly show: (i) whether a real, large-N crypto panel exis
 project's data at all (D:\\market-dynamics-research\\data\\crypto_xsec_vision has 663 Binance
 USDT spot pairs, daily bars; 251 symbols have >=1500 overlapping days) -- yes; (ii) whether
 the local estimator, run on real (non-simulated) returns, produces stable, sensibly-ordered,
-non-degenerate output rather than nonsense; (iii) whether estimated factor strength for the
+non-degenerate output rather than nonsense; (iii) [STRUCK 2026-09-25: this aim produced the RETRACTED
+"regime pattern"; the ~0.8 plateau was a data-gap artefact] whether estimated factor strength for the
 2nd/3rd factor visibly moves across well-known crypto market regimes (2021 bull -> 2022
-crash/contagion -> 2023-24 recovery), which is the kind of qualitative pattern that
-motivated this whole problem, without claiming this constitutes a formal test of anything.
+crash/contagion -> 2023-24 recovery) [struck: "which is the kind of qualitative pattern that
+motivated this whole problem" -- the corrected panels support no such pattern], without claiming
+this constitutes a formal test of anything.
 """
 import json
 import time

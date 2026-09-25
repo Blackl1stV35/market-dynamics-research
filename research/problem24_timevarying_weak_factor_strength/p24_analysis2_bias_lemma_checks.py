@@ -3,12 +3,17 @@ Analysis 2 (adversarial round 1, deterministic half) -- fresh code, independent 
 that tries to REFUTE the note's purely deterministic claims about the smoothing bias. No panel
 simulation; tiny memory.
 
+LABEL NOTE (2026-09-25, second referee pass): the labels "L1", "L2", "L3" below (and the JSON keys "L1", "L3_...")
+are THIS SCRIPT's own numbering.  "L1" here is the Bias Lemma = the note's Proposition 1, and "L3" is the ramp closed form =
+the note's Proposition 2a.  It is NOT the note's Theorem L1 (the local-rate theorem, which is a conditional proof sketch and
+is not tested by anything in this script).  The JSON keys are left as stored so that results/ stays reproducible.
+
 Claims under test (m := mean over window of d^{alpha(u)} * C(u), theta := log d, B := log(m)/theta - alpha(u0)):
 
- (L1, sandwich "Bias Lemma")  If |alpha(u)-alpha(u0)| <= L|u-u0|^beta and c_lo <= C(u) <= c_hi
+ (L1 [= note Prop. 1], sandwich "Bias Lemma")  If |alpha(u)-alpha(u0)| <= L|u-u0|^beta and c_lo <= C(u) <= c_hi
       on the window |u-u0|<=h, then  |B| <= L h^beta + max(|log c_lo|,|log c_hi|)/theta  EXACTLY,
       with NO condition of the type h^beta*log(d) -> 0.   [Test: random Hoelder paths, incl.
-      adversarial cusps, huge theta*L*h^beta.  Any violation refutes L1.]
+      adversarial cusps, huge theta*L*h^beta.  Any violation refutes the Bias Lemma.]
  (L2, tightness)  For the symmetric cusp alpha(u)=a0+L|u-u0|^beta, B -> L h^beta - O(log(theta L h^beta)/theta)
       as theta*L*h^beta -> infinity, i.e. the sandwich is sharp in the exponent (not improvable
       to o(h^beta) in general).
