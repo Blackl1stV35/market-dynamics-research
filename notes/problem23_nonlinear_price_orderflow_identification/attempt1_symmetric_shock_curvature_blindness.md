@@ -1,8 +1,13 @@
 # Problem 23 — Nonlinear simultaneous price/order-flow identification: does
 # covariance-based heteroskedasticity identification see the SHAPE of price
-# impact, or only its local slope? A local impossibility theorem (curvature is
-# invisible under symmetric shocks, at any finite number of regimes) plus its
-# matching positive/recovery half, proved and numerically verified twice.
+# impact, or only its local slope? A formal order-h^3 blindness result for the
+# leading-order regime-covariance moments (curvature drops out of the h^2 and h^3
+# covariance coefficients when all joint third moments of the shocks vanish),
+# plus a coefficient-level recovery result under skewed shocks. CORRECTED
+# 2026-09-25 after an independent referee round: curvature is NOT invisible "at
+# any finite number of regimes" -- it enters the regime means at order h^2 and
+# the regime covariances at order h^4. Self-verified, then independently
+# refereed once (MATERIAL_ISSUES); every correction is logged in §7.
 
 *Branch `attempts/problem23-nonlinear-price-orderflow-identification` (from
 `survey/area11-financial-ml-theory`). Written 2026-09-24, attacking that
@@ -11,24 +16,119 @@ nonlinear, simultaneous price↔order-flow system consistent with the
 square-root impact law." The survey scoped this as `needs_scoping` — "general
 nonlinear-simultaneous-system identification is a deep, open-ended econometric
 theory question with no small first case obviously carved out yet." This note
-carves out that first case.*
+carves out that first case. (The survey quotation was re-checked on 2026-09-25
+against `papers/market_dynamics_survey_area11.md` line 58 at commit 9df8346:
+accurate.)*
 
-## 0. Verdict, stated first
+**Reading guide after the 2026-09-25 corrections.** Text in `[CORRECTED
+2026-09-25 ...]` brackets marks a statement that was changed or added after the
+referee round; the original wording of each changed statement is quoted in §7.
+Statements not so marked are unchanged from 2026-09-24.
+
+## Independent referee round (2026-09-25)
+
+**Status.** An independent referee reviewed this branch and returned
+`MATERIAL_ISSUES` (3 material findings, 4 minor). I re-checked every finding
+myself before accepting or disputing it, with fresh code (new notation, a different
+series construction, a different 2-D Newton solver, different seeds, plus
+deterministic Gauss-Hermite quadrature; scripts `p23_exp4` to `p23_exp7`, outputs in
+`results/`). Verification wording for this whole note is now exactly: **self-verified
+(the author's own symbolic re-derivation and Monte Carlo of 2026-09-24, which were
+not independent), then independently refereed once (2026-09-25), then the referee's
+findings re-checked once more by a second pass.** Nothing here has been refereed twice.
+
+**What survives, what does not.**
+
+- *Survives (formal asymptotics, verified by sympy and by Monte Carlo):* at orders
+  `h²` and `h³` the regime-covariance coefficients do not depend on the curvature
+  `(p,q)` whenever all joint third moments of `(η_r,η_f)` vanish (e.g. independent,
+  each symmetric).
+- *Retracted:* "provably invisible to any finite number of regimes" and
+  "structurally incapable ... of ever confirming or refuting linear vs square-root".
+- *New, from the referee round:* curvature enters (i) the regime **means** at order
+  `h²` (two regimes with distinct variances identify `(p,q)` given `(b,c)`, if shocks
+  are mean-zero in every regime — Proposition D); (ii) the regime **covariances** at
+  order `h⁴`, where for the exactly quadratic system it cannot be absorbed by
+  re-parametrising the linear model once `S ≥ 3` regimes are used, but *can* be
+  absorbed at `S = 3, 4` if the cubic Taylor coefficients are treated as free nuisance
+  parameters (Proposition E, computed not proved).
+
+| # | Referee finding (severity) | What I independently recomputed | Verdict on the finding | How the note now treats it |
+|---|---|---|---|---|
+| F1 | "Provably invisible to any finite number of regimes" / "structurally incapable" overstates Theorem B, which only shows the `h³` coefficient vanishes; curvature enters at `h⁴` for `S ≥ 3` (material) | Own series solver (order-by-order, fresh notation) to `h⁴` with cubic/quartic Taylor coefficients as free symbols; Gaussian `h⁴` coefficients in closed form (`Cov` gap `-11.6685`, `Var x` `1.3753`, `Var y` `0.7550` at the note's system); Jacobian absorption test for `S = 2..5`, 300 random regime sets each; fresh Monte Carlo of the gap (12M draws per `h`) | **Confirmed, with two qualifications.** `S=2`: absorbed (relative residual ~1e-15). Exactly quadratic system: `S=3` residual 2.1% (my hand-picked regimes; median 8.4% over random regime sets, range 0.03%-41%), `S=4` 11% (median 15.8%), `S=5` 15% (median 17%) — the referee's 6.9% and 12.6% lie inside these ranges. **Qualification 1:** with cubic Taylor coefficients free, `S=3` and `S=4` absorb the `h⁴` signature completely (residual ~1e-14); only `S=5` leaves a residual (median 1.3%, max 12%). **Qualification 2:** the referee equates this with the rank-1 restriction of Kolesár-Plagborg-Møller §4.3; I read that section — it is the *analogue* (their restriction assumes only one heteroskedastic shock, assumption (19)), and for this note's two-shock model the relevant object is the over-identifying restriction of the `3S`-equation, `2+2S`-unknown system (the same counting Takahashi states) | Headline claim retracted and Theorem B narrowed to order `h³` (§3, §7 C1). `h⁴` result added as **Proposition E, computed and not proved**. "Any finite `S`" is now labelled *unsettled in both directions* (the general-jet case at higher orders was not analysed) |
+| F2 | Curvature is visible in the first moments at order `h²`, earlier than the covariance term (material) | Symbolic `E[x]`, `E[y]` at `h²` (series minus my hand formula = `0`, minus the referee's formula = `0`; `h³` mean = 0 under Gaussian shocks); determinant of the 2-regime mean-difference system; **end-to-end** single-scale pipeline (estimate `(b,c)` from regime covariances by Rigobon least squares, then `(p,q)` from mean differences) by deterministic Gauss-Hermite quadrature and by Monte Carlo | **Confirmed.** Quadrature at `h=0.03`, regimes `(1.0,1.3)` and `(2.2,0.6)`: `(p̂,q̂) = (-1.805, 0.896)` against true `(-1.8, 0.9)`; relative error `≈ -3.0 h²` for `p` and `-5.2 h²` for `q`, i.e. **`O(h²)`**, not the `O(h)` the referee attributes to their run. 6 independent Monte Carlo replications (4M draws per regime each): `(-1.776±0.024, 0.891±0.013)`. I could **not reproduce** the referee's `(-1.64, 0.88)` at `h=0.03` (their regimes and sample size are not given); I attribute nothing to it | Proposition D added; the "covariance-only" scope is now stated in the title, verdict rows, Theorem B and the economic reading (§3, §7 C2). Caveat kept explicit: needs mean-zero shocks in every regime and regime-invariant structural functions, a much stronger assumption than covariance-only methods make; no real-data test |
+| F3 | Corollary C needs the `h²` and `h³` coefficients separately, which the Monte Carlo gets by varying `h` and an econometrician cannot; at `S=2` the single-scale system is under-determined (material) | Equation/unknown count and numerical Jacobian rank of the single-scale model `Σ₁ + C₃` with known third moments (50 random draws each); fresh Monte Carlo of the single-scale Rigobon `(b,c)` under skewed vs Gaussian shocks | **Confirmed.** Equations vs unknowns vs Jacobian rank: `S=2` 6 / 8 / 6; `S=3` 9 / 10 / 9; `S=4` 12 / 12 / 12; `S=5` 15 / 14 / 14 (a local, numerical count on the *truncated* model, not a proof). **Additional finding of mine:** at a single scale the "leading-order" `(b,c)` is itself biased at `O(h)` under skewed shocks: `b̂ = 0.293 / 0.231 / 0.136` at `h = 0.015 / 0.03 / 0.05` against true `0.35` (`-16% / -34% / -61%`), versus `-0.8% / -2.7% / -7.6%` (`O(h²)`) under Gaussian shocks | Corollary C restated as coefficient-level identification only, with the single-scale caveats (§3, §7 C3). Round 3 (§4.3) is now described as extrapolating in `h`, which real data cannot do |
+| F4 | Theorem B assumes independent shocks, not merely the uncorrelated shocks of Rigobon/Takahashi; "symmetric" is broader than the proof supports (minor) | Symbolic `h³` coefficients with **general joint third moments**; Monte Carlo counterexample with uncorrelated, marginally symmetric, dependent shocks; reading of Takahashi's model section | **Confirmed.** The `Cov(x,y)` `h³` coefficient contains `E[η_r²η_f]` and `E[η_rη_f²]` terms (coefficients in §3). Counterexample (`u = √(3τ_r²)·t`, `v = √(12τ_f²)(abs(t)−½)`, `t ~ U(−1,1)`: uncorrelated, both marginals symmetric, not independent): predicted `h³` gap coefficient `0.6485`; Monte Carlo `gap/h³ = 0.458 / 0.560 / 0.604` at `h = 0.02 / 0.01 / 0.005`, extrapolating linearly in `h` to `0.648-0.662`; the original formula predicts `0`. Takahashi's text says only that the flow innovation is "assumed uncorrelated" with the return innovation | Theorem B's hypothesis restated (all joint third moments vanish; independence plus symmetry suffices, uncorrelated plus marginally symmetric does not) (§3, §7 C4). Round 1 (§4.1) is now flagged as unable to test this caveat, because its expectation routine factorises `E[η_r^a η_f^b]` by construction |
+| F5 | Lemma 1 and the "proved" perturbation theorems are formal; they do not cover the quadratic system that is simulated (minor) | Re-read Lemma 1's proof (correct as a Banach argument for globally Lipschitz maps); counted real roots of the quartic fixed-point equation at zero shocks and over 60,000 Gaussian draws per setting | **Confirmed.** At zero shocks the quadratic system has **two** real fixed points (`x = 0` and `x = 0.7823`), so global uniqueness fails outright. Draws with no real root: `0 / 0.29% / 9.1% / 19.9%` at shock scale `0.05 / 0.1 / 0.2 / 0.3` (`τ_r²=1`), `0 / 1.5% / 14.7% / 25.6%` for `τ_r²=2.5` | Lemma 1 kept but relabelled "correct, restricted to globally Lipschitz maps; does not cover the simulated system"; Theorems A-B and Corollary C relabelled **formal asymptotic expansions, verified numerically** (no remainder or uniform-integrability control supplied) (§3, §7 C5) |
+| F6 | The gap is narrower than the abstract suggests: KPM give a nonparametric model, a proposition that the identified set is large, and note the testable rank-1 restriction (minor) | Downloaded and read arXiv:2411.10415 §4.1-4.3 myself (Propositions 4 and 5, the text after them, and the closing sentence of §4.3); re-read Takahashi's model, ITH-method and Table 3 passages and the relevant Naviglio-Lillo passages; re-checked all four arXiv author lists through the arXiv API and Rigobon (2003) through Crossref | **Confirmed.** KPM Proposition 4 says the identified set contains a structural function symmetric in `x`; §4.3 states the linear model's testable rank-1 restriction and says the authors are "not aware of any thorough analysis of the power properties of these tests against nonlinear alternatives" — which is exactly the kind of statement Proposition E is a small, specific instance of | Anchor 4 in §1 rewritten; the "real gap" claim is narrowed to "no closed-form account for the bivariate contemporaneous system found", not "no related result" (§1, §7 C6) |
+| F7 | The "three independent rounds" are self-generated; Rounds 1-2 mostly confirm algebra the note derived itself; Check C's `h⁴` term "not derived in closed form" although the referee has `-11.67`; Check B only 7-11% accurate (minor) | Derived the `h⁴` Gaussian coefficient in closed form (`-11.6685`), fresh Monte Carlo with standard errors | **Confirmed.** My `-11.6685` equals the referee's `-11.67`. Fresh Monte Carlo `gap/h⁴ = -12.05±0.03 / -11.82±0.07 / -11.71±0.08 / -11.72±0.18 / -11.94±0.36` at `h = 0.05 / 0.03 / 0.02 / 0.012 / 0.006`; after an `O(h²)` correction of about `-150 h²` fitted to the `h=0.05` point the other four agree within 0.7 standard errors. The note's own drift from `-11.97` to `-10.90` is consistent with sampling noise that scales like `1/h` and is common to all `h` (one shared seed), not with a different coefficient | "Verified independently, twice/three times" replaced by the wording above; residue item 6 updated with the closed form; Check C's interpretation corrected (§4.2, §5, §7 C7, C12) |
+
+**Additional errors I found myself while re-verifying (not in the referee's list; all corrected and logged in §7):**
+
+- **A1 (retraction).** The note said no signed volume, no LOB depth and no order-flow
+  data exist in the environment. That is false as stated: `D:\market-dynamics-research\data\crypto_bookdepth\`
+  holds continuous 1-minute USDT-perp klines with a `taker_buy` column (a signed-volume
+  proxy), ~30-second depth snapshots, and per-second best-quote series with an `ofi`
+  column for two single days (§0, §5 item 4, §7 C10).
+- **A2.** Takahashi's heteroskedastic regimes are three nested five-minute
+  subintervals inside each 15-minute window (`S = 3`, over-identified); the note called
+  them "macro-news-vs-quiet intervals" (§1, §7 C8).
+- **A3.** A phrase in quotation marks attributed to Naviglio-Lillo ("structural
+  discovery, not causal inference") is not a verbatim quotation (§1, §7 C9).
+- **A4.** The parenthetical calling symmetric/Gaussian shocks "the standard assumption
+  in essentially all applied heteroskedasticity-based identification work, including
+  anchor papers 1-2" is not supported by what I could read (§3, §7 C4).
+- **A5.** "Every number quoted below is emitted into results/*.json ... none is
+  hand-transcribed" is false for several figures quoted from earlier, unsaved runs
+  (88%, 11%, ~52%) (§4.2, §4.3, §7 C11).
+
+**Referee's `not_checked` list.** The referee output delivered to this correction
+round contained a verdict, a summary and seven findings but **no `not_checked`
+field**. I therefore cannot reproduce the referee's own list and do not invent one.
+What follows is my own account of what has **not** been independently refereed, derived
+from the evidence the referee cites for its findings.
+
+*Not covered by the referee's cited evidence:* the referee's cited evidence includes no
+re-run of Check B (Gamma-skewed `h³` fit) or of Round 3's `(p̂,q̂)` numbers, and I did not
+re-run them either;
+`p23_exp1_symbolic_check.py` was read but not audited line by line (I only found the
+factorisation issue in F4); `p23_common.py`'s Newton solver was not audited, though my
+own 2-D solver gives a Gaussian `h⁴` gap consistent with the note's Check C; the content of
+the Rigobon (2003) theorem was not read by me and the referee cites no reading of it (I
+checked only the bibliographic record through Crossref and Takahashi's restatement of the
+order and rank conditions); the narrative of the self-caught errors in §4.2-4.3 (Picard
+overflow, 88%, ~52%) rests on unsaved runs; §5 items 1 and 2 are unchecked scoping
+remarks.
+
+*Remaining unrefereed because the branch is large relative to the referee's report:*
+the general-jet case at orders above `h⁴` (nuisance-parameter growth against equation
+growth), the skewed-shock `h⁴` structure, Proposition D for non-Gaussian and
+dependent shocks, any behaviour outside the local expansion around one reference point,
+and any real-data application (none was run; see A1).
+
+*Where I could not reproduce the referee:* the referee's mean-recovery result
+`(-1.64, 0.88)` at `h = 0.03` (F2); their hand-picked regime sets for the Jacobian
+residuals `0.069` and `0.126` (F1) are undisclosed, so I could only check that those
+values fall inside the ranges I obtain over random regime sets.
+
+## 0. Verdict, stated first [CORRECTED 2026-09-25]
 
 | question | answer |
 |---|---|
-| Is there a real, currently-open gap here, or has a recent paper already closed it? | **Real gap, not closed.** Four anchor papers (citations independently confirmed against arXiv's own API, §1) sit on opposite sides of an unaddressed hole: Rigobon (2003) and its direct 2026 application to price/order-flow (Takahashi) identify a *linear* simultaneous system via heteroskedasticity across regimes; a 2026 deep-learning price/trade paper (Naviglio & Lillo) models price impact as genuinely *nonlinear* but explicitly *assumes away* simultaneity (a triangular timing assumption, admitted by the authors to be an assumption, not identified); a 2024 general paper (Kolesár & Plagborg-Møller) *warns*, for general dynamic causal effects, that "identification approaches that exploit heteroskedasticity or non-Gaussianity of latent shocks are highly sensitive to departures from linearity" but does not specialize this to the bivariate contemporaneous price/order-flow system or say exactly *what* is and isn't recoverable. No paper found states or proves the specific claim below. |
-| The precise claim attempted | For the nonlinear simultaneous system `r = φ(f) + shock`, `f = ψ(r) + shock` with regime-dependent shock *variances* (Rigobon/Takahashi's identifying variation), local slopes `b=φ'`, `c=ψ'` **are** identified in the small-shock limit (an exact extension of Rigobon 1993/2003) — but the local **curvature** `(φ'', ψ'')`, i.e. exactly the concavity that defines the square-root law, is **provably invisible** to any finite number of such regimes whenever the regime shocks are symmetric (e.g. Gaussian — the standard assumption in essentially all applied heteroskedasticity-based identification), and **is** identified once shocks are skewed in ≥2 regimes satisfying an explicit rank condition. |
-| Proved? | **Yes**, both halves: Lemma 1 (well-posedness), Theorem A (local slope identification), Theorem B (symmetric-shock curvature blindness — the impossibility result), Corollary C (skewed-shock curvature identification + explicit rank condition). Full derivations in §3. |
-| Verified adversarially, independently, twice? | **Yes**, three rounds total (two required + one bonus), each designed to try to break the claim, not confirm it: (1) an independent from-scratch symbolic (sympy) re-derivation of every closed-form coefficient, not a numeric plug-in of the hand algebra — exact match, difference simplifies to literally `0` (§4.1); (2) Monte Carlo simulation of the **exact** (non-perturbative) nonlinear fixed point, solved by Newton's method, across a grid of shock scales `h` — confirms the leading (Rigobon) term to 0.65% and, most importantly, confirms the qualitative impossibility claim dramatically: the gap between a strongly-curved and an exactly-linear system under symmetric shocks scales as `h^4` (nearly constant ratio `-10.9` to `-12.1` across almost a decade of `h`), not `h^3`, exactly as the theorem requires (§4.2); (3) a bonus positive-recovery demonstration that solves the 2-regime linear system to recover curvature under skewed shocks — recovers the right **sign and order of magnitude** but only ~35% quantitative precision at the compute budget used, with an honestly-diagnosed and reported cause (§4.3 — this is presented as a partial, not a clean, result). |
-| Was anything caught and fixed during self-review? | **Yes, twice, both in the numerical (not the analytical) work — recorded here, not silently edited away.** First: naive Picard fixed-point iteration on the exact nonlinear system overflowed/diverged for large-`h`, heavy-tailed draws (a quadratic map is not a global contraction) — replaced with Newton's method from the Rigobon-order initial guess (§4.2, `p23_common.py`). Second: the first attempt at extracting the `h^2`/`h^3` coefficients by directly least-squares-fitting the raw covariance across `h^2..h^5` gave an 88% error on the curvature term — traced to ill-conditioning from the raw covariance's large dynamic range over the grid, fixed by normalising to `Cov(h)/h^2` before fitting (a Richardson-extrapolation-style transform) (§4.2). The analytical claims (Theorem A/B/Corollary C) were never wrong; both corrections are to the *numerical extraction machinery* used to verify them. |
-| Real order-flow data available in this environment? | **No.** Checked `D:\xauusd_system\data` and `D:\market-dynamics-research\data`: only OHLC/close-price bars (XAUUSD MT5, FX pairs), crypto 1-minute bars, funding rates, and bid/ask minute bars — no signed trade/volume, no LOB depth, no tick-level order-flow anywhere in this environment. Per this project's standing instruction, this is reported honestly rather than faked with a proxy: **no applied/real-data test was attempted**, only the synthetic verification in §4. |
+| Is there a real, currently-open gap here, or has a recent paper already closed it? | **A real gap, narrower than first stated [CORRECTED 2026-09-25].** Four anchor papers (author lists re-confirmed on 2026-09-25 against arXiv's own API, Rigobon (2003) against Crossref; §1) sit on opposite sides of an unaddressed hole: Rigobon (2003) and its direct 2025 application to price/order-flow (Takahashi) identify a *linear* simultaneous system via heteroskedasticity across regimes; a 2026 deep-learning price/trade paper (Naviglio & Lillo) models price impact as genuinely *nonlinear* but *assumes away* simultaneity (a triangular timing assumption, admitted by the authors to be an assumption, not identified); a 2024 general paper (Kolesár & Plagborg-Møller) shows for general dynamic causal effects that heteroskedasticity-based identification is "highly sensitive to departures from linearity", proves a nonparametric identified-set result (Proposition 4), and notes the linear model's testable rank-1 restriction — but states no closed-form account for the bivariate contemporaneous price/order-flow system and says they know of no thorough power analysis of that test against nonlinear alternatives. I found no paper that states the specific claims below; that is a statement about my search, not a proof of novelty. |
+| The precise claim attempted [CORRECTED 2026-09-25] | For the nonlinear simultaneous system `r = φ(f) + shock`, `f = ψ(r) + shock` with regime-dependent shock *variances* (Rigobon/Takahashi's identifying variation), local slopes `b=φ'`, `c=ψ'` are identified from the leading-order regime covariances in the small-shock limit (an extension of Rigobon 2003) — but the local **curvature** `(φ'', ψ'')`, exactly the concavity that defines the square-root law, **drops out of the `h²` and `h³` coefficients of the regime covariances** whenever all joint third moments of the shocks vanish (e.g. independent, each symmetric). **This is a statement about those coefficients only.** It is *not* proved that curvature is unidentifiable: it enters the regime means at order `h²` (Proposition D) and, for the exactly quadratic system, the regime covariances at order `h⁴` (Proposition E). With skewed shocks curvature is identified at the level of expansion coefficients (Corollary C, restated), which needs the `h²` and `h³` coefficients separately and so is not an identification result for a single-scale dataset. |
+| Proved? [CORRECTED 2026-09-25] | **Formally derived, not rigorously proved.** Lemma 1 is a correct Banach argument but for globally Lipschitz maps only; Theorem A, Theorem B and Corollary C are formal asymptotic expansions (matched powers of `h`), verified by two symbolic derivations by different methods (round 1, and the fresh-code check of §4.4) and by Monte Carlo, with no remainder or uniform-integrability control (§3). Propositions D and E are formal (D) and computed (E). |
+| Verification status [CORRECTED 2026-09-25] | **Self-verified, then independently refereed once (`MATERIAL_ISSUES`), then re-checked by a second pass with fresh code.** The three rounds of 2026-09-24 were the author's own: (1) a sympy re-derivation of the closed-form coefficients (exact match — but its expectation routine assumes independence by construction, §4.1); (2) Monte Carlo of the exact non-perturbative system by Newton's method — leading term to 0.65%; the curved-minus-linear gap under symmetric shocks scales as `h⁴` with a coefficient the note could only bracket (`-10.9` to `-12.1`) and which is now derived in closed form (`-11.6685`) (§4.2); (3) a bonus recovery demonstration under skewed shocks, right sign and order of magnitude, about 35% error, obtained by extrapolating in `h` (§4.3). Fresh-code re-checks of 2026-09-25 are in §4.4. |
+| Was anything caught and fixed during self-review? | **Yes, twice, both in the numerical work (narrative from unsaved runs; see §4.2-4.3 and C11).** First: naive Picard iteration overflowed for large-`h`, heavy-tailed draws — replaced with Newton's method from the linear-order guess (`p23_common.py`). Second: a first attempt at extracting the `h²`/`h³` coefficients by fitting the raw covariance across `h²..h⁵` gave an 88% error on the curvature term, fixed by normalising to `Cov(h)/h²`. The referee round then caught **analytical** overstatements as well (§7); the earlier sentence "the analytical claims were never wrong" is withdrawn — the algebra was right, several of the claims built on it were not. |
+| Real order-flow data available in this environment? [CORRECTED 2026-09-25 — the original answer "No" was FALSE] | **Yes, in limited form; no applied test was attempted.** `D:\market-dynamics-research\data\crypto_bookdepth\` (untracked in git, present since 2026-09-07, i.e. before this note was written) holds, for BTCUSDT and ETHUSDT: (a) `*_perp_1m.npz`, 1-minute USDT-perp klines 2023-01-01 to 2026-08-31 with `volume` and a `taker_buy` column (always `<= volume`; presumably aggressive-buy volume, not verified, in which case signed volume `2·taker_buy − volume` is available at 1-minute resolution; 1,928,160 rows, minute spacing exactly 60,000 ms throughout — no calendar gaps in the BTC file; the ETH file was not checked); (b) `*_bookdepth.npz`, six columns named `bid1, ask1, bid2, ask2, bid1_qty, ask1_qty` at a median cadence of 30 s, 3,768,503 rows for BTC over 1,336 days with 3 flagged missing days (I did not establish what these columns exactly represent; no producing script or README was found); (c) `*_bookticker_2023-06-15.npz` and `*_2023-12-01.npz`, per-second series including an `ofi` column for two single days (23.6M quote events on the BTC 2023-06-15 day; construction of `ofi` not checked). Also `crypto_lowcap\*_1m.npz` with `taker_buy`. I did **not** find tick-level signed trades, but I only opened array headers and a few summary statistics, not every file. The original reason for not attempting a real-data test ("no data") is therefore wrong; the test remains unattempted, and whether 1-minute signed-volume imbalance and returns satisfy this note's assumptions (mean-zero regime shocks, regime-invariant structural coefficients, simultaneity at that resolution) is untested. Any such test needs the hygiene checks this project requires (calendar continuity, filler or duplicate rows, partial years, single-observation dominance) — only the calendar-continuity check on the BTC 1-minute file was done here. |
 
 Code: `research/problem23_nonlinear_price_orderflow_identification/` (`p23_common.py`,
 `p23_exp1_symbolic_check.py`, `p23_exp2_montecarlo_verification.py`,
-`p23_exp3_curvature_recovery_two_regimes.py`). Every number quoted below is emitted
-into `research/problem23_nonlinear_price_orderflow_identification/results/*.json`
-by those scripts; none is hand-transcribed.
+`p23_exp3_curvature_recovery_two_regimes.py`, and the 2026-09-25 re-check scripts
+`p23_exp4_referee_recheck_symbolic.py`, `p23_exp5_referee_recheck_montecarlo.py`,
+`p23_exp6_mean_channel_population.py`, `p23_exp7_lemma1_scope_check.py`). Numbers in §4.1-4.3
+are emitted into `results/*.json` by exp1-exp3, **except** the figures flagged in §4.2-4.3
+and C11 that come from earlier unsaved runs; numbers in §4.4 come from the exp4-exp7 JSON.
 
 ---
 
@@ -36,7 +136,16 @@ by those scripts; none is hand-transcribed.
 
 Per this project's citation-integrity rule, every arXiv author list below was checked
 directly against `export.arxiv.org/api/query` (not the abstract page, not memory),
-on 2026-09-24:
+on 2026-09-24. **[CORRECTED 2026-09-25: the four arXiv author lists and Virolainen's
+were re-checked through the same API on 2026-09-25 and match; Rigobon (2003) was
+re-checked through Crossref (DOI 10.1162/003465303772815727: sole author Roberto
+Rigobon, *Review of Economics and Statistics* 85(4), 777-792, November 2003). I read
+the model and design sections of Takahashi and the relevant passages of
+Naviglio-Lillo, KPM §4 and Virolainen in the downloaded PDFs, and corrected the
+statements below where the text differs. I did not read Rigobon (2003) itself; his
+order and rank conditions are cited here only through Takahashi's restatement
+(`S >= 2` states, `3S` equations, `2 + 2S` unknowns, rank condition
+`σ²_{r,s}σ²_{f,s'} − σ²_{r,s'}σ²_{f,s} ≠ 0`).]**
 
 1. **Rigobon, R. (2003), "Identification Through Heteroskedasticity," *Review of
    Economics and Statistics* 85(4):777-792.** The classical result: in a bivariate
@@ -50,11 +159,22 @@ on 2026-09-24:
    engine both papers below build on.
 
 2. **Takahashi, M., "Returns and Order Flow Imbalances: Intraday Dynamics and
-   Macroeconomic News Effects," arXiv:2508.06788.** Author confirmed via arXiv API
-   (`Makoto Takahashi`, Hosei University). Applies exactly Rigobon's linear
+   Macroeconomic News Effects," arXiv:2508.06788** (first posted 2025-08-09; the API
+   returns version 4). Author confirmed via arXiv API (`Makoto Takahashi`, Hosei
+   University; the affiliation was not re-checked). Applies exactly Rigobon's linear
    heteroskedasticity-identification machinery ("SVAR-ITH") to S&P 500 E-mini
-   futures returns vs. order-flow imbalance at 1-second frequency, using
-   macro-news-vs-quiet intervals as the ≥2 heteroskedasticity regimes. The paper
+   futures returns vs. order-flow imbalance at 1-second frequency. **[CORRECTED
+   2026-09-25: the original text said the ≥2 heteroskedasticity regimes were
+   "macro-news-vs-quiet intervals". That is wrong. In the paper the states are three
+   nested five-minute subintervals inside each 15-minute window, with `(b_r, b_f)`
+   held constant within the window and the innovation volatilities varying across the
+   three states, so the system is over-identified (`S = 3`: 9 equations, 8 unknowns);
+   news versus non-news enters only as a separate comparison of the estimates across
+   intervals. The model has the flow innovation with mean zero and its own variance and
+   "assumed uncorrelated" with the return innovation — uncorrelated, not independent,
+   and nothing about symmetry or Gaussianity. I found one sentence saying the system is
+   over-identified and no reported over-identification test in the extracted text.
+   Also corrected: the paper is a 2025 posting, not 2026.]** The paper
    never models or discusses nonlinearity of the impact relationship; its own
    stated future work is "multivariate settings that distinguish order types" and
    "cross-market interactions" — not nonlinearity.
@@ -64,8 +184,13 @@ on 2026-09-24:
    arXiv:2609.06085.** Authors confirmed via arXiv API (`Manuel Naviglio`,
    `Fabrizio Lillo`). Models price impact as genuinely nonlinear/concave
    ("price impact is nonlinear and often concave in traded volume") using neural
-   networks, and explicitly frames the goal as "structural discovery, not causal
-   inference." Crucially, the return equation is specified to **exclude** the
+   networks, and frames the goal as using "neural networks as tools for structural
+   discovery rather than only for prediction", cautioning that the resulting
+   contributions "should be understood as model-based explanations rather than causal
+   effects." **[CORRECTED 2026-09-25: the original text put "structural discovery,
+   not causal inference" in quotation marks; that is not a verbatim quotation. The
+   two quoted phrases above are verbatim from the paper's abstract and §5.]**
+   Crucially, the return equation is specified to **exclude** the
    contemporaneous signed volume as a direct regressor, and order flow is
    modelled as driven only by *lagged* returns/volumes — i.e. a **triangular
    (recursive)** structure is *assumed*: "in trade time, the innovation in order
@@ -90,6 +215,27 @@ on 2026-09-24:
    explicit closed-form account of *what specifically* survives or is lost, and
    never specializes to the exact bivariate contemporaneous price/order-flow
    system Rigobon-style identification is actually used for in finance.
+   **[CORRECTED 2026-09-25 (referee finding F6; I read §4.1-4.3 of the paper myself):
+   the description above understates what the paper contains. §4.2 gives a
+   nonparametric model (`X = σ(D)R`, `R` symmetric, `(D,X)` independent of the
+   nuisance shocks) and **Proposition 4**: the identified set always contains a
+   structural function symmetric in `x`, so the sign of mean effects cannot be
+   determined without strong functional-form restrictions. **Proposition 5** shows
+   the linear IV estimator can return a nonzero effect when the true effect is zero
+   (a weight function that can integrate to zero, for example when the policy
+   variable's structural function is even and the conditional shock density is
+   symmetric). §4.3 then states that the linear model implies a
+   testable rank-1 restriction on differences of regime covariance matrices
+   (Rigobon-Sack 2004, Wright 2012) and says the authors are "not aware of any
+   thorough analysis of the power properties of these tests against nonlinear
+   alternatives." That restriction is derived there for the case in which only the
+   shock of interest changes variance (their assumption (19)); this note's system lets
+   both shocks change variance, where the corresponding restriction is the
+   over-identification of the `3S`-equation, `2+2S`-unknown system. So this note's
+   gap is narrower than "no related result": what I found no account of is the
+   explicit order-by-order behaviour of the bivariate contemporaneous system, and
+   Proposition E below is a small, specific answer to the power question KPM leave
+   open, for one alternative (quadratic) and one design (Gaussian shocks).]**
 
 **Also checked and ruled out as already closing the gap**: Virolainen, S., "A
 fully nonlinear structural vector autoregressive model identified via
@@ -110,9 +256,19 @@ this note's specific question; if anything, its need for a strong parametric
 shock-family assumption to buy nonlinear identification is independent
 corroboration that the "for free" object (Rigobon/Takahashi's assumption-light
 covariance-only route) has real limits — which is exactly what this note goes on
-to prove precisely.
+to prove precisely. **[CORRECTED 2026-09-25: two qualifications. (i) The contrast
+drawn above between Virolainen's independence and Rigobon/Takahashi's
+uncorrelatedness cuts against this note too: Theorem B below also needs independence
+(or vanishing mixed third moments), because that is what removes the cross terms
+`E[η_r²η_f]`, `E[η_rη_f²]` (§3, F4). (ii) I checked Virolainen's abstract and
+introduction for the description above (mutually independent shocks,
+exponential-family structure, logistic natural-parameter specification, oil-price
+and industrial-production application) and it holds; I did not read the theorems.]**
 
-**Conclusion of the survey**: this is a real, unaddressed gap, sitting precisely
+**Conclusion of the survey [CORRECTED 2026-09-25: read together with the KPM
+correction above, "unaddressed" means "no closed-form account of the bivariate
+contemporaneous system found in my search", not "no related result exists"]**: this
+is a real gap, sitting precisely
 in the seam between anchor 2 (linear, simultaneous, heteroskedasticity-identified)
 and anchor 3 (nonlinear, but not simultaneous — sidesteps identification via a
 timing assumption), with anchor 4 giving a general warning but no specific
@@ -153,6 +309,17 @@ Rigobon/Takahashi's method uses, by design, to avoid needing to specify a full
 shock-distribution family): only the regime-level covariance matrices
 `Σ_s = Cov(x,y | regime s)`, `s=1,...,S` — second moments, nothing else.
 
+**[CORRECTED 2026-09-25 (F2, F4).** Two scope statements the original text left
+implicit. (i) The *moment conditions* used here (regime covariance matrices) match
+Rigobon/Takahashi, but the *shock assumption* does not: this note assumes
+`η_{r,s} ⊥ η_{f,s}` (independent), whereas Takahashi assumes only that the two
+innovations are uncorrelated. Independence is used in Theorem B to kill the mixed
+third moments; under mere uncorrelatedness Theorem B can fail (§3, §4.4). (ii)
+"Covariance matrices only" discards the regime **means**; Proposition D below uses
+them and finds curvature there at an earlier order. Everything called "invisible" in
+this note is invisible to the covariance-only moment set and under the shock
+assumptions stated with the result, not to the data.]**
+
 ---
 
 ## 3. Results
@@ -178,6 +345,21 @@ well-posedness through `f=0`; away from the origin (where §2's `f0` is chosen)
 the law is smooth and locally Lipschitz, which is all the local theorems below
 need.
 
+**[CORRECTED 2026-09-25 (F5).** Lemma 1's proof is correct, but the hypothesis
+(globally Lipschitz, `L_φ·L_ψ < 1`) is **not satisfied by the exactly quadratic system
+that §4 simulates**, and the statement "which is all the local theorems below need" was
+too quick. For `(b,c,p,q) = (0.35,-0.2,-1.8,0.9)` the fixed-point equation is a
+quartic in `x`; at zero shocks it has two real roots, `x = 0` and `x = 0.7823`, so
+global uniqueness fails outright, and over Gaussian draws the quartic has **no real
+root** in `0 / 0.29% / 9.1% / 19.9%` of draws at shock scale `0.05 / 0.1 / 0.2 / 0.3`
+(`τ²_r=1, τ²_f=1.3`; 60,000 draws each; `p23_exp7`). The moments in Theorems A-B are
+therefore moments of the branch continuous with the origin, defined on the event
+where it exists, and the term-by-term expectations of the power series need
+remainder and uniform-integrability control that this note does not supply. **Labels
+from here on:** Theorems A and B and Corollary C are *formal asymptotic expansions,
+verified by symbolic re-derivation and Monte Carlo*, not rigorous theorems; the word
+"proved" in the original verdict is withdrawn.]**
+
 ### Theorem A (local slopes are identified — extends Rigobon to the nonlinear case)
 
 *As `h → 0`, `Σ_s(h) = h²·Σ_s^{(1)}(b,c) + O(h³)`, where `Σ_s^{(1)}(b,c)` is
@@ -201,74 +383,113 @@ x1 = (c·η_r + η_f)/γ ,    y1 = (η_r + b·η_f)/γ
 `Var(x1)=(c²τ²_r+τ²_f)/γ²`, `Var(y1)=(τ²_r+b²τ²_f)/γ²`, and `Σ_s(h) = h²·(\text{these})
 + O(h³)`. This is exactly Rigobon's formula, so his classical `S≥2`
 rank-condition argument applies verbatim to the leading `h²` coefficient. ∎
-(Independently re-derived from scratch via sympy in §4.1; no `p,q` appear at
-this order — that is the content of Theorem B.)
+(Re-derived from scratch via sympy in §4.1 and again, in new notation, in §4.4;
+no `p,q` appear at this order — that is the content of Theorem B.)
 
-### Theorem B (curvature is invisible under symmetric shocks — the impossibility half)
+**[CORRECTED 2026-09-25 (F3, F5).** This is coefficient-level identification from a
+formal expansion. At a *single* shock scale the covariance-based `(b,c)` is not the
+leading coefficient: under skewed shocks the `h³` term contaminates it at relative
+order `h` (`b̂ = 0.293 / 0.231 / 0.136` against `0.35` at `h = 0.015 / 0.03 / 0.05` for
+Gamma(k=2) shocks, two regimes, i.e. `-16% / -34% / -61%`), and under Gaussian shocks
+at relative order `h²` (`-0.8% / -2.7% / -7.6%`); §4.4.]**
 
-*Continuing the expansion to order `h³`: `Cov(x,y)` picks up a term
+### Theorem B (order-h³ blindness: curvature drops out of the h² and h³ regime-covariance coefficients under third-moment-free shocks) [CORRECTED 2026-09-25; original title: "curvature is invisible under symmetric shocks — the impossibility half"]
+
+*Continuing the expansion to order `h³`: for mean-zero, uncorrelated shocks with
+second moments `(τ²_r, τ²_f)` and joint third moments `m30 = E[η_r³]`,
+`m21 = E[η_r²η_f]`, `m12 = E[η_rη_f²]`, `m03 = E[η_f³]`, `Cov(x,y)` picks up a term
 `h³·C3_s + O(h⁴)` with*
 
 ```
-C3_s = [2p·c³ + q·(1+bc)]·μ3_{r,s} + [p·(1+bc) + 2b³·q]·μ3_{f,s}      (all divided by γ⁴)
+γ⁴·C3 = [2p·c³ + q·(1+bc)]·m30 + [p·(1+bc) + 2b³·q]·m03
+      + [b c³ p + 2 b² c q + 4 b q + 5 c² p]·m21
+      + [2 b c² p + b³ c q + 5 b² q + 4 c p]·m12
 ```
 
-*(and an analogous formula for `Var(x)`'s `h³` term, §4.1). This is LINEAR in
-`(p,q)` and in `(μ3_{r,s}, μ3_{f,s})`. Consequently: if `μ3_{r,s} = μ3_{f,s} = 0`
-for every regime `s = 1,...,S` (e.g. all regime shocks are symmetric — Gaussian
-or any symmetric family, the standard assumption in essentially all applied
-heteroskedasticity-identification work, including anchor papers 1-2 above),
-then `C3_s ≡ 0` for EVERY `(p,q) ∈ ℝ²`, for every finite `S`. Two structural
-systems sharing `(b,c)` but with arbitrarily different curvature `(p,q)` —
-e.g. one exactly linear (`p=q=0`), the other strongly concave/square-root-law-consistent
-(`p<0`) — are then observationally equivalent to `O(h⁴)`: their regime covariance
-matrices agree not just at leading order but through the ENTIRE order at which
-curvature could first have appeared. No number of additional regimes (any finite
-`S`) and no amount of additional variance heterogeneity across them can break
-this — the obstruction is not "not enough regimes," it is that the regime
-covariance matrix, as a functional of `(p,q)`, has a derivative that is
-identically the zero functional at `μ3=0`, for every regime simultaneously.*
+*(the `m21` and `m12` coefficients are new on 2026-09-25, from the general-moment
+sympy derivation in `p23_exp4`; for independent shocks `m21 = m12 = 0` and this is
+exactly the original formula `C3_s = ([2p·c³ + q·(1+bc)]·μ3_{r,s} + [p·(1+bc) + 2b³·q]·μ3_{f,s})/γ⁴`
+with `m30 = μ3_r`, `m03 = μ3_f`. `Var(x)` and `Var(y)` have analogous `h³`
+coefficients, in the exp4 JSON.) `C3` is LINEAR in `(p,q)` and in the four third
+moments. Consequently: if all four joint third moments vanish in every regime
+`s = 1,...,S` (sufficient: independent shocks each with zero third moment — e.g.
+symmetric or Gaussian — or joint sign-symmetry of `(η_r,η_f)`), then the `h²` and `h³`
+coefficients of every regime covariance matrix are independent of `(p,q)`: two
+structural systems sharing `(b,c)` but with different curvature — e.g. one exactly
+linear (`p=q=0`), the other strongly concave (`p<0`) — have regime covariance matrices
+that agree through order `h³`, for every finite `S`. At those two orders no number of
+additional regimes and no additional variance heterogeneity can change this, because
+the coefficient functional is identically zero in `(p,q)`.*
+
+***What this does and does not say [CORRECTED 2026-09-25].*** *It is a statement about
+the `h²` and `h³` coefficients and nothing more. It is NOT a statement that the two
+systems are observationally equivalent or that curvature is unidentifiable: the regime
+means differ at order `h²` (Proposition D) and, for the exactly quadratic system, the
+regime covariances differ at order `h⁴` (Proposition E). It also fails at order `h³` for
+shocks that are merely uncorrelated and marginally symmetric (§4.4). The original
+wording — "observationally equivalent to `O(h⁴)`", "the ENTIRE order at which
+curvature could first have appeared", "No number of additional regimes (any finite
+`S`) ... can break this" — was true only of the covariance coefficients at orders `h²`
+and `h³`, and curvature can appear earlier than `h⁴` in the means.*
 
 **Proof.** Continue the matched-asymptotics expansion of Theorem A to order
 `h²` in `(x,y)`: `y2 = b·x2 + p·x1²`, `x2 = c·y2 + q·y1²`, giving `x2,y2` as
 explicit **quadratic** functionals of `(η_r,η_f)`. The `h³` coefficient of
 `Cov(x,y)` is `E[x1·y2] + E[x2·y1]` (means vanish at this order since
 `E[x1]=E[y1]=0`). Because `x1,y1` are linear and `x2,y2` are quadratic in
-`(η_r,η_f)`, this expectation is a sum of THIRD moments of `η_r,η_f`; because
-`η_r ⊥ η_f` and both are mean-zero, every *mixed* third moment
-(`E[η_r^a η_f^b]`, `a,b≥1`) vanishes identically, leaving only the two *pure*
-third moments `μ3_r = E[η_r³]`, `μ3_f = E[η_f³]` — this is the whole mechanism,
-a standard "only non-Gaussian information survives at odd perturbative order"
-fact (the same parity argument that makes 3-point correlation functions vanish
-for Gaussian noise), applied here to a specific, previously-unstated,
-economically-loaded object. Carrying out the algebra (done independently twice,
-by hand and via sympy from scratch, §4.1) gives the closed form above, manifestly
-linear in `(p,q)` with coefficients linear in `(μ3_r,μ3_f)`, hence identically
-zero in `(p,q)` when `μ3_r=μ3_f=0`. ∎
+`(η_r,η_f)`, this expectation is a sum of THIRD moments of `η_r,η_f`. **[CORRECTED
+2026-09-25: the original text continued "because `η_r ⊥ η_f` and both are mean-zero,
+every *mixed* third moment (`E[η_r^a η_f^b]`, `a,b≥1`) vanishes identically". With
+independence and mean zero that is right (`E[η_r²η_f] = E[η_r²]E[η_f] = 0`). This is
+the only place independence enters and it is genuinely needed: for uncorrelated,
+marginally symmetric but dependent shocks `E[η_r²η_f]` need not vanish (example in
+§4.4), and then the `m21`, `m12` terms above survive.]** What is left, for independent
+shocks, are the two *pure* third moments `μ3_r = E[η_r³]`, `μ3_f = E[η_f³]` — the
+whole mechanism, a standard "only non-Gaussian information survives at odd
+perturbative order" fact (the same parity argument that makes 3-point correlation
+functions vanish for Gaussian noise), applied here to a specific economically-loaded
+object. Carrying out the algebra (by hand, by sympy in §4.1, and again with a
+different series construction and general third moments in §4.4) gives the closed form
+above, manifestly linear in `(p,q)`, hence identically zero in `(p,q)` when all four
+third moments vanish. ∎ (formal, per the Lemma 1 correction)
 
-**Economic reading.** The exact object the market-microstructure literature
-cares about — concavity/the square-root shape of price impact, i.e. `φ''≠0`
-— is *precisely* the parameter this theorem shows is invisible to
-covariance/heteroskedasticity-based identification whenever shocks are
-symmetric. Rigobon-style SVAR-ITH, exactly as applied by anchor paper 2
-(Takahashi) to price/order-flow, is therefore *structurally incapable*, on its
-own stated assumptions (covariance-only moment conditions; nothing in that
-paper assumes or exploits shock skewness), of ever confirming or refuting
-whether price impact is linear or square-root-shaped — a genuine, previously
-unstated epistemic limit of a real, currently-used empirical method.
+**Economic reading [CORRECTED 2026-09-25].** The object the market-microstructure
+literature cares about — concavity, the square-root shape of price impact, i.e.
+`φ''≠0` — drops out of the `h²` and `h³` coefficients of the regime covariance
+matrices whenever the shocks' third moments vanish. An estimator whose moment
+conditions are the leading-order regime covariances only — the `3S` equations Takahashi
+uses to estimate `(b_r,b_f)` and the variances — is therefore silent about curvature:
+from those equations it estimates the local slope at the reference point and cannot
+tell a linear from a square-root-shaped impact function. That much is derived here
+(formally). **Retracted:** the original statement that Rigobon-style SVAR-ITH, as
+applied by Takahashi, is "*structurally incapable*, on its own stated assumptions
+(covariance-only moment conditions; nothing in that paper assumes or exploits shock
+skewness), of ever confirming or refuting whether price impact is linear or
+square-root-shaped — a genuine, previously unstated epistemic limit of a real,
+currently-used empirical method." It does not follow, because (i) the regime means
+move at order `h²` (Proposition D); (ii) for `S ≥ 3` the covariance system is
+over-identified (`3S` equations, `2+2S` unknowns — Takahashi's own design has
+`S = 3`) and, for the exactly quadratic system, violates its own over-identifying
+restriction at order `h⁴` (Proposition E) — I found no reported over-identification test
+in the extracted text of that paper; (iii) skewed shocks identify curvature at the
+coefficient level (Corollary C). Whether any of these routes is practically usable
+(signal size against sampling noise, the mean-zero-shock assumption, the local
+small-shock regime) is untested, and no real-data test was run.
 
-### Corollary C (curvature IS identified from skewed regimes — the matching positive half)
+### Corollary C (coefficient-level: curvature is identified from skewed regimes if the h² and h³ coefficients are observed separately) [CORRECTED 2026-09-25; original title: "curvature IS identified from skewed regimes — the matching positive half"]
 
 *If at least two regimes `s` have skewed shocks (`μ3_{r,s}, μ3_{f,s}` not both
-zero) such that their coefficient vectors*
+zero; independent shocks, so `m21 = m12 = 0`) such that their coefficient vectors*
 
 ```
 v_s = ( 2c³·μ3_{r,s} + (1+bc)·μ3_{f,s} ,  (1+bc)·μ3_{r,s} + 2b³·μ3_{f,s} )
 ```
 
-*are linearly independent across two such regimes, then `(p,q)` is identified
-(given `b,c` already pinned down by Theorem A) as the unique solution of the
-resulting 2×2 linear system `C3_s = v_s · (p,q)ᵀ`, `s=1,2`.*
+*are linearly independent across two such regimes, and if the `h²` and `h³`
+coefficients of the regime covariances are available **separately** (so that `b,c` and
+the variances are pinned down by the `h²` coefficient, Theorem A) and the regime
+third moments are known, then `(p,q)` is the unique solution of the 2×2 linear system
+`C3_s = v_s · (p,q)ᵀ`, `s=1,2`.*
 
 **Proof.** Immediate from Theorem B's closed form: `C3_s` is linear in `(p,q)`
 with coefficient vector `v_s`; two such equations with linearly independent
@@ -279,11 +500,100 @@ here, two regimes with non-proportional *skewness-weighted* combinations
 identify `(p,q)`. Demonstrated numerically (with an honestly-reported precision
 limitation) in §4.3.
 
+***What it does not give [CORRECTED 2026-09-25; F3].*** *The original text said
+`(p,q)` is identified "given `b,c` already pinned down by Theorem A". That is
+identification of expansion coefficients, not identification from a single-scale
+dataset. (i) An econometrician observes each regime's covariance matrix at one shock
+scale, i.e. `h²Σ₁ + h³C₃ + O(h⁴)` summed, not the two coefficients; the Monte Carlo of
+§4.3 separates them by fitting over a grid of eight values of `h`, which real data
+cannot supply. (ii) At one scale the `h³` term contaminates `(b,c)` at relative order
+`h` under skewed shocks (§4.4: `-16%`, `-34%`, `-61%` at `h = 0.015, 0.03, 0.05`).
+(iii) Counting on the truncated single-scale model `Σ₁ + C₃` with known third moments
+(unknowns: `b, c, p, q` and two variances per regime; three covariance equations per
+regime): `S=2` has 6 equations for 8 unknowns (Jacobian rank 6); `S=3` has 9 for 10
+(rank 9); `S=4` has 12 for 12 (rank 12, locally just determined); `S=5` has 15 for 14
+(rank 14). So the stated rank condition on `v_s` is not sufficient at a single scale;
+roughly `S ≥ 4` regimes with known third moments would be needed for the truncated
+model — a heuristic, local, numerical count that ignores the `O(h⁴)` terms of the exact
+covariance. (iv) The third moments are assumed known (residue 3).*
+
+### Proposition D (regime means identify curvature at order h² — added 2026-09-25 after referee finding F2)
+
+*Assume `φ̃, ψ̃` do not vary across regimes (this includes the reference point), and
+that in every regime the shocks have mean zero. Write `V_{x,s} = (c²τ²_{r,s}+τ²_{f,s})/γ²`
+and `V_{y,s} = (τ²_{r,s}+b²τ²_{f,s})/γ²` for the leading-order variances of Theorem A
+(so `h²V_{x,s} ≈ Var(x | s)`). Then, formally,*
+
+```
+E[x | s] = h² · (c·p·V_{x,s} + q·V_{y,s}) / γ + O(h³)
+E[y | s] = h² · (p·V_{x,s} + b·q·V_{y,s}) / γ + O(h³)
+```
+
+*(sympy series: `E[x]`, `E[y]` at `h²` as stated; the `h³` mean is `0` for Gaussian shocks,
+so the error is `O(h⁴)` there. The mean formulas need only mean-zero shocks; the
+uncorrelatedness used in Rigobon's step for `(b,c)` is separate.) Differencing two
+regimes removes the unknown reference point, and the map from `(p,q)` to the two mean
+differences is `[[cΔV_x, ΔV_y],[ΔV_x, bΔV_y]]/γ` with determinant `−ΔV_xΔV_y/γ`. So, given
+`(b,c)` from Theorem A, `(p,q)` are identified from two regimes whenever both leading-order
+variances change across them — no skewness and no variation of `h` needed.*
+
+**Status and limits.** Formal derivation, checked symbolically and numerically (§4.4):
+end to end at a single scale (`(b,c)` from the regime covariances, then `(p,q)` from
+the mean differences), the deterministic quadrature value at `h = 0.03` is
+`(p̂,q̂) = (−1.805, 0.896)` for true `(−1.8, 0.9)`, with relative error `≈ −3.0h²` and
+`−5.2h²` (`O(h²)`). The **assumptions are much stronger than the covariance-only
+method's**: shocks mean-zero in every regime (no regime-dependent drift — in
+microstructure data, regimes such as announcement windows plausibly do have directional
+drift, which would contaminate the means and which the covariance method tolerates),
+regime-invariant structural functions, and a small-shock regime in which the local
+quadratic jet is adequate. Proposition D has not been tested on real data.
+
+### Proposition E (order-h⁴ covariance signature — computed, NOT proved; added 2026-09-25 after referee finding F1)
+
+*For independent Gaussian shocks and the exactly quadratic system (`r3 = t3 = 0`), the
+`h⁴` coefficients of `(Var x, Cov(x,y), Var y)` are quadratic forms in `(p,q)` (closed
+forms in `results/p23_exp4_referee_recheck_symbolic.json`; at `(b,c)=(0.35,−0.2)`,
+`(τ²_r,τ²_f)=(1,1.3)`, `(p,q)=(−1.8,0.9)` the curved-minus-linear gaps are
+`Cov: −11.6685`, `Var x: +1.3753`, `Var y: +0.7550`). Cubic Taylor coefficients
+`(r3,t3)` enter the `h⁴` coefficient linearly; quartic ones do not enter at `h⁴`. Asking
+whether the `S`-regime `h⁴` signature can be reproduced by re-parametrising the
+**linear** model (`b`, `c` and every regime variance — `3S` equations, `2+2S`
+unknowns) gives, in relative least-squares residual (hand-picked regime sets
+`(τ²_r,τ²_f)` = `(1,1.3),(2.2,0.6),(0.5,2.0),(1.7,1.7),(0.8,0.9)` taken in that order,
+and 300 random regime sets per `S` drawn from `U(0.4,3)`):*
+
+| `S` | equations / unknowns (linear model) | residual, hand-picked regimes | residual, random regimes: median (min – max) | residual with cubic `(r3,t3)` free: hand-picked / random median (max) |
+|---|---|---|---|---|
+| 2 | 6 / 6 | 8e−16 | 9e−16 (2e−16 – 1e−13) | 2e−15 / 1e−15 (6e−14) |
+| 3 | 9 / 8 | 2.1% | 8.4% (0.03% – 41%) | 6e−15 / 2e−15 (5e−14) |
+| 4 | 12 / 10 | 11% | 15.8% (0.4% – 43%) | 1e−14 / 3e−15 (2e−13) |
+| 5 | 15 / 12 | 15% | 17% (2.5% – 46%) | 1.2% / 1.3% (12%) |
+
+*Reading (a computed result, not a theorem): with two regimes the linear model always
+absorbs the `h⁴` curvature signature — two regimes cannot see curvature at `h⁴` either.
+With `S ≥ 3` regimes, for the **exactly quadratic** system, it cannot be absorbed, so an
+over-identification test has non-zero power at order `h⁴` against this alternative; the
+signal is about `50h²` of the covariance (about `13%` of the leading term at `h = 0.05`,
+consistent with Check C below). But if the cubic Taylor coefficients are treated as free
+nuisance parameters, `S = 3` and `S = 4` absorb it completely (dimension count: 9 ≤ 10 and
+12 ≤ 12), and only `S = 5` leaves a small residual (median 1.3%). Whether higher-order
+Taylor coefficients absorb the signal at higher orders or for larger `S`, and the
+power of an actual statistical test, were not analysed. So "curvature is invisible at any
+finite `S`" is neither proved nor disproved for general smooth `φ,ψ`; for the exactly
+quadratic system it is false for `S ≥ 3`.* The residuals are relative to the leading
+term (each equation scaled by the regime's mean variance) and depend on the regime
+set (see the ranges), which is why the referee's 6.9% (`S=3`) and 12.6% (`S=4`) and my
+2.1% and 11% are all consistent.
+
 ---
 
-## 4. Adversarial verification (three independent rounds; two required, one bonus)
+## 4. Verification: three self-run rounds (2026-09-24) and fresh-code re-checks (2026-09-25) [CORRECTED 2026-09-25; original title: "Adversarial verification (three independent rounds; two required, one bonus)"]
 
-### 4.1 Round 1 — independent symbolic (sympy) re-derivation
+The three rounds below were run by the author of the note and were not independent
+of it; they are kept as written except where marked. The independent referee round
+and my fresh-code re-checks are §4.4.
+
+### 4.1 Round 1 — symbolic (sympy) re-derivation [CORRECTED 2026-09-25; original title: "independent symbolic (sympy) re-derivation"]
 
 `research/.../p23_exp1_symbolic_check.py` re-derives `x1,y1,x2,y2` from scratch
 using sympy's own linear solver (`linsolve`) applied to the order-matching
@@ -304,6 +614,15 @@ zero, not "numerically small"). Result (`results/p23_exp1_symbolic_check.json`):
   formula's algebra.
 
 **`ALL SYMBOLIC CHECKS PASSED`** (script's own exit code / printed verdict).
+
+**[CORRECTED 2026-09-25 (F4, F7).** This round verifies the algebra of the `h³`
+coefficients *given independent shocks*, and nothing broader. Its `expectation()`
+routine factorises every moment as `E[η_r^a]·E[η_f^b]` and its table stops at third
+order, so independence is built into the check by construction and the round cannot
+detect that mixed third moments matter for merely uncorrelated shocks (§3, §4.4). The
+sentence "sympy independently confirms the curvature-blindness mechanism" should read
+"sympy confirms the algebra of the mechanism under independence". The round also does
+not touch the broader claims (any finite `S`, means, single-scale identification).]**
 
 ### 4.2 Round 2 — Monte Carlo of the EXACT nonlinear system
 
@@ -338,6 +657,17 @@ is bracketed by a cubic-vs-quadratic-in-`h` fit cross-check (`-1.447` and
 independent extrapolation orders — the classic signature of genuine convergence
 rather than a real discrepancy.
 
+**[CORRECTED 2026-09-25 (C11, C12).** The narrative of the two self-caught errors
+comes from earlier runs whose outputs were not saved: the Picard overflow, the
+"11%" and the "88%" figures cannot be reproduced from `results/`; only the final
+Newton solver and the normalised fit are backed by the stored JSON. The exclusion
+statement is more precisely: in the stored skewed-shock run the non-converged
+fractions are `1.8e-4, 2.1e-5, 1.7e-6` at `h = 0.05, 0.04, 0.032` and `0` for every
+grid point from `h = 0.025` down (the original "0% by `h=0.022`" is true but there is
+no grid point between `0.025` and `0.02`); the Gaussian runs of Check C excluded no
+draws. Excluded draws are tail draws, so a small selection effect at `h = 0.05` was not
+quantified.]**
+
 **Check A (leading term)**: fitted `A = 0.2213` vs. Rigobon-predicted `0.2227`
 — **0.65% relative error**.
 
@@ -347,8 +677,8 @@ bracketed, ~11% and ~7% off the two extrapolation orders respectively; both
 land within a ~20% band of the prediction, honestly reported as "confirmed but
 not to high numerical precision" rather than rounded up to an exact match.
 
-**Check C (the central impossibility claim, symmetric shocks) — the strongest
-and most important numerical result**: paired (common-random-number) comparison
+**Check C (symmetric shocks; the original text called it "the central impossibility
+claim — the strongest and most important numerical result", see the correction below)**: paired (common-random-number) comparison
 of the curved (`p=-1.8,q=0.9`) vs. linear (`p=q=0`) systems under **Gaussian**
 (symmetric) shocks, at the same 8 values of `h` from `0.05` down to `0.006`.
 `(Cov_curved − Cov_linear)/h⁴` is **`-11.97, -11.78, -11.67, -11.58, -11.51,
@@ -363,6 +693,22 @@ drift) — i.e. it is manifestly **not** the right scaling, ruling out the
 naive alternative "curvature actually does show up at `O(h³)` even under
 symmetric shocks, my formula is just wrong about the coefficient" — the data
 itself distinguishes the two hypotheses and picks the one this note claims.
+
+**[CORRECTED 2026-09-25 (F1, F7, C12).** (a) The `h⁴` coefficient is now derived in
+closed form for Gaussian shocks, `-11.6685` for this system (Proposition E; the
+referee independently obtained `-11.67`), so residue item 6's "was not derived in
+closed form" is withdrawn. (b) The note read the drift of `diff/h⁴` from `-11.97` to
+`-10.90` as "within ~9%" of a constant. The fresh Monte Carlo of §4.4 shows the
+coefficient is `-11.6685 + O(h²)` and that the sampling error of this paired
+estimator grows like `1/h` (about `±0.36` at `h = 0.006` with 12M draws, so about
+`±0.7` at this check's 3M draws). All eight `h` values here used one seed, i.e. the
+same shock draws, so the errors are common to all `h` and change smoothly with `h`;
+that is a sufficient explanation for the smooth drift. It is consistent with, not
+proof of, that explanation; I did not rerun this check's exact seed. (c) The
+"invisible at the `O(h³)` order" sentence is right about the `h³` coefficient (zero) and
+says nothing about `h⁴`, where the gap is not small: about `13%` of the leading term at
+`h = 0.05`. (d) "Central impossibility claim" is withdrawn as a description of this
+check; it confirms the order-`h³` blindness statement of the corrected Theorem B.]**
 
 ### 4.3 Round 3 (bonus, not required) — positive-identification numerical demo, reported with honest imprecision
 
@@ -384,6 +730,17 @@ result) is honestly the better-behaved of the two attempts, not a
 cherry-pick to hit a target number — both attempts and the diagnosis are left
 in the code and in this note.
 
+**[CORRECTED 2026-09-25 (F3, F7, C11).** (a) The `~52%` figure and the "second
+attempt" are recorded only in a code comment in `p23_exp3`; no output was saved and I
+did not reproduce it, so it is unverified. Likewise "both attempts ... are left in the
+code" holds only for the comment, not for the second attempt's code or results. (b) The
+recovery works by fitting `Cov(x,y)/h²` as a cubic in `h` over eight values of `h` for
+each regime — variation of the shock scale that real data does not provide (Corollary C
+correction) — so the `35%` error is an error of coefficient extraction, not of
+identification from a single-scale dataset. (c) Under skewed shocks at a single scale the
+covariance-based `(b,c)` is itself biased at `O(h)` (§4.4), which this round did not
+test because it takes `b,c` from theory.]**
+
 **This round is presented as a genuine but partial confirmation**: it
 demonstrates the *qualitative* content of Corollary C (a real, solvable linear
 system recovers curvature with correct sign/magnitude from skewed-regime
@@ -393,6 +750,105 @@ Theorem B's `O(h⁴)` blindness signature). Tightening it further (finer `h`-gri
 scaled to each regime's own variance, larger `N`, or a variance-reduction
 scheme) is flagged as a natural but unattempted extension in §5, not forced to
 a clean number here.
+
+### 4.4 Fresh-code re-checks of the referee's findings (2026-09-25)
+
+Scripts `p23_exp4_referee_recheck_symbolic.py`, `p23_exp5_referee_recheck_montecarlo.py`,
+`p23_exp6_mean_channel_population.py`, `p23_exp7_lemma1_scope_check.py`; outputs in
+`results/` under the same names. Written from scratch in new notation (`e` for `h`,
+`u,v` for `η_r,η_f`); the series is built order by order with truncated-series
+arithmetic (round 1 used `linsolve`); the solver is my own 2-D Newton iteration (the
+note's reduces to a 1-D quartic); seed streams are `SeedSequence(20260925)` and
+`(20260926)` (the note used seeds 1, 2, 7); population moments come from
+deterministic 2-D Gauss-Hermite quadrature (90 nodes per axis; dropped weight at most
+`1e-5` at `h=0.06`, `2.2e-7` at `0.05`, `1.3e-9` at `0.04`, smaller below). A first,
+fully symbolic order-4 script exhausted RAM and was killed; nothing was taken from it,
+and it was replaced by two cheaper stages (`b,c` symbolic to `e³`; `b,c` exact
+rationals to `e⁴`).
+
+**Symbolic checks (exp4).** The series solves both structural equations through `e³`
+(symbolic `b,c`) and `e⁴` (rational `b,c`) — residuals exactly zero. `E[x]`, `E[y]` at
+`e²` equal `(c·p·V_x + q·V_y)/γ` and `(p·V_x + b·q·V_y)/γ` (difference `0`; also `0`
+against the referee's formula); the `e³` mean is `0` for Gaussian shocks. The `e³`
+coefficient of `Cov(x,y)` with general joint third moments equals the note's formula
+when `m21 = m12 = 0` (difference `0`) and contains the extra `m21`, `m12` terms of
+Theorem B otherwise. The Gaussian `e⁴` coefficients are quadratic forms in `(p,q)` plus
+terms linear in `(r3,t3)`; `r4, t4` drop out; setting `p=q=r3=t3=0` gives `0`. The
+absorption and rank tables are in Proposition E and Corollary C.
+
+**(a) The Gaussian `h⁴` gap (Check C redone; exp5 part 1).** Common random numbers,
+12M draws per `h` in 24 batches of 500,000, a fresh seed per `h`, standard error from
+the batch spread; 1 of 12M draws non-converged at `h=0.05`, none elsewhere. Closed
+form from exp4: `-11.6685`.
+
+| `h` | 0.05 | 0.03 | 0.02 | 0.012 | 0.006 |
+|---|---|---|---|---|---|
+| `Cov` gap `/h⁴` (Monte Carlo ± s.e.) | `-12.045 ± 0.033` | `-11.823 ± 0.066` | `-11.705 ± 0.081` | `-11.724 ± 0.177` | `-11.936 ± 0.360` |
+| `-11.6685 − 150h²` (`150` fitted to the `h=0.05` point) | `-12.044` | `-11.804` | `-11.729` | `-11.690` | `-11.674` |
+
+The four points not used for the fit lie within `0.3, 0.3, 0.2, 0.7` standard errors of
+the last row. `Var x` and `Var y` gaps show the same pattern against their closed forms
+`1.375` and `0.755`.
+
+**(b) Regime-mean channel, end to end (Proposition D; exp6 quadrature, exp5/exp6 Monte
+Carlo).** Regimes `(τ²_r,τ²_f) = (1,1.3)` and `(2.2,0.6)`, true `(b,c,p,q) =
+(0.35,−0.2,−1.8,0.9)`. Pipeline: `(b,c)` by exactly identified Rigobon least squares on the two
+regime covariance matrices (exp5 recorded a unique root with `|bc|<1` in every case; exp6 did not record it), then `(p,q)` from the
+regime difference of the sample means. Deterministic population values:
+
+| `h` | 0.06 | 0.05 | 0.03 | 0.02 | 0.01 | 0.005 |
+|---|---|---|---|---|---|---|
+| `b̂` | 0.312 | 0.324 | 0.340 | 0.346 | 0.349 | 0.350 |
+| `p̂` | −1.8226 | −1.8143 | −1.8050 | −1.8022 | −1.8006 | −1.8001 |
+| `q̂` | 0.8879 | 0.8905 | 0.8960 | 0.8982 | 0.8995 | 0.8999 |
+
+The relative errors of `p̂` and `q̂` are `≈ −3.0h²` and `−5.2h²` for `h ≤ 0.02`, i.e.
+`O(h²)`. Monte Carlo, one run (exp5; 8M draws per regime, `h = 0.03`): `(b̂,ĉ,p̂,q̂) =
+(0.3411, −0.1989, −1.802, 0.863)` with batch standard errors `(0.0004, 0.0003, 0.036,
+0.014)`; the `q̂` is 2.4 standard errors below its population value, and the regime-1 mean of `y`
+in that run sits 2.7 standard errors above its exact value. Six further independent
+replications (exp6; 4M draws per regime each; different seeds): mean `(0.3406, −0.1986,
+−1.776±0.024, 0.891±0.013)`, consistent with the population values (1.2 and 0.4 standard
+errors); per-replication standard deviation `0.058` for `p̂` and `0.032` for `q̂`. I read the
+first run's `q̂` as sampling noise, but ran only these two seed sets. The referee's `(−1.64,
+0.88)` at `h = 0.03` was not reproduced.
+
+**(c) Single-scale Rigobon `(b,c)` under skewed and Gaussian shocks (exp5 part 3).** Same
+two regimes, 4M draws per regime, the same least-squares step:
+
+| shock family | `h = 0.015` | `h = 0.03` | `h = 0.05` |
+|---|---|---|---|
+| Gaussian `b̂` (true `0.35`) | 0.3471 | 0.3407 | 0.3235 |
+| Gaussian `ĉ` (true `−0.2`) | −0.1994 | −0.1988 | −0.1975 |
+| Gamma(k=2), standardised `b̂` | 0.2933 | 0.2307 | 0.1360 |
+| Gamma(k=2), standardised `ĉ` | −0.1647 | −0.1286 | −0.0752 |
+
+The bias is `O(h²)` under Gaussian shocks and `O(h)` under skewed shocks (relative
+bias in `b̂`: `−16%, −34%, −61%`). Consistent with this, the note's own single-regime skewed run has
+`Cov(x,y)` at `h = 0.05` equal to only `0.42` of its leading term `A·h²` (`0.56, 0.67, 0.76,
+0.82, 0.87, 0.92, 0.95` at the next seven values of `h`; computed from
+`results/p23_exp2_montecarlo_verification.json`).
+
+**(d) Uncorrelated, marginally symmetric, dependent shocks (exp5 part 4).**
+`u = √(3τ²_r)·t`, `v = √(12τ²_f)·(|t| − ½)`, `t ~ U(−1,1)`, `(τ²_r,τ²_f) = (1,1.3)`: `Var u = τ²_r`,
+`Var v = τ²_f`, `Cov(u,v) = 0`, both marginals symmetric, not independent; `E[u²v] = τ²_r·√(12τ²_f)/4 =
+0.9874` and all other third moments are `0` (realised values at most `1.5e-3` in absolute
+value, `E[uv] ≈ 2e-4`). Common random numbers, 8M draws per `h`:
+
+| `h` | 0.02 | 0.01 | 0.005 |
+|---|---|---|---|
+| `Cov` gap `/h³` (± s.e.) | `0.4582 ± 0.0012` | `0.5599 ± 0.0014` | `0.6040 ± 0.0012` |
+
+The general `h³` formula with the realised `E[u²v]` predicts `0.6485` as `h → 0`; linear
+extrapolation in `h` of the last two points gives `0.648`, of the first two `0.662`. The
+original formula (no `m21` term) predicts `0`.
+
+**What these re-checks do not establish.** The general-jet case at orders above `h⁴`;
+the `h⁴` coefficient for non-Gaussian shocks; the power or size of an actual
+over-identification test; Proposition D for non-Gaussian, dependent or regime-drifting
+shocks; the single-scale behaviour of Corollary C beyond the equation count and the
+`(b,c)` bias above; anything global (away from one reference point); anything on real
+data.
 
 ---
 
@@ -418,26 +874,51 @@ a clean number here.
    from reduced-form residuals) or identified by a genuine skewness/
    non-Gaussianity-based argument analogous to Rigobon's own variance-based
    one — not derived or checked here, flagged as a real practical gap between
-   the theorem and a deployable estimator.
-4. **No real order-flow data was available in this environment** (checked
-   `D:\xauusd_system\data` and `D:\market-dynamics-research\data`: OHLC bars,
-   crypto minute bars, funding rates, bid/ask bars only — no signed
-   trade/volume or LOB depth anywhere) — so this note's verification is
-   entirely synthetic (§4). Whether real regime shock skewness in actual
-   high-frequency order flow is large enough, relative to sampling noise, for
-   Corollary C's recovery to be practically useful (as opposed to merely
-   possible in principle) is a genuinely open empirical question this note
-   does not and cannot answer without such data.
+   the theorem and a deployable estimator. **[CORRECTED 2026-09-25: the same
+   applies to the mixed third moments `m21`, `m12`, which Theorem B sets to zero
+   through independence, and, for Proposition D, to the assumption that shocks have
+   mean zero in every regime.]**
+4. **Real-data test: not attempted, and the original stated reason was wrong
+   [CORRECTED 2026-09-25 — see §0 and §7 C10].** The original item said that no signed
+   trade/volume or LOB depth existed anywhere in the environment and that this
+   note's verification was therefore "entirely synthetic". The verification is still
+   entirely synthetic, but not because the data is absent:
+   `D:\market-dynamics-research\data\crypto_bookdepth\` (untracked in git, files dated
+   2026-09-07) holds BTCUSDT and ETHUSDT 1-minute perp klines with a `taker_buy`
+   column (2023-01-01 to 2026-08-31, continuous in the BTC file), ~30-second depth
+   snapshots, and per-second best-quote series for two single days; `crypto_lowcap\`
+   has 1-minute `taker_buy` for seven more symbols. No test of Proposition D,
+   Corollary C or Proposition E on them was attempted. A test would need:
+   (a) regimes with distinct variances, with mean-zero shocks and regime-invariant
+   structural coefficients defended at 1-minute resolution; (b) this project's
+   real-data hygiene checks — calendar continuity (done only for the BTC 1-minute
+   file), filler or duplicate rows, partial years driving a headline,
+   single-observation dominance; (c) evidence that 1-minute crypto returns sit in the
+   small-shock regime in which a local quadratic jet is adequate. Whether real regime
+   skewness or regime-mean shifts are large relative to sampling noise remains an open
+   empirical question.
 5. **Round 3's quantitative precision** (§4.3) was not tightened to the level
    of rounds 1-2; a real practitioner wanting to actually estimate curvature
    this way would need considerably more careful numerics (regime-adapted
-   `h`-grids, variance reduction, larger `N`) than attempted here.
-6. **Higher-order (quartic+) structure** of the expansion — what determines
-   the `O(h⁴)` term that Check C's numerics clearly detect (~`-11` to `-12`,
-   a real, stable number) — was not derived in closed form; only its
-   existence and rough magnitude were confirmed numerically. A full account
-   would presumably involve fourth moments/kurtosis of the shocks by the same
-   parity logic as Theorem B, but this was not carried out.
+   `h`-grids, variance reduction, larger `N`) than attempted here. **[CORRECTED
+   2026-09-25: and would still need the scale variation that real data does not
+   supply (Corollary C correction).]**
+6. **Higher-order structure of the expansion [CORRECTED 2026-09-25; original text:
+   "what determines the `O(h⁴)` term that Check C's numerics clearly detect
+   (~`-11` to `-12`) was not derived in closed form ... A full account would
+   presumably involve fourth moments/kurtosis of the shocks"].** For independent
+   Gaussian shocks and the quadratic system the `h⁴` coefficient is now derived in
+   closed form (Proposition E; `-11.6685` for `Cov` at the note's system) — a quadratic
+   form in `(p,q)` obtained from products of second-order terms and Gaussian fourth
+   moments, not a separate kurtosis effect. Still not derived: the `h⁴` coefficient for
+   non-Gaussian shocks, the general-jet case at orders above `h⁴`, whether `S ≥ 5`
+   regimes (or more) keep the curvature signature un-absorbable at higher orders, and
+   the size and power of an actual over-identification test.
+7. **Added 2026-09-25: the estimation-noise side of Proposition D.** The deterministic
+   error of the mean-channel pipeline is `O(h²)`, but its sampling error is not small:
+   at `h = 0.03` with 4M draws per regime the per-replication standard deviation is
+   `0.058` for `p̂` and `0.032` for `q̂` (§4.4). Nothing here says how many real
+   observations, or what regime design, would make Proposition D usable.
 
 ## 6. Files
 
@@ -449,6 +930,143 @@ a clean number here.
   verification round 2 (Monte Carlo of the exact nonlinear system; Checks A/B/C).
 - `research/problem23_nonlinear_price_orderflow_identification/p23_exp3_curvature_recovery_two_regimes.py` —
   bonus round 3 (positive-identification numerical demo).
+- `research/problem23_nonlinear_price_orderflow_identification/p23_exp4_referee_recheck_symbolic.py` —
+  **added 2026-09-25**: fresh symbolic re-derivation (`e²` means, general third moments,
+  `e⁴` Gaussian coefficients, absorption and rank tests).
+- `research/problem23_nonlinear_price_orderflow_identification/p23_exp5_referee_recheck_montecarlo.py` —
+  **added 2026-09-25**: fresh Monte Carlo (Gaussian `h⁴` gap, mean channel, single-scale
+  `(b,c)` bias, uncorrelated-dependent shocks).
+- `research/problem23_nonlinear_price_orderflow_identification/p23_exp6_mean_channel_population.py` —
+  **added 2026-09-25**: deterministic quadrature version of the mean-channel pipeline, plus six
+  independent Monte Carlo replications.
+- `research/problem23_nonlinear_price_orderflow_identification/p23_exp7_lemma1_scope_check.py` —
+  **added 2026-09-25**: real-root counts of the quadratic fixed-point equation.
 - `research/problem23_nonlinear_price_orderflow_identification/results/*.json` —
-  raw output of all three scripts; every number quoted above is read from these
-  files, not hand-transcribed.
+  raw output of all scripts. **[CORRECTED 2026-09-25: the original sentence "every number
+  quoted above is read from these files, not hand-transcribed" is withdrawn for §4.2-4.3:
+  the `88%`, `11%` and `~52%` figures and the Picard-overflow narrative come from
+  earlier runs that were not saved. Numbers in §3 (Propositions D, E, Corollary C
+  caveats) and §4.4 are read from the exp4-exp7 JSON files and were rounded by hand
+  when transcribed into tables. Comment blocks labelled "CORRECTION 2026-09-25" were
+  added to `p23_exp1`, `p23_exp2` and `p23_exp3`; their outputs were not regenerated.]**
+
+---
+
+## 7. Corrections log (2026-09-25)
+
+Every statement changed after the referee round, with its original wording. "Status" is
+one of RETRACTED (claim withdrawn), NARROWED (claim kept with a smaller scope),
+DOWNGRADED (label weakened), ADDED (new material), RELABELLED (wording of provenance or
+method). Items C1-C7 answer referee findings F1-F7; C8-C13 are errors I found myself.
+
+**C1 (F1) — "any finite number of regimes", "ever", "observationally equivalent". RETRACTED / NARROWED.**
+*Original:* title, "a local impossibility theorem (curvature is invisible under
+symmetric shocks, at any finite number of regimes) plus its matching positive/recovery
+half, proved and numerically verified twice"; verdict row 2, curvature "is **provably
+invisible** to any finite number of such regimes whenever the regime shocks are
+symmetric"; Theorem B, "observationally equivalent to `O(h⁴)` ... No number of
+additional regimes (any finite `S`) and no amount of additional variance heterogeneity
+across them can break this"; economic reading, "*structurally incapable* ... of ever
+confirming or refuting whether price impact is linear or square-root-shaped — a
+genuine, previously unstated epistemic limit of a real, currently-used empirical
+method". *Now:* Theorem B is an order-`h³` statement about the covariance coefficients;
+the four phrases above are withdrawn; Proposition E (computed, not proved) reports the
+`h⁴` signature and its dependence on `S` and on the cubic Taylor coefficients.
+*Why:* the referee's `h⁴` calculation, reproduced in exp4 (`Cov` gap `-11.6685`;
+residuals of 2.1% / 11% / 15% at `S = 3 / 4 / 5` for the exactly quadratic system,
+`~1e-15` at `S = 2`; with cubic coefficients free, `~1e-14` at `S = 3, 4`).
+
+**C2 (F2) — means ignored. ADDED / NARROWED.** *Original:* the covariance-only
+restriction appeared in §2 but the verdict rows and economic reading spoke of Rigobon/
+Takahashi being unable to distinguish linear from square-root impact without that
+qualifier. *Now:* Proposition D (regime means at order `h²`); the qualifier is stated
+wherever "invisible" or "incapable" was used. *Why:* symbolic `E[x]`, `E[y]` at `h²`
+and the end-to-end pipeline of §4.4(b).
+
+**C3 (F3) — Corollary C. DOWNGRADED.** *Original:* "`(p,q)` is identified (given `b,c`
+already pinned down by Theorem A) as the unique solution of the resulting 2×2 linear
+system"; verdict row 1 title "the matching positive/recovery half". *Now:* identification of
+expansion coefficients only, with the four caveats in the "What it does not give"
+paragraph (single-scale observation, `O(h)` bias in `(b,c)` under skewed shocks, equation
+counts 6/8, 9/10, 12/12, 15/14, known third moments). *Why:* §4.4(c), exp4 rank counts.
+
+**C4 (F4, A4) — shock assumptions. NARROWED / RETRACTED.** *Original:* §2, "structural
+shocks independent across the two equations — the standard simultaneous-equations
+assumption" with "matching exactly what Rigobon/Takahashi's method uses"; Theorem B,
+"Gaussian or any symmetric family, the standard assumption in essentially all applied
+heteroskedasticity-identification work, including anchor papers 1-2 above";
+proof, "because `η_r ⊥ η_f` and both are mean-zero, every *mixed* third moment ... vanishes
+identically". *Now:* the hypothesis is "all four joint third moments vanish"; independence
+plus zero third moments suffices, uncorrelated plus marginally symmetric does not (§4.4(d));
+the claim that symmetry is the standard assumption of anchors 1-2 is **retracted**
+(Takahashi assumes only uncorrelated innovations; I did not read Rigobon (2003)); the
+moment conditions, not the shock assumptions, match Rigobon/Takahashi. Round 1's
+expectation routine factorises by construction and cannot test this (§4.1).
+
+**C5 (F5) — "Proved". DOWNGRADED.** *Original:* verdict, "Proved? **Yes**, both halves:
+Lemma 1 ..., Theorem A ..., Theorem B ..., Corollary C"; Lemma 1, "which is all the
+local theorems below need". *Now:* "formally derived, not rigorously proved"; Lemma 1 is correct
+for globally Lipschitz maps but does not cover the quadratic system (two real fixed points
+at zero shocks; no real root in 0-25.6% of draws depending on scale, §3, `p23_exp7`);
+Theorems A, B and Corollary C are formal asymptotic expansions verified numerically.
+
+**C6 (F6) — the "real gap". NARROWED.** *Original:* "**Real gap, not closed.** ... [KPM] does
+not specialize this ... or say exactly *what* is and isn't recoverable. No paper found states or
+proves the specific claim below." *Now:* KPM Propositions 4 and 5 and the rank-1
+testability statement are described; the gap is "no closed-form account of the bivariate
+contemporaneous system found in my search". The referee's identification of Proposition E's test
+with KPM's rank-1 restriction is qualified: theirs assumes only one heteroskedastic shock.
+
+**C7 (F7) — verification wording and the `h⁴` term. RELABELLED.** *Original:* "Verified
+adversarially, independently, twice? **Yes**, three rounds total ... each designed to try to
+break the claim, not confirm it: (1) an independent from-scratch symbolic ... re-derivation";
+"The analytical claims (Theorem A/B/Corollary C) were never wrong"; §4 title "three independent
+rounds"; residue 6, the `h⁴` term "was not derived in closed form". *Now:* "self-verified, then
+independently refereed once (2026-09-25), then re-checked by a second pass"; the sentence "never
+wrong" is withdrawn (the algebra was right; the claims built on it were not); the `h⁴`
+coefficient is derived (`-11.6685`).
+
+**C8 — Takahashi's regimes and year. CORRECTED.** *Original:* the regimes were
+"macro-news-vs-quiet intervals" and the paper is the "direct 2026 application" (§0 row 1,
+§1 anchor 2). *Now:* three nested five-minute subintervals within each 15-minute window
+(`S = 3`, over-identified); news is a separate comparison; the arXiv posting is 2025-08-09
+(the API returns version 4). *Why:* the paper's model section (ITH method) and the passage describing its Table 3 estimates.
+
+**C9 — a non-verbatim quotation. CORRECTED.** *Original:* Naviglio-Lillo "explicitly frames the
+goal as 'structural discovery, not causal inference.'" *Now:* the two verbatim phrases
+("tools for structural discovery rather than only for prediction"; "model-based explanations
+rather than causal effects").
+
+**C10 — the data-availability claim. RETRACTED.** *Original:* §0, "**No.** Checked
+`D:\xauusd_system\data` and `D:\market-dynamics-research\data`: only OHLC/close-price bars ...,
+crypto 1-minute bars, funding rates, and bid/ask minute bars — no signed trade/volume, no LOB
+depth, no tick-level order-flow anywhere in this environment"; residue 4, "so this note's
+verification is entirely synthetic". *Now:* the claim is false as stated (§0 row and §5 item 4
+give what exists: 1-minute `taker_buy` volume, ~30-second depth snapshots, two days of
+per-second best-quote series); the verification is still entirely synthetic because no
+real-data test was run, not because the data is absent. *Not done:* any analysis of that data;
+column semantics were not established; only calendar continuity of the BTC 1-minute file was
+checked.
+
+**C11 — "none is hand-transcribed". RETRACTED for §4.2-4.3.** *Original:* "Every number
+quoted below is emitted into `results/*.json` by those scripts; none is hand-transcribed"
+(repeated in §6). *Now:* the `11%`, `88%` and `~52%` figures and the Picard-overflow narrative
+come from earlier runs whose outputs were not saved and are not reproducible from `results/`.
+
+**C12 — Check C's reading and the exclusion statement. CORRECTED.** *Original:* the ratio
+"`-11.97 ... -10.90`" is "essentially constant (within ~9% ...) — exactly the signature of a
+genuine `O(h⁴)` scaling law" and the check is "the central impossibility claim"; exclusions
+"`0%` by `h=0.022`". *Now:* the drift is consistent with sampling noise common to all `h`;
+the check confirms the order-`h³` blindness statement only; exclusion counts stated per grid
+point (§4.2).
+
+**C13 — code comments and a stray citation. RELABELLED.** Comment blocks marked
+"CORRECTION 2026-09-25" were added to `p23_exp1` (the expectation routine factorises by
+construction), `p23_exp2` (the docstring said the curved and linear covariances are "equal
+to within Monte Carlo noise at every h in the grid ... up to the O(h^4) term the theorem does
+not control (checked to be small)"; the `O(h⁴)` gap is about 13% of the leading term at
+`h=0.05`) and `p23_exp3` (the docstring says the round completes the "what suffices" half and
+takes `b,c` from "Rigobon 1993"). The original verdict row also cited "Rigobon 1993/2003";
+this note's bibliography contains only Rigobon (2003), verified through Crossref, and I could
+not verify a 1993 reference, so it is removed. No script output changed; `results/p23_exp1..3`
+were not regenerated.

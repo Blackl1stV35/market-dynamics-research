@@ -1,0 +1,255 @@
+{
+  "stageA_series_solves_structural_equations_through_e3": true,
+  "means_e2": {
+    "E[x]_e2": "-(b**2*q*sv + c**3*p*su + c*p*sv + q*su)/(b*c - 1)**3",
+    "E[y]_e2": "-(b**3*q*sv + b*q*su + c**2*p*su + p*sv)/(b*c - 1)**3",
+    "series_minus_hand_formula_Ex": "0",
+    "series_minus_hand_formula_Ey": "0",
+    "series_minus_referee_formula_Ex": "0",
+    "E[x]_e3_gaussian": "0",
+    "E[y]_e3_gaussian": "0",
+    "mean_difference_matrix_det_over_(dVx*dVy)": "1/(b*c - 1)"
+  },
+  "third_order_e3": {
+    "Cov_xy_e3_general": "(b**3*c*m12*q + 2*b**3*m03*q + 2*b**2*c*m21*q + 5*b**2*m12*q + b*c**3*m21*p + 2*b*c**2*m12*p + b*c*m03*p + b*c*m30*q + 4*b*m21*q + 2*c**3*m30*p + 5*c**2*m21*p + 4*c*m12*p + m03*p + m30*q)/(b*c - 1)**4",
+    "Var_x_e3_general": "2*(b**2*c*m12*q + b**2*m03*q + 2*b*c*m21*q + 2*b*m12*q + c**4*m30*p + 3*c**3*m21*p + 3*c**2*m12*p + c*m03*p + c*m30*q + m21*q)/(b*c - 1)**4",
+    "Var_y_e3_general": "2*(b**4*m03*q + 3*b**3*m12*q + 3*b**2*m21*q + b*c**2*m21*p + 2*b*c*m12*p + b*m03*p + b*m30*q + c**2*m30*p + 2*c*m21*p + m12*p)/(b*c - 1)**4",
+    "Cov_e3_minus_note_formula_when_mixed_moments_zero": "0",
+    "Var_x_e3_minus_note_formula_when_mixed_moments_zero": "0",
+    "Cov_xy_e3_coefficient_of_m21": "(2*b**2*c*q + b*c**3*p + 4*b*q + 5*c**2*p)/(b*c - 1)**4",
+    "Cov_xy_e3_coefficient_of_m12": "(b**3*c*q + 5*b**2*q + 2*b*c**2*p + 4*c*p)/(b*c - 1)**4"
+  },
+  "single_scale_model_counting": {
+    "S=2": {
+      "equations": 6,
+      "unknowns": 8,
+      "jacobian_rank_min_max_over_50_random_draws": [
+        6,
+        6
+      ]
+    },
+    "S=3": {
+      "equations": 9,
+      "unknowns": 10,
+      "jacobian_rank_min_max_over_50_random_draws": [
+        9,
+        9
+      ]
+    },
+    "S=4": {
+      "equations": 12,
+      "unknowns": 12,
+      "jacobian_rank_min_max_over_50_random_draws": [
+        12,
+        12
+      ]
+    },
+    "S=5": {
+      "equations": 15,
+      "unknowns": 14,
+      "jacobian_rank_min_max_over_50_random_draws": [
+        14,
+        14
+      ]
+    }
+  },
+  "single_scale_model_note": "Truncated model 'Sigma1 + C3' with third moments treated as KNOWN numbers per regime; Jacobian rank is a local, numerical, heuristic count on the TRUNCATED model (it ignores the O(h^4) terms of the exact covariance), not a proof of identification of the true system.",
+  "stageB_series_solves_structural_equations_through_e4": true,
+  "fourth_order_e4_gaussian_b=0.35_c=-0.2": {
+    "Var_x_e4": "100000*(8960*p**2*su**2 + 448000*p**2*su*sv + 5600000*p**2*sv**2 - 2240000*p*q*su**2 - 26999200*p*q*su*sv + 38080000*p*q*sv**2 + 11600000*q**2*su**2 + 18571000*q**2*su*sv + 2100875*q**2*sv**2 - 20544*r3*su**2 - 1027200*r3*su*sv - 12840000*r3*sv**2 - 12840000*su**2*t3 + 20897100*su*sv*t3 + 2752575*sv**2*t3)/1500730351849",
+    "Cov_xy_e4": "-125000*(35840*p**2*su**2 + 1381120*p**2*su*sv + 12128000*p**2*sv**2 - 6220800*p*q*su**2 - 14864000*p*q*su*sv - 19051200*p*q*sv**2 - 21224000*q**2*su**2 - 7401940*q**2*su*sv - 588245*q**2*sv**2 - 82176*r3*su**2 - 3009696*r3*su*sv - 23882400*r3*sv**2 - 23882400*su**2*t3 - 9217194*su*sv*t3 - 770721*sv**2*t3)/1500730351849",
+    "Var_y_e4": "6250*(3584000*p**2*su**2 + 97024000*p**2*su*sv + 185600000*p**2*sv**2 - 348160000*p*q*su**2 + 755977600*p*q*su*sv + 192080000*p*q*sv**2 + 274400000*q**2*su**2 + 67228000*q**2*su*sv + 4117715*q**2*sv**2 - 8217600*r3*su**2 - 191059200*r3*su*sv + 359520000*r3*sv**2 + 359520000*su**2*t3 + 88082400*su*sv*t3 + 5395047*sv**2*t3)/1500730351849",
+    "e4_coeffs_with_p=q=r3=t3=0": [
+      "0",
+      "0",
+      "0"
+    ],
+    "quartic_coefficients_r4_t4_drop_out_of_all_three": [
+      true,
+      true,
+      true
+    ],
+    "e4_coefficient_is_linear_in_(r3,t3)": true,
+    "note_system_p=-1.8_q=0.9_su=1.0_sv=1.3": {
+      "Cov_xy_e4_gap_curved_minus_linear": -11.668501908662304,
+      "Var_x_e4_gap": 1.3753442356962964,
+      "Var_y_e4_gap": 0.7550248044232823
+    }
+  },
+  "absorption_tests_named_regimes": {
+    "S=2": {
+      "regimes(su,sv)": [
+        [
+          1.0,
+          1.3
+        ],
+        [
+          2.2,
+          0.6
+        ]
+      ],
+      "equations": 6,
+      "linear_model_unknowns": 6,
+      "rank_of_J_(equation-scaled)": 6,
+      "rel_residual_exact_quadratic_scaled": 7.6459440148527e-16,
+      "rel_residual_exact_quadratic_unscaled": 3.668768936344182e-15,
+      "unknowns_if_cubic_nuisance_added": 8,
+      "rank_of_[J|cubic]_(scaled)": 6,
+      "rel_residual_with_cubic_nuisance_scaled": 2.0847264226444725e-15
+    },
+    "S=3": {
+      "regimes(su,sv)": [
+        [
+          1.0,
+          1.3
+        ],
+        [
+          2.2,
+          0.6
+        ],
+        [
+          0.5,
+          2.0
+        ]
+      ],
+      "equations": 9,
+      "linear_model_unknowns": 8,
+      "rank_of_J_(equation-scaled)": 8,
+      "rel_residual_exact_quadratic_scaled": 0.02124045159092201,
+      "rel_residual_exact_quadratic_unscaled": 0.0199783447735056,
+      "unknowns_if_cubic_nuisance_added": 10,
+      "rank_of_[J|cubic]_(scaled)": 9,
+      "rel_residual_with_cubic_nuisance_scaled": 5.9895371702240984e-15
+    },
+    "S=4": {
+      "regimes(su,sv)": [
+        [
+          1.0,
+          1.3
+        ],
+        [
+          2.2,
+          0.6
+        ],
+        [
+          0.5,
+          2.0
+        ],
+        [
+          1.7,
+          1.7
+        ]
+      ],
+      "equations": 12,
+      "linear_model_unknowns": 10,
+      "rank_of_J_(equation-scaled)": 10,
+      "rel_residual_exact_quadratic_scaled": 0.11069692076532202,
+      "rel_residual_exact_quadratic_unscaled": 0.1234108657533566,
+      "unknowns_if_cubic_nuisance_added": 12,
+      "rank_of_[J|cubic]_(scaled)": 12,
+      "rel_residual_with_cubic_nuisance_scaled": 1.4256951127066616e-14
+    },
+    "S=5": {
+      "regimes(su,sv)": [
+        [
+          1.0,
+          1.3
+        ],
+        [
+          2.2,
+          0.6
+        ],
+        [
+          0.5,
+          2.0
+        ],
+        [
+          1.7,
+          1.7
+        ],
+        [
+          0.8,
+          0.9
+        ]
+      ],
+      "equations": 15,
+      "linear_model_unknowns": 12,
+      "rank_of_J_(equation-scaled)": 12,
+      "rel_residual_exact_quadratic_scaled": 0.15327896118238796,
+      "rel_residual_exact_quadratic_unscaled": 0.1477458310569092,
+      "unknowns_if_cubic_nuisance_added": 14,
+      "rank_of_[J|cubic]_(scaled)": 14,
+      "rel_residual_with_cubic_nuisance_scaled": 0.012301604188759451
+    }
+  },
+  "absorption_tests_random_regimes": {
+    "S=2": {
+      "n_random_regime_sets": 300,
+      "exact_quadratic_rel_residual_quantiles(min,10%,50%,90%,max)": [
+        2.1253937260481103e-16,
+        4.1466232565773673e-16,
+        8.655376721739416e-16,
+        2.9129893886374394e-15,
+        1.0402246307586835e-13
+      ],
+      "with_cubic_nuisance_rel_residual_quantiles(min,10%,50%,90%,max)": [
+        2.3940415001339387e-16,
+        5.971565285028027e-16,
+        1.3849679256520457e-15,
+        7.359180242563655e-15,
+        5.824349953259167e-14
+      ]
+    },
+    "S=3": {
+      "n_random_regime_sets": 300,
+      "exact_quadratic_rel_residual_quantiles(min,10%,50%,90%,max)": [
+        0.000274785099867061,
+        0.01826726069377996,
+        0.08383174756460487,
+        0.24953472596190468,
+        0.4098687726903358
+      ],
+      "with_cubic_nuisance_rel_residual_quantiles(min,10%,50%,90%,max)": [
+        3.29685402731505e-16,
+        7.522498554076481e-16,
+        1.8356878535038094e-15,
+        9.573847326404448e-15,
+        5.25454782578082e-14
+      ]
+    },
+    "S=4": {
+      "n_random_regime_sets": 300,
+      "exact_quadratic_rel_residual_quantiles(min,10%,50%,90%,max)": [
+        0.003788615917297297,
+        0.05458516297571961,
+        0.1584492707100949,
+        0.28987776100788337,
+        0.426436689330186
+      ],
+      "with_cubic_nuisance_rel_residual_quantiles(min,10%,50%,90%,max)": [
+        5.397277618817466e-16,
+        1.1631519587108498e-15,
+        3.484429692700382e-15,
+        1.6528779706093577e-14,
+        2.459866958260767e-13
+      ]
+    },
+    "S=5": {
+      "n_random_regime_sets": 300,
+      "exact_quadratic_rel_residual_quantiles(min,10%,50%,90%,max)": [
+        0.024893850143074398,
+        0.07688020505695081,
+        0.17019741905095023,
+        0.2920315651594601,
+        0.4621735171536107
+      ],
+      "with_cubic_nuisance_rel_residual_quantiles(min,10%,50%,90%,max)": [
+        2.6411681852306545e-05,
+        0.001655372044968988,
+        0.013297733548505598,
+        0.050003821176104336,
+        0.12113264878008409
+      ]
+    }
+  }
+}

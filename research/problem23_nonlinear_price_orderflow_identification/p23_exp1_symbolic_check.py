@@ -9,6 +9,16 @@ table for independent mean-zero (eta_r, eta_f), and finally checks (via
 sympy.simplify to exactly 0, not numerically) that the results agree with the
 closed-form formulas in p23_common.py. This is verification round 1 of 2.
 
+CORRECTION 2026-09-25 (independent referee round, finding F4/F7): this is the
+author's own self-check, not an independent one, and it verifies the algebra of the
+h^3 coefficients GIVEN independent shocks. expectation() below factorises every
+moment as E[eta_r^a]*E[eta_f^b] and has no entry for mixed third moments, so
+independence is built into the check by construction; it cannot detect that
+E[eta_r^2*eta_f] and E[eta_r*eta_f^2] (zero for independent shocks, not necessarily
+zero for merely uncorrelated ones) enter the h^3 covariance coefficient. See
+p23_exp4_referee_recheck_symbolic.py for the general-third-moment derivation. The
+outputs of this script were not regenerated.
+
 Run: python p23_exp1_symbolic_check.py
 """
 import sympy as sp

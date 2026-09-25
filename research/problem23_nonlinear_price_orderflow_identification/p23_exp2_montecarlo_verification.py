@@ -23,6 +23,21 @@ Three checks:
       infinitesimal h->0 limit but at every finite h tested, up to the O(h^4)
       term the theorem does not control (checked to be small).
 
+CORRECTION 2026-09-25 (independent referee round, findings F1/F7): the description of
+check (C) above overstates it.  The curved and linear systems' regime covariances are
+NOT "equal to within Monte Carlo noise at every h" and the O(h^4) term is NOT
+"small": the curved-minus-linear gap is about 13% of the leading O(h^2) term at
+h=0.05 (closed-form h^4 coefficient for these parameters: Cov -11.6685, derived in
+p23_exp4_referee_recheck_symbolic.py).  Check (C) confirms only that the O(h^3)
+coefficient vanishes under symmetric independent shocks.  Curvature is visible in the
+regime means at O(h^2) and in the covariances at O(h^4) (see the note, Propositions D
+and E).  Also: all eight h values below use the same seed (the same shock draws), so
+the Monte Carlo error of diff/h^4 is common to all h and grows like 1/h; the drift of
+diff/h^4 from -11.97 to -10.90 is consistent with that noise (p23_exp5 part 1).
+The "88%" and "11%" figures of the first coefficient-extraction attempt, described in
+the note, come from an earlier run whose output was not saved (the "-1.447 / -1.730 vs
+-1.619" figures are in the stored JSON).  Outputs of this script were not regenerated.
+
 Run: python p23_exp2_montecarlo_verification.py
 """
 import json

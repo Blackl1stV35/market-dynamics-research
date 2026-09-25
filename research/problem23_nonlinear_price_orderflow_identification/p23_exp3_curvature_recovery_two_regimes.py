@@ -23,6 +23,17 @@ argument, or direct estimation from the reduced-form residuals -- flagged
 honestly as a residual practical requirement in the attempt note, not solved
 here) -- and check the recovered (p_hat, q_hat) against the true (P_CURVED, Q_CURVED).
 
+CORRECTION 2026-09-25 (independent referee round, finding F3): "completing the 'what
+suffices' half" and "b, c ... already identified from the leading h^2 term per
+Experiments 1-2 / Rigobon 1993" overstate this experiment.  (i) There is no Rigobon 1993
+reference in the note's bibliography; the verified reference is Rigobon (2003).  (ii) The
+per-regime B_s coefficients are extracted by fitting Cov(x,y)/h^2 over a grid of eight
+shock scales h, i.e. by varying the shock scale, which an econometrician observing each
+regime at a single scale cannot do; at a single scale, b and c estimated from the
+leading-order covariances are themselves biased at O(h) under skewed shocks (p23_exp5
+part 3).  (iii) The "~52%" result of the second attempt described in the comment above
+was not saved and is unverified.  This script's output was not regenerated.
+
 Run: python p23_exp3_curvature_recovery_two_regimes.py
 """
 import json
