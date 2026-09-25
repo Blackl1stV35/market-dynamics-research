@@ -1,0 +1,4 @@
+[p29_15] available RAM at start: 621 MB (need 600, floor 150)
+phase 1 (random): arrays 378, with a collusive region 378, down-crossings of F 1
+phase 2 (ES): 36 starts, 7854 evaluations; best down-crossing score 9.586e-02  (> 0 would falsify Conjecture M)
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\15_threshold_payoffs_upset_hunt.json

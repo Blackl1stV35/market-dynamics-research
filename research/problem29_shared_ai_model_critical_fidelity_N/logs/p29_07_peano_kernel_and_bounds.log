@@ -1,0 +1,12 @@
+[p29_07] available RAM at start: 967 MB (need 600, floor 150)
+P1: max |(Delta_N-Delta_inf) - kernel formula| = 1.831007437683163e-11 ; max kernel-mass error = 1.2436786843428305e-11
+P2: N=   2  max e_H=6.41e-02 e_L=7.30e-02  sup|Delta_N-Delta_inf|=8.86e-03  bounds 1.46e-01 / 3.17e-01  ok=True
+P2: N=   3  max e_H=3.35e-02 e_L=3.82e-02  sup|Delta_N-Delta_inf|=6.46e-03  bounds 7.63e-02 / 1.59e-01  ok=True
+P2: N=   5  max e_H=1.70e-02 e_L=1.93e-02  sup|Delta_N-Delta_inf|=4.33e-03  bounds 3.87e-02 / 7.93e-02  ok=True
+P2: N=  10  max e_H=7.58e-03 e_L=8.63e-03  sup|Delta_N-Delta_inf|=2.19e-03  bounds 1.73e-02 / 3.52e-02  ok=True
+P2: N=  40  max e_H=1.75e-03 e_L=1.99e-03  sup|Delta_N-Delta_inf|=5.43e-04  bounds 3.99e-03 / 8.13e-03  ok=True
+P2: N= 160  max e_H=4.29e-04 e_L=4.89e-04  sup|Delta_N-Delta_inf|=1.35e-04  bounds 9.78e-04 / 1.99e-03  ok=True
+P2: N= 640  max e_H=1.07e-04 e_L=1.22e-04  sup|Delta_N-Delta_inf|=3.38e-05  bounds 2.43e-04 / 4.96e-04  ok=True
+P3: un-normalised additive class rho_c(N) numeric vs (1+sqrt((2-r)/(r(N-1))))/2: [(2, np.float64(0.788675), np.float64(0.788675)), (3, np.float64(0.704124), np.float64(0.704124)), (4, np.float64(0.666667), np.float64(0.666667)), (6, np.float64(0.629099), np.float64(0.629099)), (11, np.float64(0.591287), np.float64(0.591287)), (26, np.float64(0.557735), np.float64(0.557735)), (101, np.float64(0.528868), np.float64(0.528868)), (1001, np.float64(0.509129), np.float64(0.509129))] max err 3.3306690738754696e-16
+P4: arrays 706 | violations of |R_N| <= max|Pi|/(1-rho): 0 | cases with delta ~ 0 (noise floor vanishes): 0
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\07_peano_kernel_and_bounds.json

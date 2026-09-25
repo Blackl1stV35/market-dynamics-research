@@ -80,7 +80,7 @@ for name, (fH, fL) in fams.items():
 
 
 # ---- explicit closed form for the quadratic family (claim B3 + eq. (3)) ----
-#  F_N(rho) = (r-2) + dC (1-rho)^2 + rho(1-rho) dC/(N-1) + (2rho-1) (rho sqrt(r+C_H) - (1-rho) sqrt(r+C_L))^2,  z* = sqrt(r+C_H)/(sqrt(r+C_H)+sqrt(r+C_L))
+#  F_N(rho) = (r-2) + dC (1-rho)^2 + rho(1-rho) dC/(N-1) + (rho sqrt(r+C_H) - (1-rho) sqrt(r+C_L))^2,  z* = sqrt(r+C_H)/(sqrt(r+C_H)+sqrt(r+C_L))
 from scipy.optimize import brentq
 quad = {}
 for (CH, CL) in ((0.3, 0.0), (0.0, 0.3), (0.6, 0.4), (0.4, 0.6), (0.5, 0.5)):
@@ -91,7 +91,7 @@ for (CH, CL) in ((0.3, 0.0), (0.0, 0.3), (0.6, 0.4), (0.4, 0.6), (0.5, 0.5)):
     zs = sH / (sH + sL)
     def Fq(rho, N):
         t = 2 * rho - 1
-        return (r - 2) + dC * (1 - rho)**2 + rho * (1 - rho) * dC / (N - 1) + t * (rho * sH - (1 - rho) * sL)**2
+        return (r - 2) + dC * (1 - rho)**2 + rho * (1 - rho) * dC / (N - 1) + (rho * sH - (1 - rho) * sL)**2
     maxerr = 0.0
     rows = []
     for N in (2, 3, 6, 26):

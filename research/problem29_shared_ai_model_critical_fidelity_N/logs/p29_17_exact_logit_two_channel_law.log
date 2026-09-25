@@ -1,0 +1,29 @@
+[p29_17] available RAM at start: 871 MB (need 600, floor 150)
+A (pH,pL,c)=(1.3,1.0,1.0) rho_inf=0.8609 K_curv/2=+0.0000 K_expl=+0.0095 | predicted N(rho_c-rho_inf)=-0.1662 (curvature only -0.0002) | computed at N=800: -0.1665
+A (pH,pL,c)=(1.3,1.2,1.0) rho_inf=0.9733 K_curv/2=+0.0000 K_expl=+0.0006 | predicted N(rho_c-rho_inf)=-0.0275 (curvature only -0.0000) | computed at N=800: -0.0275
+A (pH,pL,c)=(1.6,0.8,1.0) rho_inf=0.8780 K_curv/2=+0.0002 K_expl=+0.0208 | predicted N(rho_c-rho_inf)=-0.1438 (curvature only -0.0014) | computed at N=800: -0.1440
+A (pH,pL,c)=(1.6,1.2,0.3) rho_inf=0.8946 K_curv/2=+0.0004 K_expl=+0.0425 | predicted N(rho_c-rho_inf)=-0.1213 (curvature only -0.0012) | computed at N=800: -0.1214
+A (pH,pL,c)=(2.0,0.6,1.0) rho_inf=0.8979 K_curv/2=+0.0008 K_expl=+0.0260 | predicted N(rho_c-rho_inf)=-0.1205 (curvature only -0.0035) | computed at N=800: -0.1206
+A (pH,pL,c)=(2.0,1.0,0.3) rho_inf=0.9244 K_curv/2=+0.0047 K_expl=+0.0723 | predicted N(rho_c-rho_inf)=-0.0905 (curvature only -0.0055) | computed at N=800: -0.0906
+A (pH,pL,c)=(2.0,1.2,0.3) rho_inf=0.9735 K_curv/2=+0.0010 K_expl=+0.0210 | predicted N(rho_c-rho_inf)=-0.0292 (curvature only -0.0013) | computed at N=800: -0.0292
+A (pH,pL,c)=(2.6,0.6,0.3) rho_inf=0.9081 K_curv/2=+0.0277 K_expl=+0.1340 | predicted N(rho_c-rho_inf)=-0.1368 (curvature only -0.0234) | computed at N=800: -0.1369
+A (pH,pL,c)=(2.6,0.8,0.3) rho_inf=0.9742 K_curv/2=+0.0082 K_expl=+0.0397 | predicted N(rho_c-rho_inf)=-0.0354 (curvature only -0.0061) | computed at N=800: -0.0354
+A (pH,pL,c)=(2.6,1.0,0.1) rho_inf=0.9103 K_curv/2=+0.1007 K_expl=+0.3429 | predicted N(rho_c-rho_inf)=-0.1491 (curvature only -0.0339) | computed at N=800: -0.1493
+A (pH,pL,c)=(2.6,1.2,0.1) rho_inf=0.9371 K_curv/2=+0.0552 K_expl=+0.2245 | predicted N(rho_c-rho_inf)=-0.0950 (curvature only -0.0188) | computed at N=800: -0.0951
+A (pH,pL,c)=(3.4,0.8,0.1) rho_inf=0.9589 K_curv/2=+0.1787 K_expl=+0.2537 | predicted N(rho_c-rho_inf)=-0.1035 (curvature only -0.0428) | computed at N=800: -0.1036
+A (pH,pL,c)=(3.4,1.0,0.1) rho_inf=0.9863 K_curv/2=+0.0566 K_expl=+0.0868 | predicted N(rho_c-rho_inf)=-0.0317 (curvature only -0.0125) | computed at N=800: -0.0317
+B (pH,pL,c)=(1.3,1.2,1.0) rho_inf=0.7234 K_curv/2=+0.0001 K_expl=+0.0130 | predicted N(rho_c-rho_inf)=-0.0589 (curvature only -0.0004) | computed at N=800: -0.0589
+B (pH,pL,c)=(1.6,1.0,1.0) rho_inf=0.7356 K_curv/2=+0.0216 K_expl=+0.0072 | predicted N(rho_c-rho_inf)=-0.0212 (curvature only -0.0159) | computed at N=800: -0.0210
+B (pH,pL,c)=(1.6,1.2,1.0) rho_inf=0.7663 K_curv/2=+0.0087 K_expl=-0.2206 | predicted N(rho_c-rho_inf)=+0.1833 (curvature only -0.0075) | computed at N=800: +0.1835
+B (pH,pL,c)=(2.0,0.8,1.0) rho_inf=0.7543 K_curv/2=+0.1517 K_expl=-0.1271 | predicted N(rho_c-rho_inf)=-0.0097 (curvature only -0.0599) | computed at N=800: -0.0090
+B (pH,pL,c)=(2.0,1.0,1.0) rho_inf=0.7853 K_curv/2=+0.1286 K_expl=-0.7430 | predicted N(rho_c-rho_inf)=+0.2149 (curvature only -0.0450) | computed at N=800: +0.2157
+B (pH,pL,c)=(2.0,1.2,0.3) rho_inf=0.8061 K_curv/2=+0.0839 K_expl=+0.1602 | predicted N(rho_c-rho_inf)=-0.0862 (curvature only -0.0296) | computed at N=800: -0.0861
+B (pH,pL,c)=(2.6,0.6,1.0) rho_inf=0.7875 K_curv/2=+0.5196 K_expl=-0.4632 | predicted N(rho_c-rho_inf)=-0.0158 (curvature only -0.1455) | computed at N=800: -0.0144
+B (pH,pL,c)=(2.6,0.8,0.3) rho_inf=0.8188 K_curv/2=+0.6178 K_expl=+0.4622 | predicted N(rho_c-rho_inf)=-0.2270 (curvature only -0.1298) | computed at N=800: -0.2268
+B (pH,pL,c)=(2.6,1.0,0.3) rho_inf=0.8375 K_curv/2=+0.5943 K_expl=+0.0426 | predicted N(rho_c-rho_inf)=-0.1147 (curvature only -0.1071) | computed at N=800: -0.1143
+B (pH,pL,c)=(2.6,1.2,0.3) rho_inf=0.8501 K_curv/2=+0.4954 K_expl=-0.4384 | predicted N(rho_c-rho_inf)=-0.0096 (curvature only -0.0833) | computed at N=800: -0.0090
+B (pH,pL,c)=(3.4,0.6,0.3) rho_inf=0.8606 K_curv/2=+1.5899 K_expl=+0.3436 | predicted N(rho_c-rho_inf)=-0.3147 (curvature only -0.2588) | computed at N=800: -0.3151
+B (pH,pL,c)=(3.4,0.8,0.3) rho_inf=0.8783 K_curv/2=+1.9580 K_expl=-0.2971 | predicted N(rho_c-rho_inf)=-0.2016 (curvature only -0.2376) | computed at N=800: -0.2011
+B (pH,pL,c)=(3.4,1.0,0.1) rho_inf=0.8886 K_curv/2=+2.0732 K_expl=+0.9619 | predicted N(rho_c-rho_inf)=-0.3063 (curvature only -0.2092) | computed at N=800: -0.3068
+B (pH,pL,c)=(3.4,1.2,0.1) rho_inf=0.8952 K_curv/2=+1.9825 K_expl=+0.6078 | predicted N(rho_c-rho_inf)=-0.2334 (curvature only -0.1786) | computed at N=800: -0.2334
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\17_exact_logit_two_channel_law.json

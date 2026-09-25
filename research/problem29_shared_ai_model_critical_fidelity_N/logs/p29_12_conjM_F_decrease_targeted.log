@@ -1,0 +1,5 @@
+[p29_12] available RAM at start: 656 MB (need 600, floor 150)
+(i) p29_11 Mon array valid: True | F decrease (any, while positive): (0.20150429478031007, 0.0)
+    F on rho grid: [(0.505, -0.7388), (0.541, -0.6882), (0.579, -0.6805), (0.618, -0.7163), (0.656, -0.7645), (0.694, -0.8136), (0.732, -0.8548), (0.77, -0.8777), (0.809, -0.8701), (0.847, -0.8181), (0.885, -0.7062), (0.923, -0.5174), (0.961, -0.2332), (1.0, 0.1668)]
+(ii) ES: 300 starts, 114397 evaluations; largest decrease of F found: any-sign 6.129e-01, while positive 0.000e+00
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\12_conjM_F_decrease_targeted.json

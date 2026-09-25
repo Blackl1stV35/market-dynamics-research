@@ -1,0 +1,10 @@
+[p29_09] available RAM at start: 1018 MB (need 600, floor 150)
+A: N=2 rho=0.85 theta=0.50  Delta_N=0.12425  MC mean D=0.12425 (z=0.00)  Var exact=3.7102 MC=3.7077 (rel -0.001)
+A: N=5 rho=0.80 theta=0.30  Delta_N=0.03943  MC mean D=0.04062 (z=0.50)  Var exact=2.2820 MC=2.2825 (rel 0.000)
+A: N=9 rho=0.90 theta=0.60  Delta_N=0.19645  MC mean D=0.19595 (z=-0.18)  Var exact=3.0044 MC=3.0018 (rel -0.001)
+B: random cubic (D)(P) families: {'families': 160, 'usable': 160, 'sign_agree': 159, 'sign_disagree': 0, 'rel_slope_err_median': 0.0017671111017004654}
+D: curvature-separation sufficient condition: {'sep_cond_true': 29, 'sep_pred_holds': 29, 'violations': 0}
+E: within-family sign changes of rho_c(N+1)-rho_c(N) over N=2..40: {'families': 160, 'sign_changes_in_N': 37}
+   example: [np.float64(0.84277), np.float64(0.83187), np.float64(0.83188), np.float64(0.83264), np.float64(0.83335), np.float64(0.83439), np.float64(0.83557), np.float64(0.83657), np.float64(0.83735)]
+C: opposed convexity (H convex, L concave), random pairs: {'pairs': 120, 'pointwise_viol_HconvLconc': 0, 'rho_c_nonmono_viol': 0, 'checks': 1080}
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\09_adv2_attack.json

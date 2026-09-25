@@ -1,0 +1,28 @@
+[p29_05] available RAM at start: 783 MB (need 600, floor 150)
+family MF: counts {'up': 0, 'down': 0, 'mixed': 56, 'flat': 0, 'nan': 0, 'invalid': 24}
+   e.g. mixed: pH=1.3 pL=0.8 c=0.02  rho_c(N)=[np.float64(0.5883), np.float64(0.5872), np.float64(0.5873), np.float64(0.5876), np.float64(0.5879), np.float64(0.5881), np.float64(0.5882)]
+family A: counts {'up': 13, 'down': 0, 'mixed': 0, 'flat': 0, 'nan': 0, 'invalid': 67}
+   e.g. up: pH=1.3 pL=1.0 c=1.0  rho_c(N)=[np.float64(0.6017), np.float64(0.7651), np.float64(0.8005), np.float64(0.826), np.float64(0.8419), np.float64(0.852), np.float64(0.8575)]
+family B: counts {'up': 4, 'down': 5, 'mixed': 5, 'flat': 0, 'nan': 0, 'invalid': 66}
+   e.g. up: pH=1.3 pL=1.2 c=1.0  rho_c(N)=[np.float64(0.6546), np.float64(0.6921), np.float64(0.7031), np.float64(0.7114), np.float64(0.7168), np.float64(0.7203), np.float64(0.7222)]
+   e.g. down: pH=1.6 pL=1.2 c=1.0  rho_c(N)=[np.float64(0.9175), np.float64(0.8497), np.float64(0.8241), np.float64(0.802), np.float64(0.7865), np.float64(0.7759), np.float64(0.77)]
+   e.g. mixed: pH=1.6 pL=1.0 c=1.0  rho_c(N)=[np.float64(0.7356), np.float64(0.7345), np.float64(0.7342), np.float64(0.7342), np.float64(0.7344), np.float64(0.7348), np.float64(0.7352)]
+parameters where (A) and (B) conventions give opposite directions: 0
+  lambda=0.623  rho_c(N)=[np.float64(0.984), np.float64(0.9835), np.float64(0.9836), np.float64(0.9838), np.float64(0.9839), np.float64(0.984)]  mixed
+  lambda=0.651  rho_c(N)=[np.float64(0.961), np.float64(0.9599), np.float64(0.9601), np.float64(0.9605), np.float64(0.9608), np.float64(0.9609)]  mixed
+  lambda=0.680  rho_c(N)=[np.float64(0.9377), np.float64(0.9361), np.float64(0.9365), np.float64(0.937), np.float64(0.9375), np.float64(0.9376)]  mixed
+  lambda=0.709  rho_c(N)=[np.float64(0.914), np.float64(0.912), np.float64(0.9124), np.float64(0.9132), np.float64(0.9137), np.float64(0.9139)]  mixed
+  lambda=0.737  rho_c(N)=[np.float64(0.8898), np.float64(0.8874), np.float64(0.888), np.float64(0.8889), np.float64(0.8895), np.float64(0.8897)]  mixed
+  lambda=0.766  rho_c(N)=[np.float64(0.8649), np.float64(0.8623), np.float64(0.8629), np.float64(0.8639), np.float64(0.8646), np.float64(0.8648)]  mixed
+  lambda=0.795  rho_c(N)=[np.float64(0.8392), np.float64(0.8363), np.float64(0.837), np.float64(0.838), np.float64(0.8388), np.float64(0.839)]  mixed
+  lambda=0.823  rho_c(N)=[np.float64(0.8122), np.float64(0.8092), np.float64(0.8099), np.float64(0.811), np.float64(0.8118), np.float64(0.8121)]  mixed
+  lambda=0.852  rho_c(N)=[np.float64(0.7836), np.float64(0.7806), np.float64(0.7813), np.float64(0.7824), np.float64(0.7832), np.float64(0.7835)]  mixed
+  lambda=0.880  rho_c(N)=[np.float64(0.7528), np.float64(0.7499), np.float64(0.7506), np.float64(0.7517), np.float64(0.7525), np.float64(0.7527)]  mixed
+  lambda=0.909  rho_c(N)=[np.float64(0.7189), np.float64(0.7161), np.float64(0.7168), np.float64(0.7178), np.float64(0.7185), np.float64(0.7188)]  mixed
+  lambda=0.938  rho_c(N)=[np.float64(0.6799), np.float64(0.6774), np.float64(0.678), np.float64(0.6789), np.float64(0.6796), np.float64(0.6798)]  mixed
+  lambda=0.966  rho_c(N)=[np.float64(0.6313), np.float64(0.6294), np.float64(0.6298), np.float64(0.6305), np.float64(0.631), np.float64(0.6312)]  mixed
+  lambda=0.995  rho_c(N)=[np.float64(0.5503), np.float64(0.5495), np.float64(0.5497), np.float64(0.55), np.float64(0.5502), np.float64(0.5502)]  mixed
+limit check MF pH=1.6 pL=1.0 c=0.1: rho_c(N=2,5,20,100,500,2000) = [np.float64(0.77399), np.float64(0.77227), np.float64(0.77353), np.float64(0.7739), np.float64(0.77397), np.float64(0.77398)]
+limit check MF pH=2.0 pL=1.0 c=0.3: rho_c(N=2,5,20,100,500,2000) = [np.float64(0.92444), np.float64(0.92341), np.float64(0.92416), np.float64(0.92438), np.float64(0.92443), np.float64(0.92443)]
+limit check A pH=2.0 pL=1.0 c=0.3: rho_c(N=2,5,20,100,500,2000) = [np.float64(0.82614), np.float64(0.90164), np.float64(0.91967), np.float64(0.92352), np.float64(0.92426), np.float64(0.92439)]
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\05_logit_families.json

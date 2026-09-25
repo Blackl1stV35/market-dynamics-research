@@ -1,0 +1,35 @@
+[p29_13] available RAM at start: 688 MB (need 600, floor 150)
+additive (Table 1, pairwise average)
+   N=    2 theta_-=0.15374 theta_+=0.84626 (grid diff 4.9e-08)  slope=1.7743 sd=4.710  sd/slope=2.655
+   N=    3 theta_-=0.15374 theta_+=0.84626 (grid diff 4.9e-08)  slope=1.7743 sd=4.339  sd/slope=2.445
+   N=    6 theta_-=0.15374 theta_+=0.84626 (grid diff 4.9e-08)  slope=1.7743 sd=3.983  sd/slope=2.245
+   N=   26 theta_-=0.15374 theta_+=0.84626 (grid diff 4.9e-08)  slope=1.7743 sd=3.706  sd/slope=2.089
+   N=  101 theta_-=0.15374 theta_+=0.84626 (grid diff 4.9e-08)  slope=1.7743 sd=3.643  sd/slope=2.053
+   N= 2001 theta_-=0.15374 theta_+=0.84626 (grid diff 4.9e-08)  slope=1.7743 sd=3.622  sd/slope=2.041
+quadratic (C_H,C_L)=(0.3,0)
+   N=    2 theta_-=0.09630 theta_+=0.94574 (grid diff 5.5e-08)  slope=3.1802 sd=5.037  sd/slope=1.584
+   N=    3 theta_-=0.10244 theta_+=0.94022 (grid diff 5.2e-08)  slope=3.0473 sd=4.562  sd/slope=1.497
+   N=    6 theta_-=0.10626 theta_+=0.93679 (grid diff 4.8e-08)  slope=2.9684 sd=4.135  sd/slope=1.393
+   N=   26 theta_-=0.10833 theta_+=0.93492 (grid diff 6.1e-08)  slope=2.9266 sd=3.807  sd/slope=1.301
+   N=  101 theta_-=0.10872 theta_+=0.93457 (grid diff 3.7e-08)  slope=2.9188 sd=3.733  sd/slope=1.279
+   N= 2001 theta_-=0.10885 theta_+=0.93446 (grid diff 5.7e-08)  slope=2.9163 sd=3.709  sd/slope=1.272
+quadratic (C_H,C_L)=(0,0.3)
+   N=    2 theta_-=0.18700 theta_+=0.75836 (grid diff 5.1e-08)  slope=1.3860 sd=4.698  sd/slope=3.390
+   N=    3 theta_-=0.17379 theta_+=0.77260 (grid diff 4.5e-08)  slope=1.5113 sd=4.339  sd/slope=2.871
+   N=    6 theta_-=0.16638 theta_+=0.78060 (grid diff 3.4e-08)  slope=1.5869 sd=3.988  sd/slope=2.513
+   N=   26 theta_-=0.16257 theta_+=0.78472 (grid diff 3.7e-08)  slope=1.6274 sd=3.710  sd/slope=2.280
+   N=  101 theta_-=0.16187 theta_+=0.78548 (grid diff 3.8e-08)  slope=1.6350 sd=3.646  sd/slope=2.230
+   N= 2001 theta_-=0.16164 theta_+=0.78573 (grid diff 3.5e-08)  slope=1.6374 sd=3.625  sd/slope=2.214
+mean-field logit (1.6,1.0,c=0.05)
+   N=    2 theta_-=0.08659 theta_+=0.88138 (grid diff 5.5e-08)  slope=0.9418 sd=2.029  sd/slope=2.154
+   N=    3 theta_-=0.08424 theta_+=0.88391 (grid diff 4.2e-08)  slope=0.9584 sd=1.810  sd/slope=1.888
+   N=    6 theta_-=0.08504 theta_+=0.88304 (grid diff 5.7e-08)  slope=0.9380 sd=1.599  sd/slope=1.705
+   N=   26 theta_-=0.08621 theta_+=0.88178 (grid diff 3.7e-08)  slope=0.9175 sd=1.427  sd/slope=1.555
+   N=  101 theta_-=0.08649 theta_+=0.88148 (grid diff 5.1e-08)  slope=0.9130 sd=1.387  sd/slope=1.519
+   N= 2001 theta_-=0.08658 theta_+=0.88138 (grid diff 5.6e-08)  slope=0.9115 sd=1.373  sd/slope=1.507
+quadratic (0.3,0.0): z*=0.5228  max|F_explicit - F_numeric| = 1.11e-15  rho_c explicit vs numeric: [(2, 0.729394, np.float64(0.729394)), (3, 0.738782, np.float64(0.738782)), (6, 0.744051, np.float64(0.744051)), (26, 0.746761, np.float64(0.746761))]
+quadratic (0.0,0.3): z*=0.4772  max|F_explicit - F_numeric| = 1.11e-15  rho_c explicit vs numeric: [(2, 0.813322, np.float64(0.813322)), (3, 0.807623, np.float64(0.807623)), (6, 0.804021, np.float64(0.804021)), (26, 0.80204, np.float64(0.80204))]
+quadratic (0.6,0.4): z*=0.5125  max|F_explicit - F_numeric| = 1.55e-15  rho_c explicit vs numeric: [(2, 0.723327, np.float64(0.723327)), (3, 0.728795, np.float64(0.728795)), (6, 0.731951, np.float64(0.731951)), (26, 0.733598, np.float64(0.733598))]
+quadratic (0.4,0.6): z*=0.4875  max|F_explicit - F_numeric| = 1.22e-15  rho_c explicit vs numeric: [(2, 0.773661, np.float64(0.773661)), (3, 0.769578, np.float64(0.769578)), (6, 0.767048, np.float64(0.767048)), (26, 0.765672, np.float64(0.765672))]
+quadratic (0.5,0.5): z*=0.5000  max|F_explicit - F_numeric| = 8.88e-16  rho_c explicit vs numeric: [(2, 0.75, np.float64(0.75)), (3, 0.75, np.float64(0.75)), (6, 0.75, np.float64(0.75)), (26, 0.75, np.float64(0.75))]
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\13_theta_pm_and_width_heuristic.json

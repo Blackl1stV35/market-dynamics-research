@@ -1,0 +1,4 @@
+[p29_14] available RAM at start: 606 MB (need 600, floor 150)
+{'valid': 73, 'large_N_up': 73, 'large_N_down': 0, 'K_pos': 73, 'K_neg': 0, 'pred_agree': 73, 'pred_disagree': 0, 'all_below_inf': 0, 'all_above_inf': 0, 'monotone_in_N_all': 0, 'sign_reversal_in_N': 73}
+example with DEcreasing large-N direction: None
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\14_meanfield_logit_sign_scan.json

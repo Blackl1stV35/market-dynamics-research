@@ -1,0 +1,10 @@
+N = 81 | (D) L>H everywhere: True | (P) Pi_H(n) > Pi_L(0): True | (Mon) H nondecreasing: True L nondecreasing: True
+float64 DP: rho=0.70  F=-0.03134  argmax theta=0.2295
+float64 DP: rho=0.75  F=+0.04340  argmax theta=0.3177
+float64 DP: rho=0.80  F=+0.09511  argmax theta=0.3755
+float64 DP: rho=0.85  F=+0.03838  argmax theta=0.6055
+float64 DP: rho=0.90  F=-0.08421  argmax theta=0.8463
+float64 DP: rho=0.95  F=-0.03176  argmax theta=0.8953
+float64 DP: rho=0.98  F=+0.12836  argmax theta=0.8775
+mpmath (25 digits) near the float argmax: rho=0.85  F=0.0383786  theta=0.605537  [9s]
+mpmath (25 digits) near the float argmax: rho=0.90  F=-0.084207338  theta=0.846278  [19s]

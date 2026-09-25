@@ -1,0 +1,10 @@
+[p29_10] available RAM at start: 841 MB (need 600, floor 150)
+chord form vs delta_mix: 1.5430179818386045 1.5430179818386034
+arrays 1095 | (z,array) pairs with a decrease of Delta(z;rho) in rho: 0 | decrease while positive: 0
+logit conventions validity counts: {'A_valid': 22, 'B_valid': 22, 'both_valid': 5}
+   {'pH': 1.3, 'pL': 1.2, 'c': 1.0, 'A': [np.float64(0.945), np.float64(0.9593), np.float64(0.964), np.float64(0.9678), np.float64(0.9702), np.float64(0.9718), np.float64(0.9727)], 'B': [np.float64(0.6546), np.float64(0.6921), np.float64(0.7031), np.float64(0.7114), np.float64(0.7168), np.float64(0.7203), np.float64(0.7222)]}
+   {'pH': 2.0, 'pL': 1.2, 'c': 0.3, 'A': [np.float64(0.9444), np.float64(0.959), np.float64(0.9638), np.float64(0.9677), np.float64(0.9703), np.float64(0.972), np.float64(0.9729)], 'B': [np.float64(0.7499), np.float64(0.7764), np.float64(0.7851), np.float64(0.7924), np.float64(0.7978), np.float64(0.8019), np.float64(0.8044)]}
+   {'pH': 2.6, 'pL': 0.8, 'c': 0.3, 'A': [np.float64(0.9421), np.float64(0.9578), np.float64(0.9631), np.float64(0.9674), np.float64(0.9704), np.float64(0.9724), np.float64(0.9735)], 'B': [np.float64(0.7281), np.float64(0.7626), np.float64(0.7749), np.float64(0.7871), np.float64(0.7981), np.float64(0.8079), np.float64(0.8143)]}
+   {'pH': 3.4, 'pL': 1.0, 'c': 0.1, 'A': [np.float64(0.9632), np.float64(0.9735), np.float64(0.9773), np.float64(0.9806), np.float64(0.983), np.float64(0.9847), np.float64(0.9857)], 'B': [np.float64(0.7957), np.float64(0.8188), np.float64(0.8298), np.float64(0.8436), np.float64(0.8586), np.float64(0.8729), np.float64(0.8824)]}
+   {'pH': 4.5, 'pL': 0.8, 'c': 0.05, 'A': [np.float64(0.9573), np.float64(0.9703), np.float64(0.9755), np.float64(0.9803), np.float64(0.9841), np.float64(0.9869), np.float64(0.9887)], 'B': [np.float64(0.7754), np.float64(0.8087), np.float64(0.8248), np.float64(0.8467), np.float64(0.8731), np.float64(0.9014), np.float64(0.9216)]}
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\10_conjM_fixed_z_and_convention_overlap.json
