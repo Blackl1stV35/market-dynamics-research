@@ -1,0 +1,21 @@
+{
+ "note": "N=7 payoff array satisfying (D),(P) found by the p29_03 hill-climb BEFORE the endpoint-fallback fix; re-verified with genuine drift values by the independent mpmath code p29_08 (T4): F>0 on (0.60,0.86), F<0 on (0.875,0.999), F>0 near 1. Not monotone in m.",
+ "piH": [
+  -2.366045201317886,
+  1.8301118745306488,
+  -1.9350229587796592,
+  8.476701573165697,
+  15.090341620431058,
+  -1.2555705855280983,
+  -2.1689761755073116
+ ],
+ "piL": [
+  -2.198031921398485,
+  4.899352719407553,
+  -1.9349229587796593,
+  8.476801573165696,
+  15.090441620431058,
+  -0.6444851580910639,
+  -2.116758534514748
+ ]
+}

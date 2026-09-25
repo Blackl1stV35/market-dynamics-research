@@ -1,0 +1,4 @@
+[p29_03b] available RAM at start: 1012 MB (need 600, floor 150)
+random monotone phase best score: -3.4806849735780077e-08
+hill-climb monotone phase: evaluations 118191 best score -5.350201837117652e-09
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\03b_monotone_recross_hunt.json

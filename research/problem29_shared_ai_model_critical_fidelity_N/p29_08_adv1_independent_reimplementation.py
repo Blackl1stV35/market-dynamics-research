@@ -130,8 +130,8 @@ for N in (2, 3, 4, 6, 10):
 res["T3_logitB_down"] = rows
 
 # T4: an arbitrary (non-monotone) payoff array satisfying (D),(P) where F(rho) is positive on (0.6,0.86) and negative on (0.87,0.999)
-_d = json.load(open(os.path.join(HERE, "results", "03_lemma_D_only_and_monotonicity_hunt.json")))
-piH, piL = _d["recross_hunt"]["best_array"]          # full-precision array found by the hunt in p29_03 (float64 repr)
+_d = json.load(open(os.path.join(HERE, "results", "03_verified_recross_array_N7.json")))
+piH, piL = _d["piH"], _d["piL"]          # full-precision array found by the hunt in p29_03 (float64 repr), saved before the p29_03 rerun
 payH = [mpf(x) for x in piH]
 payL = [mpf(x) for x in piL]
 assert all(a < b for a, b in zip(payH, payL)) and payH[-1] > payL[0]

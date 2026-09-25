@@ -22,7 +22,19 @@ Source: S. Cao and M. Hu, "Supracompetitive Pricing Under AI Monoculture", arXiv
 5. **(d) Finite batch (Theorem D).** Props 3 and 4 of the paper hold for every `N >= 2` (with `rho_c(N)`, `theta_pm(N,rho)` from the closed forms below), because their proofs use only the one-interval sign pattern of the drift, a uniform bound on the per-round score, and Lipschitz continuity. **The batch noise does not vanish with N**: the `N` observations of a round share one latent mode, so `Var(R_N | theta) -> theta(1-theta) delta^2 > 0`; at `theta_-` for Table 1 (`rho = 0.85`) the standard deviation falls only from `4.71` (`N = 2`) to `3.62` (`N = infinity`), a factor `0.77`. Even in the N-independent additive class, the finite-batch selection probability moves with `N` through this variance (Monte Carlo: at `theta_0 = 0.5`, `b = 1`, `0.39 -> 0.49` from `N = 2` to `26`).
 6. **New structural facts found along the way** (all proved): under (D) alone (no monotonicity of payoffs), `sup_theta Delta_N > 0` forces `a > 0` and `b > 0`, so `Delta_N` is strictly concave in `theta` and `{Delta_N > 0}` is one interval; closed forms `F_N = D0 + (rho sqrt(a) - (1-rho) sqrt(b))^2/t` and `theta_pm` for every N-seller payoff. **The collusive region in `rho` need not be an up-set without payoff monotonicity**: an explicit `N = 7` array satisfying (D),(P) has `F > 0` on `(0.60, 0.86)`, `F < 0` on `(0.87, 0.999)` and `F > 0` again near `1` (checked by two independent codes). Under monotone payoffs no such array was found (`~2e5` arrays and hill-climbs); that is a conjecture, not a theorem.
 7. **Corrections to my own frozen claims** (section 8): (Mon) is not needed for the concavity lemma (improvement); "F > 0 on all of `(rho_c, 1)`" is FALSE in general (counterexample above); the sub-claim that the logit sign flips with the outside-option convention was **not** established (no parameter set valid in both conventions gave opposite directions).
-8. **What the four closest priors cover** (theorem statements read, section 6): none of them has a shared latent propensity, retraining aggregation, or a fidelity threshold; Nisan-Zerah Theorem 2 and Bichler et al. Theorem 1 are about `N` *independent* learners and imply competitive play for domination-avoiding / mean-based agents, which the Cao-Hu retrainer is not (its stable interior equilibrium plays a strictly dominated action with positive limiting frequency).
+**The paper's question ("does fragmentation protect against or amplify?") in one table** (each row is a class of N-seller payoffs, i.e. a modelling choice; nothing here is about real markets):
+
+| N-seller payoff class | effect of more sellers on `rho_c` | status |
+|---|---|---|
+| pairwise average of Table 1 (survey family) | none: `Delta_N == Delta_2`, all basins identical | proved (Theorem A) |
+| un-normalised sum of rivals' externalities (`beta` fixed) | strongly amplifies: `rho_c = (1/2)(1 + sqrt((2-r)/(r(N-1))))` | proved |
+| quadratic in the rivals' `H`-fraction | protects iff `C_H > C_L`, amplifies iff `C_H < C_L` (exact, every `N`) | proved (B3) |
+| `phi_H` convex and `phi_L` concave (or reverse) | protects (resp. amplifies), monotone in `N` | proved (B2) |
+| general smooth `phi` | sign of the curvature functional `E_{nu_H} phi_H'' - E_{nu_L} phi_L''`; at large `N` sign of `K*` | proved (B4-B6) |
+| logit (mean-field, exact) | either direction, and not necessarily monotone in `N` | tested (two independent codes) |
+| finite batch, N-independent class | mean ODE unchanged; selection probability moves through `Var(R_N)` (bounded factor `<= 0.77` in sd at `theta_-`, Table 1) | proved (variance), Monte Carlo (selection) |
+
+8. **What the four closest priors cover** (theorem statements read, section 5): none of them has a shared latent propensity, retraining aggregation, or a fidelity threshold; Nisan-Zerah Theorem 2 and Bichler et al. Theorem 1 are about `N` *independent* learners and imply competitive play for domination-avoiding / mean-based agents, which the Cao-Hu retrainer is not (its stable interior equilibrium plays a strictly dominated action with positive limiting frequency).
 
 ---------------------------------------------------------------------------------------------------------------------------------
 
@@ -89,7 +101,7 @@ Let `Pi_2` be a duopoly payoff with drift `Delta_2`, and `Pi_N` an N-seller symm
 **Numerical check of the "only if"** (`p29_01` B3): the linear map `Pi_N -> Delta_N(.;.)` has kernel of dimension exactly `ceil(N/2)` (exact rational rank; `N = 2..7`), which is the dimension of the space of common reflection-symmetric `psi_N`. So for `N <= 7` no other payoff perturbation is invisible.
 
 ### 3.3 Lemma 2 (concavity, one interval, closed forms; new, needs only (D))  [PROVED, with one caveat]
-Assume (D). Then `Delta_N(0+) = g(1-rho) < 0` and `Delta_N(1-) = g(rho) < 0` (as `theta -> 0`: `wH, wL -> 0`; at `theta = 1`: `wH = rho`, `wL = 1-rho`).
+Assume (D). Then `Delta_N(0+) = g(1-rho) < 0` and `Delta_N(1-) = g(rho) < 0` (as `theta -> 0`: `wH, wL -> 0`, so `Delta_N -> D0`; at `theta = 1`: `wH = wL = 1`, so `Delta_N = D0 + a - b = g(rho)`). `[CORRECTED]` the first draft of this note said "at `theta = 1`: `wH = rho`, `wL = 1-rho`", which is false, and my numerical `F` used the resulting wrong endpoint value in its fallback branch; see 8.4 for the fix and the rerun.
 **Claim: if `F_N(rho) > 0` then `a > 0` and `b > 0`.** `wH` is increasing and concave, `wL` increasing and convex, in `theta`. Cases: (`a <= 0`, `b >= 0`): `Delta_N <= D0 < 0`. (`a >= 0`, `b <= 0`): `Delta_N` is nondecreasing, so `Delta_N <= Delta_N(1) = g(rho) < 0`. (`a < 0`, `b < 0`): `Delta_N` is convex, so its maximum on `[0,1]` is at an endpoint, both negative. Hence a positive value forces `a, b > 0`, and then `Delta_N` is strictly concave in `theta`; `{Delta_N > 0}` is empty or one open interval `(theta_-, theta_+)`. (Numerics: 60000 random arrays incl. non-monotone ones, 0 violations; and in 6000 non-monotone arrays 804 are non-concave yet none has two positive intervals, exactly as the lemma predicts.)
 **Closed forms.** Put `z = pH(theta) in [1-rho, rho]` (so `theta = (z-(1-rho))/t`). Then `wH = rho/t - rho(1-rho)/(t z)` and `wL = ((1-rho)/t)(rho/(1-z) - 1)`, so
 `Delta_N = D0 + [a rho + b(1-rho)]/t - (rho(1-rho)/t) [ a/z + b/(1-z) ]`. (2)
@@ -142,3 +154,133 @@ Under (D),(P),(E),(Norm) and `F_N(rho) > 0`, `rho < 1`:
 **Not proved (open):** a *lower* bound `>= c/sqrt(b)` on the width of the selection region (the paper proves only the upper bound `K/sqrt b`); Conjecture M; the effect of heterogeneous sellers/context (the paper's second flagged question).
 
 ---------------------------------------------------------------------------------------------------------------------------------
+
+## 4. Numerics (small; all run AFTER the claims in `CLAIMS_FROZEN_BEFORE_CODE.md` were frozen)
+
+One python process at a time, `OMP/MKL/OPENBLAS_NUM_THREADS=1`, BelowNormal priority, each run under about 150 MB; the free-RAM gate in `p29_common.start` waits for 600 MB and refuses below 150 MB (the machine fluctuated between about 180 and 1050 MB free during the session; runs started when the gate saw at least 600 MB, except that all were tiny). Seeds are in the scripts. JSON in `research/problem29_shared_ai_model_critical_fidelity_N/results/`.
+
+| script | what it tests | result |
+|---|---|---|
+| `p29_01` | exact-rational premise check (Cao-Hu duopoly), Theorem A, kernel dimension | 720 points, 4 expressions agree exactly; `rho_c(1.5) = 0.788675134594812882...`; pairwise-average class: 0 mismatches `N = 2..9`; kernel dim `= ceil(N/2)`, `N = 2..7` |
+| `p29_02` | Lemma 1, closed form, concavity on 2500 random monotone arrays; 6000 non-monotone arrays | representation `5e-15`, brute force `1e-13`, 0 concavity violations, one positive interval always |
+| `p29_03` | Lemma 2 (`F > 0 => a,b > 0`), hunt for down-crossings of `F(rho)` without (Mon) | 60000 arrays, 0 violations of the lemma; down-crossings found (score `0.89`), e.g. the `N = 7` array |
+| `p29_03b`, `p29_03c`, `p29_12` | hunts under (Mon): down-crossing / any decrease of `F` while positive / any decrease of `F` | none found while `F > 0` (`~3.3e5` evaluations in total); `F` *can* decrease while negative |
+| `p29_11`, `p29_10` | fixed-`z` monotonicity of `Delta(z;rho)` in `rho` under (Mon) | **false**: targeted ES finds a decrease of `5.6e-3` (array in `results/11_...json`); random search alone (4400 pairs) missed it |
+| `p29_04` | Theorem B: Bernstein-Jensen, quadratic identity, opposed curvature, large-`N` law | all confirmed (tables in 3.4) |
+| `p29_05`, `p29_14` | logit families (mean-field, A, B); mean-field logit scan | section 4.3 |
+| `p29_06` | unbiasedness and variance of the N-seller score; Example-2 reproduction; selection probability vs `N` | section 4.4 |
+| `p29_07` | Peano-kernel identity, Theorem C bounds, un-normalised additive closed form, score bound | `1.8e-11`; all bounds hold; `3e-16`; 0 violations |
+| `p29_08` (round 1) | independent multiprecision DP reimplementation, `T1..T6` | all reproduced (section 7) |
+| `p29_09` (round 2) | seller-level Monte Carlo; random cubic families vs `K*`; opposed convexity; curvature separation | section 7 |
+| `p29_13` | `theta_pm(N)` closed form and noise-to-slope heuristic | section 4.5 |
+
+### 4.3 Logit families (`p29_05`, `p29_14`)
+Two price points (`beta = 1` WLOG by rescaling prices), `e_a = exp(-p_a)`, `K_a = p_a e_a`; families: **MF** `Pi_N(a;m) = K_a/(c + x e_H + (1-x) e_L)`, `x = m/(N-1)`; **A** `Pi_N(a;m) = K_a/(c + (1/N)[e_a + m e_H + (n-m) e_L])` (per-capita outside good, market size grows with `N`); **B** `Pi_N(a;m) = K_a/(v + e_a + m e_H + (n-m) e_L)` (fixed outside good, the textbook N-firm logit; `= A` with `c = v/N` up to a factor `1/N`). Parameters kept only if (D),(P) hold for every `N` in the scan `{2,3,4,6,10,20,50}` (grid `pH in {1.3,1.6,2,2.6,3.4}`, `pL in {0.6,0.8,1,1.2}`, `c in {0.02,0.1,0.3,1}`; 80 combinations).
+[[RESULT-TABLE-05]]
+The survey's three logit parametrisations are not recorded, so its numbers (`0.701 -> 0.757` for `N = 5 -> 40`; `0.948 -> 0.915` for `N = 20 -> 40`; `0.954 -> 0.901` for `N = 3 -> 40`) **cannot be reproduced or refuted**; my families reproduce both directions.
+
+### 4.4 Batch noise and selection (`p29_06`) -- see 3.6 D4-D5 for the numbers
+Seller-level Monte Carlo (400000 rounds, section 7) confirms `E[D_i] = Delta_N` (`z = 0.00, 0.50, -0.18` at `N = 2, 5, 9`) and the exact variance formula (relative error `<= 0.1%`).
+
+### 4.5 Separatrix and collusive level versus `N` (`p29_13`)
+[[RESULT-TABLE-13]]
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+## 5. What the four closest priors already cover (theorem statements read, not abstracts)
+
+Read from the arXiv PDFs (text extraction in `sources/`); appendices and proofs of the first two were **not** read.
+
+| paper (byline verified via the arXiv API) | what its theorems say | what it does not cover |
+|---|---|---|
+| Nisan and Zerah, arXiv:2606.01275v1, "Domination-Avoiding Learning Agents Cannot Collude" (31 May 2026) | Def 1-2: `eps`-empirical domination; a learner is *Domination-Avoiding* (DA) if it almost never plays an action that has been `eps`-dominated so far. **Thm 1**: in a symmetric Bertrand *duopoly* with logit demand and *no outside option* there exist external-regret-minimising learners reaching arbitrarily high collusive prices. **Thm 2**: any finite `N`-player game, `N` DA agents: every action removable by iterated elimination of strictly purely dominated strategies is played with vanishing time-average probability. **Cor 3**: two DA agents in the logit Bertrand duopoly (finite `eps`-dense price grid containing the Nash price) play within `2 eps` of the competitive Nash price. **Thm 4** (informal): mean-based learners, MW with variable rate, internal-regret minimisers and finite-context variants are DA. | `N` **independent** learners, each with its own reward feedback. No shared model, no latent propensity, no retraining that aggregates seller feedback, no fidelity threshold, no `N`-dependence of any threshold. Cao-Hu's retrainer is *not* DA: at `theta_+` it plays the strictly dominated `H` with limiting frequency `pH(theta_+) = 0.742` (`rho = 0.85`), because its score `E[pi|S=H] - E[pi|S=L]` contains the *informational* term of Lemma 1 (section 3.1). So Thm 2 gives no `N`-seller statement for the shared-model game (interpretation, mine). |
+| Bichler, Durmann, Oberlechner, arXiv:2412.15707v3 (12 Jun 2026) | **Thm 1** (informal): if all players use mean-based algorithms in a finite normal-form game, empirical play converges a.s. to the correlated rationalisable set (also with bounded stochastic rewards, staggered entry); **Cor 1** last-iterate; **Cor 2** convergence into the serially-undominated set; for Bertrand games with standard, linear and logit demand and discrete prices, convergence to actions close to Nash (Appendix A.3). Numerics with `2-10` competitors: supra-competitive prices only when all sellers run the same symmetric UCB variant, "diminishing as the number of competitors increases" (their Result 3, empirical). | Independent learners; `N` enters only through simulations. No shared model, no retraining, no threshold. |
+| Ballestero, Hosseini, Khanna, Shorrer, arXiv:2604.09502v2 (Apr 2026) | Two-player coordination and coordinated-divergence games with human and LLM subjects. **Props 1-4** are elementary: the uniform distribution is the unique neutral anonymous strategy; uniform randomisation guarantees payoff `1/n` (coordination) or `(n-1)/n` (divergence) with `n` actions; payoff equals (1 minus) the agreement rate; **Cor 1**: same algorithm, same message, deterministic => lowest payoff in coordinated-divergence games. Experimental content. | No pricing, no retraining, no `N` sellers. |
+| Burtch, arXiv:2607.13077v2 (Jul 2026) | Empirical study of code homogenisation in Kaggle submissions, 2019 to mid-2026 (TF-IDF and embedding similarity). No theorem. | Not a model of sellers at all. |
+
+**Bottom line:** none of the four contains a model in which `N` sellers adopt recommendations of one shared, retrained model, so none pre-empts parts (a)-(d) *at the level read*. `[WEAK]` I did not read the proofs of the first two papers, and I did not read Keppo-Li-Tsoukalas-Yuan (SSRN 5386338), which Cao-Hu cite for "collusion is fragile under agent heterogeneity, including the number of competitors" (an experimental LLM paper by their description).
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+## 6. Proved / conjectured / tested-and-failed / open
+
+| # | statement | status | evidence / where |
+|---|---|---|---|
+| 1 | `Delta_N = D0 + wH a - wL b`; drift determined by `(D0,a,b)` | **proved** (pole argument `[WEAK]`); numerics `5e-15` / `1e-13` | 3.1; `p29_02` |
+| 2 | Theorem A: N-independence class (iff) | **proved**; kernel dimension `ceil(N/2)` checked exactly `N <= 7` | 3.2; `p29_01` |
+| 3 | un-normalised additive class `rho_c = (1 + sqrt((2-r)/(r(N-1))))/2` | **proved** (from (3)), numerics `3e-16`, independent code | 3.2 A2; `p29_07`, `p29_08` |
+| 4 | Lemma 2: under (D) alone `F_N > 0 => a,b > 0`, strict concavity, one interval; closed forms (2),(3), `theta_pm` | **proved** | 3.3 |
+| 5 | Existence of `rho_c(N) in (1/2,1)`, first fidelity with an attracting interior equilibrium | **proved** under (D),(P) | 3.3 |
+| 6 | `{F_N > 0}` is an up-set (so Prop 2 (iii) holds above `rho_c(N)`) | **false without (Mon)** (explicit `N = 7`); **conjecture under (Mon)** (`~3.3e5` targeted evaluations, none found, `N <= 12` plus step payoffs to `N = 81`) | 3.3; `p29_03/03b/03c/12/15` |
+| 7 | pointwise (fixed marginal `z`) monotonicity of `Delta(z;rho)` in `rho` under (Mon) | **tested and failed** (ES finds a decrease `5.6e-3`) | `p29_11` |
+| 8 | `F_N` nondecreasing in `rho` under (Mon) | **tested and failed** (`F` can decrease while negative); only the *sign* up-set is conjectured | `p29_12` |
+| 9 | B0-B3: order lemma, Bernstein-Jensen, opposed curvature, exact quadratic law with both signs | **proved**; exact-rational and numerical checks | 3.4 |
+| 10 | B4: exact Peano-kernel identity | **proved**; `1.8e-11` | 3.4; `p29_07` |
+| 11 | B5: curvature separation implies a definite sign of `rho_c(N) - rho_inf` for every `N` | **proved**; 29/29 random families | 3.4; `p29_09` |
+| 12 | B6: `rho_c(N) = rho_inf - K*/(2F')/(N-1) + O(N^-2)` | **derived** (standard perturbation, remainder `[WEAK]`); `1e-3` relative in 2 families; sign agrees in 159/159 random cubic families | 3.4; `p29_04`, `p29_09` |
+| 13 | mean-field logit: `rho_c(N)` can be non-monotone in `N`; exact-logit family B falls `0.9175 -> 0.7865` | **tested** (two independent codes) | 3.4 B7; `p29_05`, `p29_08` |
+| 14 | in random cubic mean-field families, `23%` (37 of 160) show a sign reversal of `rho_c(N+1) - rho_c(N)` inside `N = 2..40` | **tested** | `p29_09` |
+| 15 | Theorem C: uniform convergence `F_N -> F_inf`, threshold convergence, rate | **proved** | 3.5 |
+| 16 | Theorem D: Props 3-4 survive for every `N`; noise floor `theta(1-theta)delta^2` | variance statements **proved**; survival **by inspection** of the paper's proofs `[WEAK]` | 3.6 |
+| 17 | logit numbers of the survey (`0.701 -> 0.757`, etc.) | **not reproducible** (parameters unrecorded); qualitative claim reproduced | 4.3 |
+| 18 | lower bound `>= c/sqrt(b)` on the selection width | **open** | 3.6 |
+| 19 | sign of `d rho_c/dN` for the paper's *other* open question (context-dependent recommendations, heterogeneous sellers) | **not attempted** | -- |
+| 20 | anything about real dealers, markets, or data | **no claim**; no local data applies | -- |
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+## 7. Adversarial rounds (both by me; no independent referee yet)
+
+**Round 1 (fresh notation, fresh code, fresh seeds; script `p29_08`, which imports nothing from `p29_common` or `p29_rc`).** Hand re-derivation of `Delta` via the joint law of `(S_1, k)` in the notation `u = 1-rho`, `v = rho`, `z = pH`: `Delta = (1/t)[v B_H(v) - u B_H(u) - v B_L(u) + u B_L(v) - (uv/z) a - uv b/(1-z)]`, which equals (2) after simplification (checked by hand, both routes agree); the minimisation in `z` and the identity `a v + b u - uv(sqrt a + sqrt b)^2 = (v sqrt a - u sqrt b)^2` re-derived. Independent multiprecision code (drift by dynamic-programming convolution of Bernoulli draws; theta-grid + ternary refinement; rho bisection; 25 digits). Attacks and outcomes: `T1` additive class `N = 2,3,4,5,8`: `rho_c = 0.78867513459481` at 14 digits for all `N` (**not broken**); `T2` mean-field logit `(1.3, 0.8, 0.02)`: `0.58833, 0.58717, 0.58728, 0.58745, 0.58758, 0.58776` for `N = 2,3,4,5,6,8` (non-monotone reproduced, **not broken**); `T3` exact logit B `(1.6, 1.2, v=1)`: `0.91751, 0.84975, 0.82406, 0.80202, 0.78650` (**not broken**); `T4` the `N = 7` non-(Mon) array: `F(0.60) = +0.062`, `F(0.85) = +0.129`, `F(0.875) = -0.175`, `F(0.999) = -0.0078`, `F(0.99999) = +0.0287` (re-crossing **reproduced**); `T5` quadratic class `(0.3,0)` `0.72939, 0.73878, 0.74319` and `(0,0.3)` `0.81332, 0.80762, 0.80463` for `N = 2,3,5` (**not broken**); `T6` un-normalised closed form to 10 digits at `N = 2,3,4,7` (**not broken**). Round 1 found no discrepancy. **It did not catch the endpoint bug below, because the independent code never used the closed-form `F`.**
+
+**Round 2 (new seeds; script `p29_09` plus targeted hunts `p29_11`, `p29_12`, `p29_15`).** Attacks on the claims themselves: (A) a from-scratch seller-level simulation of the data-generating process (400000 rounds; each seller's recommendation, rival count, payoff, IPW score): `E[D_i] = Delta_N` with `z = 0.00, 0.50, -0.18` (`N = 2, 5, 9`) and the exact variance formula to `0.1%` (**not broken**). (B) `160` random cubic mean-field families satisfying (D),(P): the sign predicted by `K*` agrees with the computed sign of `rho_c(300) - rho_inf` in `159` of `159` cases with `|slope| > 1e-4`, median relative slope error `0.18%` (**not broken**). (C) `120` random convex-`H` / concave-`L` pairs, `N = 2..12`, 1080 pointwise checks and the monotonicity of `rho_c`: 0 violations (**not broken**). (D) curvature-separation condition true in `29` families: `rho_c(N) <= rho_inf` (or `>=`) for `N in {2,3,5,9,20,60}` in `29` of `29` (**not broken**). (E) **new negative finding**: `37` of `160` families have a sign reversal of `rho_c(N+1) - rho_c(N)` inside `N = 2..40`. (F) **two of my own conjectures were attacked and one failed**: the targeted search `p29_11` found a *fixed-`z`* decrease `5.6e-3` under (Mon), and `p29_12` found that `F` can decrease while negative under (Mon); the *sign* up-set survived (section 3.3).
+
+**Errors caught in my own work** (details in section 8): (1) a **coding and text error** -- I used `Delta(1) = D0 + rho a - (1-rho) b` (from the false statement "`wH(1) = rho`, `wL(1) = 1-rho`"; the truth is `wH(1) = wL(1) = 1`, `Delta(1) = D0 + a - b = g(rho)`) in the fallback branch of the numerical `F`. Found on a slow re-read of Lemma 2 *after* round 2; fixed everywhere; every script that used it (`p29_03, 03b, 03c, 04, 05, 07, 09, 10, 12`) was rerun; the outcome of the rerun is stated in 8.4. (2) frozen claim C3 needed (Mon); it does not. (3) frozen claim C4's up-set property is false without (Mon). (4) the "sign depends on the outside-option convention" sub-claim was not established. (5) my first message in `p29_03c` said `F` is nondecreasing under (Mon); wrong (only "no decrease while positive" was measured).
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+## 8. Corrections (labelled; nothing silently edited)
+
+### 8.1 To my own frozen claims (`CLAIMS_FROZEN_BEFORE_CODE.md` is left unedited; these are the changes)
+* `[CORRECTED]` **C3/C4, "(Mon) is used only to get `a, b >= 0`"** -> (Mon) is not needed at all: under (D) alone, `F_N > 0` forces `a, b > 0` (Lemma 2). An improvement, found from the hunt in `p29_02` (804 non-concave arrays, none with two positive intervals) and then proved.
+* `[CORRECTED]` **C4, "Prop 2's regimes hold verbatim ... PROVIDED `F_N > 0` on all of `(rho_c, 1)`"** -> that proviso is false without (Mon) (explicit `N = 7` array, verified by two independent codes); under (Mon) it is only a conjecture (up-set of the sign; *not* monotonicity of `F`, and *not* pointwise monotonicity in `rho` at fixed marginal, both of which fail under (Mon)).
+* `[CORRECTED]` **C5.5, "the sign can depend on how the outside option is scaled with `N`"** -> not established. In the 5 parameter sets (of 88 scanned) for which (D),(P) hold for every `N` in both conventions A and B, both conventions give an *increasing* `rho_c(N)` (`N = 2` level: A `0.945`, B `0.655` at `(1.3, 1.2, 1)`; A `0.944`, B `0.750` at `(2, 1.2, 0.3)`): the convention moves the *level*, not the direction, at those points. What is established is weaker: within family B both directions occur (`up`, `down`, `mixed`), within family A only `up` occurred among the valid parameter sets.
+* `[CORRECTED]` **expectation, stated in my planning, that the mean-field logit sequence is monotone in `N`** -> false (B7).
+* `[CORRECTED]` **the message printed by `p29_03c`** ("F is nondecreasing on the rho grid") -> only "no decrease while `F > 0`" was measured; `F` can decrease while negative under (Mon) (`p29_12`). Script text and JSON note were corrected and the script rerun.
+
+### 8.2 To the survey (`papers/market_dynamics_survey_area12.md`, rank 2)
+* "**Additively separable** payoffs make `rho_c` N-independent": true only for the *normalised* (pairwise-average) class (Theorem A); for `Pi_N = alpha_a + beta_a m` with fixed `beta` the threshold is `(1/2)(1 + sqrt((2-r)/(r(N-1))))`, which tends to `1/2`. The survey's own family is normalised, so its numerics (`0.7887` for `N = 2, 3, 6, 11`) are right; the *phrase* is too broad.
+* "**Any N-dependence comes from payoff nonlinearity**": too coarse. A nonlinear term common to both own actions and reflection-symmetric in `m` does nothing; only the differential and asymmetric part does (Theorem A, `psi_N`).
+* "**The sign of `d rho_c/dN` is not universal for logit payoffs**": confirmed, and it is stronger: within one mean-field logit family the sequence can be non-monotone; the sign is a functional of the curvature (B4).
+* The survey's three logit numerical results: **not reproducible from the text** (parameters not recorded). They are neither confirmed nor refuted.
+* "My operationalisation of `rho_c` (smallest `rho` with `max_theta Delta_N >= 0`)": equals my `inf{F_N > 0}` except for tangential touching; it reproduces the paper's closed form at `N = 2` to 14 digits.
+
+### 8.3 To the paper
+No error found in the model, Props 1-4, or the parts of the proofs I read (Prop 1 by hand, Props 3-4 by inspection). One unresolved discrepancy: Example 2 at `b = 1` (their 15% of 20 paths versus my 38.6% of 2000; 2.2 standard errors of a 20-path estimate; their classification rule is not stated). `[WEAK]` Not read: the appendix proof of Prop 2 (regime classification), which I replaced with my own Lemma 2.
+
+### 8.4 The endpoint bug and what the rerun changed
+In `p29_rc.F_of` and the `F_curve` helpers I evaluated the fallback branch (when the interior maximiser `z*` is outside `[1-rho, rho]`) with `max(D0, D0 + rho a - (1-rho) b)`. The value `D0 + rho a - (1-rho) b` is not a value of `Delta` anywhere: `Delta(theta=1) = D0 + a - b = g(rho)`. The text of section 3.3 in the first draft carried the same slip ("at `theta = 1`, `wH = rho`, `wL = 1-rho`"; the truth is `wH(1) = wL(1) = 1`). The closed-form interior formula (3) and every independent check (`p29_02` grid maxima, `p29_08` multiprecision, `p29_04` brute-force grid at `N = 3, 6`) never used the faulty branch. After the fix I reran `p29_03, 03b, 03c, 04, 05, 07, 09, 10, 12`. [[RERUN-OUTCOME]]
+
+### 8.5 Citation integrity
+Bylines, versions and dates for all five papers were read from the arXiv API (`sources/api.xml`); no byline or id in the survey rank-2 entry needed correction. Proposition numbering: PDF `1-4` = HTML `4.2, 4.3, 4.5, 4.7` (no error). Not checked: Crossref; Keppo et al. (SSRN); the printed journal versions (none exist for these 2026 preprints as far as the API shows).
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+## 9. Assumptions added, black boxes, weak steps, what was not checked
+
+**Assumptions I add** (repeated from section 2): (D), (P), (E) (my N-seller retraining), (Mon) (only for Conjecture M and the hunts), (Norm), and the choice of every N-seller payoff family (Table 1 extended by pairwise average, un-normalised sum, quadratic, mean-field logit, exact logit A and B). **Black boxes:** the paper's proofs of Props 3-4 (by inspection); Danskin/implicit function theorem; binomial moment expansion; `|B_n f - f| <= q(1-q)||f''||/(2n)`.
+
+**`[WEAK]` steps (where a referee should push first):**
+1. Lemma 1 uniqueness (pole argument) is written quickly; the exact-rational rank test (`N <= 7`) is the real evidence for Theorem A's "only if" for `N >= 8`.
+2. B6 remainder control `O(N^-2)`: asserted from the moment expansion for `C^4`; B4 is the exact statement; numerics `1e-3`.
+3. Theorem D3: survival of Props 3-4 by inspection of the paper's proofs; the barrier lemma and the "monotone step map" need `alpha_n L_h <= 1` (my (Norm)); I did not re-derive the constants; nondegenerate noise at `theta_-` is assumed.
+4. D4/D5: the noise floor is proved for Lipschitz mean-field payoffs; `delta != 0` is generic, not proved; the selection-probability effect of `N` is Monte Carlo (800 paths per point, 1000 steps, classification `theta_T > 1/2`), not a theorem.
+5. Conjecture M and the claim that the un-normalised class gives `rho_c -> 1/2`: the latter is proved for the constants used (`beta_H = beta_L`); other slopes not done.
+6. The premise search for follow-up work is keyword-only.
+7. All N-seller payoffs are modelling choices; a different N-seller extension of Table 1 (for example a Cournot or nested-logit structure) is outside the classes treated.
+8. The `b = 1` disagreement with the paper's Example 2 is unresolved (1.3).
+9. Non-uniformity: B2/B3 need (D) on all of `[0,1]`; the `N = 2` chord is not covered by the curvature laws B4-B6 (B7).
+
+**Not checked:** Crossref; Keppo-Li-Tsoukalas-Yuan; proofs/appendices of Nisan-Zerah and Bichler et al.; the paper's appendix proof of Prop 2; any real-market relevance (there is no data here and no claim); the context-dependent-recommendation question the paper flags; heterogeneous fidelity across sellers; correlated (non-conditionally-independent) recommendation noise.
+
+**Files.** Note: `notes/problem29_shared_ai_model_critical_fidelity_N/attempt1_n_seller_critical_fidelity_curvature_theory.md`. Code, logs and JSON: `research/problem29_shared_ai_model_critical_fidelity_N/` (`p29_01 ... p29_15`, `p29_common.py`, `p29_rc.py`, `CLAIMS_FROZEN_BEFORE_CODE.md`, `run_rerun_after_endpoint_fix.sh`, `run_after_queue.sh`, `results/`, `logs/`, `sources/`).

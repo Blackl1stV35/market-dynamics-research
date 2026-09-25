@@ -1,0 +1,5 @@
+[p29_03c] available RAM at start: 642 MB (need 600, floor 150)
+random Mon phase: largest decrease of F from its running max while F>0: 0.0
+climb Mon phase: evaluations 49780 largest decrease of F while positive: 0.0
+no decrease of F while F>0 found under (D),(P),(Mon) (F may still decrease while NEGATIVE, see p29_12)
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\03c_F_decrease_hunt.json

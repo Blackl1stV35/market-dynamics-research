@@ -1,0 +1,5 @@
+[p29_03] available RAM at start: 664 MB (need 600, floor 150)
+(i) arrays 60000, with a collusive region 59913, violations of 'F>0 => a>0,b>0': 0
+(ii) random phase: 40000 arrays, best score 4.639e-01  (>0 would be a downward re-crossing)
+(ii) hill-climb phase: 300 starts, 112741 evaluations, best score 7.376e-01
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\03_lemma_D_only_and_monotonicity_hunt.json
