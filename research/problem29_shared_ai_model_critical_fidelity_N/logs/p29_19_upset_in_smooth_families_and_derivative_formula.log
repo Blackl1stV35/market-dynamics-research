@@ -1,0 +1,5 @@
+[p29_19] available RAM at start: 1411 MB (need 600, floor 150)
+logit families (MF/A/B, N in {2,3,5,10,40,200}): tested 498 up-set 498 violations []
+quadratic + 120 random cubic mean-field families: tested 506 up-set 506 violations []
+derivative formula vs finite difference: tested 443 max relative error 5.714059775702805e-10
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\19_upset_in_smooth_families_and_derivative_formula.json

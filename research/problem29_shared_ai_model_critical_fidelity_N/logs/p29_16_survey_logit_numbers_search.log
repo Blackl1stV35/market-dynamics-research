@@ -1,1 +1,11 @@
 [p29_16] available RAM at start: 869 MB (need 600, floor 150)
+MF T1 (5->40 up): valid sets 730; polished (pH,pL,c)=(3.357,0.258,0.0059) -> (0.7010, 0.7570) vs target (0.701, 0.757)
+MF T2 (20->40 down): valid sets 730; polished (pH,pL,c)=(1.478,1.410,0.3353) -> (0.9315, 0.9315) vs target (0.948, 0.915)
+MF T3 (3->40 down): valid sets 730; polished (pH,pL,c)=(1.424,1.419,0.3539) -> (0.9276, 0.9276) vs target (0.954, 0.901)
+A T1 (5->40 up): valid sets 116; polished (pH,pL,c)=(1.144,0.970,3.0196) -> (0.8073, 0.8498) vs target (0.701, 0.757)
+A T2 (20->40 down): valid sets 116; polished (pH,pL,c)=(1.406,0.904,1.6735) -> (0.9308, 0.9327) vs target (0.948, 0.915)
+A T3 (3->40 down): valid sets 116; polished (pH,pL,c)=(1.345,1.149,0.9034) -> (0.9236, 0.9492) vs target (0.954, 0.901)
+B T1 (5->40 up): valid sets 140; polished (pH,pL,c)=(2.441,0.526,0.9167) -> (0.7202, 0.7429) vs target (0.701, 0.757)
+B T2 (20->40 down): valid sets 140; polished (pH,pL,c)=(4.483,1.863,0.0385) -> (0.9321, 0.9365) vs target (0.948, 0.915)
+B T3 (3->40 down): valid sets 140; polished (pH,pL,c)=(3.695,1.168,0.1439) -> (0.9368, 0.9037) vs target (0.954, 0.901)
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\16_survey_logit_numbers_search.json

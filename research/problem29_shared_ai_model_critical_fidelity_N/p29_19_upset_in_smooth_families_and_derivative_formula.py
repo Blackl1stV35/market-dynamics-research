@@ -1,7 +1,7 @@
 """p29_19: (i) is {rho : F_N(rho) > 0} an up-set in the SMOOTH families of this note (logit MF/A/B on the p29_05 grid, quadratic family, 160 random cubic families)?
               (the N=81 step-payoff counterexample of p29_15/p29_18 shows it can fail for sharp monotone payoffs)
           (ii) check the derivative formula used in the note (3.3):  at an interior-branch point,
-               F'(rho) = -(B_H'(1-rho) - B_L'(1-rho)) + (2X/t) [ alpha + beta - X/t + rho a'/(2 alpha) + (1-rho) b'/(2 beta) ],
+               F'(rho) = -(B_H'(1-rho) - B_L'(1-rho)) + (2X/t) [ alpha + beta - X/t + rho a'/(2 alpha) - (1-rho) b'/(2 beta) ],
                X = rho alpha - (1-rho) beta, alpha = sqrt(a), beta = sqrt(b), a' = B_H'(rho) + B_H'(1-rho), b' = B_L'(rho) + B_L'(1-rho),
                against a central finite difference of F, on random arrays."""
 from p29_common import *
@@ -120,7 +120,7 @@ for it in range(3000):
     A0, A1 = bern_d(piH, 1 - rho), bern_d(piH, rho)
     B0, B1 = bern_d(piL, 1 - rho), bern_d(piL, rho)
     ap, bp = A1 + A0, B1 + B0
-    Fp_formula = -(A0 - B0) + (2 * X / t) * (al + be - X / t + rho * ap / (2 * al) + (1 - rho) * bp / (2 * be))
+    Fp_formula = -(A0 - B0) + (2 * X / t) * (al + be - X / t + rho * ap / (2 * al) - (1 - rho) * bp / (2 * be))
     errs.append(abs(Fp_fd - Fp_formula) / max(1.0, abs(Fp_fd)))
     tested += 1
 print("derivative formula vs finite difference: tested", tested, "max relative error", max(errs) if errs else None, flush=True)

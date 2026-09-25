@@ -1,0 +1,16 @@
+{
+ "logit_upset": {
+  "tested": 498,
+  "upset": 498,
+  "violations": []
+ },
+ "poly_upset": {
+  "tested": 506,
+  "upset": 506,
+  "violations": []
+ },
+ "derivative_formula": {
+  "tested": 443,
+  "max_rel_err": 5.714059775702805e-10
+ }
+}
