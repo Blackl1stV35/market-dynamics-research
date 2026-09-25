@@ -1,0 +1,11 @@
+[p29_20] available RAM at start: 1164 MB (need 600, floor 150)
+N= 2 b= 4: theta_10=nan theta_50=0.214 theta_90=nan width=nan width*sqrt(b)=nan
+N= 2 b=16: theta_10=0.035 theta_50=0.175 theta_90=0.547 width=0.512 width*sqrt(b)=2.048
+N= 2 b=64: theta_10=0.078 theta_50=0.162 theta_90=0.282 width=0.204 width*sqrt(b)=1.634
+N=26 b= 4: theta_10=0.031 theta_50=0.221 theta_90=nan width=nan width*sqrt(b)=nan
+N=26 b=16: theta_10=0.052 theta_50=0.159 theta_90=0.439 width=0.387 width*sqrt(b)=1.548
+N=26 b=64: theta_10=0.091 theta_50=0.157 theta_90=0.266 width=0.174 width*sqrt(b)=1.393
+b=4: W_26/W_2 = nan  (heuristic sd ratio 0.787)
+b=16: W_26/W_2 = 0.756  (heuristic sd ratio 0.787)
+b=64: W_26/W_2 = 0.852  (heuristic sd ratio 0.787)
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\20_selection_width_scaling.json
