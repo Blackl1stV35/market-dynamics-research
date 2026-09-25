@@ -1,11 +1,23 @@
 # Problem 21 — Is Explore-Then-Perturb's Õ(T^{2/3}) oblivious-adversarial regret
-# bound tight? Numerical evidence that a heuristic beats it on two easy price
-# sequences, an honest ramp result, a failed lower-bound attempt, and what an
-# independent referee round corrected (corrected 2026-09-25)
+# bound tight? ETP versus a shorter-burn-in heuristic (CR-ETP) on two easy price
+# sequences, an honest ramp result, a failed lower-bound attempt, and what two
+# independent referee rounds corrected (corrected 2026-09-25)
+
+> **[REFEREE-2 2026-09-25] Title and file name.** The title previously read "Numerical
+> evidence that a heuristic beats it on two easy price sequences", where "it" grammatically
+> refers to the Õ(T^{2/3}) bound; lower empirical regret on a sequence is consistent with any
+> worst-case upper bound, so the wording is replaced by the neutral one above (the second
+> referee's suggestion). **The file name `attempt1_burnin_is_a_design_choice.md` still asserts
+> the retracted conclusion ("burn-in is a design choice") and is deliberately NOT renamed in
+> this round:** the ledger branch `docs/ledger-problems-20-27` (its `SYNTHESIS.md`, line 710)
+> links to this path, and this round was told not to touch `SYNTHESIS.md` or `ROADMAP.md`. The
+> rename (`git mv` plus that one link) is left to the coordinator; until then read the file name
+> as historical.
 
 *Branch `attempts/problem21-adversarial-market-making-tp23` (from
 `survey/area11-financial-ml-theory`). Written 2026-09-24, corrected 2026-09-25 after
-one independent referee round. It attacks candidate #2 of
+two independent referee rounds (the second-round edits, tagged `[REFEREE-2 2026-09-25]`,
+have not themselves been refereed). It attacks candidate #2 of
 `papers/market_dynamics_survey_area11.md`'s ranked shortlist: Maran & Restelli,
 "Online Market Making and the Value of Observing the Order Book," COLT 2026,
 arXiv:2605.19584 (fetched and read in full via the arXiv HTML source, not
@@ -21,14 +33,24 @@ two "drawbacks" of Theorem 5, without saying whether the gap can be closed. (2) 
 sequence that can adapt to the agent's actions may be even more difficult", §5) and is left
 entirely unaddressed.*
 
-**Verification status (updated 2026-09-25, exact wording).** Self-verified by the
-authoring agent, then **independently refereed once** (one referee, verdict
-`MATERIAL_ISSUES`, 8 findings). All 8 findings were checked again by the correcting agent
-(re-derivation by hand, primary-source re-reading, and fresh-seed reruns with new scripts)
-and all were accepted, with qualifications recorded below. **The corrected text has not
-itself been refereed a second time.** Parts of the branch the referee did not cover are
-listed in the referee section below. Nothing in this note has been verified twice by
-independent parties.
+**Verification status (updated 2026-09-25 after the second referee round, exact
+wording).** Self-verified by the authoring agent, then **independently refereed twice**.
+Round 1: one referee, verdict `MATERIAL_ISSUES`, 8 findings; all were checked again by the
+correcting agent (re-derivation by hand, primary-source re-reading, and fresh-seed reruns
+with new scripts) and accepted, with qualifications recorded below. Round 2: a second,
+independent referee reviewed the corrected text, verdict `MINOR_ISSUES`, no material
+findings; its 7 entries (6 requested edits, 1 confirmation) are handled in the "Second
+referee pass" subsection below. **The round-2 edits (every passage tagged
+`[REFEREE-2 2026-09-25]`, the pooled-ratio wording, the new script
+`p21_referee2_ratio_check.py` and its result file) have NOT been re-refereed.**
+[REFEREE-2 2026-09-25] Precisely what "refereed twice" does and does not mean: the claims
+on the second referee's "checked and survived" list (reproduced in the referee section) were
+re-checked independently by a referee on the corrected text, some of them also by the first
+referee before correction; the claims on either referee's "not checked" list have not been
+independently checked (one qualification: the second referee read the Appendix D proof
+structure for consistency but did not re-prove the P1/P2 steps). CR-ETP-safe, §5.5, has been
+run by nobody since the original 6 seeds; OPSR/LazyOPSR has not been run by anyone. Do not
+read "refereed twice" as "every claim verified twice".
 
 **Status (corrected): gap (1) attempted; no lower bound obtained; a mixed-to-negative
 result, with some useful numerics.**
@@ -42,12 +64,18 @@ result, with some useful numerics.**
   `⌈√T⌉`-round burn-in instead of freezing it, has *lower mean regret than ETP on constant
   and fast-oscillating `M_t`* at every tested `T` (12 fresh seeds: ratio at `T=80,000` of
   `3.3`–`5.1`, 90% bootstrap intervals `2.5`–`7.5`; the original 6-seed table gave
-  `4.5`–`7.8`). Fitted local log-log slopes: CR-ETP `0.35`–`0.51`, ETP `0.59`–`0.68`
+  `4.5`–`7.8`). **[REFEREE-2 2026-09-25: `3.3`–`5.1` is one noisy 12-seed set. Across five
+  seed/implementation sets the per-set ratios span `3.3`–`7.8`; my pooled 24-seed central
+  estimates are `3.8`–`6.1`; direction identical in every set (§5.3).]** Fitted local log-log
+  slopes: CR-ETP `0.35`–`0.51`, ETP `0.59`–`0.68`
   (§5.3). This is **not a counterexample to any claim of the paper**: on constant `M_t`,
   `93`–`96%` of ETP's regret is its deterministic burn-in floor, the paper's own stochastic
   algorithm OPSR covers constant `M_t` with `Õ(√T)` and is the right baseline (not run
   here), and slopes below `0.5` on constant `M_t` cannot be asymptotic exponents because
-  of the exact `⌈√T⌉J*` floor.
+  of the exact `⌈√T⌉J*` floor. **[REFEREE-2 2026-09-25: `fast_osc` is also inside the paper's
+  own `Õ(√T)` regime (Assumption 6 mean reversion, Theorem 4, LazyOPSR), so both easy
+  sequences are covered by the paper's stochastic-side results; LazyOPSR was not run
+  (§5.2, §5.3).]**
 - **Ramp `M_t`:** inconclusive for Beta(2,2) (three seed sets, three different verdicts);
   CR-ETP is worse for Beta(20,20) in all three seed sets (heavy-tailed: paired z `-1.6` at
   `T=80,000` in my rerun, `-1.9` to `-6.0` at smaller `T`), and the ramp comparison is
@@ -61,7 +89,9 @@ result, with some useful numerics.**
 Code: `research/problem21_adversarial_market_making_tp23/`
 (`p21_common.py`, `p21_algorithms.py`, `p21_sweep_calibration.py`,
 `p21_sweep_comparison.py`, `p21_sweep_safe.py`, `p21_chart.py`; added 2026-09-25:
-`p21_referee_rerun.py`, `p21_referee_bias_check.py`, `p21_referee_arith_checks.py`).
+`p21_referee_rerun.py`, `p21_referee_bias_check.py`, `p21_referee_arith_checks.py`; added in
+the second round, `[REFEREE-2 2026-09-25]`: `p21_referee2_ratio_check.py`; two docstring/comment
+edits in `p21_algorithms.py` and `p21_common.py`, no behaviour change).
 Every regret number in §5 comes from `results/*.json` emitted by those scripts, none
 hand-transcribed. (Qualification added 2026-09-25: the original §4/§8 sanity-check numbers
 `435.10` and "oracle gives exactly `0.0`" had no committed script; they are now
@@ -70,6 +100,10 @@ reproduced by `p21_referee_arith_checks.py`.)
 ---
 
 ## Independent referee round (2026-09-25)
+
+*[REFEREE-2 2026-09-25] Two referee rounds exist. This part is round 1; the second referee's
+findings (verdict `MINOR_ISSUES`) and how they are treated are in "Second referee pass" at the
+end of this section.*
 
 One independent referee reviewed this note (verdict **MATERIAL_ISSUES**). The referee
 re-implemented ETP and CR-ETP with fresh code and disjoint seeds (12 seeds, `T=1000`–`80000`)
@@ -98,7 +132,15 @@ note now treats it. "Accepted" means I re-derived or re-measured it myself first
    script. Re-derived and now committed (`p21_referee_arith_checks.py`). The wording
    "an oracle playing the exact true optimum every round gives `0.0` regret" holds only for
    constant `M` or a fixed optimum at `μ̂_T`; a per-round-tracking oracle has regret `≤0`
-   (Jensen), strictly negative for non-constant `M`.
+   (Jensen), strictly negative for non-constant `M`. **[REFEREE-2 2026-09-25: the words
+   "strictly negative for non-constant `M`" are over-general.** Jensen gives `≤0`; strictness
+   needs `J*` strictly convex on the range of `M_t` (by the envelope theorem
+   `J*′(μ)=F(b*(μ))−S(a*(μ))`, which must be strictly increasing). It holds for the instances
+   computed, Beta(2,2) and Beta(20,20) on the ramp and on fast_osc (four values strictly negative,
+   §8). It can fail for other `F`: hand example, `F` a point mass at `0.3` (outside the continuous
+   class tested here, inside the paper's model) and `M_t` alternating `0.6/0.4`: `J*(μ)=μ−0.3`
+   is affine on `[0.3,1]`, so the tracking oracle's static regret is exactly `0` with `M_t`
+   non-constant. Narrowing, not a change of any number.**
 4. *Chart title over-claimed* ("not a universal floor"). Retitled; PNG regenerated from
    the same stored JSON (numbers unchanged).
 5. *"Broad natural subclass" over-stated.* Only two sequences were tested (constant, and
@@ -135,7 +177,91 @@ note now treats it. "Accepted" means I re-derived or re-measured it myself first
 sweeps, and the referee's independent reruns covered only constant/oscillating/ramp for
 ETP and small-burn-in CR-ETP): the whole of §5.5 (CR-ETP-safe), block8 and the
 Beta(20,20) calibration rows, §1's extraction of the Appendix D proof, and §2's reasoning
-for choosing gap 1 over gap 2.
+for choosing gap 1 over gap 2. **[REFEREE-2 2026-09-25: status after the second referee, see the
+next subsection: the second referee also did not run §5.5 or block8, read Appendix D only for
+consistency (P1/P2 not re-proved), and did not comment on §2's judgment call; those four items
+therefore remain without an independent check.]**
+
+### Second referee pass (2026-09-25) [REFEREE-2 2026-09-25]
+
+A second, independent referee reviewed the corrected note (branch tip `6893dfc`). **Verdict
+`MINOR_ISSUES`, no material findings.** Its summary: it could not refute the corrected note;
+every claim the first correction round added survived (the toy, the Jensen numbers, the burn-in
+floor and its slope consequence, the `0.70` correlation, the ramp verdicts, and the primary-source
+statements about the paper); none of the retracted claims (design artifact, rigorous proof,
+counterexample, `T^{2/3}` lower-bound sketch, "new lemma", "Theorem CR-2") survives in a
+substantive form. Its method: an independent implementation of ETP and CR-ETP (paper timing:
+one-step delay, `μ̂` averaged over rounds `>κ`, seeds `[987654,s,T]`, 12 seeds, `T=80{,}000`,
+paired), an independent reproduction of the bias check (150 seeds), an exact hand re-derivation
+of the toy and of the Jensen/burn-in arithmetic, a fine-grid recompute of the tracking oracle
+(20001 points), and a re-read of the paper's arXiv v1 text and API bylines. It reported 7 entries: 6
+requested edits and 1 confirmation. Each was checked by me (paper text re-read, arithmetic redone,
+the one disputed number recomputed with a fresh seed set) before the note was edited; edits are
+tagged `[REFEREE-2 2026-09-25]` where they occur.
+
+| # | Second-referee finding | Sev. | My check | Treatment now |
+|---|---|---|---|---|
+| 1 | Title and file name still lean on the retracted framing: the title's "a heuristic beats it" reads as "beats the bound"; the file name asserts "burn-in is a design choice" | minor | **Agreed** on the title (lower empirical regret on a sequence is consistent with any worst-case bound). The file name: `git grep` finds no link to it on this branch, but the branch `docs/ledger-problems-20-27` links to the path at `SYNTHESIS.md` line 710 | [REFEREE-2] Title replaced by the referee's neutral wording. File **not renamed** (a rename would break that link, and this round may not touch `SYNTHESIS.md`/`ROADMAP.md`); the reason is stated at the top of the note; rename left to the coordinator |
+| 2 | `fast_osc` is inside the paper's own `Õ(√T)` regime (Assumption 6, Theorem 3, LazyOPSR/Theorem 4); the note only mentions OPSR / Assumption 4 for constant `M_t`; the paper's own example `M_{t+1}=1-M_t` is `fast_osc` | minor | **Confirmed in the paper text** (Eq. 15; "only Assumption 6 covers the sequence"; Theorem 4 `R_T≤√(20783 T log(6T/δ))+O(√T)` w.p. `≥1-δ`). Hand check that the deterministic `0.9/0.1` alternation satisfies Assumption 6 with `μ=0.5` (§5.2) | [REFEREE-2] §5.2 paragraph, §5.3 Baseline bullet, header, §0 row 3, §7, code docstring in `p21_common.py`. The `fast_osc` floor stays "not proved, approximately" (the referee did not check it). LazyOPSR not run |
+| 3 | Speed-up range "`3.3`–`5.1`" quoted as the fresh 12-seed range is one noisy seed set; referee's own set gave `4.1`–`6.9`; pooled across sets about `3.3`–`7.8`; "typically `4`–`5×`" slightly low | minor | **Confirmed by recomputation.** Referee-2 ratios from its reported means: `6.92, 6.03, 5.30, 4.11`. Stored JSON (unrounded means): `7.80, 4.65, 4.45, 4.55`. My rerun JSON: `5.08, 4.98, 4.49, 3.30`. A **new** disjoint 12-seed set of mine (`p21_referee2_ratio_check.py`): `7.54, 4.60, 5.64, 4.40` (paired z `18`–`39`); pooled with the rerun (24 seeds): `6.07, 4.78, 5.00, 3.78`, intervals `3.2`–`7.9`. CR-ETP's relative standard error is `14`–`24%` per set | [REFEREE-2] Five-set table added to §5.3; "`3.3`–`5.1`" relabelled as one set in the header, §0, §7 and the Ratio bullet; "typically `4`–`5×`" replaced by "pooled central estimates `3.8`–`6.1×`". No earlier number altered |
+| 4 | Ramp verdicts reproduce (Beta(2,2) inconclusive; Beta(20,20) CR-ETP worse; heavy tail) | listed as minor; a survived-check entry, no change requested | Agreed. Its numbers: beta22/ramp ETP `400.8±40.7`, CR `484.5±154.3`, paired z `-0.6`; beta2020/ramp ETP `-27.1±20.8`, CR `456.8±162.0`, paired z `-3.3` | [REFEREE-2] No change to any claim; its numbers added to §5.4 as a fourth seed set for the beta22 row |
+| 5 | "Strictly negative for non-constant `M_t`" (tracking oracle) is over-general: Jensen gives `≤0`; strictness needs `J*` strictly convex on the range of `M_t` | minor | **Agreed.** Envelope theorem gives `J*′(μ)=F(b*)−S(a*)`. Recompute of the four values: `-4814.76`, `-10729.32`, `-9203.69`, `-19498.57`, all strictly negative. Hand counterexample outside the tested class: `F` a point mass at `0.3`, `M_t` alternating `0.6/0.4`, `J*(μ)=μ−0.3` affine, oracle regret exactly `0` | [REFEREE-2] Wording narrowed to "holds for the four computed Beta cases, not in general" in the Additional-problems list and §8; no number altered |
+| 6 | Stale "Lemma CR-1" / "proved in" labels in code comments; the Appendix D "`Δ_t` at most `1/(t+1)`" index slip is repeated in the note | minor | **Confirmed.** Code lines found by grep. Paper text: ETP's `μ̂_t←((t-κ-1)μ̂_{t-1}+M_t)/(t-κ)` averages rounds `>κ`, so the increment bound is `1/(t-κ+1)`; the paper's inline "`1/(t+1)`" is loose and its final sum uses `√T/(t-κ)` | [REFEREE-2] Code comments fixed (comment/docstring only, AST-checked, no behaviour change); §1 tagged paragraph explains the slip and that I did not re-derive `P2`'s exact constant |
+| 7 | Possible factor-2 slip in the paper's Theorem 5 constant (an observation about the paper, not the note) | minor | **Arithmetic redone:** one middle term gives `2+√6≈4.45`, one per side `2+2√6≈6.90>5`; the paper's per-side term equals `2T×` its DKW radius at `δ=1/T` and the final display keeps it once. Unconfirmed by the authors, not checked against a camera-ready | [REFEREE-2] Footnote-style paragraph in §1; no claim of this note depends on the constant `5`; rate unchanged |
+
+**What the second referee checked and could not refute** (its `checked_and_survived`, in
+summary): the exact toy (`E[F̂]=p(1+p)/2≠p`); corrected CR-1′ as a standard optional-skipping
+argument (proof sketch, not machine-checked); CR-1 stated verbatim in the paper, with the atomic
+`x=A_t` caveat; the adaptive-stopping bias reproduced with its own code (150 seeds, Beta(2,2),
+constant, `T=15000`: at `x=0.317` correlation `+0.72`, mean error `-0.0110±0.0014`, mean `N=7476`;
+at `x=0.683` correlation `-0.75`, error `+0.0141`; the always-covered `x=0.447` about `0`; in
+agreement with the note's `0.70 / -0.0125`); Jensen and the tracking-oracle numbers (fine-grid
+recompute matches to the digit); the burn-in floor arithmetic (`κ=4297`, `4297×0.087019=373.9`,
+`95.6%`, `115.8/124.7=92.9%`, `283` vs `4297` is `15.2×`, `5.37%` of the horizon) and its
+consequence that slopes `<0.5` on constant `M_t` are finite-`T` artefacts; the direction of the
+speed-up with paired z `19`–`43`; the stored `p21_comparison.json` numbers against the 6-seed
+table (ratios and slopes); the paper statements quoted (Theorem 5, Assumption 4, Theorem 2 via
+Prop. 6, the ETC and "no longer attempts to improve `F̂`" sentences, the "two drawbacks" sentence,
+the adaptive-adversary sentence); the Appendix D structure; both bylines through
+`export.arxiv.org`; the §6 flaws (mean of `2c_i` is `1`, `μ_i` reaches `1.95`, a monotone bump
+needs `γ≲δ`, chi-square information of order `γ²/δ`); the chart PNG and `p21_chart.py` titles; no
+live claim of "Theorem CR-2" remains in code; the abstract, §0 and §7 status wording is at the
+right strength.
+
+**The second referee's `not_checked` list, and what is true of each item now.**
+1. OPSR was not implemented or run, so the regret gap between CR-ETP and the paper's own baseline
+   on constant or mean-reverting `M_t` is unknown. *Still unrun by anyone; LazyOPSR (fast_osc) is
+   now also an unrun baseline (§5.3).*
+2. CR-ETP-safe (§5.5) was not re-run; the block8 and Beta(20,20)/block8 calibration rows were not
+   reproduced; only const, fast_osc and ramp (ETP, CR-ETP) plus the bias check were. *Unchanged.
+   My round-1 block8 rerun is not independent.*
+3. One seed set and one implementation; `T=80000` only; slope fits and bootstrap intervals not
+   reproduced. *I added one more seed set at `T=80000` with the note's own code, not the slope
+   fits; the slope fits and intervals of the rerun table remain unreproduced by any independent
+   party.*
+4. The paper's Prop. 1, Prop. 6, Theorem 2 proofs and the Appendix B/C concentration proofs were
+   not re-derived; the P1/P2 steps of Appendix D were read for consistency but not re-proved; the
+   factor-2 observation is the referee's own arithmetic. *Unchanged; I re-read the final displays
+   and redid the arithmetic only.*
+5. Cesa-Bianchi et al.'s theorem statements and Table 1 were not re-read (byline only); Kleinberg
+   (2004) not read; the published PMLR/COLT camera-ready not consulted (arXiv v1 HTML only).
+   *Unchanged; my round-1 reading of Cesa-Bianchi et al. Theorems 2, 3 and Table 1 (statements
+   only) is not refereed.*
+6. The stored `p21_referee_rerun.json` per-seed values and the "min paired z" entries were not
+   recomputed from the JSON; only the stored comparison JSON was spot-checked. *This round I
+   recomputed the `T=80000` ratios and CR-ETP relative standard errors from the JSON files; I did
+   not recompute the "min paired z" column, so it is still unchecked by a second party.*
+7. The note's own scripts (`p21_referee_bias_check.py` etc.) were not re-run (an independent
+   implementation was used); the `fast_osc` floor claim was not checked. *I re-ran
+   `p21_referee_arith_checks.py` (reproduces, JSON unchanged); the bias-check script and the
+   `fast_osc` floor remain unre-run / unproved.*
+
+**Verification wording, exactly what is true now.** Self-verified by the authoring agent and
+refereed independently twice (round 1 `MATERIAL_ISSUES`, round 2 `MINOR_ISSUES`). **The second-round
+edits, my recomputation of the speed-up ratio (new seed set, pooled ratios), the hand check of
+Assumption 6 for `fast_osc`, the hand counterexample in finding 5, and my reading of the two
+Appendix D observations have not been re-refereed.** The items above marked as unchecked are
+unchecked by any independent party.
 
 ---
 
@@ -170,6 +296,33 @@ the pre-correction file is also in git history (`12c2231`).
 `x=A_t` case (excludes atomic `F`, which the paper's model allows); the "broad natural
 subclass" claim is narrowed to two specific sequences.
 
+### Round 2 log (second referee) [REFEREE-2 2026-09-25]
+
+Every change made in the second round. The round-1 log above is not edited except for this
+addition; the pre-round-2 file is in git history (`6893dfc`).
+
+| Where | Was | Now |
+|---|---|---|
+| Title (lines 1-4) | "Numerical evidence that a heuristic beats it on two easy price sequences ... what an independent referee round corrected" | "ETP versus a shorter-burn-in heuristic (CR-ETP) on two easy price sequences ... what two independent referee rounds corrected"; note added that the file name is deliberately not renamed (link from `docs/ledger-problems-20-27:SYNTHESIS.md`) |
+| Provenance paragraph, Verification status | "independently refereed once"; "The corrected text has not itself been refereed a second time"; "Nothing in this note has been verified twice by independent parties" | "independently refereed twice (MATERIAL_ISSUES, then MINOR_ISSUES)"; round-2 edits not re-refereed; explicit statement of what "refereed twice" does and does not cover |
+| Status bullet (CR-ETP), §0 row 3, §7 tested item 2 | "12 fresh seeds: ratio `3.3`–`5.1`" presented as the fresh range | Tag: one noisy set; five-set per-set range `3.3`–`7.8`, pooled central estimates `3.8`–`6.1`; no earlier number altered |
+| Same places, plus §5.3 Baseline bullet, §7 open list | OPSR as the only baseline (constant `M_t`, Assumption 4) | `fast_osc` is inside Assumption 6 / Theorem 4 (LazyOPSR); both sequences covered by the paper's `Õ(√T)` results; LazyOPSR not run |
+| §5.2 (new paragraph) | (none) | Assumption 4 / 6 membership of `constant` / `fast_osc`, hand check of Assumption 6 |
+| §5.3 (new table, Ratio and floor bullets) | Ratio "typically `4`–`5×`" | Five-set table, pooled 24-seed ratios `6.07, 4.78, 5.00, 3.78`; "typically `4`–`5×`" superseded; rounding note (`7.80/7.81`, `4.55/4.56`) |
+| §5.4 (new paragraph) | (none) | Second referee's ramp numbers; arithmetic-check rerun reproduces |
+| Additional-problems item 3 and §8 | tracking-oracle regret "strictly negative for non-constant `M`" | Tagged as over-general; strictness needs strict convexity of `J*`; hand counterexample |
+| §1 (new paragraph after the ETC correction) | Appendix D "`Δ_t` at most `1/(t+1)`" repeated as stated | Index slip explained (`μ̂` averages rounds `>κ`); possible factor-2 slip in Theorem 5's constant flagged, unconfirmed |
+| §8 Referee coverage, §9 | Round-1 coverage only | Round-2 coverage; new script and JSON; sources re-read |
+| `p21_algorithms.py`, `p21_common.py` | "proved in p21 Lemma CR-1"; "Lemma CR-1 in the note"; "Fastest possible adversarial noise" | Comment/docstring-only edits (labels corrected; `fast_osc` in the paper's mean-reverting class); AST of executable code unchanged |
+| New files | | `p21_referee2_ratio_check.py`, `results/p21_referee2_ratio_check.json` |
+
+**Edits that narrow a stated class or assumption in round 2:** the tracking-oracle
+"strictly negative for non-constant `M`" is narrowed to the four computed Beta cases (a sufficient
+condition is strict convexity of `J*`). **Edits that widen or relabel without narrowing:** the
+speed-up range (`3.3`–`5.1` relabelled as one set; wider pooled range), and `fast_osc`'s
+classification (it is inside the paper's mean-reverting class). No theorem or previously
+stated number was altered.
+
 ---
 
 ## 0. Verdict, stated first (corrected 2026-09-25)
@@ -178,7 +331,7 @@ subclass" claim is narrowed to two specific sequences.
 |---|---|
 | Which gap did this note attempt? | **Gap 1** (the missing lower bound for ETP's oblivious-adversarial Õ(T^{2/3}) bound), not gap 2 (adaptive adversary). No lower bound was obtained. |
 | Is ETP's own Õ(T^{2/3}) bound driven by the environment or by ETP's design? | **Not determined.** (Original answer "provably the latter" is retracted.) ETP's *upper-bound proof* balances `Θ(κ)` against `Θ(T/√κ)` at `κ=Θ(T^{2/3})`, an explore-then-commit trade-off that the authors describe themselves. That says nothing about the minimax rate, and no algorithm-independent statement is proved either way. |
-| Does keeping `F̂` refined after a short burn-in (CR-ETP) lower regret in practice? | **On two specific sequences, numerically yes; no bound is proved.** Constant and fast-oscillating `M_t`: mean regret lower than ETP at every tested `T`; ratio at `T=80,000` `3.3`–`5.1` (12 fresh seeds; stored 6-seed `4.5`–`7.8`); local slopes `0.35`–`0.51` vs ETP `0.59`–`0.68`. But ETP's regret on constant `M_t` is `93`–`96%` its burn-in floor, slopes below `0.5` cannot be asymptotic there (`R_T≥⌈√T⌉J*`), and the right baseline (the paper's OPSR, `Õ(√T)` on constant `M_t`) was not run. Not a counterexample to anything the paper claims. |
+| Does keeping `F̂` refined after a short burn-in (CR-ETP) lower regret in practice? | **On two specific sequences, numerically yes; no bound is proved.** Constant and fast-oscillating `M_t`: mean regret lower than ETP at every tested `T`; ratio at `T=80,000` `3.3`–`5.1` (12 fresh seeds; stored 6-seed `4.5`–`7.8`) [REFEREE-2 2026-09-25: `3.3`–`5.1` is one noisy set; across five seed/implementation sets the per-set ratios span `3.3`–`7.8`, pooled central estimates `3.8`–`6.1`, §5.3]; local slopes `0.35`–`0.51` vs ETP `0.59`–`0.68`. But ETP's regret on constant `M_t` is `93`–`96%` its burn-in floor, slopes below `0.5` cannot be asymptotic there (`R_T≥⌈√T⌉J*`), and the right baseline (the paper's OPSR, `Õ(√T)` on constant `M_t`) was not run. Not a counterexample to anything the paper claims. [REFEREE-2 2026-09-25: fast_osc is inside the paper's mean-reverting class too (Assumption 6, Theorem 4, LazyOPSR `Õ(√T)`), so both sequences are covered by the paper's own `Õ(√T)` results; LazyOPSR not run.] |
 | Does it work everywhere? | **Unresolved.** Ramp: Beta(2,2) three seed sets give three verdicts (CR better, worse, equal); Beta(20,20) CR-ETP worse in all three (heavy-tailed); the ramp comparison is confounded by the static benchmark (a per-round-tracking oracle has regret `-4815` / `-10729`). block8: Beta(2,2) CR lower mean (`3.5×`, interval `1.9`–`14.8`) with slope `0.69` vs `0.67`; Beta(20,20) no consistent ordering. |
 | Is there a "safe" variant never worse than ETP? | **Empirical only, original 6-seed data, not re-run by anyone, no proof.** ETP's `P1` telescoping step assumes a frozen `F̂` and was not redone for a time-varying `F̂_t`. |
 | Is there a matching Ω(T^{2/3}) lower bound for the full oblivious class? | **No progress.** The §6 multi-epoch sketch is invalid as written (static benchmark, `M_t∈[0,1]`, monotone `F`, unproved KL) and is retracted. Open. |
@@ -276,6 +429,31 @@ to improve the estimate `F̂`"), and a balance inside an upper-bound proof is no
 about what is achievable by other algorithms or about the minimax rate. I did not
 re-derive the Appendix D proof (P1/P2); this paragraph's description of it is as the
 original note gave it, not independently verified.)*
+
+*[REFEREE-2 2026-09-25] Two observations about the paper's Appendix D, from the second
+referee's read and from my own re-reading of the arXiv v1 HTML text on 2026-09-25 (their
+arithmetic redone by hand by me). I did **not** re-derive P1/P2 or the rest of the proof
+(the second referee read it for consistency only). Neither observation affects any claim of
+this note, which only quotes Theorem 5 as stated; neither has been seen by the authors.*
+*(i) Index slip in an inline step, repeated above.* The paper's ETP computes
+`μ̂_t←((t-κ-1)μ̂_{t-1}+M_t)/(t-κ)`, i.e. the running mean of rounds `>κ` only (the code does
+the same), so the increment is `(M_{t+1}-μ̂_t)/(t-κ+1)` and `|Δ_t|≤1/(t-κ+1)`. The paper's inline
+"`Δ_t` does not exceed `1/(t+1)`", and the `|Δ_t|≤1/(t+1)` written above, are the bound for a mean
+over *all* rounds and are too small by the factor `(t+1)/(t-κ+1)` here. The paper's own final sum
+uses `√T/(t-κ)`, the shifted form, so its displayed conclusion is consistent with the right increment
+up to an index shift. I did not re-derive whether that shift changes the exact constant in
+`E[P2]≤√T log T`; a harmonic sum over the shifted index is `O(log T)` either way, so the order
+`O(√T log T)` of that term is not in question, and it cannot touch the `T^{2/3}` term.
+*(ii) Possible factor-2 slip in Theorem 5's constant.* Appendix D bounds `E[R^{bid}]` by
+`E[R̃^{bid}]+√(6log 3T)·T/√κ+1`, says the ask side "follows analogously", and bounds both
+`E[R̃]` terms by `κ+2√T+√T log T`. The final "putting everything together" display keeps `+2` and `2κ`
+(both sides) but **only one** `√(6log 3T)·T/√κ`. That per-side term equals `2T` times the paper's DKW
+radius `√(3log(3T/δ))/(2√κ)` at `δ=1/T` (using `log(3T²)≤2log(3T)`), which arises separately for each
+side. With `κ=(log 3T)^{1/3}T^{2/3}`, `√(6log 3T)·T/√κ=√6·(log 3T)^{1/3}T^{2/3}`, so the leading
+constant is `2+√6≈4.45` (one middle term, as displayed, `≤5`) or `2+2√6≈6.90` (one per side, `>5`).
+This is hand arithmetic (second referee's, redone by me), a reading of a single display, unconfirmed by
+the authors and not checked against a published camera-ready version. It leaves the rate
+`T^{2/3}log^{1/3}T` unchanged and matters only if the paper's constant `5` is used quantitatively.
 
 **Related work, verbatim citation used in §6**: Cesa-Bianchi, Cesari,
 Colomboni, Foscari & Pathak, "Market making without regret," arXiv:2411.13993
@@ -564,6 +742,21 @@ beta22/fast_osc, beta2020/constant, beta2020/fast_osc) and agree with the stored
 the only fresh block8 data (§5.4) give an ETP slope of `0.087` for beta2020/block8 against
 `0.522` here, a reminder that those means straddle zero and their slopes are not stable.
 
+*[REFEREE-2 2026-09-25] Two of the four "oblivious" designs are also inside the paper's own
+stochastic / mean-reverting classes.* Each design is a fixed deterministic sequence, so
+"oblivious" is accurate, but `constant` satisfies the paper's Assumption 4, and `fast_osc`
+(deterministic period-2 alternation `0.9/0.1`, mean `0.5`, starting at `0.9`) satisfies
+Assumption 6 (global mean reversion) with `μ=0.5`. My hand check: `X_t=M_t-0.5=±0.4`
+alternates, `S_t=0.4` on odd `t` and `0` on even `t`, so
+`E[X_{t+1}∣𝓕_t]·S_t=X_{t+1}S_t` equals `-0.16` on odd `t` and `0` on even `t`, hence `≤0`. The paper's own example of a non-independent
+mean-reverting sequence (its §4, Eq. 15) is the same alternation with a random start,
+`M_1~Unif(0,1)`, `M_{t+1}=1-M_t`, and it says only Assumption 6 covers it; `fast_osc` is the
+realization `M_1=0.9`. So `fast_osc` is not a hard-adversary instance for Theorem 5; the
+paper's own `Õ(√T)` guarantee for it is **LazyOPSR, Theorem 4** (`R_T≤√(20783·T·log(6T/δ))+O(√T)`
+with probability `≥1-δ`, verified in the arXiv v1 text), not OPSR. LazyOPSR was not run here.
+(The `fast_osc` docstring in `p21_common.py`, "fastest possible adversarial noise", is annotated
+accordingly; behaviour unchanged.)
+
 ### 5.3 Head-to-head: ETP vs. CR-ETP (small burn-in) — corrected 2026-09-25
 
 **Original 6-seed sweep (unchanged numbers).** `p21_sweep_comparison.py`, same grid, `6`
@@ -601,11 +794,51 @@ The referee's independent implementation (own code, seeds 7001+, 12 seeds) gave 
 CR-ETP `0.53, 0.47, 0.42, 0.35`. The three seed/implementation sets agree on direction and
 roughly on size.
 
+**[REFEREE-2 2026-09-25] Two more seed sets: the "3.3–5.1" range was one noisy draw.** The
+second referee's independent implementation (paper timing, disjoint seeds, 12 seeds, `T=80{,}000`)
+gave ETP/CR-ETP means `392.5±4.7 / 56.7±7.7`, `393.3 / 65.2`, `124.5 / 23.5`, `127.4 / 31.0`
+on the four rows, i.e. ratios `6.9, 6.0, 5.3, 4.1` (my arithmetic on their reported means;
+paired z between `19` and `43`), above the range this note had quoted as "the fresh range". I
+then ran one more disjoint 12-seed set with the same code as the rerun
+(`p21_referee2_ratio_check.py`, seeds `default_rng([313131, s, 80000])`, `T=80{,}000` only;
+`results/p21_referee2_ratio_check.json`): ETP/CR-ETP `391.7±4.8 / 52.0±7.5`,
+`392.7±4.8 / 85.4±16.9`, `123.7±1.9 / 22.0±3.7`, `126.7±2.2 / 28.8±4.1`, ratios
+`7.54, 4.60, 5.64, 4.40`, paired z `39.2, 18.5, 31.5, 34.4` (the direction is confirmed again).
+The relative standard error of the CR-ETP mean is `14`–`24%` per 12-seed set in my two sets, so a
+single set's ratio is uncertain by roughly that much, and the quoted range moves with the seed set.
+All five sets, ratio of means at `T=80{,}000` (the last two columns pool only my own two 12-seed
+sets, 24 seeds, with a 90% bootstrap interval that resamples ETP and CR-ETP seeds independently,
+as in the rerun table above):
+
+| instance | stored 6-seed | my rerun | referee 1 | referee 2 | my 2nd set | range over sets | my pooled 24 seeds [90%] |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| beta22 / constant | 7.80 | 5.08 | 5.5 | 6.9 | 7.54 | 5.1–7.8 | 6.07 [4.73, 7.9] |
+| beta22 / fast_osc | 4.65 | 4.98 | 5.1 | 6.0 | 4.60 | 4.6–6.0 | 4.78 [3.79, 6.18] |
+| beta2020 / constant | 4.45 | 4.49 | 5.1 | 5.3 | 5.64 | 4.5–5.6 | 5.00 [3.99, 6.47] |
+| beta2020 / fast_osc | 4.55 | 3.30 | 3.4 | 4.1 | 4.40 | 3.3–4.6 | 3.78 [3.17, 4.58] |
+
+Pooled over all sets the per-set ratios span `3.3`–`7.8`; my pooled 24-seed central estimates
+are `6.1, 4.8, 5.0, 3.8` (intervals `3.2`–`7.9`). The header, §0 and §7 figures "`3.3`–`5.1`"
+(12 fresh seeds) are therefore one set's range, not a general one; the wording "about `3`–`8×`" in
+§5.3 below is the defensible one, and "typically `4`–`5×`" understates beta22/constant (about `6×`)
+and slightly overstates beta2020/fast_osc (about `3.8×`). Direction (ETP above CR-ETP on all four
+rows) is the same in every set and every implementation. No number above the table was changed.
+(Rounding note: the stored-column ratios come from the unrounded means in
+`results/p21_comparison.json`: `7.805, 4.654, 4.455, 4.553`, shown as `7.80, 4.65, 4.45, 4.55`;
+the `7.81` and `4.56` quoted elsewhere in this note are quotients of the rounded means printed in
+the original 6-seed table (`389.8/49.9`, `127.2/27.9`). The difference is in the third digit and
+changes no range. Ratios above were recomputed from the JSON files, and the referee-2 ones from
+the means it reported.)
+
 **Corrected reading.**
 - *Ratio.* The original "`5–8×`" is wrong: the stored table's ratios are `4.5`–`7.8`, the
   rerun's `3.3`–`5.1`, the referee's `3.4`–`5.5`. The `7.8` on beta22/constant is a
   6-seed outlier relative to its rerun interval. Use "about `3`–`8×`, typically `4`–`5×`,
   at `T=80{,}000`, with large seed-to-seed spread in CR-ETP".
+  **[REFEREE-2 2026-09-25: "typically `4`–`5×`" is slightly low and "12 fresh seeds `3.3`–`5.1`"
+  is one noisy set; see the five-set table above. Use "about `3`–`8×` per set, pooled central
+  estimates `3.8`–`6.1×`, direction identical in every set".]** (Wording change only, no number
+  altered.)
 - *Slopes.* The original "`0.20`–`0.50`, close to Θ(√T)" mixes a non-replicating value:
   the stored `0.201` (beta2020/fast_osc) is `0.350` [`0.29`, `0.40`] in the rerun.
   Rerun CR-ETP slopes are `0.35`–`0.51`. These are **finite-`T` local slopes over
@@ -615,14 +848,24 @@ roughly on size.
   floor is `24.6` at `T=80000` against `76.9` observed, and the excess over the floor
   (`4.8` at `T=1000`, `52.3` at `T=80000`) grows with a two-endpoint slope of about `0.55`. For fast_osc I did not prove a floor (the two
   algorithms act on `M_t` only through `\hat\mu_t`, which barely moves, so the same
-  floor should hold approximately, but this is not proved).
+  floor should hold approximately, but this is not proved). [REFEREE-2 2026-09-25: the second
+  referee did not check this either, so it stays "not proved, approximately"; also note
+  `fast_osc` is inside the paper's mean-reverting class, §5.2.]
 - *Baseline.* On constant `M_t`, `93`–`96%` of ETP's regret at `T=80000` is its
   deterministic burn-in floor `\kappa_{\rm ETP}J^\star` (`373.9` of `391.0` for beta22;
   `115.8` of `121.5` for beta2020). CR-ETP's burn-in is `15.2\times` shorter
   (`283` vs `4297` rounds). Constant `M_t` also satisfies the paper's Assumption 4
   (independent `M_t` with mean `\mu`), so the paper's own OPSR has an `Õ(\sqrt T)`
   high-probability guarantee there (Theorem 2); OPSR, not ETP, is the right baseline.
-  **OPSR was not run.**
+  **OPSR was not run.** [REFEREE-2 2026-09-25: the second baseline row is covered too.
+  `fast_osc` satisfies the paper's Assumption 6 (mean reversion; §5.2), and the paper's
+  Theorem 4 gives LazyOPSR `Õ(√T)` w.h.p. there (the paper's concluding section says LazyOPSR
+  "yields the same bound in a more general mean-reverting price setting", and its Section 4
+  says the regret is "only a constant worse than the stochastic case": `√20783≈144` vs
+  `√48≈7`). So **both** "easy sequences" are inside the paper's own
+  `Õ(√T)` regimes, which strengthens the point that this comparison is not a counterexample
+  and that the paper's own stochastic-side algorithms, not ETP, are the baselines. LazyOPSR
+  was not run either.]
 - *Withdrawn.* The sentence calling this "a genuine, numerically robust counterexample to
   reading `Õ(T^{2/3})` as the right rate for the oblivious-adversarial case" is retracted.
   Nobody claimed that `T^{2/3}` is the right rate for every oblivious sequence; Theorem 5
@@ -655,6 +898,17 @@ vs CR-ETP `0.745` [`0.57`, `0.90`]; beta2020/ramp CR-ETP `0.849` [`0.55`, `1.11`
 slope undefined: its mean regret is negative or near zero); beta22/block8 ETP `0.667` vs
 CR-ETP `0.689` [`0.45`, `0.87`]; beta2020/block8 ETP `0.087`, CR-ETP `0.521`, both with
 very wide intervals.
+
+*[REFEREE-2 2026-09-25] The second referee's ramp run reproduces the stated verdicts (no
+change to §5.4 needed).* Independent implementation, `T=80{,}000`, 12 seeds: beta22/ramp ETP
+`400.8±40.7` vs CR-ETP `484.5±154.3`, paired z `-0.6`, CR-ETP per-seed range `-357` to `+1641`
+(inconclusive, as stated; this is now a fourth seed set for that row, again with a different
+ordering by point estimate); beta2020/ramp ETP `-27.1±20.8` vs CR-ETP `456.8±162.0`, paired z
+`-3.3` (CR-ETP worse, heavy tail, as stated; my rerun's `-1.6` and this `-3.3` are the same
+direction and the same order of magnitude of noise). The referee also confirmed the tracking-oracle
+static regrets `-4814.7 / -10729.2` (ramp) and `-9203.7 / -19498.6` (fast_osc); I re-ran
+`p21_referee_arith_checks.py` on 2026-09-25 and reproduced `-4814.76`, `-10729.32`, `-9203.69`,
+`-19498.57` (the committed JSON is byte-identical, no change).
 
 **What can and cannot be said.**
 - *beta22/ramp: no reliable ordering.* The three seed sets give CR-ETP better (stored),
@@ -855,7 +1109,9 @@ the corrected split.
    burn-in floor.
 2. CR-ETP has lower mean regret than ETP on constant and fast-oscillating `M_t` at every
    tested `T` (ratio at `T=80{,}000`: `3.3`–`5.1` in 12 fresh seeds, `4.5`–`7.8` in the stored
-   6-seed data). Not a counterexample to any claim of the paper; OPSR baseline not run.
+   6-seed data) [REFEREE-2 2026-09-25: `3.3`–`5.1` is one noisy set, per-set ratios across five sets
+   span `3.3`–`7.8`, pooled central estimates `3.8`–`6.1`, §5.3]. Not a counterexample to any
+   claim of the paper; OPSR (constant `M_t`) and LazyOPSR (fast_osc, Assumption 6) baselines not run.
 3. The adaptive-stopping bias in CR-ETP's `F̂`, measured in one configuration (§3.1).
 4. Ramp and block8: inconclusive for beta22; CR-ETP worse on beta2020/ramp in all three seed
    sets; both confounded by the static benchmark (§5.4).
@@ -881,6 +1137,8 @@ numerical proof"; "genuine numerically robust counterexample"; "`5–8×`"; the 
   "recurrence" statistic; the original attempt at a balance calculation was reported as a dead
   end (burn-in size, dwell time and grid resolution interact) and remains so.
 - **The OPSR baseline on constant `M_t`** (and on any sequence covered by Assumption 4).
+  [REFEREE-2 2026-09-25: and the **LazyOPSR baseline on `fast_osc`** and on any sequence covered
+  by Assumption 6 (Theorem 4). Neither has been run by anyone.]
 - **Gap 2 (adaptive adversary)** is untouched, per §2.
 - **No applied bridge was run**, per the project's "crack the math first" rule.
 
@@ -907,7 +1165,9 @@ numerical proof"; "genuine numerically robust counterexample"; "`5–8×`"; the 
   `T=80000`, Beta(2,2) and Beta(20,20)). *(Correction 2026-09-25: the original text said an
   oracle playing the exact true optimum every round gives exactly `0.0` regret. That holds
   for constant `M_t` or a fixed optimum at `\hat\mu_T`; a per-round-tracking oracle has regret
-  `≤0`, strictly negative for non-constant `M_t`. The always-explore identity
+  `≤0`, strictly negative for non-constant `M_t` [REFEREE-2 2026-09-25: "strictly negative" holds
+  for the four computed Beta cases but not in general, see the referee section, finding 5].
+  The always-explore identity
   `T·J^\star=435.095` at `T=5000` is now reproduced by `p21_referee_arith_checks.py`; the
   original check had no committed script.)*
 - **"Recurrence" is descriptive, not a defined statistic.** Turning it into one with proven
@@ -919,7 +1179,11 @@ numerical proof"; "genuine numerically robust counterexample"; "`5–8×`"; the 
   proof sketches only; Kleinberg (2004) was not read.
 - **Referee coverage.** See the referee section: CR-ETP-safe (§5.5), the Appendix D
   extraction, block8 and Beta(20,20) calibration rows were not independently checked by the
-  referee; the safe variant and Appendix D were not checked by me either.
+  referee; the safe variant and Appendix D were not checked by me either. [REFEREE-2 2026-09-25:
+  a second referee later re-ran constant, fast_osc and ramp for ETP and CR-ETP and the bias check,
+  and read Appendix D for consistency; it did not run CR-ETP-safe, block8 or the Beta(20,20)/block8
+  calibration rows, and did not reproduce the slope fits or bootstrap intervals. Those remain
+  unchecked by any independent party.]
 
 ---
 
@@ -937,15 +1201,30 @@ python p21_referee_rerun.py           # constant/fast_osc/ramp, 12 disjoint seed
 python p21_referee_rerun.py block8    # block8 only -> results/p21_referee_rerun_block8.json (~2.2 min)
 python p21_referee_bias_check.py      # toy enumeration + adaptive-stopping bias measurement, 300 seeds
 python p21_referee_arith_checks.py    # deterministic arithmetic: kappa, J*, floors, Jensen tracking oracle, sec-6 construction
+
+# added in the second referee round [REFEREE-2 2026-09-25]
+python p21_referee2_ratio_check.py    # one more disjoint 12-seed set, T=80000 only, constant/fast_osc x 2 F, pooled with the rerun (~4.5 min)
 ```
 
 All outputs land in `research/problem21_adversarial_market_making_tp23/results/*.json`
 (original: `p21_calibration.json`, `p21_comparison.json`, `p21_safe_comparison.json`, none
 overwritten; added: `p21_referee_rerun.json`, `p21_referee_rerun_block8.json`,
-`p21_referee_bias_check.json`, `p21_referee_arith_checks.json`), committed alongside this
+`p21_referee_bias_check.json`, `p21_referee_arith_checks.json`; second round,
+`[REFEREE-2 2026-09-25]`: `p21_referee2_ratio_check.json`), committed alongside this
 note, plus `research/problem21_etp_vs_cretp_2026-09-24.png`. The `block8` command-line option
 was added to `p21_referee_rerun.py` after its default run; the default behaviour is
 unchanged. The source paper (arXiv:2605.19584v1) was fetched and quoted in §1; on
 2026-09-25 the CR-1 sentence, Proposition 1's scope, Assumption 4, Theorem 2, Theorem 5 and
 the "drawbacks" sentence were re-checked against the arXiv HTML text, and the bylines of
 both cited papers against the arXiv API (`export.arxiv.org/api/query`).
+[REFEREE-2 2026-09-25] In the second round I additionally re-read, in the same arXiv v1 HTML,
+Eq. 15, Assumptions 5 and 6, Theorems 3 and 4, the ETP pseudo-code's `μ̂_t` update, and the
+final displays of Appendix D; and re-ran `p21_referee_arith_checks.py`, which reproduced the
+committed JSON (`git status` shows the file unchanged; `κ=4297`, `24615`, `373.9`, `115.8`,
+`-4814.76`, `-10729.32`, `-9203.69`, `-19498.57`). The arXiv API records of both papers were
+fetched again on 2026-09-25 and the bylines match the note (2605.19584: Davide Maran, Marcello
+Restelli; 2411.13993: Nicolò Cesa-Bianchi, Tommaso Cesari, Roberto Colomboni, Luigi Foscari,
+Vinayak Pathak; the latter's API title is "Market Making without Regret", the note writes
+"Market making without regret"). The stored 6-seed table values
+were cross-checked against `results/p21_comparison.json` by the second referee, not by me
+in this round.

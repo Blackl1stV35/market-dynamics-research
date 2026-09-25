@@ -7,7 +7,9 @@ Algorithms under test:
   - cr_etp(...):  "Continual-Refinement ETP" (this note's own candidate): identical
                    FTPL/eps machinery, but F-hat is a coverage-weighted estimator
                    updated EVERY round (not frozen after a one-shot exploration
-                   phase), using the fact -- proved in p21 Lemma CR-1 (see the note) --
+                   phase), using the fact -- Theorem CR-1 in the note [REFEREE-2
+                   2026-09-25: was labelled "proved in p21 Lemma CR-1", stale; it is the
+                   source paper's own identity, see the correction below] --
                    that for any grid point x with x in [B_t,A_t], BOTH a trade and a
                    no-trade round give a fully valid indicator 1(V_t<=x), not just
                    no-trade rounds. [CORRECTION 2026-09-25, independent referee round:
@@ -126,7 +128,8 @@ def cr_etp(cdf, sampler, M, rng, kappa0=None, safe_kappa=False):
         Aq[t] = a_t
 
         # Update coverage: every grid point x in [b_t,a_t] gets a fresh, exactly
-        # valid indicator this round, trade or no-trade (see Lemma CR-1 in the note).
+        # valid indicator this round, trade or no-trade (see Theorem CR-1 in the note;
+        # [REFEREE-2 2026-09-25] the paper's own identity, label was "Lemma CR-1").
         mask = (A_grid >= b_t) & (A_grid <= a_t)
         indicator = (V[t] <= A_grid).astype(float)
         counts[mask] += 1.0

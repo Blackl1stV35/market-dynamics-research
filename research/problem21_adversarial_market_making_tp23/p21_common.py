@@ -100,7 +100,12 @@ def m_block(T, n_blocks):
 
 
 def m_fast_oscillation(T):
-    """Fastest possible adversarial noise: alternates every single round."""
+    """Fastest possible adversarial noise: alternates every single round.
+    [REFEREE-2 2026-09-25] Deterministic period-2 alternation 0.9/0.1 (mean 0.5). It is an
+    oblivious sequence, but it also satisfies the paper's Assumption 6 (global mean
+    reversion) with mu=0.5, so it lies inside the paper's mean-reverting class, where
+    LazyOPSR has an O~(sqrt T) w.h.p. bound (Theorem 4). It is not shown to be a hard
+    instance for the paper's Theorem 5 setting in any proved sense."""
     M = np.empty(T)
     M[0::2] = 0.9
     M[1::2] = 0.1
