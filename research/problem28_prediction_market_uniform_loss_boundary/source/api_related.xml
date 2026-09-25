@@ -1,0 +1,270 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/XEICJtnbZXo66sO20Ss09LC8BQA</id>
+  <title>arXiv Query: search_query=&amp;id_list=2607.17428,2609.20017,2609.14038,2608.12291,2607.20373,1110.0032,1508.01482,2412.01995,2305.14037,2208.06046,2404.19672,2607.12365&amp;start=0&amp;max_results=20</title>
+  <updated>2026-09-25T11:13:39Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=20&amp;id_list=2607.17428,2609.20017,2609.14038,2608.12291,2607.20373,1110.0032,1508.01482,2412.01995,2305.14037,2208.06046,2404.19672,2607.12365" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>20</opensearch:itemsPerPage>
+  <opensearch:totalResults>12</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1110.0032v1</id>
+    <title>Degenerate Diffusion Operators Arising in Population Biology</title>
+    <updated>2011-09-30T21:19:58Z</updated>
+    <link href="https://arxiv.org/abs/1110.0032v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1110.0032v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We analyze a class of partial differential equations that arise as "backwards Kolmogorov operators" in infinite population limits of the Wright-Fisher models in population genetics and in mathematical finance. These are degenerate elliptic operators defined on manifolds with corners. The classical example is the Kimura diffusion operator, which acts on functions defined on the simplex in R^n. We introduce anisotropic Holder spaces, and prove existence, uniqueness and regularity results for the heat and resolvent equations defined by this class of operators. This suffices to prove that the C^0-graph closure generates a strongly continuous semigroup, and that the associated Martingale problem has a unique solution. We give a detailed description of the nullspace of the forward Kolmogorov operator.</summary>
+    <category term="math.AP" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-bio.PE" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2011-09-30T21:19:58Z</published>
+    <arxiv:comment>1 figure, 341 pages</arxiv:comment>
+    <arxiv:primary_category term="math.AP"/>
+    <author>
+      <name>Charles L. Epstein</name>
+    </author>
+    <author>
+      <name>Rafe Mazzeo</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2412.01995v2</id>
+    <title>Exciting games and Monge-Ampère equations</title>
+    <updated>2025-01-07T12:48:52Z</updated>
+    <link href="https://arxiv.org/abs/2412.01995v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2412.01995v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We consider a competition between $d+1$ players, and aim to identify the "most exciting game'' of this kind. This is translated, mathematically, into a stochastic optimization problem over martingales that live on the $d$-dimensional subprobability simplex $Δ$ and terminate on the vertices of $Δ$ (so-called win-martingales), with a cost function related to a scaling limit of Shannon entropies. We uncover a surprising connection between this problem and the seemingly unrelated field of Monge-Ampère equations: If $g$ solves \begin{equation*} \begin{cases} g(x)=\log \det\left(\frac{1}{2}\nabla^2 g(x)\right), \quad \, \ \ \ \ \, \, \, \, x \in Δ, \\ g(x)=\infty, \quad \quad \quad \quad \ \ \ \ \ \quad \quad \, \ \ \ \ \ x\in \partial Δ, \end{cases} \end{equation*} then the winning-probability of the players in the most exciting game is described by $$dM_s=\sqrt{\frac{2 (\nabla^2 g(M_s))^{-1}}{1-s} } \, dB_s.$$ To formalize this, a detailed quantitative analysis of the Monge-Ampère equation for $g$ is crucial. This is then leveraged to prove that $M$ is indeed an optimal win-martingale.</summary>
+    <category term="math.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.AP" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-12-02T22:04:31Z</published>
+    <arxiv:primary_category term="math.PR"/>
+    <author>
+      <name>Julio Backhoff</name>
+    </author>
+    <author>
+      <name>Zhizhang Wang</name>
+    </author>
+    <author>
+      <name>Xin Zhang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1508.01482v2</id>
+    <title>Eigenfunctions and the Dirichlet problem for the Classical Kimura Diffusion Operator</title>
+    <updated>2016-10-20T18:38:21Z</updated>
+    <link href="https://arxiv.org/abs/1508.01482v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1508.01482v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We study the classical Kimura diffusion operator defined on the n-simplex, $$L^{Kim}=\sum_{1\leq i,j\leq n+1}x_ix_j\partial_{x_i}\partial_{x_j}$$ We give novel constructions for the basis of eigenpolynomials, and the solution to the inhomogeneous Dirichlet problem, which are well adapted to numerical applications. Our solution of the Dirichlet problem is quite explicit and provides a precise description of the singularities that arise along the boundary.</summary>
+    <category term="math.AP" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.NA" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-bio.PE" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2015-08-06T18:25:46Z</published>
+    <arxiv:comment>To appear in SIAM Journal of Applied Math</arxiv:comment>
+    <arxiv:primary_category term="math.AP"/>
+    <author>
+      <name>Charles L. Epstein</name>
+    </author>
+    <author>
+      <name>Jon Wilkening</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2607.17428v2</id>
+    <title>Uniform-Loss Automated Market Making for Prediction Markets</title>
+    <updated>2026-07-23T12:13:27Z</updated>
+    <link href="https://arxiv.org/abs/2607.17428v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2607.17428v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Automated market makers (AMMs) for prediction markets descend from market scoring rules, where a mechanism operator subsidizes a market to aggregate beliefs about uncertain events. The existing literature has focused on bounding the total worst-case loss to the subsidizer, but has not addressed how that loss is distributed across price states or over time. We use the framework of loss-versus-rebalancing (LVR) to study this distribution and introduce \textit{uniform AMMs}, defined by the property that instantaneous LVR is proportional to pool value and independent of the current token price. In a static setting, we show that for a broad class of \textit{win-martingales} -- processes that converge to 0 or 1 at a fixed resolution time -- there exists a pricing function that achieves uniform LVR under that process, and conversely, that any sufficiently regular pricing function induces a win-martingale under which it is uniform. We then extend the framework to dynamic liquidity management, showing that liquidity levels can be adjusted over time to implement a prescribed target expected cumulative loss schedule. This theory is illustrated with canonical examples of win-martingales and pricing functions. Our results can inform AMM designers and liquidity providers on how the inevitable cost of subsidizing price discovery can be shaped and controlled across both price and time.</summary>
+    <category term="q-fin.TR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-07-19T22:35:00Z</published>
+    <arxiv:primary_category term="q-fin.TR"/>
+    <author>
+      <name>Ciamac C. Moallemi</name>
+    </author>
+    <author>
+      <name>Dan Robinson</name>
+    </author>
+    <author>
+      <name>Brian Zhu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2607.12365v2</id>
+    <title>On the boundaries, asymptotic law and Bernoulli-Doob representation of homogeneous bounded martingales</title>
+    <updated>2026-08-05T10:31:28Z</updated>
+    <link href="https://arxiv.org/abs/2607.12365v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2607.12365v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We study homogeneous diffusion martingales evolving in a bounded state space $D=[a,b]$, where $a$ and $b$ are zeros of the diffusion coefficient. We call a process of the form $Z_t=\mathbb{E}[B\mid\mathcal{F}_t]$, with $B$ a Bernoulli random variable, a Bernoulli-Doob martingale. Our main results establish a complete equivalence: every such diffusion martingale is a Bernoulli-Doob martingale (Theorem 2) and, conversely, every continuous time-homogeneous Markov Bernoulli-Doob martingale on a Brownian filtration arises from such a diffusion (Theorem 3). The intuitive reason is that a bounded martingale has constant expectation while accumulating variance, so it converges to the maximum-variance distribution with given mean and range, namely the Bernoulli. We further show that this Bernoulli limit is truly asymptotic: for any fixed finite horizon $T$, the probability of not yet having reached the boundary is strictly positive (Theorem 4), even when the individual boundaries are accessible. We clarify the relationship between Feller's boundary classification, the pathwise SDE framework, and the martingale constraint, showing that the martingale property forces absorption at any attainable boundary. The theory is illustrated with the $Φ$-martingale, the Jacobi martingale, and applications to credit-risk modelling.</summary>
+    <category term="math.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-07-14T05:41:01Z</published>
+    <arxiv:primary_category term="math.PR"/>
+    <author>
+      <name>Damiano Brigo</name>
+    </author>
+    <author>
+      <name>Frédéric Vrins</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2607.20373v1</id>
+    <title>Embedding martingale diffusions as binary posteriors in sequential inference</title>
+    <updated>2026-07-22T17:02:57Z</updated>
+    <link href="https://arxiv.org/abs/2607.20373v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2607.20373v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Posterior probabilities are bounded martingales, but this fact alone does not identify the experiment that generates them. We show that every time-homogeneous martingale diffusion on $[0,1]$ with strictly positive $C^1$ volatility on the interior and absorbing endpoints, which we call an autonomous win-martingale, can be realized as the Bayesian posterior of an explicit binary sequential experiment observed through a scalar diffusion. Conversely, in a general binary diffusion experiment, the current time and observation are jointly sufficient for the hidden state precisely when the difference between the signal drifts under the two hypotheses satisfies a Riccati equation. Equivalently, this holds when the likelihood ratio is generated by a Doob $h$-transform associated with a positive space-time harmonic function for the null dynamics. Within this class, when that function is spatially harmonic, the posterior is an autonomous martingale. Outside this harmonic case, autonomy forces the drift difference to be constant, recovering the classical two-state Shiryaev-Wonham filter from binary testing. These results give concrete sequential inference interpretations to a broad class of bounded martingale diffusions, including absorbed Brownian motion, the Wright-Fisher diffusion, and the Aldous martingale of the "most exciting game."</summary>
+    <category term="math.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.ST" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-07-22T17:02:57Z</published>
+    <arxiv:comment>14 pages</arxiv:comment>
+    <arxiv:primary_category term="math.PR"/>
+    <author>
+      <name>Steven Campbell</name>
+    </author>
+    <author>
+      <name>Karl Kristian Engelund</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2608.12291v1</id>
+    <title>When should one stop the most exciting game? Sequential Inference for win-martingales</title>
+    <updated>2026-08-12T17:35:49Z</updated>
+    <link href="https://arxiv.org/abs/2608.12291v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.12291v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Prediction markets have become a prominent way of aggregating beliefs about binary future events, and their price processes are often interpreted as evolving win probabilities, or ``win-martingales.'' Motivated by this perspective and recent work on Aldous' ``most exciting game,'' we study when a decision maker should stop observing a win-martingale and make a decision about the outcome. In particular, we allow the true outcome to be revealed at a fixed finite horizon, as in a sports game or election. Under a general terminal loss and running cost, we reduce the Bayes risk to an optimal stopping problem for the win probability process. When the win-martingale is a diffusion and its volatility separates into a deterministic time factor and a state-dependent factor, a deterministic time change transforms the problem into one for a time-homogeneous diffusion with a generally time-inhomogeneous running cost.
+  Under explicit structural assumptions, we obtain a complete free-boundary characterization of the solution to the stopping problem in both finite and infinite horizons without discounting. We prove smooth-fit and $C^1$ regularity of the value function, $C^1$ regularity of the optimal stopping boundaries before the horizon, and derive a nonlinear integral equation that characterizes the boundaries uniquely. Taken together, these results yield a common decision-theoretic framework and solution theory for a broad class of posterior dynamics that includes the Aldous, Bass, and binary sequential-inference martingales as special cases. Our analysis requires no temporal monotonicity of the running cost and therefore accommodates highly nonmonotone stopping boundaries. In particular, we exhibit an example in which the optimal boundary has no limit as the calendar-time horizon is approached.</summary>
+    <category term="math.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-12T17:35:49Z</published>
+    <arxiv:comment>52 pages, 3 figures</arxiv:comment>
+    <arxiv:primary_category term="math.PR"/>
+    <author>
+      <name>Steven Campbell</name>
+    </author>
+    <author>
+      <name>Karl Kristian Engelund</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2609.20017v1</id>
+    <title>Who Aggregates Information? Screening, Rent, and the Coexistence of CLOB and AMM Prediction Markets</title>
+    <updated>2026-09-17T10:24:06Z</updated>
+    <link href="https://arxiv.org/abs/2609.20017v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2609.20017v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Prediction-market shares differ from traditional financial products in that, with no information or outside utility, classical delta-neutral Central Limit Order Book~(CLOB) market making cannot be financed by payoff-uninformative noise flow. Transaction-level evidence from a major prediction-market CLOB platform shows makers profiting not from spread but from carrying an under-priced side to settlement --- the empirical signature of behavioral tail demand rather than classical, randomized noise. We build this tail demand directly into the model and study an LMSR and a CLOB on the same event. A pre-shock CLOB quote inside the common-signal band is picked off; competitive quotes therefore screen informed traders out of the book. CLOB makers earn screening rent by carrying the under-priced side to resolution, while informed flow routes to the LMSR. The venues coexist: the CLOB supplies the tail-demand rent margin that lets the LMSR recover part of its loss to informed flow, and AMM depth moves the CLOB premium with a sign set by maker-side contestability---widening it where standing quotes can be undercut, compressing it where a committed maker carries the book. With three or more outcomes, binary-book CLOBs pin switch prices but leave implied beliefs indeterminate, whereas the LMSR prices the outcome simplex coherently and uses collateral more efficiently.</summary>
+    <category term="econ.GN" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-09-17T10:24:06Z</published>
+    <arxiv:primary_category term="econ.GN"/>
+    <author>
+      <name>Chengqi Zang</name>
+    </author>
+    <author>
+      <name>Gabriel P. Andrade</name>
+    </author>
+    <author>
+      <name>Tomoyuki Nakajima</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2609.14038v1</id>
+    <title>Prediction-Market Seed Capital Recovery from Noise-Dominant Flow</title>
+    <updated>2026-09-12T16:45:25Z</updated>
+    <link href="https://arxiv.org/abs/2609.14038v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2609.14038v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Automated prediction markets require sponsors to prefund liquidity before observing order flow, creating a financing challenge at launch. We study whether nonnegative charges conditioned on observable payoff direction can improve recovery of this prefunded capital while limiting their effect on informed participation. We develop Seed Capital Flow (SCF), a direction-conditioned levy, in a stylized binary cost-function market with informed and liquidity-motivated traders. When order composition differs across directions, SCF concentrates the permitted fee burden on the direction with relatively more liquidity-motivated flow, whereas a uniform fee spreads it across both directions. Under a sufficiently tight common retention constraint, this allocation yields higher expected recovery capacity and can make additional liquidity choices financially viable. Synthetic numerical audits examine robustness to alternative flow patterns, stochastic arrivals, and label misspecification. The results characterize a mechanism-design tradeoff rather than an empirical prediction: the market remains prefunded, recovery is expected rather than guaranteed, and the analysis is limited to an opening-cohort setting.</summary>
+    <category term="cs.CE" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-09-12T16:45:25Z</published>
+    <arxiv:comment>Accepted by FinNLP@EMNLP 2026</arxiv:comment>
+    <arxiv:primary_category term="cs.CE"/>
+    <author>
+      <name>Yankai Chen</name>
+    </author>
+    <author>
+      <name>Bowei He</name>
+    </author>
+    <author>
+      <name>Zhuohan Xie</name>
+    </author>
+    <author>
+      <name>Zhiwei Liu</name>
+    </author>
+    <author>
+      <name>Fan Zhang</name>
+    </author>
+    <author>
+      <name>Xueqing Peng</name>
+    </author>
+    <author>
+      <name>Yan Wang</name>
+    </author>
+    <author>
+      <name>Lingfei Qian</name>
+    </author>
+    <author>
+      <name>Xue Liu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2305.14037v2</id>
+    <title>The most exciting game</title>
+    <updated>2023-07-03T13:55:49Z</updated>
+    <link href="https://arxiv.org/abs/2305.14037v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2305.14037v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Motivated by a problem posed by Aldous, our goal is to find the maximal-entropy win-martingale:
+  In a sports game between two teams, the chance the home team wins is initially $x_0 \in (0,1)$ and finally 0 or 1. As an idealization we take a continuous time interval $[0,1]$ and consider the process $M=(M_t)_{t\in [0,1]}$ giving the probability at time $t$ that the home team wins. This is a martingale which we idealize further to have continuous paths. We consider the problem to find the most random martingale $M$ of this type, where `most random' is interpreted as a maximal entropy criterion. We observe that this max-entropy win-martingale $M$ also minimizes specific relative entropy with respect to Brownian motion in the sense of Gantert and use this to prove that $M$ is characterized by the stochastic differential equation $$ dM_t = \frac{\sin (πM_t )} {π\sqrt {1-t}}\, dB_t.$$ To derive the form of the optimizer we use a scaling argument together with a new first order condition for martingale optimal transport which may be of interest in its own right.</summary>
+    <category term="math.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.OC" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-05-23T13:08:42Z</published>
+    <arxiv:comment>Added references to related works in the literature and especially to the recent work by Guo, Possamai and Reisinger</arxiv:comment>
+    <arxiv:primary_category term="math.PR"/>
+    <author>
+      <name>Julio Backhoff-Veraguas</name>
+    </author>
+    <author>
+      <name>Mathias Beiglboeck</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2404.19672v3</id>
+    <title>Specific Wasserstein divergence between continuous martingales</title>
+    <updated>2025-07-03T22:48:08Z</updated>
+    <link href="https://arxiv.org/abs/2404.19672v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2404.19672v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Defining a divergence between the laws of continuous martingales is a delicate task, owing to the fact that these laws tend to be singular to each other. An important idea, put forward by N. Gantert, is to instead consider a scaling limit of the relative entropy between such continuous martingales sampled over a finite time grid. This gives rise to the concept of specific relative entropy. In order to develop a general theory of divergences between continuous martingales, it is only natural to replace the role of the relative entropy in this construction by a different notion of discrepancy between finite dimensional probability distributions. In the present work we take a first step in this direction, taking a power $p$ of the Wasserstein distance instead of the relative entropy. We call the newly obtained scaling limit the specific $p$-Wasserstein divergence.
+  In our first main result we prove that the specific $p$-Wasserstein divergence is well-defined, exhibit an explicit expression for it in terms of the quadratic variations of the martingales involved, and compare it with the specific relative entropy and adapted Wasserstein distance on a class of SDEs. Next we consider the specific $p$-Wasserstein divergence optimization over the set of win-martingales. In our second main result we characterize the solution of this optimization problem for all $p&gt;0$ and, somewhat surprisingly, we single out the case $p=1/2$ as the one with the best probabilistic properties. For instance, the optimal martingale in this case is very explicit and can be connected to the solution of a variant of the Schrödinger problem.</summary>
+    <category term="math.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-04-30T16:05:59Z</published>
+    <arxiv:primary_category term="math.PR"/>
+    <author>
+      <name>Julio Backhoff-Veraguas</name>
+    </author>
+    <author>
+      <name>Xin Zhang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2208.06046v6</id>
+    <title>Automated Market Making and Loss-Versus-Rebalancing</title>
+    <updated>2026-08-20T19:57:29Z</updated>
+    <link href="https://arxiv.org/abs/2208.06046v6" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2208.06046v6" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Automated Market Makers (AMMs) are both liquidity sources and investment vehicles for market participants. This paper analyzes the risks and returns of liquidity provision (LP) investments in AMMs. In a continuous-time model, we show that LP returns decompose into a beta-like component reflecting market risk exposure, and an alpha-like component reflecting microstructural forces: accrued fees minus losses to arbitrageurs. Applying our decomposition to the Uniswap v2 ETH-USDC pool, we find that over 99.991\% of LP return variance is driven by beta exposure to market risk</summary>
+    <category term="q-fin.MF" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.OC" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-fin.PM" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-fin.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-fin.TR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-08-11T21:33:57Z</published>
+    <arxiv:primary_category term="q-fin.MF"/>
+    <author>
+      <name>Jason Milionis</name>
+    </author>
+    <author>
+      <name>Ciamac C. Moallemi</name>
+    </author>
+    <author>
+      <name>Tim Roughgarden</name>
+    </author>
+    <author>
+      <name>Anthony Lee Zhang</name>
+    </author>
+  </entry>
+</feed>
