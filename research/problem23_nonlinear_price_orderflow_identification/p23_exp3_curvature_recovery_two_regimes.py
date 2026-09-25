@@ -34,6 +34,12 @@ leading-order covariances are themselves biased at O(h) under skewed shocks (p23
 part 3).  (iii) The "~52%" result of the second attempt described in the comment above
 was not saved and is unverified.  This script's output was not regenerated.
 
+REFEREE-2 2026-09-25 (second independent referee, minor finding on stale wording): the
+header words "IS identified" and "the impossibility half" are legacy wording.  What this
+script demonstrates is coefficient-level recovery of (p, q) from h^3 coefficients extracted
+by varying the shock scale (see the note, Corollary C and its caveats); it is not
+identification from a single-scale dataset.  This script was not re-run.
+
 Run: python p23_exp3_curvature_recovery_two_regimes.py
 """
 import json

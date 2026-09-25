@@ -38,6 +38,13 @@ The "88%" and "11%" figures of the first coefficient-extraction attempt, describ
 the note, come from an earlier run whose output was not saved (the "-1.447 / -1.730 vs
 -1.619" figures are in the stored JSON).  Outputs of this script were not regenerated.
 
+REFEREE-2 2026-09-25 (second independent referee, minor finding on stale wording): the
+label "BLINDNESS" (check C above), the phrase "observationally equivalent", and the results
+key 'check_C_symmetric_blindness' are legacy wording and names.  Check (C) shows only that
+the O(h^3) coefficient vanishes under symmetric independent shocks; the two systems are NOT
+observationally equivalent (regime means differ at O(h^2), covariances at O(h^4)).  The key
+is kept unchanged so that the stored JSON is not altered; this script was not re-run.
+
 Run: python p23_exp2_montecarlo_verification.py
 """
 import json

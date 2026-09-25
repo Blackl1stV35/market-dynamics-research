@@ -1,0 +1,637 @@
+{
+  "perp_1m": {
+    "BTCUSDT": {
+      "file": "BTCUSDT_perp_1m.npz",
+      "arrays": [
+        "open_ms",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "taker_buy",
+        "count"
+      ],
+      "rows": 1928160,
+      "first_utc": "2023-01-01 00:00:00",
+      "last_utc": "2026-08-31 23:59:00",
+      "diff_values_ms_and_counts": {
+        "60000": 1928159
+      },
+      "n_distinct_diff_values": 1,
+      "duplicate_timestamps": 0,
+      "strictly_increasing": true,
+      "taker_buy_gt_volume_rows": 0,
+      "negative_volume_rows": 0,
+      "negative_taker_buy_rows": 0,
+      "nan_rows_volume_takerbuy": 0,
+      "volume_eq_0_rows": 244,
+      "volume_eq_0_by_year": {
+        "2023": 118,
+        "2024": 89,
+        "2025": 37,
+        "2026": 0
+      },
+      "rows_by_year": {
+        "2023": 525600,
+        "2024": 527040,
+        "2025": 525600,
+        "2026": 349920
+      },
+      "count_le_1_rows": 245,
+      "count_le_1_by_year": {
+        "2023": 118,
+        "2024": 89,
+        "2025": 38,
+        "2026": 0
+      },
+      "count_eq_0_rows": 244,
+      "filler_overlap": {
+        "volume0_and_count_le1": 244,
+        "count_le1_but_volume_gt0": 1,
+        "volume0_and_flat_bar": 244,
+        "volume0_and_zero_close_to_close_return": 244,
+        "flat_bars_with_volume_gt0": 1
+      },
+      "longest_consecutive_run_of_volume0_minutes": 99,
+      "volume0_rows_days_affected": 6,
+      "volume0_top_days_utc(count)": {
+        "2023-11-10": 99,
+        "2024-10-28": 89,
+        "2023-09-12": 19,
+        "2025-08-29": 18,
+        "2025-01-29": 17
+      },
+      "share_of_all_rows_volume0": 0.00012654551489502946,
+      "share_of_2023_rows_volume0": 0.00022450532724505327
+    },
+    "ETHUSDT": {
+      "file": "ETHUSDT_perp_1m.npz",
+      "arrays": [
+        "open_ms",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "taker_buy",
+        "count"
+      ],
+      "rows": 1928160,
+      "first_utc": "2023-01-01 00:00:00",
+      "last_utc": "2026-08-31 23:59:00",
+      "diff_values_ms_and_counts": {
+        "60000": 1928159
+      },
+      "n_distinct_diff_values": 1,
+      "duplicate_timestamps": 0,
+      "strictly_increasing": true,
+      "taker_buy_gt_volume_rows": 0,
+      "negative_volume_rows": 0,
+      "negative_taker_buy_rows": 0,
+      "nan_rows_volume_takerbuy": 0,
+      "volume_eq_0_rows": 149,
+      "volume_eq_0_by_year": {
+        "2023": 22,
+        "2024": 89,
+        "2025": 38,
+        "2026": 0
+      },
+      "rows_by_year": {
+        "2023": 525600,
+        "2024": 527040,
+        "2025": 525600,
+        "2026": 349920
+      },
+      "count_le_1_rows": 149,
+      "count_le_1_by_year": {
+        "2023": 22,
+        "2024": 89,
+        "2025": 38,
+        "2026": 0
+      },
+      "count_eq_0_rows": 149,
+      "filler_overlap": {
+        "volume0_and_count_le1": 149,
+        "count_le1_but_volume_gt0": 0,
+        "volume0_and_flat_bar": 149,
+        "volume0_and_zero_close_to_close_return": 149,
+        "flat_bars_with_volume_gt0": 0
+      },
+      "longest_consecutive_run_of_volume0_minutes": 74,
+      "volume0_rows_days_affected": 6,
+      "volume0_top_days_utc(count)": {
+        "2024-10-28": 89,
+        "2023-09-12": 19,
+        "2025-08-29": 18,
+        "2025-01-29": 17,
+        "2025-01-14": 3
+      },
+      "share_of_all_rows_volume0": 7.72757447514729e-05,
+      "share_of_2023_rows_volume0": 4.1856925418569256e-05
+    }
+  },
+  "bookdepth": {
+    "BTCUSDT": {
+      "file": "BTCUSDT_bookdepth.npz",
+      "arrays": [
+        "ts_ms",
+        "bid1",
+        "ask1",
+        "bid2",
+        "ask2",
+        "bid1_qty",
+        "ask1_qty",
+        "missing_days",
+        "n_days"
+      ],
+      "rows": 3768503,
+      "first_utc": "2023-01-01 00:06:05",
+      "last_utc": "2026-08-31 23:59:31",
+      "median_cadence_ms": 30000.0,
+      "strictly_increasing": true,
+      "duplicate_timestamps": 0,
+      "distinct_utc_days_present": 1336,
+      "n_days_array": 1336,
+      "calendar_days_missing_between_first_and_last(recomputed)": [
+        "2023-02-08",
+        "2023-02-09",
+        "2024-04-18"
+      ],
+      "column_quantiles(min,1%,50%,99%,max)": {
+        "bid1": [
+          31.4661,
+          56579225.73079,
+          133883011.1838,
+          423189121.275204,
+          1029176098.609
+        ],
+        "ask1": [
+          27.0,
+          58193109.279035605,
+          128564243.3469,
+          435963336.883636,
+          891192245.1926
+        ],
+        "bid2": [
+          58435.821,
+          123907030.92894721,
+          277026094.8191,
+          683907958.67722,
+          1210803954.1945
+        ],
+        "ask2": [
+          649.089,
+          127738597.9354986,
+          261541748.4568,
+          700168821.7209378,
+          1014210125.4612
+        ],
+        "bid1_qty": [
+          0.001,
+          1092.92514,
+          2268.285,
+          6211.58088,
+          16101.881
+        ],
+        "ask1_qty": [
+          0.001,
+          1054.615,
+          2189.089,
+          5836.3335799999995,
+          14856.999
+        ]
+      },
+      "nonpositive_rows": {
+        "bid1": 0,
+        "ask1": 0,
+        "bid2": 0,
+        "ask2": 0,
+        "bid1_qty": 0,
+        "ask1_qty": 0
+      }
+    },
+    "ETHUSDT": {
+      "file": "ETHUSDT_bookdepth.npz",
+      "arrays": [
+        "ts_ms",
+        "bid1",
+        "ask1",
+        "bid2",
+        "ask2",
+        "bid1_qty",
+        "ask1_qty",
+        "missing_days",
+        "n_days"
+      ],
+      "rows": 3771384,
+      "first_utc": "2023-01-01 00:06:05",
+      "last_utc": "2026-08-31 23:59:31",
+      "median_cadence_ms": 30000.0,
+      "strictly_increasing": true,
+      "duplicate_timestamps": 0,
+      "distinct_utc_days_present": 1337,
+      "n_days_array": 1337,
+      "calendar_days_missing_between_first_and_last(recomputed)": [
+        "2023-02-08",
+        "2023-02-09"
+      ],
+      "column_quantiles(min,1%,50%,99%,max)": {
+        "bid1": [
+          41.958,
+          419382.95975,
+          58356569.166999996,
+          173123735.3566767,
+          453191624.50988
+        ],
+        "ask1": [
+          8.969,
+          28622301.6712912,
+          56535246.65453,
+          338010032.33951145,
+          657132182.826
+        ],
+        "bid2": [
+          41.958,
+          419382.95975,
+          118464595.694695,
+          335341920.73110235,
+          639816217.96142
+        ],
+        "ask2": [
+          24.02796,
+          55578755.9025488,
+          113282051.34725,
+          366453883.58861464,
+          662716515.85083
+        ],
+        "bid1_qty": [
+          0.021,
+          105.435,
+          25787.3405,
+          58953.59764999998,
+          152667.289
+        ],
+        "ask1_qty": [
+          0.005,
+          11000.07683,
+          25321.3315,
+          103366.50627999986,
+          217296.344
+        ]
+      },
+      "nonpositive_rows": {
+        "bid1": 0,
+        "ask1": 0,
+        "bid2": 0,
+        "ask2": 0,
+        "bid1_qty": 0,
+        "ask1_qty": 0
+      }
+    }
+  },
+  "bookticker": {
+    "BTCUSDT_bookticker_2023-06-15.npz": {
+      "file": "BTCUSDT_bookticker_2023-06-15.npz",
+      "arrays": [
+        "sec",
+        "qb",
+        "qa",
+        "mid",
+        "ofi_sec",
+        "ofi",
+        "ofi_n",
+        "avg_depth",
+        "n_events"
+      ],
+      "quote_series_len": 86388,
+      "ofi_series_len": 86388,
+      "n_events": 23636504,
+      "first_sec_utc": "2023-06-15 00:00:00",
+      "last_sec_utc": "2023-06-15 23:59:59",
+      "sec_min_max_raw": [
+        1686787200,
+        1686873599
+      ],
+      "ofi_sec_is_subset_of_sec": true,
+      "quote_secs_without_ofi_entry": 0
+    },
+    "BTCUSDT_bookticker_2023-12-01.npz": {
+      "file": "BTCUSDT_bookticker_2023-12-01.npz",
+      "arrays": [
+        "sec",
+        "qb",
+        "qa",
+        "mid",
+        "ofi_sec",
+        "ofi",
+        "ofi_n",
+        "avg_depth",
+        "n_events"
+      ],
+      "quote_series_len": 86397,
+      "ofi_series_len": 86397,
+      "n_events": 16942636,
+      "first_sec_utc": "2023-12-01 00:00:00",
+      "last_sec_utc": "2023-12-01 23:59:59",
+      "sec_min_max_raw": [
+        1701388800,
+        1701475199
+      ],
+      "ofi_sec_is_subset_of_sec": true,
+      "quote_secs_without_ofi_entry": 0
+    },
+    "ETHUSDT_bookticker_2023-06-15.npz": {
+      "file": "ETHUSDT_bookticker_2023-06-15.npz",
+      "arrays": [
+        "sec",
+        "qb",
+        "qa",
+        "mid",
+        "ofi_sec",
+        "ofi",
+        "ofi_n",
+        "avg_depth",
+        "n_events"
+      ],
+      "quote_series_len": 86388,
+      "ofi_series_len": 86387,
+      "n_events": 20021969,
+      "first_sec_utc": "2023-06-15 00:00:00",
+      "last_sec_utc": "2023-06-15 23:59:59",
+      "sec_min_max_raw": [
+        1686787200,
+        1686873599
+      ],
+      "ofi_sec_is_subset_of_sec": true,
+      "quote_secs_without_ofi_entry": 1
+    },
+    "ETHUSDT_bookticker_2023-12-01.npz": {
+      "file": "ETHUSDT_bookticker_2023-12-01.npz",
+      "arrays": [
+        "sec",
+        "qb",
+        "qa",
+        "mid",
+        "ofi_sec",
+        "ofi",
+        "ofi_n",
+        "avg_depth",
+        "n_events"
+      ],
+      "quote_series_len": 86400,
+      "ofi_series_len": 86400,
+      "n_events": 12010090,
+      "first_sec_utc": "2023-12-01 00:00:00",
+      "last_sec_utc": "2023-12-01 23:59:59",
+      "sec_min_max_raw": [
+        1701388800,
+        1701475199
+      ],
+      "ofi_sec_is_subset_of_sec": true,
+      "quote_secs_without_ofi_entry": 0
+    }
+  },
+  "lowcap": {
+    "1000PEPEUSDT_1m.npz": {
+      "file": "1000PEPEUSDT_1m.npz",
+      "arrays": [
+        "open_ms",
+        "close",
+        "volume",
+        "taker_buy"
+      ],
+      "rows": 1051200,
+      "first_utc": "2024-08-01 00:00:00",
+      "last_utc": "2026-07-31 23:59:00",
+      "diff_values_ms_and_counts": {
+        "60000": 1051199
+      },
+      "n_distinct_diff_values": 1,
+      "duplicate_timestamps": 0,
+      "strictly_increasing": true,
+      "taker_buy_gt_volume_rows": 0,
+      "negative_volume_rows": 0,
+      "negative_taker_buy_rows": 0,
+      "nan_rows_volume_takerbuy": 0,
+      "volume_eq_0_rows": 128,
+      "volume_eq_0_by_year": {
+        "2024": 89,
+        "2025": 39,
+        "2026": 0
+      },
+      "rows_by_year": {
+        "2024": 220320,
+        "2025": 525600,
+        "2026": 305280
+      }
+    },
+    "ARBUSDT_1m.npz": {
+      "file": "ARBUSDT_1m.npz",
+      "arrays": [
+        "open_ms",
+        "close",
+        "volume",
+        "taker_buy"
+      ],
+      "rows": 1051200,
+      "first_utc": "2024-08-01 00:00:00",
+      "last_utc": "2026-07-31 23:59:00",
+      "diff_values_ms_and_counts": {
+        "60000": 1051199
+      },
+      "n_distinct_diff_values": 1,
+      "duplicate_timestamps": 0,
+      "strictly_increasing": true,
+      "taker_buy_gt_volume_rows": 0,
+      "negative_volume_rows": 0,
+      "negative_taker_buy_rows": 0,
+      "nan_rows_volume_takerbuy": 0,
+      "volume_eq_0_rows": 128,
+      "volume_eq_0_by_year": {
+        "2024": 89,
+        "2025": 39,
+        "2026": 0
+      },
+      "rows_by_year": {
+        "2024": 220320,
+        "2025": 525600,
+        "2026": 305280
+      }
+    },
+    "BTCUSDT_1m.npz": {
+      "file": "BTCUSDT_1m.npz",
+      "arrays": [
+        "open_ms",
+        "close",
+        "volume",
+        "taker_buy"
+      ],
+      "rows": 1051200,
+      "first_utc": "2024-08-01 00:00:00",
+      "last_utc": "2026-07-31 23:59:00",
+      "diff_values_ms_and_counts": {
+        "60000": 1051199
+      },
+      "n_distinct_diff_values": 1,
+      "duplicate_timestamps": 0,
+      "strictly_increasing": true,
+      "taker_buy_gt_volume_rows": 0,
+      "negative_volume_rows": 0,
+      "negative_taker_buy_rows": 0,
+      "nan_rows_volume_takerbuy": 0,
+      "volume_eq_0_rows": 126,
+      "volume_eq_0_by_year": {
+        "2024": 89,
+        "2025": 37,
+        "2026": 0
+      },
+      "rows_by_year": {
+        "2024": 220320,
+        "2025": 525600,
+        "2026": 305280
+      }
+    },
+    "ETHUSDT_1m.npz": {
+      "file": "ETHUSDT_1m.npz",
+      "arrays": [
+        "open_ms",
+        "close",
+        "volume",
+        "taker_buy"
+      ],
+      "rows": 1051200,
+      "first_utc": "2024-08-01 00:00:00",
+      "last_utc": "2026-07-31 23:59:00",
+      "diff_values_ms_and_counts": {
+        "60000": 1051199
+      },
+      "n_distinct_diff_values": 1,
+      "duplicate_timestamps": 0,
+      "strictly_increasing": true,
+      "taker_buy_gt_volume_rows": 0,
+      "negative_volume_rows": 0,
+      "negative_taker_buy_rows": 0,
+      "nan_rows_volume_takerbuy": 0,
+      "volume_eq_0_rows": 127,
+      "volume_eq_0_by_year": {
+        "2024": 89,
+        "2025": 38,
+        "2026": 0
+      },
+      "rows_by_year": {
+        "2024": 220320,
+        "2025": 525600,
+        "2026": 305280
+      }
+    },
+    "LINKUSDT_1m.npz": {
+      "file": "LINKUSDT_1m.npz",
+      "arrays": [
+        "open_ms",
+        "close",
+        "volume",
+        "taker_buy"
+      ],
+      "rows": 1051200,
+      "first_utc": "2024-08-01 00:00:00",
+      "last_utc": "2026-07-31 23:59:00",
+      "diff_values_ms_and_counts": {
+        "60000": 1051199
+      },
+      "n_distinct_diff_values": 1,
+      "duplicate_timestamps": 0,
+      "strictly_increasing": true,
+      "taker_buy_gt_volume_rows": 0,
+      "negative_volume_rows": 0,
+      "negative_taker_buy_rows": 0,
+      "nan_rows_volume_takerbuy": 0,
+      "volume_eq_0_rows": 128,
+      "volume_eq_0_by_year": {
+        "2024": 89,
+        "2025": 39,
+        "2026": 0
+      },
+      "rows_by_year": {
+        "2024": 220320,
+        "2025": 525600,
+        "2026": 305280
+      }
+    },
+    "NEARUSDT_1m.npz": {
+      "file": "NEARUSDT_1m.npz",
+      "arrays": [
+        "open_ms",
+        "close",
+        "volume",
+        "taker_buy"
+      ],
+      "rows": 1051200,
+      "first_utc": "2024-08-01 00:00:00",
+      "last_utc": "2026-07-31 23:59:00",
+      "diff_values_ms_and_counts": {
+        "60000": 1051199
+      },
+      "n_distinct_diff_values": 1,
+      "duplicate_timestamps": 0,
+      "strictly_increasing": true,
+      "taker_buy_gt_volume_rows": 0,
+      "negative_volume_rows": 0,
+      "negative_taker_buy_rows": 0,
+      "nan_rows_volume_takerbuy": 0,
+      "volume_eq_0_rows": 128,
+      "volume_eq_0_by_year": {
+        "2024": 89,
+        "2025": 39,
+        "2026": 0
+      },
+      "rows_by_year": {
+        "2024": 220320,
+        "2025": 525600,
+        "2026": 305280
+      }
+    },
+    "XMRUSDT_1m.npz": {
+      "file": "XMRUSDT_1m.npz",
+      "arrays": [
+        "open_ms",
+        "close",
+        "volume",
+        "taker_buy"
+      ],
+      "rows": 1051200,
+      "first_utc": "2024-08-01 00:00:00",
+      "last_utc": "2026-07-31 23:59:00",
+      "diff_values_ms_and_counts": {
+        "60000": 1051199
+      },
+      "n_distinct_diff_values": 1,
+      "duplicate_timestamps": 0,
+      "strictly_increasing": true,
+      "taker_buy_gt_volume_rows": 0,
+      "negative_volume_rows": 0,
+      "negative_taker_buy_rows": 0,
+      "nan_rows_volume_takerbuy": 0,
+      "volume_eq_0_rows": 412,
+      "volume_eq_0_by_year": {
+        "2024": 296,
+        "2025": 115,
+        "2026": 1
+      },
+      "rows_by_year": {
+        "2024": 220320,
+        "2025": 525600,
+        "2026": 305280
+      }
+    }
+  },
+  "lowcap_symbols": [
+    "1000PEPEUSDT",
+    "ARBUSDT",
+    "BTCUSDT",
+    "ETHUSDT",
+    "LINKUSDT",
+    "NEARUSDT",
+    "XMRUSDT"
+  ]
+}

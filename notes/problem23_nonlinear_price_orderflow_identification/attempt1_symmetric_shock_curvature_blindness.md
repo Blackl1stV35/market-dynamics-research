@@ -7,7 +7,9 @@
 # 2026-09-25 after an independent referee round: curvature is NOT invisible "at
 # any finite number of regimes" -- it enters the regime means at order h^2 and
 # the regime covariances at order h^4. Self-verified, then independently
-# refereed once (MATERIAL_ISSUES); every correction is logged in §7.
+# refereed twice (referee 1: MATERIAL_ISSUES; referee 2: MINOR_ISSUES, added
+# 2026-09-25 [REFEREE-2 2026-09-25]); every correction is logged in §7. The
+# referee-2 edits themselves have not been re-refereed.
 
 *Branch `attempts/problem23-nonlinear-price-orderflow-identification` (from
 `survey/area11-financial-ml-theory`). Written 2026-09-24, attacking that
@@ -23,7 +25,13 @@ accurate.)*
 **Reading guide after the 2026-09-25 corrections.** Text in `[CORRECTED
 2026-09-25 ...]` brackets marks a statement that was changed or added after the
 referee round; the original wording of each changed statement is quoted in §7.
-Statements not so marked are unchanged from 2026-09-24.
+Statements not so marked are unchanged from 2026-09-24. **[REFEREE-2 2026-09-25]**
+Text in `[REFEREE-2 2026-09-25 ...]` brackets was added or changed after the *second*
+independent referee pass (verdict `MINOR_ISSUES`, no material findings); those edits are
+listed in the "Second referee pass" subsection below and logged, with the original wording,
+in §7 (R2-1 to R2-7). No theorem statement and no previously reported number was altered by
+that pass; a qualification that narrows the reach of an existing sentence is added in a
+bracket next to it (the sentence itself is left in place) and says that it narrows it.
 
 ## Independent referee round (2026-09-25)
 
@@ -32,10 +40,20 @@ Statements not so marked are unchanged from 2026-09-24.
 myself before accepting or disputing it, with fresh code (new notation, a different
 series construction, a different 2-D Newton solver, different seeds, plus
 deterministic Gauss-Hermite quadrature; scripts `p23_exp4` to `p23_exp7`, outputs in
-`results/`). Verification wording for this whole note is now exactly: **self-verified
+`results/`). Verification wording for this whole note **as of the first fix round** was: *self-verified
 (the author's own symbolic re-derivation and Monte Carlo of 2026-09-24, which were
 not independent), then independently refereed once (2026-09-25), then the referee's
-findings re-checked once more by a second pass.** Nothing here has been refereed twice.
+findings re-checked once more by a second pass. Nothing here has been refereed twice.*
+**[REFEREE-2 2026-09-25: superseded; the last sentence is no longer true.]** The wording
+that is now true is: **self-verified (the author's own symbolic re-derivation and Monte
+Carlo of 2026-09-24, not independent); refereed twice by two different independent
+referees on 2026-09-25 (referee 1 on the original note, `MATERIAL_ISSUES`; referee 2 on
+the corrected note at commit `edcb427`, `MINOR_ISSUES`, no material findings), with the
+author's own fresh-code re-check of referee 1's findings (§4.4, not independent) in
+between; the second referee's own gaps are listed in the `not_checked` list below. The
+edits made after referee 2 (everything tagged `[REFEREE-2 2026-09-25]`, the new scripts
+`p23_exp8` and `p23_exp9`, and one regenerated string in
+`results/p23_exp1_symbolic_check.json`) have not been re-refereed.**
 
 **What survives, what does not.**
 
@@ -51,7 +69,12 @@ findings re-checked once more by a second pass.** Nothing here has been refereed
   order `h⁴`, where for the exactly quadratic system it cannot be absorbed by
   re-parametrising the linear model once `S ≥ 3` regimes are used, but *can* be
   absorbed at `S = 3, 4` if the cubic Taylor coefficients are treated as free nuisance
-  parameters (Proposition E, computed not proved).
+  parameters (Proposition E, computed not proved). **[REFEREE-2 2026-09-25: item
+  (i) is extremely sensitive to a *differential* drift of the regime shock means
+  (Proposition D, referee-2 paragraph: a differential drift of 0.34% of a shock's standard
+  deviation already moves `q̂` by about 10% at `h = 0.03`); in item (ii), "cannot be
+  absorbed" holds generically over regime designs and at the designs tested, not for every
+  design (Proposition E, referee-2 paragraph). Both qualifications narrow this bullet.]**
 
 | # | Referee finding (severity) | What I independently recomputed | Verdict on the finding | How the note now treats it |
 |---|---|---|---|---|
@@ -111,22 +134,115 @@ and any real-data application (none was run; see A1).
 residuals `0.069` and `0.126` (F1) are undisclosed, so I could only check that those
 values fall inside the ranges I obtain over random regime sets.
 
+### Second referee pass (2026-09-25) [REFEREE-2 2026-09-25]
+
+**Status.** A second independent referee reviewed the *corrected* note (branch
+`attempts/problem23-nonlinear-price-orderflow-identification`, tip `edcb427`) and returned
+`MINOR_ISSUES`: no material finding, five minor findings (R2-1 to R2-5 below; R2-6 and R2-7
+are wording and citation-status entries of mine). The referee read the branch with `git show`
+only and changed nothing. Every number I now write into the note was recomputed by me
+(`p23_exp8_referee2_recompute.py`, `p23_exp9_crypto_data_hygiene_check.py`, outputs in
+`results/`) before being written; the referee's figures are quoted only for comparison, and
+where mine differ the difference is stated.
+
+**What the second referee reproduced** (its `checked_and_survived` list; these are the
+referee's statements, which I did not re-verify a second time beyond §4.4): Proposition D
+(means at `h²`, the determinant `−ΔV_xΔV_y/γ`, end-to-end `(p̂,q̂) = (−1.805, 0.896)` at
+`h = 0.03`, relative errors `−3.05h²` and `−5.2h²`, the other Rigobon root being `(1/c, 1/b)`);
+Proposition E's closed forms (`−11.6685`, `+1.37534`, `+0.75502`; cubic coefficients linear,
+quartic ones absent) and the absorption table; the equation/unknown/rank counts; the
+uncorrelated-dependent counterexample (`E[u²v] = 0.98742`, predicted `h³` gap `0.6485`,
+deterministic quadrature `gap/h³ = 0.4596, 0.5594, 0.6052, 0.6272, 0.6380` at `h = 0.02` down
+to `0.00125`, converging to about `0.649`); the single-scale Gamma bias of `b̂` (referee,
+Laguerre quadrature: `0.2939 / 0.2300 / 0.1390` at `h = 0.015 / 0.03 / 0.05`, against the
+note's Monte Carlo `0.2933 / 0.2307 / 0.1360`); Lemma 1's scope (two real fixed points;
+no-real-root fractions `0 / 0.35% / 9.1% / 19.7%` against the note's `0 / 0.29% / 9.1% /
+19.9%`; I did not re-run `exp7` or the Gamma Monte Carlo to adjudicate these small
+differences); the `≈52h²` relative size of the `h⁴` signature; and that the retracted phrases survive only in quoted
+retraction text. Its data inventory confirmed the note's file-level statements for BTC/ETH
+`perp_1m`, `bookdepth` and `bookticker` (row counts, spacing, `taker_buy ≤ volume`).
+
+| # | Referee-2 finding (all `minor`) | What I recomputed | How the note now treats it |
+|---|---|---|---|
+| R2-1 | Proposition D's mean-zero caveat is only qualitative; in practice "identified" is very fragile to small regime drift | Deterministic quadrature, same pipeline as §4.4(b), with a shock-mean shift in one regime (`p23_exp8` part A). A *differential* drift `m_f` of `η_f` enters as `q̂ − q ≈ m_f/(h·ΔV_y)` (`ΔV_y = +0.9732`), a differential drift `m_r` of `η_r` as `p̂ − p ≈ m_r/(h·ΔV_x)` (`ΔV_x = −0.5695`); at `h = 0.03`, `m_f = 0.01 / 0.05 / 0.2` gives `q̂ = 1.235 / 2.587 / 7.604` (zero drift `0.896`); a drift common to both regimes cancels. The referee's `2.59` at `0.05` is reproduced; its `7.69` (and `p̂ = −1.72`) at `0.2` is not: I get `7.604` (and `−1.702`) | **Confirmed and quantified**; added to Proposition D's status paragraph and cross-referenced from residue 7. No theorem or earlier number changed |
+| R2-2 | Proposition E's "cannot be absorbed once `S ≥ 3`" and "`S = 2` always absorbs" are generic, design-dependent statements; which ones are rank statements is not said | Re-read my own stored `exp4` JSON (ranks, residual quantiles over 300 random regime sets; not re-run): see the referee-2 paragraph in Proposition E. The referee's own 200-set ranges (e.g. `S = 3` minimum `8e−5`) were **not** recomputed by me | **Confirmed.** Qualification and rank-versus-design distinction added under Proposition E and next to the two summary sentences; it **narrows** their reach ("generically, at the designs tested", not "for every design") |
+| R2-3 | Corollary C's counts are local and, at `S = 4`, poorly conditioned; the counts treat third moments as free constants although Gamma shocks tie them to the variances | `p23_exp8` part B: ranks and singular-value ratios of the Jacobian of `Σ₁ + h·C₃`, free and Gamma-tied third moments, `h = 0.03` and `h = 1`, hand-picked and 50 random designs per `S` (numbers in Corollary C's referee-2 paragraph). Ranks `6 / 9 / 12 / 14` in every one of the 50 random designs of all four variants, so the counts stand and tying the moments does not change them | **Confirmed with a correction to the referee's reading:** the ill-conditioning is not special to `S = 4` (`S = 5` is about as bad); the ratio depends on scaling and design. The referee's single-draw ratios lie inside my ranges. Caveat added to Corollary C (iii) |
+| R2-4 | Stale wording outside the correction log: (i) §4.2 Check C "earliest ... next order down"; (ii) §4.3 "Theorem B's `O(h⁴)` blindness signature"; (iii) "blindness" / "observationally equivalent" / "IS identified" / "independently" in file, keys and script text | Grep of the note and the scripts | **Confirmed.** (i) and (ii): brackets added at the two places; (iii): see R2-4 in §7 for the full list; the emitted string in `p23_exp1` was reworded and its JSON regenerated (a diff shows that string is the only change), the other legacy names are kept and documented |
+| R2-5 | Data statement broadly right but incomplete or slightly wrong in four places | `p23_exp9`, read-only (numbers in the §0 row and residue 4): zero-volume filler bars, `bookdepth` column ranges, `crypto_lowcap` symbols, ETH `ofi` length | **All four confirmed.** §0 "Real order-flow data" row and residue 4 carry the corrected statement; the ETH `perp_1m` file has now been checked |
+
+**Referee 2's `not_checked` list (verbatim from its report).**
+
+- "Citation bylines were NOT re-verified in this pass. The arXiv export API returned an empty
+  or error body (126 bytes) from this machine, so I could not re-confirm author lists
+  (2508.06788, 2609.06085, 2411.10415, 2608.03486) and did not attempt Crossref for Rigobon
+  (2003). I also did not read any closest-prior-paper theorem statements myself, including
+  KPM Propositions 4/5 and Takahashi's S=3 design; those descriptions rest on the first fix
+  round."
+- "I did not re-run the Gaussian h^4 gap or the mean pipeline by large Monte Carlo
+  (deterministic quadrature only), and did not re-run Check B or Round 3 (skewed h^3 fit and
+  its recovery (-1.175, 0.572))."
+- "General-jet behaviour at orders above h^4, non-Gaussian h^4 coefficients, Proposition D
+  under skewed or dependent shocks, the size or power of an actual over-identification test,
+  and anything global or on real data."
+- "I did not audit p23_common.py's Newton solver or exp1's expectation routine line by line,
+  and did not determine the semantics of bookdepth bid1/ask1/bid2/ask2 or bookticker ofi (no
+  producing script found)."
+- "I did not check the ETH bookticker files beyond header and range statistics, nor the
+  correctness of the raw taker_buy definition (aggressor-buy volume). I checked filler and
+  duplicate rows only for BTC and ETH perp_1m, not for lowcap or bookdepth, and did not check
+  partial-year or single-observation dominance because no real-data result exists to be
+  dominated."
+
+*What I did about that list, and what stays open.* (1) Citations, my own re-check in this
+round (R2-7): Crossref reachable, Rigobon (2003) matches; the arXiv export API answered
+HTTP 429 and then not at all, so the four arXiv bylines were re-checked against the
+`citation_author` metadata of arXiv's own abstract pages instead (they match, §1), which is
+**not** the API check the project rule names; I did not re-read any theorem statement, so
+KPM Propositions 4 and 5 and Takahashi's `S = 3` design still rest on my reading in the first
+fix round, and no referee has re-read them. (2) The remaining items are unchanged: not
+re-run (Check B, Round 3, large Monte Carlo of the `h⁴` gap), not analysed (general jets above
+`h⁴`, non-Gaussian `h⁴`, Proposition D beyond independent Gaussian shocks, the size and power
+of an over-identification test, anything global or on real data), not audited line by line
+(`p23_common.py` solver, `p23_exp1` expectation routine). (3) Data: the referee's filler and
+duplicate check covered BTC/ETH `perp_1m` only; mine (`p23_exp9`) also covers `bookdepth`
+(duplicates, cadence, missing days) and `crypto_lowcap` (duplicates, zero-volume rows); the
+semantics of `bid1/ask1/bid2/ask2` and `ofi`, the definition of `taker_buy`, partial-year
+and single-observation dominance remain unchecked because no real-data result exists.
+
+**Where my numbers differ from the referee's, or the referee's wording is loose.**
+(a) Drift at `m_f = 0.2`, `h = 0.03`: referee `q̂ = 7.69`, `p̂ = −1.72`; mine `7.604`, `−1.702`
+(about 1%). Running the referee's own script from its scratch directory reproduces its numbers
+(`q̂ = 2.593` and `7.688` at `0.05` and `0.2`), so the difference is between the two codes, not
+a transcription slip. The referee's script prints Newton residuals of order `10⁹` to `10¹⁰` at some
+quadrature nodes at `h = 0.03`, whereas mine excludes non-converged or off-branch nodes
+(dropped weight at most `3.7e−12`); I did not establish which treatment causes the 1% and
+did not use the referee's number. (b) The referee labels the shifts "units of sd"; its
+script adds them to the shocks in shock units, and regime 2's `η_f` has sd `0.775`, so its
+`0.05` and `0.2` are `6.5%` and `26%` of that sd. All drift values quoted in this note are in
+shock units unless a percentage of the sd is stated. (c) The referee's singular-value ratios come from one random
+regime set per `S` (its script draws once, seed 5). (d) The referee's random-design ranges for
+Proposition E are its own draws; the note's stored 300-set draw already shows the same design
+dependence.
+
 ## 0. Verdict, stated first [CORRECTED 2026-09-25]
 
 | question | answer |
 |---|---|
-| Is there a real, currently-open gap here, or has a recent paper already closed it? | **A real gap, narrower than first stated [CORRECTED 2026-09-25].** Four anchor papers (author lists re-confirmed on 2026-09-25 against arXiv's own API, Rigobon (2003) against Crossref; §1) sit on opposite sides of an unaddressed hole: Rigobon (2003) and its direct 2025 application to price/order-flow (Takahashi) identify a *linear* simultaneous system via heteroskedasticity across regimes; a 2026 deep-learning price/trade paper (Naviglio & Lillo) models price impact as genuinely *nonlinear* but *assumes away* simultaneity (a triangular timing assumption, admitted by the authors to be an assumption, not identified); a 2024 general paper (Kolesár & Plagborg-Møller) shows for general dynamic causal effects that heteroskedasticity-based identification is "highly sensitive to departures from linearity", proves a nonparametric identified-set result (Proposition 4), and notes the linear model's testable rank-1 restriction — but states no closed-form account for the bivariate contemporaneous price/order-flow system and says they know of no thorough power analysis of that test against nonlinear alternatives. I found no paper that states the specific claims below; that is a statement about my search, not a proof of novelty. |
+| Is there a real, currently-open gap here, or has a recent paper already closed it? | **A real gap, narrower than first stated [CORRECTED 2026-09-25].** Four anchor papers (author lists re-confirmed on 2026-09-25 against arXiv's own API, Rigobon (2003) against Crossref; §1) **[REFEREE-2 2026-09-25: the API check was done once, in the first fix round; in the second round the API was unreachable and only arXiv abstract-page metadata and Crossref were re-checked (§1, R2-7)]** sit on opposite sides of an unaddressed hole: Rigobon (2003) and its direct 2025 application to price/order-flow (Takahashi) identify a *linear* simultaneous system via heteroskedasticity across regimes; a 2026 deep-learning price/trade paper (Naviglio & Lillo) models price impact as genuinely *nonlinear* but *assumes away* simultaneity (a triangular timing assumption, admitted by the authors to be an assumption, not identified); a 2024 general paper (Kolesár & Plagborg-Møller) shows for general dynamic causal effects that heteroskedasticity-based identification is "highly sensitive to departures from linearity", proves a nonparametric identified-set result (Proposition 4), and notes the linear model's testable rank-1 restriction — but states no closed-form account for the bivariate contemporaneous price/order-flow system and says they know of no thorough power analysis of that test against nonlinear alternatives. I found no paper that states the specific claims below; that is a statement about my search, not a proof of novelty. |
 | The precise claim attempted [CORRECTED 2026-09-25] | For the nonlinear simultaneous system `r = φ(f) + shock`, `f = ψ(r) + shock` with regime-dependent shock *variances* (Rigobon/Takahashi's identifying variation), local slopes `b=φ'`, `c=ψ'` are identified from the leading-order regime covariances in the small-shock limit (an extension of Rigobon 2003) — but the local **curvature** `(φ'', ψ'')`, exactly the concavity that defines the square-root law, **drops out of the `h²` and `h³` coefficients of the regime covariances** whenever all joint third moments of the shocks vanish (e.g. independent, each symmetric). **This is a statement about those coefficients only.** It is *not* proved that curvature is unidentifiable: it enters the regime means at order `h²` (Proposition D) and, for the exactly quadratic system, the regime covariances at order `h⁴` (Proposition E). With skewed shocks curvature is identified at the level of expansion coefficients (Corollary C, restated), which needs the `h²` and `h³` coefficients separately and so is not an identification result for a single-scale dataset. |
 | Proved? [CORRECTED 2026-09-25] | **Formally derived, not rigorously proved.** Lemma 1 is a correct Banach argument but for globally Lipschitz maps only; Theorem A, Theorem B and Corollary C are formal asymptotic expansions (matched powers of `h`), verified by two symbolic derivations by different methods (round 1, and the fresh-code check of §4.4) and by Monte Carlo, with no remainder or uniform-integrability control (§3). Propositions D and E are formal (D) and computed (E). |
-| Verification status [CORRECTED 2026-09-25] | **Self-verified, then independently refereed once (`MATERIAL_ISSUES`), then re-checked by a second pass with fresh code.** The three rounds of 2026-09-24 were the author's own: (1) a sympy re-derivation of the closed-form coefficients (exact match — but its expectation routine assumes independence by construction, §4.1); (2) Monte Carlo of the exact non-perturbative system by Newton's method — leading term to 0.65%; the curved-minus-linear gap under symmetric shocks scales as `h⁴` with a coefficient the note could only bracket (`-10.9` to `-12.1`) and which is now derived in closed form (`-11.6685`) (§4.2); (3) a bonus recovery demonstration under skewed shocks, right sign and order of magnitude, about 35% error, obtained by extrapolating in `h` (§4.3). Fresh-code re-checks of 2026-09-25 are in §4.4. |
+| Verification status [CORRECTED 2026-09-25] | **Self-verified, then independently refereed once (`MATERIAL_ISSUES`), then re-checked by a second pass with fresh code.** The three rounds of 2026-09-24 were the author's own: (1) a sympy re-derivation of the closed-form coefficients (exact match — but its expectation routine assumes independence by construction, §4.1); (2) Monte Carlo of the exact non-perturbative system by Newton's method — leading term to 0.65%; the curved-minus-linear gap under symmetric shocks scales as `h⁴` with a coefficient the note could only bracket (`-10.9` to `-12.1`) and which is now derived in closed form (`-11.6685`) (§4.2); (3) a bonus recovery demonstration under skewed shocks, right sign and order of magnitude, about 35% error, obtained by extrapolating in `h` (§4.3). Fresh-code re-checks of 2026-09-25 are in §4.4. **[REFEREE-2 2026-09-25: the status wording of this row is superseded. It is now: self-verified; refereed twice (referee 1, `MATERIAL_ISSUES`, on the original note; referee 2, `MINOR_ISSUES`, on the corrected note at `edcb427`); the edits made after referee 2 have not been re-refereed. See "Second referee pass" above.]** |
 | Was anything caught and fixed during self-review? | **Yes, twice, both in the numerical work (narrative from unsaved runs; see §4.2-4.3 and C11).** First: naive Picard iteration overflowed for large-`h`, heavy-tailed draws — replaced with Newton's method from the linear-order guess (`p23_common.py`). Second: a first attempt at extracting the `h²`/`h³` coefficients by fitting the raw covariance across `h²..h⁵` gave an 88% error on the curvature term, fixed by normalising to `Cov(h)/h²`. The referee round then caught **analytical** overstatements as well (§7); the earlier sentence "the analytical claims were never wrong" is withdrawn — the algebra was right, several of the claims built on it were not. |
-| Real order-flow data available in this environment? [CORRECTED 2026-09-25 — the original answer "No" was FALSE] | **Yes, in limited form; no applied test was attempted.** `D:\market-dynamics-research\data\crypto_bookdepth\` (untracked in git, present since 2026-09-07, i.e. before this note was written) holds, for BTCUSDT and ETHUSDT: (a) `*_perp_1m.npz`, 1-minute USDT-perp klines 2023-01-01 to 2026-08-31 with `volume` and a `taker_buy` column (always `<= volume`; presumably aggressive-buy volume, not verified, in which case signed volume `2·taker_buy − volume` is available at 1-minute resolution; 1,928,160 rows, minute spacing exactly 60,000 ms throughout — no calendar gaps in the BTC file; the ETH file was not checked); (b) `*_bookdepth.npz`, six columns named `bid1, ask1, bid2, ask2, bid1_qty, ask1_qty` at a median cadence of 30 s, 3,768,503 rows for BTC over 1,336 days with 3 flagged missing days (I did not establish what these columns exactly represent; no producing script or README was found); (c) `*_bookticker_2023-06-15.npz` and `*_2023-12-01.npz`, per-second series including an `ofi` column for two single days (23.6M quote events on the BTC 2023-06-15 day; construction of `ofi` not checked). Also `crypto_lowcap\*_1m.npz` with `taker_buy`. I did **not** find tick-level signed trades, but I only opened array headers and a few summary statistics, not every file. The original reason for not attempting a real-data test ("no data") is therefore wrong; the test remains unattempted, and whether 1-minute signed-volume imbalance and returns satisfy this note's assumptions (mean-zero regime shocks, regime-invariant structural coefficients, simultaneity at that resolution) is untested. Any such test needs the hygiene checks this project requires (calendar continuity, filler or duplicate rows, partial years, single-observation dominance) — only the calendar-continuity check on the BTC 1-minute file was done here. |
+| Real order-flow data available in this environment? [CORRECTED 2026-09-25 — the original answer "No" was FALSE] | **Yes, in limited form; no applied test was attempted.** `D:\market-dynamics-research\data\crypto_bookdepth\` (untracked in git, present since 2026-09-07, i.e. before this note was written) holds, for BTCUSDT and ETHUSDT: (a) `*_perp_1m.npz`, 1-minute USDT-perp klines 2023-01-01 to 2026-08-31 with `volume` and a `taker_buy` column (always `<= volume`; presumably aggressive-buy volume, not verified, in which case signed volume `2·taker_buy − volume` is available at 1-minute resolution; 1,928,160 rows, minute spacing exactly 60,000 ms throughout — no calendar gaps in the BTC file; the ETH file was not checked); (b) `*_bookdepth.npz`, six columns named `bid1, ask1, bid2, ask2, bid1_qty, ask1_qty` at a median cadence of 30 s, 3,768,503 rows for BTC over 1,336 days with 3 flagged missing days (I did not establish what these columns exactly represent; no producing script or README was found); (c) `*_bookticker_2023-06-15.npz` and `*_2023-12-01.npz`, per-second series including an `ofi` column for two single days (23.6M quote events on the BTC 2023-06-15 day; construction of `ofi` not checked). Also `crypto_lowcap\*_1m.npz` with `taker_buy`. I did **not** find tick-level signed trades, but I only opened array headers and a few summary statistics, not every file. The original reason for not attempting a real-data test ("no data") is therefore wrong; the test remains unattempted, and whether 1-minute signed-volume imbalance and returns satisfy this note's assumptions (mean-zero regime shocks, regime-invariant structural coefficients, simultaneity at that resolution) is untested. Any such test needs the hygiene checks this project requires (calendar continuity, filler or duplicate rows, partial years, single-observation dominance) — only the calendar-continuity check on the BTC 1-minute file was done here. **[REFEREE-2 2026-09-25 (R2-5; recomputed read-only in `p23_exp9`, no data written). (1)** "Continuous ... no calendar gaps" is true of the *timestamps* only; the bars are gap-filled. BTC `perp_1m` has 244 rows with `volume = 0` (245 with trade count `≤ 1`) — by year 2023 / 2024 / 2025 / 2026: 118 / 89 / 37 / 0 (count `≤ 1`: 118 / 89 / 38 / 0) — and ETH has 149 (22 / 89 / 38 / 0). Every one of those 244 and 149 rows is a flat bar with an exactly-zero close-to-close return, i.e. filler under this project's definition; they sit on 6 UTC days per file (BTC: 2023-11-10 with 99 rows, 2024-10-28 with 89, 2023-09-12 with 19, 2025-08-29 with 18, 2025-01-29 with 17), 0.013% of BTC rows. The one extra BTC row with count `≤ 1` has `volume > 0` (a flat bar with a single trade). The ETH `perp_1m` file, said above not to have been checked, has now been: 1,928,160 rows, 60,000 ms spacing throughout, no duplicates, `taker_buy ≤ volume`, no negative volume or `taker_buy`, no NaN in either. **(2)** `bid1/ask1/bid2/ask2` in `bookdepth` are not prices: medians `5.6e7` to `2.8e8`, minima `9` to `5.8e4`, maxima `4.5e8` to `1.2e9` over the two files. The ratio of the median `bid1` to the median `bid1_qty` is about 59,000 (BTC) and 2,260 (ETH), the order of those coins' prices, which is consistent with USD depth notional against a coin size; the columns were not matched to prices row by row, so their semantics remain unestablished. `bookdepth` itself: BTC 3,768,503 rows, 1,336 days, missing calendar days recomputed from the timestamps 2023-02-08, 2023-02-09 and 2024-04-18 (3 days, the same number as the file's `missing_days` array flags; that array is a pickled object array which I did not unpickle, so only the count was compared); ETH 3,771,384 rows, 1,337 days, missing 2023-02-08 and 2023-02-09; median cadence 30 s, no duplicate timestamps. **(3)** `crypto_lowcap` holds seven symbols in total (1000PEPE, ARB, BTC, ETH, LINK, NEAR, XMR), i.e. five beyond BTC and ETH, not "seven more"; each has 1,051,200 rows (2024-08-01 to 2026-07-31, about two years) and only the arrays `open_ms`, `close`, `volume`, `taker_buy`; zero-volume rows: 126 to 128 for six symbols and 412 for XMR. **(4)** In the ETH 2023-06-15 `bookticker` file the `ofi` series has 86,387 seconds against 86,388 in the quote series (one quote second has no `ofi` entry); the other three `bookticker` files have equal lengths. Still unchecked: partial-year and single-observation dominance (no real-data result exists to be dominated), the definition of `taker_buy`, the semantics of `ofi`.]** |
 
 Code: `research/problem23_nonlinear_price_orderflow_identification/` (`p23_common.py`,
 `p23_exp1_symbolic_check.py`, `p23_exp2_montecarlo_verification.py`,
 `p23_exp3_curvature_recovery_two_regimes.py`, and the 2026-09-25 re-check scripts
 `p23_exp4_referee_recheck_symbolic.py`, `p23_exp5_referee_recheck_montecarlo.py`,
-`p23_exp6_mean_channel_population.py`, `p23_exp7_lemma1_scope_check.py`). Numbers in §4.1-4.3
+`p23_exp6_mean_channel_population.py`, `p23_exp7_lemma1_scope_check.py`; **[REFEREE-2 2026-09-25]** and, added in the second
+referee round, `p23_exp8_referee2_recompute.py` and `p23_exp9_crypto_data_hygiene_check.py`,
+whose numbers are quoted in the Second referee pass, Proposition D, Corollary C, the §0 data
+row and residue 4). Numbers in §4.1-4.3
 are emitted into `results/*.json` by exp1-exp3, **except** the figures flagged in §4.2-4.3
 and C11 that come from earlier unsaved runs; numbers in §4.4 come from the exp4-exp7 JSON.
 
@@ -146,6 +262,20 @@ statements below where the text differs. I did not read Rigobon (2003) itself; h
 order and rank conditions are cited here only through Takahashi's restatement
 (`S >= 2` states, `3S` equations, `2 + 2S` unknowns, rank condition
 `σ²_{r,s}σ²_{f,s'} − σ²_{r,s'}σ²_{f,s} ≠ 0`).]**
+
+**[REFEREE-2 2026-09-25 (R2-7).** The second referee could not repeat the citation checks
+(its arXiv API call returned an empty body) and read no theorem statement. My own re-check in
+this round: Crossref answered (HTTP 200) and again gives Rigobon (2003) as sole author
+Roberto Rigobon, *Review of Economics and Statistics* 85(4), 777-792, issued 2003-11. The
+arXiv export API answered HTTP 429 and then not at all, so the API check the project rule
+names could **not** be repeated; instead I read the `citation_author` metadata of arXiv's own
+abstract pages: 2508.06788 Takahashi, Makoto (2025/08/09); 2609.06085 Naviglio, Manuel and
+Lillo, Fabrizio (2026/09/05); 2411.10415 Kolesár, Michal and Plagborg-Møller, Mikkel
+(2024/11/15); 2608.03486 Virolainen, Savi (2026/08/04). All four match the lists above. That
+is arXiv's own record but not the API query. No theorem statement of the closest prior papers
+was re-read in this round: the descriptions of KPM Propositions 4 and 5, of Takahashi's
+`S = 3` design and of Virolainen's abstract rest on the first fix round's reading, which no
+referee has independently re-read.]**
 
 1. **Rigobon, R. (2003), "Identification Through Heteroskedasticity," *Review of
    Economics and Statistics* 85(4):777-792.** The classical result: in a bivariate
@@ -470,8 +600,11 @@ currently-used empirical method." It does not follow, because (i) the regime mea
 move at order `h²` (Proposition D); (ii) for `S ≥ 3` the covariance system is
 over-identified (`3S` equations, `2+2S` unknowns — Takahashi's own design has
 `S = 3`) and, for the exactly quadratic system, violates its own over-identifying
-restriction at order `h⁴` (Proposition E) — I found no reported over-identification test
-in the extracted text of that paper; (iii) skewed shocks identify curvature at the
+restriction at order `h⁴` (Proposition E) **[REFEREE-2 2026-09-25: generically over
+regime designs and at the designs tested, not for every design, and (i) is fragile to
+differential regime drift of the shock means; both narrow this sentence — see the
+referee-2 paragraphs under Propositions D and E]** — I found no reported over-identification
+test in the extracted text of that paper; (iii) skewed shocks identify curvature at the
 coefficient level (Corollary C). Whether any of these routes is practically usable
 (signal size against sampling noise, the mean-zero-shock assumption, the local
 small-shock regime) is untested, and no real-data test was run.
@@ -517,6 +650,26 @@ roughly `S ≥ 4` regimes with known third moments would be needed for the trunc
 model — a heuristic, local, numerical count that ignores the `O(h⁴)` terms of the exact
 covariance. (iv) The third moments are assumed known (residue 3).*
 
+**[REFEREE-2 2026-09-25 (R2-3), recomputed in `p23_exp8` part B.** The counts stand but are
+local, and the truncated model is poorly conditioned. Jacobian of `Σ₁ + h·C₃` (independent
+shocks) with respect to `(b,c,p,q)` and the `2S` variances, equations and parameters
+unscaled: rank `6 / 9 / 12 / 14` for `S = 2 / 3 / 4 / 5` in every one of 50 random regime sets,
+for `h = 0.03` and `h = 1`, with the third moments either free known numbers or tied to the
+variances as for the note's standardised Gamma(k=2) shocks (`μ3 = √2·τ³`: the referee is right
+that they are tied there, and tying them leaves the ranks unchanged). Ratio of the smallest
+retained to the largest singular value at `h = 0.03`, for `S = 2 / 3 / 4 / 5`: hand-picked
+regimes of Proposition E, free third moments `0.159 / 0.0094 / 0.0063 / 0.0061`, tied
+`0.178 / 0.0034 / 4.2e−4 / 4.0e−4`; medians over 50 random regime sets, free
+`0.063 / 0.0078 / 0.0030 / 0.0039`, tied `0.066 / 0.0024 / 4.0e−4 / 5.0e−4` (smallest value
+seen at `S = 4`: `4.1e−5` free, `6.1e−6` tied). So `S = 4` ("locally just determined": 12
+equations, 12 unknowns) and `S = 5` are both ill-conditioned; the referee's `3.3e−4` for
+`S = 4` comes from a single random draw and lies inside these ranges, and the conditioning is
+not special to `S = 4`. The ratios depend on the scaling of equations and parameters and on
+the design, so they are descriptive, not a threshold. The "roughly `S ≥ 4`" sentence in (iii)
+is therefore a local rank count only: it makes no global-uniqueness claim (not analysed) and
+no statement about which parameters are weakly determined (I did not decompose the small
+singular directions).]**
+
 ### Proposition D (regime means identify curvature at order h² — added 2026-09-25 after referee finding F2)
 
 *Assume `φ̃, ψ̃` do not vary across regimes (this includes the reference point), and
@@ -547,6 +700,38 @@ microstructure data, regimes such as announcement windows plausibly do have dire
 drift, which would contaminate the means and which the covariance method tolerates),
 regime-invariant structural functions, and a small-shock regime in which the local
 quadratic jet is adequate. Proposition D has not been tested on real data.
+
+**[REFEREE-2 2026-09-25 (R2-1), recomputed in `p23_exp8` part A.** The mean-zero requirement
+is stated above only qualitatively; quantitatively the pipeline is extremely sensitive to it.
+A drift of the shock mean enters `(E x, E y)` at order `h`, curvature enters at order `h²`, so
+a drift is amplified by `1/h` relative to the curvature signal. To first order in `m/h`, for a
+*differential* drift (regime 2 minus regime 1) `m_f` of `η_f` and `m_r` of `η_r` (in shock
+units, i.e. the mean shift added to `η`; the mean shift in the data itself is `h·m`):
+
+```
+q̂ − q ≈ m_f / (h·ΔV_y),        p̂ − p ≈ m_r / (h·ΔV_x)
+```
+
+(Derivation: the drift adds `h·m·(c,1)/γ` (for `η_r`) or `h·m·(1,b)/γ` (for `η_f`) to
+`(E x, E y)`, and the inverse of the mean-difference map `[[cΔV_x, ΔV_y],[ΔV_x, bΔV_y]]/γ`
+sends `(c,1)` to `(1/ΔV_x, 0)` and `(1,b)` to `(0, 1/ΔV_y)`; for the note's two regimes
+`ΔV_x = −0.5695`, `ΔV_y = +0.9732`.) A drift common to both regimes cancels in the difference.
+Quadrature values at `h = 0.03` (zero drift: `(p̂,q̂) = (−1.805, 0.896)`): an `η_f` drift in
+regime 2 of `0.01 / 0.05 / 0.2` gives `q̂ = 1.235 / 2.587 / 7.604` (first-order prediction
+`1.243 / 2.613 / 7.75`), with `p̂` moving little (`−1.806 / −1.805 / −1.702`; the first-order
+formula says `0`, the `0.2` gap is second order); an `η_r` drift of `0.05 / 0.2` gives
+`p̂ = −4.758 / −13.525` (prediction `−4.727 / −13.507`); an `η_f` drift of `0.05` in *both*
+regimes leaves `(−1.805, 0.896)` unchanged, in regime 1 only it gives `q̂ = −0.796`; at
+`h = 0.01` an `η_f` drift of `0.05` gives `q̂ = 6.03`. In relative terms a differential `η_f`
+drift of `0.0026` in shock units, which is `0.34%` of regime 2's `η_f` standard deviation
+(`0.775`), already moves `q̂` by about `10%` at `h = 0.03` (numerically `q̂ = 0.985` against
+`0.896`), and the tolerable drift shrinks in proportion to `h`. By contrast the covariance-based
+`(b̂,ĉ)` barely move (`b̂` goes from `0.3405` to `0.3428` at the largest drift): regimes that
+plausibly carry directional drift in real data, such as announcement windows, contaminate the
+mean channel far more than the covariance-only method. So "identified" here means identified
+under exactly mean-zero shocks; the proposition, which is conditional, is unchanged. This
+analysis is first-order, for independent Gaussian shocks at one reference point; I did not
+test other shock families or a drift that also changes the variances.]**
 
 ### Proposition E (order-h⁴ covariance signature — computed, NOT proved; added 2026-09-25 after referee finding F1)
 
@@ -584,6 +769,35 @@ quadratic system it is false for `S ≥ 3`.* The residuals are relative to the l
 term (each equation scaled by the regime's mean variance) and depend on the regime
 set (see the ranges), which is why the referee's 6.9% (`S=3`) and 12.6% (`S=4`) and my
 2.1% and 11% are all consistent.
+
+**[REFEREE-2 2026-09-25 (R2-2).** Two qualifications to the Reading above. Both narrow it,
+neither changes the table; I re-read my stored `p23_exp4` JSON and re-ran nothing.
+(1) *"Cannot be absorbed" is generic, not universal.* The residual column is the fraction of
+the `h⁴` signature that no re-parametrisation of the linear model can absorb at a given regime
+design. Over the 300 random regime sets of the table it ranges from `0.027%` to `41%` at
+`S = 3` (median `8.4%`), from `0.38%` to `43%` at `S = 4` and from `2.5%` to `46%` at `S = 5`.
+At the low end an over-identification test against this alternative has almost no power, so
+"for the exactly quadratic system it cannot be absorbed once `S ≥ 3`" should read "it is
+generically not absorbed, and is not absorbed at the designs tested, but for some regime
+designs nearly all of it is". The same narrowing applies to the corresponding sentence in the
+first-round summary bullet at the top of this note and to item (ii) of the economic reading in
+§3. (The referee's own 200-set draws, for example minima of `8e−5` at `S = 3` and `3e−3` at
+`S = 4`, were not recomputed by me; they are consistent in kind with the stored draw.)
+(2) *Which parts are rank statements.* The absorption test projects the `h⁴` coefficient
+vector on the column span of the Jacobian of the leading (`h²`) linear model, so it is
+linearised in `h²` and is not an exact test of the `h`-dependent covariance. At the hand-picked
+design: at `S = 2` the Jacobian is `6 × 6` of rank 6 (full row rank), so absorption at `S = 2`
+is a first-order *rank fact*, Rigobon's rank condition — it holds for any `(p,q)` and any
+signature and fails only at degenerate designs (for example proportional variance ratios; I
+did not map the whole singular set); the random-design residuals at `S = 2` are at most about
+`1e−13`. For the exactly quadratic system at `S = 3, 4, 5` the Jacobian has rank `8, 10, 12`
+against `9, 12, 15` equations, i.e. 1, 2 and 3 testable restrictions, and whether the signature
+lies in the column span is the design-dependent residual above, not a rank fact. With the cubic
+coefficients free, `S = 3` (9 equations, 10 columns, rank 9) and `S = 4` (12 equations, 12
+columns, rank 12) have full row rank, so absorption there is a rank statement that holds for
+any `(p,q)` at these designs (random-design residuals at most `5e−14` and `2.5e−13`); `S = 5`
+(15 equations, 14 columns, rank 14) keeps one testable restriction and a design-dependent
+residual (median `1.3%`, maximum `12%`).]**
 
 ---
 
@@ -708,7 +922,12 @@ proof of, that explanation; I did not rerun this check's exact seed. (c) The
 "invisible at the `O(h³)` order" sentence is right about the `h³` coefficient (zero) and
 says nothing about `h⁴`, where the gap is not small: about `13%` of the leading term at
 `h = 0.05`. (d) "Central impossibility claim" is withdrawn as a description of this
-check; it confirms the order-`h³` blindness statement of the corrected Theorem B.]**
+check; it confirms the order-`h³` blindness statement of the corrected Theorem B. (e) **[REFEREE-2
+2026-09-25 (R2-4)]** Block (c) narrows but does not withdraw two phrases of the Check C text
+above, so I withdraw them here: `h³` "the earliest curvature could appear" and the gap
+"only shows up at the next order down". Curvature enters the regime **means** already at
+order `h²` (Proposition D); the phrases are true only of the regime covariances, and there
+only under the shock assumptions of Theorem B.]**
 
 ### 4.3 Round 3 (bonus, not required) — positive-identification numerical demo, reported with honest imprecision
 
@@ -750,6 +969,13 @@ Theorem B's `O(h⁴)` blindness signature). Tightening it further (finer `h`-gri
 scaled to each regime's own variance, larger `N`, or a variance-reduction
 scheme) is flagged as a natural but unattempted extension in §5, not forced to
 a clean number here.
+
+**[REFEREE-2 2026-09-25 (R2-4).** "Theorem B's `O(h⁴)` blindness signature" above is stale
+wording. Theorem B is now an order-`h³` statement (curvature drops out of the `h²` and `h³`
+regime-covariance coefficients under third-moment-free shocks). The `O(h⁴)` covariance gap
+that Check C measures belongs to Proposition E, where curvature is visible, not blind; the
+phrase should read "the order-`h³` drop-out of Theorem B (Check C)". The original words are
+left in place above and quoted in §7, R2-4.]**
 
 ### 4.4 Fresh-code re-checks of the referee's findings (2026-09-25)
 
@@ -896,7 +1122,16 @@ data.
    single-observation dominance; (c) evidence that 1-minute crypto returns sit in the
    small-shock regime in which a local quadratic jet is adequate. Whether real regime
    skewness or regime-mean shifts are large relative to sampling noise remains an open
-   empirical question.
+   empirical question. **[REFEREE-2 2026-09-25 (R2-5): two statements in this item are
+   corrected by the read-only inventory `p23_exp9` (details in the §0 "Real order-flow data"
+   row). "Continuous in the BTC file" holds for the timestamps only: the bars are
+   gap-filled, with 244 zero-volume filler bars in the BTC file (149 in ETH), 118 / 89 / 37
+   of the BTC ones in 2023 / 2024 / 2025 and none in 2026, so any 1-minute test must exclude
+   or handle them. "`taker_buy` for seven more symbols" is wrong: `crypto_lowcap` has seven
+   symbols in total, five beyond BTC and ETH, about two years each. The calendar-continuity
+   and duplicate checks are now done for the BTC and ETH 1-minute files, `bookdepth` and
+   `crypto_lowcap`, and the filler count for `perp_1m` and `crypto_lowcap`; partial-year and
+   single-observation dominance remain undone because no real-data result exists.]**
 5. **Round 3's quantitative precision** (§4.3) was not tightened to the level
    of rounds 1-2; a real practitioner wanting to actually estimate curvature
    this way would need considerably more careful numerics (regime-adapted
@@ -918,7 +1153,10 @@ data.
    error of the mean-channel pipeline is `O(h²)`, but its sampling error is not small:
    at `h = 0.03` with 4M draws per regime the per-replication standard deviation is
    `0.058` for `p̂` and `0.032` for `q̂` (§4.4). Nothing here says how many real
-   observations, or what regime design, would make Proposition D usable.
+   observations, or what regime design, would make Proposition D usable. **[REFEREE-2
+   2026-09-25 (R2-1): and the identification side is fragile to differential regime drift
+   of the shock means, by a factor of about `1/h` relative to the curvature signal
+   (Proposition D, referee-2 paragraph).]**
 
 ## 6. Files
 
@@ -941,6 +1179,16 @@ data.
   independent Monte Carlo replications.
 - `research/problem23_nonlinear_price_orderflow_identification/p23_exp7_lemma1_scope_check.py` —
   **added 2026-09-25**: real-root counts of the quadratic fixed-point equation.
+- `research/problem23_nonlinear_price_orderflow_identification/p23_exp8_referee2_recompute.py` —
+  **added 2026-09-25 [REFEREE-2 2026-09-25]**: recomputation for the second referee's
+  findings R2-1 (drift sensitivity of Proposition D, deterministic quadrature) and R2-3
+  (rank and conditioning of the single-scale counting model); output
+  `results/p23_exp8_referee2_recompute.json`.
+- `research/problem23_nonlinear_price_orderflow_identification/p23_exp9_crypto_data_hygiene_check.py` —
+  **added 2026-09-25 [REFEREE-2 2026-09-25]**: read-only inventory and hygiene check of the
+  crypto `perp_1m`, `bookdepth`, `bookticker` and `crypto_lowcap` files (R2-5); reads
+  `D:\market-dynamics-research\data`, writes only `results/p23_exp9_crypto_data_hygiene_check.json`.
+  No returns or order-flow analysis. Loads numeric arrays only, never unpickles.
 - `research/problem23_nonlinear_price_orderflow_identification/results/*.json` —
   raw output of all scripts. **[CORRECTED 2026-09-25: the original sentence "every number
   quoted above is read from these files, not hand-transcribed" is withdrawn for §4.2-4.3:
@@ -949,6 +1197,12 @@ data.
   caveats) and §4.4 are read from the exp4-exp7 JSON files and were rounded by hand
   when transcribed into tables. Comment blocks labelled "CORRECTION 2026-09-25" were
   added to `p23_exp1`, `p23_exp2` and `p23_exp3`; their outputs were not regenerated.]**
+  **[REFEREE-2 2026-09-25:** the numbers added in this round come from the `exp8` and `exp9`
+  JSON and were rounded by hand when transcribed; a stored `exp4` JSON was re-read, not
+  re-run. Comment blocks labelled "REFEREE-2 2026-09-25" were added to `p23_exp1`, `p23_exp2`
+  and `p23_exp3`; `results/p23_exp1_symbolic_check.json` was regenerated (a diff shows the
+  reworded `note` string is the only difference); the `exp2` and `exp3` scripts and outputs
+  were not re-run.]**
 
 ---
 
@@ -1069,4 +1323,91 @@ not control (checked to be small)"; the `O(h⁴)` gap is about 13% of the leadin
 takes `b,c` from "Rigobon 1993"). The original verdict row also cited "Rigobon 1993/2003";
 this note's bibliography contains only Rigobon (2003), verified through Crossref, and I could
 not verify a 1993 reference, so it is removed. No script output changed; `results/p23_exp1..3`
-were not regenerated.
+were not regenerated. **[REFEREE-2 2026-09-25: that sentence describes the first fix round;
+`results/p23_exp1_symbolic_check.json` was regenerated in the second round (R2-4).]**
+
+### Round-2 corrections (2026-09-25) [REFEREE-2 2026-09-25]
+
+Same status vocabulary as above. Items R2-1 to R2-5 answer the second referee's five minor
+findings; R2-6 and R2-7 are entries of mine about wording and citation status. **No theorem
+statement (Lemma 1, Theorems A and B, Corollary C, Propositions D and E) and no previously
+reported number was altered in this round.** Every change is an added or qualified passage,
+tagged `[REFEREE-2 2026-09-25]`; where a qualification narrows what an existing sentence
+claims, the existing sentence is left in place and the entry says that it is narrowed.
+
+**R2-1 (referee-2 finding 1) — regime-mean drift. ADDED (quantified).** *Original
+(Proposition D, status and limits):* "shocks mean-zero in every regime (no regime-dependent
+drift — in microstructure data, regimes such as announcement windows plausibly do have
+directional drift, which would contaminate the means and which the covariance method
+tolerates)". *Now:* the contamination is quantified: for a differential drift,
+`q̂ − q ≈ m_f/(h·ΔV_y)` and `p̂ − p ≈ m_r/(h·ΔV_x)`; at `h = 0.03` a differential `η_f`
+drift of `0.34%` of that shock's standard deviation moves `q̂` by about `10%`; a common drift
+cancels. *Why:* referee-2 finding 1, recomputed by me in `p23_exp8` part A (quadrature); my
+`q̂ = 7.604` at drift `0.2` differs by about 1% from the referee's `7.69`, unresolved.
+
+**R2-2 (finding 2) — "cannot be absorbed once `S ≥ 3`". NARROWED (adjacent qualification).**
+*Original:* first-round summary bullet, "for the exactly quadratic system it cannot be absorbed
+by re-parametrising the linear model once `S ≥ 3` regimes are used"; Proposition E reading,
+"with two regimes the linear model always absorbs the `h⁴` curvature signature" and "With
+`S ≥ 3` regimes, for the **exactly quadratic** system, it cannot be absorbed, so an
+over-identification test has non-zero power at order `h⁴` against this alternative"; §3
+economic reading (ii), "for the exactly quadratic system, violates its own over-identifying
+restriction at order `h⁴`". *Now:* these sentences stay in place; the referee-2 paragraphs
+say they hold generically over regime designs and at the designs tested (residual over
+random designs ranging from `0.027%` to `46%` for `S = 3` to `5`), that `S = 2` absorption and
+the cubic-free absorption at `S = 3, 4` are rank statements while the exactly quadratic
+`S ≥ 3` non-absorption is design-dependent, and that the test is linearised in `h²`. *Why:*
+referee-2 finding 2; ranks and quantiles re-read from the stored `p23_exp4` JSON.
+
+**R2-3 (finding 3) — Corollary C counts. QUALIFIED.** *Original (caveat iii):* "`S=4` has 12
+for 12 (rank 12, locally just determined) ... roughly `S ≥ 4` regimes with known third moments
+would be needed for the truncated model — a heuristic, local, numerical count". *Now:* the
+counts are confirmed (ranks `6 / 9 / 12 / 14` in 50 random designs of each of four variants,
+including third moments tied to the variances as for Gamma shocks); the conditioning is poor
+at `S = 4` and `S = 5` alike (median ratios between `8e−3` and `4e−4` for `S = 3` to `5` at
+`h = 0.03`); no global uniqueness claim. *Why:* referee-2 finding 3, recomputed in `p23_exp8` part B; the referee's
+reading that `S = 4` is special is not supported by my 50 draws.
+
+**R2-4 (finding 4) — stale wording. WITHDRAWN / RELABELLED.** *Original:* (i) §4.2 Check C,
+"invisible at the `O(h³)` order the theorem identifies as the earliest curvature could
+appear, and only shows up at the next order down"; (ii) §4.3, "Theorem B's `O(h⁴)` blindness
+signature"; (iii) legacy names and strings: the note's file name
+`attempt1_symmetric_shock_curvature_blindness.md` (kept, so that references to it stay
+valid), the `p23_exp2` results key `check_C_symmetric_blindness`, the `p23_exp1` key
+`symmetric_shock_blindness_check`, the docstring words "INDEPENDENT", "BLINDNESS",
+"observationally equivalent", "IS identified", "the impossibility half" in `p23_exp1`-`exp3`,
+and the string emitted by `p23_exp1`, "this is the curvature-blindness claim, checked
+independently here". *Now:* (i) the two phrases are withdrawn in block (e) of §4.2; (ii) a
+bracket after the §4.3 paragraph says the `h⁴` gap is Proposition E, not Theorem B; (iii) the
+emitted `p23_exp1` string is reworded in code and in the regenerated JSON (a diff shows it is
+the only change), comment blocks were added to the three scripts, and the remaining legacy
+keys and names are kept unchanged on purpose and listed here. `p23_exp2` and `p23_exp3` were
+not re-run. *Why:* referee-2 finding 4, confirmed by grep.
+
+**R2-5 (finding 5) — data statement. CORRECTED.** *Original (§0 row):* "1,928,160 rows,
+minute spacing exactly 60,000 ms throughout — no calendar gaps in the BTC file; the ETH file
+was not checked"; "`crypto_lowcap\*_1m.npz` with `taker_buy`"; *(residue 4):* "continuous in
+the BTC file", "has 1-minute `taker_buy` for seven more symbols", "calendar continuity (done
+only for the BTC 1-minute file)". *Now:* the timestamps are continuous, the bars are
+gap-filled (244 BTC and 149 ETH zero-volume filler bars); the ETH file is checked;
+`bid1/ask1/bid2/ask2` are not prices (semantics still unestablished); `crypto_lowcap` has
+seven symbols in total, five beyond BTC/ETH; the ETH 2023-06-15 `ofi` series is one second
+shorter than its quote series. *Why:* referee-2 finding 5, recomputed read-only in `p23_exp9`;
+the referee's counts were reproduced exactly (244 / 245 / 118-89-37-0; ETH 149 / 22-89-38-0;
+86,387 vs 86,388).
+
+**R2-6 — verification wording. RELABELLED.** *Original (status paragraph and C7):*
+"self-verified ..., then independently refereed once (2026-09-25), then the referee's findings
+re-checked once more by a second pass. Nothing here has been refereed twice."; C7, "*Now:*
+'self-verified, then independently refereed once (2026-09-25), then re-checked by a second
+pass'". *Now:* self-verified; refereed twice (referee 1 `MATERIAL_ISSUES` on the original note,
+referee 2 `MINOR_ISSUES` on the corrected note at `edcb427`); the "second pass" of the
+original wording was the author's own fresh-code re-check (§4.4), not a referee; the edits of
+this round have not been re-refereed. The header, the reading guide, the status paragraph and
+the §0 verification row carry the new wording.
+
+**R2-7 — citation re-check status. ADDED.** Crossref (Rigobon 2003) and arXiv abstract-page
+metadata (four bylines) re-checked and matching; the arXiv export API was unreachable (HTTP
+429, then no response), so the API check named by the project rule was **not** repeated; no
+theorem statement of the closest prior papers was re-read in this round, and no referee has
+re-read them (§1, R2-7 bracket, and the referee-2 `not_checked` list).

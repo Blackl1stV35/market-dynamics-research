@@ -17,7 +17,7 @@
     "matches_exactly": true
   },
   "symmetric_shock_blindness_check": {
-    "note": "setting mu3_r=mu3_f=0 in the derived (not claimed) O(h^3) coefficients must annihilate them identically, for ANY p,q -- this is the curvature-blindness claim, checked independently here.",
+    "note": "setting mu3_r=mu3_f=0 in the derived (not claimed) O(h^3) coefficients must annihilate them identically, for ANY p,q -- this checks the ALGEBRA of the order-h^3 curvature drop-out under independent shocks (the author's own check, not independent of the note; [REFEREE-2 2026-09-25] wording corrected from 'the curvature-blindness claim, checked independently here'; the key name symmetric_shock_blindness_check is a legacy name kept unchanged).",
     "C3_derived_at_mu3_zero": "0",
     "varx3_derived_at_mu3_zero": "0"
   }

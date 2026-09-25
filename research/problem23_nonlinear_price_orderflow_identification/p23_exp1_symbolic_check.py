@@ -19,6 +19,14 @@ zero for merely uncorrelated ones) enter the h^3 covariance coefficient. See
 p23_exp4_referee_recheck_symbolic.py for the general-third-moment derivation. The
 outputs of this script were not regenerated.
 
+REFEREE-2 2026-09-25 (second independent referee, minor finding on stale wording): the
+header line "INDEPENDENT symbolic re-derivation" and the emitted string 'this is the
+curvature-blindness claim, checked independently here' were still stale.  The emitted
+string in the code was reworded and results/p23_exp1_symbolic_check.json was regenerated
+by re-running this script; only that one string differs from the earlier output (checked
+with a diff).  The header line is left as written: the check is not independent of the
+note.  The dictionary key 'symmetric_shock_blindness_check' is a legacy name kept unchanged.
+
 Run: python p23_exp1_symbolic_check.py
 """
 import sympy as sp
@@ -122,7 +130,11 @@ def main():
         "symmetric_shock_blindness_check": {
             "note": "setting mu3_r=mu3_f=0 in the derived (not claimed) O(h^3) "
                      "coefficients must annihilate them identically, for ANY p,q -- "
-                     "this is the curvature-blindness claim, checked independently here.",
+                     "this checks the ALGEBRA of the order-h^3 curvature drop-out under independent "
+                     "shocks (the author's own check, not independent of the note; "
+                     "[REFEREE-2 2026-09-25] wording corrected from 'the curvature-blindness claim, "
+                     "checked independently here'; the key name symmetric_shock_blindness_check is a "
+                     "legacy name kept unchanged).",
             "C3_derived_at_mu3_zero": str(sp.simplify(C3_derived.subs({mu3_r: 0, mu3_f: 0}))),
             "varx3_derived_at_mu3_zero": str(sp.simplify(varx3_derived.subs({mu3_r: 0, mu3_f: 0}))),
         },
