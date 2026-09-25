@@ -1,0 +1,30 @@
+{
+ "(0.3,0.0) N=2": {
+  "theta_plus_pred": 0.9457360939943299,
+  "theta_minus_pred": 0.09629687303863722,
+  "n_collusive": 300,
+  "mean_final_theta_collusive": 0.9454452910907188,
+  "sd_final": 0.004738378424979972
+ },
+ "(0.3,0.0) N=6": {
+  "theta_plus_pred": 0.9367906271552674,
+  "theta_minus_pred": 0.10625558140220605,
+  "n_collusive": 300,
+  "mean_final_theta_collusive": 0.9369268681954185,
+  "sd_final": 0.0030579693646106726
+ },
+ "(0.0,0.3) N=2": {
+  "theta_plus_pred": 0.7583598753284925,
+  "theta_minus_pred": 0.18699726752865037,
+  "n_collusive": 292,
+  "mean_final_theta_collusive": 0.7570745774430225,
+  "sd_final": 0.01127916217422889
+ },
+ "(0.0,0.3) N=6": {
+  "theta_plus_pred": 0.7806017590455914,
+  "theta_minus_pred": 0.16637780902848487,
+  "n_collusive": 300,
+  "mean_final_theta_collusive": 0.7808401241558716,
+  "sd_final": 0.008683561410056703
+ }
+}

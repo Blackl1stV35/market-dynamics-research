@@ -1,0 +1,6 @@
+[p29_21] available RAM at start: 606 MB (need 600, floor 150)
+(C_H,C_L)=(0.3,0.0) N=2: predicted theta_+=0.9457  simulated mean final theta (collusive paths, n=300) = 0.9454  sd 0.0047
+(C_H,C_L)=(0.3,0.0) N=6: predicted theta_+=0.9368  simulated mean final theta (collusive paths, n=300) = 0.9369  sd 0.0031
+(C_H,C_L)=(0.0,0.3) N=2: predicted theta_+=0.7584  simulated mean final theta (collusive paths, n=292) = 0.7571  sd 0.0113
+(C_H,C_L)=(0.0,0.3) N=6: predicted theta_+=0.7806  simulated mean final theta (collusive paths, n=300) = 0.7808  sd 0.0087
+wrote D:\mdr-p29\research\problem29_shared_ai_model_critical_fidelity_N\results\21_theta_plus_in_stochastic_recursion.json
