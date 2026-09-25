@@ -1,0 +1,13 @@
+[B] delta=0.0 seed=0 mse=0.4193 (rank-1 floor 0.3792) raw=0.525 fixed=0.124 pca=0.145 cos=[0.9093762354319772, 0.8666354371899397] rot=-150.6 (31s)
+[B] delta=0.0 seed=1 mse=0.3568 (rank-1 floor 0.3504) raw=0.841 fixed=0.115 pca=0.133 cos=[0.9326391586837839, 0.8789503495146702] rot=-47.9 (26s)
+[B] delta=0.0 seed=2 mse=0.3620 (rank-1 floor 0.3594) raw=0.780 fixed=0.172 pca=0.189 cos=[0.9339869703522703, 0.8979733142467266] rot=63.0 (25s)
+[B] delta=0.5 seed=0 mse=0.4188 (rank-1 floor 0.3792) raw=0.532 fixed=0.124 pca=0.145 cos=[0.9094026385882495, 0.865340700102852] rot=-150.3 (26s)
+[B] delta=0.5 seed=1 mse=0.3580 (rank-1 floor 0.3504) raw=0.849 fixed=0.114 pca=0.133 cos=[0.9320436103603602, 0.8789253450443405] rot=-47.4 (25s)
+[B] delta=0.5 seed=2 mse=0.3643 (rank-1 floor 0.3594) raw=0.811 fixed=0.172 pca=0.189 cos=[0.9332252228356589, 0.8971036771272605] rot=61.4 (25s)
+[B] delta=1.0 seed=0 mse=0.4161 (rank-1 floor 0.3792) raw=0.533 fixed=0.123 pca=0.145 cos=[0.9089364375154723, 0.8602594432856517] rot=-150.2 (25s)
+[B] delta=1.0 seed=1 mse=0.3587 (rank-1 floor 0.3504) raw=0.861 fixed=0.114 pca=0.133 cos=[0.931263948701672, 0.8762130744268013] rot=-46.6 (25s)
+[B] delta=1.0 seed=2 mse=0.3734 (rank-1 floor 0.3594) raw=0.738 fixed=0.171 pca=0.189 cos=[0.9301310596222262, 0.8934373650603182] rot=60.8 (25s)
+[B] delta=2.0 seed=0 mse=0.4147 (rank-1 floor 0.3792) raw=0.536 fixed=0.121 pca=0.145 cos=[0.9083745972891794, 0.8551282936760856] rot=-150.6 (25s)
+[B] delta=2.0 seed=1 mse=0.3606 (rank-1 floor 0.3504) raw=0.779 fixed=0.111 pca=0.133 cos=[0.9305802298008784, 0.8547994516433152] rot=-50.0 (25s)
+[B] delta=2.0 seed=2 mse=0.3901 (rank-1 floor 0.3594) raw=0.546 fixed=0.170 pca=0.189 cos=[0.9222417180007915, 0.8843289857705026] rot=65.0 (25s)
+wrote results/p22_exp4_B.json

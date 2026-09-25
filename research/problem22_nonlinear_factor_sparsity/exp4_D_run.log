@@ -1,0 +1,13 @@
+[D] equal N=200 |Q21|med=0.1418 contam med=0.2183
+[D] equal N=500 |Q21|med=0.0921 contam med=0.1391
+[D] equal N=1000 |Q21|med=0.0692 contam med=0.1045
+[D] equal N=2000 |Q21|med=0.0505 contam med=0.0764
+[D] equal N=4000 |Q21|med=0.0388 contam med=0.0583
+[D] equal: fitted exponents |Q21| -0.434, contam -0.440
+[D] distinct N=200 |Q21|med=0.3351 contam med=0.5049
+[D] distinct N=500 |Q21|med=0.1987 contam med=0.2972
+[D] distinct N=1000 |Q21|med=0.1378 contam med=0.2071
+[D] distinct N=2000 |Q21|med=0.0991 contam med=0.1489
+[D] distinct N=4000 |Q21|med=0.0721 contam med=0.1088
+[D] distinct: fitted exponents |Q21| -0.512, contam -0.511
+wrote results/p22_exp4_D.json

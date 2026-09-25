@@ -2,8 +2,15 @@
 Shared simulation utilities for problem 22 (nonlinear/autoencoder analogue of the PCA
 sparse-weak-factor near-sparsity preservation theorem).
 
-DGP: exactly the Wei & Zhang (arXiv:2305.05934) sparse weak factor model,
-specialized to r=2 factors:
+DGP: the Wei & Zhang (arXiv:2305.05934) sparse weak factor model, specialized to r=2
+factors. [Docstring corrected 2026-09-25, referee round: this used to say "exactly". It is
+NOT exactly inside their assumptions: with Sigma_F = I and Uniform[1,2] loadings on both
+factors, Sigma*_Lambda -> (7/3) I, so the eigenvalues of Sigma*_Lambda Sigma_F are tied in
+the limit (their Assumption 3(viii) requires them distinct); at finite N they are separated
+only by the random support overlap, which decays like N^{-1/4}. Their Assumptions 5, 7, 8
+(N^{1-alpha_r}/sqrt(T)->0, N^{3/2-alpha_r}/T->0, sqrt(T) N^{alpha_1-2 alpha_r}->0) are also
+not small on the N,T grids used. See the note, referee-round section and results/
+p22_exp4_algebra.json. No code below was changed.]
 
     X_it = lambda0_i1 * F0_t1 + lambda0_i2 * F0_t2 + e_it,   i=1..N, t=1..T
 

@@ -1,6 +1,9 @@
 # Problem 22 — Does PCA's near-sparsity-preservation theorem for sparse weak factor
-# models have a nonlinear/autoencoder analogue? A gauge-symmetry impossibility result,
-# a self-corrected rescue attempt, and an open residual question
+# models have a nonlinear/autoencoder analogue? A gauge-symmetry non-identification
+# result for the RAW autoencoder readout (not an impossibility for gauge-fixed
+# autoencoder estimators), a self-corrected rescue attempt, and a narrowed open question
+# [title narrowed 2026-09-25, correction C1; was "...gauge-symmetry impossibility result,
+# ... and an open residual question"]
 
 *Branch `attempts/problem22-nonlinear-factor-sparsity` (from `main`, itself continuing
 `survey/area11-financial-ml-theory`). Written 2026-09-24, attacking that survey's
@@ -22,6 +25,165 @@ titled "On the Theory of Deep Autoencoders," by Zhouyu Shen and Dacheng Xiu, Chi
 Booth, dated October 4, 2024 (36 slides) — re-confirmed live via a direct HTTP HEAD
 request as this correction was written, correct domain, real PDF content-type, 548KB;
 see the correction note below for exactly how confident this source should be treated).*
+
+## Independent referee round (2026-09-25)
+
+**Read this section first: it changes what the rest of the note is allowed to claim.**
+
+An independent referee reviewed this note and the branch (reading the code via `git show`,
+with its own fresh numpy code) and returned verdict **MATERIAL_ISSUES**: one material
+finding and six minor ones. The referee's own summary: the core algebra (Theorem 1, Corollary
+1's shear, Lemma 4') is correct; the headline framing was overstated. This round (a) checked
+every finding independently before accepting it, (b) re-ran Experiments 1-3 and added
+Experiment 4 (`research/problem22_nonlinear_factor_sparsity/p22_exp4_referee_round.py`;
+results in `results/p22_exp4_{algebra,A,B,D}.json`; logs `exp4_*_run.log`), (c) re-read the
+cited Wei-Zhang statements from the PDF (arXiv v2 pp. 7, 10-15), (d) corrected the text.
+Every correction is listed with a label C1..C12 in the dated corrections log below, and
+marked inline where the text changed. Where this note now says something is not established,
+it says so in place.
+
+### Findings and how the note now treats each
+
+| # | referee finding (severity) | my independent check | verdict | treatment |
+|---|---|---|---|---|
+| F1 | "Impossibility" / "no rescue survives" refuted for the linear part: post-hoc gauge fixing (SVD of the fitted product) gives exactly PCA's read-out (**material**) | Algebra: PCA's own rank-2 fit put through 25 random `GL(2)` reparametrisations (cond. 1.2-39); SVD-fix recovers PCA loadings to `1.4e-15` (product fix) / `3.9e-15` (projection fix). Trained nets: Exp 2's exact AE re-run on its exact datasets (5 seeds x N=200,500,1500): raw contamination reproduced bit-for-bit (medians 0.711 / 0.788 / 0.816) and the **gauge-fixed contamination is 0.213 / 0.119 / 0.086 against PCA's 0.213 / 0.120 / 0.088**; fixed loading matrix within `4e-4-1.3e-3` (N=200), `3e-4-1.8e-3` (N=500), `7.5e-3-1.5e-2` (N=1500) of PCA's in relative Frobenius distance; bottleneck-span principal-angle cosines `>= 0.998 / 0.999 / 0.962`. Linear-decoder variant (c=0, 3 seeds at each of N=200, 500): raw 0.761 / 0.797, fixed 0.2132 / 0.1175 vs PCA 0.2132 / 0.1182 | **CONFIRMED.** The whole of Exp 2's 0.71-0.82 contamination is a raw-read-out (gauge) effect; the AEs found PCA's subspace | Title, Status, §0 rows 1/2/5/7, new §0 row, new Proposition 5 + projection fix (§6), rewritten open question (§6), new §7.4, §8, §9 all changed. "Impossibility" retracted for AE-based estimators; what stands is non-identification of the raw read-out (C1, C2) |
+| F2 | §0 row 2 / Theorem 3 credit PCA's triangularity to "orthonormality", contradicting Lemma 4'; Theorem 3 listed "Proven" but is a sketch (minor) | Re-read §0 row 2, §5, §6, §9 and Wei-Zhang §2.3 (p.10: "`F'F/T = I_r` and `Λ` being diagonal") | **CONFIRMED** | Theorem 3 demoted to "explanatory synthesis, not proved"; attribution corrected to the pair (`F'F/T=I`, `Λ'Λ` diagonal ordered); §1.1 gloss labelled as the note's own heuristic (C3) |
+| F3 | Corollary 1 called a "direct, exact contradiction of PCA's guarantee" (minor) | Fresh code (N=500): sheared factor sample covariance `[[1.57,-0.72],[-0.72,0.98]]` (population value `[[1.49,-0.70],[-0.70,1.00]]`), `‖cov-I‖_F = 1.17`, loading-column correlation 0.90: the point is outside PCA's feasible set | **CONFIRMED** | Reworded: observationally equivalent, not an output of the PCA estimator, no contradiction of Prop. 3.2 (C4) |
+| F4 | Theorem 1 exact only for an unregularised loss; standardisation layer outside the literal statement; Lemma 2 does not imply "no selection pressure" on the trajectory (minor) | Standardised variant proved (Prop. 1') and checked numerically: fitted values change `2e-15`, unit variances kept, contamination `= abs(s/c)·median λ_1` exactly, at `ρ_z = 0.41-0.72` | **CONFIRMED** in all three parts. GKX regularisation is recalled, NOT checked | §3 scope block added; Lemma 2 scope sharpened; "no selection pressure at every step of training" withdrawn (C5) |
+| F5 | DGP called "exactly" Wei-Zhang but violates Assumption 3(viii) (minor) | Assumption text read from the PDF (p.11): "The eigenvalues of `Σ*_Λ Σ_F` are distinct." With `Σ_F=I` and Uniform[1,2] loadings, `Σ*_Λ → (7/3) I`. **Nuance:** at finite N the normalised Gram matrix is NOT tied: its eigenvalue gap is 1.44 (N=200), 1.03 (500), 0.94 (1000), 0.56 (2000), 0.66 (4000), 0.25 (`10^5`), 0.14 (`10^6`), driven by random support overlap `~2.25 N^{-1/4}`. Distinct-eigenvalue design (weak loadings x1.6), same seeds, T=2000, 8 seeds: `abs(Q_21)` exponent `-0.512` (vs `-0.434` equal design, reproduced bit-identically from Exp 1), contamination exponent `-0.511` vs `-0.440`; both decay, both steeper than the theoretical `-0.3` | **CONFIRMED** (violated in the limit, not at every finite N). **Further, found here, not by the referee:** Assumptions 5, 7, 8 are also not small on the grids used (T=2000: `N^{1-α2}/√T = 0.19-0.62`, increasing with N; `N^{3/2-α2}/T = 0.06-0.87`; `√T N^{α1-2α2} = 9.1 → 3.7`, needs `→0`) | Docstring of `p22_common.py` corrected; DGP no longer called "exact"; decay replication described as a finite-sample illustration outside the theorem's stated regime (C6) |
+| F6 | Back-solved rotation angles in §6 are wrong (minor) | Measured median `abs(λ_1)` on strong-only stocks `= 1.498, 1.489, 1.503` (N=200, 500, 1500); `sinθ = contam/1.496 = 0.347-0.561`, so `θ = 20.3°-34.1°`; the note's `arcsin(0.52..0.84) = 31.3°-57.1°` divided by 1 instead of by 1.5 | **CONFIRMED** | Corrected, and further caveated: even the corrected back-solve assumes a pure rotation, which the measured mixing does not support (C7, C11) |
+| F7 | No real-data section, "dramatic" rests on 5 seeds and an undertrained AE at N=1500, "a fortiori for nonlinear DGPs" unproved (minor) | No real data are used anywhere in this note, so the calendar-continuity / duplicate-row / partial-year / single-observation checks do not apply. Exp 2 at N=1500 has mean MSE 0.1756 vs floor 0.16, but its gauge-fixed read-out is still within `0.002` of PCA's median contamination (0.0861 vs 0.0881), so undertraining does not drive the reported gap; the *gap itself* is the gauge effect (F1) | **CONFIRMED** (wording) | "dramatic", "diverges", "monotonically diverging" removed; the "a fortiori" claim relabelled unproved; 5 seeds per N stated (C9) |
+
+### Further problems found by this round (not in the referee's report)
+
+* **Prior art (C8).** For a linear autoencoder Theorem 1 is known, and the `O(k)` residual
+  symmetry under L2 regularisation (of which Lemma 4', the whitening-constraint version, is an
+  elementary sibling not stated in their paper as far as read) is known too
+  (Kunin-Bloom-Goeva-Seed 2019, arXiv:1901.08168; statements read, proofs not checked).
+* **Exp 3 fit is at the rank-1 floor (C10).** Exp 3's mean MSE is `0.379-0.389` against a
+  strong-factor-only (rank-1) floor of `0.363` (`= σ_e^2 + mean λ_2^2`): those AEs did not
+  fit the weak factor (all 12 runs sit above their dataset's rank-1 floor, by 0.003-0.04), and
+  their bottleneck span is only `0.85-0.93` in principal-angle
+  cosine from PCA's. The reported "whitening residual 0.0012" is identical in all 12 runs
+  because it is the `ddof=1` floor `sqrt(2)/T = 0.00118`, not a measure of penalty tightness.
+* **The Exp 2 mixing is systematic, not random (C11).** In all 15 Exp 2 runs, both
+  standardised bottleneck coordinates load on the strong factor with |correlation|
+  `0.73-0.92` and on the weak factor with `0.37-0.70`, and the sign of (weak loading / strong
+  loading) is opposite in the two coordinates in every run: each coordinate is
+  `≈ cosφ·F_1 ± sinφ·F_2` with `φ` roughly 25°-40°, a symmetric mixture, not an arbitrary
+  point of the orbit. §6's phrase "evidently seed-dependent" is withdrawn. Consistency check
+  of Theorem 1's algebra on the trained nets (not a prediction, since it uses the ex-post
+  correlation matrix with the true factors): reading `Λ_z = Λ_0 M^{-1}` off that observed
+  mixing matrix `M` predicts the raw contamination of all 15 runs to within a factor
+  `0.91-1.15` (it is `≈ median|λ_1| / (2cosφ) ≈ 0.7-0.9`, independent of N).
+* **Bit-identical re-run (C2).** The re-run of Exp 2 reproduces the stored JSON exactly
+  (max difference `0`), on a different torch build than the referee could run. That shows the
+  stored results came from this code; it is a same-code replay, not an independent replication.
+
+### Verification status, stated exactly (C12)
+
+Self-verified by the author; one earlier independent adversarial pass (its documented
+outcome: the two sourcing fixes in the box below; the extent to which it re-derived the
+mathematics is not documented in this note); then **independently refereed once (this round's
+referee, 2026-09-25)**; then this round's author-side re-checks of the referee's findings,
+which have **not themselves been refereed**. The note should not be described as more
+verified than that.
+
+### Not independently checked (the referee's list, plus this round's)
+
+* Referee, not checked: the tanh-decoder AE numbers of Experiments 2-3 (the referee's torch
+  failed under NumPy 2.5; it substituted its own numpy *linear* autoencoder). *Status now:*
+  re-run here with a working torch build (`D:\Python\Python312`: torch 2.13.0+cu130,
+  NumPy 2.4.2) and reproduced bit-for-bit — a same-code replay; no third party has
+  re-implemented the tanh AE.
+* Referee, not checked: the Shen-Xiu source (orphan slide deck, SSRN 5074409 not fetched).
+  *Status now: still not checked.* This round did not re-fetch it.
+* Referee, not checked: Gu-Kelly-Xiu regularisation and architecture details (recalled from
+  memory). *Status now: still not checked;* only the byline was verified here, via Crossref
+  (Shihao Gu, Bryan Kelly, Dacheng Xiu, *J. Econometrics* 222(1), 429-450, 2021, DOI
+  10.1016/j.jeconom.2020.07.009). Every statement in this note about GKX's architecture or
+  training loss is therefore unverified.
+* Referee, not checked: Wei-Zhang proofs beyond the statements read (Lemma 3.5, Lemma A.2,
+  the eigenvector-perturbation mechanism). *Status now: still not re-derived.* This round
+  re-read the statements of Assumptions 1-8, Props. 3.1, 3.2, 3.3, 3.4, Lemma 3.5, Thms. 3.7,
+  3.8 and the identification paragraph on p.7 against the PDF (all consistent with the
+  note's quotations; the note's `+o_p(1)` gloss on Thm. 3.8 needs Assumptions 6 and 8, see C6).
+* Also not checked here: Baldi-Hornik (1989) and Bourlard-Kamp (1988) (credited by Kunin et
+  al.; not read); the proofs in Kunin et al.; whether Wei-Zhang's near-triangularity theorem
+  survives a tied-eigenvalue design (only simulation evidence, which says it does not obviously
+  fail); anything about the nonlinear-DGP case.
+
+**Parts of the branch that remain unrefereed:** all of this round's additions (Prop. 1',
+Prop. 5, Experiment 4, the rewritten claims); Experiment 1's baseline beyond the referee's
+independent reproduction; §1.2 (Shen-Xiu quotations); §8 item 1 (the "a fortiori" claim, which
+nobody has checked).
+
+### Corrections log — 2026-09-25
+
+Each entry says what the note used to say, why it was wrong or overstated, and what it says
+now. Inline markers `[C#]` in the body point here.
+
+* **C1 (F1, material) — headline narrowed.** *Was:* "genuine impossibility result",
+  "Is there ANY way to rescue... **No**", "no rescue survives", title "impossibility result".
+  *Why wrong:* true only of the raw, un-gauge-fixed decoder read-out. For a linear decoder at
+  the global optimum, the SVD of the fitted product returns PCA's `(F̃, Λ̃)` exactly
+  (Proposition 5, proved; checked to `1e-15`), so an autoencoder-*based* estimator with an
+  ex-post normalisation inherits Wei-Zhang's guarantee. *Now:* the result is
+  **non-identification of the raw read-out** (Theorem 1, Corollary 1: the reconstruction loss
+  cannot distinguish a clean read-out from a contaminated one); it is not an impossibility
+  theorem about autoencoder estimators. This **narrows the stated class of the result** from
+  "any autoencoder-based approach" to "raw, un-gauge-fixed read-outs".
+* **C2 (F1 consequence) — Exp 2/3 statistics reinterpreted.** *Was:* the contamination
+  0.71-0.82 and "AE/PCA ratio diverges 3.3x -> 9.3x" presented as evidence that autoencoders
+  destroy sparsity. *Now:* they measure the raw read-out only. After the gauge fix the AE's
+  contamination is PCA's (0.213 / 0.119 / 0.086 vs 0.213 / 0.120 / 0.088), so the "ratio"
+  is a ratio of a gauge-dependent quantity to a gauge-fixed one, and its increase with N
+  (`3.33x, 6.57x, 9.26x`, three values) is PCA's contamination shrinking under a constant AE
+  raw contamination — not the AE getting worse. The re-run is a bit-identical same-code
+  replay (see above).
+* **C3 (F2) — orthonormality attribution; Theorem 3 demoted.** §0 row 2, §1.1 "Mechanism",
+  §5, §9. *Was:* PCA "forced by the eigendecomposition algorithm's orthonormality
+  constraint"; Theorem 3 "Proven". *Now:* orthonormality alone leaves an exact `O(r)`
+  symmetry (Lemma 4', already in §6); the pinning is by `F'F/T=I` AND diagonal ordered
+  `Λ'Λ`; "Theorem 3" is an explanatory synthesis whose proof lives in Wei-Zhang and was not
+  re-derived here.
+* **C4 (F3) — Corollary 1 wording.** *Was:* "direct, exact contradiction of PCA's own
+  guarantee". *Now:* a different, observationally equivalent point outside PCA's feasible set.
+* **C5 (F4) — Theorem 1 scope.** Exact only for an unregularised reconstruction loss (an L2
+  penalty leaves `O(r)`; an L1 penalty leaves signed permutations); Exp 2/3 carry a `1e-4`
+  penalty on `(c,d)`; the standardisation layer is covered by the new Proposition 1'; Lemma 2
+  is about the gradient field, not the trajectory; "no selection pressure at every step"
+  withdrawn.
+* **C6 (F5 + own finding) — DGP vs. Wei-Zhang's assumptions.** *Was:* "exactly the
+  Wei-Zhang model" (code docstring; note §7). *Now:* Assumption 3(viii) fails in the limit
+  (`Σ*_ΛΣ_F → (7/3) I`), and Assumptions 5, 7, 8 are not small on the grids used, so the
+  Exp 1 replication of the decay of `Q_21` is a finite-sample illustration, not a test of the
+  theorem in its stated regime. Both designs (equal and distinct) show decay; exponent
+  `-0.43` (equal) / `-0.51` (distinct) against a theoretical `-0.3`, so the previously
+  stated "consistent with `≍_p`" reading of the `-0.43` remains a reading, not a precision
+  test. Also: the §1.1 paraphrase "Theorem 3.8 gives `λ̃_i = Qλ0_i + o_p(1)`" was loose. The
+  theorem (p.15) is `√T(λ̃_i − Qλ0_i) →_d N(0, Q'^{-1}Φ_iQ^{-1})` under Assumptions 1-6 **and
+  8** (`√T N^{α1-2αr} → 0`, which fails on the grids used: `9.1 → 3.7` at T=2000), and the
+  paraphrase is now stated that way.
+* **C7 (F6) — back-solved angles.** *Was:* `arcsin(0.52..0.84) ≈ 31°-57°`. *Now:*
+  `arcsin(0.52/1.496 .. 0.84/1.496) = 20.3°-34.1°`, labelled illustrative only (see C11).
+* **C8 (own) — prior art.** Kunin et al. 2019 added to §2; Theorem 1 for linear decoders is a
+  known result, as is the `O(k)` residual symmetry under L2 regularisation (Lemma 4' is its
+  whitening-constraint sibling).
+* **C9 (F7) — overreach.** "dramatic", "diverges", "monotonically diverging" removed;
+  the abstract-level phrase "a fortiori for nonlinear DGPs" is labelled unproved and
+  untested; the hand-built one-hidden-layer tanh AE on a linear DGP is stated to say nothing
+  quantitative about deep nonlinear autoencoders.
+* **C10 (own) — Exp 3.** *Was:* Exp 3's `δ=0` column "corroborates Lemma 4'" and the
+  whitening penalty "holds tightly (0.0012)". *Now:* the AEs in Exp 3 are at the rank-1 fit
+  level (MSE 0.379-0.389 vs floor 0.363), the raw contamination there is removed by the gauge
+  fix (from 0.52-0.86 to 0.11-0.17, vs PCA's 0.13-0.19), which is consistent with Lemma 4'
+  but not a test of the exactly-linear whitened optimum; and `0.0012` is the `ddof=1` floor.
+* **C11 (own) — Exp 2 mixing.** *Was:* "the realized rotation angle is evidently
+  seed-dependent". *Now:* in Exp 2 the mixing is a stable symmetric pattern; in Exp 3 the
+  polar rotation angle relative to PCA's axes is fixed by the seed, not by `δ`
+  (`-151°, -48°, 63°` for seeds 0, 1, 2 at `δ=0`; within `±3°` of that at every other `δ`).
+* **C12 — verification wording.** See "Verification status" above.
 
 > **Correction (sourcing, found by independent adversarial verification after this
 > note's first draft — the mathematical content below is unaffected, only two
@@ -68,30 +230,53 @@ see the correction note below for exactly how confident this source should be tr
 >    5074409) — the same qualitative claim, independently sourced, without needing the
 >    slide deck to be taken on faith alone.
 
-**Status: a genuine impossibility result (Theorem 1 / Corollary 1), fully proved and then
-numerically confirmed dramatically (Experiment 2: AE/PCA contamination ratio diverges from
-3.3x to 9.3x as N grows), directly and constructively answering the survey's question in
-the negative (option (b) of this round's brief: a specific DGP and a specific reasonable
-training procedure where strong-into-weak contamination provably does NOT vanish, unlike
-PCA) — plus a rigorous explanation of exactly why PCA itself escapes the same underlying
-symmetry (Theorem 3, a synthesis of the source paper's own eigenvalue-perturbation
-mechanism, and Lemma 2, a zero-gradient-along-the-orbit fact). The attempted "conditional
-rescue" (an original Proposition 4 claiming whitening + an exactly-linear decoder reduces
-the autoencoder verbatim to PCA) was ITSELF WRONG, caught by the very numerical check run
-to validate it (Experiment 3, §6): whitening only narrows the gauge group from `GL(r)` to
-`O(r)`, and `O(r)` remains an exact, unbroken residual symmetry (Lemma 4', proved and
-independently verified), so even an exactly-linear whitened autoencoder shows the SAME
-non-vanishing contamination as the fully unconstrained case (measured `0.52-0.84`, vs.
-PCA's `~0.1-0.2` at comparable N) — no rescue survives. What actually gives PCA its
-guarantee (an eigendecomposition's further diagonalization, not merely a second-moment
-constraint) is stated precisely as the corrected open question (§6, end). No
-forcing: this note's headline finding is a clean, fully negative answer, strengthened
-rather than softened by its own self-correction.*
+**Status (rewritten 2026-09-25 after the independent referee round, correction C1; the
+first-draft status paragraph claimed "a genuine impossibility result ... numerically
+confirmed dramatically ... no rescue survives" and is superseded by this one).**
+
+* **Proved (elementary):** the reconstruction loss of an autoencoder with an affine
+  bottleneck interface is exactly invariant under a `GL(r)` family of reparametrisations
+  (Theorem 1, unregularised loss; scope in §3), so the **raw decoder read-out is not
+  identified** (Corollary 1: a contaminated point with the same loss and non-vanishing
+  strong-into-weak read-out `c0·λ_{i1}`; it is not an output of the PCA estimator and does not
+  contradict Wei-Zhang's Prop. 3.2). For a *linear* autoencoder this is known (Kunin et al.
+  2019, §2 prior-art note).
+* **Proved (new, this round):** a post-hoc normalisation of the SVD type recovers PCA's
+  read-out exactly from any linear-decoder autoencoder at its global optimum (Proposition 5),
+  so **the claim "no autoencoder-based estimator can preserve sparsity" is false, and the
+  first draft's "impossibility" is retracted in that form.** Tested: for the tanh-branch AEs of
+  Experiment 2 the decoder-free projection fix returns PCA's read-out to within a relative
+  Frobenius distance of at most 0.015 in 15/15 runs (contamination 0.213 / 0.119 / 0.086 vs PCA 0.213 / 0.120 / 0.088 at N = 200 / 500 / 1500;
+  §7.4). Experiment 2's raw contamination `0.71-0.82` is a raw-read-out (gauge) effect, not
+  evidence that autoencoders lose the sparse structure.
+* **Correct (first draft, kept):** whitening alone does not restore PCA's read-out, because
+  an exact `O(r)` symmetry survives (Lemma 4', proved; the L2-regularised analogue for
+  linear AEs is known). The first draft's own Proposition 4 ("whitening + linear decoder = PCA") was wrong
+  and is retracted (§6); it was caught by Experiment 3, whose AEs however sat at the rank-1
+  fit level (C10).
+* **Demoted:** "Theorem 3" (why PCA escapes) is an explanatory synthesis, not a proved
+  theorem (C3).
+* **Open (narrowed):** the corrected open question of §6 is now: *for genuinely nonlinear
+  decoders and DGPs, does a gauge-fixed read-out retain near-sparsity, and what is the right
+  read-out when the loading is a function of characteristics (GKX-type conditional
+  autoencoders)?* Not attempted. The former open question (an in-training diagonalisation
+  penalty) is superseded for the linear case by Proposition 5.
+* **Verification:** self-verified, one earlier adversarial sourcing pass, then independently
+  refereed once (MATERIAL_ISSUES, 2026-09-25); this round's corrections are the author's own
+  re-checks and are unrefereed. See the referee-round section for what remains unchecked.
 
 Code: `research/problem22_nonlinear_factor_sparsity/` (`p22_common.py`,
-`p22_exp1_pca_baseline.py`, `p22_exp2_ae_gauge.py`, `p22_exp3_whitening_sweep.py`).
+`p22_exp1_pca_baseline.py`, `p22_exp2_ae_gauge.py`, `p22_exp3_whitening_sweep.py`, and, added
+2026-09-25, `p22_exp4_referee_round.py` with stages `algebra`, `A`, `B`, `D`).
 Every number quoted below is emitted into `research/problem22_nonlinear_factor_sparsity/
-results/*.json` by those scripts; none is hand-transcribed.
+results/*.json` by those scripts. The §7.2-7.3 tables come from those JSON files via
+`p22_make_tables.py` (re-checked against the JSON on 2026-09-25: all entries match); the
+§7.1 table was typed from the Exp 1 JSON (re-checked: one rounding slip, `|Q_21|` at N=2000
+read `0.051`, JSON value `0.0505`, now `0.050`; every other entry matches); the medians/ranges quoted from Experiment 4 (§7.4 and the
+referee-round section) were computed from `results/p22_exp4_*.json` by ad-hoc PowerShell
+summaries and typed into the note by hand (re-checkable from the JSON; not auto-generated).
+The docstring of `p22_common.py` was corrected on 2026-09-25 (C6); no executable line of
+Exp 1-3 was changed.
 
 ---
 
@@ -99,12 +284,13 @@ results/*.json` by those scripts; none is hand-transcribed.
 
 | question | answer |
 |---|---|
-| Does Wei-Zhang's PCA near-sparsity-preservation theorem have a nonlinear/autoencoder analogue for the SAME (linear) sparse-weak-factor DGP? | **No, not unconditionally, and this is a proof, not a literature gap by silence.** Theorem 1: the reconstruction loss of any autoencoder with an affine bottleneck interface (the architecture class both Gu-Kelly-Xiu's conditional autoencoder and Shen-Xiu's disjoint-decoder class belong to) is *exactly* invariant under a whole `GL(2,R)` family of bottleneck reparametrizations, for *any* realized data, at *every* point in parameter space (not just at the optimum). Corollary 1 exhibits an explicit, N-independent, bounded-weight-norm member of this family whose weak-factor loading readout is contaminated by a *fixed, non-vanishing* multiple of the true strong-factor loading, at *exactly* (bit-for-bit, verified to machine precision) the same loss as the well-aligned solution. |
-| Is this a fair comparison, or does it exploit some contrived/unrealistic freedom PCA doesn't actually have? | **It targets exactly the freedom PCA's own estimator does NOT have, and this note traces precisely why.** Wei-Zhang's own Section 2 states the classical factor-rotation indeterminacy explicitly: for *any* bounded invertible `R`, `(F0 R, Λ0(R')^{-1})` is observationally equivalent to `(F0, Λ0)` (page 7, verbatim, quoted in §1 below) — i.e. the raw linear model already has this whole `GL(r)` ambiguity. PCA is not exposed to its worst case because PCA's own estimator is not a free choice within this orbit — it is *forced*, by the eigendecomposition algorithm's orthonormality constraint, to a specific, data/DGP-dependent residual rotation `Q`, whose realized shape is controlled by the *different eigenvalue decay rates* of strong vs. weak factors (Wei-Zhang's own Propositions 3.1–3.2). A generically-trained autoencoder's bottleneck has no analogous external force pinning it down — Theorem 1/Lemma 2 show the loss surface provides *zero* gradient signal to prefer one point on the orbit over another, at every step of training, not only at convergence. |
+| Does Wei-Zhang's PCA near-sparsity-preservation theorem have a nonlinear/autoencoder analogue for the SAME (linear) sparse-weak-factor DGP? | **For the raw (un-gauge-fixed) read-out: no — a proof, not a literature gap by silence. [Narrowed 2026-09-25, C1: this cell originally began "No, not unconditionally". It does NOT say that an autoencoder-based estimator with a post-hoc normalisation cannot preserve sparsity: Proposition 5 shows it can for a linear decoder, and Experiment 4 shows the same read-out for the tanh-branch AEs of Experiment 2.]** Theorem 1 (unregularised loss only; scope in §3): the reconstruction loss of any autoencoder with an affine bottleneck interface (the architecture class both Gu-Kelly-Xiu's conditional autoencoder and Shen-Xiu's disjoint-decoder class belong to) is *exactly* invariant under a whole `GL(2,R)` family of bottleneck reparametrizations, for *any* realized data, at *every* point in parameter space (not just at the optimum). Corollary 1 exhibits an explicit, N-independent, bounded-weight-norm member of this family whose weak-factor loading readout is contaminated by a *fixed, non-vanishing* multiple of the true strong-factor loading, at *exactly* (verified to machine precision, `~2e-15`) the same loss as the well-aligned solution — a point that is not an output of PCA's estimator (its factor covariance is not `I`) and so does not contradict Wei-Zhang's Prop. 3.2 (C4). |
+| Is this a fair comparison, or does it exploit some contrived/unrealistic freedom PCA doesn't actually have? | **It targets exactly the freedom PCA's own estimator does NOT have, and this note traces precisely why.** Wei-Zhang's own Section 2 states the classical factor-rotation indeterminacy explicitly: for *any* bounded invertible `R`, `(F0 R, Λ0(R')^{-1})` is observationally equivalent to `(F0, Λ0)` (page 7, verbatim, quoted in §1 below) — i.e. the raw linear model already has this whole `GL(r)` ambiguity. PCA is not exposed to its worst case because PCA's own estimator is not a free choice within this orbit — it is *pinned* [corrected 2026-09-25, C3; the first draft said "forced by the eigendecomposition algorithm's orthonormality constraint", which Lemma 4' contradicts: orthonormality alone leaves an exact `O(r)` symmetry] by the pair `F'F/T = I_r` AND `Λ'Λ` diagonal with ordered entries, to a specific, data/DGP-dependent residual rotation `Q`, whose realized shape is controlled by the *different eigenvalue decay rates* of strong vs. weak factors (Wei-Zhang's own Propositions 3.1–3.2). A generically-trained autoencoder's bottleneck has no analogous external force pinning it down — Theorem 1/Lemma 2 show the loss is constant along the orbit and that its gradient has zero component along the orbit at every parameter value [C5: the first draft added "at every step of training"; nothing is claimed about the optimiser's trajectory]. A normalisation of the PCA kind can, however, be added to an autoencoder *ex post* (Proposition 5). |
 | Does problem 20's or problem 11's machinery transfer? | **No — different mathematical genus, checked not assumed.** Problem 20's heavy-tailed-DRO impossibility used a two-point contamination/minimax argument on a statistical *radius*; problem 11's extremal-index work is about temporal clustering of exceedances. Neither object appears in this problem, which is an *identification/estimator-selection* question (a symmetry of a loss function), not a tail-statistics or point-process question. The relevant prior art is instead this note's own careful reading of Wei-Zhang's proof mechanism (Propositions 3.1–3.2) and Shen-Xiu's own stated identification-indeterminacy result (their "Feature (Factor) Learning" slide, quoted in §2). |
-| Is there ANY way to rescue a sparsity-preservation-type guarantee for an autoencoder on this DGP? | **No — and this note's own first attempt at a rescue was itself wrong, caught by the numerical check it ran to validate it (§6).** Whitening the bottleneck (`(1/T)Z'Z -> I_r`) does narrow the residual gauge freedom from `GL(r)` down to `O(r)` — but `O(r)` itself is still an *exact*, unbroken residual symmetry of the whitening-constrained least-squares problem (Lemma 4', proved and independently verified numerically to machine precision, §6), so even an EXACTLY LINEAR decoder with whitening enforced does not reduce to PCA — it reduces only to "PCA up to an arbitrary, undetermined rotation," which is exactly as free to badly mix the two factors as the original problem. Experiment 3 confirms this empirically: at `δ=0` (linear decoder, whitening enforced), contamination is `0.52-0.84` — no better than the fully unconstrained case, and nowhere near PCA's `~0.1-0.2` at comparable N. What actually gives PCA its guarantee is an *additional*, non-generic ingredient — literally performing an eigendecomposition (which further pins `O(r)` down to sign flips via distinct, ordered eigenvalues) — not merely constraining second moments. |
-| Does this matter for the actually-used Gu-Kelly-Xiu conditional-autoencoder architecture (a SHARED characteristics-to-loading network, not per-stock free parameters like PCA)? | **Yes, the gauge argument survives parameter sharing.** §3's Remark explicitly checks this: because the `GL(r)` transform acts by post-composition with a single fixed linear map on the OUTPUT of the (shared) loading network, for every stock simultaneously, it can be absorbed into that network's own final affine layer — a standard feature of essentially every practical architecture (including GKX's own beta-network) — so the impossibility is not an artifact of assuming an unrealistically flexible "one free network per stock" architecture. |
-| Numerically confirmed? | **Yes, dramatically, for the baseline replication and the central gauge/contamination test (Experiments 1–2).** Experiment 3 (designed as a rescue-attempt sweep) instead caught and confirmed a real error in this note's own first-drafted rescue claim — see §6's correction — and its `δ=0` column corroborates the corrected Lemma 4' rather than testing the originally-intended question. See §7. |
+| Is there ANY way to rescue a sparsity-preservation-type guarantee for an autoencoder on this DGP? | **Inside training, by whitening alone: no. Ex post, by a gauge fix: YES for a linear decoder (Proposition 5, §6) and, empirically, for the Exp 2 tanh-branch AEs (§7.4). [Corrected 2026-09-25, C1: this cell originally answered an unqualified "No" and its last sentence claimed the only ingredient was an eigendecomposition inside the estimator.]** This note's own first attempt at a rescue was itself wrong, caught by the numerical check it ran to validate it (§6). Whitening the bottleneck (`(1/T)Z'Z -> I_r`) does narrow the residual gauge freedom from `GL(r)` down to `O(r)` — but `O(r)` itself is still an *exact*, unbroken residual symmetry of the whitening-constrained least-squares problem (Lemma 4', proved and independently verified numerically to machine precision, §6), so even an EXACTLY LINEAR decoder with whitening enforced does not reduce to PCA — it reduces only to "PCA up to an arbitrary, undetermined rotation," which is exactly as free to badly mix the two factors as the original problem. Experiment 3 confirms this empirically: at `δ=0` (linear decoder, whitening enforced), contamination is `0.52-0.84` — no better than the fully unconstrained case, and nowhere near PCA's `~0.1-0.2` at comparable N [C10: true of the RAW read-out; those AEs fit only at the rank-1 level (MSE 0.379-0.389 vs a floor of 0.363) and their read-out drops to 0.11-0.17 after the gauge fix]. What actually gives PCA its guarantee is an *additional* normalisation — diagonalising `Λ'Λ` with ordered eigenvalues (which further pins `O(r)` down to sign flips) — not merely constraining second moments; that normalisation can be applied to an autoencoder after training (Proposition 5). |
+| Does this matter for the actually-used Gu-Kelly-Xiu conditional-autoencoder architecture (a SHARED characteristics-to-loading network, not per-stock free parameters like PCA)? | **Yes, the gauge argument survives parameter sharing.** §3's Remark explicitly checks this: because the `GL(r)` transform acts by post-composition with a single fixed linear map on the OUTPUT of the (shared) loading network, for every stock simultaneously, it can be absorbed into that network's own final affine layer — a standard feature of essentially every practical architecture (including GKX's own beta-network) — so the non-identification is not an artifact of assuming an unrealistically flexible "one free network per stock" architecture. [C5: the statement that GKX's architecture has this affine last layer, and that its training loss is unregularised on the transformed layers, is from memory of GKX, not a fresh read; GKX are recalled as using L1/elastic-net penalties, in which case Theorem 1 does not literally cover their loss.] |
+| Numerically confirmed? | **Yes, for the baseline replication (Exp 1: a finite-sample illustration, outside the theorem's stated regime, C6) and for the raw-read-out contamination of Exp 2 (reproduced bit-for-bit in Exp 4, a same-code replay, C2) — but that contamination is entirely a gauge effect: after the gauge fix of §6 the same AEs give 0.213 / 0.119 / 0.086 vs PCA's 0.213 / 0.120 / 0.088.** [Wording corrected 2026-09-25: the first draft said "Yes, dramatically".] Experiment 3 (designed as a rescue-attempt sweep) instead caught a real error in this note's own first-drafted rescue claim — see §6's correction; its `δ=0` column is consistent with Lemma 4' but its AEs are at the rank-1 fit level, so it is weak evidence (C10). See §7. |
+| Can an autoencoder-based estimator preserve near-sparsity if a normalisation is applied after training? [added 2026-09-25, C1] | **Linear decoder at the global optimum: yes, exactly (Proposition 5, proved; checked to `1e-15` over 25 random `GL(2)` reparametrisations).** Tanh-branch decoder of Exp 2 with a decoder-free projection fix: read-out within relative Frobenius distance `<= 0.015` of PCA's in 15/15 runs (§7.4). *Not established:* genuinely nonlinear DGPs; time-varying, characteristic-dependent loadings (GKX-type); Exp 3-type AEs that did not reach the rank-2 fit. |
 
 ---
 
@@ -153,20 +339,26 @@ Q_lk ≍_p N^{αl-αk}   for 1 ≤ k ≤ l ≤ r
 For `r=2` (`α1>α2`, gap `ζ:=α1-α2>0`): `Q_21 ≍_p N^{α2-α1} = N^{-ζ} → 0` (strong-into-weak
 contamination vanishes) while `Q_12 = O_p(1)` (weak-into-strong contamination is *not*
 required to vanish — the theorem only protects the weak factor's own readout). Theorem 3.8
-gives `λ̃_i = Qλ0_i + o_p(1)`, so `λ̃_{i2} = Q_21λ0_{i1} + Q_22λ0_{i2}`, and for `i` off the
-weak support (`λ0_{i2}=0`) this is `Q_21λ0_{i1} → 0` — the sparsity-preservation claim,
-stated precisely.
+[reworded 2026-09-25, correction C6; the first draft wrote "gives `λ̃_i = Qλ0_i + o_p(1)`"]
+states, under Assumptions 1-6 **and 8**, `√T(λ̃_i − Qλ0_i) →_d N(0, Q'^{-1}Φ_iQ^{-1})`
+(paper p.15), so `λ̃_i = Qλ0_i + O_p(T^{-1/2})` and `λ̃_{i2} = Q_21λ0_{i1} + Q_22λ0_{i2} +
+O_p(T^{-1/2})`; for `i` off the weak support (`λ0_{i2}=0`) this is `Q_21λ0_{i1}` up to the
+same error, with `Q_21 → 0` — the sparsity-preservation claim, stated precisely. Assumption
+8 (`√T N^{α1-2αr} → 0`) is not satisfied on the grids of §7 (C6).
 
-**Mechanism (why `Q` is forced near-triangular, not merely observed to be).** `F̃`'s
-orthonormality (`F̃'F̃/T=I_r` *exactly*, by construction of the eigen-decomposition, not
-approximately) combines with Proposition 3.1's *differential* eigenvalue decay rates via a
-standard eigenvector-perturbation argument (the paper's own Lemma 3.5 ties `Q^{-1}` to
-four asymptotically-equivalent rotation matrices `H, H1,...,H4`, all controlled by the
-same rate `γ_NT`): a weaker eigenvector's estimate can only be "pulled toward" a stronger
-eigenvector's direction by an amount inversely related to their eigenvalue gap, which
-scales like `N^{α2-α1}`. This is a genuine, non-trivial fact about *how eigenvectors of a
-random matrix with a specific weak-factor eigenvalue-decay structure behave* — not a fact
-about `GL(r)`-indeterminate linear factor models in general.
+**Mechanism (why `Q` is near-triangular) — [reworded 2026-09-25, correction C3; the
+first draft attributed this to "orthonormality"].** What the paper actually proves is
+Proposition 3.1 (`Ṽ_k ≍_p N^{αk-1}`, Assumptions 1-4), Proposition 3.2 (Assumptions 1-5)
+and Lemma 3.5 (`H_j = H + O_p(γ_NT)`, `j=1,...,4`, with `H_3 = Q^{-1}` and
+`γ_NT = max(N^{α1/2-αr}T^{-1/2}, N^{1-αr}T^{-1}, N^{α1-2αr})`); this note re-checked
+those three statements against the PDF (arXiv v2, pp. 12-14) but did NOT re-derive their
+proofs. The one-sentence gloss this note previously gave ("a weaker eigenvector can only be
+pulled toward a stronger one by an amount inversely related to their eigenvalue gap, which
+scales like `N^{α2-α1}`") is the note's own **heuristic reading, not a statement from the
+paper**. The estimator's defining normalisation is the PAIR `F̃'F̃/T = I_r` AND `Λ̃'Λ̃`
+diagonal with eigenvalues ordered (paper §2.3, quoted above); orthonormality of `F̃` alone
+leaves an exact `O(r)` symmetry (Lemma 4', §6), so it cannot by itself be what forces
+triangularity.
 
 ### 1.2 Shen & Xiu, "Deep Autoencoders for Nonlinear Factor Models" (read via an Oct-2024
 slide deck hosted on co-author Dacheng Xiu's own institutional server, 36 slides, full
@@ -218,6 +410,28 @@ inverse onto the next layer leaves any network's computed function unchanged) ar
 *separately*, well-known facts, decades or years old respectively. Restating either alone
 would not be a new result.
 
+> **Prior art added 2026-09-25 (correction C8; missed in the first draft, found during the
+> referee-round re-check).** For a *linear* autoencoder the whole gauge story of §3 and §6
+> is already in the literature: Kunin, Bloom, Goeva & Seed, "Loss Landscapes of Regularized
+> Linear Autoencoders," ICML 2019 (arXiv:1901.08168; byline confirmed via the arXiv API —
+> Daniel Kunin, Jonathan M. Bloom, Aleksandrina Goeva, Cotton Seed). Their introduction
+> states that the unregularised loss is invariant under `(W1,W2) -> (G W1, W2 G^{-1})`,
+> `G in GL_k(R)` (their eq. 1), that "linear autoencoders learn the subspace spanned by the
+> top principal directions but cannot learn the principal directions themselves," that L2
+> regularisation of encoder and decoder "reduces the symmetry group from `GL_k(R)` to the
+> orthogonal group `O_k(R)`," and (their Theorem 4.2, statement read; proof not checked here)
+> that the critical set of the unregularised loss is `{(W2,W1) = (U_I G^+, G U_I')}` (a
+> `GL`-orbit per principal subspace) while for the L2-sum loss it is an `O_k` orbit, with the
+> principal directions recovered as the *left singular vectors of the decoder*. That last
+> sentence is closely related to (for the regularised loss) the post-hoc gauge fix of
+> Proposition 5 below. Bourlard-Kamp (1988) and
+> Baldi-Hornik (1989) are credited by Kunin et al. with the earlier subspace/critical-point
+> characterisations; those two were NOT read here. So Theorem 1 restricted to a linear
+> decoder is a known fact, and so is the `O(r)` residual symmetry under L2 regularisation
+> (Lemma 4' is the whitening-constraint sibling of that fact, elementary); the parts that are this note's
+> own are the ones listed in the next paragraph (the sparse-weak-factor bridge and the
+> nonlinear/shared-network extension of the argument).
+
 **What is new is the specific bridge, made precise and then pushed to a clean
 construction:** (i) showing that in this exact setting (bottleneck dimension `= r`, DGP
 linear as in Wei-Zhang) the autoencoder's generic reparametrization symmetry
@@ -225,13 +439,16 @@ linear as in Wei-Zhang) the autoencoder's generic reparametrization symmetry
 `(F0 R, Λ0(R')^{-1})` — not merely "a similar-flavored" ambiguity, but the identical
 algebraic object, Corollary 1 below); (ii) rigorously explaining *why* PCA nonetheless
 escapes the bad consequences of an ambiguity it is, in principle, just as exposed to
-(§3: an eigen-perturbation-forced, non-free normalization vs. a training objective with
-literally zero gradient signal along the orbit, Lemma 2); and (iii) constructing an
-explicit, minimal, numerically-verified counterexample achieving an EXACT loss tie with
-non-vanishing, N-independent contamination (Corollary 1) — closing the "is there possibly
-some hidden reason the extra flexibility doesn't actually bite in this specific case"
-question the survey leaves open, rather than re-deriving the general indeterminacy fact
-that motivated the question in the first place.
+(§3: a data-determined, non-free normalization vs. a training objective with zero gradient
+component along the orbit, Lemma 2 [wording changed 2026-09-25, C3/C5; the first draft said
+"an eigen-perturbation-forced, non-free normalization" and "literally zero gradient signal"]);
+and (iii) constructing an explicit, minimal, numerically-verified counterexample achieving
+an EXACT loss tie with non-vanishing, N-independent contamination of the raw read-out
+(Corollary 1) — closing the "is there possibly some hidden reason the extra flexibility
+doesn't actually bite in this specific case" question the survey leaves open, for the raw
+read-out (the hidden reason that does exist is ex-post normalisation, Proposition 5), rather
+than re-deriving the general indeterminacy fact that motivated the question in the first
+place.
 
 ---
 
@@ -269,7 +486,51 @@ composed function's values at the realized data, `L(ρ_R,ϕ_R)=L(ρ,ϕ)` follows
 **Remark (parameter sharing survives, per the verdict table above).** The shared-network
 proof above is the explicit check that Gu-Kelly-Xiu's *actual* conditional-autoencoder
 architecture (one beta-network shared across all `N` stocks, not `N` independent decoders)
-is covered, not just Shen-Xiu's more abstractly-general disjoint-decoder class.
+is covered, not just Shen-Xiu's more abstractly-general disjoint-decoder class. (The
+statement about GKX's architecture, and about "literally every architecture in both source
+papers", is from memory of those papers' model definitions, not from a fresh read of
+them: only their bylines were re-verified — GKX via Crossref, *J. Econometrics* 222(1),
+429-450, 2021, DOI 10.1016/j.jeconom.2020.07.009; see the not-checked list in the
+referee-round section.)
+
+**Scope of Theorem 1, stated exactly [added 2026-09-25, correction C5, after the referee
+noted these limits].**
+
+1. *Unregularised loss only.* `L(ρ_R,ϕ_R) = L(ρ,ϕ)` is a statement about the
+   reconstruction sum of squares. Any weight penalty on the transformed layers breaks it:
+   an L2 penalty on `W_ρ` and `W_φ` reduces the orbit from `GL(r)` to `O(r)` (this is the
+   Kunin et al. observation for linear AEs); an L1 penalty reduces it to signed
+   permutations and explicitly favours sparse weights, which is the very property under
+   discussion. GKX are recalled (NOT re-read) as using L1/elastic-net penalties and early
+   stopping; if so, Theorem 1 does not literally cover their training loss and its
+   relevance to GKX is an untested extrapolation. Experiment 2/3 losses carry a small
+   `1e-4` L2 penalty on the nonlinear branch `(c,d)`, and `d` transforms under `R`, so the
+   exact tie holds there for the reconstruction term and for the linear read-out `b`, up to
+   that small penalty term.
+2. *The per-coordinate standardisation layer of Experiments 2-3 is a nonlinear function
+   of the parameters, outside the literal statement.* It does not destroy the orbit.
+   **Proposition 1' (standardised variant, proved here; not in the first draft).** Let
+   `z_std = D(z - μ)` with `D = diag(1/sd(z_k))` and `C` the sample correlation matrix of
+   `z`. For any `G in GL(r)` with `diag(G C G') = 1`, replace the encoder's final affine map
+   `z -> R z` by `z -> (G D) z`, and the decoder `ϕ_i` by `ϕ_i ∘ G^{-1}`. Then every fitted
+   value is unchanged and the new bottleneck is again per-coordinate standardised.
+   *Proof.* The new centred bottleneck is `G D (z - μ) = G z_std`, whose coordinate
+   variances are `diag(G C G') = 1`, so its standardiser is the identity and the new
+   `z_std'` equals `G z_std`; the new decoder returns `ϕ_i(G^{-1} G z_std) = ϕ_i(z_std)`. ∎
+   The group `{G : diag(GCG')=1}` has
+   dimension `r^2 - r` (for `r=2`: 2). It contains `G = [[c, s],[0, 1]]` with
+   `c^2 + s^2 + 2csρ = 1`, whose inverse has `[G^{-1}]_{12} = -s/c`, so the weak-column
+   read-out of a strong-only stock is `-(s/c) λ_{i1}`: a fixed multiple of the strong
+   loading, for any fixed `s`. Verified numerically with fresh code (Exp 4 `algebra` stage,
+   `results/p22_exp4_algebra.json`, `standardised_orbit`): fitted-value change `~2e-15`,
+   unit coordinate variances kept to `1e-15`, contamination equal to `|s/c|·median λ_1` to
+   all printed digits, at cross-correlation `ρ_z = 0.41-0.72`.
+3. *Lemma 2 (§5) is about the loss's gradient field, not about the optimiser's path.* A
+   zero gradient component along the orbit does not imply zero *drift* of the orbit
+   coordinate under gradient flow or Adam (conserved quantities / imbalance dynamics of
+   factorised models are a separate literature), and does not imply "no selection pressure
+   at every step of training" in the sense the first draft used. The note claims only the
+   loss-surface fact.
 
 ---
 
@@ -292,8 +553,19 @@ induced loading matrix `Λ_R := Λ0 R^{-1}` satisfies, for every stock `i`:*
 *In particular, for `i` on the strong support but off the weak support (`λ0_{i1}≠0,
 λ0_{i2}=0`, a set of size `≍ N^{α1}` under Wei-Zhang's Assumption 2), the weak
 -factor readout is `[Λ_R]_{i2} = c0·λ0_{i1}`, a FIXED (in `N`), non-vanishing multiple of
-the true strong loading, for a fixed weight-bounded `c0` — in direct, exact contradiction
-of PCA's own guarantee (`Q_21 ≍_p N^{-ζ} → 0`) for the identical DGP.*
+the true strong loading, for a fixed weight-bounded `c0`. [Reworded 2026-09-25, correction
+C4: the first draft said "in direct, exact contradiction of PCA's own guarantee
+(`Q_21 ≍_p N^{-ζ} → 0`)". That overstated it. The point `(ρ_R,ϕ_R)` is NOT an output of
+the estimator Wei-Zhang analyse: its factor covariance is `R R' = [[1+c0^2, -c0],[-c0, 1]]`,
+not `I`, and its loading columns are not orthogonal, so it violates both halves of PCA's
+normalisation (`F'F/T = I_r`, `Λ'Λ` diagonal). It shows that the reconstruction loss takes
+the same value at a different, observationally equivalent, contaminated point — i.e. that
+the loss cannot tell the two points apart — and it does not contradict their Proposition
+3.2. Fresh-code check, N=500 and 2000, T=1000, seeds 777500 and 779000, `c0=0.7`
+(`results/p22_exp4_algebra.json`, `shear`): fitted-value difference `1.8e-15`; median
+weak-column read-out on strong-only stocks `1.0751` (N=500) and `1.0491` (N=2000), equal to
+`c0 × median|λ_1|` to all printed digits; `‖cov(F_R) - I‖_F = 1.17 / 1.08`; correlation
+between the two loading columns `0.90 / 0.92`.]*
 
 *Proof.* Direct algebra (verified to machine precision numerically, see below — this is
 the SAME class of check this project's other threads run before trusting hand-derived
@@ -322,28 +594,37 @@ matrix algebra): `Λ_R = Λ0 R^{-1}`, row `i` is `λ0_i' R^{-1} = (λ0_{i1}, λ0
 *exact* and *free*: the loss function places literally no constraint on `c0` beyond the
 network's a priori weight-magnitude bound, which does not need to grow with `N` at all
 (`c0=0.7`, say, works at every `N`). This is the precise sense in which "does the
-autoencoder inherit an analogous near-triangular structure" has a clean NO answer: not
-"the contamination is merely hard to bound," but "the training objective is exactly
-indifferent to it."
+*raw decoder read-out* of the autoencoder inherit an analogous near-triangular structure" has
+a clean NO answer: not "the contamination is merely hard to bound," but "the training
+objective is exactly indifferent to it." [Qualified 2026-09-25, C1: the first draft
+said "does the autoencoder inherit ..." without "raw decoder read-out". An
+autoencoder-based *estimator* that adds a PCA-type normalisation after training does inherit
+PCA's read-out (Proposition 5, §6); the objective's indifference concerns the raw decoder
+only.]
 
 ---
 
 ## 5. Why PCA is different: Theorem 3 (synthesis) and Lemma 2 (no selection pressure)
 
-**Theorem 3 (synthesis, not a new proof of Wei-Zhang's own result — an explicit
-statement of why the mechanism does not transfer).** *PCA's estimator `F̃` is not a free
-choice from the `GL(r)` orbit of §1.1 — it is `√T` times the top-`r` eigenvectors of a
-SPECIFIC matrix `X'X/(NT)`, a deterministic function of the realized data, subject only to
-the ALGORITHM's own orthonormality convention (a normalization of the estimator's output,
-not a researcher's free parameter). Given Proposition 3.1's differential eigenvalue decay
-(`Ṽ_k ≍_p N^{αk-1}`, a DIFFERENT rate for each factor because the factors have different
-strengths), standard eigenvector-perturbation theory forces the realized residual rotation
-`Q := T^{-1}F̃'F0` — which is unavoidable regardless of normalization choice, since even
-`F0` itself is normalized only up to the sparsest-representation convention of Definition
-2.1 — into the specific near-triangular shape of Proposition 3.2. There is no analogous
-force of this kind acting on an autoencoder's bottleneck under plain reconstruction-loss
-training: no eigenvalue-like quantity with a factor-strength-dependent decay rate governs
-which point on the `GL(r)` orbit gradient descent settles near.*
+**"Theorem 3" — DEMOTED 2026-09-25 (correction C3) to an explanatory synthesis, not a
+proved theorem.** *First-draft text, kept for the record and marked as corrected:* "PCA's
+estimator `F̃` ... is subject only to the ALGORITHM's own orthonormality convention ...
+standard eigenvector-perturbation theory forces the realized residual rotation `Q` ... into
+the near-triangular shape of Proposition 3.2." Two problems, both found by the referee:
+(i) it is an unproved sketch ("standard eigenvector-perturbation") of a result whose proof
+lives in another paper (Wei-Zhang Prop. 3.2 / Lemma 3.5), which this note did not re-derive,
+yet it was listed as "Proven" in §9; (ii) it credits *orthonormality* with forcing the
+triangular shape, which §6's own Lemma 4' contradicts (orthonormality alone leaves an exact
+`O(r)` symmetry). **What can be said** (explanatory, not proved here): the PC estimator is
+`√T` times the top-`r` eigenvectors of a specific matrix, i.e. it is the unique (up to signs,
+when the top-`r` eigenvalues are distinct) point of the `GL(r)` orbit satisfying BOTH
+`F̃'F̃/T = I_r` AND `Λ̃'Λ̃` diagonal with ordered entries — a normalisation that is a
+*deterministic function of the data*, not a free choice — and Wei-Zhang show that this
+data-determined point has the near-triangular `Q` (Prop. 3.2), a fact that depends on the
+different eigenvalue orders `Ṽ_k ≍_p N^{αk-1}` (Prop. 3.1). A raw autoencoder read-out has no
+such data-determined normalisation, which is the precise sense in which the two differ;
+Proposition 5 below shows that adding exactly that normalisation ex post recovers PCA's
+read-out for a linear decoder.
 
 **Lemma 2 (zero directional derivative along the orbit — fully rigorous, elementary).**
 *Let `θ=(W_ρ,v_ρ,W_{φ,i},v_{φ,i},...)` be the full parameter vector and let `g(s)` be any
@@ -355,10 +636,15 @@ every infinitesimal-orbit direction, AT EVERY `θ`, not only at a minimizer.*
 *Proof.* Immediate chain rule on the identity established by Theorem 1 (which holds for
 every `θ`, so both sides can be differentiated as functions of `s` at fixed `θ`). ∎*
 
-**What this does and does NOT establish (an explicit, deliberately hedged scope note).**
-Lemma 2 rigorously shows the reconstruction loss alone supplies *zero* gradient signal, at
-every point in parameter space, to prefer any one `GL(r)`-orbit representative over
-another — a strictly stronger and more mechanistic statement than "there merely exist bad
+**What this does and does NOT establish (an explicit, deliberately hedged scope note;
+sharpened 2026-09-25, correction C5).** *Lemma 2 says the loss is constant along the orbit;
+it does not say the optimiser's trajectory has no preferred orbit coordinate.* Under
+gradient flow on a factorised model the orbit coordinate can drift and factorised models have
+conserved "imbalance" quantities; this note did not analyse either, so "no selection
+pressure at every step of training" (first-draft wording of §0 row 2) is withdrawn and the
+sentence below is the whole claim. Lemma 2 rigorously shows the reconstruction loss alone
+supplies *zero* gradient signal, at every point in parameter space, to prefer any one
+`GL(r)`-orbit representative over another — a strictly stronger and more mechanistic statement than "there merely exist bad
 global minima" (Corollary 1 alone would leave open the possibility that some other,
 loss-based force disfavors them in practice). It does **not** rigorously establish that a
 discrete-time, adaptive-learning-rate optimizer (Adam, used in this note's own
@@ -399,6 +685,13 @@ PCA's does — is treated here as a **numerically-tested empirical claim** (Expe
 > directly falsified the original claim rather than merely leaving it untested, and is
 > reported here as a genuine correction, independently re-derived and re-verified below
 > (not just patched over).
+>
+> **[Qualification added 2026-09-25, C10.** The logical refutation of Proposition 4 is Lemma
+> 4' below (a proof), not Experiment 3: Exp 3's AEs were at the rank-1 fit level (MSE
+> `0.379-0.389` vs. a strong-factor-only floor of `0.363`), so it *illustrated* rather than
+> "directly falsified" the claim; "holding tightly (`0.0012`)" means only that the two
+> coordinates' cross-correlation is below the `ddof=1` floor `sqrt(2)/T`. The correction to
+> Proposition 4 itself stands.]
 
 **Lemma 4' (exact residual `O(r)` symmetry under whitening — fully proved).** *Let
 `(ρ,ϕ)` be any autoencoder with bottleneck `z=ρ(x)∈R^r` and an exactly linear decoder
@@ -426,6 +719,54 @@ and a random rotation angle `θ=0.9`, `(ZO)'(ZO)/T = I_2` to machine precision
 symmetry is exact and the whole `O(r)` orbit (not merely a small neighborhood of the
 identity) is available to gradient-based training with zero loss consequence.
 
+**Proposition 5 (post-hoc gauge fixing recovers PCA's read-out exactly; NEW 2026-09-25,
+correction C1 — this is what the referee's material finding amounts to, and it refutes the
+first draft's "no rescue survives" for the linear-decoder case).** *Let `X in R^{N×T}` be
+the (row-centred) data, and let `(Z, B)`, `Z in R^{T×r}`, `B in R^{N×r}`, be ANY pair with
+`B Z'` equal to the best rank-`r` approximation of `X` (Eckart-Young-Mirsky; this is what
+any linear-decoder autoencoder at a global minimum of the unregularised reconstruction loss
+returns, at every point of its `GL(r)` orbit), and assume the `r`-th and `(r+1)`-th singular
+values of `X` differ and the top-`r` singular values are distinct. Write `B Z' = U_r S_r V_r'`
+(SVD) and set `F̂ := √T V_r`, `Λ̂ := U_r S_r/√T`. Then `(F̂, Λ̂)` equals Wei-Zhang's PC
+estimator `(F̃, Λ̃)` up to column signs, for every `(Z,B)` in the orbit; consequently
+`Q̂ = F̂'F^0/T = Q` and every property of PCA's read-out that Wei-Zhang prove (Prop. 3.2 and
+Thm. 3.8 under their assumptions) holds for the gauge-fixed autoencoder read-out.*
+*Proof.* Eckart-Young: the best rank-`r` approximation of `X` is `X_r = U_r S_r V_r'`,
+where `U_r, S_r, V_r` come from the SVD of `X` itself, so `B Z' = X_r` has right singular
+vectors `V_r`, the top-`r` eigenvectors of `X'X`, and `F̂ = √T V_r = F̃` (PC convention:
+`F̃ = √T ×` top-`r` eigenvectors of `X'X/(NT)`). Then `Λ̃ = X F̃/T = X V_r/√T = U_r S_r/√T = Λ̂`
+because `X V_r = U_r S_r`. The `GL(r)` action changes `(Z,B)` but not `B Z'`, hence not
+`(F̂, Λ̂)`. ∎ *Scope, stated exactly:* (i) it is for a **linear decoder at the global
+optimum**; for the tanh-branch decoder of Experiments 2-3 the fitted map is not a rank-`r`
+product and the argument does not apply verbatim — see the "projection fix" below and the
+Experiment 4 results in §7.4; (ii) it presupposes the autoencoder *reaches* the best rank-`r`
+fit, which Experiment 2 shows at `N = 200, 500` and not (fully) at `N = 1500`; (iii) it uses
+a rule (SVD of the fitted product) that is added *after* training — that is the point: the
+note's original question asked for a rescue "inside" training, and the truthful answer is
+that none is needed for identification of the read-out, only a normalisation applied ex post;
+(iv) the AE has bias terms, so it corresponds to PCA on row-centred data, and Wei-Zhang's PC
+estimator is uncentred; for the mean-zero DGP here the difference is small (Exp 4: the
+gauge-fixed read-outs of centred fits are within relative Frobenius distance `3e-4-1.8e-3` of
+the uncentred PCA loadings at N=200, 500); (v) this is closely
+related to, but not the same statement as, what Kunin et al. prove for the L2-regularised linear
+AE (principal directions as left singular vectors of the decoder; §2 prior-art note): theirs is
+about the regularised loss's critical set, this one is an Eckart-Young consequence for the
+unregularised optimum.
+*Fresh-code check* (`p22_exp4_referee_round.py algebra`, `results/p22_exp4_algebra.json`,
+`posthoc_fix_exactness`): PCA's own rank-2 fit on a row-centred `N=500, T=1000` dataset was
+put through 25 random `GL(2)` reparametrisations (condition numbers 1.2 to 39); the SVD of
+the reparametrised product returned PCA's loadings to a maximum relative error `1.4e-15`, and
+the *projection fix* (defined next) to `3.9e-15`.
+
+**Projection fix (decoder-free variant used on the nonlinear-decoder AEs).** From the data
+and the encoder's bottleneck span only (no decoder, no ground truth, no ex-post alignment
+to the true factors): whiten the bottleneck, `Z_w`; take OLS loadings `L = X Z_w/T`; rotate
+by the eigenvectors of `L'L` (decreasing order). If `span(Z_w) = span(F̃)` this equals PCA's
+`(F̃, Λ̃)` exactly (same argument: `Z_w = F̃ O` for an orthogonal `O`, so `L = Λ̃ O` and the
+rotation undoes `O`); if the spans differ the difference is a pure *subspace* error, which is
+gauge-free — so comparing the fixed read-out with PCA's separates "gauge" from "the AE did not
+find PCA's subspace", something Experiments 2-3 as first written could not do.
+
 **What this means for the rescue attempt.** Whitening *is* the right first step — it
 correctly excludes Corollary 1's specific shear construction (`R'R≠I` there) — but it
 is not the *only* step PCA's estimator takes. PCA's normalization is `F̃'F̃/T=I_r`
@@ -436,27 +777,49 @@ symmetric matrix with distinct eigenvalues, is precisely what breaks the residua
 whitening-*penalized* (or even hard-constrained) gradient-based autoencoder fit has no
 analogous force pinning it to a diagonal-covariance-of-loadings representative — Lemma
 2's zero-gradient argument applies recursively to this smaller residual group exactly as
-it did to the original `GL(r)\O(r)` directions, and Experiment 3's `δ=0` column is the
-direct empirical confirmation that this recursion is not merely a theoretical nicety:
-the realized rotation angle is evidently seed-dependent and large enough
-(`arcsin(0.52..0.84) ≈ 31°-57°`, back-solving the contamination formula's
-`sinθ`-type dependence from §4's algebra specialized to `O∈O(2)`) to badly mix both
-factors, at every tested `δ`, including exactly zero nonlinearity.
+it did to the original `GL(r)\O(r)` directions (as a statement about the loss's gradient
+field only; see the C5 scope note in §5). **[Sentence replaced 2026-09-25, corrections C7,
+C10, C11.** The first draft continued: "Experiment 3's `δ=0` column is the direct empirical
+confirmation that this recursion is not merely a theoretical nicety: the realized rotation
+angle is evidently seed-dependent and large enough (`arcsin(0.52..0.84) ≈ 31°-57°`, back-
+solving the contamination formula's `sinθ`-type dependence ...) to badly mix both factors,
+at every tested `δ`." Three things in that were wrong or too strong. (i) *Arithmetic (C7):*
+the contamination statistic is `median|sinθ·λ_1|` and the median strong loading is `1.496`
+(measured), so `sinθ = 0.52/1.496 .. 0.84/1.496 = 0.347 .. 0.561`, i.e. `θ = 20.3° .. 34.1°`,
+not `31°-57°`. (ii) *Interpretation (C10):* Exp 3's AEs did not reach the rank-2 fit (MSE
+`0.379-0.389` against a rank-1 floor of `0.363`; bottleneck-span principal-angle cosines
+`0.85-0.93`), so "a pure rotation of PCA's axes" is not what was fitted and the back-solve is
+illustrative at best; what Experiment 4 does show for these 12 runs is that a gauge fix
+reduces the contamination from `0.52-0.86` to `0.11-0.17`, i.e. most of it was within-span
+mixing, consistent with (not a test of) Lemma 4'. (iii) *"Seed-dependent" (C11):* in Exp 3 the
+polar rotation angle relative to PCA's axes is set by the seed, not by `δ` (`-151°, -48°, 63°`
+for seeds 0, 1, 2, within `±3°` across all four `δ`), which is consistent with an
+initialisation-determined point on the orbit; in Exp 2 the mixing is a stable symmetric
+pattern (§7.4), not a random draw.**
 
-**Revised, corrected open question (replacing the original Conjecture 5).** The
-original question — "does whitening plus a small nonlinear decoder correction retain
-approximate triangularity below some `δ_N=o(N^{-ζ})` threshold" — presupposed a rescue
-that does not exist even at `δ=0`, so it is not the right question to leave open.
-**The corrected open question is:** *does adding an EXPLICIT diagonalization-forcing
-mechanism — e.g. a penalty on the off-diagonal entries of `(1/N)Σ_ib_ib_i'` (the
-loading-side analogue of PCA's `Λ'Λ` diagonal condition), or literally initializing the
-encoder at PCA's own eigenvectors and only fine-tuning small deviations — restore
-near-sparsity preservation, and if so, up to how much genuine decoder nonlinearity?*
-This is **not attempted here** (it requires a new experiment beyond this round's
-scope/compute budget, and a different, more targeted theoretical construction than
-Lemma 4') and is recorded as the genuinely open residue of this problem, honestly
-distinguished from the (now corrected, resolved-in-the-negative) whitening-alone
-question.
+**Revised, corrected open question (replacing the original Conjecture 5) — SUPERSEDED IN
+PART 2026-09-25 (correction C1).** *First-draft text:* the original question — "does whitening
+plus a small nonlinear decoder correction retain approximate triangularity below some
+`δ_N=o(N^{-ζ})` threshold" — presupposed a rescue that does not exist even at `δ=0`, so it was
+replaced by: "does adding an EXPLICIT diagonalization-forcing mechanism — e.g. a penalty on
+the off-diagonal entries of `(1/N)Σ_ib_ib_i'`, or initializing the encoder at PCA's own
+eigenvectors and fine-tuning — restore near-sparsity preservation, and if so, up to how much
+genuine decoder nonlinearity?", declared "not attempted".
+*Status now.* For a **linear decoder** that question is **answered, and trivially**, by
+Proposition 5: the diagonalising normalisation does not have to be forced inside training; the
+SVD of the fitted product applied ex post gives PCA's read-out exactly, at any point of the
+`GL(r)` orbit. (Whether an *in-training* diagonalisation penalty is a useful design is a
+separate, untested engineering question, and Kunin et al. 2019 study the L2 analogue for
+linear AEs.) For the tanh-branch decoders of Experiment 2 the decoder-free projection fix
+gives PCA-like read-outs empirically (§7.4). **What remains genuinely open** (not attempted):
+(a) genuinely *nonlinear* DGPs, where the "loading matrix" is not a fixed matrix, so the
+right ex-post read-out is itself undefined; (b) conditional autoencoders in which the loading
+is a network of time-varying characteristics (GKX-type), where an SVD-of-the-fitted-product
+fix has no obvious analogue and where the training loss may be penalised (Theorem 1 scope,
+C5); (c) whether the gauge-fixed read-out keeps Wei-Zhang's near-triangularity when the
+autoencoder's subspace is only approximately PCA's (Exp 2 at N=1500: cosine 0.96-0.998; Exp 3:
+0.85-0.93, with gauge-fixed contamination still 0.11-0.17); (d) the same questions under a
+design that satisfies Wei-Zhang's Assumptions 3(viii), 5, 7, 8 (C6).
 
 ---
 
@@ -479,7 +842,7 @@ of Proposition 3.2 before trusting anything downstream:
 | 200 | 0.142 | 0.150 | 0.218 |
 | 500 | 0.092 | 0.091 | 0.139 |
 | 1000 | 0.069 | 0.076 | 0.105 |
-| 2000 | 0.051 | 0.061 | 0.076 |
+| 2000 | 0.050 | 0.061 | 0.076 |
 | 4000 | 0.039 | 0.032 | 0.058 |
 
 Fitted decay exponent of `|Q21|` vs. `N` (log-log OLS across the grid): **-0.434**
@@ -493,6 +856,15 @@ happens to also shrink somewhat in this configuration — uninformative either w
 treated as evidence for or against anything. The direct sparsity-preservation diagnostic
 (`λ̃_i2` on strong-only stocks) shrinks monotonically and comparably (fitted exponent
 -0.440). **Baseline replicates; downstream comparisons are trusted.**
+
+> **Scope note added 2026-09-25 (C6).** This is a finite-sample illustration, not a test of
+> Wei-Zhang's theorem in its stated regime: the DGP has `Σ_F = I`, `Σ*_Λ → (7/3) I`, so
+> Assumption 3(viii) fails in the limit (the finite-`N` normalised Gram matrix has eigenvalue
+> gaps 1.44 → 0.66 over the grid, from random support overlap); Assumptions 5, 7 and 8 are
+> not small on the grid (`N^{1-α2}/√T = 0.19 → 0.62`, increasing with `N`; `√T N^{α1-2α2} =
+> 9.1 → 3.7`). Re-running with a design that satisfies 3(viii) (weak loadings x1.6) gives
+> the same qualitative decay with a steeper fitted exponent (`-0.512` vs `-0.434`; §7.4).
+> The re-run of the equal design reproduced this section's table bit-for-bit.
 
 ### 7.2 Experiment 2 — the central test: unconstrained AE gauge/contamination (`p22_exp2_ae_gauge.py`, `results/p22_exp2_ae_gauge.json`)
 
@@ -511,14 +883,19 @@ nonlinear-branch parameters only.
 | 500 | 0.1589 | 0.1198 | 0.1593 | 0.7878 | 0.7396 - 0.8074 | 6.57x |
 | 1500 | 0.1595 | 0.0881 | 0.1756 | 0.8161 | 0.7691 - 0.8454 | 9.26x |
 
-This is a dramatic, clean confirmation, not a marginal one. PCA's contamination shrinks
-monotonically with `N` exactly as in Experiment 1 (0.213 → 0.120 → 0.088). The plain AE's
-contamination does **not** shrink — it stays large across all three `N` and, if anything,
-slightly *increases* (0.71 → 0.79 → 0.82), so the AE/PCA contamination ratio *diverges*
-(3.3x → 6.6x → 9.3x) rather than converging to some fixed constant. For context: true
-weak-factor loadings are `Uniform[1,2]` in magnitude, so an AE contamination level of
-`~0.7-0.85` on stocks with a *true* weak loading of exactly zero is comparable in size to
-genuine signal — sparsity is not merely "leaked a little," it is close to destroyed.
+**[Paragraph reworded 2026-09-25, corrections C2, C9; the first draft called this "a
+dramatic, clean confirmation" and said the ratio "*diverges*" and that "sparsity is ... close
+to destroyed".]** What the table shows: PCA's contamination shrinks with `N` as in Experiment
+1 (0.213 → 0.120 → 0.088). The *raw* AE read-out contamination stays large across all three
+`N` (0.71 → 0.79 → 0.82, five seeds per `N`, ranges above), so the AE/PCA ratio of the two
+rises across these three points (3.3x → 6.6x → 9.3x). That rise is PCA's number shrinking
+under a roughly constant raw AE number; three values do not establish a divergence. For
+context: true weak-factor loadings are `Uniform[1,2]` in magnitude, so a raw contamination of
+`~0.7-0.85` on stocks whose true weak loading is exactly zero is comparable in size to genuine
+signal. **But this is a statement about the raw, arbitrarily-gauged read-out `b_i`, not about
+what the autoencoder has learned:** §7.4 shows that after removing the within-span mixing the
+same 15 trained AEs give 0.213 / 0.119 / 0.086, i.e. PCA's read-out, so "sparsity is close to
+destroyed" is not supported for the autoencoders' fit — only for their raw decoder columns.
 
 Two things are reported candidly rather than smoothed over:
 
@@ -528,9 +905,15 @@ Two things are reported candidly rather than smoothed over:
   `[0.57, 0.87]` at a representative `N=1500` seed — full list in
   `results/p22_exp2_ae_gauge.json`). This is itself informative, not just a nuisance: it
   shows the trained bottleneck is not "cleanly recovering factor 1 and factor 2 but with a
-  contaminated readout" — it is a genuinely mixed/scrambled 2-dimensional representation,
-  exactly the qualitative picture Lemma 2 predicts (nothing in the loss favors landing near
-  a clean, PCA-like alignment over any other point on the orbit).
+  contaminated readout" — it is a genuinely mixed 2-dimensional representation. [Corrected
+  2026-09-25, C11: the first draft called it "scrambled ... exactly the qualitative picture
+  Lemma 2 predicts (nothing in the loss favors landing near a clean, PCA-like alignment over
+  any other point on the orbit)". The stored correlation matrices show the mixing is a
+  *stable symmetric pattern*, not a random point of the orbit: in all 15 runs both coordinates
+  load on the strong factor with |corr| 0.73-0.92 and on the weak factor with 0.37-0.70, with
+  the sign of (weak/strong) opposite in the two coordinates. That is compatible with Lemma 2
+  (which only says the loss is flat along the orbit) but it is initialisation/optimiser
+  structure the note has not analysed; it also means "seed-dependent" is the wrong word.]
 - **The AE's reconstruction fit is close to but not as tight as PCA's, and gets somewhat
   worse (not better) at larger N**: mean MSE 0.1596 (N=200) → 0.1593 (N=500) → 0.1756
   (N=1500), vs. the noise floor `σ_e²=0.16` and PCA's near-exact tracking of it
@@ -538,11 +921,11 @@ Two things are reported candidly rather than smoothed over:
   roughly 15% above the noise floor — plausibly a fixed-epoch-budget undertraining effect
   at the largest, most expensive `N`, not re-tuned per `N` for compute-budget reasons
   (§8). This is flagged honestly: it means the AE comparison at `N=1500` is not perfectly
-  apples-to-apples on fit quality, though undertraining would be expected to add noise to
-  the contamination reading, not to produce the clean, monotonically diverging pattern
-  actually observed — the qualitative conclusion (PCA shrinks, AE does not) is not
-  plausibly an artifact of this gap, but the exact contamination numbers at `N=1500`
-  should be read with this caveat in mind.
+  apples-to-apples on fit quality. [Checked 2026-09-25, C2: at `N=1500` the AE bottleneck span
+  is within principal-angle cosine `0.962-0.998` of PCA's and the gauge-fixed read-out within
+  relative Frobenius distance `0.0075-0.0153` of PCA's; the undertraining costs a percent or
+  two in the read-out, not the difference between 0.09 and 0.82. The raw `N=1500` number is
+  large for the same gauge reason as at `N=200, 500`.]
 
 ### 7.3 Experiment 3 — whitening + nonlinearity-magnitude sweep (`p22_exp3_whitening_sweep.py`, `results/p22_exp3_whitening_sweep.json`)
 
@@ -565,11 +948,22 @@ Three findings, reported exactly as measured:
 
 - **The whitening penalty holds tightly and uniformly** (residual `0.0012` at every
   `δ`, essentially unchanged) — the constraint mechanism itself works as intended.
+  [Clarified 2026-09-25, C10: `0.0012` is identical to four digits in all 12 runs because it
+  is the `ddof=1` floor `sqrt(2)/T = 0.00118` of the standardiser (`diag = (T-1)/T`); it says
+  the cross-correlation of the two coordinates is below that floor (`|zz_corr| < 5e-4` in all
+  12 runs, Exp 4), not that the penalty "held to 0.0012".]
 - **Contamination is large (`0.52-0.86`) and roughly flat across the entire `δ` sweep,
-  including exactly `δ=0`** (pure linear decoder). This is the direct empirical
-  confirmation of Lemma 4': whitening alone, independent of decoder nonlinearity, does
-  not recover anything like PCA's `~0.12-0.18` contamination at comparable `N` (Exp.
-  1-2). The nonlinear-share diagnostic confirms `δ` is doing what it should
+  including exactly `δ=0`** (pure linear decoder). [Reworded 2026-09-25, C10; the first draft
+  called this "the direct empirical confirmation of Lemma 4'".] This is consistent with
+  Lemma 4': whitening alone, independent of decoder nonlinearity, does not give a raw read-out
+  like PCA's `~0.12-0.18` contamination at comparable `N` (Exp. 1-2). It is not a clean test of
+  it, because these AEs did not reach the rank-2 optimum: mean MSE `0.379-0.389` against a
+  strong-factor-only (rank-1) floor of `0.363`, every one of the 12 runs above its own
+  dataset's floor, bottleneck-span principal-angle cosines `0.85-0.93`. After the gauge fix of
+  §6 the same 12 read-outs have contamination `0.11-0.17` (PCA on the same datasets:
+  `0.13-0.19`), so the raw `0.52-0.86` is dominated by within-span mixing (the read-out with
+  the mixing removed is PCA-sized), even though these AEs also capture little of the weak
+  factor's own signal (§7.4). The nonlinear-share diagnostic confirms `δ` is doing what it should
   (`0.000→0.001→0.028→0.200` realized nonlinear variance share as `δ` increases from 0
   to 2) — so the flatness of contamination across this range is a real finding about
   the *linear* (whitening-residual) part of the problem dominating throughout, not an
@@ -579,13 +973,122 @@ Three findings, reported exactly as measured:
   whitening penalty (`λ_wh=80`) evidently trades off against reconstruction accuracy
   within this experiment's fixed epoch budget (1200, not re-tuned per configuration).
   This is flagged honestly as a real limitation of this specific run: it means Exp. 3's
-  absolute numbers are less trustworthy in isolation than Exp. 1-2's. It does **not**
-  undermine the qualitative finding that `δ=0` already fails to approach PCA's
-  contamination level, since (i) the comparison *within* Exp. 3 (across `δ`) is
-  internally fair (fit quality is stable across `δ`, `0.379-0.389`), and (ii) Lemma 4'
-  independently and rigorously proves the exact `O(r)` symmetry outside of any specific
-  training run — the experiment corroborates a proven fact rather than being the sole
-  evidence for it.
+  absolute numbers are less trustworthy in isolation than Exp. 1-2's. [Corrected 2026-09-25,
+  C10: "looser" understates it — the MSE is at or above the rank-1 floor in every run (see
+  above), i.e. these networks never fitted the weak factor. The first draft went on: "It does
+  **not** undermine the qualitative finding that `δ=0` already fails to approach PCA's
+  contamination level". That finding is true only of the raw read-out.] What can be said:
+  (i) the comparison *within* Exp. 3 (across `δ`) is internally fair (fit quality is stable
+  across `δ`, `0.379-0.389`); (ii) Lemma 4' independently and rigorously proves the exact
+  `O(r)` symmetry outside of any specific training run; (iii) Exp. 3 is therefore
+  consistent with, but not a test of, Lemma 4' at the exactly-linear whitened optimum, which
+  no experiment in this note reached.
+
+### 7.4 Experiment 4 — gauge-fixing the trained autoencoders; DGP-versus-assumptions checks (added 2026-09-25, referee round) (`p22_exp4_referee_round.py`; `results/p22_exp4_{algebra,A,B,D}.json`; logs `exp4_*_run.log`)
+
+Run with the system Python (torch 2.13.0+cu130, NumPy 2.4.2; the project venv's torch fails
+under its NumPy 2.5.2), one process at a time, single-threaded, BelowNormal priority. The
+AEs and datasets are exactly Experiment 2's and Experiment 3's (imported, same seeds); what
+is new is the read-out. **Projection fix** (§6): whiten the encoder's bottleneck, take OLS
+loadings of `X` on it, rotate so the loading columns are orthogonal and ordered by norm; it
+uses only `X` and the bottleneck span, no decoder and no ground truth (the true supports are
+used only to score contamination, as in Exp 1-3). For the linear-decoder variant the
+*product fix* (SVD of the fitted `N×T` product) is also reported.
+
+**(A) Exp 2's AEs (tanh-branch decoder), 5 seeds per N, raw vs gauge-fixed.** The raw column
+reproduces the Exp 2 table bit-for-bit (max difference over all 15 runs: `0` in MSE, raw
+contamination and PCA contamination).
+
+| N | AE mse (mean) | raw contam median [range] | **gauge-fixed contam median [range]** | PCA contam median [range] | fixed-vs-PCA rel. Frobenius dist | min principal-angle cosine | `abs(corr)` of the 2 standardised coordinates |
+|---|---|---|---|---|---|---|---|
+| 200 | 0.1596 | 0.7107 [0.6641-0.7642] | **0.2130 [0.1897-0.2529]** | 0.2132 [0.1900-0.2536] | 0.0004-0.0013 | 0.9982 | 0.39-0.43 |
+| 500 | 0.1593 | 0.7878 [0.7396-0.8074] | **0.1193 [0.1068-0.1756]** | 0.1198 [0.1068-0.1756] | 0.0003-0.0018 | 0.9992 | 0.34-0.46 |
+| 1500 | 0.1756 | 0.8161 [0.7691-0.8454] | **0.0861 [0.0818-0.0978]** | 0.0881 [0.0842-0.1002] | 0.0075-0.0153 | 0.9621 | 0.37-0.51 |
+
+Reading: **the autoencoders found PCA's subspace and PCA's read-out; the raw decoder columns
+were merely an arbitrary (here systematically symmetric) basis of it.** The whole of the raw
+`0.71-0.82` is gauge. As a consistency check of Theorem 1's algebra on the trained nets, the
+observed mixing matrix `M` (correlations of the two standardised coordinates with the true
+factors, stored in the Exp 2 JSON) predicts the raw contamination via `Λ_z = Λ_0 M^{-1}`
+to within a factor `0.91-1.15` in all 15 runs (uses ex-post truth; a check, not a prediction).
+
+**(A-lin) Same AE with the nonlinear branch switched off (`c ≡ 0`: exactly linear decoder),
+3 seeds at each of N = 200 and 500.**
+
+| N | AE mse | raw contam median [range] | fixed (projection) | fixed (product SVD) | PCA | product-fix rel. dist to PCA |
+|---|---|---|---|---|---|---|
+| 200 | 0.1589 | 0.7607 [0.7126-0.8152] | 0.2132 | 0.2083 | 0.2132 | 0.0140-0.0276 |
+| 500 | 0.1596 | 0.7966 [0.7759-0.8206] | 0.1175 | 0.1193 | 0.1182 | 0.0009-0.0100 |
+
+The product fix is not exact to `1e-15` here because Adam has not converged exactly to the
+best rank-2 fit (`0.1589` vs PCA's `0.1580` at N=200); Proposition 5 is exact only at the
+optimum, and the residual `1-3%` is the training gap.
+
+**(B) Exp 3's whitened AEs (`N=500, T=1200`, 3 seeds per `δ`).**
+
+| δ | AE mse | rank-1 floor (mean) | raw contam median [range] | **gauge-fixed median [range]** | PCA median [range] | fixed-vs-PCA rel. dist | span cosines (1st / 2nd) |
+|---|---|---|---|---|---|---|---|
+| 0.0 | 0.3794 | 0.3630 | 0.7803 [0.5246-0.8407] | **0.1240 [0.1146-0.1717]** | 0.1451 [0.1328-0.1888] | 0.073-0.099 | 0.909-0.934 / 0.867-0.898 |
+| 0.5 | 0.3804 | 0.3630 | 0.8111 [0.5319-0.8489] | **0.1238 [0.1145-0.1717]** | 0.1451 [0.1328-0.1888] | 0.074-0.099 | 0.909-0.933 / 0.865-0.897 |
+| 1.0 | 0.3827 | 0.3630 | 0.7377 [0.5326-0.8611] | **0.1227 [0.1136-0.1713]** | 0.1451 [0.1328-0.1888] | 0.077-0.101 | 0.909-0.931 / 0.860-0.893 |
+| 2.0 | 0.3885 | 0.3630 | 0.5457 [0.5358-0.7795] | **0.1214 [0.1108-0.1695]** | 0.1451 [0.1328-0.1888] | 0.084-0.103 | 0.908-0.931 / 0.855-0.884 |
+
+(`rank-1 floor` `= σ_e² + mean λ_2²` of each dataset, the MSE of a perfect strong-factor-only
+fit; every one of the 12 AEs is above its own floor.) These AEs did not reach the rank-2
+optimum, which limits what Exp 3 can say (C10); the gauge fix nevertheless brings their
+read-out from `0.52-0.86` to `0.11-0.17`. The two standardised coordinates are uncorrelated
+(`|zz_corr| < 5e-4`), so unlike Exp 2 the residual gauge here is a rotation, as Lemma 4'
+describes; the polar rotation angle relative to PCA's axes is `-151°, -48°, 63°` for seeds
+0, 1, 2 at `δ=0` and within `±3°` of that at every other `δ`.
+
+**(D) PCA decay under a design that satisfies Assumption 3(viii).** T=2000, 8 seeds per N,
+Exp 1's seeds. "Equal": Exp 1's design. "Distinct": weak loadings multiplied by 1.6
+(`Σ*_Λ → diag(7/3, 5.97)`).
+
+| N | `abs(Q_21)` median, equal | contam median, equal | `abs(Q_21)` median, distinct | contam median, distinct |
+|---|---|---|---|---|
+| 200 | 0.142 | 0.218 | 0.335 | 0.505 |
+| 500 | 0.092 | 0.139 | 0.199 | 0.297 |
+| 1000 | 0.069 | 0.105 | 0.138 | 0.207 |
+| 2000 | 0.050 | 0.076 | 0.099 | 0.149 |
+| 4000 | 0.039 | 0.058 | 0.072 | 0.109 |
+| fitted exponent | -0.434 | -0.440 | -0.512 | -0.511 |
+
+The equal-design columns reproduce §7.1 bit-for-bit. Both designs decay, both faster than the
+theoretical `-0.3` (finite-sample, outside Assumptions 5, 7, 8: see below); the design in
+which the weak factor is louder (a smaller ratio between the two leading eigenvalues of
+`X'X/(NT)`) has larger contamination at every N. So the qualitative
+replication of the decay does not depend on the tie in `Σ*_ΛΣ_F`, but the quantitative
+exponent does depend on the design.
+
+**(algebra) fresh-code checks** (`results/p22_exp4_algebra.json`, seeds disjoint from Exp 1-3):
+Corollary 1's shear: fitted-value difference `1.8e-15`, contamination `= c0·median|λ_1|`
+(1.0751 / 1.0491 at N = 500 / 2000), factor covariance `≠ I`. Standardised orbit
+(Proposition 1'): `2e-15`, unit variances, contamination `= |s/c|·median λ_1` (0.705 / 1.410
+at N=500 for `u = (1, t)`, `t` = 0.5 / 1.0, cross-correlation 0.47 / 0.72). Post-hoc fix exactness: `1.4e-15` (product), `3.9e-15`
+(projection) over 25 random `GL(2)` (cond. 1.2-39). `Σ*_{Λ,N}` eigenvalues of the DGP (both
+limits 7/3):
+
+| N | 200 | 500 | 1000 | 2000 | 4000 | 1e5 | 1e6 |
+|---|---|---|---|---|---|---|---|
+| larger eigenvalue | 3.104 | 2.905 | 2.868 | 2.586 | 2.648 | 2.442 | 2.418 |
+| smaller eigenvalue | 1.665 | 1.876 | 1.930 | 2.030 | 1.985 | 2.196 | 2.274 |
+
+| T, N | 2000, 200 | 2000, 500 | 2000, 1000 | 2000, 2000 | 2000, 4000 | 1500, 200 | 1500, 500 | 1500, 1500 |
+|---|---|---|---|---|---|---|---|---|
+| A5: `N^{1-α2}/√T` | 0.19 | 0.27 | 0.35 | 0.47 | 0.62 | 0.21 | 0.31 | 0.48 |
+| A7: `N^{3/2-α2}/T` | 0.06 | 0.13 | 0.25 | 0.47 | 0.87 | 0.08 | 0.18 | 0.48 |
+| A8: `√T N^{α1-2α2}` | 9.1 | 6.9 | 5.6 | 4.6 | 3.7 | 7.9 | 6.0 | 4.3 |
+
+(A5, A7, A8 are Wei-Zhang's Assumptions 5, 7, 8 and each must tend to 0.) Median `|λ_1|` on
+strong-only stocks `= 1.498, 1.489, 1.503` at N = 200, 500, 1500.
+
+**What Experiment 4 does not establish.** One DGP, one `(α1, α2, σ_e)`, `r=2` known and used
+in the fix; the decoder's nonlinear branch in Exp 2 is small (L2-penalised; its variance
+share was not measured here), so the projection fix reads the linear part of an
+almost-linear decoder — this says nothing quantitative about deep nonlinear autoencoders or
+nonlinear DGPs; 5 seeds per N (3 in Exp 3 and A-lin); the AEs are the note's hand-built
+one-hidden-layer networks; no third party has re-implemented them.
 
 ---
 
@@ -594,40 +1097,53 @@ Three findings, reported exactly as measured:
 1. **The DGP is linear; Gu-Kelly-Xiu's own motivating DGP is not.** This note deliberately
    tests the FAVORABLE case for the autoencoder (truth is exactly linear, so the AE class
    is "over-flexible" for the task, if anything) to isolate the estimator-side
-   identification problem from any DGP-side nonlinearity. The impossibility (Theorem 1 /
-   Corollary 1) is a fortiori at least as severe once the true `ϕ*_i` is genuinely
-   nonlinear (a strictly bigger reparametrization group, per Shen-Xiu's own `µ`-diffeomorphism
-   identification result, §1.2) — this a fortiori claim is not separately re-proven here.
-2. **The corrected open question (end of §6) is genuinely open**, not a disguised positive
-   or negative result: whether an EXPLICIT diagonalization-forcing mechanism (beyond mere
-   second-moment whitening) can restore near-sparsity preservation, and under what
-   nonlinearity-smallness condition, was not attempted this round — it requires a
-   different, more targeted construction than Lemma 4' and a fresh experiment, both out of
-   this round's scope/compute budget.
+   identification problem from any DGP-side nonlinearity. [Reworded 2026-09-25, C9: the
+   first draft continued "The impossibility (Theorem 1 / Corollary 1) is a fortiori at least
+   as severe once the true `ϕ*_i` is genuinely nonlinear". The a fortiori claim is **unproved
+   and untested** (a bigger reparametrisation group of the model does not by itself make a
+   gauge-fixed read-out worse, and for a nonlinear DGP the "loading matrix" that the
+   contamination statistic reads is not even defined); Shen-Xiu's `µ`-diffeomorphism
+   statement (§1.2, from an unlisted slide deck) is the only support, and nobody has checked
+   it. The claim is withdrawn as a result and kept as a question.]
+2. **The corrected open question (end of §6) is narrowed, not closed** [rewritten
+   2026-09-25, C1]: for a linear decoder it is answered by Proposition 5 (the normalisation
+   can be applied ex post); what stays open is genuinely nonlinear decoders/DGPs,
+   characteristic-dependent (GKX-type) loadings, in-training penalties, gauge-fixed read-outs
+   when the autoencoder's subspace is only approximately PCA's, and designs that satisfy
+   Wei-Zhang's assumptions (§6 end). None of that was attempted.
 3. **Lemma 2's scope is deliberately narrow** (a rigorous statement about the
    loss-function's gradient field, not an extension to Adam's discrete, adaptive-step
    trajectory) — flagged explicitly in §5 rather than silently assumed. The same caveat
    applies to Lemma 4' (§6): it is a fact about the loss surface, not a claim about which
    `O(r)` element any specific optimizer trajectory converges to (Experiment 3's `δ=0`
-   column tests this empirically rather than assuming it).
-4. **Experiment 3's absolute fit quality is looser than Experiments 1-2's** (mean MSE
-   `0.379-0.389` vs. the `σ_e²=0.16` noise floor, likely a soft-whitening-penalty /
-   fixed-epoch-budget interaction) — flagged in §7.3 rather than hidden; the qualitative
-   `δ=0` finding is corroborated by Lemma 4's independent proof, so this looseness does not
-   change the conclusion, but the exact numbers in that one experiment should be read with
-   this caveat.
+   column is consistent with, but did not test, this; C10).
+4. **Experiment 3's AEs never reached the rank-2 fit** (mean MSE `0.379-0.389`, above the
+   strong-factor-only floor of `0.363`, vs. the `σ_e²=0.16` noise floor; likely a
+   soft-whitening-penalty / fixed-epoch-budget interaction) [strengthened 2026-09-25, C10; the
+   first draft said "looser" and "the qualitative `δ=0` finding is corroborated by Lemma 4's
+   independent proof, so this looseness does not change the conclusion"]. Lemma 4' is proved
+   independently; Exp 3 does not test it at the optimum.
+   4b. **The DGP is outside Wei-Zhang's stated assumptions** (3(viii) in the limit; 5, 7, 8 on
+   the grids used) [C6]; the decay replications are finite-sample illustrations.
+   4c. **Everything about Gu-Kelly-Xiu's architecture and loss, and the Shen-Xiu identification
+   statement, is from memory / an unlisted slide deck and was not verified** (referee-round
+   section).
 5. **The factor-strength gap `ζ=0.3` and noise level `σ_e=0.4` are one configuration.**
    No claim is made that the exact numbers in §7 are robust across all `(α1,α2,σ_e)`
    configurations; only the qualitative pattern (PCA's contamination shrinks with `N`, the
-   plain AE's does not, and whitening alone does not fix this) is the load-bearing
-   empirical claim, and it should be read as such.
+   plain AE's *raw* read-out does not, and whitening alone does not fix the raw read-out —
+   while a post-hoc gauge fix does, §7.4) is the load-bearing empirical claim, and it should
+   be read as such.
 6. **Per this round's standing instruction, no applied bridge was attempted** — this is
    the pure-math phase only. If this thread is revisited, the natural next step is either
-   (a) attacking the corrected open question (end of §6), or (b) checking whether real
+   (a) attacking the narrowed open questions (end of §6), or (b) checking whether real
    conditional-autoencoder asset-pricing implementations (e.g. reproducing a small-scale
-   version of Gu-Kelly-Xiu's own empirical procedure) show large, seed-dependent
-   instability in their OWN characteristic-loading readouts on real data, which would be
-   the applied-relevance analogue of Experiment 2 — not attempted here.
+   version of Gu-Kelly-Xiu's own empirical procedure) show large instability in their OWN
+   raw characteristic-loading readouts on real data (the applied-relevance analogue of
+   Experiment 2's raw read-out, which Experiment 4 shows is a gauge effect in the linear DGP)
+   — not attempted here. No real data are used anywhere in this note, so the calendar /
+   duplicate-row / partial-year / single-observation checks required of real-data sections do
+   not apply; they would, before any such step.
 
 ---
 
@@ -635,12 +1151,24 @@ Three findings, reported exactly as measured:
 
 | Claim | Status |
 |---|---|
-| Theorem 1 (exact gauge invariance of disjoint-decoder / conditional-AE loss under `GL(r)`) | **Proven**, elementary, architecture-general |
-| Corollary 1 (explicit N-independent non-vanishing contamination construction) | **Proven**, verified to machine precision numerically |
-| Theorem 3 (synthesis: why PCA's estimator escapes, via forced eigenvalue-rate-controlled normalization) | **Proven** (a correct, checked synthesis of Wei-Zhang's own Propositions 3.1–3.2; not claimed as these authors' own novel contribution) |
-| Lemma 2 (zero directional derivative of the loss along the `GL(r)` orbit, at every parameter value) | **Proven**, elementary chain-rule consequence of Theorem 1 |
-| Practical claim that trained-in-practice AEs show large, seed-dependent, non-shrinking contamination | **Numerically confirmed, dramatically** (Experiment 2: AE/PCA contamination ratio 3.3x→9.3x as N grows 200→1500) |
-| Original "Proposition 4" (whitening + linear decoder ⇒ exact PCA reduction) | **WRONG — retracted and corrected in §6.** Conflated subspace-uniqueness (Eckart-Young, true) with factorization-uniqueness (false) |
-| Lemma 4' (whitening leaves an exact, unbroken residual `O(r)` gauge symmetry) | **Proven**, elementary, independently re-verified numerically to machine precision; empirically corroborated by Experiment 3's `δ=0` column |
-| Original Conjecture 5 (whitening + small nonlinear decoder ⇒ approximate rescue below a `δ_N=o(N^{-ζ})` threshold) | **Superseded — the presupposed rescue does not hold even at `δ=0`**, so this question is moot as originally posed |
-| Corrected open question (§6 end: does explicit diagonalization-forcing, beyond whitening, restore the property, and up to how much nonlinearity) | **Open — genuinely not attempted**, the honest residue of this round |
+*(Table revised 2026-09-25 after the referee round; changed rows carry their correction label. Status
+words: "proven" = a proof is in this note and was checked by hand and numerically; "known" = also
+in the literature; "not proved here" = relies on a proof in another paper that was not re-derived.)*
+
+| Claim | Status |
+|---|---|
+| Theorem 1 (exact gauge invariance of disjoint-decoder / conditional-AE loss under `GL(r)`) | **Proven**, elementary; **scope: unregularised reconstruction loss, affine bottleneck interface** (C5); for a linear decoder this is **known** (Kunin et al. 2019, C8). Standardised-bottleneck variant: **Proposition 1', proven this round, numerically checked** |
+| Corollary 1 (explicit N-independent non-vanishing contamination construction) | **Proven**, verified to `~2e-15`. It is a point **outside PCA's feasible set**, not a contradiction of Wei-Zhang Prop. 3.2 (C4) |
+| "Theorem 3" (why PCA's estimator escapes) | **Demoted (C3): explanatory synthesis, NOT proved here**; the proof is Wei-Zhang's (Prop. 3.1, 3.2, Lemma 3.5, statements re-read, proofs not re-derived). The first draft's "orthonormality forces it" is wrong (Lemma 4') |
+| Lemma 2 (zero directional derivative of the loss along the `GL(r)` orbit, at every parameter value) | **Proven**, elementary; a statement about the gradient field only — **not** about optimiser drift (C5) |
+| Proposition 5 (post-hoc SVD gauge fix recovers PCA's read-out exactly from any linear-decoder AE at its global optimum) | **Proven (new, C1)**; checked to `1.4e-15`/`3.9e-15` over 25 random `GL(2)`; related to Kunin et al.'s SVD-of-the-decoder statement for L2-regularised LAEs |
+| Practical claim that trained AEs show large non-shrinking contamination | **Reproduced bit-for-bit for the RAW read-out** (Exp 2, C2). **Not** evidence that AEs lose the sparse structure: after the gauge fix the same AEs match PCA (0.213/0.119/0.086 vs 0.213/0.120/0.088). "Dramatic", "diverges", "close to destroyed" withdrawn (C9). Mixing is a stable symmetric pattern, not seed-random (C11) |
+| Empirical: a decoder-free projection fix recovers PCA-like read-out from tanh-branch AEs | **Tested, positive** (Exp 2 AEs, 15/15 runs, rel. dist `<= 0.015`); one linear DGP, `r` known; Exp 3-type AEs (rank-1 fit) still `0.11-0.17` vs PCA `0.13-0.19` but span only 0.85-0.93 |
+| Original "Proposition 4" (whitening + linear decoder ⇒ exact PCA reduction) | **WRONG — retracted and corrected in §6.** Conflated subspace-uniqueness (Eckart-Young, true) with factorization-uniqueness (false) — *note that the factorization is recovered by the ex-post SVD of Proposition 5, not by whitening* |
+| Lemma 4' (whitening leaves an exact, unbroken residual `O(r)` gauge symmetry) | **Proven**, elementary; the `O(k)` symmetry under L2 regularisation of linear AEs is **known** (Kunin et al., C8), this is its whitening-constraint sibling. Exp 3's `δ=0` column is consistent with it but is not a test at the optimum (C10) |
+| Original Conjecture 5 (whitening + small nonlinear decoder ⇒ approximate rescue below a `δ_N=o(N^{-ζ})` threshold) | **Superseded — the presupposed rescue (whitening alone) does not hold even at `δ=0`** |
+| Former corrected open question (does explicit diagonalization-forcing restore the property) | **Answered for linear decoders by Proposition 5 (C1)** — ex post, not in training |
+| Remaining open (§6 end): nonlinear DGPs; characteristic-dependent (GKX-type) loadings; in-training penalties; approximate-subspace gauge fixes; designs satisfying Wei-Zhang's assumptions | **Open — not attempted** |
+| "Impossibility is a fortiori worse for nonlinear DGPs" (§8 item 1, first draft) | **Unproved and untested; withdrawn as a claim (C9)** |
+| Decay of `Q_21`/contamination with N for PCA (Exp 1) | **Finite-sample illustration outside Wei-Zhang's stated regime (C6)**: 3(viii) fails in the limit, 5/7/8 not small on the grid; decay also holds for a design satisfying 3(viii) (exponent -0.51 vs -0.43; theory -0.3) |
+| Everything about GKX's architecture/loss and the Shen-Xiu identification statement | **Unverified** (memory / orphan slide deck); only bylines checked (Crossref, arXiv API) |
