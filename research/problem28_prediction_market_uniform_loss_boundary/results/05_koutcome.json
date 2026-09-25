@@ -1,0 +1,197 @@
+{
+ "K1_exact": {
+  "K=3": {
+   "-tr(A Hess V) - 2V (ambient coordinates, no use of sum p=1)": "0",
+   "A*1 == 0 on the simplex": true,
+   "A*1 == 0 as an ambient identity (expected False)": false
+  },
+  "K=4": {
+   "-tr(A Hess V) - 2V (ambient coordinates, no use of sum p=1)": "0",
+   "A*1 == 0 on the simplex": true,
+   "A*1 == 0 as an ambient identity (expected False)": false
+  },
+  "K=5": {
+   "-tr(A Hess V) - 2V (ambient coordinates, no use of sum p=1)": "0",
+   "A*1 == 0 on the simplex": true,
+   "A*1 == 0 as an ambient identity (expected False)": false
+  },
+  "A_equals_sum_pipj_(ei-ej)(ei-ej)^T on the simplex (K=4)": true,
+  "same as an ambient identity (expected False: needs sum p = 1)": false
+ },
+ "K3_uniqueness_barrier_identities": {
+  "-tr(A Hess h~)/h~ - [(1/4) sum 1/p_i + 3/4]": "0",
+  "(A grad ln h~)_i - (1/2)(1-3p_i) on sum p = 1": [
+   "0",
+   "0",
+   "0"
+  ],
+  "L~ psi - 3 (drift written as (1/2)(1-3p_i))": "0",
+  "min over grid of (1/4) sum 1/p_i + 3/4": 3.0
+ },
+ "K1_concavity_cone_triangle_mismatches_of_20000": 0,
+ "K2_pi_backward_heat_residuals(max)": 0.0,
+ "K2_ladder_pool_uniformity_beta1": [
+  {
+   "s": "0.2",
+   "t": "0.3",
+   "-v^T Hess V v / V": "1.0",
+   "LVR*2(T-t)/V": "1.0"
+  },
+  {
+   "s": "-0.7",
+   "t": "0.6",
+   "-v^T Hess V v / V": "1.0",
+   "LVR*2(T-t)/V": "1.0"
+  },
+  {
+   "s": "1.1",
+   "t": "0.1",
+   "-v^T Hess V v / V": "1.0",
+   "LVR*2(T-t)/V": "1.0"
+  },
+  {
+   "s": "0.0",
+   "t": "0.9",
+   "-v^T Hess V v / V": "1.0",
+   "LVR*2(T-t)/V": "1.0"
+  }
+ ],
+ "K3_concavity_grid": [
+  {
+   "nu": "delta_c1",
+   "beta": 1.0,
+   "max_eig_over_grid": 5.551115123171541e-09,
+   "n_grid_pts": 136,
+   "n_points_with_positive_eig": 0,
+   "worst_point": [
+    0.378,
+    0.03
+   ],
+   "V_near_vertices": {
+    "e1(p1->1)": 0.014459743026917419,
+    "e2(p2->1)": 0.006340193240640262,
+    "e3(p3->1)": 0.006340193240640256,
+    "e2 sym path": 0.0017771903469271304
+   }
+  },
+  {
+   "nu": "delta_c1+c2",
+   "beta": 1.0,
+   "max_eig_over_grid": -0.9580042754383715,
+   "n_grid_pts": 136,
+   "n_points_with_positive_eig": 0,
+   "worst_point": [
+    0.494,
+    0.03
+   ],
+   "V_near_vertices": {
+    "e1(p1->1)": 0.020799936267557675,
+    "e2(p2->1)": 0.012680386481280524,
+    "e3(p3->1)": 0.018187251786427508,
+    "e2 sym path": 0.0035543806938544407
+   }
+  },
+  {
+   "nu": "delta_mid",
+   "beta": 1.0,
+   "max_eig_over_grid": 0.5560446444594089,
+   "n_grid_pts": 136,
+   "n_points_with_positive_eig": 15,
+   "worst_point": [
+    0.03,
+    0.9
+   ],
+   "V_near_vertices": {
+    "e1(p1->1)": 0.009684865982443041,
+    "e2(p2->1)": 0.3989422804014327,
+    "e3(p3->1)": 0.008722310124342193,
+    "e2 sym path": 0.3989422804014327
+   }
+  },
+  {
+   "nu": "gauss_1.0",
+   "beta": 1.0,
+   "max_eig_over_grid": -0.20722701665795928,
+   "n_grid_pts": 136,
+   "n_points_with_positive_eig": 0,
+   "worst_point": [
+    0.20400000000000001,
+    0.6100000000000001
+   ],
+   "V_near_vertices": {
+    "e1(p1->1)": 0.010405513833929741,
+    "e2(p2->1)": 0.13093230910224582,
+    "e3(p3->1)": 0.009095440155015271,
+    "e2 sym path": 0.11600117080491558
+   }
+  },
+  {
+   "nu": "gauss_0.3",
+   "beta": 1.0,
+   "max_eig_over_grid": -0.045269055506773404,
+   "n_grid_pts": 136,
+   "n_points_with_positive_eig": 0,
+   "worst_point": [
+    0.494,
+    0.03
+   ],
+   "V_near_vertices": {
+    "e1(p1->1)": 0.009749037003183214,
+    "e2(p2->1)": 0.3019567528381701,
+    "e3(p3->1)": 0.008755667975474809,
+    "e2 sym path": 0.2839118968227904
+   }
+  },
+  {
+   "nu": "cauchy1",
+   "beta": 1.0,
+   "max_eig_over_grid": 0.47941153305409034,
+   "n_grid_pts": 136,
+   "n_points_with_positive_eig": 75,
+   "worst_point": [
+    0.552,
+    0.03
+   ],
+   "V_near_vertices": {
+    "e1(p1->1)": 0.01961837619003959,
+    "e2(p2->1)": 0.10041015284627358,
+    "e3(p3->1)": 0.016096182807990665,
+    "e2 sym path": 0.0895542468858695
+   }
+  },
+  {
+   "nu": "delta_c1+c2",
+   "beta": 2.0,
+   "max_eig_over_grid": 47148.46534285102,
+   "n_grid_pts": 136,
+   "n_points_with_positive_eig": 136,
+   "worst_point": [
+    0.494,
+    0.03
+   ],
+   "V_near_vertices": {
+    "e1(p1->1)": 0.13759645887781613,
+    "e2(p2->1)": 0.004405724080421407,
+    "e3(p3->1)": 0.16088368736059933,
+    "e2 sym path": 0.0010801859349256627
+   }
+  },
+  {
+   "nu": "gauss_1.0",
+   "beta": 2.0,
+   "max_eig_over_grid": 23574.267808640427,
+   "n_grid_pts": 136,
+   "n_points_with_positive_eig": 135,
+   "worst_point": [
+    0.494,
+    0.03
+   ],
+   "V_near_vertices": {
+    "e1(p1->1)": 0.0688349155466416,
+    "e2(p2->1)": 0.045491643962786404,
+    "e3(p3->1)": 0.08045789256618376,
+    "e2 sym path": 0.03525307048708346
+   }
+  }
+ ]
+}

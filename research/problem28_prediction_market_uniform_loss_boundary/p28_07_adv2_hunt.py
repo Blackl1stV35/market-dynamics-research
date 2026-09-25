@@ -107,17 +107,16 @@ for d in (mp.mpf("0.1"), mp.mpf("0.02")):
     for y in [mp.mpf(s) for s in ("1e-6", "1e-3", "0.05", "0.3", "0.5", "0.8", "0.999")]:
         r = -G2(y) * mp.diff(Vd, y, 2) / Vd(y)
         worst = max(worst, r)
-    # energy near 0: E(eps) = int_eps^{1/2} (V')^2 dp, computed in s = ln p, decade by decade (V'^2 p is the s-integrand)
+    # Energy finiteness cannot be seen from partial sums (they converge like eps^d ln^(2+2d): for d=0.1 the remainder is still ~700 at eps=1e-16).
+    # Instead test the ASYMPTOTIC FORM  V'^2 ~ C p^(d-1) ln(1/p)^(2+2d)  (integrable at 0 for every d>0):  r(p) = V'^2 p^(1-d) / ln(1/p)^(2+2d) -> const.
+    mp.mp.dps = 150
     dV = lambda y, d=d: mp.diff(Vd, y, 1)
-    def E(eps):
-        tot = mp.mpf(0)
-        lo = mp.log(eps)
-        edges = [lo + k * mp.log(10) for k in range(int(mp.floor((mp.log(mp.mpf(1) / 2) - lo) / mp.log(10))) + 1)] + [mp.log(mp.mpf(1) / 2)]
-        for a_, b_ in zip(edges[:-1], edges[1:]):
-            tot += mp.quad(lambda s_: dV(mp.exp(s_)) ** 2 * mp.exp(s_), [a_, b_])
-        return tot
-    en = [mp.nstr(E(eps), 8) for eps in (mp.mpf("1e-4"), mp.mpf("1e-8"), mp.mpf("1e-12"), mp.mpf("1e-16"))]
-    H3.append({"d": mp.nstr(d, 3), "max_rho_on_points": mp.nstr(worst, 8), "bound (1+d)/4": mp.nstr((1 + d) / 4, 8), "energy_E(eps)_for_eps=1e-4,1e-8,1e-12,1e-16": en})
+    en = []
+    for e_ in (6, 12, 24, 48):
+        y = mp.mpf(10) ** (-e_)
+        en.append(mp.nstr(dV(y) ** 2 * y ** (1 - d) / mp.log(1 / y) ** (2 + 2 * d), 8))
+    mp.mp.dps = 40
+    H3.append({"d": mp.nstr(d, 3), "max_rho_on_points": mp.nstr(worst, 8), "bound (1+d)/4": mp.nstr((1 + d) / 4, 8), "r(p)=V'^2 p^(1-d)/ln^(2+2d)(1/p) at p=1e-6,1e-12,1e-24,1e-48": en})
 OUT["H3_sine_profile_psi^(1+d)"] = H3
 
 # ---------------------------------------------------------------- H4  K=3 WF random concave pools
@@ -154,6 +153,32 @@ while tested < 40:
         rows.append(float(rho))
 OUT["H4_K3_WF_random_concave_pools_sup_rho_min/median/max(claim>=2)"] = [float(np.min(rows)), float(np.median(rows)), float(np.max(rows))]
 OUT["H4_n_concave_pools_tested"] = len(rows)
+
+# ---------------------------------------------------------------- H4b  the 'equality iff' clause FAILS for K=3 (rho = 2 attained by NON-uniform concave pools)
+# V = 1 - sum p_i^2 - eps p1 p2 p3:  -tr(A Hess V) = 2 V - 4 eps p1p2p3 <= 2V  (since -tr(A Hess h) = 6h),  so rho(V) <= 2, and rho >= 2 from the edges.
+hh = p1 * p2 * p3
+H4b = []
+for eps in (0.2, 0.5, 1.0):
+    Vb = 1 - (p1 ** 2 + p2 ** 2 + p3 ** 2) - eps * hh
+    Hb = sp.hessian(Vb, P3)
+    trb = sum(Amat[i, j] * Hb[i, j] for i in range(3) for j in range(3))
+    fVb = sp.lambdify(P3, Vb, "numpy"); fRb = sp.lambdify(P3, -trb, "numpy"); fHb = sp.lambdify(P3, Hb, "numpy")
+    concave, rho_all, rho_int, nonneg = True, -np.inf, -np.inf, True
+    Pm = np.eye(3) - np.ones((3, 3)) / 3
+    for a in np.linspace(0, 1, 61):
+        for b in np.linspace(0, 1, 61):
+            if a + b > 1 + 1e-12: continue
+            c = max(0.0, 1 - a - b)
+            ev = np.linalg.eigvalsh(Pm @ np.array(fHb(a, b, c), dtype=float) @ Pm)
+            if ev.max() > 1e-9: concave = False
+            v = fVb(a, b, c)
+            if v < -1e-12: nonneg = False
+            if v > 1e-6:
+                r = fRb(a, b, c) / v
+                rho_all = max(rho_all, r)
+                if min(a, b, c) > 1e-3: rho_int = max(rho_int, r)
+    H4b.append({"eps": eps, "concave_on_grid": concave, "V_nonneg": nonneg, "sup_rho_over_closed_simplex": float(rho_all), "sup_rho_over_interior_points(min p_i>1e-3)": float(rho_int)})
+OUT["H4b_K3_nonuniform_concave_pools_with_rho_equal_2"] = H4b
 
 # ---------------------------------------------------------------- H5  discrete Dirichlet spectrum of  -tr(A Hess .)  on the K=3 simplex
 # Independent numerical check of the number that Theorem K3' relies on qualitatively: the Dirichlet problem -tr(A Hess U) = b U, U=0 on the boundary,

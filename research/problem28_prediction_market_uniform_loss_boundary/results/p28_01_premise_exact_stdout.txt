@@ -142,5 +142,9 @@
  "E_Va_prime_over_V": "(-a + p)/(p**2 - p)",
  "F_Thm13_G_squared_from_Va": "p**4 - 2*p**3 + p**2",
  "G_X_of_Va_limit_p_to_0_for_a=3/10": "oo",
- "G_X_of_CPMM_limit_p_to_0": "oo"
+ "G_X_of_CPMM_limit_p_to_0": "oo",
+ "H_X_of_Va(unsimplified)": "p**a*(1 - p)**(1 - a) + (1 - p)*(a*p**a*(1 - p)**(1 - a)/p + p**a*(1 - p)**(1 - a)*(a - 1)/(1 - p))",
+ "H_Y_of_Va(unsimplified)": "-p*(a*p**a*(1 - p)**(1 - a)/p + p**a*(1 - p)**(1 - a)*(a - 1)/(1 - p)) + p**a*(1 - p)**(1 - a)",
+ "H_invariant_is_x^a y^(1-a)=a^a(1-a)^(1-a)": "verified to 1e-50 at (a,p)=(3/10,1/7),(1/5,2/5),(1/2,9/10)",
+ "H_Assumption5_curvature_term": "a*(a - 1)/(x**2*y**2)"
 }

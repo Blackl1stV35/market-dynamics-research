@@ -23,33 +23,49 @@ here = os.path.dirname(os.path.abspath(__file__))
 os.makedirs(os.path.join(here, "results"), exist_ok=True)
 OUT = {}
 
-def kappa(name, x):
-    p, q = expit(x), expit(-x)
-    if name == "logistic": return np.ones_like(x)
-    if name == "WF": return p * q
-    if name == "abs_BM": return (p * q) ** 2
-    if name == "gauss":
-        m = np.minimum(p, q)
-        return (p * q) ** 2 / norm.pdf(ndtri(m)) ** 2
-    if name == "sine":
-        m = np.minimum(p, q)
-        return (p * q) ** 2 * np.pi ** 2 / np.sin(np.pi * m) ** 2
-    if name == "mixed_edge": return q
-    if name == "mixed_attained": return q * q + 20 * p * q
-    if name == "nonsym_HH": return 1.0 / (1 + 0.5 * p) ** 2
-    if name == "osc_HH": return 1.0 / (1.5 + 0.5 * np.sin(x)) ** 2
-    raise ValueError(name)
+# Profiles: (left end type, right end type, w(p,q) = 1/G^2), H = Hardy-type end (int p w = inf), R = regular end (int p w < inf).
+# END-ADAPTED COORDINATE (the first version of this script used the logit coordinate for every profile; that is ill-conditioned when an end is regular:
+# stiffness entries ~1e19 against mass weights ~1, so the smallest eigenvalue was lost in round-off and came out NEGATIVE for abs_BM, WF, mixed_*.
+# Those numbers were caught by a sanity check (Rayleigh quotients cannot be negative) and discarded).
+#   (H,H): x = logit p, dp = pq dx;   (H,R): t = ln p, dp = p dt, grid up to t=0 (p=1, Dirichlet);   (R,R): t = p.
+def _pdf(z): return np.exp(-z * z / 2) / np.sqrt(2 * np.pi)
+PROFILES = {
+    "abs_BM": ("R", "R", lambda p, q, x: np.ones_like(p)),
+    "WF": ("R", "R", lambda p, q, x: 1.0 / (p * q)),
+    "logistic": ("H", "H", lambda p, q, x: 1.0 / (p * q) ** 2),
+    "gauss": ("H", "H", lambda p, q, x: 1.0 / _pdf(ndtri(np.minimum(p, q))) ** 2),
+    "sine": ("H", "H", lambda p, q, x: np.pi ** 2 / np.sin(np.pi * np.minimum(p, q)) ** 2),
+    "mixed_edge": ("H", "R", lambda p, q, x: 1.0 / (p * p * q)),
+    "mixed_attained": ("H", "R", lambda p, q, x: 1.0 / p ** 2 + 20.0 / (p * q)),
+    "nonsym_HH": ("H", "H", lambda p, q, x: 1.0 / (p * q * (1 + 0.5 * p)) ** 2),
+    "osc_HH": ("H", "H", lambda p, q, x: 1.0 / (p * q * (1.5 + 0.5 * np.sin(x))) ** 2),
+}
 
 def lam_min(name, X, h, k=1):
-    x = np.arange(-X, X + h / 2, h)
-    n = len(x)
-    xm = 0.5 * (x[:-1] + x[1:])                       # element midpoints
-    c = 1.0 / (expit(xm) * expit(-xm))               # stiffness coefficient 1/(pq)
-    # interior nodes 1..n-2 (Dirichlet ends)
+    ltype, rtype, wfun = PROFILES[name]
+    if (ltype, rtype) == ("H", "H"):
+        t = np.arange(-X, X + h / 2, h); x = t
+        p, q = expit(t), expit(-t); m = lambda pp, qq: pp * qq
+    elif (ltype, rtype) == ("H", "R"):
+        t = np.arange(-X, 0.0 + h / 2, h); x = np.log(np.maximum(np.exp(t), 1e-300))
+        p = np.exp(t); q = -np.expm1(t); m = lambda pp, qq: pp
+        q[-1] = 0.0                                           # node t=0 is p=1 (Dirichlet, not used as interior)
+    else:
+        n_el = int(round(1.0 / h)); t = np.linspace(0.0, 1.0, n_el + 1); x = t
+        p = t; q = 1 - t; h = t[1] - t[0]; m = lambda pp, qq: np.ones_like(pp)
+    n = len(t)
+    tm = 0.5 * (t[:-1] + t[1:])
+    if (ltype, rtype) == ("H", "H"):
+        pm, qm = expit(tm), expit(-tm)
+    elif (ltype, rtype) == ("H", "R"):
+        pm, qm = np.exp(tm), -np.expm1(tm)
+    else:
+        pm, qm = tm, 1 - tm
+    c = 1.0 / m(pm, qm)                                       # stiffness coefficient 1/m at element midpoints
     diag_K = (c[:-1] + c[1:]) / h
     off_K = -c[1:-1] / h
-    Mw = kappa(name, x) / (expit(x) * expit(-x))     # lumped mass weight kappa/(pq)
-    D = Mw[1:-1] * h
+    pi_, qi_ = p[1:-1], q[1:-1]
+    D = wfun(pi_, qi_, x[1:-1]) * m(pi_, qi_) * h             # lumped mass  w m h  at interior nodes
     Dm = 1.0 / np.sqrt(D)
     d = diag_K * Dm * Dm
     e = off_K * Dm[:-1] * Dm[1:]
@@ -66,18 +82,21 @@ OUT["logistic_lambda1_vs_formula"] = rows
 
 # ---------------------------------------------------------------- (1)/(4) all profiles at X=45 (same X as the Riccati run)
 tab = {}
-for name in ["abs_BM", "WF", "logistic", "gauss", "sine", "mixed_edge", "mixed_attained", "nonsym_HH", "osc_HH"]:
+for name in list(PROFILES):
     vals = []
-    for h in (0.05, 0.025):
+    reg = PROFILES[name][:2] == ("R", "R")
+    for h in ((1 / 400, 1 / 800) if reg else (0.05, 0.025)):
         w, _, _ = lam_min(name, 45.0, h)
         vals.append(float(w[0]))
     # X-dependence: lambda_1(X) for X=30,45,60 (attained cases converge fast, edge cases like 1/X^2)
     byX = {}
     for X in (30.0, 45.0, 60.0):
-        w, _, _ = lam_min(name, X, 0.05)
+        w, _, _ = lam_min(name, X, 1 / 400 if reg else 0.05)
         byX[str(X)] = float(w[0])
     tab[name] = {"lambda1_X45_h0.05_h0.025": vals, "lambda1_by_X(h=0.05)": byX}
 OUT["lambda1_profiles"] = tab
+for nm, rec in tab.items():
+    assert all(v > 0 for v in rec['lambda1_X45_h0.05_h0.025']), ('negative Rayleigh eigenvalue => round-off failure', nm, rec)
 
 # ---------------------------------------------------------------- (3) Gaussian score: spectrum n+1 and eigenfunction
 w, xs, vecs = lam_min("gauss", 14.0, 0.02, k=6)

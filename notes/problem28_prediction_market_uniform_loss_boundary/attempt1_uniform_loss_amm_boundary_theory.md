@@ -248,6 +248,7 @@ Take `S` Brownian motion (`sigma = 1`), thresholds `c_1 < ... < c_{K-1}`, `pi_j(
    (`c_ij` all equal, `V = 1 - sum p_i^2`, `b = 2`, the survey's test case) is imposed. `K = 2` recovers `V = 2p(1-p)`, `b = 2`.
 3. On an edge `{p_k = 0, k != i,j}`, `A = p_i p_j (e_i-e_j)(e_i-e_j)^T`, so `tr(A Hess V) = t(1-t) V_e''` with `V_e(t)` the trace: the edge problem is the 1-D Wright-Fisher problem (regular ends), for which Theorem 2(a) holds. Hence for every concave `V in C^2(closed simplex)`, `V > 0` inside, with a not-identically-zero edge trace,
    `sup_{interior} (-tr(A Hess V)/V) >= 2`, equality attained by `1 - sum p_i^2` and by every `sum c_ij p_i p_j`. (`V_e` concave, `>= 0`, zero at both ends, not `0`, hence positive inside.) Random concave `C^2` pools (script 07 H4) all have `rho >= 2`.
+   **The "equality iff" clause of Theorem 2(a) does not transfer to `K = 3`:** `V = 1 - sum p_i^2 - eps p_1p_2p_3` (small `eps`) is concave and NOT uniform, yet `rho(V) = 2`: since `-tr(A Hess (p_1p_2p_3)) = 6 p_1p_2p_3`, `-tr(A Hess V) = 2V - 4 eps p_1p_2p_3 <= 2V`, so `rho <= 2`, and `rho >= 2` from the edges (where `p_1p_2p_3 = 0`). So for `K >= 3` uniform pools are minimax-optimal but the optimiser set is strictly larger than the uniform set (script 07, H4b).
 4. **Theorem K3' (K = 3, classification; proved, POST-FREEZE addition).** Let `V in C^2(closed triangle)` be concave, `V > 0` in the interior, `V(e_k) = 0`, and `-tr(A Hess V) = b V` in the interior for some `b > 0`. Then `b = 2` and `V = sum_{i<j} c_ij p_i p_j` with `c_ij >= 0` (not all 0) and `sqrt(c_ij)` obeying the triangle inequalities. Conversely each such `V` is a uniform pool.
    *Proof.* (a) Not all edge traces vanish. If `V = 0` on all three edges: at an interior edge point `V_tt = 0` (tangential), and the tangent Hessian is negative semidefinite, so the mixed derivative `V_{t n}` vanishes: `d_n V` is constant along the open edge, `c_e >= 0`. At a vertex `V` vanishes along two independent directions, so `grad V(e_k) = 0`, hence `c_e = 0`. A concave function of one variable along the inward normal with `g(0) = 0`, `g'(0) = 0` is `<= 0`; so `V <= 0`, contradiction.
    (b) An edge trace `V_e` is concave, `>= 0`, zero at both ends, not `0`, hence `> 0` inside; by continuity of second derivatives it solves `p(1-p) V_e'' + b V_e = 0`; Theorem 1 (R-R) for `G^2 = p(1-p)` gives `b = 2`, `V_e = c_e p(1-p)`; the other traces are nonnegative solutions of the same equation vanishing at 0, so also `c_e p(1-p)`, `c_e >= 0`.
@@ -324,11 +325,79 @@ Gaussian score, energy class (tail curvature `c > 1/2`, Gaussian bumps): best `r
 Wright-Fisher, `V = pq e^h` with Chebyshev `h` (7 coefficients, 12 restarts): best `rho = 2.00008`; wild competitors `(pq)^{1.5}, (pq)^2, pq(1 + 0.2 sin 15p), pq(1+0.05 sin 60p), p(1-p)^2, sin(pi p)` give `3.00, 4.00, 11.36, 44.18, 3.996, 2.467`, all `>= 2`.
 No attack found a violation of any claim.
 
-`[[6.4 and 6.5 FILLED BELOW]]`
+### 6.4 Classification numerics (script 04, `results/04_general_profiles.json`)
+Independent of every closed form: Riccati shooting in the logit coordinate (`y = V_x/V`, `y' = -y^2 + (1-2p) y - b kappa`, `kappa = (pq)^2/G^2`), positive cone `y_0 in [y_R, y_L]` on `(-45, 45)`, `b*(45) = sup{b : y_L >= y_R}` by bisection.
+`b*(45)` is the first Dirichlet eigenvalue on `(-45,45)`, an upper bound for `b*` (finite-`X` effect); "width" `= y_L - y_R` at `b = 0.5, 0.9, 0.99 b*(45)`.
 
-## 7. Adversarial rounds
+| profile | `b*(45)` bracket | reference | width at `0.5 / 0.9 / 0.99 b*` | critical? (width -> 0) | attained? (FEM `X`-dependence, script 06) |
+|---|---|---|---|---|---|
+| absorbed BM | `[9.869603, 9.869609]` | `pi^2 = 9.869604` | `0.550 / 0.120 / 0.0123` | yes | yes (regular ends) |
+| Wright-Fisher | `[1.999996, 2.000001]` | `2` | `0.567 / 0.129 / 0.0133` | yes | yes |
+| logistic | `[0.251216, 0.251221]` | `1/4 + pi^2/(4X^2) = 0.251218` | `0.705 / 0.309 / 0.078` (exact infinite-`X` value `2 sqrt(1/4 - b)`: `0.707 / 0.316 / 0.100`) | yes (unique ray at `b*`) | **no** (`1/X^2`, exact formula) |
+| Gaussian score | `[0.999996, 1.000002]` | `1` | `0.599 / 0.147 / 0.0156` | yes | yes (`lambda_1` independent of `X`) |
+| sine (most exciting) | `[0.254374, 0.254380]` | `1/4` | `0.796 / 0.531 / 0.342` | **no** (subcritical: 2-dim cone at `b*`) | no (`~9/X^2`) |
+| mixed, `w = 1/(p^2 q)` (Hardy at 0, regular at 1) | `[0.254706, 0.254712]` | `1/4 = 1/(4 c_0)`, `c_0 = 1` | `0.857 / 0.682 / 0.560` | no | no |
+| mixed, `w = 1/p^2 + 20/(pq)` | `[0.089998, 0.090004]` | `< 1/4` | `0.576 / 0.134 / 0.0140` | yes | yes (`0.09004` at `X = 30, 45, 60`) |
+| non-symmetric, `G = pq(1+p/2)` | `[0.254637, 0.254643]` | `1/4` (left end) | `0.811 / 0.590 / 0.453` | no | no |
+| oscillating Hardy constant, `G = pq(1.5 + 0.5 sin x)` | `[0.448956, 0.448962]` | edge value `~0.447` (FEM `0.4514, 0.4490, 0.4481` at `X = 30, 45, 60`, `~4/X^2` drift) | `0.722 / 0.322 / 0.083` | yes | **no** (edge, like the logistic) |
 
-`[[SECTION 7]]`
+Reading (this table corrected my first reading of it, see section 7): "width -> 0 as `b -> b*`" means *critical* (a unique positive solution at `b*`, of minimal growth at both ends); it does **not** mean "attained in `H^1_0`". Attainment is read from the `X`-dependence of the Dirichlet eigenvalue: exponentially small when an `H^1_0` ground state exists, `~ c/X^2` at an edge of the essential spectrum.
+All four combinations allowed by theory occur except "subcritical and attained" (attained implies critical): critical and attained (BM, WF, Gaussian, `mixed_attained`); critical and not attained (logistic, oscillating profile); subcritical and not attained (sine, both mixed-edge and non-symmetric profiles).
+Every profile has a positive cone of positive width for `b < b*` (Theorem 1: a family, not a ray, when both ends are Hardy-type). The upward `1/X^2` shift of `b*(X)` at edge cases (`0.2544` versus `1/4`) is a finite-`X` effect, not evidence against `b* = 1/4`: the exact values come from Hardy's constant (`c_0 = 1`) and Picone.
+
+Lemma 1 directly (Part B; `V_ss - V_s + b k(s) V = 0`, `s = ln p`, three initial data each, integrated from `s = -2` to `s = -400`):
+* `w = p^-1.5` (`E_0 < inf`): every solution tends to a nonzero constant (`0.424`, `-0.167`, `0.602` at `s = -400`) with `V_s/V -> 0`; the third of them changes sign, as it must (only one solution, the `V ~ p` one, vanishes).
+* `w = 1/(p^2 ln^2(1/p))` (`E_0 < inf` although `p^2 w -> 0`): solutions tend to nonzero constants (slowly: `0.5902`, `-0.1022`, `0.7979`).
+* `w = 1/(2 p^2 ln(1/p))` (`E_0 = inf` although `p^2 w -> 0`; Gaussian-like): every solution tends to 0, slowly: `V = 0.290, 0.163, 0.102, 0.062` at `s = -20, -60, -150, -400`, ratio `V(-400)/V(-150) = 0.61` versus `(150/400)^{1/2} = 0.61` (`b = 1`); for `b = 0.5` the ratio is `0.7815` versus `(150/400)^{1/4} = 0.7826`. (`V ~ |s|^{-b/2}` as predicted.)
+* `w = 0.2/p^2`, `b = 1`: `V_s/V -> 0.2764 = (1 - sqrt(1-0.8))/2` (the nonprincipal exponent), `V` decays like `p^{0.2764}` (values below the solver's absolute tolerance are noise).
+
+### 6.5 K-outcome checks (script 05 `results/05_koutcome.json`; script 07 H4, H4b, H5)
+* Exact (sympy): `-tr(A Hess V) - 2V = 0` as an ambient identity for `V = sum c_ij p_i p_j`, symbolic `c`, `K = 3, 4, 5`. `A 1 = 0` and `A = sum_{i<j} p_i p_j (e_i-e_j)(e_i-e_j)^T` hold **on the simplex** (`sum p = 1`); as ambient identities they are false (`A 1 = p(1 - sum p)`). The first run of the script reported these two as `False`; the checks were wrong (they omitted the constraint), not the statements; fixed.
+* Concavity cone, `K = 3`: 0 mismatches in 20000 random `(c_12, c_13, c_23)` between "`P C P` has no positive eigenvalue on `1^perp`" and "`sqrt(c_ij)` obey the triangle inequalities".
+* Theorem K3' barrier identities, symbolic: `-tr(A Hess h)/h - [(1/4) sum 1/p_i + 3/4] = 0`, `(A grad ln h)_i = (1/2)(1 - 3p_i)` on `sum p = 1`, `L psi = 3`; grid minimum of `(1/4) sum 1/p_i + 3/4` is `3.0000`.
+* Independent check of the spectral fact behind Theorem K3' (script 07, H5): the lattice discretisation of `-tr(A Hess .)` on the triangle with `U = 0` on the boundary (`N = 24, 40, 60`, barycentric step `1/N`; the lattice contains all three edge directions, so the discrete operator is `sum_{i<j} p_i p_j d^2_{ij}`) has smallest eigenvalues `6, 12, 12, 20, 20` to 12 digits at every `N`, i.e. `b = 6 + n(n+5)` (`n = 0, 1, 2`: multiplicities 1, 2, 3), the Dirichlet spectrum of Wright-Fisher with mutation `theta = (2,2,2)`. So `b = 2` is far below the Dirichlet ground state `6`, as the proof uses.
+* Gaussian ladder, `K = 4` (thresholds `-1, 0.3, 1.5`, `sigma = 1`, `T = 1`, weights `0.7, 1.3, 0.4`): `pi_j` satisfy `d_t pi + d_ss pi/2 = 0` to working precision (40 digits); at four `(s,t)` points, `-v^T Hess V v / V = 1.0000...` and `LVR * 2(T-t)/V = 1.0000...` (20 printed digits), i.e. uniform with `b = 1` in both the simplex and the dynamic definitions.
+* Concavity exploration on the `K = 3` simplex (thresholds `-1, 1`, grid of 136 interior points, float64, Hessian eigenvalue tolerance `1e-7`); `V = tau^{b/2}(K_tau * nu)` pulled back to the simplex:
+
+| `nu` | `b` | max Hessian eigenvalue | concave on grid? |
+|---|---|---|---|
+| `delta_{c_1}` | 1 | `5.6e-9` (rank one, `phi(Phi^-1(p_1))`) | yes (weakly) |
+| `delta_{c_1} + delta_{c_2}` | 1 | `-0.958` | yes, strictly (proved) |
+| `delta_0` (atom inside the middle bucket) | 1 | `+0.556` (15 of 136 points) | **no**; also `V` near the middle-bucket vertex is `0.399`, not `0` |
+| `N(0,1)` density | 1 | `-0.207` | yes |
+| `N(0,0.3^2)` density | 1 | `-0.045` | yes |
+| Cauchy(0,1) density | 1 | `+0.479` (75 of 136) | no |
+| `delta_{c_1} + delta_{c_2}` | 2 | `+4.7e4` (136 of 136) | no |
+| `N(0,1)` density | 2 | `+2.4e4` (135 of 136) | no |
+
+  So concave uniform ladder pools are not confined to atoms at thresholds (a Gaussian `nu` also gives one at `b = 1`), interior atoms and heavy-tailed `nu` fail, and none of the tested `b = 2` pools is concave. `[WEAK]` grid evidence only, in float64 with second differences; no claim beyond "on this grid".
+  The Gaussian-density pools tend to zero at the vertices only like `sqrt(tau) ~ (ln 1/eps)^{-1/2}` (value `0.13` at `p_2 = 0.996`).
+* Random concave `C^2` pools on the `K = 3` simplex (script 07 H4; 40 pools with `c_12, c_13, c_23 in [0.3,1.5]` plus cubic and quartic perturbations, concavity and nonnegativity checked on a 41x41 grid): `sup rho` in `[2.094, 5.172]` (median `3.606`), never below 2.
+  Non-uniform minimax optimisers (H4b): `V = 1 - sum p_i^2 - eps p_1p_2p_3`, `eps = 0.2, 0.5, 1.0`: concave, nonnegative, `sup rho = 2.0000000000000027` over the closed simplex (attained on the edges), interior sup `1.9967, 1.9917, 1.9834`.
+
+## 7. Adversarial rounds (mine; fresh notation, fresh code, fresh seeds)
+
+### Round 1: an independent method (script 06), plus fresh hand derivations
+Nothing in script 06 imports scripts 01-05; it uses a different algorithm (P1 finite elements for the Rayleigh quotient, coordinates adapted to the type of each end) instead of Riccati shooting.
+* **Riccati bracket equals FEM eigenvalue** for all nine profiles (Dirichlet problem on `(-45,45)`): abs BM `9.869592` vs `[9.869603, 9.869609]` (FEM step error `5e-5`), WF `2.000000000` vs `[1.999996, 2.000001]`, logistic `0.251221` vs `[0.251216, 0.251221]` and the exact `1/4 + pi^2/(4X^2) = 0.251218`, Gaussian `0.999998` vs `[0.999996, 1.000002]`, sine `0.254381` vs `[0.254374, 0.254380]`, mixed edge `0.254714` vs `[0.254706, 0.254712]`, mixed attained `0.090009` vs `[0.089998, 0.090004]`, non-symmetric `0.254643` vs `[0.254637, 0.254643]`, oscillating `0.448961` vs `[0.448956, 0.448962]`.
+* **Logistic exactness:** FEM `lambda_1(X) = 0.274676, 0.256171, 0.251221` at `X = 10, 20, 45` vs `1/4 + pi^2/(4X^2) = 0.274674, 0.256169, 0.251218`; the truncated ground state `sqrt(pq) cos(pi x/(2L))` has Rayleigh quotient `0.348696, 0.274674, 0.256169, 0.251542, 0.250386` at `L = 5, 10, 20, 40, 80`, equal to the prediction `1/4 + pi^2/(4L^2)` to `3e-9`: the infimum `1/4` is approached and never attained.
+* **Gaussian score = harmonic oscillator:** FEM eigenvalues `1.00004, 2.00077, 3.0071, 4.038, 5.137, 6.363` (truncated at `|z| ~ 5`; higher modes drift as expected) vs `n + 1`; ground state equals `e^{-z^2/2}` to `2.8e-5`.
+* **Attained versus edge** is read from the `X`-dependence (exponentially flat for Gaussian and `mixed_attained`; `~c/X^2` for logistic, sine, `mixed_edge`, non-symmetric, oscillating).
+* **Fresh hand derivations** (each re-derived in different notation from the proofs of section 3): (i) the logistic minimax in the `U` variable via a maximum principle (section 3.7); (ii) the log-coordinate Schrodinger form of Lemma 1 (section 3.11); (iii) the Gaussian Rayleigh quotient as a harmonic oscillator (section 3.4 remark); (iv) the Wronskian claim `W(0+) = 0` via `g = pV' - V` (section 3.5), which is not the argument I first tried (a direct estimate of `V'`, which needs a bound on `int w` that Assumption 3 does not give).
+* **What round 1 found (and fixed):**
+  (a) The first FEM implementation used the logit coordinate for every profile; for regular ends the stiffness entries reach `1e19` against mass weights of order 1, and the smallest eigenvalue came out negative (`-1.5e26`, `-5e5`) for abs BM, WF and the two mixed profiles. A Rayleigh quotient cannot be negative; an assertion was added and the script now uses `t = p` (regular-regular), `t = ln p` (Hardy-regular) and `x = logit p` (Hardy-Hardy). The garbage numbers were never used.
+  (b) I had read "width -> 0" in the Riccati table as "attained in `H^1_0`" and marked the oscillating profile "critical, attained"; the FEM `X`-dependence shows it is critical but not attained (edge), like the logistic profile. Section 6.4 now separates the two properties.
+  (c) Script 04 had a 20x slowdown from scalar scipy calls inside the ODE right-hand side (now a tabulated `kappa`); no result changed.
+
+### Round 2: hunting for counterexamples (script 07 and by hand)
+* **H1, hostile shapes for Theorem 2(a).** `V = pq L(p)^-e0 L(q)^-e1 e^h`, `L(x) = 1 - ln x` (so `V/p -> 0` and `V'(0) = 0`, a shape for which a proof that assumes `V ~ p` would not apply), Chebyshev `h`, 14 restarts: best `sup rho = 2.0014` (limit `2` as `e0, e1, h -> 0`); a hand-made instance `pq/L(p)^0.3` at both ends: `2.145`. Consistent with `rho >= 2`; the proof covers this case because it uses only `V'' >= -MwV`, hence `p V'(p) -> 0` and `W(0+) = 0`.
+* **H2, "every positive solution vanishes at a Hardy end".** Integrating `V` itself (not Riccati) across the positive cone found in script 04 at `b = 0.5 b*` for the non-symmetric, oscillating and Gaussian profiles: every solution with `y_0` inside the cone is positive and small at both `x = +-45` (`3e-5` to `0.12` for the first two; `0.0039` to `0.38` for the Gaussian profile, whose nonprincipal end decays only like `|z|^{-b}`), while every solution with `y_0` just outside the cone changes sign (minimum `-0.05` to `-0.07`). No positive solution with a nonzero limit at a Hardy end was found.
+* **H3, hypothesis (H) for the sine profile.** `V = psi^{1+d}`, `psi` the paper's `V*`: `max rho = (1+d)/4` exactly at the test points (`0.275`, `0.255`); `V'^2 p^{1-d}/ln^{2+2d}(1/p)` tends to a constant (`0.438, 0.416, 0.405, 0.400` for `d = 0.1` at `p = 1e-6, 1e-12, 1e-24, 1e-48`; predicted limit `(1+d)^2 (2/sqrt(pi))^{2d}/pi = 0.395`), so `V'^2 ~ p^{d-1} ln^{2+2d}` is integrable at 0 and `V in H^1_0`. Partial energy sums are useless here (for `d = 0.1` they read `95, 414, 793, 1107` at `eps = 1e-4, 1e-8, 1e-12, 1e-16` because the tail is `~ eps^d ln^{2.2}`); the first version of the script printed them and I replaced them by the asymptotic-form test.
+* **H4/H4b, K = 3 minimax.** Random concave pools all have `rho >= 2`, and the "equality iff" clause of Theorem 2(a) does NOT carry over: `1 - sum p_i^2 - eps p_1p_2p_3` is concave, non-uniform, with `rho = 2` (section 4.3 item 3). I first assumed the clause transferred; working out `-tr(A Hess (p_1p_2p_3)) = 6 p_1p_2p_3` showed it could not, and the check confirmed it.
+* **H5, discrete Dirichlet spectrum** `6, 12, 12, 20, 20` (section 6.5): the number Theorem K3' needs (`b = 2 < 6`).
+* **Hand attacks that did not break anything:** (i) `p^2 w -> 0` (Gaussian) yet `E_0 = inf` (numerics in section 6.4, Part B); (ii) `p^2 w -> 0` and `E_0 < inf` (`w = 1/(p^2 ln^2(1/p))`, same table); (iii) `b = b*` exactly (handled in Theorem 1 by limits); (iv) `V` with huge positive second derivative (allowed, since only `-V''/(wV)` is bounded above; the Wronskian proof uses only the one-sided bound); (v) whether Theorem 4 needs `V` bounded: it needs only `V/phi` bounded.
+* **What round 2 found (and fixed):** the K=3 equality-clause failure above; the K1 script false negatives (section 6.5); the H3 partial-sum display; two wrong section cross-references and one wrong normalisation remark (`V_a(1/2) = 1/2`, not 1, and single monomials are asymmetric) in this note.
+* **What neither round tested:** an independent referee's reading of Theorem 1 (H-H) and Theorem K3'; the general validity of hypothesis (H); anything about `K >= 4`; Widder's theorem against its source.
 
 ## 8. Weak steps, corrections, and what a referee should look at first
 
@@ -349,7 +418,9 @@ No attack found a violation of any claim.
   (`G ~ p^(3/4)` is limit-point in `L^2(1/G^2)` yet regular for the boundary condition); (d) item (iv) ("buckets of one underlying reduce to a 1-D Sturm-Liouville problem") is false as stated (Proposition K1, K2); (e) "`beta* = sup{lambda : Q_lambda >= 0} = 1/4`" for the logistic profile: right, but the survey's suggestion that `sqrt(p(1-p))` is "the critical (Friedrichs-type) solution of their Theorem 11 construction" is only half right: it is the ground state of minimal growth (principal at both ends) but not in `H^1_0` (no Friedrichs/Dirichlet eigenfunction exists).
 * **To my own frozen claims:** none retracted. Two additions after the freeze: Theorem K3' and the remark that positive cone dimension for `b < b*` is proved without BB2 (the freeze listed BB1 for it).
 * **To the source paper (would-be errata):** Theorem 10 (class), Appendix B.5 (exponents), B.6 (integration by parts, `H^1_0`), Lemma 16 (criticality); Theorem 11's statement is fine.
-* `[[ROUND-FOUND CORRECTIONS: filled after sections 7]]`
+* **Found by my own rounds (section 7), all fixed before this version:** (i) the FEM round-off failure for regular ends (negative Rayleigh eigenvalues, discarded); (ii) "critical" was conflated with "attained" in a first reading of the Riccati table (the oscillating profile is critical but not attained); (iii) the "equality iff" clause of Theorem 2(a) does not transfer to `K = 3` (H4b);
+  (iv) two K1 script checks (`A 1 = 0`, `A = sum p_i p_j (e_i-e_j)(e_i-e_j)^T`) were stated as ambient identities but hold only on the simplex; (v) partial energy sums for the sine profile were uninformative and were replaced by an asymptotic-form test; (vi) wrong cross-references (3.7 -> 3.8, 3.2 -> 3.4) and the wrong `V_a(1/2) = 1` remark.
+* **Not corrected because not found by me, and what would most likely be found by a referee:** a gap in Theorem 1 (H-H) (the two-solutions argument), in Theorem K3' (the barrier step), or a misstatement of Widder's theorem; a case of hypothesis (H) failing; or an error in my reading of the paper's Assumption 5 when I call `x^a y^(1-a)` admissible (I checked the three listed conditions, not the paper's Proposition 6 proof).
 
 
 ## 9. Data

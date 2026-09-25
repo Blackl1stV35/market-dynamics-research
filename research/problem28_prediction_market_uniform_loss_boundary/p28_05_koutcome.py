@@ -31,8 +31,11 @@ for K in (3, 4, 5):
     resid = sp.expand(-trAH - 2 * V)
     res["K=%d" % K] = {"-tr(A Hess V) - 2V (ambient coordinates, no use of sum p=1)": str(resid)}
     assert resid == 0
-    # A annihilates 1 => the trace does not depend on the extension of V off the simplex
-    res["K=%d" % K]["A*1 == 0"] = bool(sp.simplify(A * sp.ones(K, 1)) == sp.zeros(K, 1))
+    # A annihilates 1 ON THE SIMPLEX (sum p = 1) => the trace does not depend on the extension of V off the simplex
+    # (as an ambient identity A*1 = p (1 - sum p) is NOT zero; substitute p_K = 1 - sum of the others)
+    subK = {ps[K - 1]: 1 - sum(ps[:K - 1])}
+    res["K=%d" % K]["A*1 == 0 on the simplex"] = bool(sp.simplify((A * sp.ones(K, 1)).subs(subK)) == sp.zeros(K, 1))
+    res["K=%d" % K]["A*1 == 0 as an ambient identity (expected False)"] = bool(sp.simplify(A * sp.ones(K, 1)) == sp.zeros(K, 1))
 # alternative decomposition  A = sum_{i<j} p_i p_j (e_i-e_j)(e_i-e_j)^T
 K = 4
 ps = sp.symbols("p1:5")
@@ -42,7 +45,9 @@ for i in range(K):
     for j in range(i + 1, K):
         d = sp.zeros(K, 1); d[i] = 1; d[j] = -1
         E += ps[i] * ps[j] * d * d.T
-res["A_equals_sum_pipj_(ei-ej)(ei-ej)^T (K=4)"] = bool(sp.simplify(A - E) == sp.zeros(K, K))
+subK = {ps[K - 1]: 1 - sum(ps[:K - 1])}
+res["A_equals_sum_pipj_(ei-ej)(ei-ej)^T on the simplex (K=4)"] = bool(sp.simplify((A - E).subs(subK)) == sp.zeros(K, K))
+res["same as an ambient identity (expected False: needs sum p = 1)"] = bool(sp.simplify(A - E) == sp.zeros(K, K))
 OUT["K1_exact"] = res
 
 # POST-FREEZE ADDITION (derived by hand after CLAIMS_FROZEN_BEFORE_CODE.md; identity check only):
