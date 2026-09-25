@@ -182,6 +182,7 @@ Also `A_E subset {V <= C sqrt(pq)}` for this profile (`V in H^1_0` forces `V = o
 
 ### 3.8 Explicit families (each verified at 60 digits in the `p` coordinate, scripts 01-02)
 * **Logistic `G = p(1-p)`**, `b* = 1/4`: `V = A p^a q^(1-a) + B p^(1-a) q^a`, `b = a(1-a)`, `a in (0,1/2]`, `A, B >= 0` (positive cone; a negative coefficient fails positivity at one end). At `b = b*` (`a = 1/2`) a single ray (`U = A + Bx` is positive on the line iff `B = 0`). No `H^1_0` member.
+  Complete list of ALL solutions of `G^2 V'' + bV = 0` for this profile, `x = logit p`: `b < 1/4`: `V = A p^a q^(1-a) + B p^(1-a) q^a`, `a = (1 - sqrt(1-4b))/2 in (0,1/2)`; `b = 1/4`: `V = sqrt(pq)(A + B x)`; `b > 1/4`: `V = sqrt(pq)(A cos(nu x) + B sin(nu x))`, `nu = sqrt(b - 1/4)` (every nonzero solution changes sign). Positive and vanishing at both ends: `0 < b <= 1/4`, `A, B >= 0` not both 0 (`b < 1/4`), `B = 0 < A` (`b = 1/4`).
 * **Gaussian score `G = phi(Phi^-1(p))`**, `z = Phi^-1(p)`: the ODE is `V_zz + z V_z + b V = 0`. Solutions `V = e^{-z^2/4}[A D_{b-1}(z) + B D_{b-1}(-z)]` (`D` = parabolic cylinder), `A, B >= 0`, `b in (0,1]`; `b = 1` gives `V = e^{-z^2/2}`.
   For `b < 1` the principal end decays like `z^{b-1} e^{-z^2/2}` and the other end like `C|z|^-b`, `C = sqrt(2 pi)/Gamma(1-b)`, i.e. `V(p) ~ C (2 ln(1/p))^{-b/2}`: **the pool value vanishes at the end, but only logarithmically** (`b=1/2`: `V = 0.23` at `p = 1e-300`).
   Second derivation (Widder / heat kernel): `V = (1/Gamma(1-b)) int_0^inf e^{-(z+t)^2/2} t^{-b} dt`; the two constructions agree to `1e-45` (script 02).
@@ -414,6 +415,7 @@ Nothing in script 06 imports scripts 01-05; it uses a different algorithm (P1 fi
 7. **Proposition K2(2)** relies on Widder's theorem (BB3) whose statement I recalled from memory, not from the source.
 8. **Finite-`X` numerics.** Riccati and FEM eigenvalues are Dirichlet problems on `(-X, X)`, upper bounds for `b*` converging like `1/X^2` at Hardy-critical ends: they cannot distinguish `b* = 1/4` exactly from `1/4 + O(1/X^2)`; the exact statements come from the proofs.
 9. **Section 3.9** is interpretation, not a theorem.
+   **Novelty caution.** The refutation of the printed Theorem 10 is elementary and checkable. The classification uses classical Sturm-Liouville / Hardy / Picone methods and is probably known in that literature (I did not search it); what I claim is its application to this statement, with the corrections. The K-outcome statements were not searched against the Kimura-operator literature beyond the survey's list (Epstein-Mazzeo 1110.0032, Epstein-Wilkening 1508.01482, bylines only). That weighted geometric-mean pools are uniform under the logistic diffusion is a one-line consequence of the paper's Theorem 13; I do not claim it as new.
 10. **Scope.** `G` is only assumed to satisfy Assumption 3; every statement about a specific example was checked only for that example's closed form.
 
 ### 8.2 Corrections (dated 2026-09-25, none silent)
