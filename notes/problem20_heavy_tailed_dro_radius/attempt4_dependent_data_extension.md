@@ -23,18 +23,31 @@ findings; Theorems A, B, C and the algebra of Theorem D were judged sound). This
 author's response. Every disputed number was recomputed here, with fresh seeds, **before** being
 written down, by three new scripts in `research/problem20_heavy_tailed_dro_radius/`
 (`p20_referee_round_garch_control.py`, `p20_referee_round_real_data_filler.py`,
-`p20_referee_round_dro_kelly_and_minor.py`; outputs `results/p20_referee_round_*.json`). **The
-response has not itself been independently re-refereed.** Anywhere else in this thread that says
+`p20_referee_round_dro_kelly_and_minor.py`; outputs `results/p20_referee_round_*.json`). ~~**The
+response has not itself been independently re-refereed.**~~ **[REFEREE-2 2026-09-25: superseded, see the paragraph below.]** Anywhere else in this thread that says
 "independently verified" or "adversarially verified" means the same-thread verifier, not this
 referee. Wherever a claim below is retracted or narrowed, the original text is left in place (struck
 through where retracted) and summarised in the corrections log at the end of this section (nothing is
 edited silently), and the changed passages carry an inline `CORRECTED 2026-09-25` label.
 
+**[REFEREE-2 2026-09-25] Verification status, updated after a second referee round; this supersedes the paragraph above where they
+differ.** The thread is now: self-verified; adversarially verified once by a same-thread verifier; **independently refereed twice**.
+Round 1 (verdict MATERIAL_ISSUES) is the response above. In round 2 a second independent referee reviewed the corrected notes at
+branch tip `da9c819` (verdict **MINOR_ISSUES**: no material finding, 7 minor findings; no theorem and no headline number is changed, and the corrected
+Sharpe-equivalents in A.4 restate a supporting figure), so
+the round-1 response **has** now been re-refereed once. The round-2 edits themselves (branch
+`attempts/problem20-heavy-tailed-dro-radius-r2`, every one labelled `[REFEREE-2 2026-09-25]`) **have not been re-refereed**, and the
+second referee did not check everything: its own not-checked list is reproduced in A.9. Section A.9 lists every round-2 finding and how
+the notes now treat it.
+
 **Coverage of the referee's report.** The referee read the four attempt notes in full, re-derived
 the theorem layer by hand, and reproduced three headline numbers with independent code. It read
 the applied-bridge note **only** for its weekend-filler passage. The rest of the applied bridge
 (real tail-index CIs, crisis-window robustness, the BTC two-week perturbation) is **unrefereed**;
-so are the parts listed in the not-independently-checked list below.
+so are the parts listed in the not-independently-checked list below. **[REFEREE-2 2026-09-25: partly superseded. The second referee
+also spot-checked the bridge's XAUUSD hourly Hill values, its filler counts and its BTC end date (one factual error found and
+corrected, one unstated assumption flagged; see A.9), but did not re-run the crisis-window sweep, the BTC two-week perturbation or the
+plateau-k selection, which remain unrefereed.]**
 
 ### Outcome, finding by finding
 
@@ -43,7 +56,7 @@ so are the parts listed in the not-independently-checked list below.
 | 1 | Attempt 4's headline "serial dependence causes the undercoverage, and the theta-thinning correction helps (63% to 78%), validating the mechanism" has no i.i.d. control; a permuted copy of the same series fails almost as badly (dependence explains about 5 of about 25 points) and thinning the permuted copy gives a similar gain | material | **Partly confirmed, partly not.** Confirmed: the note had no control; the correction's gain is confounded with widening and with vacuity; the two published headline numbers used different conventions (see A.6). **Not confirmed:** the referee's numbers reproduce (naive coverage among finite radii 0.655 original order versus 0.676 permuted), but a permutation is **not** an i.i.d. control here, because Theorem D's radius is a function of the two splits' multisets only, so permuting a dependent window leaves the dependence-induced distortion of its empirical law in place. With **truly independent** draws from the same stationary law, naive Theorem D issues **no** false certificate (0 of 600 replications versus 31%). | The causal diagnosis is kept and is now supported by a proper control (A.1). "Validating the mechanism" is withdrawn. Conventions unified. **The referee's inference is not adopted; its identification of the missing control is.** |
 | 2 | GARCH test law misdescribed: the innovations are divided by the IQR, so Var(z) = 2.03, persistence 1.09 not 0.97, infinite variance, tail index about 1.19 | material | **Confirmed.** Var(z) = 2.028; a E[z^2] + b = 1.0934; E log(a z^2 + b) = -0.0366 (strictly stationary); tail index kappa = 1.1906 by quadrature (referee: 1.1928 by Monte Carlo). | Description retracted and rewritten (A.2). Code docstring corrected (behaviour unchanged, all published numbers stand). |
 | 3 | The real-XAUUSD numbers in attempts 3 and 4 include 32% weekend filler; without it attempt 4's 84% sizing becomes about 50% | material | **Confirmed.** 32.4% of hourly rows have no real tick; 32.5% of hourly log returns are exactly zero (0.15% among real hours). Filler-free recomputation: 84% becomes 50% (same 4000 observations) or 66% (same calendar window); the correction-widening ratio 1.62x becomes 1.59x or 1.44x. | XAUUSD numbers in attempts 3 and 4 **replaced** (A.3); the published 84% to 58% is retracted. BTC unaffected (checked). Applied-bridge Hill results unaffected (arrays verified bit-identical). |
-| 4 | DRO-Kelly "bet about zero on all 6 real series" cannot cross-validate the no-edge finding: it is forced by the size of the radius | material | **Confirmed.** Shift argument re-derived; on every real series recomputed, r exceeds log E[exp X] (7x to 39x on the positive-mean series, depending on series and filler treatment). Power test with a known genuine drift: no certified positive bet for hourly drift up to 3e-4 (annualised Sharpe about 12), a certified bet only once the drift is at least about r (1e-3, Sharpe about 40). | "Independently cross-validates" **retracted**. Synthetic "recovers the true answer" claim also retracted, and it contradicts attempt 3's own section 3.5 (A.4). |
+| 4 | DRO-Kelly "bet about zero on all 6 real series" cannot cross-validate the no-edge finding: it is forced by the size of the radius | material | **Confirmed.** Shift argument re-derived; on every real series recomputed, r exceeds log E[exp X] (7x to 39x on the positive-mean series, depending on series and filler treatment). Power test with a known genuine drift: no certified positive bet for hourly drift up to 3e-4 (annualised Sharpe about 12), a certified bet only once the drift is at least about r (1e-3, Sharpe about 40). **[REFEREE-2 2026-09-25: those Sharpe figures use sqrt(8760) and the 40 to 60 pairing mixes windows; corrected conversions in A.4.]** | "Independently cross-validates" **retracted**. Synthetic "recovers the true answer" claim also retracted, and it contradicts attempt 3's own section 3.5 (A.4). |
 | 5 | Theorem D: "T_0 <= T w.h.p." is not in the beta budget, and the class needs a common alpha | minor | **Confirmed**, with one refinement: only the Hill pivot and the mean-excess identity need T >= T_0; Clopper-Pearson and DKW are unconditional. P(T < T_0) = P(Bin(K1, q_0) <= k) is 0 for laws Pareto from their lower support bound, but 0.53 to 0.75 if the onset sits at the 95th percentile (K1 = 1500, k = 80). | Theorem D restated with the extra term and the common-alpha condition (**this narrows the stated class**, see the log). |
 | 6 | Attempt 3 section 3.1: the "naive" Kelly duality is "WRONG" | minor | **Confirmed.** phi_f is 1-Lipschitz, so E_Q[phi] >= E_Phat[phi] - delta for every Q in the ball. Naive 0.1846 <= tight infimum 0.2958 (LP 0.2960); 200,000 random feasible perturbations all lie at or above 0.2975. | Downgraded to "valid but loose lower bound"; garbled passage rewritten. |
 | 7 | CVaR-DRO guarantee: long only, log-return loss; 1-minute row uses only the last 8000 bars | minor | **Confirmed.** Long loss f(1 - e^X) <= -fX so the bound is conservative for longs; for shorts f(e^X - 1) >= fX and it does **not** apply. The exchange-of-min-and-sup argument is not needed for the guarantee. 1-minute row: last 8000 bars, cap f_max = 1 binds. | Direction stated; "n" column relabelled as series length versus window used. |
@@ -142,7 +155,15 @@ are exactly zero (0.15% among real hours). Filler-free returns are the original 
 real hours (a filler hour holds the price flat, so the first real hour after a closure still carries
 the whole genuine gap return). Calendar continuity of the real-hour series: every gap longer than 6
 hours is a closure (11 gaps of 25 to 29 h; 313 of 46 to 51 h, the weekends; 14 of 74 to 77 h, holiday
-weekends), so no unexplained hole of the kind that faked the problem-24 result.
+weekends), so no unexplained hole of the kind that faked the problem-24 result. **[REFEREE-2 2026-09-25: this list of gap lengths was
+INCOMPLETE. There are also 11 gaps of 52 to 54 h (4 at 52 h, 3 at 53 h, 4 at 54 h), so 349 gaps over 6 h in all (11 + 313 + 11 + 14).
+Recomputed with untruncated code (`p20_referee_round2_minor_checks.py`): every one of the 11 starts on a Friday and ends on a Sunday or
+Monday. Six start on the Friday after US Thanksgiving (2020 to 2025), two on 3 to 4 July (2020, 2025), and the other three are 2020-03-27,
+2020-09-04 and 2026-06-19; I did not check each against a holiday calendar. The omission was a script artefact: the round-1 script stored its
+histogram through `.head(12)`, which cut off the 13th to 15th distinct gap lengths. The round-2 referee's looser filler definition
+(tick_volume <= 1 and zero return) gives the identical histogram, so the difference is not definitional. The conclusion stands: the 349 gaps
+over 6 h are 11 short closures of 25 to 29 h and 338 closures of 46 to 77 h (weekends and holiday weekends), and I found no unexplained
+hole.]**
 
 *Attempt 4, XAUUSD hourly, `K1 = K2 = 2000`, `k = 100` (`p20_referee_round_real_data_filler.py`;
 variant (a) reproduces the published numbers exactly):*
@@ -210,7 +231,8 @@ returns with the measured hourly standard deviation 2.33e-3, actual Theorem-D ra
 | 8e-3 (321) | 0.999 | 0.999 | 100% |
 
 So DRO-Kelly certifies nothing for any edge below about `r` per period, real or not; on the real
-series `r` is 1.0e-3 to 1.5e-3 per hour, an annualised Sharpe of about 40 to 60. The sentence "it
+series `r` is 1.0e-3 to 1.5e-3 per hour, ~~an annualised Sharpe of about 40 to 60~~ **[REFEREE-2 2026-09-25: about 20 to 29 on the same
+windows, see the paragraph after this section's last paragraph]**. The sentence "it
 independently reconfirms, via a completely different mathematical route, no demonstrated edge" is
 **retracted**; the data are silent. The same check applied to the synthetic scale of attempt 3
 section 5.2 (two-sided Pareto(2.5), `x_m = 1`, radius about 0.6) shows the median DRO-Kelly fraction at
@@ -220,6 +242,25 @@ grounds**: a rule that returns the floor for most small edges also "recovers" an
 attempt 3's own section 3.5 shows that for this synthetic law the true Kelly growth is
 **positive and increasing in `f`** (0.023 at `f = 0.001` up to 0.353 at `f = 0.5`, because
 `E[e^X] = infinity`), so the true answer was never "bet nothing".
+
+**[REFEREE-2 2026-09-25] The Sharpe figures in this section, recomputed** (`p20_referee_round2_minor_checks.py`, output
+`results/p20_referee_round2_minor_checks.json`). No theorem and no table entry is altered; only the annualisation and the pairing of
+numbers are corrected. (i) *Basis.* The table's Sharpe column is `mu / sigma x sqrt(8760)`, a calendar-hour basis. The power-test
+returns are calibrated to real trading hours only (2.33e-3 agrees, to truncation, with the 2020 to 2026 real-hour standard deviation
+2.3356e-3, which I infer is its source since the script says only "the measured hourly std"; including filler that figure is 1.92e-3), and gold has about 5,889 real trading hours per year (38,131 real hours over 6.47 years; the referee's 5,866 uses
+6.5 years), so the coherent basis is `sqrt(5889)`. On it the column reads 1.6 / 9.9 / 32.9 / 263 for drifts 5e-5 / 3e-4 / 1e-3 / 8e-3,
+against the published 2 / 12 / 40 / 321, which are the `sqrt(8760)` values and are left in place. (ii) *"About 12" is not the
+threshold.* 3e-4 is the largest tested drift that stayed uncertified (`mu / r` = 0.59) and 1e-3 the first that was certified
+(`mu / r` = 1.93); the threshold sits near drift = `r`, and the power test's own median radius is 5.1e-4, i.e. a Sharpe of about 17
+(real-hour basis) or 20 (8760 basis). The outcome table's "at least about r (1e-3, Sharpe about 40)" conflated that radius with the
+first certified grid point. (iii) *The "40 to 60" pairing mixed windows.* It divides the recent-window radii (1.0e-3 to 1.5e-3) by the
+full-history sigma 2.33e-3, but gold's hourly volatility in those windows is much higher (real-hour standard deviation 3.29e-3 for the
+last 8000 real hours, 4.03e-3 for the last 4000, 4.46e-3 for 2026-01-08 to 2026-06-23). Window by window, `r / sigma` is 0.25
+(variant b: 1.14e-3 / 4.46e-3), 0.37 (variant c: 1.50e-3 / 4.03e-3) and 0.38 (table 5.4 hourly, last 8000 real hours: 1.26e-3 /
+3.29e-3), so the drift needed to certify a bet on those windows is a Sharpe-equivalent of about 20 to 29 on the real-hour basis (24 to
+36 on the 8760 basis), not 40 to 60. The qualitative conclusion is unchanged: an edge below about `r` per period is not certifiable, and
+the data are silent on whether one exists. These are Sharpe-*equivalents* (drift over a constant per-window sigma, treating hourly
+returns as i.i.d.), not measured Sharpe ratios.
 
 ### A.5 Findings 5 to 9 (minor), briefly
 
@@ -268,6 +309,9 @@ paths) are quiet: two builds of 1M gave 0.653 and 0.631 (among finite, orig naiv
 the path-based 0.655 ± 0.051.
 
 ### A.7 Not independently checked (honest list)
+
+**[REFEREE-2 2026-09-25: this is the ROUND-1 list. Round 2 re-checked some of it (citation bylines of Sun & Boyd and Li; part of the
+BTC hygiene) and added its own not-checked list; the current position is in A.9.]**
 
 The referee's own not-checked list, unchanged: (1) the applied-bridge notes and scripts beyond the
 weekend-filler passage (real tail-index CIs, crisis-window robustness, BTC two-week perturbation);
@@ -340,11 +384,84 @@ Format: location, then what was said, then what it says now. Labels appear inlin
     (A.5).
 13. **All notes, verification wording.** Now states: self-verified, adversarially verified once
     same-thread, independently refereed once (2026-09-25); response not re-refereed.
+    **[REFEREE-2 2026-09-25: superseded by item 15.]**
 14. **Code (comment/docstring only, no numerical change):** `simulate_garch11_t`, the GARCH config
     comment, `garch_repeated_reference_average`, `load_xauusd_hourly` (attempt 4); `phi_kelly`,
     `solve_T_star`, `load_real_series` (attempt 3); `data_driven_radius` (attempt 2); a scope note in
     the applied-bridge script; an exponent note in the Theorem C script. Published JSON files are not
     regenerated; the three new referee-round scripts and JSONs carry every recomputed number.
+15. **[REFEREE-2 2026-09-25] Round-2 edits, all labelled `[REFEREE-2 2026-09-25]`, listed in A.9.** The verification wording in all
+    five notes now reads: self-verified, adversarially verified same-thread (once per attempt note; twice for the applied bridge),
+    independently refereed twice (round 1 MATERIAL_ISSUES, round 2 MINOR_ISSUES); **the round-2 edits have not been re-refereed**. Comment/docstring-only edits in
+    `p20_attempt3_robust_sizing_rule.py`, `p20_referee_round_dro_kelly_and_minor.py`,
+    `p20_referee_round_real_data_filler.py` and `p20_applied_bridge_real_tail_indices.py` (no behaviour change, no JSON regenerated); one
+    new script and JSON, `p20_referee_round2_minor_checks.py` / `results/p20_referee_round2_minor_checks.json`.
+
+### A.9 Second referee pass (2026-09-25, round 2) **[REFEREE-2 2026-09-25]**
+
+A second independent referee reviewed the corrected thread at branch tip `da9c819` (the round-1 response). **Verdict: MINOR_ISSUES.**
+It found no material error, reproduced every headline number it tested with fresh code, seeds and RNG, and did not identify any
+retracted number that survives in the notes. Seven minor findings remain, all stale or unlabelled wording, a mixed-window conversion,
+one factual error in a data table and one unstated assumption; none changes a proved theorem or a headline number. Every disputed
+number below was recomputed by the author before being written down (`p20_referee_round2_minor_checks.py`,
+`results/p20_referee_round2_minor_checks.json`). Nothing was re-run for the assumption finding (R2-5); that entry is a caveat, not a
+measurement.
+
+| # | round-2 finding (all minor) | author's independent check | how the notes now treat it |
+|---|---|---|---|
+| R2-1 | Attempt 3 section 0 row 3 and its module docstring still say both sizing rules inherit Theorem D's **exact 1 - beta** with **no extra term**; stale after the Theorem D restatement (log item 11 covered attempt 2 only). The phrase "silently failing once the tail index drops to about 1.0 to 1.1" also lacks the conditional-on-a-finite-radius wording in attempt 3 (section 0, section 5.3) and the applied-bridge intro. | **Confirmed** (row 3 had no `CORRECTED` label). The sizing layer is a deterministic function of the same event `E = {W_1(P_hat_K2, P) <= r}`, so it still adds no term of its own and the composition argument stands. What changed is the level of `E`: restated Theorem D gives `P(E) >= 1 - beta - P(T < T_0)` on the common-alpha class. For laws Pareto from their lower support bound (the exact two-sided Pareto laws used in attempt 3) that extra term is 0, so no number there changes. | Labelled inline in attempt 3 (header, section 0 rows 3 and 4, sections 2.3, 3.4, 5.3, 6 and 7) and in the code docstring; the "silently failing" wording labelled in attempt 3 and in the bridge intro. This entry is the propagation of log item 11 to attempt 3. **Narrowing:** every attempt-3 statement "probability >= 1 - beta" now means `>= 1 - beta - P(T < T_0)`, on the restated class. |
+| R2-2 | Log item 9 said the citation docstring was corrected, but the `phi_kelly` docstring still asserts that Li and Sun & Boyd "explicitly note" the non-Lipschitz argument, and "WRONG" survives in the module docstring, the `phi_kelly_prime` docstring and a comment. | **Confirmed.** The correction had been added only as a comment inside the function body. The referee re-read Li (arXiv 2302.13979): Li says earlier works, citing Sun and Boyd (2018), defined ambiguity sets on **simple** returns. I re-queried the arXiv API this session: 1812.10371 is Qingyun Sun and Stephen Boyd, "Distributional Robust Kelly Gambling: Optimal Strategy under Uncertainty in the Long-Run" (2018); 2302.13979 is Jonathan Yu-Meng Li, "Wasserstein-Kelly Portfolios: A Robust Data-Driven Solution to Optimize Portfolio Growth" (2023). Crossref agrees on Li's byline, title and year. I did not re-read Li's introduction myself this round; that reading is the referee's (my round-1 reading is in A.6 (b)). | Docstring markers added (comment/docstring only, no behaviour change): the `phi_kelly` docstring sentence is retracted in place; the module docstring and `phi_kelly_prime` say "WRONG" means "not tight". The identifiers `dro_kelly_naive_wrong_value` and `naive_wrong` and the print labels are historical names, kept. **Log item 9 overstated what was done and is corrected here.** |
+| R2-3 | The DRO-Kelly Sharpe figures (about 12, and "about 40 to 60" on real series) mix windows and use an annualisation that does not fit hourly XAUUSD. | **Confirmed, numbers recomputed** (A.4, paragraph headed `[REFEREE-2 2026-09-25]`): real trading hours per year 5,889, so the coherent basis is `sqrt(5889)`; the published figures are `sqrt(8760)` values; the recent-window radii were divided by the full-history sigma; window by window the certification threshold is a Sharpe-equivalent of about 20 to 29 (real-hour basis) or 24 to 36 (8760 basis); the power test's own threshold, drift about `r` = 5.1e-4, is about 17 or 20. | Outcome-table row 4 and A.4 labelled; the original figures are kept and marked as the `sqrt(8760)` values. The qualitative conclusion and the shift-by-`r` proof are unchanged. |
+| R2-4 | Attempt 4 section 5 keeps the retracted XAUUSD row (1.62x, 84% to 58%) as an unlabelled table row; the retraction sits in the box above and the paragraph below. | **Confirmed.** | The row itself now carries an inline `[REFEREE-2 2026-09-25]` retraction tag and the two retracted sizing figures are struck through. Nothing deleted. |
+| R2-5 | The applied-bridge note's "comfortably safe" classifications rest on exact Gamma(k,1) Hill confidence intervals that assume **i.i.d.** data; the note never states this and was not updated for attempt 4's finding (A.1) that dependent windows inflate the Hill estimate. | **Confirmed that the assumption is unstated** (no mention of i.i.d., clustering or dependence in the bridge note). A.1 measured, on the GARCH test law, a split-1 Hill mean of 1.80 (time-ordered) versus 1.19 (independent draws) against a true 1.19; the referee's own run gave 1.76 versus 1.18. **Not measured on the real series** by me or the referee: how large the inflation is on real returns is unknown, and whether the bridge's intervals shift is untested. On the test law the direction is that the estimate is too high and the interval too optimistic; short clustered windows (the 800-observation crisis windows, the 168-hour BTC window) are the most exposed, and the full-sample Hill on about 38,000 hourly returns the least (the referee's judgement, not tested). | A caveat is added to the bridge note (scope box and the method section): its intervals are exact only under i.i.d. draws that are exactly Pareto beyond the threshold. Its statement that no BTC crisis reading was **confirmed** dangerous should be read as "not confirmed under an i.i.d. pivot", not as "refuted". No classification or number in the bridge note is changed. The bridge note remains largely unrefereed (see below). |
+| R2-6 | The applied-bridge data table says the BTCUSDT and ETHUSDT files run to 2026-09-24; the BTC file ends 2026-08-01. | **Confirmed for both files** (the referee checked BTC only): each has 70,059 hourly rows, first open 2018-08-01 00:00 UTC, last open time 1785542400000 ms = 2026-08-01 00:00 UTC, no duplicate open times. This agrees with `PROVENANCE.md` and `price_fetch_meta.json`, and with the 70,129 expected hours in A.3. The files were pulled on 2026-09-07, so 2026-09-24 was impossible. | The two table cells corrected inline (old span struck). No other statement in the notes or scripts carries the wrong span. |
+| R2-7 | The A.3 calendar-continuity sentence omits about eleven 52 to 54 hour gaps. | **Confirmed**: 11 gaps (4 at 52 h, 3 at 53 h, 4 at 54 h), 349 gaps over 6 h in total (11 + 313 + 11 + 14), identical under the round-1 and the round-2 filler definitions; the omission came from a `.head(12)` in the round-1 script. All 11 start on a Friday and end on a Sunday or Monday. | A.3 sentence amended inline; a comment added in the script (no behaviour change). The conclusion (no unexplained hole) stands. |
+
+**What the second referee checked and found to survive** (its own account; I did not repeat these): the DRO-Kelly shift-by-`r` argument
+re-derived by hand, and the ratios `r / log E[e^X]` (26.0x hourly last-8000 real, 38.7x with filler, 7.06x daily); the true Kelly growth
+of the two-sided Pareto(2.5) law by quadrature (0.02308 at `f = 0.001`, 0.35297 at `f = 0.5`); the i.i.d. control, with a new seed, its own
+GARCH simulator and exact `W_1` against a 1M-draw independent-path reference (150 replications; time-ordered series: 12.0% vacuous, 29.3%
+false certificates, mean split-1 Hill 1.76; shuffled: 24.0%, 28.7%, 1.57; independent draws: 78.7% vacuous, **0** false certificates,
+1.18), which agrees with A.1 and with the rejection of the permutation control; restated Theorem D (four-way union bound, the extra term
+`P(T < T_0)` = 4.2e-11 / 3.65e-5 / 0.530 / 0.746 at the four cases in A.5, and the need for a common alpha); the GARCH facts (Var(z) = 2.0284,
+IQR = 1.5700, `E log(a z^2 + b) < 0`, tail index 1.1906); the filler numbers (raw file 3,382,560 rows, no duplicates, filler 32.5%;
+56,376 hourly rows of which 18,245 have no real tick; 32.46% zero returns versus 0.147% on real hours) and variants (a), (b), (c) of A.3,
+identical to the published table; the applied-bridge Hill array sizes (19,485 and 18,589) and filler statistics; a sweep of the notes,
+scripts and README for surviving retracted numbers or wording (none found; ROADMAP, SYNTHESIS and README contain no problem-20
+statements); the Theorem C exponent note, the conditional-on-finite-radius table of attempt 2, attempt 3's long-only CVaR statement and
+`phi_f` being 1-Lipschitz; and the Sun & Boyd / Li correction, against Li's introduction and the arXiv API.
+
+**The second referee's not-checked list (reproduced, lightly condensed).**
+1. The applied bridge beyond its filler passage: the crisis-window robustness sweep, the BTC two-week window perturbation and the
+   plateau-`k` selection were not re-run; only XAUUSD hourly Hill values (positive and negative tail-index estimates of 2.4 to 3.8 across
+   `k` = 50 to 800, consistent with the note's 2.69 to 4.66 over four slices), the filler counts and the BTC end date were spot-checked.
+2. Attempt 3 table 5.4 CVaR `f*` values for the 1-minute, hourly (last 8000), daily and COVID rows and the 8% to 63% range were not
+   re-run; only attempt 4's XAUUSD sizing variants (a), (b), (c) and the `r / log E[e^X]` ratios for three series were reproduced. The
+   COVID-hourly 20x and 22x ratios and the BTC 4000-window radius and `theta_hat` (`r` = 1.225e-3, 0.749) were not recomputed.
+3. The power-test table (`K1 = K2 = 4000`, Student-t(4), 30 replications per drift) was not re-run; checked analytically only (threshold
+   about drift = `r`).
+4. The 600-replication A.1 table was not reproduced (the referee used 150 replications, one seed and 1M-draw references, so its absolute
+   levels carry several points of Monte Carlo noise); the Hawkes results, the thinning-versus-abstainer comparison (19.4% versus 9.9%),
+   the nu-controls and the `theta_hat` instability by slice were not re-run. (Its summary also names the `theta_hat` slice values, and the
+   Theorem D probabilities, as not tested as a separate item; its checked list nonetheless records the Theorem D probabilities as computed
+   exactly and matching. they are stored in the round-1 JSON (`threshold_below_onset`) and I re-checked them this round with `scipy.stats.binom.cdf(80, 1500, q_0)`, an unstored one-liner: 4.2e-11 / 3.65e-5 / 0.530 / 0.746. Only the `theta_hat` slice values
+   are therefore treated here as unchecked by round 2.)
+5. Not re-derived or re-run: attempt 1 Theorems A and B and their numerics; attempt 2's Student-t sweep and contamination experiments; the
+   Ferro-Segers implementation against problem 11; the 8-atom LP checks; the 4-atom Kelly numbers (0.1846 versus 0.2958). Section 0 of
+   attempts 1 and 2 was only grepped, not read line by line.
+6. Citations beyond the Sun & Boyd and Li bylines and titles: the theorem statements of Long et al., Esfahani & Kuhn, Gao & Kleywegt,
+   Blanchet & Murthy, Yu, Carrasco & Chen (including whether Carrasco & Chen's mixing conditions cover an infinite-variance GARCH) and
+   Doukhan were not read; Crossref was not used.
+7. BTCUSDT hygiene: only the start row, end row and row count were checked; the 22 gaps, the 0.014% zero-return share and the top-return
+   share were not recomputed; the ETH file was not examined. (Author's addition: I have now checked both files' first and last rows,
+   row counts and duplicate open times; ETH's gaps, zero-return share and top-return share are still unchecked by anyone.)
+8. The reference law's tail index was not computed beyond a 1M sample (Hill 1.1855 at 1%); the referee's `W_1` reference uses a
+   Pareto(1.19) truncation correction that was not validated against the author's 3M-step path reference. This affects absolute levels
+   equally across arms.
+
+**Verification status, exactly, after round 2:** self-verified; adversarially verified once by a same-thread verifier; independently
+refereed twice (round 1: MATERIAL_ISSUES; round 2: MINOR_ISSUES). **The round-2 edits in this section and elsewhere (labelled
+`[REFEREE-2 2026-09-25]`) have not been re-refereed.** Nothing in this thread is claimed beyond that.
 
 ---
 
@@ -636,7 +753,7 @@ Same two series (and the same style of most-recent-window split) used in the app
 
 | series | `θ̂` (Ferro-Segers) | `θ̂` (blocks method, cross-check) | `l̂` | `r_naive` | `r_corrected` | ratio | `f*` naive @2% budget | `f*` corrected @2% budget |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| XAUUSD hourly | 0.484 | 0.31 | 2 | 8.62e-4 | 1.40e-3 | **1.62x** | 0.840 | **0.578** |
+| XAUUSD hourly **[REFEREE-2 2026-09-25: this row is RETRACTED, filler-contaminated; use section 5.1, rows (b) and (c). Left in place, not deleted.]** | 0.484 | 0.31 | 2 | 8.62e-4 | 1.40e-3 | **1.62x** | ~~0.840~~ | ~~**0.578**~~ |
 | BTCUSDT hourly | 0.749 | 0.37 | 1 | 1.22e-3 | 1.22e-3 | 1.00x | 0.570 | 0.570 |
 
 **[RETRACTED 2026-09-25, filler-contaminated] A material, not cosmetic, effect for XAUUSD**: the corrected radius is 62% wider, and feeding both radii into attempt 3's own CVaR-DRO sizing formula (`κ=CVaR_α(-X;P̂)+r/α`, `f*(c)=min(1,c/κ)`, same construction, unmodified) moves the recommended position size at a 2%-of-capital risk budget from **84%** (naive) down to **58%** (corrected) — a genuinely different, materially more conservative sizing recommendation, exactly the direction the task expected. **A negligible effect for BTCUSDT**: `θ̂` close to `1` (`l̂=1`, i.e. no correction is triggered), radius and sizing essentially unchanged.
@@ -705,7 +822,9 @@ python p20_attempt4_dependent_data_extension.py    # self-checks + all synthetic
 Referee-round scripts (added 2026-09-25; run strictly one Python process at a time, `OMP_NUM_THREADS=1`, BelowNormal priority,
 modest memory): `p20_referee_round_garch_control.py` (about 6 min), `p20_referee_round_real_data_filler.py` (about 10 s;
 set `P20_BTC_CSV` to the BTC file if `data/crypto_whalealert/BTCUSDT_spot_1h_full.csv` is absent from the checkout) and
-`p20_referee_round_dro_kelly_and_minor.py` (about 10 s); outputs `results/p20_referee_round_*.json`.
+`p20_referee_round_dro_kelly_and_minor.py` (about 10 s); outputs `results/p20_referee_round_*.json`. **[REFEREE-2 2026-09-25]** Round-2
+script `p20_referee_round2_minor_checks.py` (about 10 s; reads the XAUUSD CSV, both crypto CSVs, and the two round-1 JSONs; set
+`P20_BTC_CSV` and, if it is not beside it, `P20_ETH_CSV`); output `results/p20_referee_round2_minor_checks.json`.
 
 Output: `results/p20_attempt4_dependent_data_extension.json`. Depends on `numpy`, `scipy`,
 `pandas` (all confirmed present in the system Python used for this round, `3.12.8` with

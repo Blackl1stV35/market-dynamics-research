@@ -135,6 +135,9 @@ def hygiene_xau(df):
     rh = pd.DatetimeIndex(sorted(realh))
     gaps = pd.Series(rh[1:] - rh[:-1])
     hg = (gaps / pd.Timedelta("1h")).astype(int)
+    # REFEREE-2 2026-09-25 (comment only, behaviour unchanged): the .head(12) below TRUNCATES this histogram after its 12th
+    # distinct gap length and silently dropped the 52, 53 and 54 hour gaps (4 + 3 + 4 = 11 gaps).  The untruncated histogram
+    # (349 gaps over 6 h) is in results/p20_referee_round2_minor_checks.json; the stored JSON of THIS script is left as published.
     h["real_hour_gap_hist_hours"] = {str(k): int(v) for k, v in hg.value_counts().sort_index().head(12).items()}
     h["real_hour_gaps_gt_60h"] = [{"after": str(rh[i]), "gap_h": int(hg.iloc[i])} for i in np.where(hg.values > 60)[0]]
     h["real_hour_max_gap_h"] = int(hg.max())

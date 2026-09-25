@@ -5,7 +5,8 @@
 bridge). Attempts 1-2 are NOT re-derived or re-litigated here, per the task brief — Theorem D
 (a genuinely data-driven, sample-split, finite-sample-certified `W_1` radius `r_K(beta)`,
 valid for laws exactly Pareto beyond an estimated threshold, silently failing once the true
-tail index drops below ~1.0-1.1) and the applied bridge's finding (real FX/gold/crypto sit
+tail index drops below ~1.0-1.1 **[REFEREE-2 2026-09-25: "silently failing" means undercoverage CONDITIONAL on issuing a finite
+radius, as in attempt 2 section 4.4]**) and the applied bridge's finding (real FX/gold/crypto sit
 safely at nu~2.5-4.5 in calm markets; crypto-crisis approaches but in every re-checked
 instance did not confirm crossing the danger boundary) are taken as settled inputs. This
 round's job: turn `r_K(beta)` into an explicit bet-size fraction with a genuine, precisely
@@ -30,8 +31,8 @@ hand-transcribed. Total run time: ~2 minutes (self-checks + all 4 experiments).
 ---
 
 > **Independent referee round (2026-09-25) — findings that touch this note.** Verification status, stated exactly: self-verified,
-> then adversarially verified once by a same-thread verifier, then **independently refereed once** (2026-09-25; verdict
-> MATERIAL_ISSUES on the thread as a whole; the referee re-derived Theorems A to D by hand and found the theorem layer sound). The
+> then adversarially verified once by a same-thread verifier, then **independently refereed twice** (2026-09-25; round 1 verdict
+> MATERIAL_ISSUES on the thread as a whole, round 2 verdict MINOR_ISSUES; the round-1 referee re-derived Theorems A to D by hand and found the theorem layer sound). The
 > full finding list, the author's independent recomputations, the corrections log and the list of what nobody has checked are in the
 > section "Independent referee round (2026-09-25)" of `attempt4_dependent_data_extension.md`. For THIS note:
 >
@@ -47,6 +48,15 @@ hand-transcribed. Total run time: ~2 minutes (self-checks + all 4 experiments).
 > the theorem statements (as opposed to bylines) of Esfahani & Kuhn, Gao & Kleywegt and Blanchet & Murthy; Li (2023) beyond its
 > motivation passage; the BTCUSDT COVID row of table 5.4 (the BTC full-history row was reproduced). Wording below that says
 > "independently verified" means the same-thread verifier, not the referee.
+>
+> **[REFEREE-2 2026-09-25] Round 2.** A second independent referee (verdict MINOR_ISSUES; no material finding) re-derived the DRO-Kelly
+> translate-by-`r` argument, the long-only CVaR statement and the 1-Lipschitz property of `phi_f`, and reproduced attempt 4's XAUUSD sizing
+> variants. Findings that touch this note: **R2-1** (the exact-`1-beta` inheritance statements were stale after the Theorem D restatement;
+> now labelled in section 0 rows 3 and 4, and in sections 2.3, 3.4, 5.3, 6 and 7 and the code docstring), **R2-2** (the `phi_kelly`
+> docstring still carried the retracted Sun & Boyd / Li attribution and "WRONG"; now marked) and **R2-3** (the DRO-Kelly Sharpe figures;
+> corrected in attempt 4, A.4). **Not re-run by round 2:** the CVaR `f*` values of table 5.4 for the 1-minute, hourly, daily and COVID rows
+> and the 8% to 63% range; the 4-atom Kelly numbers (0.1846 versus 0.2958); the 8-atom LP checks. **The round-2 edits have not been
+> re-refereed.** Full list: attempt 4, A.9.
 
 ## 0. Verdict, stated first
 
@@ -54,8 +64,8 @@ hand-transcribed. Total run time: ~2 minutes (self-checks + all 4 experiments).
 |---|---|
 | Does a literature closed form for Wasserstein-DRO Kelly exist, and does it directly apply to Theorem D's specific radius? | **Partially, and the direct/naive port is WRONG — caught by this attempt itself, not by the literature.** The existing Wasserstein-Kelly literature (Li 2023 "Wasserstein-Kelly Portfolios"; CORRECTED 2026-09-25: Sun & Boyd 2018 was listed here too, but Li cites Sun & Boyd as an EARLIER work that used a simple-return ball (Li's characterisation; Sun & Boyd's own text has no statement on log versus simple returns), and the "not globally Lipschitz" argument is this note's own: neither paper's text contains the word Lipschitz) correctly identifies that the ambiguity ball must live in LOG-RETURN space, not simple-return space (matching exactly what Theorem D already certifies). But the standard "worst-case expectation of an L-Lipschitz objective = empirical expectation minus radius times L" duality result, applied naively to the (genuinely L=1-Lipschitz) Kelly log-growth objective, gives a WRONG closed form [CORRECTED 2026-09-25: read "WRONG" as "not tight": E_P_hat[phi]-delta is a VALID but loose lower bound on the worst case, because phi is 1-Lipschitz; what is false is that it equals the infimum] for any finite/bounded-range empirical sample — found here via a direct hand-computed counterexample (§3.1) and confirmed against an independent brute-force optimal-transport LP (§3.1/self-check 2) BEFORE being reported. The corrected derivation needs one more step (a 1-D root-find) than the naive formula, but is genuinely closed-form-adjacent and elegant once fixed: censor/winsorize the right tail of the empirical sample at a single threshold `T*(delta)` (found by solving a mean-excess equation of exactly the same shape as Theorem C/D's own tail-integral term), then run plain empirical Kelly optimization on the censored sample. |
 | Does CVaR-constrained sizing compose more cleanly, as the task predicted? | **Yes, confirmed and explained, not just observed.** The worst-case-CVaR-under-Wasserstein-ambiguity closed form (a known result, e.g. as used in Esfahani & Kuhn 2018-style Wasserstein-DRO risk formulations) applies to this project's specific radius WITHOUT the subtlety that broke the naive Kelly derivation, and this attempt found and proved the exact structural reason why: the Rockafellar-Uryasev CVaR objective is Lipschitz with constant `f/alpha` and is UNBOUNDED in the adversarial direction, while the Kelly log-growth objective is bounded below (a spot price can't go negative, so simple return can't be worse than -100%) — boundedness is exactly the property that breaks the naive "lambda=Lip is always dual-optimal" argument (§3.3 gives the precise mechanism). |
-| Does either composition genuinely inherit Theorem D's exact `1-beta` coverage, or does it need an extra union-bound term? | **Inherits exactly, no extra term needed — proven, not assumed.** Both sizing rules are DETERMINISTIC, closed-form functions of the SAME split-2 empirical measure `P_hat_K2` that Theorem D's radius already certifies a ball around. On the single event `{W_1(P_hat_K2,P) <= r_K(beta)}` (probability >= `1-beta` by Theorem D alone), the sizing rule's claimed worst-case bound is a DETERMINISTIC mathematical consequence (the true `P` is one particular element of the already-certified ball). No second random object is being combined, so no union bound is needed — this is the precise answer to the "does it hold pointwise or only in expectation, does it need a union bound" question the task posed. |
-| Does the sizing rule need Theorem D's own exact-Pareto-beyond-threshold restriction, and inherit its ~1.0-1.1 danger zone? | **Yes to both, by direct inheritance, not a new assumption.** Both rules are built entirely on top of `r_K(beta)`; if the true law is outside Theorem D's own hypothesis class (or has a tail index in its established danger zone), `r_K(beta)` itself may silently fail to certify, and everything downstream inherits exactly that failure — no new or different failure mode is introduced by the sizing layer. The boundary sweep (§5.3) is consistent with this (high vacuity by nu~1.0-1.1, matching attempt 2's own boundary), though this round's own sample sizes at the extreme boundary are too small to independently resolve the exact failure rate there — attempt 2's own much larger, dedicated sweep (n=3000) is the authoritative source for that specific number, not re-litigated here. |
+| Does either composition genuinely inherit Theorem D's exact `1-beta` coverage, or does it need an extra union-bound term? | **Inherits exactly, no extra term needed — proven, not assumed.** **[REFEREE-2 2026-09-25 -- level corrected, argument unchanged. The sizing layer adds no term of its own (proven, as stated), but the event it sits on no longer has probability exactly `1-beta`: under Theorem D as restated in attempt 2 (common-alpha class, extra term for the onset threshold) `P(E) >= 1 - beta - P(T < T_0)`. Every "probability >= 1-beta" in this note is to be read that way. The extra term is 0 for the exact two-sided Pareto laws of this note's own experiments, so no number changes; this NARROWS the stated class.]** Both sizing rules are DETERMINISTIC, closed-form functions of the SAME split-2 empirical measure `P_hat_K2` that Theorem D's radius already certifies a ball around. On the single event `{W_1(P_hat_K2,P) <= r_K(beta)}` (probability >= `1-beta` by Theorem D alone), the sizing rule's claimed worst-case bound is a DETERMINISTIC mathematical consequence (the true `P` is one particular element of the already-certified ball). No second random object is being combined, so no union bound is needed — this is the precise answer to the "does it hold pointwise or only in expectation, does it need a union bound" question the task posed. |
+| Does the sizing rule need Theorem D's own exact-Pareto-beyond-threshold restriction, and inherit its ~1.0-1.1 danger zone? | **Yes to both, by direct inheritance, not a new assumption.** **[REFEREE-2 2026-09-25: the inherited restriction is the restated one (common alpha on both sides), and "silently fail" here and below means undercoverage conditional on a finite radius; counting vacuous radii as covered, attempt 2's false-certificate rate is 0.47% / 1.83% / 1.83% at nu = 1.05 / 1.02 / 1.01.]** Both rules are built entirely on top of `r_K(beta)`; if the true law is outside Theorem D's own hypothesis class (or has a tail index in its established danger zone), `r_K(beta)` itself may silently fail to certify, and everything downstream inherits exactly that failure — no new or different failure mode is introduced by the sizing layer. The boundary sweep (§5.3) is consistent with this (high vacuity by nu~1.0-1.1, matching attempt 2's own boundary), though this round's own sample sizes at the extreme boundary are too small to independently resolve the exact failure rate there — attempt 2's own much larger, dedicated sweep (n=3000) is the authoritative source for that specific number, not re-litigated here. |
 | Does the sizing rule produce sensible (not near-0-or-1) sizes on real data? | **Yes for CVaR-DRO sizing, no for DRO-Kelly — an honest, informative difference, not a wash.** On real XAUUSD/BTC hourly-or-daily log returns (§5.4), CVaR-DRO sizing gives a genuine spread of position sizes (roughly ~~8%-85%~~ 8%-63% [CORRECTED 2026-09-25, filler removed] of capital across risk budgets 1%-5% and across assets/periods) — sane, differentiated, usable numbers. DRO-Kelly's own certified-optimal fraction pins at (numerically indistinguishable from) zero on all 6 real series tested, and its OWN certified worst-case growth at that optimum is slightly negative in every case — i.e., DRO-Kelly's honest verdict is "no fraction is certifiably profitable in the worst case, at this radius, for any of these real series" — a real, meaningful finding ~~(see §5.4's discussion of why this is not a bug and how it cross-validates this project's own much larger prior body of "no demonstrated edge" evidence)~~ [CORRECTED 2026-09-25 -- RETRACTED: the certified zero is forced by the radius, see 5.4], but not a differentiated sizing TOOL. |
 | Is this round's result strong enough to warrant a paper-trading build next? | **The SIZING component clears this round's own bar (provably-composed, sane-on-real-data) — but that is a narrower question than "ready to trade," and this project's own extensive prior findings matter here.** A sizing rule answers "how much to risk given a decision to bet," not "whether there is a real edge to bet on" — and this project's own repeated, hard-won conclusion across many independent investigations (FX universe sweep, actor-veto, HFM cost-basis sweeps, etc. — see MEMORY) is that no demonstrated directional edge currently exists in the tested XAUUSD/FX/crypto instruments. DRO-Kelly's own real-data verdict here (bet ~0, certified growth <=0 everywhere tested) ~~is an independent restatement of exactly that conclusion via a totally different mathematical route.~~ [CORRECTED 2026-09-25 -- RETRACTED: DRO-Kelly's verdict is forced by the radius (5.4), so it restates nothing.] So: the sizing MACHINERY is a genuine, usable addition, but combining it into an actual paper-trading build would still need a real, separately-demonstrated edge to size — which, per this project's own most recent standing findings, is not currently in hand. This is flagged explicitly, per the task's own instruction, as a decision point for the orchestrating session, not started here. |
 
@@ -134,6 +144,11 @@ f*(c) := min(f_max, c / kappa)                              (c = stated risk bud
 ```
 
 ### 2.3 The composed guarantee (proven, not assumed)
+
+> **[REFEREE-2 2026-09-25] Level of `P(E)`.** Wherever this note writes `P^K(E) >= 1-beta (Theorem D)` (here, section 1, section 3.4) or
+> "probability >= 1-beta" (sections 6 and 7), read `>= 1 - beta - P(T < T_0)`: attempt 2 restated Theorem D on 2026-09-25 (referee
+> finding 5). The deterministic composition below is unchanged and still adds no union-bound term of its own. `P(T < T_0)` is 0 for the
+> exact two-sided Pareto laws used in this note's experiments. This narrows the stated class; no number changes.
 
 **Theorem (finite-sample sizing guarantee).** Let `E := {W_1(P_hat_K2,P) <= r_K(beta)}`,
 `P^K(E) >= 1-beta` (Theorem D). Then, on `E` (hence with probability `>=1-beta` over the
@@ -252,7 +267,7 @@ more cleanly") turned out to be correct, and precisely why.
 
 ### 3.4 The composed guarantee for DRO-Kelly
 
-**Theorem.** On `E := {W_1(P_hat_K2,P)<=r_K(beta)}` (probability `>=1-beta`, Theorem D),
+**Theorem.** On `E := {W_1(P_hat_K2,P)<=r_K(beta)}` (probability `>=1-beta`, Theorem D **[REFEREE-2 2026-09-25: `>= 1 - beta - P(T < T_0)`, see 2.3]**),
 for `f*_DRO := argmax_{f in (0,1)} V(f)`: `E_P[phi_{f*_DRO}(X)] >= V(f*_DRO) =
 max_f V(f)`. Same proof structure as §2.3 (deterministic consequence of the single
 certified event); `f*_DRO` is the fraction maximizing the CERTIFIED worst-case growth
@@ -362,7 +377,8 @@ few non-vacuous replications. **Honest limitation of this specific sweep**: at `
 only 11-27 of 400 replications are non-vacuous, far fewer than attempt 2's own dedicated
 `n=3000`-per-point sweep needed to reliably resolve the exact residual coverage right at
 that boundary (attempt 2 found genuine silent undercoverage around `nu~1.0-1.05` with that
-larger sample) — this round's `cvar_coverage=1.000` at `nu=1.01` should NOT be read as "the
+larger sample **[REFEREE-2 2026-09-25: conditional on a finite radius; counting vacuous radii as covered the false-certificate rate is
+0.47% / 1.83% / 1.83% at nu = 1.05 / 1.02 / 1.01, attempt 2 section 4.4]**) — this round's `cvar_coverage=1.000` at `nu=1.01` should NOT be read as "the
 sizing rule is safe there," only as "too few finite-radius replications occurred in this
 smaller sweep to detect the undercoverage attempt 2 already established exists in that
 regime." Not re-litigated further here; attempt 2's own number is the authoritative one.
@@ -500,7 +516,8 @@ attempted here, matching attempt 1's own "flagged, unattempted extension").
   1-beta`, as a DETERMINISTIC consequence of the SAME single certified event — the
   composition step the task specifically flagged as a likely hiding place for a gap was
   checked explicitly and found NOT to need an extra term, for a specific, checkable reason
-  (no second independently-random object is introduced).
+  (no second independently-random object is introduced). **[REFEREE-2 2026-09-25: the sizing layer adds no term; the base level is
+  now `1 - beta - P(T < T_0)`, see 2.3.]**
 
 **A real, self-caught mistake, documented not hidden (per this thread's own standing
 practice):** this attempt's own FIRST derivation of the DRO-Kelly closed form was wrong —
@@ -521,7 +538,8 @@ independent example.
   the probabilistic guarantee holds at that rate on real, serially-dependent data.
 - Neither rule extends the exact-Pareto-beyond-threshold restriction Theorem D itself
   needed; both inherit that restriction and its `nu~1.0-1.1` danger zone exactly, by
-  direct, provable composition, not as a new assumption of this round's own.
+  direct, provable composition, not as a new assumption of this round's own. **[REFEREE-2 2026-09-25: the inherited restriction is the
+  restated one, common alpha on both sides, with level `1 - beta - P(T < T_0)`.]**
 - This round's own boundary sweep (§5.3) is too small-sample at the extreme boundary
   (`nu<=1.05`) to independently resolve the exact residual undercoverage rate there —
   attempt 2's own dedicated, larger sweep is the authoritative source, not re-derived here.
@@ -549,7 +567,7 @@ independent example.
 **Is this a genuine, usable addition to risk-sizing methodology?** For CVaR-DRO sizing:
 yes, with real substance, but stated as two SEPARATE claims, not one (per §5.4's own
 caveat): the formula itself is provably-composed and LP-verified — that part of the claim
-is unconditional. Its finite-sample `1-beta` COVERAGE guarantee is established rigorously
+is unconditional. Its finite-sample `1-beta` **[REFEREE-2 2026-09-25: read `1 - beta - P(T < T_0)`]** COVERAGE guarantee is established rigorously
 for i.i.d. calibration draws (§2.3, §5.1), which real financial return series are not
 (volatility clustering, already scoped out in attempt 1, restated explicitly at §5.4 now
 that a real-data claim is actually being made). What IS demonstrated on real XAUUSD/BTC

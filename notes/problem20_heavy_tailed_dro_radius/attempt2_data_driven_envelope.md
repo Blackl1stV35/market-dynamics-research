@@ -38,7 +38,7 @@ third-bug fix raised Experiment 2's sample size and grid size).
 
 > **Independent referee round (2026-09-25) — findings that touch this note.** Verification status, stated exactly: self-verified,
 > then adversarially verified once by a same-thread verifier (the "independent adversarial verification" mentioned in this note),
-> then **independently refereed once** (2026-09-25; verdict MATERIAL_ISSUES on the thread as a whole). The referee re-derived Theorem D's
+> then **independently refereed twice** (2026-09-25; round 1 verdict MATERIAL_ISSUES on the thread as a whole, round 2 verdict MINOR_ISSUES). The round-1 referee re-derived Theorem D's
 > algebra (exact Hill pivot, one-sided `alpha_L`, Clopper-Pearson use, mean-excess identity, the four-way budget) and found it sound apart
 > from the gap below, and reproduced Theorem D's coverage on exact two-sided Pareto(2.5) with independent code (coverage 1.000, margins
 > about 7x). The full finding list, the author's recomputations, the corrections log and the list of what nobody has checked are in the
@@ -52,6 +52,15 @@ third-bug fix raised Experiment 2's sample size and grid size).
 > **Not independently checked for this note:** re-runs of the Student-t sweep and of the Theorem-B contamination table (Experiment 5) were
 > not repeated by the referee or the author (the author re-read the sweep's JSON to compute the unconditional figures only); the 1.35x
 > sample-splitting cost (Experiment 4); the exactness of the Gamma-pivot simulation beyond attempt 2's own 8000-replication self-check.
+>
+> **[REFEREE-2 2026-09-25] Round 2.** A second independent referee (verdict MINOR_ISSUES) re-derived the restated Theorem D in fresh
+> notation (conditional on `T >= T_0` the top `k` exceedances are i.i.d. Pareto(`alpha`, `T`), so the Gamma pivot is exact; Clopper-Pearson
+> is conditional on split 1; DKW is unconditional; the four-way union bound sums to `beta`; a common `alpha` is needed because `|X|` is
+> otherwise a mixture) and computed `P(T < T_0)` exactly (4.2e-11 / 3.65e-5 / 0.530 / 0.746, matching the values stated in the restatement).
+> It also checked the conditional-on-finite-radius table for arithmetic consistency (98.2% and 1.83% at `nu` = 1.02, against 107 finite
+> radii of 3000 and 48.6% coverage). It did **not** re-run the Student-t sweep or the contamination experiments, and it only grepped this
+> note's section 0. No new finding touches this note; the stale exact-`1-beta` wording it found lives in attempt 3 (R2-1) and is labelled
+> there. **The round-2 edits have not been re-refereed.** Full list: attempt 4, A.9.
 
 ## 0. Verdict, stated first
 

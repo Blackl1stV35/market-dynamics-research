@@ -9,14 +9,17 @@ certified W_1 radius). Attempt 2 proved Theorem D: a genuinely DATA-DRIVEN versi
 that radius via sample-splitting (K1 for an exact, finite-sample Hill-Gamma(k,1) pivot;
 K2 for DKW+Clopper-Pearson certification), valid for laws that are EXACTLY Pareto beyond
 an (estimated) threshold, with a precisely mapped-out boundary of validity (clean for
-true tail index nu>~1.1-1.2, silently failing for nu~1.0-1.05). The applied bridge found
+true tail index nu>~1.1-1.2, silently failing for nu~1.0-1.05 [REFEREE-2 2026-09-25: "silently" = undercoverage conditional on
+issuing a finite radius, attempt 2 section 4.4]). The applied bridge found
 real FX/gold/crypto calm-market returns sit safely at nu~2.5-4.5; crypto-crisis returns
 approach (but in every re-checked instance, did not confirm crossing into) the dangerous
 boundary.
 
 THIS ATTEMPT'S GOAL: convert Theorem D's radius r_K(beta) into an explicit bet-size
 fraction f, with a proven finite-sample guarantee that COMPOSES with Theorem D's own
-1-beta coverage event (same event, no extra union bound -- or an honest account of why
+1-beta coverage event [REFEREE-2 2026-09-25: STALE as to the level; after the 2026-09-25 restatement of Theorem D the event has
+probability >= 1 - beta - P(T < T_0) on the common-alpha class, see attempt 3 note section 2.3; the sizing layer itself still adds no
+term] (same event, no extra union bound -- or an honest account of why
 one is needed if it turns out to be).
 
 Two approaches are built, in the order the task specified:
@@ -33,6 +36,11 @@ Two approaches are built, in the order the task specified:
     winsorized empirical-Kelly objective. Both the wrong first guess and the corrected
     fix are documented explicitly (not silently replaced), matching this thread's own
     standing practice (attempt 1 Sec 5.4, attempt 2 Sec 4.4).
+    [REFEREE-2 2026-09-25: every "WRONG" in this file means "not tight": the naive formula
+    E_hat[phi] - delta is a VALID but loose lower bound on the worst case (phi_kelly is 1-Lipschitz),
+    not an invalid one -- see the CORRECTED 2026-09-25 wording in the note (section 0 row 1, 3.1) and in
+    solve_T_star's docstring. The identifiers dro_kelly_naive_wrong_value / naive_wrong and
+    the print labels are HISTORICAL names, kept unchanged; no behaviour or number changes.]
 
 (2) CVAR-CONSTRAINED SIZING. Reuses the known closed-form worst-case-CVaR-under-
     Wasserstein-ambiguity result (Rockafellar-Uryasev CVaR representation is a
@@ -131,7 +139,15 @@ def phi_kelly(f, X):
     not globally Lipschitz in X (dR/dX=exp(X) is unbounded above), which would make a W_1
     ball transferred from log-return space to simple-return space blow up without bound.
     Building the ball directly on X (exactly what Theorem D already certifies -- the
-    applied bridge's calibration data IS period-over-period log returns) avoids that."""
+    applied bridge's calibration data IS period-over-period log returns) avoids that.
+
+    [REFEREE-2 2026-09-25 -- RETRACTED IN PLACE: the attribution in the first paragraph above (that Li and
+    Sun & Boyd "explicitly note" that a simple-return ball is the wrong move because R=exp(X)-1 is not
+    globally Lipschitz) is NOT supported by the primary texts. Li (arXiv 2302.13979) gives other reasons
+    for a log-return ball and cites Sun & Boyd (2018, arXiv 1812.10371) as an EARLIER work that used a
+    simple-return ball; neither text contains the word Lipschitz -- that argument is this note's own. See
+    the CORRECTION comment inside this function body (2026-09-25, referee round 1) for the full statement;
+    the docstring was not updated then, which the round-2 referee caught.]"""
     # numerical safety clip: exp(50)~5.2e21 is already >20 orders of magnitude beyond any
     # plausible real OR realistically-scaled-synthetic per-period log return; this guard only
     # ever engages for the deliberately-pathological extreme tail of a heavy-tailed synthetic
@@ -158,7 +174,8 @@ def phi_kelly_prime(f, T):
     (0, 1) for every finite T and every f in (0,1): -> 0 as T->-inf, -> 1 as T->+inf. This
     saturation at exactly 1 (independent of f) as T->infinity is the fact that makes the
     NAIVE global-Lipschitz argument below produce a WRONG closed form for finite samples --
-    see solve_T_star's docstring."""
+    see solve_T_star's docstring. [REFEREE-2 2026-09-25: "WRONG" here means "not tight" (a valid but
+    loose lower bound), as stated in solve_T_star's docstring.]"""
     eT = np.exp(np.clip(T, -700, 700))
     return f * eT / (1.0 + f * (eT - 1.0))
 

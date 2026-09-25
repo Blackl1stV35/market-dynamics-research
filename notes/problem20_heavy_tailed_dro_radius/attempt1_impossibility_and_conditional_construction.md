@@ -70,8 +70,8 @@ replaced).
 ---
 
 > **Independent referee round (2026-09-25) — findings that touch this note.** Verification status, stated exactly: self-verified, then
-> adversarially verified once same-thread (the box above), then **independently refereed once** (2026-09-25; verdict MATERIAL_ISSUES on
-> the thread as a whole). For this note the referee re-derived, by hand, Theorem A (`W_infty = +infinity`), Theorem B (including the
+> adversarially verified once same-thread (the box above), then **independently refereed twice** (2026-09-25; round 1 verdict MATERIAL_ISSUES
+> on the thread as a whole, round 2 verdict MINOR_ISSUES). For this note the round-1 referee re-derived, by hand, Theorem A (`W_infty = +infinity`), Theorem B (including the
 > total-variation coupling, the step `3 beta/4 < 1 - beta` which needs `beta < 4/7`, and the known-shape / unknown-scale extension) and
 > Theorem C (the DKW bulk term `2 T* eps`, the tail-integral identities, the deterministic envelope bound, the minimum `c_0 = 0.5^(1/alpha)
 > = 0.7579`, and the optimal `T*_K` with `g(T*)`) and found them sound as stated: **the theorem layer of this note is unchanged.** One minor
@@ -88,6 +88,11 @@ replaced).
 > Lemma 4.6 hypotheses and conclusion, Definition 4.9 and the Section-7 open-problem paragraph against the arXiv PDF text (they match; the
 > formula glyphs did not survive text extraction, so the constant in `r_K(beta)` was not re-checked symbolically). Full list and corrections
 > log: the section "Independent referee round (2026-09-25)" of `attempt4_dependent_data_extension.md`.
+>
+> **[REFEREE-2 2026-09-25] Round 2.** The second independent referee (verdict MINOR_ISSUES) only grepped this note's section 0: it did
+> **not** re-derive Theorems A and B and did **not** re-run experiments 1 to 4. For this note the round-1 referee's hand re-derivations
+> therefore remain the only independent read of the theorem layer, and the numerics remain un-rerun by anyone independent of the author.
+> No round-2 finding touches this note. **The round-2 edits have not been re-refereed.** Full list: attempt 4, A.9.
 
 ## 0. Verdict, stated first
 

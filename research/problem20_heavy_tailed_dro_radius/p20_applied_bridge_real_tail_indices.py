@@ -51,6 +51,13 @@ the full array, zeros included, into DKW / Clopper-Pearson / CVaR / Ferro-Segers
 weekend gap (last real Friday tick -> first real Sunday-evening/Monday tick) is a genuine,
 economically real weekend-gap return and is correctly kept.
 
+SCOPE NOTE 2 (REFEREE-2 2026-09-25, comment only, no behaviour change): the exact Gamma(k,1) confidence
+intervals computed here are exact only for i.i.d. draws that are exactly Pareto beyond the threshold.  Real
+return series are serially dependent, and attempt 4 (note A.1) measured that dependent windows inflate the
+Hill estimate on a GARCH test law (split-1 mean about 1.8 versus 1.19 for independent draws, true 1.19), i.e.
+the intervals are likely too optimistic on such data; the size of the effect on the real series was not
+measured.  See the note's section 2 caveat.  Also: the BTC/ETH files end 2026-08-01 (not 2026-09-24).
+
 Every number reported in the companion note is read from
 `results/p20_applied_bridge_real_tail_indices.json`, emitted by this script; none is
 hand-transcribed.

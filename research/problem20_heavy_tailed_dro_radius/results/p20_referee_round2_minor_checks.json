@@ -1,0 +1,321 @@
+{
+ "filler_fraction_round1_definition": 0.32452994181921385,
+ "filler_fraction_round2_referee_definition": 0.32510140248805636,
+ "real_hours_per_year": {
+  "n_real_hours": 38131,
+  "span_years": 6.474903034451289,
+  "per_year": 5889.0457196215575,
+  "first": "2020-01-02 00:00:00",
+  "last": "2026-06-23 23:00:00"
+ },
+ "real_hour_gaps": {
+  "round1_definition": {
+   "n_real_hours": 38131,
+   "gaps_gt_6h_histogram": {
+    "25": 7,
+    "26": 2,
+    "29": 2,
+    "46": 3,
+    "49": 7,
+    "50": 297,
+    "51": 6,
+    "52": 4,
+    "53": 3,
+    "54": 4,
+    "74": 13,
+    "77": 1
+   },
+   "n_gaps_gt_6h": 349
+  },
+  "gaps_52_to_54_h": [
+   {
+    "last_real_hour_before": "2020-03-27 20:00:00",
+    "first_real_hour_after": "2020-03-30 00:00:00",
+    "gap_h": 52,
+    "start_weekday": "Friday",
+    "end_weekday": "Monday"
+   },
+   {
+    "last_real_hour_before": "2020-07-03 16:00:00",
+    "first_real_hour_after": "2020-07-05 22:00:00",
+    "gap_h": 54,
+    "start_weekday": "Friday",
+    "end_weekday": "Sunday"
+   },
+   {
+    "last_real_hour_before": "2020-09-04 20:00:00",
+    "first_real_hour_after": "2020-09-07 00:00:00",
+    "gap_h": 52,
+    "start_weekday": "Friday",
+    "end_weekday": "Monday"
+   },
+   {
+    "last_real_hour_before": "2020-11-27 18:00:00",
+    "first_real_hour_after": "2020-11-29 23:00:00",
+    "gap_h": 53,
+    "start_weekday": "Friday",
+    "end_weekday": "Sunday"
+   },
+   {
+    "last_real_hour_before": "2021-11-26 18:00:00",
+    "first_real_hour_after": "2021-11-28 23:00:00",
+    "gap_h": 53,
+    "start_weekday": "Friday",
+    "end_weekday": "Sunday"
+   },
+   {
+    "last_real_hour_before": "2022-11-25 18:00:00",
+    "first_real_hour_after": "2022-11-27 23:00:00",
+    "gap_h": 53,
+    "start_weekday": "Friday",
+    "end_weekday": "Sunday"
+   },
+   {
+    "last_real_hour_before": "2023-11-24 17:00:00",
+    "first_real_hour_after": "2023-11-26 23:00:00",
+    "gap_h": 54,
+    "start_weekday": "Friday",
+    "end_weekday": "Sunday"
+   },
+   {
+    "last_real_hour_before": "2024-11-29 19:00:00",
+    "first_real_hour_after": "2024-12-01 23:00:00",
+    "gap_h": 52,
+    "start_weekday": "Friday",
+    "end_weekday": "Sunday"
+   },
+   {
+    "last_real_hour_before": "2025-07-04 16:00:00",
+    "first_real_hour_after": "2025-07-06 22:00:00",
+    "gap_h": 54,
+    "start_weekday": "Friday",
+    "end_weekday": "Sunday"
+   },
+   {
+    "last_real_hour_before": "2025-11-28 19:00:00",
+    "first_real_hour_after": "2025-11-30 23:00:00",
+    "gap_h": 52,
+    "start_weekday": "Friday",
+    "end_weekday": "Sunday"
+   },
+   {
+    "last_real_hour_before": "2026-06-19 16:00:00",
+    "first_real_hour_after": "2026-06-21 22:00:00",
+    "gap_h": 54,
+    "start_weekday": "Friday",
+    "end_weekday": "Sunday"
+   }
+  ],
+  "start_weekday_of_every_gap_gt_6h": {
+   "Friday": 325,
+   "Thursday": 13,
+   "Tuesday": 3,
+   "Wednesday": 3,
+   "Saturday": 3,
+   "Sunday": 1,
+   "Monday": 1
+  },
+  "round2_referee_definition": {
+   "n_real_hours": 38131,
+   "gaps_gt_6h_histogram": {
+    "25": 7,
+    "26": 2,
+    "29": 2,
+    "46": 3,
+    "49": 7,
+    "50": 297,
+    "51": 6,
+    "52": 4,
+    "53": 3,
+    "54": 4,
+    "74": 13,
+    "77": 1
+   },
+   "n_gaps_gt_6h": 349
+  }
+ },
+ "hourly_sd_by_window": {
+  "full_history_incl_filler": {
+   "n": 56375,
+   "sd": 0.0019208266873312456,
+   "first": "2020-01-02 01:00:00",
+   "last": "2026-06-23 23:00:00"
+  },
+  "full_history_real_hours_only": {
+   "n": 38130,
+   "sd": 0.002335550806724365,
+   "first": "2020-01-02 01:00:00",
+   "last": "2026-06-23 23:00:00"
+  },
+  "attempt3_table54_hourly_last_8000_real": {
+   "n": 8000,
+   "sd": 0.0032944813606694953,
+   "first": "2025-02-13 02:00:00",
+   "last": "2026-06-23 23:00:00"
+  },
+  "attempt4_a_last_4000_calendar_hours_incl_filler": {
+   "n": 4000,
+   "sd": 0.0036652306299787946,
+   "first": "2026-01-08 08:00:00",
+   "last": "2026-06-23 23:00:00"
+  },
+  "attempt4_b_same_calendar_window_real_only": {
+   "n": 2697,
+   "sd": 0.004463626776264003,
+   "first": "2026-01-08 08:00:00",
+   "last": "2026-06-23 23:00:00"
+  },
+  "attempt4_c_last_4000_real_hours": {
+   "n": 4000,
+   "sd": 0.0040336950653220936,
+   "first": "2025-10-17 08:00:00",
+   "last": "2026-06-23 23:00:00"
+  }
+ },
+ "annualisation_factors": {
+  "sqrt_8760": 93.59487165438073,
+  "sqrt_real_hours_per_year": 76.74011805842859
+ },
+ "power_test_sigma_vs_full_history_real_hour_sd": {
+  "sigma_used_in_power_test": 0.00233,
+  "full_history_real_hour_sd": 0.002335550806724365
+ },
+ "power_test_sharpe_table": [
+  {
+   "mu_per_hour": 0.0,
+   "sharpe_sqrt8760": 0.0,
+   "sharpe_sqrt_real_hours": 0.0,
+   "mu_over_median_radius": 0.0,
+   "frac_reps_certified": 0.0
+  },
+  {
+   "mu_per_hour": 5e-05,
+   "sharpe_sqrt8760": 2.008473640651947,
+   "sharpe_sqrt_real_hours": 1.6467836493225019,
+   "mu_over_median_radius": 0.09891804934674091,
+   "frac_reps_certified": 0.0
+  },
+  {
+   "mu_per_hour": 0.0001,
+   "sharpe_sqrt8760": 4.016947281303894,
+   "sharpe_sqrt_real_hours": 3.2935672986450037,
+   "mu_over_median_radius": 0.19728595372565558,
+   "frac_reps_certified": 0.0
+  },
+  {
+   "mu_per_hour": 0.0003,
+   "sharpe_sqrt8760": 12.05084184391168,
+   "sharpe_sqrt_real_hours": 9.880701895935012,
+   "mu_over_median_radius": 0.5948040272639599,
+   "frac_reps_certified": 0.0
+  },
+  {
+   "mu_per_hour": 0.001,
+   "sharpe_sqrt8760": 40.16947281303894,
+   "sharpe_sqrt_real_hours": 32.935672986450044,
+   "mu_over_median_radius": 1.9320289013734213,
+   "frac_reps_certified": 1.0
+  },
+  {
+   "mu_per_hour": 0.002,
+   "sharpe_sqrt8760": 80.33894562607787,
+   "sharpe_sqrt_real_hours": 65.87134597290009,
+   "mu_over_median_radius": 3.6930802533429974,
+   "frac_reps_certified": 1.0
+  },
+  {
+   "mu_per_hour": 0.004,
+   "sharpe_sqrt8760": 160.67789125215575,
+   "sharpe_sqrt_real_hours": 131.74269194580017,
+   "mu_over_median_radius": 6.576127383379211,
+   "frac_reps_certified": 1.0
+  },
+  {
+   "mu_per_hour": 0.008,
+   "sharpe_sqrt8760": 321.3557825043115,
+   "sharpe_sqrt_real_hours": 263.48538389160035,
+   "mu_over_median_radius": 10.285421546472017,
+   "frac_reps_certified": 1.0
+  }
+ ],
+ "power_test_threshold_drift_equals_r": {
+  "r_mean_of_medians_first4_rows": 0.0005073192623944639,
+  "sharpe_sqrt8760": 20.378747318285384,
+  "sharpe_sqrt_real_hours": 16.708901325951103
+ },
+ "certification_threshold_on_real_windows": {
+  "attempt4_a_last_4000_calendar_hours_incl_filler": {
+   "r": 0.0008617411189523884,
+   "sd_same_window": 0.0036652306299787946,
+   "r_over_sd": 0.23511238608124752,
+   "sharpe_sqrt8760": 22.00531359962957,
+   "sharpe_sqrt_real_hours": 18.042552264873777,
+   "published_pairing_r_over_full_history_sd_x_sqrt8760": 34.61568644963572
+  },
+  "attempt4_b_same_calendar_window_real_only": {
+   "r": 0.0011358484926592158,
+   "sd_same_window": 0.004463626776264003,
+   "r_over_sd": 0.2544676223153913,
+   "sharpe_sqrt8760": 23.816864450804474,
+   "sharpe_sqrt_real_hours": 19.527875378530744,
+   "published_pairing_r_over_full_history_sd_x_sqrt8760": 45.626435145605626
+  },
+  "attempt4_c_last_4000_real_hours": {
+   "r": 0.0015032757188488,
+   "sd_same_window": 0.0040336950653220936,
+   "r_over_sd": 0.37267956414765885,
+   "sharpe_sqrt8760": 34.88089597461068,
+   "sharpe_sqrt_real_hours": 28.59947375065505,
+   "published_pairing_r_over_full_history_sd_x_sqrt8760": 60.38579311879844
+  },
+  "attempt3_table54_hourly_last_8000_real": {
+   "r": 0.0012569502893504674,
+   "sd_same_window": 0.0032944813606694953,
+   "r_over_sd": 0.3815320688580352,
+   "sharpe_sqrt8760": 35.709445016798156,
+   "sharpe_sqrt_real_hours": 29.278816007242128,
+   "published_pairing_r_over_full_history_sd_x_sqrt8760": 50.491030475405026
+  }
+ },
+ "consistency_with_round1_json": {
+  "n_b_window": [
+   2697,
+   2697
+  ],
+  "sd_c": [
+   0.0040336950653220936,
+   0.0040336950653220936
+  ],
+  "sd_b": [
+   0.004463626776264003,
+   0.004463626776264003
+  ],
+  "sd_a": [
+   0.0036652306299787946,
+   0.0036652306299787946
+  ],
+  "first_of_c": [
+   "2025-10-17 08:00:00",
+   "2025-10-17 08:00:00"
+  ]
+ },
+ "crypto_files": {
+  "BTCUSDT": {
+   "rows": 70059,
+   "first_open_time_ms": 1533081600000,
+   "first_open_time_utc": "2018-08-01 00:00:00+00:00",
+   "last_open_time_ms": 1785542400000,
+   "last_open_time_utc": "2026-08-01 00:00:00+00:00",
+   "duplicate_open_times": 0
+  },
+  "ETHUSDT": {
+   "rows": 70059,
+   "first_open_time_ms": 1533081600000,
+   "first_open_time_utc": "2018-08-01 00:00:00+00:00",
+   "last_open_time_ms": 1785542400000,
+   "last_open_time_utc": "2026-08-01 00:00:00+00:00",
+   "duplicate_open_times": 0
+  }
+ },
+ "runtime_seconds": 8.346525430679321
+}

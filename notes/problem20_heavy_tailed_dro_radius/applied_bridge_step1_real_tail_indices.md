@@ -2,7 +2,7 @@
 # relative to the safe/dangerous tail-index boundary?
 
 > **Independent referee round (2026-09-25) — scope notice.** Verification status, stated exactly: this note was self-verified and
-> adversarially verified twice by same-thread verifiers (the two boxes below), and has **not** been independently refereed. The 2026-09-25
+> adversarially verified twice by same-thread verifiers (the two boxes below), and has **not** been independently refereed as a whole. The round-1 (2026-09-25)
 > referee of the rest of problem 20 read this note **only** for its weekend-filler passage (section 1, "no special filtering is needed")
 > and did not re-check its tail-index confidence intervals, its crisis-window robustness or its BTC perturbation results; those remain
 > **unrefereed**. The author's check of the filler passage: the argument is **correct for this note's own one-sided Hill analysis**. The
@@ -12,6 +12,15 @@
 > full array, zeros included, into DKW, Clopper-Pearson, the empirical CVaR and Ferro-Segers; those numbers were contaminated and have been
 > recomputed (see the referee-round section of `attempt4_dependent_data_extension.md`). Also: the BTCUSDT hourly file is nearly, not
 > exactly, calendar-complete (22 gaps, 70 missing hours of 70,129 expected, longest 11 h; no duplicates).
+>
+> **[REFEREE-2 2026-09-25] Round 2 (a second independent referee; verdict MINOR_ISSUES for the thread).** It went further than round 1 on
+> this note, but only as spot checks: it recomputed the XAUUSD hourly Hill values (positive and negative tail-index estimates of 2.4 to
+> 3.8 across k = 50 to 800, consistent with this note's 2.69 to 4.66 over four slices), the filler counts and the BTC end date. It found
+> (i) a **factual error, now corrected**: the data table in section 1 gave the BTCUSDT and ETHUSDT span as ending 2026-09-24, whereas both
+> files end 2026-08-01 00:00 UTC (70,059 rows each; the referee checked BTC, I checked both); and (ii) an **unstated assumption**: the exact
+> Gamma(k,1) confidence intervals require i.i.d. draws that are exactly Pareto beyond the threshold, which real returns are not (caveat
+> added in section 2; no classification or number is changed). It did **not** re-run the crisis-window sweep, the BTC two-week
+> perturbation or the plateau-k selection; those remain **unrefereed**. **The round-2 edits have not been re-refereed.**
 
 > **REVISED 2026-09-24 after independent adversarial verification.** The verification
 > reproduced every computation (Hill estimator, the exact Gamma(k,1) two-sided CI extension —
@@ -69,7 +78,8 @@ Pure-math phase closed with Theorem D (attempt 2): a genuinely data-driven, fini
 certified Wasserstein-DRO radius for heavy-tailed distributions, built on an exact
 sample-split Hill-estimator pivot, with a precisely-quantified boundary of validity — safe
 when the true tail index is comfortably above ~1.2-1.3, silently failing (not safely) once it
-drops to ~1.0-1.1. This note is the first applied-bridge step: a pure empirical/statistical
+drops to ~1.0-1.1 **[REFEREE-2 2026-09-25: "silently failing" means undercoverage conditional on issuing a finite radius, as in attempt 2
+section 4.4; counting vacuous radii as covered the false-certificate rate at nu = 1.05 / 1.02 / 1.01 is 0.47% / 1.83% / 1.83%]**. This note is the first applied-bridge step: a pure empirical/statistical
 fact-finding exercise, per this project's own standing "crack the math first, then bridge"
 convention (attempts 1 and 2 both explicitly deferred this). No new theory. No trading
 strategy, no position sizing, no backtest, no live/demo account touched — scope intentionally
@@ -105,8 +115,8 @@ hand-transcribed. Run time: under 2 minutes each.
 | XAUUSD | `D:\xauusd_system\bars_2020_2026.csv` | 1-minute | 2020-01-02 to 2026-06-23 | This project's own confirmed-clean MT5 export |
 | USDJPY | `D:\xauusd_system\bars_USDJPY_full.csv` | 1-minute | 2020-01-01 to 2026-07-08 | Corrected 2026-09-22 (missing-weekday-gap fix; see `project-sample-data-correction-usdjpy-gbpjpy-xagusd.md`) |
 | GBPJPY | `D:\xauusd_system\bars_GBPJPY_full.csv` | 1-minute | 2020-01-01 to 2026-07-08 | Corrected 2026-09-22, same fix |
-| BTCUSDT | `data/crypto_whalealert/BTCUSDT_spot_1h_full.csv` | 1-hour | 2018-08-01 to 2026-09-24 | Real Binance spot OHLCV |
-| ETHUSDT | `data/crypto_whalealert/ETHUSDT_spot_1h_full.csv` | 1-hour | 2018-08-01 to 2026-09-24 | Real Binance spot OHLCV, same source/pull |
+| BTCUSDT | `data/crypto_whalealert/BTCUSDT_spot_1h_full.csv` | 1-hour | 2018-08-01 to ~~2026-09-24~~ **2026-08-01 [REFEREE-2 2026-09-25: corrected; 70,059 rows, last open time 2026-08-01 00:00 UTC]** | Real Binance spot OHLCV |
+| ETHUSDT | `data/crypto_whalealert/ETHUSDT_spot_1h_full.csv` | 1-hour | 2018-08-01 to ~~2026-09-24~~ **2026-08-01 [REFEREE-2 2026-09-25: corrected; 70,059 rows, last open time 2026-08-01 00:00 UTC]** | Real Binance spot OHLCV, same source/pull |
 
 **On the crypto data source, stated explicitly.** The task brief pointed at
 `research/problem19_mot_duality/` and `applications/problem19_mot_bridge/` for already-fetched
@@ -187,6 +197,16 @@ dependent-in-an-unknown-way events the way a generic union bound would need to h
 `(1-beta1) - beta1 = 1-2*beta1 = 0.90`, computed directly from `Gamma(k,1)`'s own CDF — no
 slack, no conservativeness, no approximation. The same 90%-target convention attempts 1-2 use
 throughout.
+
+> **[REFEREE-2 2026-09-25] The assumptions behind "exact".** That exactness holds only if the draws are **i.i.d.** and **exactly Pareto
+> beyond the threshold**. Real returns are neither: they are serially dependent (volatility clustering), and this note never stated the
+> i.i.d. half of the assumption. Attempt 4 (A.1) measured, on a GARCH test law, that dependent windows inflate the Hill estimate: split-1
+> mean 1.80 on time-ordered windows versus 1.19 on independent draws, true tail index 1.19 (the second referee's own run: 1.76 versus
+> 1.18). On that law the interval therefore sits too high, i.e. optimistically. **Not measured on the real series here or by the
+> referee**: how large the effect is on real returns is unknown. The short clustered windows (the crisis windows, the 168-hour BTC window)
+> are the most exposed, and the full-sample Hill on about 38,000 hourly returns the least (the referee's judgement, not tested). Read the
+> "comfortably safe" classifications, and this note's non-confirmation of a "dangerous" BTC crisis reading, as conditional on an i.i.d.
+> pivot: "not confirmed under an i.i.d. pivot", not "refuted". No classification or number in this note is changed.
 
 **Left tail vs. right tail, and the pooled construction Theorem D actually uses.** For each
 return series, three one-sided arrays are built: `right = returns[returns>0]` (gains),

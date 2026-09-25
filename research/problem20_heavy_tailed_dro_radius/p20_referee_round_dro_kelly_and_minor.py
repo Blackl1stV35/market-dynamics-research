@@ -75,6 +75,10 @@ def power_test_hourly_scale(n_reps=30):
             rr.append(r); fd.append(f_d); fp.append(f_p); gd.append(v_d)
             cert += certified(f_d, v_d)
             shift_forces_zero += int(np.mean(np.exp(x2 - r)) - 1.0 <= 0.0)
+        # REFEREE-2 2026-09-25 (comment only): sqrt(8760) is a CALENDAR-hour annualisation.  sigma = 2.33e-3 agrees with the
+        # 2020-2026 REAL-hour sd (2.3356e-3), and gold has about 5,889 real hours a year, so the coherent factor is sqrt(5889)
+        # (~76.7, versus 93.6): the values below are ~22% higher than on that basis.  Both bases are tabulated in
+        # p20_referee_round2_minor_checks.py / results/p20_referee_round2_minor_checks.json.  The JSON key keeps its round-1 name.
         rows.append({"mu_per_hour": mu, "annualised_sharpe_hourly_x_sqrt8760": mu / sigma * np.sqrt(8760.0),
                      "median_theorem_D_radius": float(np.median(rr)), "median_plain_kelly_f": float(np.median(fp)),
                      "median_dro_kelly_f": float(np.median(fd)), "median_dro_kelly_certified_growth": float(np.median(gd)),
