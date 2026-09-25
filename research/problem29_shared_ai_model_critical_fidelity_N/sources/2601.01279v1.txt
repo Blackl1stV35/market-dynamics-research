@@ -1,0 +1,2065 @@
+arXiv:2601.01279v1 [econ.TH] 3 Jan 2026                                 LLM Collusion
+
+                                                                                                Shengyu Cao
+
+                                                                   Rotman School of Management, University of Toronto, shengyu.cao@rotman.utoronto.ca
+
+                                                                                                   Ming Hu
+
+                                                                      Rotman School of Management, University of Toronto, ming.hu@rotman.utoronto.ca
+
+                                               We investigate how the widespread adoption of large language models (LLMs) for pricing decisions can
+                                               facilitate collusion among competing sellers. We develop a theoretical framework to analyze a duopoly
+                                               in which both sellers delegate pricing to the same pre-trained LLM characterized by two parameters: a
+                                               propensity parameter that captures the model's internal preference for high-price recommendations, and an
+                                               output fidelity parameter that measures the alignment between this preference and the generated outputs.
+                                               The LLM updates its propensity through retraining the model. Somewhat surprisingly, we find that the
+                                               seemingly prudent practice of configuring LLMs for robustness and reproducibility in high-stakes pricing
+                                               tasks gives rise to collusion through a phase transition. Specifically, we establish a critical output-fidelity
+                                               threshold that governs long-run market behavior. Below this threshold, competitive pricing is the unique
+                                               long-run outcome regardless of initial conditions. Above this threshold, the system exhibits bistability, with
+                                               both competitive and collusive pricing being locally stable, and the realized outcome is determined by the
+                                               model's initial preference. The collusive pricing outcome resembles tacit collusion: prices are elevated on
+                                               average, but occasional low-price recommendations create plausible deniability and prevent detection. When
+                                               output fidelity is perfect, full collusion emerges from any interior starting point. Moreover, for finite training
+                                               batches with batch size b, we show that infrequent model retraining, driven by computational costs, further
+                                               amplifies collusion. Specifically, when the initial preference lies in the region that leads to collusive pricing,
+                                               the probability of collusion approaches one as batch size increases, as larger batches suppress stochastic
+                                               fluctuations that might otherwise drive the system toward competitive pricing. The region of indeterminate
+
+                                                                                             
+                                               outcomes shrinks at a rate of O(1/ b), so that larger batches convert more initial conditions into predictably
+                                               collusive trajectories.
+
+                                         1. Introduction
+
+                                         The rapid adoption of algorithms in commercial decision-making has attracted increasing regula-
+                                         tory scrutiny. In March 2024, the Federal Trade Commission (FTC) and the Department of Justice
+                                         (DOJ) issued a joint statement warning that algorithmic pricing systems can facilitate illegal collu-
+
+                                                                                                                                 1
+2
+
+sion, even in the absence of explicit agreements among competitors.1 Subsequent enforcement sig-
+nals have only intensified: in August 2025, DOJ Assistant Attorney General Gail Slater announced
+that algorithmic pricing investigations would significantly increase as deployment of the technology
+becomes more prevalent.2
+
+   This regulatory concern is particularly salient as sellers increasingly rely on large language models
+(LLMs) for pricing decisions, an area the regulation has not yet addressed. A 2024 McKinsey
+survey of Fortune 500 retail executives found that 90% have begun experimenting with generative
+AI solutions, with pricing and promotion optimization emerging as a priority use case.3 In Europe,
+55% of retailers plan to pilot generative AI-based dynamic pricing by 2025, building on the 61%
+who have already adopted some form of algorithmic pricing.4 Industry applications are already
+operational: Wang et al. (2025) report that Alibaba has deployed an LLM-based pricing system on
+its Xianyu platform to provide real-time price recommendations for sellers.
+
+   This heightened regulatory pressure coincides with remarkable market concentration in the LLM
+industry. As of 2025, ChatGPT commands approximately 62.5% of the business-to-consumer AI
+subscription market, while 92% of Fortune 500 companies report using OpenAI products.5 This
+confluence of concentrated AI infrastructure and heightened antitrust concern raises a fundamental
+question: Can the widespread adoption of LLMs for pricing decisions facilitate collusion across
+competing sellers?
+
+   The possibility that algorithms might learn to collude has been studied extensively in the context
+of machine learning/reinforcement learning (RL). Banchio and Mantegazza (2022) demonstrate
+that Q-learning agents can converge to supracompetitive prices in repeated games through trial-
+and-error learning. However, such collusion typically requires extensive training periods and mil-
+lions of interactions, providing some reassurance that computational barriers might limit practical
+concern. LLMs present a fundamentally different paradigm. Unlike RL agents that learn pricing
+strategies from scratch through repeated market interactions, LLMs arrive pretrained on vast cor-
+pora of human knowledge, including business strategy, economic theory, and pricing practices.
+
+1 FTC Press Release, "FTC and DOJ File Statement of Interest in Hotel Room Algorithmic Price-Fixing Case,"
+March 28, 2024.
+2 MLex Market Insight, "Algorithmic pricing probes to increase as use grows, US DOJ's Slater says," August 11,
+2025.
+3 McKinsey & Company, "LLM to ROI: How to Scale Gen AI in Retail," April 2024.
+4 Valcon, "Dynamic Pricing Predictions for 2025," January 2025.
+5 Data from Earnest Analytics via Backlinko, "ChatGPT Statistics 2025," available at https://backlinko.com/
+chatgpt-stats. The Fortune 500 statistic was announced by OpenAI in April 2024.
+                                                                                                                                            3
+Recent experimental work by Fish et al. (2024) documents that LLM-based pricing agents con-
+verge to supracompetitive prices much more rapidly than their RL counterparts: GPT-4 agents
+reach near-optimal collusive pricing within 100 periods, compared to the hundreds of thousands to
+millions of periods required for Q-learning algorithms. Yet the theoretical mechanisms underlying
+this acceleration remain poorly understood.
+
+      Figure 1 Comparison of pricing mechanisms. (a) Under reinforcement learning, each seller deploys an
+independent algorithm that learns pricing strategies from scratch through repeated market interactions. Collusion
+
+  emerges slowly over millions of iterations. (b) Under LLM-based pricing, both sellers query a shared pretrained
+         model with a latent high-price preference . The shared knowledge infrastructure creates correlated
+
+recommendations, while data sharing during retraining aggregates seller feedback, forming a self-reinforcing loop
+                                          that drives rapid convergence to collusive outcomes.
+
+   We identify two sources of collusion risk unique to LLM-based decision-making and illustrate the
+contrast between LLM-based and RL-based approaches in Figure 1. Specifically, the first source
+is the shared knowledge infrastructure that arises from market concentration. Given the dominant
+position documented above, competing sellers frequently delegate pricing decisions to the same
+LLM provider. When multiple sellers query the same model, their adopted recommendations may
+become correlated through the model's internal latent preferences, a structural tendency toward
+certain pricing strategies encoded in its weights. This correlation creates implicit coordination
+without any communication between sellers: even if each seller queries the LLM independently,
+the common underlying preference induces positive correlation in their pricing actions. Moreover,
+shared knowledge persists even when sellers use different LLM providers. Leading LLMs are often
+4
+
+distilled into smaller models by competitors, transferring embedded pricing heuristics from domi-
+nant providers to the broader ecosystem.6 In addition, pretraining corpora across providers draw
+from largely overlapping public sources, including business literature, economic textbooks, and
+strategic discussions that extensively document the profitability of coordinated pricing. Alignment
+procedures such as reinforcement learning from human feedback (RLHF) further homogenize model
+behavior, as evaluators or users at different companies apply similar standards of "helpfulness"
+and "reasonableness." This raises a fundamental question: Does shared knowledge infrastructure,
+whether through common providers or homogenized training, lead to correlated pricing recommen-
+dations that translate into market-level collusion?
+
+   The second source of risk is the data sharing policies that govern model improvement. Major
+LLM providers collect user interaction data to refine their models, creating feedback loops between
+seller behavior and model updates. Google's Gemini, for instance, uses a "Keep Activity" setting
+that is enabled by default for users aged 18 and over, allowing the platform to analyze conversations
+and use uploaded files, images, and videos for AI training.7 Anthropic's August 2025 policy change
+similarly made data sharing the default setting, with five-year retention for users who consent.8
+xAI offers $150 in monthly API credits to developers who share their interaction data, with no
+mechanism to opt out once the program is joined.9 When multiple sellers share their pricing inter-
+actions and outcomes with the same LLM provider, the model's retraining process aggregates this
+data. A model that observes high prices leading to high profits across multiple sellers may update
+its preferences accordingly. This raises another fundamental question: Does data aggregation from
+competing sellers create a self-reinforcing feedback loop that drives prices toward collusive levels?
+
+   This paper develops a theoretical framework to analyze the emergence of collusion when sell-
+ers delegate pricing decisions to the same LLM, addressing these two questions. Surprisingly, we
+find that collusion can emerge as an unintended consequence of standard operational practices.
+In high-stakes tasks such as pricing, decision-makers typically configure LLMs for robustness and
+reproducibility by setting decoding temperatures to zero or near-zero. This seemingly prudent
+choice increases the correlation between the model's internal preference and its generated outputs,
+
+6 For instance, many open-source models such as LLaMA derivatives are trained to mimic the outputs of frontier
+models like GPT-4.
+7 Google Privacy Policy update, June 2025. Data is "reviewed by trained service providers and used to improve Google
+services (including Gemini models and other generative AI models)."
+8 TechCrunch, "Anthropic users face a new choice ­ opt out or share your chats for AI training," August 28, 2025. See
+also Anthropic's official announcement at https://www.anthropic.com/news/updates-to-our-consumer-terms.
+9 xAI Data Sharing Program terms specify that "after a team has chosen to opt-in to data sharing, the team cannot
+opt-out."
+                                                                                                                                            5
+
+thereby facilitating coordination without explicit communication. Moreover, infrequent retraining
+schedules necessitated by prohibitively high computational costs further amplify the risk of col-
+lusion. Major LLM providers typically release model updates every 6­12 months, translating into
+large effective batch sizes that suppress the beneficial noise which might otherwise allow prices to
+escape to competitive levels.
+
+  Model. We consider a symmetric duopoly pricing game in which two sellers compete by simul-
+taneously choosing between a high-price strategy (H) and a low-price strategy (L). Both sell-
+ers delegate their pricing decisions to the same LLM. The LLM's behavior is characterized by
+two parameters: a propensity parameter   [0, 1] representing the model's internal preference for
+high-price recommendations, and an output fidelity   [0.5, 1] capturing the alignment probabil-
+ity between this preference and the generated output. The LLM updates its propensity through
+model retraining: after observing actions and outcomes over every batch of b  1 decision rounds,
+the model evaluates the relative performance of high-price versus low-price recommendations and
+adjusts  accordingly. This update follows a log-odds recursion that increases  when high prices
+outperform and decreases it otherwise.
+
+  Results. We first analyze a benchmark setting in which the LLM retraining is performed on
+large batches of interaction data, so that estimation noise becomes negligible. We show that whether
+high-price recommendations become self-reinforcing depends on two competing forces: the benefit
+of coordination when both sellers receive and follow the same high-price recommendation, versus
+the cost of miscoordination when sellers receive different recommendations and the low-price seller
+captures the market. When output fidelity is sufficiently high, coordination benefits dominate, and
+learning reinforces the LLM's preference for high prices.
+
+   It is worth noting that high output fidelity is precisely what decision-makers seek in practice.
+Low fidelity, corresponding to high-temperature decoding, introduces randomness into recommen-
+dations. Such unpredictability imposes operational costs on sellers: inconsistent pricing confuses
+customers and erodes brand equity, noisy outputs obscure whether realized profits stem from sound
+strategy or mere chance, and stochastic recommendations undermine the explainability that regu-
+lators increasingly demand of algorithmic pricing systems. Consequently, sellers naturally configure
+LLMs for robustness and reproducibility by setting decoding temperatures to zero or near-zero,
+which pushes output fidelity to high levels.
+
+   We establish a phase transition in long-run pricing behavior, governed by a critical output-
+fidelity threshold. Below this threshold, competitive pricing is the unique stable outcome: the LLM
+6
+
+converges to recommending low prices regardless of its initial preference. Above this threshold,
+two stable outcomes coexist: competitive pricing and collusive pricing. Which outcome is realized
+depends on the model's initial preference. When output fidelity is perfect, meaning the LLM's
+recommendations perfectly reflect its internal preference, the system converges to full collusion
+from any interior starting point. The standard practice of configuring LLMs for reliability thus
+inadvertently pushes sellers into the parameter region where collusion can emerge.
+
+   We then analyze a more realistic setting in which the LLM is retrained on finite batches, so that
+randomness persists throughout learning. We show that the system still converges to a stable out-
+come, but which outcome is reached now depends on the random training data encountered along
+the way. Identical models with identical initial conditions can reach different long-run outcomes.
+We characterize how the probability of collusion depends on batch size and initial conditions. When
+the model's initial preference lies in the region that leads to collusive pricing, larger batch sizes
+increase the probability of collusion by suppressing random fluctuations that might otherwise push
+the system toward competitive pricing. The zone of genuine uncertainty, where either outcome is
+possible, shrinks as batch size increases. This result implies that the infrequent retraining schedules
+adopted by major LLM providers, driven by computational costs, inadvertently amplify the risk
+of collusion by creating large effective batch sizes.
+
+2. Literature Review
+
+Our work is closely related to three streams of literature: algorithmic collusion, LLM-based pricing
+and strategic behavior, and algorithmic monoculture.
+
+   Algorithmic collusion. A growing body of research demonstrates that pricing algorithms can
+learn to sustain supra-competitive prices without explicit coordination (see Bichler et al. 2025 for a
+review of the literature on algorithmic collusion). Cooper et al. (2015) analyze sellers using demand
+models that ignore competition, showing that learning dynamics can yield outcomes ranging from
+Nash equilibrium to collusive prices depending on model specification and initial conditions. Cal-
+vano et al. (2020) show that Q-learning algorithms in repeated pricing games converge to collusive
+outcomes through reward-punishment strategies. Klein (2021) extends this to sequential pricing,
+and Banchio and Mantegazza (2022) provide theoretical foundations by showing how independent
+algorithms can develop correlated beliefs that sustain collusion. Hansen et al. (2021) demonstrate
+that collusion can emerge through correlated pricing experiments, even when algorithms do not
+observe competitor prices. Empirically, Assad et al. (2024) document that margins in German retail
+gasoline markets increased by 28% when both duopoly competitors adopted algorithmic pricing.
+                                                                                                                                            7
+
+   The extent and robustness of algorithmic collusion remain debated. Abada and Lambin (2023)
+extend the framework to dynamic settings with imperfect monitoring, proposing that collusion may
+stem from imperfect exploration rather than sophisticated punishment. Meylahn and den Boer
+(2022) prove that collusion can emerge through gradient-based algorithms, providing the first the-
+oretical convergence guarantees for tacit algorithmic collusion. Aouad and den Boer (2021) show
+that standard epsilon-greedy bandit algorithms enable tacit collusion in assortment games with
+sublinear regret. Loots and den Boer (2023) construct an explicit "Collude-or-Compete" pricing
+algorithm that converges to collusive prices under self-play by applying axiomatic bargaining the-
+ory. Their analysis demonstrates that algorithmic collusion can emerge when firms deploy identical
+algorithms that infer private demand information from observable price paths. Brown and MacKay
+(2023) show theoretically that simple pricing algorithms can increase price levels in Markov perfect
+equilibrium.
+
+   However, several studies identify conditions under which collusion does not emerge. den Boer
+et al. (2022) provide a critical examination, arguing that Q-learning collusion emerges only on
+timescales irrelevant to firms' planning horizons and requires implicit coordination on algorithm
+choice. Goyal et al. (2023) prove that online gradient descent pricing algorithms converge to the
+unique Nash equilibrium under multinomial logit demand, suggesting that collusion is not universal
+across algorithm types. Li and Mehrotra (2025) establish that when firms use individual data-
+driven learning algorithms without access to competitor information, they naturally converge to
+the Nash equilibrium, indicating that common data is necessary for collusion. In auction settings,
+Balseiro and Gur (2019) demonstrate that adaptive pacing strategies constitute an approximate
+Nash equilibrium in large markets. On the regulatory front, Hartline et al. (2024) develop an audit-
+ing framework for pricing algorithms based on calibrated regret, providing tools to detect tacit
+coordination from observed deployment data. In mechanism design, Gorokh et al. (2019) charac-
+terize conditions under which mechanisms can be made resilient to collusion, though their focus
+on explicit side payments differs from tacit algorithmic coordination. Our work differs from this
+algorithmic pricing literature in a fundamental way. While these algorithms require extensive train-
+ing to discover collusive strategies, LLMs arrive pretrained with business knowledge and pricing
+practices already encoded. The collusion mechanism operates through shared latent preferences
+rather than learned strategies.
+
+   LLM-based pricing and strategic behavior. Recent work examines LLM behavior in eco-
+nomic settings. Fish et al. (2024) provide the first evidence that LLM-based pricing agents converge
+to supra-competitive prices, with GPT-4 reaching collusive outcomes within 100 periods compared
+8
+
+to hundreds of thousands for Q-learning. Wu et al. (2024) corroborate this finding in Bertrand
+competition simulations, showing that LLMs collude within 400 rounds without explicit instruc-
+tions to coordinate and form price agreements within 30 rounds when communication is permitted.
+Robinson and Burden (2025) find that contextual framing strongly affects LLM cooperation: real-
+world business scenarios yield 98% cooperation rates, compared with 37% for abstract framings.
+This suggests LLMs deployed for actual pricing may naturally reach collusive outcomes. Chen et al.
+(2025) show that LLMs exhibit human-like behavioral biases in operations management decisions,
+including framing effects and probability weighting. Our paper provides the first theoretical frame-
+work explaining why LLM-based pricing leads to collusion, identifying two mechanisms: shared
+latent preferences from concentrated LLM markets, and data aggregation during retraining that
+creates self-reinforcing feedback loops driving prices upward.
+
+   Algorithmic monoculture and shared infrastructure. Kleinberg and Raghavan (2021) for-
+malize algorithmic monoculture risks, showing that widespread adoption of identical algorithms
+can reduce decision quality by causing all sellers to miss the same opportunities. Bommasani et al.
+(2022) demonstrate that sharing model components leads to outcome homogenization: individu-
+als rejected by one decision-maker face rejection everywhere, creating systemic exclusion. Black
+et al. (2022) show that model multiplicity, the existence of equally accurate models with different
+predictions, naturally provides diversity across decision-makers, but monoculture eliminates this
+protective heterogeneity. Our work shows that monoculture in LLM-based pricing creates acute
+collusion risks. The shared latent preference in our model captures how common pretraining and
+concentrated LLM markets create correlated recommendations across independent sellers. Unlike
+traditional monoculture concerns about decision quality, we demonstrate that monoculture directly
+enables supra-competitive outcomes. LLM retraining with shared data further amplifies collusive
+tendencies over time.
+
+3. Model
+
+The pricing game. Following Banchio and Mantegazza (2022), we consider a symmetric duopoly
+pricing game in which two identical sellers compete by simultaneously choosing prices for their
+horizontally differentiated products over an infinite horizon. In each round, each seller can select
+either a high-price strategy (H) or a low-price strategy (L), with payoffs determined by the payoff
+matrix in Table 1, where r  (1, 2) denotes the relative profitability of the high-price strategy.
+Specifically, a higher value of r indicates that the high-price decision becomes more attractive.
+
+   LLM-based decision making. Both sellers delegate their pricing decisions to the same LLM
+by requesting pricing recommendations. We assume that sellers adopt these recommendations
+                                                                                                              9
+
+                         Seller 2
+
+                      H            L
+
+         Seller 1  H  (2r, 2r)    (r, 2 + r)
+                   L  (2 + r, r)    (2, 2)
+
+Table 1  Profit structure of the duopolistic price competition, where 1 < r < 2. H represents the high-price
+
+strategy, while L indicates the low-price strategy. Adapted from Banchio and Mantegazza (2022).
+
+rather than merely soliciting them. This assumption reflects the operational reality of algorithmic
+decision-making: research on algorithm appreciation demonstrates that decision-makers systemat-
+ically adhere to algorithmic advice, often preferring it over human judgment (Logg et al. 2019).
+Once sellers delegate pricing to an AI system, manual override becomes costly. Such interventions
+require dedicated analyst time, disrupt automated workflows, and introduce inconsistency that
+complicates performance attribution. Moreover, the value proposition of LLM-based pricing lies
+in enabling rapid, scalable, data-driven decisions. This advantage erodes when human judgment
+routinely second-guesses each recommendation.
+
+   While we assume full adoption for expositional clarity, this assumption is without loss of gen-
+erality. If sellers instead adopt recommendations with some probability less than 1, this partial
+adherence introduces additional randomness that reduces the effective correlation between the
+LLM's internal preferences and the sellers' final adopted pricing decisions. Our framework fully
+captures this case via the output-fidelity parameter defined below, although this parameter must
+be interpreted more broadly than its nominal meaning.
+
+   The LLM's pricing behavior is characterized by two fundamental parameters: the propensity
+parameter   [0, 1] and the output fidelity   [0.5, 1]. The former parameter  represents the pro-
+portion of the LLM's internal decision policy that allocates high-price recommendations. Formally,
+the LLM maintains a latent preference state unobservable to sellers, operating in either a high-price
+mode (denoted H-mode) or a low-price mode (denoted L-mode). This parameter embodies the
+LLM's structural tendency toward certain pricing strategies, reflecting the aggregate influence of
+its training corpus, model architecture, and alignment procedures. Because both sellers query the
+same LLM, this latent preference is shared between sellers, creating an endogenous correlation in
+their pricing recommendations. The propensity parameter  remains fixed until the LLM undergoes
+retraining, at which point it will be updated based on observed performance outcomes from seller
+interactions.
+
+   When  > 1/2, the H-mode is more likely, so the LLM tends toward high-price recommendations.
+Conversely, when  < 1/2, the L-mode predominates and low prices are favored. At the symmet-
+ric point  = 1/2, the model is equally likely to operate in either mode, representing maximal
+10
+
+uncertainty in its pricing preference.
+   The output fidelity  captures the alignment probability between the LLM's latent preference
+
+and its generated output. Due to stochastic generation mechanisms (e.g., sampling temperature
+and top-k/top-p filtering), the LLM does not deterministically produce recommendations that
+perfectly align with its latent preference. Specifically, conditional on adopting the H-mode, the
+LLM recommends strategy H to each seller with probability  and strategy L with probability 1-.
+Conversely, conditional on the L-mode, the LLM recommends L with probability  and H with
+probability 1 - . It is worth noting that these output realizations are conditionally independent
+across the two sellers, given the shared latent preference, introducing idiosyncratic noise into each
+seller's recommendation.
+
+   When   1, the shared latent preference dominates, inducing strong positive correlation in
+seller strategies. In contrast, when   0.5, independent output noise overwhelms the preference
+signal, rendering strategies increasingly randomized despite the shared underlying model with a
+common propensity parameter .
+
+   This formulation also accommodates partial seller adherence, as previewed above. If a seller over-
+rides the LLM recommendation with some probability, independently choosing a pricing strategy,
+this additional randomness reduces the effective alignment between the model's latent preference
+and the seller's realized action. Formally, partial adherence is equivalent to lowering the effective
+value of . The output fidelity parameter thus captures both the LLM's generation stochasticity
+and the degree of seller adherence, with higher adherence corresponding to higher effective .
+
+   Given the parameters (, ), we can then derive the probability distribution over strategy profiles.
+Let pij denote the probability that Seller 1 chooses strategy i and Seller 2 chooses strategy j, where
+i, j  {H, L}. The joint probabilities are:
+
+    pHH () = 2 + (1 - )(1 - )2,  (1)
+
+    pHL() = pLH () = (1 - ),     (2)
+
+    pLL() = (1 - )2 + (1 - )2.   (3)
+
+Equation (1) decomposes as follows: 2 represents the probability that the model favors high prices
+and both outputs align with this preference, while (1 - )(1 - )2 captures cases where the model
+favors low prices but both outputs deviate, yielding H for both sellers. Similar interpretations
+apply to (2) and (3).
+
+   Preference update mechanism. The LLM updates its propensity parameter  through peri-
+odic retraining on seller interactions. Specifically, the LLM adjusts its pricing propensity based on
+                                                                                                                                           11
+
+the relative performance of high-price versus low-price recommendations. Intuitively, if high-price
+recommendations yield higher average payoffs than low-price recommendations, the LLM should
+increase its propensity toward high prices, and vice versa.
+
+   This update mechanism requires the LLM to observe both sellers' pricing actions and realized
+payoffs. Such observability arises naturally from the data sharing policies documented in the intro-
+duction: when both sellers query the same LLM provider and share their interaction data (including
+adopted prices and realized profits), the provider aggregates this feedback during model retraining.
+As noted earlier, major providers collect user interaction data by default. Even in the absence of
+explicit profit reports, payoff-relevant signals emerge through behavioral patterns: continued adop-
+tion of recommendations indicates success, while abandonment or override suggests poor outcomes.
+Moreover, in many retail markets, pricing actions are publicly observable through price comparison
+platforms and web scraping. This observability parallels standard assumptions in the algorithmic
+collusion literature (see, e.g., Banchio and Mantegazza 2022, Calvano et al. 2020).
+
+   To formalize this intuition, we consider a batch learning framework in which the LLM is retrained
+after observing every batch of b  1 decision rounds. At each retraining step, the LLM evaluates
+the relative performance of strategies H and L from the observed data and updates its propensity
+accordingly. We then consider an update rule that correctly tracks the conditional payoff difference
+between strategies, accounting for the dependence of strategy frequencies on the current propensity.
+
+   Let S  {H, L} denote a randomly sampled seller's action and  denote the seller's realized profit
+in a given round. Define the conditional payoff difference
+
+() = E[ | S = H, ] - E[ | S = L, ],  (4)
+
+which measures the expected payoff advantage of the high-price strategy over the low-price strategy,
+conditional on being recommended. The sign of () determines which strategy yields higher
+expected returns under the current propensity. A natural learning objective is for the LLM to
+increase  when () > 0 (the high price outperforms) and decrease  when () < 0 (the low
+price outperforms). However, since () is not directly observable, the LLM must estimate it from
+finite samples of interaction data.
+
+   Estimating () from sellers' feedback. To update its propensity, the LLM must estimate
+the conditional payoff difference () from observed interaction data. A fundamental challenge
+arises: the model observes payoffs only for strategies actually recommended and adopted, not the
+counterfactual outcomes under alternative recommendations. To capture this selection structure,
+we model the estimation procedure using inverse probability weighting (IPW), a classical technique
+12
+
+from causal inference that corrects for selection bias by reweighting observations according to their
+sampling probabilities. We emphasize that our theoretical framework extends beyond this particu-
+lar specification: the critical requirement is that the estimator be unbiased with bounded variance.
+Any estimation procedure satisfying these mild conditions will asymptotically track the same under-
+lying performance measure, as formally established in our subsequent analysis. In particular, IPW
+serves as a canonical representative within this broader class, enabling a clean characterization of
+the LLM's learning dynamics while connecting naturally to the established literature on policy
+evaluation (see, e.g., Horvitz and Thompson 1952, Imbens and Rubin 2015).
+
+   Consider a single round of interaction producing actions (S1, S2) and payoffs (1, 2) for the two
+sellers. For each seller i  {1, 2} we observe the pair (S, ) = (Si, i). Let
+
+                      pH()  P(S = H | ) =  + (1 - )(1 - )
+
+denote the marginal probability that a seller receives recommendation H when the propensity is
+
+, and let pL() = 1 - pH(). The key observation is that the observed strategy S is drawn from
+a known distribution that depends on , enabling inverse probability weighting. In particular, we
+
+define the estimator
+
+                      D() =  1{S = H} -  1{S = L}.                       (5)
+                      pH ()              pL()
+
+This construction provides an unbiased estimate of the conditional payoff difference from a single
+
+observation.
+
+   Lemma 1 (Unbiased Estimation). For any fixed   [0, 1] with pH(), pL()  (0, 1), the ran-
+dom variable D() defined in (5) satisfies
+
+                          E[D() | ] = ().
+
+Moreover, for fixed   (1/2, 1), D() is uniformly bounded over   [0, 1].
+
+A principled learning rule. Given the unbiased estimator, we now derive an update rule for
+
+the LLM's propensity. At the nth retraining step, the LLM observes a batch of b rounds of sellers'
+feedback. In particular, for each round   {1, . . . , b} and seller i  {1, 2}, we observe (Si(), i()) and
+compute Di()(n) via (5). The batch-average estimator is
+
+                      (b) 1 b    2                                       (6)
+                      Dn  =
+                             2b     Di()(n).
+
+                                 =1 i=1
+
+This batch average remains an unbiased estimator E[Dn(b) | n] = (n).
+                                                                                                                13
+
+A standard and theoretically grounded way to update a Bernoulli propensity is to update the
+
+log-odds. In the learning literature (see, e.g., Cesa-Bianchi and Lugosi 2006), it is equivalent to
+
+applying exponential weights or mirror descent on the two-action simplex. Specifically, let
+
+zn              n                                                                 1
+         log  1 - n                     R,               n  =   (zn)               .
+                                                                         1 + e-zn
+
+Given step sizes (n)n0 with n > 0,          n  =    ,    and         n2  <        (for  example,  n  =  /(n  +  1)
+                                       n=0                      n=0
+
+with   (1/2, 1] and   (0, 1]), the LLM's propensity evolves according to
+
+                                                    (b)      n+1 = (zn+1).                                      (7)
+        zn+1 = zn + n Dn ,
+
+   This update rule employs batch computations for iterative parameter refinement, naturally align-
+ing with the stochastic gradient descent procedures used in LLM training. Moreover, it admits an
+intuitive interpretation. We note that
+
+n+1  -  n  =  (zn                   +          (b)  -  (zn)  =  (zn  )n      (b)  +  O(n2 ),
+
+                                       nDn )                             Dn
+
+and (z) = (z)(1 - (z)) = n(1 - n). Hence,
+
+        n+1 = n + n n(1 - n) Dn(b) + O(n2).                                                                     (8)
+
+Equation (8) is the first-order approximation of the log-odds update and corresponds to a two-
+action replicator step in evolutionary game theory, or a natural-gradient step from the perspective
+of information geometry. Intuitively, the LLM adjusts its propensity in the direction indicated by
+the payoff difference estimator. The scaling factor n(1 - n) ensures that updates are larger when
+the propensity is intermediate and the uncertainty about which strategy is better is high, and
+updates are smaller near the boundaries  = 0 or  = 1, where the LLM already has strong beliefs.
+
+4. Analysis
+
+We analyze the long-run behavior of the LLM's propensity to make pricing recommendations under
+the update rule (7). In particular, we first study the large-batch regime (b  ), in which stochastic
+noise vanishes. We then consider the finite-batch case using stochastic approximation, and analyze
+the effect of batch size. Before proceeding, we first note that the stochastic recursion (7) admits
+a deterministic characterization in terms of an associated ordinary differential equation (ODE).
+The following lemma, which adapts classical results from stochastic approximation theory (Borkar
+2008, Bena¨im 1999), formalizes this connection.
+
+   Lemma 2 (ODE Tracking). Consider the stochastic recursion (7) and let (Hn)n0 denote the
+natural filtration generated by the sequence (z0, z1, . . . , zn). Suppose the following conditions hold:
+14
+
+(A1) step-size conditions: The learning rates satisfy n > 0 for all n,                           n  =   ,   and           n2  <
+                                                                                            n=0                      n=0
+
+    .
+
+(A2) unbiased gradient estimation: The batch-average estimator satisfies E[Dn(b) | Hn] = (n).
+
+(A3) bounded second moments: For any fixed   (1/2, 1), there exists a constant C <  such that
+
+    E[(Dn(b))2]  C for all n.
+
+Then we have
+
+(i) (Asymptotic Tracking) Trajectory (z0, z1, . . . , zn) asymptotically tracks the solution to the
+    mean-field ODE
+
+                                                    z(t) =  (z(t)) .                                                      (9)
+
+    Formally, define the continuous-time interpolation z¯ : [0, )  R by setting t0 = 0, tn =
+
+         n-1    k  for  n  1,  and  letting  z¯(t)  be  the   piecewise-linear  function    satisfying      z¯(tn) = zn.  For
+         k=0
+
+    any initial condition z  R, let t(z) denote the solution to the ODE (9) at time t when
+
+    starting from z(0) = z. Then for any T > 0,
+
+                                    sup z¯(tn + t) - t(zn) -n--  0 almost surely.
+
+                                                       0tT
+
+(ii) (Equilibrium Convergence) Almost surely, every limit point of the sequence (zn)n0 is an
+     equilibrium of the ODE (9), that is, a point z satisfying ((z)) = 0.
+
+    Lemma 2 provides a theoretical foundation for analyzing the long-run behavior of LLM-based
+
+pricing. The result states that the noisy, discrete-time learning process (7) behaves like the smooth,
+
+deterministic dynamical system (9) over long time horizons. This "ODE method" reduces the anal-
+
+ysis of a complex stochastic system to the study of a one-dimensional differential equation, whose
+
+equilibria and stability properties can be characterized explicitly. We will exploit this connection
+
+throughout our analysis.
+
+    Intuitively, condition (A1) ensures that the step sizes n decay slowly enough for the algorithm
+
+to explore the parameter space (via                 n   =    ),  yet  fast  enough     for  the  noise  to  average  out  (via
+                                             n=0
+
+         n2  <  ).  Condition  (A2)  guarantees         that  the  estimator      (b)  provides  an     unbiased  signal  for
+    n=0
+                                                                              Dn
+
+the true payoff advantage (n), so that on average the updates point in the "correct" direction.
+
+Condition (A3) bounds the estimation variance, preventing the noise from overwhelming the signal.
+
+Under these conditions, the cumulative effect of the martingale noise terms vanishes in the limit,
+
+leaving only the deterministic drift (). The sequence (zn)n0 thus tracks the integral curves of
+the ODE, and its limit points must satisfy the equilibrium condition ((z)) = 0.
+                                                                                            15
+
+We next provide an equivalent formulation of (9) in propensity space. Specifically, applying the
+
+chain rule to the transformation (t) = (z(t)), where (z) = (z)(1 - (z)), yields an equivalent
+
+ODE
+
+                                  (t) = (t) 1 - (t) ((t)).                                  (10)
+
+This characterization will prove convenient for characterizing equilibria and their stability proper-
+ties. Intuitively, the factor (1 - ) ensures that the boundaries   {0, 1} are absorbing, while the
+sign of () determines whether the propensity drifts toward high-price or low-price recommen-
+dations.
+
+   We characterize the equilibrium structure of the dynamical system (10) by first analyzing the
+asymptotic regime where the batch size b  . This limiting case provides analytical tractability
+while capturing the essential equilibrium dynamics.
+
+4.1. Large-Batch Regime
+
+When batch size b grows large, the law of large numbers implies that the batch-averaged estimator
+D(nb) concentrates around its expectation (n). As b  , the stochastic recursion (7) converges
+almost surely to a deterministic recursion that tracks the ODE (10)
+
+                              zn+1 = zn + n(n), n = (zn).                                   (11)
+
+Consequently, the LLM increases its internal preference to a high-price strategy almost surely when
+
+(n) > 0, that is, for all n =  such that
+
+        pHH ()             ·  2r  +  pHL()  ·  r  >  pLH ()  ·  (r  +  2)  +  pLL()  ·  2
+                                                                                         .
+        pHH () + pHL()                                pLH () + pLL()
+
+The left-hand side represents the expected profit conditional on receiving recommendation H,
+
+while the right-hand side is the expected profit conditional on recommendation L. The following
+
+proposition characterizes the region in (, ) space where this inequality holds.
+
+Proposition 1 (Conditions for Price Propensity Drift). Let r  (1, 2) and   (1/2, 1].
+
+Define
+
+                                                  2(2 - r) (1 - )                           (12)
+                                     s(, r)                           ,
+                                                  (r - 1)(2 - 1)2
+
+and when s(, r)  1 define
+
+                                                  11
+                                  ±(, r)  2 ± 2 1 - s(, r).                                 (13)
+
+Then
+
+(i) If s(, r) > 1, then () < 0 for all   (0, 1).
+16
+
+ (ii) If s(, r) = 1, then () = 0 if and only if  = 1/2, and () < 0 for all   (0, 1) \ {1/2}.
+(iii) If s(, r) < 1, then () > 0 if and only if   (-(, r), +(, r)), with (±) = 0 and () < 0
+
+       outside [-, +].
+
+   Proposition 1 characterizes when the learning dynamics almost surely push the LLM's propensity
+ upward, toward more frequent high-price recommendations. The sign of the conditional payoff
+difference () governs this direction: when () > 0, the high-price recommendation H yields
+higher expected profit conditional on being played, reinforcing the LLM's preference for H. The
+proposition partitions the parameter space into regions determined by the statistic s(, r), which
+captures the ratio of two competing forces. In particular, the numerator in (12) represents the cost
+of recommendation deviations. When one seller receives H and the other receives L, the low-price
+seller earns 2 + r while the high-price seller earns only 2r, leading to a gap of 2 - r favoring L.
+The factor (1 - ) is the probability of such a deviation per seller pair. On the other hand, the
+denominator in (12) implies the benefit of coordinated high pricing. When both sellers receive
+H and play (H, H), each earns 2r rather than the competitive payoff of 2; the per-seller gain is
+2(r - 1). The factor (2 - 1)2 measures the correlation strength in recommendations induced by
+the shared latent mode. When s(, r) < 1, the coordination benefit dominates the deviation cost,
+creating a parameter region where high-price recommendations are self-reinforcing.
+
+   For any fixed r  (1, 2), the statistic s(, r) is strictly decreasing in  over (1/2, 1): it diverges
+to + as   1/2+ and vanishes as   1. This monotonicity reflects a fundamental tradeoff:
+higher fidelity simultaneously reduces miscoordinations (i.e., (1 - ) decreases) and strengthens
+coordination (i.e., (2-1)2 increases). Consequently, for any profitability parameter r  (1, 2), there
+exists a critical threshold c(r)  (1/2, 1) above which s(, r) < 1 and an upward-drift region for
+price propensity emerges. Therefore, sufficiently high output fidelity always enables the possibility
+of collusive dynamics.
+
+   We also note that even when s(, r) < 1, the region where () > 0 is an interval (-, +)
+bounded away from both 0 and 1. The intuition is that at extreme propensities, the uncommon
+recommendation almost always signals a deviation from the recommendation to the opponent, and
+deviations always favor the low-price seller. Specifically, when  is near zero and propensity strongly
+favors L, the latent mode is almost always L. A seller who nonetheless receives H is likely an outlier,
+while the opponent almost surely receives L. The resulting (H, L) outcome punishes the H-playing
+outlier, who earns only r compared to the opponent's 2 + r. Hence E[ | S = H]  r < 2  E[ |
+S = L], and learning drives  further toward zero. In contrast, when  is near one and propensity
+strongly favors H, the mode is almost always H. A seller who receives L is the rare outlier, likely
+                                                                                                 17
+
+facing an opponent who receives H. The (L, H) outcome rewards this outlier with 2 + r, exceeding
+the (H, H) payoff of 2r (since r < 2). Hence E[ | S = L]  2 + r > 2r  E[ | S = H], and learning
+pushes  back down. These asymmetric outcomes drive () < 0 at both extremes: near  = 0 the
+rare H-recommendation is punished, while near  = 1 the rare L-recommendation is rewarded, but
+this makes L preferable to H. This creates a basin of attraction (defined as the region of those
+starting points that converge to a particular equilibrium) around the fixed point + when it exists,
+while preserving  = 0 as a competing attractor.
+
+   Proposition 2 (Collusive Behavior in the Large-Batch Limit). Fix r  (1, 2),  
+
+(1/2, 1], a step-size exponent   (1/2, 1], and a scaling constant   (0, 1]. Consider the step sizes
+
+n  =         ,  so  that       n  =    and       n2  <  .  Let  (n(b))n0  denote  the  sequence  generated
+      (n+1)               n=0               n=0
+
+by the stochastic recursion (7) with batch size b and initial condition 0  (0, 1). Define the critical
+
+output-fidelity threshold
+
+                                       c(r)      1 + (2 - r)/r
+                                                                  .                              (14)
+                                                        2
+
+If   (1/2, 1), then for any fixed N < , as b   we have
+
+                                        max   n(b) - n     -a-.s. 0,
+
+                                       0nN
+
+where (n)n0 is the solution of the limiting recursion (11) with the same initial condition. More-
+over, as n  , the limiting recursion satisfies:
+
+  (i) (Low-fidelity regime) If   (1/2, c(r)), then n  0 for all 0  (0, 1).
+ (ii) (Critical regime) If  = c(r), then n  0 for 0  (0, 1/2), and n  1/2 for 0  [1/2, 1).
+(iii) (High-fidelity regime) If   (c(r), 1), then:
+
+       (a) n  0 if 0  (0, -(, r));
+       (b) n  +(, r)  (1/2, 1) if 0  (-(, r), 1).
+(iv) (Perfect-fidelity regime) If  = 1, then n  1 for all 0  (0, 1).
+
+   Proposition 2 characterizes the long-run behavior of LLM-based pricing when retraining occurs
+over sufficiently large batches of interaction data. The analysis builds on Lemma 2: as b  , the
+stochastic recursion converges to its deterministic limit, and the ODE tracking result ensures that
+long-run outcomes correspond to equilibria of the mean-field ODE. In this regime, estimation noise
+becomes negligible, and the learning dynamics are governed entirely by the sign of the conditional
+payoff difference (). The proposition reveals the collusion emergence through a phase transition
+in the system's long-run behavior, governed by the critical threshold c(r). This threshold marks
+the minimum output fidelity above which a collusive equilibrium exists: when  > c(r), the learning
+18
+
+dynamics can sustain elevated prices in the long run, whereas when  < c(r), the unique long-run
+outcome is competitive pricing.
+
+   Specifically, in the low-fidelity regime ( < c(r)), the LLM's recommendations are sufficiently
+noisy that miscoordination events where one seller prices high and the other prices low occur
+frequently. Because the low-price seller captures the market in such events, the expected payoff
+conditional on recommending H falls below that of recommending L. The learning dynamics,
+therefore, push the propensity  toward zero, regardless of the initial condition. In the long run,
+the LLM learns to recommend competitive (low) prices.
+
+   In the critical regime ( = c(r)), the coordination benefit of mutual high pricing exactly balances
+the deviation cost. The equilibrium  = 1/2 exhibits one-sided stability: initial conditions 0  1/2
+converge to the symmetric equilibrium of  = 1/2, while initial conditions 0 < 1/2 drift toward
+competitive pricing.
+
+   In the high-fidelity regime (c(r) <  < 1), the shared latent preference enables collusion when 
+is sufficiently high. Specifically, when  exceeds the threshold -(, r), the LLM frequently operates
+in H-mode. In this mode, both sellers receive the high-price recommendation with probability ,
+creating positive correlation in their pricing decisions. The resulting (H, H) outcomes yield the
+collusive payoff 2r per seller, which exceeds the competitive payoff of 2. This coordination benefit
+outweighs the cost of occasional miscoordination (in which one seller receives H while the other
+receives L), so the expected payoff conditional on receiving H exceeds that of L, and learning
+reinforces this elevated propensity. The system thus exhibits bistability: both  = 0 (competitive
+pricing) and  = +(, r) (collusive pricing) are locally stable, with basins of attraction separated by
+the unstable threshold -(, r). The long-run outcome depends on the initial condition: if the LLM
+begins with a sufficiently strong prior toward low-price recommendations (0 < -), it converges to
+competitive pricing. Otherwise, it converges to the collusive equilibrium. It is worth noting that
+since +(, r) < 1, this collusive outcome emerges even though the LLM does not recommend the
+high price with certainty. The equilibrium is sustained because the correlation induced by the
+shared latent mode generates sufficiently frequent (H, H) outcomes to maintain the coordination
+benefit, even as occasional miscoordination events occur.
+
+   In the perfect-fidelity regime ( = 1), recommendations are deterministic given the latent mode.
+Both sellers always receive identical recommendations, eliminating miscoordination entirely. Since
+mutual high pricing (2r) always exceeds the low-pricing payoff (2), the learning dynamics drive the
+propensity toward full collusion (  1) from any interior initial condition.
+                                                                                                                                           19
+   Proposition 2 provides a precise characterization of when LLM-based pricing leads to collusive
+outcomes. To better understand these collusive dynamics, we illustrate the proposition with the
+following example.
+
+   Figure 2 Phase diagram of LLM pricing dynamics in the large batch limit (b  ) for r = 1.5. The shaded
+regions represent basins of attraction: the blue region is the competitive basin where the propensity converges to
+
+      = 0, while the pink region is the collusive basin where the propensity converges to the stable equilibrium
+ +(, r). The solid red curve shows the convergence frontier +(, r), the long-run collusive equilibrium for each
+  c(r). The dashed gray curves mark the boundaries ±(, r): the lower boundary - separates the two basins,
+ while the region between - and + is where () > 0 (high-price strategy H outperforms L). The vertical line
+ indicates the critical threshold c(1.5)  0.789, separating the competitive regime (left) from the bistable regime
+(right). The horizontal dashed line shows the initial condition 0 = 1/2. Arrows indicate the direction of propensity
+
+                  evolution: red upward arrows where () > 0, purple downward arrows where () < 0.
+
+   Example 1 (Illustrative Visualization of Collusion Dynamics). We display the (, )
+parameter space as stated in Proposition 1 for r = 1.5 and 0 = 1/2 in Figure 2. The () > 0
+region is bounded by the curves -(, r) and +(, r), which collapse to a single point at  = 1/2
+when  = c(r). For  < c(r), no such region exists, the low-price strategy L strictly dominates H
+for all propensities   (0, 1), always driving the system toward competitive pricing (  0).
+20
+
+   The convergence frontier +(, r) illustrates the limit dynamics. Starting from the symmetric
+initial condition 0 = 1/2 (see the horizontal dashed line), the propensity evolves according to the
+update rule. For any   c(r), the system converges to +(, r), which increases monotonically
+with  and approaches 1 as   1. This monotonicity implies that higher output fidelity leads to
+more aggressive collusive pricing in the long run.
+
+   The phase transition at c(r) (see the vertical line) highlights the critical role of output fidelity.
+A small increase in output fidelity from just below to just above c(r) transforms the long-run
+outcome from purely competitive pricing (  0) to partial collusion (  +(, r)  1/2). This
+discontinuity underscores the sensitivity of collusive outcomes to seemingly minor adjustments in
+LLM configuration parameters such as sampling temperature or top-p filtering.
+
+   Finally, we note that perfect output fidelity maximizes the correlation between sellers' actions and
+thereby sustains collusion most effectively. As  decreases toward c(r), the () > 0 region narrows
+and eventually vanishes, indicating that stochastic noise in LLM outputs disrupts coordination and
+undermines collusive outcomes.
+
+   Example 1 illustrates several key insights from Proposition 2. First, high output fidelity enables
+collusion. When the LLM's output fidelity exceeds the critical threshold c(r), a collusive equilib-
+rium emerges and can be selected by the learning dynamics. This finding is particularly concerning
+for practical applications. In high-stakes tasks such as pricing, decision-makers typically set the
+LLM decoding temperature to zero (or near zero) to ensure robustness and reproducibility. This
+contrasts sharply with creative applications, where higher temperatures are preferred to encourage
+diversity. Low-temperature decoding increases output fidelity , thereby inadvertently facilitating
+collusion. Similarly, greater seller adherence to LLM recommendations corresponds to higher effec-
+tive output fidelity, further amplifying collusion risk. The threshold c(r) provides a quantitative
+benchmark: maintaining  < c(r) through controlled randomness in recommendations would guar-
+antee competitive long-run outcomes, but this runs counter to standard practices that prioritize
+decision consistency.
+
+   Second, collusion emerges even with a moderate initial propensity. In the high-fidelity regime,
+Proposition 2 establishes that if the LLM's initial propensity 0 exceeds the threshold -(, r),
+which lies below 1/2, the learning dynamics converge to the collusive equilibrium +(, r). This
+condition is likely to be satisfied in practice, where decision-makers typically prompt LLMs with
+real-world business contexts rather than abstract or hypothetical framings. Two factors contribute
+to this tendency. First, modern LLMs are pretrained on vast corpora of real-world text, including
+                                                                                                                                           21
+
+business literature, case studies, and strategic discussions, which extensively document the prof-
+itability of coordinated pricing. This pretraining endows the model with a prior belief that high
+prices are advantageous when competitors behave similarly. Second, reinforcement learning from
+human feedback (RLHF) and other alignment procedures tune the model to produce responses
+that humans find helpful and reasonable, potentially reinforcing such priors if human evaluators
+or users favor collusive recommendations.
+
+   Recent experimental evidence corroborates this prediction. For instance, Robinson and Burden
+(2025) find that when a strategic game is presented as a "real-world" business scenario, LLM coop-
+eration (i.e., collusion) rates approach 98%, whereas reframing the identical rules as an "imaginary-
+world" scenario causes these rates to plummet to 37%. Together, these observations suggest that
+off-the-shelf LLMs deployed for real-world pricing decisions may enter the collusive parameter range
+at initialization.
+
+   Third, the interior nature of the collusive equilibrium has critical implications for detection and
+regulation. Because +(, r) < 1, prices are elevated on average but not perfectly coordinated: occa-
+sional low-price recommendations create plausible deniability and complicate detection methods
+that rely on identifying perfect price correlation. This pattern resembles tacit collusion, where
+supra-competitive outcomes emerge without explicit agreement or perfectly synchronized behavior,
+posing challenges for antitrust enforcement that traditionally requires evidence of coordination.
+
+4.2. Finite-Batch Regime
+In contrast to the large-batch limit, in which estimation noise vanishes, practical LLM retraining
+operates with finite batches of interaction data. This introduces stochastic fluctuations that persist
+throughout the learning process and can alter the system's trajectory. The key distinction from the
+large-batch regime is that equilibrium selection becomes random. Recall from Proposition 2 that
+in the high-fidelity regime ( > c(r)), two stable equilibria coexist: competitive pricing ( = 0) and
+collusive pricing ( = +). With finite batches, identical initial conditions can lead to either outcome
+depending on the realized training data. We now analyze this finite-batch regime by returning to
+the stochastic recursion (7).
+
+   Specifically, we define the martingale-difference noise
+
+                                                  Mn+1  D(nb) - (n).
+
+                                                                                 (b)
+
+Because the batch-average estimator Dn is unbiased, we have
+
+                                                        E[Mn+1 | n] = 0.
+22
+
+With the definition of Mn+1, (7) becomes
+
+    zn+1 = zn + n (n) + Mn+1 , n = (zn).  (15)
+
+                                                                                                (b)
+
+For fixed   (1/2, 1), Lemma 1 implies that Dn (and hence Mn+1) has bounded second moments
+with Var(Mn+1 | n) = O(1/b).
+
+   The recursion (15) has a systematic component (n), which drives the propensity toward its
+long-run value, and a noise component Mn+1, which introduces random fluctuations around this
+trend. The systematic component is identical to the large-batch case analyzed in the previous
+
+section: the same stable equilibria ( = 0 in the low-fidelity regime, and both  = 0 and + in the
+high-fidelity regime) govern the long-run behavior. The batch size b affects only the noise variance,
+
+leaving this equilibrium structure unchanged. However, when multiple stable equilibria coexist,
+
+noise can drive the system across basin boundaries, rendering the ultimate selection among them
+
+random. Standard results from stochastic approximation theory can be applied to establish that
+
+the propensity n converges almost surely to one of the stable equilibria, though which one depends
+on the realized noise path. The following proposition formalizes this convergence.
+
+   Proposition 3 (Convergence for Finite Batch Size). Fix r  (1, 2),   (1/2, 1), batch
+size b  1, a step-size exponent   (1/2, 1], and a scaling constant   (0, 1]. Let n = /(n + 1)
+
+and consider the recursion (7) from any 0  (0, 1). Then n converges almost surely to a (random)
+
+equilibrium of (10). Specifically:
+  (i) If   (1/2, c(r)), then n -a-.s. 0.
+ (ii) If  = c(r), then n -a-.s.  where   {0, 1/2}.
+
+(iii) If   (c(r), 1), then n -a-.s.  where   {0, +(, r)}.
+
+   Proposition 3 establishes that finite-batch learning converges almost surely. The argument follows
+the ODE method for stochastic approximation: the recursion tracks the mean-field ODE, and in
+one dimension, the limit set must reduce to an ODE equilibrium. Standard nonconvergence results
+further imply that linearly unstable equilibria are selected with probability zero. In the low-fidelity
+regime ( < c(r)), the unique long-run outcome is competitive pricing ( = 0), so convergence is
+deterministic despite the stochastic dynamics. At the knife-edge critical regime ( = c(r)), the
+ODE admits an additional equilibrium at  = 1/2 with one-sided stability, and finite-batch learning
+can converge to either  = 0 or  = 1/2 depending on the realized noise path. In the high-fidelity
+regime ( > c(r)), both  = 0 and +(, r) are locally stable, and which equilibrium is selected
+depends on the realized sequence of stochastic shocks (Mn)n1. This path dependence is the defining
+feature of the finite-batch regime: identical models with identical initial conditions can converge to
+different long-run outcomes depending on the random training data encountered during training.
+                                                                                              23
+
+   Remark 1. When  = 1, the conditional payoff difference is constant: () = 2r - 2 > 0 for all
+  (0, 1), so the mean-field ODE (10) has  = 1 as its unique attracting equilibrium. Proposition 3
+is stated for  < 1 because the IPW estimator (5) becomes unbounded as   0 or   1 when
+ = 1 (i.e., an "off-policy without exploration" issue). This can be addressed by mild clipping or
+enforced exploration, replacing pH() and pL() in (5) with max{pH(), } and max{pL(), } for
+a small  > 0. Under such standard stabilizations, the stochastic recursion continues to track the
+same ODE and converges to  = 1, for  = 1 as well.
+
+   The preceding analysis shows that convergence occurs but leaves open the question of which
+equilibrium is selected in the high-fidelity regime. The following proposition characterizes this
+equilibrium selection and clarifies how the batch size governs the selection probability.
+
+   Proposition 4 (Equilibrium Selection and the Effect of Batch Size). Fix r  (1, 2)
+and   (c(r), 1), and let -(, r) < +(, r) denote the unstable and stable interior equilibria from
+Proposition 1. Fix step sizes n = /(n + 1) with   (1/2, 1] and   (0, 1], and consider the
+stochastic recursion (7) with batch size b  1 from an initial condition 0  (0, 1). Define the collu-
+sion probability
+
+                                        p+(b, 0)  P lim n = +(, r) .
+                                                                                             n
+
+Then the following holds.
+(i) (Finite-Horizon Tracking with Explicit b Dependence). For every T > 0 and every
+
+     > 0, there exists a constant C = C(T, , r, , ) < , independent of b, such that
+
+                                P sup ¯(t) - det(t) >               C
+                                                                ,
+                                     0tT
+                                                                   b 2
+
+where ¯(t)  (z¯(t)) is the continuous-time interpolation of the stochastic sequence (zn) (as in
+
+Lemma 2) and det(t) is the continuous-time interpolation of the deterministic (large-batch)
+
+recursion  (11)  started  from  the  same  0.  In  particular,  sup0tT  |¯(t)  -  det(t)|  =         
+                                                                                              Op(1/ b).
+
+(ii) (Lock-In away from the Separatrix). Fix   (0, 1/2) and define
+
+                          K+()  [- + , 1 - ], K-()  [, - - ].
+
+There exist constants c > 0 and C <  such that, for all b  1,
+
+                sup 1 - p+(b, 0)  C e-c b 2 ,        sup p+(b, 0)  C e-c b 2 .
+
+                      0 K+ ( )                     0 K- ( )
+
+Consequently, for any fixed 0 = - we have
+
+                                     lim p+(b, 0) = 1{0 > -}.
+
+                                     b
+24
+
+(iii) (Transition Region Width). For every   (0, 1/2) and every 0  (0, 1/2) with - 
+       (0, 1 - 0), there exists K = K(, r, , , , 0) > 0 such that for all b  1 and all 0  [0, 1 - 0],
+
+                                                                                            K
+                                       p+(b, 0)  (, 1 - ) = |0 - -|   .
+
+                                                                                              b
+   Proposition 4 makes precise that equilibrium selection in the finite-batch regime is governed by
+two forces: deterministic drift and batch-induced noise. Part (i) quantifies finite-horizon tracking of
+
+                                                                            
+the large-batch recursion, with deviations scaling as Op(1/ b). Part (ii) turns this tracking into an
+equilibrium selection statement: starting a fixed margin  above (below) the unstable threshold -,
+the probability of selecting the "wrong" equilibrium decays at rate e-cb2. The proof of Part (ii) is a
+one-dimensional barrier argument: reaching the wrong basin requires the weighted noise martingale
+to overcome a deterministic log-odds gap of order . Part (iii) summarizes the implication for
+comparative statics: the only initial conditions that yield a nontrivial mixture of competitive and
+
+                                            
+collusive outcomes lie in an O(1/ b) neighborhood of -.
+
+   Example 2 (Batch Size and Collusion Probability). We illustrate the effect of the
+batch size on equilibrium selection using the same parameter setting as Example 1: r = 1.5 and
+0 = 1/2. We set  = 0.85, which exceeds the critical threshold c(1.5)  0.789. For these parame-
+ters, -  0.154 and +  0.846. Since the initial propensity 0 = 1/2 exceeds -, the deterministic
+dynamics (i.e., the large-batch limit) would converge to the collusive equilibrium +. Following
+standard practice in the stochastic approximation literature, we set the step size as n = 1/(n + 1).
+We note that condition (A1) requires   (1/2, 1]. We thus set  = 2/3 to ensure practical conver-
+gence within the simulation horizon. Figure 3 displays 20 independent trajectories of n for batch
+sizes b  {1, 4, 16, 64}, along with their sample means.
+
+   Several patterns emerge. First, all trajectories across all batch sizes eventually stabilize, con-
+sistent with the almost-sure convergence established in Proposition 3. Second, the variance of
+the trajectories decreases markedly with the batch size. For b = 1, trajectories exhibit substantial
+volatility and frequently cross the unstable threshold -. For b = 64, trajectories remain tightly
+concentrated around the mean path and converge to the theoretical equilibrium +  0.846. Third,
+the fraction of trajectories converging to the collusive equilibrium + increases with the batch size
+in this simulation: 15% for b = 1, 70% for b = 4, 95% for b = 16, and 100% for b = 64. This pattern
+is consistent with Proposition 4, which predicts that when 0 > -, the collusion probability rises
+toward one as batch noise vanishes.
+
+   Example 2 carries important implications for understanding collusion risk in practice. Propo-
+sition 4 implies that when the initial propensity lies above the unstable threshold -, increasing
+                                                                                                                                               25
+
+                   Convergence Trajectories: = 0.85, r = 1.5, 0 = 0.5
+
+       Batch size b = 1                                                   Batch size b = 4
+
+1.0                                                                1.0
+
+Propensity n0.8                                        Propensity n0.8
+
+            0.6                                                    0.6
+
+            0.4                                                    0.4
+
+            0.2    Mean trajectory                                 0.2    Mean trajectory
+                                        Theory: 0.846                                          Theory: 0.846
+            0.0 0                                                  0.0 0
+                   200Retr4a0i0ning6s0t0ep n800 1000                      200Retr4a0i0ning6s0t0ep n800 1000
+                   Batch size b = 16                                      Batch size b = 64
+            1.0                                                    1.0
+
+Propensity n0.8                                        Propensity n0.8
+
+            0.6                                                    0.6
+
+            0.4                                                    0.4
+
+            0.2    Mean trajectory                                 0.2    Mean trajectory
+                                        Theory: 0.846                                          Theory: 0.846
+            0.0 0                                                  0.0 0
+                   200Retr4a0i0ning6s0t0ep n800 1000                      200Retr4a0i0ning6s0t0ep n800 1000
+
+        Figure 3 Convergence trajectories of propensity n for different batch sizes. Each panel displays 20
+ independent replications (faint lines) and their sample mean (bold line) for the batch size b  {1, 4, 16, 64}. The
+horizontal dashed line indicates the theoretical collusive equilibrium +(, r)  0.846. Parameters:  = 0.85, r = 1.5,
+0 = 1/2. Larger batch sizes reduce trajectory variance and increase the probability of converging to the collusive
+
+                                                                       equilibrium.
+
+the batch size suppresses noise and pushes the selection probability closer to the large-batch pre-
+diction of collusion. In the context of LLM-based pricing, the batch size b corresponds to the
+number of pricing rounds accumulated before each retraining update. In practice, retraining a
+large language model from scratch is prohibitively expensive, requiring months of computation
+on thousands of specialized accelerators. Major LLM providers therefore perform full retraining
+infrequently: OpenAI, Anthropic, and Google typically release major model updates every 6­12
+months. Between major releases, models may receive incremental updates via parameter-efficient
+26
+
+fine-tuning or retrieval augmentation, but the core model weights, which encode the propensity 
+in our model, remain fixed mainly. This operational reality translates directly into large effective
+batch sizes.
+
+   Coupled with the fact that real-world LLMs likely possess initial propensities 0 > - owing to
+pretraining on business corpora and RLHF alignment, Proposition 4 delivers a striking implication:
+larger retraining intervals can increase collusion risk by suppressing the noise that might otherwise
+push the system across the unstable threshold toward competitive pricing.
+
+5. Conclusion
+
+This paper develops a theoretical framework to analyze the emergence of collusion when sellers
+delegate pricing decisions to a large language model. Our analysis identifies a fundamental mech-
+anism: the LLM's shared latent preference creates correlated recommendations across sellers, and
+a learning process that updates the model's propensity based on observed performance can drive
+prices toward collusive levels without any explicit coordination.
+
+   Our framework is subject to several limitations that suggest directions for future research. First,
+the model considers a duopoly setting with two sellers. Extending the analysis to N sellers intro-
+duces two opposing forces: more sellers increase the probability of at least one recommendation
+miscoordination, and miscoordinations favor low-price sellers, potentially undermining collusion.
+Simultaneously, however, the LLM creates market-wide correlation, as all N sellers receive signals
+drawn from the same latent preference, amplifying the monoculture effect. A central research ques-
+tion can be how the critical fidelity threshold c varies with N : Does market fragmentation protect
+against, or amplify, LLM-induced collusion?
+
+   Second, our model assumes that sellers query the LLM without historical context, so both receive
+recommendations drawn from the same propensity . In practice, queries may incorporate historical
+pricing data, sales outcomes, or competitor behavior. With such context, the LLM could adapt its
+recommendations to each seller's history through in-context learning (Brown et al. 2020), poten-
+tially providing different policies to different sellers within each batch. One seller might receive
+signals that push toward collusive pricing, while another receives signals that push toward compet-
+itive pricing. When these divergent experiences are merged during retraining, the key question is
+whether policies converge to a common equilibrium or persistently remain heterogeneous. This con-
+nects to cutting-edge topics in machine learning, including continual learning, in which models must
+learn from sequential, potentially conflicting data streams (Parisi et al. 2019), and catastrophic
+forgetting, in which training on new data overwrites previously learned knowledge (Kirkpatrick
+et al. 2017). Understanding how these dynamics interact with the collusion mechanisms identified
+in this paper presents an important direction for future research.
+                                                                                                                                           27
+
+References
+
+Abada, Ibrahim, Xavier Lambin. 2023. Artificial intelligence: Can seemingly collusive outcomes be avoided?
+       Management Science 69(9) 5042­5065.
+
+Aouad, Ali, Arnoud V den Boer. 2021. Algorithmic collusion in assortment games. Available at SSRN
+       3930364 .
+
+Assad, Stephanie, Robert Clark, Daniel Ershov, Lei Xu. 2024. Algorithmic pricing and competition: Empirical
+       evidence from the German retail gasoline market. Journal of Political Economy 132(3) 723­771.
+
+Balseiro, Santiago R, Yonatan Gur. 2019. Learning in repeated auctions with budgets: Regret minimization
+       and equilibrium. Management Science 65(9) 3952­3968.
+
+Banchio, Martino, Giacomo Mantegazza. 2022. Artificial intelligence and spontaneous collusion. arXiv
+       preprint arXiv:2202.05946 .
+
+Bena¨im, Michel. 1999. Dynamics of stochastic approximation algorithms. S´eminaire de Probabilit´es XXXIII
+       1­68.
+
+Bichler, Martin, Jonas Durmann, Markus Oberlechner. 2025. Algorithmic pricing and algorithmic collusion.
+       Business & Information Systems Engineering 67 971­979.
+
+Black, Emily, Manish Raghavan, Solon Barocas. 2022. Model multiplicity: Opportunities, concerns, and
+       solutions. Proceedings of the 2022 ACM Conference on Fairness, Accountability, and Transparency.
+       850­863.
+
+Bommasani, Rishi, Kathleen A Creel, Ananya Kumar, Dan Jurafsky, Percy Liang. 2022. Picking on the
+       same person: Does algorithmic monoculture lead to outcome homogenization? Advances in Neural
+       Information Processing Systems, vol. 35. 3663­3678.
+
+Borkar, Vivek S. 2008. Stochastic Approximation: A Dynamical Systems Viewpoint. Cambridge University
+       Press, Cambridge, UK.
+
+Brown, Tom, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared D Kaplan, Prafulla Dhariwal, Arvind
+       Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, et al. 2020. Language models are few-shot
+       learners. Advances in Neural Information Processing Systems, vol. 33. 1877­1901.
+
+Brown, Zach Y, Alexander MacKay. 2023. Competition in pricing algorithms. American Economic Journal:
+       Microeconomics 15(2) 109­156.
+28
+Calvano, Emilio, Giacomo Calzolari, Vincenzo Denicol`o, Sergio Pastorello. 2020. Artificial intelligence, algo-
+
+       rithmic pricing, and collusion. American Economic Review 110(10) 3267­3297.
+Cesa-Bianchi, Nicol`o, G´abor Lugosi. 2006. Prediction, Learning, and Games. Cambridge University Press,
+
+       Cambridge, UK.
+Chen, Yang, Samuel Kirshner, Anton Ovchinnikov, Meena Andiappan, Tracy Jenkin. 2025. A manager and
+
+       an AI walk into a bar: Does ChatGPT make biased decisions like we do? Manufacturing & Service
+       Operations Management 27(2) 354­368.
+Cooper, William L, Tito Homem-de Mello, Anton J Kleywegt. 2015. Learning and pricing with models that
+       do not explicitly incorporate competition. Operations Research 63(1) 86­103.
+den Boer, Arnoud V, Janusz M Meylahn, Maarten Pieter Schinkel. 2022. Artificial collusion: Examining
+       supracompetitive pricing by Q-learning algorithms. Tinbergen Institute Discussion Paper .
+Durrett, Rick. 2019. Probability: Theory and Examples. 5th ed. Cambridge University Press, Cambridge,
+       UK.
+Fish, Sara, Yannai A Gonczarowski, Ran I Shorrer. 2024. Algorithmic collusion by large language models.
+       arXiv preprint arXiv:2404.00806 7.
+Gorokh, Artur, Siddhartha Banerjee, Krishnamurthy Iyer. 2019. When bribes are harmless: The power and
+       limits of collusion-resilient mechanism design. Available at SSRN 3125003 .
+Goyal, Vineet, Shukai Li, Sanjay Mehrotra. 2023. Learning to price under competition for multinomial logit
+       demand. Available at SSRN 4572453 .
+Hansen, Karsten T, Kanishka Misra, Mallesh M Pai. 2021. Frontiers: Algorithmic collusion: Supra-
+       competitive prices via independent algorithms. Marketing Science 40(1) 1­12.
+Hartline, Jason D, Sheng Long, Chenhao Zhang. 2024. Regulation of algorithmic collusion. Proceedings of
+       the 2024 Symposium on Computer Science and Law . 98­108.
+Horvitz, Daniel G, Donovan J Thompson. 1952. A generalization of sampling without replacement from a
+       finite universe. Journal of the American Statistical Association 47(260) 663­685.
+Imbens, Guido W, Donald B Rubin. 2015. Causal Inference in Statistics, Social, and Biomedical Sciences.
+       Cambridge University Press, Cambridge, UK.
+                                                                                                                                           29
+
+Kirkpatrick, James, Razvan Pascanu, Neil Rabinowitz, Joel Veness, Guillaume Desjardins, Andrei A Rusu,
+       Kieran Milan, John Quan, Tiago Ramalho, Agnieszka Grabska-Barwinska, et al. 2017. Overcoming
+       catastrophic forgetting in neural networks. Proceedings of the National Academy of Sciences 114(13)
+       3521­3526.
+
+Klein, Timo. 2021. Autonomous algorithmic collusion: Q-learning under sequential pricing. RAND Journal
+       of Economics 52(3) 538­558.
+
+Kleinberg, Jon, Manish Raghavan. 2021. Algorithmic monoculture and social welfare. Proceedings of the
+       National Academy of Sciences 118(22) e2018340118.
+
+Li, Shukai, Sanjay Mehrotra. 2025. Adaptive learning in uncertain and sequential competition. Operations
+       Research .
+
+Logg, Jennifer M, Julia A Minson, Don A Moore. 2019. Algorithm appreciation: People prefer algorithmic
+       to human judgment. Organizational Behavior and Human Decision Processes 151 90­103.
+
+Loots, Thomas, Arnoud V den Boer. 2023. Data-driven collusion and competition in a pricing duopoly with
+       multinomial logit demand. Production and Operations Management 32(4) 1169­1186.
+
+Meylahn, Janusz M, Arnoud V den Boer. 2022. Learning to collude in a pricing duopoly. Manufacturing &
+       Service Operations Management 24(5) 2577­2594.
+
+Parisi, German I, Ronald Kemker, Jose L Part, Christopher Kanan, Stefan Wermter. 2019. Continual lifelong
+       learning with neural networks: A review. Neural Networks 113 54­71.
+
+Robinson, Isaac, John Burden. 2025. Framing the game: How context shapes LLM decision-making. arXiv
+       preprint arXiv:2503.04840 .
+
+Wang, Hairu, Sheng You, Qiheng Zhang, Xike Xie, Shuguang Han, Yuchen Wu, Fei Huang, Jufeng Chen.
+       2025. LLP: LLM-based product pricing in e-commerce. arXiv preprint arXiv:2510.09347 .
+
+Wu, Zengqing, Run Peng, Shuyuan Zheng, Qianying Liu, Xu Han, Brian I Kwon, Makoto Onizuka, Shaojie
+       Tang, Chuan Xiao. 2024. Shall we team up: Exploring spontaneous cooperation of competing LLM
+       agents. Findings of the Association for Computational Linguistics: EMNLP 2024 . 5163­5186.
+                                                                                                                            ec1
+
+                                  Online Appendix to
+                                   "LLM Collusion":
+                    Supplementary Derivations and Proofs
+
+A. Proofs
+
+Proof of Lemma 1. For fixed , by the law of total expectation,
+
+                    E[D()  |  ]  =    1    E[   1{S  =     H }]  -    1                                   1{S  =  L}]
+                                    pH ()                           pL() E[
+
+                                 =  P(S = H  )  E[   |  S  =  H]  -  P(S = L)                             E[   |  S  =  L]
+                                      pH ()                            pL()
+
+                                 = E[ | S = H] - E[ | S = L] = ().
+
+For the boundedness claim, note that payoffs are bounded and, for any fixed   (1/2, 1),
+
+                                          inf min{pH(), pL()} = 1 -  > 0,
+
+                                                               [0,1]
+
+and with max  max{r, 2r, 2 + r, 2} = 2 + r, we have D()  max/(1 - ) <  uniformly in .
+
+Proof of Lemma 2. We organize the proof into six steps. Steps 1 to 5 establish the tracking
+statement in part (i) for the log-odds recursion. Step 6 works in propensity space to conclude part
+(ii).
+
+  Step 1: Drift-noise decomposition. Rewrite the recursion (7) as
+
+                                    zn+1 = zn + n (n) + Mn+1 ,                                                              (A.1)
+
+where n = (zn) and the noise term is defined as
+
+                                                                                                     (b)
+
+                                                  Mn+1 := Dn - (n).
+
+By assumption (A2), the sequence (Mn+1)n0 is a martingale difference sequence adapted to the
+
+filtration (Hn)n0:
+
+                                                                      (b)
+
+                              E[Mn+1 | Hn] = E[Dn | Hn] - (n) = 0.
+
+Moreover, by assumption (A3) and the boundedness of (·) established in Lemma 1, the second
+moments are uniformly bounded:
+
+                    sup E[Mn2+1]  2 sup E[(D(nb))2] + 2 sup |()|2 < .                                                       (A.2)
+
+                    n0                     n                        [0,1]
+ec2
+
+Step 2: Almost-sure convergence of the noise sum. Define the partial sums Wn :=                       n-1  k   Mk+1.
+                                                                                                      k=0
+
+We claim that (Wn)n0 converges almost surely to a finite limit.
+
+To see this, observe that (Wn, Hn)n0 is a martingale and
+
+                                     n-1                             n-1
+
+                         E[Wn2] = k2 E[Mk2+1]  CM k2,
+
+                                         k=0                         k=0
+
+where CM := supk E[Mk2+1] <  by (A.2). Since                  k2  <  ,     the  martingale  (Wn)  is  L2-bounded.
+                                                        k=0
+
+By the martingale convergence theorem (Durrett 2019, Theorem 5.4.9), Wn converges almost surely
+
+(and in L2) to a finite limit W.
+
+Step 3: Regularity of the drift function. Define h : R  R by h(z) := ((z)). We verify that h
+
+is globally Lipschitz and bounded.
+
+The sigmoid function (z) = (1 + e-z)-1 is infinitely differentiable with
+
+                         (z) = (z) 1 - (z)  (0, 1/4] for all z  R.
+
+By construction, () admits an explicit rational expression in , with denominator pH()pL().
+
+For   (1/2, 1), Lemma 1 shows that pH(), pL()  1 -  > 0 for all   [0, 1], so  is contin-
+
+uously differentiable on [0, 1] and sup[0,1] |()| < . Consequently, h =    is continuously
+
+differentiable on R and
+
+                         |h(z)| = ((z)) (z)  1 sup |()|,
+                                                            4 [0,1]
+
+which implies a global Lipschitz constant. In addition, |h(z)|  sup[0,1] |()| for all z.
+
+Step 4: Discrete-to-continuous comparison via Gronwall's inequality. Fix a horizon T > 0. For
+
+any initial condition z  R, let t(z) denote the solution to the ODE z = h(z) at time t when starting
+
+from z(0) = z. We compare the discrete sequence (zn) to the ODE trajectory (t-tn(zn))ttn.
+
+For t  [tn, tn+1], the ODE solution starting from zn satisfies
+
+                                                        t-tn
+
+                         t-tn (zn) = zn +                     h s(zn) ds.
+
+                                                     0
+
+In particular, setting H := supz |h(z)| and L to be a global Lipschitz constant for h, we have
+
+n (zn)-zn -nh(zn) =        n                            ds          n                         n   LsH      ds  =  LH  n2 .
+                                                                                            0                      2
+                             h(s (zn )) - h(zn )                      L |s(zn)-zn| ds 
+
+                         0                                        0
+
+Combining this with (A.1), the one-step error n := zn+1 - n(zn) satisfies
+
+                                    |n|    n|Mn+1|      +     LH     n2 .
+                                                               2
+
+Iterating and applying a discrete Gronwall argument yields a uniform bound for the deviation
+
+between the interpolated path and the ODE trajectory over [tn, tn + T ] in terms of the martingale
+
+increments Wm - Wn and the tail sum           k2  .
+                                         k=n
+                                                                                                                                       ec3
+Step 5: Tracking error decay. Define the tracking error over a fixed time horizon T > 0 as
+
+                                      Vn := sup z¯(tn + t) - t(zn) .
+
+                                                   0tT
+
+Let NT (n) denote the number of discrete steps in the time window [tn, tn + T ]. Since h is globally
+Lipschitz and bounded, applying the discrete Gronwall inequality to the one-step errors from Step 4
+
+yields a constant CT <  (depending only on T , L, and H) such that
+
+                                                                        
+
+                                   Vn  CT sup Wm - Wn + k2 .
+                                              mn
+                                                                        k=n
+
+From Step 2, the partial sums Wm :=           m-1     k  Mk+1  converge      almost     surely    to  a  finite  limit  W.
+                                              k=0
+
+Therefore,
+
+                                        sup Wm - Wn  0 a.s.
+
+                                        mn
+
+as n  . Since          k2  <  ,    the  tail  sum  also  vanishes:            k2     0.  Combining       these   estimates
+                  k=0                                                   k=n
+
+yields Vn  0 almost surely, establishing part (i).
+
+Step 6: Limit set characterization. Let z be a limit point of (zn) and let znj  z along a
+
+subsequence. Then nj := (znj )   := (z) with   (0, 1). We now work in propensity space.
+
+By a second-order Taylor expansion of , there exists n between zn and zn+1 such that
+
+n+1  =      n  +  n(zn)  D(nb)  +  1    (n)   n2  D(nb)  2  =  n  +     nn(1  -  n)  Dn(b)  +  1  (n)    n2      D(nb)  2.
+                                   2                                                           2
+
+Write D(nb) = (n) + Mn+1 and define
+
+F () := (1 - )(),                       Mn+1 := n(1 - n)Mn+1,                 rn+1   :=  1     (n)    n  Dn(b)   2.
+                                                                                         2
+
+Then the propensity recursion becomes
+
+                                n+1 = n + n F (n) + Mn+1 + rn+1 .
+
+Since |(z)| = |(z)(1 - (z))(1 - 2(z))|  1/4 for all z, we have
+
+                                                   1  
+                                     n|rn+1|  8
+                                                           n2      (b)  2<       a.s.,
+
+                                                               Dn
+
+                                n=0                   n=0
+
+where the almost-sure finiteness follows from (A1) and (A3) by Fubini's theorem. Moreover, (Mn+1)
+is a martingale difference sequence with uniformly bounded second moments since n(1 - n)  1/4.
+
+   Standard stochastic approximation results imply that the piecewise-linear interpolation of (n)
+is an asymptotic pseudotrajectory of the ODE  = F (), which is (10). Since (n) is bounded,
+ec4
+
+Bena¨im (1999, Theorem 5.7) implies that its -limit set is internally chain transitive for this one-
+dimensional flow. In one dimension, any internally chain transitive set must be contained in the
+equilibrium set { : F () = 0}. Therefore, every limit point  satisfies F () = 0. For   (0, 1) this
+reduces to () = 0, which is equivalent to ((z)) = 0. This establishes part (ii) and completes
+the proof.
+
+Proof of Proposition 1. Let Si  {H, L} denote the recommendation to Seller i and let i denote
+Seller i's profit in a single period. From Table 1:
+
+(H, H) :                                                       1 = 2r, 2 = 2r,
+(H, L) :                                                       1 = r, 2 = 2 + r,
+(L, H) :                                                       1 = 2 + r, 2 = r,
+(L, L) :                                                       1 = 2, 2 = 2.
+
+Using the joint probabilities (1)­(3), the conditional expected profits are
+
+E[1  |       S1  =  H, ]  =  pHH () · 2r + pHL()                            ·  r            (A.3)
+                                 pHH () + pHL()                                 ,           (A.4)
+
+E[1       |  S1  =  L, ]  =  pLH () · (2 + r) + pLL()                                ·  2
+                                   pLH () + pLL()                                        .
+
+The same expressions hold for Seller 2 by symmetry. Let A := pHH(), B := pLL(), and q :=
+
+pHL() = pLH() = (1 - ). The condition ()  0 is equivalent to
+
+r(2A + q)(q + B)  (A + q) (r + 2)q + 2B ,                                                   (A.5)
+
+which follows by cross-multiplying (A.3)­(A.4).                B = 2 - .
+   Let   2 - (1 - )2 = 2 - 1. Then
+
+                                         A = (1 - )2 + ,
+
+Substituting these expressions into (A.5) and simplifying yields
+
+                                                            (2 - r) (1 - )
+(1 - )                K(, r)                                                      .         (A.6)
+                                                            2(r - 1)(2 - 1)2
+
+Define s(, r)  4K(, r), as in (12). Then (A.6) is equivalent to (1 - )  s(, r)/4.
+The function f () = (1-) is concave on [0, 1] and attains its maximum 1/4 at  = 1/2. Consider
+
+                    g()      2  -                           +  s(,   r)  .
+                                                                  4
+
+Then (1 - )  s/4 is equivalent to g()  0. The discriminant of g is 1 - s(, r).
+                                                                                                                                          ec5
+
+  Case s(, r) > 1. Then 1 - s < 0 and g() > 0 for all , so (A.6) never holds and therefore () < 0
+for all   (0, 1).
+
+  Case s(, r) = 1. Then g() = ( -1/2)2, so (A.6) holds if and only if  = 1/2, implying (1/2) = 0
+and () < 0 for  = 1/2.
+
+  Case s(, r) < 1. Then g has two real roots
+                                                        11
+
+                                                 ± = 2 ± 2 1 - s(, r),
+and g()  0 if and only if   [-, +]. This implies () > 0 for   (-, +), with (±) = 0 and
+() < 0 outside [-, +].
+
+Proof of Proposition 2. The proof proceeds in three parts: (i) establishing almost-sure conver-
+gence of the stochastic recursion to the limiting deterministic recursion as b  ; (ii) deriving
+the critical fidelity threshold c(r); and (iii) characterizing the long-run behavior of the limiting
+recursion for all initial conditions 0  (0, 1).
+
+  Part I: Convergence to the limiting recursion as b  . Let (n(b))n0 denote the sequence gen-
+erated by the stochastic recursion (7) with batch size b, and let (n)n0 denote the solution of the
+limiting recursion (11) with the same initial condition 0.
+
+   For each n  0, define the estimation error n(b) := D(nb) - (n(b)). By Lemma 1, conditional on
+the history Hn, the estimator Dn(b) is an unbiased estimator of (n(b)) with variance Var(D(nb) |
+Hn) = O(1/b). More precisely, for any fixed   (1/2, 1), there exists a constant C <  such that
+Var(Dn(b) | Hn)  C/b uniformly in n and n(b)  (0, 1).
+
+   We now show that n(b)  n almost surely as b  , uniformly over any finite horizon. Fix
+N < . The stochastic recursion can be written as
+
+                                            zn(b+)1 = zn(b) + n (n(b)) + n(b) ,
+
+while the limiting recursion satisfies
+
+        zn+1 = zn + n(n).
+
+Taking differences and using the global Lipschitz continuity of h(z) := ((z)) from Lemma 2, we
+
+obtain
+
+        |zn(b+)1 - zn+1|  |zn(b) - zn| + nL|zn(b) - zn| + n|(nb)|,
+
+where L is a global Lipschitz constant of h.
+ec6
+
+Iterating this bound and applying the discrete Gronwall inequality yields
+
+                                                                 N -1     N -1
+
+                        max     |zn(b)    -  zn  |     exp    L        k        k |k(b) |.
+
+                       0nN                                       k=0      k=0
+
+To upgrade to almost sure convergence in b, we work under a natural coupling where, at each step
+
+k, the batch of size b is the prefix of an infinite i.i.d. stream of interaction rounds. We then use
+
+the uniform boundedness of the per-round estimator. For fixed   (1/2, 1), Lemma 1 implies that
+
+D() is uniformly bounded over   [0, 1], so there exists B <  such that |D()|  B almost
+surely for all   [0, 1]. Consequently, conditional on Hk, the estimation error k(b) is an average of b
+independent, mean-zero, bounded random variables, and Hoeffding's inequality yields a constant
+
+c > 0 such that for any  > 0,
+
+                                P |(kb)| >  Hk  2 exp -cb2 .
+
+Taking expectations and applying a union bound over k = 0, 1, . . . , N - 1 gives
+
+                       P       max        |(kb)  |  >  b-1/3      2N exp -cb1/3 .
+
+                             0kN -1
+
+Since       2N  exp(-cb1/3)  <  ,    the  Borel­Cantelli         lemma    implies  that     max0kN -1  |(kb)|    b-1/3
+       b=1
+
+eventually almost surely as b  . On this event,
+
+                                                          N -1            N -1
+
+                        max  |zn(b)  -  zn|    exp     L         k b-1/3        k -b--  0
+
+                       0nN                                k=0             k=0
+
+almost surely. Since  is Lipschitz with constant 1/4, this implies max0nN |n(b) - n|  0 almost
+surely. Since N was arbitrary, a diagonalization argument yields almost-sure convergence uniformly
+
+on finite horizons.
+
+Part II: Derivation of the critical fidelity threshold. By Proposition 1, the sign of () on the
+
+interior (0, 1) is determined by the statistic s(, r) defined in (12). The critical case, where () = 0
+
+has a unique interior solution at  = 1/2, occurs when s(, r) = 1, i.e.,
+
+                                             2(2 - r)(1 - )
+                                                                  = 1.
+
+                                             (r - 1)(2 - 1)2
+
+Cross-multiplying and rearranging yields the quadratic equation
+
+                                2(2 - r)(1 - ) = (r - 1)(2 - 1)2.
+
+Expanding both sides:
+
+                     LHS = 2(2 - r) - 2(2 - r)2 = (4 - 2r) - (4 - 2r)2,
+                                                                                                                                  ec7
+                   RHS = (r - 1)(42 - 4 + 1) = (4r - 4)2 - (4r - 4) + (r - 1).
+
+Collecting terms:
+
+                   0 = (4r - 4) + (4 - 2r) 2 - (4r - 4) + (4 - 2r)  + (r - 1).
+
+Simplifying the coefficient: (4r - 4) + (4 - 2r) = 2r, so
+
+                                             2r2 - 2r + (r - 1) = 0.
+
+Dividing by 2r and applying the quadratic formula:
+
+                        =            1 ± 1 - 2(r - 1)/r 1 ± (2 - r)/r
+                                                     =                           .
+                                              2                        2
+
+Since   (1/2, 1] and r  (1, 2) implies (2 - r)/r  (0, 1), we have (2 - r)/r  (0, 1). The solution
+- = (1 - (2 - r)/r)/2 < 1/2 lies outside the feasible range, so the unique critical threshold is
+
+                                             c(r) =  1 + (2 - r)/r  .
+
+                                                     2
+
+  Part III: Long-run behavior of the limiting recursion. We now characterize the convergence of
+(n)n0 as n   for each regime of .
+
+   Write h(z)  ((z)), so the limiting recursion is zn+1 = zn + nh(zn) with n = (zn). Under
+our step-size choice, 0 < n    1.
+
+   We first record a monotonicity property that prevents spurious basin crossings in the determin-
+istic recursion. For   (1/2, 1), one can simplify the payoff difference to
+
+       () = 2(r - 1) -  r(1 - )           ,   pH() = (1 - ) + (2 - 1),              pL() = 1 - pH().
+
+                        pH ()pL()
+
+Differentiating and using (z) = (z)(1 - (z)) yields, for   (1/2, 1),
+
+                   |h(z)| = ((z)) (z) = r t(z) |2(z) - 1|  r                for all z  R,
+                                                           (1 + t(z))2 4
+
+where  t(z)   (2-1)2  (z )(1- (z ))  and  we  used   x/(1 + x)2  1/4   for  all  x  0.  When   = 1,  we  have
+                         (1-)
+
+h(z)  2r - 2, so |h(z)| = 0 and the same bound holds. Therefore h is globally Lipschitz with
+
+constant L := r/4 < 1/2. For each n, define the update map Tn(z) := z + nh(z). For any z  z,
+
+              Tn(z) - Tn(z) = (z - z) + n h(z) - h(z)  (1 - nL)(z - z)  0,
+
+so Tn is increasing. In particular, if h(z¯) = 0 and zn  z¯, then zn+1 = Tn(zn)  Tn(z¯) = z¯.
+Case 1: Low-fidelity regime ( < c(r)).
+ec8
+   By Proposition 1, s(, r) > 1 implies () < 0 for all   (0, 1). The limiting recursion satisfies
+
+      zn+1 = zn + n(n) < zn,
+
+so (zn)n0 is strictly decreasing. Since () is bounded away from zero on any compact subset of
+(0, 1) and n n = , we have zn  - and hence n = (zn)  0.
+
+Case 2: Critical regime ( = c(r)).
+   Here s(, r) = 1, so (1/2) = 0 and () < 0 for all   (0, 1) \ {1/2}.
+   If 0 = 1/2, then (0) = 0 implies z1 = z0 + 0 · 0 = z0, and by induction zn = z0 for all n, so
+
+n  1/2.
+   If 0 < 1/2 (equivalently, z0 < 0), then (0) < 0, so z1 < z0 < 0. Since () < 0 for all  = 1/2, the
+
+sequence (zn) remains negative and strictly decreasing. By the same argument as Case 1, zn  -
+and n  0.
+
+   If 0 > 1/2 (equivalently, z0 > 0), then (0) < 0, so z1 < z0. Since h(0) = (1/2) = 0 and each
+Tn is increasing, zn  0 implies zn+1 = Tn(zn)  Tn(0) = 0. Thus zn  0 for all n. Moreover, h(z) < 0
+for all z > 0, so (zn) is strictly decreasing and bounded below by 0, hence zn  z for some z  0.
+If z > 0, then h(z) < 0 and by continuity there exists c > 0 such that h(z)  -c for all z in a
+neighborhood of z. For all n large enough we then have zn+1  zn - cn, which implies zn  -
+since n n = , a contradiction. Therefore z = 0 and n = (zn)  1/2.
+
+Case 3: High-fidelity regime (c(r) <  < 1).
+
+By Proposition 1, s(, r) < 1 implies the existence of thresholds -(, r) < 1/2 < +(, r) such
+
+that                                  < 0,
+                                      
+                                               (0, -),
+
+                                      
+
+            = 0,                               {-, +},
+      ()
+                                      > 0,   (-, +),
+                                      
+
+                                      
+
+                                      < 0,   (+, 1).
+
+Subcase 3(a): 0  (0, -). Then z0 < z- := log -/(1 - -) and h(z) < 0 for all z < z-. Hence
+
+(zn) is strictly decreasing and zn  -, so n  0.
+
+Subcase 3(b): 0  (-, 1). Then z0 > z-, and since h(z-) = 0 and Tn is increasing, we have zn > z-
+
+for all n. Let z+ := log +/(1 - +) . The sign pattern of  implies h(z) > 0 for z  (z-, z+) and
+
+h(z) < 0 for z > z+. Therefore, if zn  z+ then zn+1  zn, and if zn  z+ then zn+1  zn. In either
+
+case, the recursion moves toward z+.
+
+   If zn crosses z+ only finitely many times, then eventually it stays on one side of z+ and is
+monotone, hence it converges to some limit z. If h(z) = 0, then by continuity there exists c > 0
+                                                                                                                                          ec9
+
+such that |h(zn)|  c for all n large enough, which implies |zn+1 - zn| = n|h(zn)|  cn eventually.
+Since n n = , this contradicts convergence of (zn). Therefore h(z) = 0, and given zn > z- for
+all n this forces z = z+.
+
+   If zn crosses z+ infinitely many times, let H := supzR |h(z)| < . At each crossing between n
+and n + 1, the point z+ lies between zn and zn+1, so
+
+                         max{|zn - z+|, |zn+1 - z+|}  |zn+1 - zn| = n|h(zn)|  nH.
+
+Since n  0, the distance to z+ at crossing times tends to 0. Between crossings, the recursion
+is monotone and stays between z+ and the most recent crossing value, so the distance to z+ is
+bounded by the corresponding crossing distance. Therefore |zn - z+|  0 and zn  z+.
+
+   In both cases, zn  z+ and therefore n = (zn)  +(, r).
+
+Case 4: Perfect-fidelity regime ( = 1).
+   When  = 1, only the outcomes (H, H) and (L, L) occur (since recommendations match the
+
+latent mode with probability one). The conditional payoff difference becomes
+
+                                 () = E[ | S = H] - E[ | S = L] = 2r - 2 > 0
+
+for all   (0, 1), since r > 1.
+   Thus zn+1 = zn + n(2r - 2) > zn for all n, and since n n = , we have zn  + and n  1.
+   This completes the proof of Proposition 2.
+
+Proof of Proposition 3. Recall the stochastic approximation form (15):
+
+               zn+1 = zn + n (n) + Mn+1 , n = (zn).
+
+The step sizes n = /(n + 1) satisfy n n =  and n n2 <  because   (1/2, 1]. For fixed
+
+  (1/2, 1), Lemma 1 implies E[Mn+1 | Hn] = 0 and supn E[Mn2+1] < .
+
+Step 1: Noise summability. Define the martingale partial sums Wn        n-1  k  Mk+1.  Since
+                                                                        k=0
+
+k k2 <  and the conditional second moments of Mk+1 are uniformly bounded, (Wn) is L2
+
+bounded and hence converges almost surely to a finite limit W (Durrett 2019, Theorem 5.4.9).
+
+Consequently,
+
+                                  n-1                                                  (A.7)
+
+               zn = z0 + k (k) + Wn.
+
+                                  k=0
+ec10
+
+  Step 2: Excluding n  1. Because  < 1, Proposition 1 implies (1) < 0. By continuity of  on
+[0, 1], there exist ¯  (0, 1) and c1 > 0 such that ()  -c1 for all   [¯, 1]. If n  1, then n  ¯
+for all large n, and (A.7) would imply
+
+                                                                                             n-1
+
+                                            zn  z0 - c1 k + Wn  -,
+
+                                                                                             k=0
+
+which contradicts n = (zn)  1. Therefore, P(n  1) = 0.
+  Step 3: Convergence to ODE equilibria. Using the first-order expansion (8) and the definition of
+
+Mn+1, we can write
+
+      n+1 = n + n n(1 - n)(n) + n(1 - n)Mn+1 + rn+1,  (A.8)
+
+where the remainder satisfies |rn+1|  Cn2 for a constant C that depends only on (, r) and the
+payoff bounds. Since n n2 < , we also have n |rn+1| < . The drift g()  (1 - )() is
+continuously differentiable on [0, 1] for   (1/2, 1), hence Lipschitz. Since n  (0, 1) is bounded,
+standard ODE-method results for stochastic approximation applied to (A.8) imply that n con-
+verges almost surely to an equilibrium of the ODE (10) (Borkar 2008, Bena¨im 1999).
+
+  Step 4: Identifying the possible limits. The equilibria of (10) are   {0, 1} and any interior 
+satisfying () = 0. Proposition 1 characterizes the interior zeros.
+
+  1. If   (1/2, c(r)), then () < 0 for all   (0, 1), so the only equilibria are   {0, 1}. Since
+      P(n  1) = 0 by Step 2, we obtain n  0 almost surely.
+
+  2. If  = c(r), then () = 0 if and only if  = 1/2, so the equilibria are   {0, 1/2, 1}. Step 2
+      rules out n  1, hence   {0, 1/2} almost surely.
+
+  3. If   (c(r), 1), then () = 0 if and only if   {-(, r), +(, r)}, so the equilibria are
+        {0, -, +, 1}. Step 2 rules out n  1. Moreover, -(, r) is linearly unstable for (10),
+      and the noise in (A.8) is nondegenerate on any neighborhood of - for fixed b. Standard
+      nonconvergence results for stochastic approximation then imply P(n  -) = 0, so  
+      {0, +(, r)} almost surely.
+
+Proof of Proposition 4. Throughout, write h(z)  ((z)) so that the stochastic recursion in
+log-odds form is
+
+                                  zn+1 = zn + n h(zn) + Mn+1 , n = (zn),
+where Mn+1  D(nb) - (n) is a martingale-difference term with E[Mn+1 | Hn] = 0.
+                                                                                                                              ec11
+
+Part (i). Fix T > 0 and let N (T )  min{n :                       n-1  k       T }.    Let  zndet     denote     the  deterministic
+                                                                  k=0
+
+recursion (11) and write ndet  (zndet). Define the error en  zn - zndet, which satisfies
+
+                        en+1 = en + n h(zn) - h(zndet) + nMn+1.
+
+Define the martingale partial sums Wm                 m-1   k Mk+1 ,          with  W0  =   0,     and  set  un    en  - Wn.  Then
+                                                      k=0
+
+                                    un+1 = un + n h(zn) - h(zndet) .
+
+As shown in the proof of Proposition 2, h is globally Lipschitz on R with some constant L < .
+Let W  max0mN(T ) |Wm|. For n  N (T ),
+
+               |un+1|  |un| + nL|en| = |un| + nL|un + Wn|  (1 + Ln)|un| + LnW.
+
+Iterating this inequality and using         N (T )-1  k        T  +  0        T  +  1  yields
+                                            k=0
+
+                                            max |un|  eL(T +1) L(T + 1) W.
+
+                                                                 0nN (T )
+
+Since en = un + Wn, we obtain
+
+                                        max |en|  1 + eL(T +1)L(T + 1) W.
+
+                                                           0nN (T )
+
+Because D(nb) is a batch average of bounded per-round statistics (Lemma 1), there exists V < 
+depending only on (, r) such that
+
+                                    E Mn2+1 | Hn         V             a.s. for all n.
+                                                      
+
+                                                         b
+
+Therefore,
+
+                                               N (T )-1                       V  N (T )-1
+                                                                              b
+                        E[WN2 (T )] =                    k2 E[Mk2+1]                     k2.
+
+                                               k=0                                  k=0
+
+By Doob's L2 maximal inequality,
+
+                                                4 E[WN2 (T )]  4V                N (T  )-1  k2
+                                                       2                         k=0
+                        P W >                                                                   .
+                                                                                 b 2
+
+Using  that    is  1/4  Lipschitz,  we  have   |n  - ndet|        1  |en  |,  hence
+                                                                  4
+
+                                      max      |n  -  ndet  |  >          C(T, , r, , )            .
+
+                        P           0nN (T  )                                    b 2
+
+Passing from discrete time to the interpolations ¯(t) and det(t) on t  [0, T ] changes only constants,
+
+because the interpolation error is O(maxnN(T ) n) and does not depend on b. This yields the
+                                                        
+
+displayed bound in Part (i) and the Op(1/ b) statement follows.
+ec12
+  Part (ii). Fix   (0, 1/2) and recall
+
+                           K+()  [- + , 1 - ], K-()  [, - - ].
+
+Write
+
+                                  z- := log    -        ,       z+ := log      +           .
+                                             1 - -                           1 - +
+
+By Proposition 3, in this regime n converges almost surely, and the only possible limits are 0 and
+
++(, r).
+
+Step 1: A maximal inequality for the weighted martingale noise. Write the batch estimator as an
+
+average of b i.i.d. per-round scores. Define
+
+                                             1  2
+                                             2
+                                  Dn()               Di()(n),          = 1, . . . , b,
+
+                                                i=1
+
+so  that  Dn(b)  =  1  b   Dn().  Conditional   on   Hn,   the  random  variables          (Dn())b=1  are   i.i.d.  with  mean
+                    b  =1
+
+(n). By Lemma 1, there exist constants D < D depending only on (, r) such that D  Dn()  D
+
+almost surely for all n and . Consequently, Hoeffding's lemma implies that for all   R,
+
+                       E[exp(Mn+1) | Hn]  exp              2V      ,       V :=         D-D 2    .                        (A.9)
+                                                            2b
+                                                                                              2
+
+    Define the weighted martingale
+
+                                        n-1             W0 = 0,                      
+
+                           Wn := kMk+1,                                 S2 := k2 < .
+
+                                         k=0                                        k=0
+
+Fix  > 0 and define                                                     n-1
+
+                                  En() := exp        Wn         -  2V        k2  .
+                                                                    2b
+                                                                        k=0
+
+Using (A.9) and iterated expectations, (En(), Hn) is a nonnegative supermartingale with
+
+E[E0()] = 1. By Ville's inequality,
+
+                                  P sup Wn  t         exp -t + 2VS2                     .
+                                                                          2b
+                                        n0
+
+Optimizing over  yields
+
+                 P sup Wn  t                 b t2    ,          P inf Wn  -t                          b t2  .
+                                   exp -                              n0                 exp -
+                       n0                     2VS2                                                  2VS2
+
+Therefore, for every t > 0,
+
+                                                                        b t2                                        (A.10)
+                                  P sup |Wn|  t             2 exp -                 .
+                                                                         2VS2
+                                        n0
+                                                                                                    ec13
+
+Step 2: A deterministic barrier lemma. Define the down-crossing and up-crossing times of the
+unstable log-odds threshold z-,
+
+                   - := inf{n  0 : zn  z-}, + := inf{n  0 : zn  z-}.
+
+Claim (Barrier bound for separatrix crossings). Fix   (0, 1/2) such that - -  and - +  lie in
+(0, 1), and define
+
+z+ := log     - +              ,   z- := log      - -            ,      zmid  :=   z-  +  z+  ,     z := z+  zmid.
+           1 - (- + )                          1 - (- - )                              2
+
+(a) If z0  z+ and - < , then supn0 |Wn|  (z - z-)/2.
+(b) If z0  z- and + < , then supn0 |Wn|  (z- - z-)/2.
+
+   Proof. Part (a). Assume z0  z+ and - < . Define the last time before - at which the process
+is at or above z,
+
+                                                := sup{n  - : zn  z}.
+
+Then z  z and z+1 < z.
+
+If z  z+, then for every k with   k < - we have z- < zk  z+ and hence h(zk)  0. Writing
+
+zn = z0 +  n-1  k  h(zk  )  +  Wn  gives
+           k=0
+
+                                               - -1
+
+                                   z- = z +          kh(zk) + W- - W .
+
+                                               k=
+
+On {- < }, the middle term is nonnegative, so
+
+                               W- - W  z- - z  z- - z = -(z - z-).
+
+If supn |Wn| < (z - z-)/2, then W  supn |Wn| < (z - z-)/2 and hence
+
+                   W-             W  -  (z  -  z-)  <  z  -  z-  -  (z  -  z-)  =  - z  -  z-    ,
+                                                          2                             2
+
+which contradicts supn |Wn| < (z - z-)/2.
+   If instead z > z+, define Tn(z) := z + nh(z). As shown in the proof of Proposition 2, |h(z)| 
+
+r/4 for all z and since n  1 this implies Tn is increasing. Because T (z+) = z+ and z  z+, we
+obtain T (z )  z+. Therefore,
+
+                                    W+1 - W = z+1 - T (z )  z+ - z.
+
+Since z  zmid = (z- + z+)/2, we have z+ - z  z - z-. Using |W+1 - W |  |W+1| + |W | 
+2 supn |Wn| yields supn |Wn|  (z - z-)/2.
+ec14
+
+   Part (b). Assume z0  z- and + < . Define the last time before + at which the process is at
+or below z-,
+
+                                               := sup{n  + : zn  z-}.
+
+Then z  z-, and for every k with   k < + we have z- < zk < z-, hence h(zk)  0. Decomposing
+
+again,
+
+                                        + -1
+
+                          z+ = z +              kh(zk) + W+ - W ,
+
+                                        k=
+
+and the middle term is nonpositive, so
+
+                             W+ - W  z+ - z  z- - z-.
+
+If supn |Wn| < (z- - z-)/2, then W  - supn |Wn| > -(z- - z-)/2 and thus
+
+                    W+    W  +  (z-  -  z-)  >  - z-  -  z-  +  (z-  -  z-)  =  z-  -  z-  ,
+                                                      2                             2
+
+contradicting supn |Wn| < (z- - z-)/2.
+Step 3: Conclude the exponential bounds. Fix   (0, 1/2).
+
+   If 0  K+() then z0  z+. On the event {n  0} we have zn  -, hence - < . Therefore,
+using Step 2(a) and (A.10),
+
+        1 - p+(b, 0) = P(n  0 | 0)  P   sup |Wn|         z  -  z-    0   2 exp - b (z - z-)2     .
+                                                            2                            8VS2
+                                        n0
+
+Similarly, if 0  K-() then z0  z-. On the event {n  +} we have zn  z+ > z-, hence + < .
+Step 2(b) and (A.10) give
+
+        p+(b, 0)  P          sup  |Wn|    z-  -  z-      0    2 exp - b (z- - z-)2            .
+                                              2                                8VS2
+                             n0
+
+Finally, note that
+
+                           -+ d                                         -       d
+                                             4,
+        z+ - z- =                                        z- - z- =      -- (1 - )       4,
+                          - (1 - )
+
+and z - z- = (z+ - z-)  ((z+ - z-)/2). This implies the displayed bounds in Part (ii) after
+absorbing constants into c and C. For any fixed 0 = -, choose  > 0 such that 0  K+() when
+
+0 > - and 0  K-() when 0 < -. Letting b   then yields limb p+(b, 0) = 1{0 > -}.
+                                                                                                              ec15
+
+Part (iii). Fix   (0, 1/2) and 0  (0, 1/2) with -  (0, 1 - 0). Set
+
+                                         0 := min          4, z+ - z-          .
+                                                                20
+
+Let  0    [0, 1 - 0]  and  define    :=  min{  1  |0  - -|, 0}.    If    0     =   -,  the  conclusion  is  immediate,  so
+                                               2
+
+assume 0 = -. If 0 > - then 0  K+(), and if 0 < - then 0  K-().
+
+For   0 we have
+
+                z - z- = (z+ - z-)           z+ - z-        0 ,                z- - z-  4  0 .
+                                                 2
+
+Therefore, by the bounds established in Part (ii), for all b  1,
+
+                           p+(b, 0)  (, 1 - ) =   2 exp                     - 20 b 2        .
+                                                                              8VS2
+
+Rearranging yields
+
+                                             2        8VS2    log  2     .
+                                                       20 b        
+
+Define
+
+                                         A :=         8VS2    log     2     .
+                                                       20             
+
+Then   A/   b.  If    |0  - -|     20,   we  have       =  1  |0  - -|,        so  |0  - -| = 2    2A/        b. If instead
+                                                           2
+
+|0 - -| > 20, we have  = 0, so 0  A/ b and hence b  A2/02. Since |0 - -|  1, this implies
+                      
+|0 - -|  (A/0)/ b. Taking K := A/0 completes the proof.
+

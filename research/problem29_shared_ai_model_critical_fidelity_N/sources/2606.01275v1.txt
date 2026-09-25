@@ -1,0 +1,1967 @@
+                                        Domination-Avoiding Learning Agents Cannot
+                                                                 Collude
+
+                                                   Noam Nisan                       Emmanuel Zerah
+                                        Hebrew University of Jerusalem      Hebrew University of Jerusalem
+                                                                        emmanuel.zerah@mail.huji.ac.il
+                                             noam@cs.huji.ac.il
+
+arXiv:2606.01275v1 [cs.GT] 31 May 2026                                              Abstract
+
+                                                   An influential paper of Calvano et al. empirically demonstrated that Q-learning
+                                                   agents spontaneously collude when placed as sellers that compete on prices in a
+                                                   natural market model. More recent results of Fish et al. empirically demonstrated
+                                                   that similar collusion happens with commercial LLMs. We formally prove that
+                                                   such collusion can also happen with external-regret-minimizing agents. We identify
+                                                   a very general class of agents, which we term Domination-Avoiding agents, that
+                                                   provably do not collude in such markets. This class contains all Mean-Based agents
+                                                   and all internal-regret-minimizing agents, as well as others such as Multiplicative-
+                                                   Weight agents with variable learning rate and contextual variants thereof. More
+                                                   generally we show that, in any game, this class of agents is guaranteed to jointly
+                                                   learn to almost never play strategies that are eliminated by repeated elimination of
+                                                   purely dominated strategies.
+
+                                        1 Introduction
+
+                                        In recent years we have seen more and more economic activity that is done by computerized agents
+                                        rather than directly by humans. Prominent examples include auto-bidding in online ad auctions [1]
+                                        and high-speed trading in financial markets [2] but other examples abound, e.g. [3, 4] and many
+                                        more. These algorithms are designed to optimize outcomes for their "owner", learning and adapting
+                                        to market conditions. In some sense these learning agents are "hyper-rational", always following their
+                                        internal algorithms, but they often deviate from standard notions of either human or mathematical
+                                        "rationality" due to various constraints such as learning limitations or computational limitations.
+
+                                        When multiple such learning agents interact, the resulting emergent behavior often becomes hard
+                                        to analyze or predict. Some authors have even used the term "chaos" to describe either the unpre-
+                                        dictability [5] of the dynamics of multiple agents or the various socially undesirable outcomes that it
+                                        may have [6].
+
+                                        It turns out that even rather simple learning agents operating in rather simple economic settings
+                                        exhibit somewhat "mysterious" behavior. An influential study [7] looked at an economic setting of
+                                        price competition in a market, specifically a Bertrand duopoly with "logit demand". In this setting
+                                        two producers need to each set a price for selling a product, where a lower price will result in getting
+                                        a larger fraction of demand (rather than all the demand as in the classical Bertrand model). If each
+                                        producer optimizes for its own utility then the prices reach a well understood duopoly-price Nash
+                                        equilibrium. If they collude then they can agree on the higher monopoly price and increase their
+                                        revenue.
+
+                                        In [7], they ran simulations of dynamics where the prices set by each producer were decided by
+                                        standard classical "Q-learning" algorithms [8, 9] that are designed to optimize the agent's welfare
+                                        in an unknown dynamic environment. The surprising empirical finding was that these Q-learning
+                                        algorithms usually reached collusive supra-competitive prices, typically capturing roughly 70% of the
+                                        profit gap between the competitive and monopoly benchmarks. While it is well known that long-term
+
+                                        Preprint.
+                                        Moving Avg Price (Window Size: 2000)  Nash (1.47)             Monopoly (1.92)
+                         Multiplicative Weights (MW)              Follow the Perturbed Leader (FTPL)                   Q-Learning
+
+               1.9
+
+Average Price  1.8
+
+               1.7
+
+               1.6
+
+               1.5
+
+                    0.0  0.2  0.4  0.6  0.8           1.10e6 0.0  0.2  0.4    0.6  0.8                1.10e6 0.0  0.2  0.4  0.6    0.8  1.10e6
+
+                                                                       Steps
+
+Figure 1: Average pricing trajectories of learning agents in the Bertrand Logit duopoly game (typical
+run). Unlike Q-Learning (Right), which successfully coordinates on collusive prices, the no-regret
+algorithms MW (Left) and FTPL (Center) converge to the competitive Nash equilibrium.
+
+cooperation­in our case, collusion­can be maintained in repeated games ([10, 11]), this outcome is
+quite surprising since these standard learning algorithms are designed to unilaterally optimize their
+own utility, do not communicate with their "competitor" or try to influence their behavior using any
+(explicit) reward, punishment, or threat mechanisms. More recent work has shown that such collusion
+can also spontaneously develop among standard commercial LLM-based learning agents [12].
+
+So how do these agents learn to collude? Will other learning agents collude as well? How can we
+design learning agents that do not collude? Can we design legal protections against such algorithmic
+collusion [13]? On the flip side, even though in our context collusion ­ cooperation between the
+agents ­ is considered bad, in other contexts cooperation could be desirable and perhaps we could
+explicitly design for such cooperation.
+
+Several recent theoretical papers have looked at these types of questions for theoretically clean classes
+of learning agents, specifically for various types of "regret-minimizing" agents (see textbook [14]) in
+various economic contexts; see recent survey [15].
+
+We started our investigation by running several "classical" external-regret-minimizing learning agents
+such as "Multiplicative Weights" (MW) and "Follow the Perturbed Leader" (FTPL) on the same
+Bertrand duopoly games with Logit demand considered by [7, 12]. We observed that these algorithms
+did converge to the competitive equilibrium duopoly prices and did not "collude" ­ in contrast to what
+was observed with Q-learning algorithms or LLMs (see Fig. 1). So the first natural question is why?
+Is this lack of collusion due to the external-regret minimization property itself or rather due to special
+properties of the specific algorithms that we tried? Our first result shows external-regret-minimization
+by itself does not ensure lack of collusion in this game. A similar possibility of collusion by external-
+regret minimizing algorithms was previously shown for classical Bertrand games (with low-price
+wins all market) [16] as well as for auctions [17, 18], but we show it also for the technically more
+challenging Bertrand duopoly game with Logit demand as considered by [7, 12]. In [19] similar
+collusion was demonstrated in various cases where only one of the agents is regret-minimizing.
+
+Theorem 1. For a simple symmetric Bertrand duopoly game with Logit demand and no outside
+option, there exist external-regret-minimizing learning agents that in repeated play against each other
+reach arbitrarily high collusive prices (even though the Nash prices are finite).
+
+Having established that external-regret minimization does not suffice to preclude collusion, one may
+naturally seek minimal conditions that do. Prior research highlights the role of Mean-Based learning
+[20] in driving competitive outcomes across various economic settings [17, 21, 22, 19]. The basic
+property of this class of learning algorithms is that they learn not to play actions whose average
+performance so far has been inferior, and this class was shown by [20] to include several classical
+learning algorithms such as MW, FTPL, and EXP3.
+
+Specifically, [23] establishes that Mean-based learners succeed in iteratively eliminating dominated
+strategies in any finite game. As [23] also show, in classic Bertrand games this implies convergence to
+competitive prices, i.e. lack of collusion. (A conceptually related elimination dynamic has long been
+known in the different context of "monotonic" evolutionary strategies [24]). While we would not go
+as far as attempting to generally equate elimination of dominated strategies with lack of collusion,
+one may confidently say that playing a dominated strategy (even an iteratively dominated one) is a
+
+                                                           2
+clear sign of either an irresponsible lack of optimization or some long term cooperative behavior ­ in
+our case collusion.
+
+We present two contributions to this literature. Our technical contribution shows that in symmetric
+Bertrand games with Logit demand, iterative elimination of dominated strategies results in competitive
+prices. This extends the results of [23] from Bertrand games with standard (low-bid takes all) demand
+or "linear demand", to the more technically challenging Logit demand case considered by [7, 12].
+Our main conceptual contribution is extending the class of learning algorithms for which such lack of
+collusion is proven significantly beyond the class of Mean-Based algorithms.
+
+Domination-Avoiding Agents
+
+Mean-based learning algorithms must learn to avoid actions whose mean performance so far has been
+inferior relative to some other action. The definition of "mean" here is quite literal: the mathematical
+average of the rewards achieved historically. This is a rather specific and fragile condition on the
+learning algorithm. For example, standard algorithms like Multiplicative-Weights cease to be Mean-
+based if the learning rate is not constant or if they get some finite additional context. It is also
+known that no internal-regret minimizing algorithm can be Mean-based [25]. We wish to formalize a
+minimally-restrictive property on learning agents that will ensure lack of collusion. Our definition will
+only require the agent to learn to avoid actions that have almost always been bad so far, not necessarily
+all those whose average performance was sub-par. This class will turn out to be significantly more
+general and robust than the class of Mean-Based agents.
+
+Our setting is rather abstract and assumes that every time step t = 1, 2, . . . , our agent plays some
+action at  A and receives some reward rt(at), where the reward function rt : A  R+ may be
+chosen, in general, by an adversary. In our application, it simply represents our agent's utility given
+the actual actions of the other agents in the game, i.e., rit(ai) = ui(ai, at-i). The natural model is
+that the agent "sees" the full reward function rt(·) (the "experts" setting) but the definitions apply to
+whatever informational setting we desire for the agent including the so-called bandit setting. We first
+define what it means for an action a to be "empirically dominated" at a certain time.
+
+Definition 1 (-Empirical Domination). An action a  A is called -empirically-dominated by
+a  A up to time t if:
+
+                                      |{1  s  t | rs(a)  rs(a)}|  t
+We say that a is -empirically-dominated (in short, -dominated) up to time t if for some a  A it is
+-empirically-dominated by a up to time t.
+
+Our requirement from a "Domination-Avoiding" agent is that it "learns to almost never use empirically
+dominated actions".
+
+Definition 2 (Domination-Avoiding). We say that a learning algorithm is Domination-Avoiding (DA)
+if for any adversary and any  > 0 there exists  > 0 such that for all sufficiently large T we have
+that
+
+                                    Pr at is -dominated up to time t  
+
+                                              tU (1...T )
+
+where the probability is taken over the uniform random choice of a time t in the first T time steps as
+well as over the internal randomization of the agent and the adversary.
+
+As we will observe momentarily, a variety of classes of learning agents satisfy this Domination-
+Avoiding definition. After all, any learning algorithm worth its salt should eventually learn to avoid
+playing actions that have consistently fared badly. Our main positive result regarding Domination-
+Avoiding agents is that when such agents play a game against each other, then they collectively learn
+not to play any action that is removable by iterated elimination of purely dominated strategies.
+
+Theorem 2. Consider any finite N -player game and any N Domination-Avoiding agents that
+repeatedly play this game against each other. For every action ai that is removable by Iterated
+Elimination of Strictly Purely Dominated Strategies we have that
+
+                                 lim Pr [player i plays ai at time t] = 0
+
+                                             T  tU (1...T )
+
+where the probability is taken over a uniform random choice of a time t in the first T time steps as
+well as the internal randomization of the agents.
+
+                                                           3
+We show that in a Bertrand duopoly game with Logit demand all strategies that are far from
+
+the competitive duopoly equilibrium prices are removable by Iterated Elimination of Strictly
+
+Purely Dominated Strategies. Formally we consider any finite pre-defined grid of possible prices
+p(1) < p(2) < · · · < p(M), that is -dense, p(j) - p(j-1)  , and whose range contains the
+equilibrium, p(1)  p  p(M), and show that every price p that is at distance more than 2 from
+the competitive Nash equilibrium price p is removable by Iterated Elimination of Strictly Purely
+
+Dominated Strategies. From this we deduce our main corollary:
+
+Corollary 3. Consider two Domination-Avoiding agents that repeatedly play a symmetric Bertrand
+duopoly game with Logit demand over any finite grid of possible prices p(1) < p(2) < · · · < p(M),
+that is -dense, p(j) - p(j-1)  , and whose range contains the equilibrium, p(1)  p  p(M)
+where p is the competitive Duopoly equilibrium price (of the continuous Bertrand game). Then
+
+ lim Pr [p      -  2    pit    p  +  2]  =  1
+
+T  tU (1...T )
+
+where pti is the price played by player i at time t and where the probability is taken over a uniformly
+random time t in the first T steps as well as over the internal randomization of the agents.
+
+We now enumerate some of the types of learning algorithms that fall under this definition of
+Domination-Avoiding.
+
+Fictitious Play A fictitious play agent always best-responds to the distribution of actions of the other
+players that has been seen so far. Clearly any action that was almost always previously dominated
+cannot be such a best-reply.
+
+Mean-Based Learners Every Mean-Based learner is also a Domination-Avoiding learner. This
+holds directly for the infinite-horizon variant of Mean-based [21], while in the original formalism
+of Mean-based that uses a sequence of finite horizons [20], to get an infinite-horizon Domination-
+Avoiding learner, one uses the standard doubling strategy, i.e. run a sequence of finite horizon learning
+algorithms with horizon lengths 2, 4, 8. . . . As shown in [20], a large number of well-known learning
+algorithms such as FTPL, EXP3, MW, are Mean-based.
+
+Multiplicative Weights The Multiplicative Weights algorithm is Mean-based, as long as the time-
+horizon is known and the learning rate  is constant. Natural infinite-horizon implementations usually
+use a decreasing learning rate such as t  1/ t, and they are not Mean-based. We do show,
+however, that such variable-rate Multiplicative-Weights learning is still Domination-Avoiding.
+
+Internal-Regret Minimizers As opposed to general external-regret minimizing algorithms that
+may fail to be Domination-Avoiding, we show that internal-regret (or swap-regret) minimizers [14]
+are always Domination-Avoiding. It is interesting to note the contrast to the result of [25] that shows
+that no internal-regret minimizing learner can be Mean-based.
+
+Contextual Learning Many learning algorithms act according to some "extra" information that
+they have access to. This may be some information that is gathered from the environment or may be
+some type of "memory" of the learning algorithm itself. Such information is often called "context"
+and a contextual variant of a learning algorithm will essentially run a separate copy of the underlying
+algorithm for each possible context. For instance, the S-EXP3 algorithm [26] handles contextual
+bandits by running an independent copy of standard EXP3 for every possible context. As another
+example, the Q-learning algorithm, run by [7], that started our journey uses the context (state) of
+the last action of the player and its opponent. It turns out that the class of Domination-Avoiding
+learners, is "closed" under finite contexts. I.e., if there are finitely many possible contexts, and a
+Domination-Avoiding learning algorithm is run for each one of them separately, then the combined
+algorithm is Domination-Avoiding as well.
+
+A significant part of our paper is proving that all these classes of learning agents are indeed
+Domination-Avoiding.
+
+Theorem 4. (informal) All the examples above are indeed Domination-Avoiding.
+
+It is now perhaps a good time to go back to Q-learning and reflect on how it fails to be Domination-
+Avoiding, allowing such agents to collude [7]. The first answer that one may wish to give is that
+
+                   4
+Q-learning algorithms have "state" according to which they operate, specifically in the simulations
+of [7] the prices offered depended on those in the previous time step. But this by itself cannot
+be the solution to this mystery of collusion since such state falls under the category of "context"
+mentioned above which does leave us in the Domination-Avoiding class. The solution is in what
+Q-learning agents strive to optimize in every step: not just the immediate payoff but rather the sum
+of the immediate payoff and the future expected payoffs from the new state that will be reached
+due to the action. When such agents play the duopoly game against each other, each of them is
+able to learn that reducing the price in some step leads to a new state (that we may call "price
+competition prone") which leads to low payoff in the long term, and thus will avoid such an action.
+Such foresight is not Domination-Avoiding since a Domination-Avoiding agent cannot choose an
+action that is deemed to be bad in the short term even if that action will later lead to long-term
+gains. In a sense, Domination-Avoiding agents cannot pass the "Marshmallow test" [27] of delaying
+gratification, as Q-learning agents are explicitly designed to do. We view this as the main limitation
+of Domination-Avoiding agents and the main reason why "sufficiently clever" agents will fail to meet
+this definition and be able to collude. We believe that analyzing and controlling collusion as well as
+beneficial cooperation between such "sufficiently clever" agents is an important direction for further
+research.
+
+2 Preliminaries and Notations
+
+2.1 The Bertrand Logit Duopoly Model
+
+We consider the symmetric Bertrand pricing game between two competing producers. Each producer
+i  {1, 2} selects a price pi  [0, ) for their product and captures a fraction of the total market
+demand, denoted as Qi. To yield smoothed market shares--unlike the abrupt demand shifts in the
+classic Bertrand model--consumer demand is governed by a Logit function [28] that includes an
+outside good representing the consumer's option to not purchase. This specific formulation has
+recently been adopted as the standard benchmark environment in the algorithmic collusion literature
+[7, 12, 19]. In our symmetric setting, both producers offer products of identical "quality" (intrinsic
+utility to the buyers) a, while this outside option has quality a0  [-, ).
+
+The inclusion of the outside good means total market demand can be elastic; as prices rise, consumers
+can leave the market entirely. The fraction of demand captured by producer i, given the opponent's
+price p-i, is:
+
+                                                                eµ(a-pi )
+                                 Qi(pi, p-i) = eµ(a-pi) + eµ(a-p-i) + eµa0
+
+where µ > 0 denotes consumer price sensitivity, governing the degree of product substitution.
+To simplify our notation for the relative strength of the outside option, we will use the constant
+ = eµ(a0-a). The boundary case where a0 = - (yielding  = 0) represents a market with no
+viable outside option, meaning total demand is perfectly inelastic and always sums to 1.
+
+Assuming a symmetric constant marginal cost "of production" c  0, the expected payoff (profit) for
+player i is:
+
+                                      ui(pi, p-i) = (pi - c) · Qi(pi, p-i)
+
+To evaluate whether algorithmic behavior is collusive, we must establish the standard economic
+benchmarks for this environment:
+
+The Competitive Duopoly (Nash) Price: The static Nash Equilibrium is defined as the price
+
+profile where neither producer can strictly increase their expected profit by unilaterally deviating,
+
+meaning their prices are mutual best responses. In this continuous symmetric game, the standard
+
+analysis that solves the first-order conditions yields the unique competitive Nash equilibrium price
+p, which is implicitly defined by the equation:
+
+                                   p = c + 1                      1
+                                               µ       1 + 1 + eµp
+
+In  the  boundary  case  with  no  outside  option  (  =  0),  this  simplifies  to  the  explicit  price  p  =  c  +  2  .
+                                                                                                                       µ
+
+                                                       5
+The Monopoly Price: Conversely, the monopoly price is the price that maximizes the producers'
+joint profit. In the boundary case with no viable outside option ( = 0), total demand is perfectly
+inelastic, causing the optimal collusive price to diverge to infinity. When an active outside option
+exists ( > 0), consumer exit bounds the joint profit, yielding a unique, finite monopoly price. This
+price serves as the theoretical ceiling for evaluating algorithmic collusion.
+
+Finite Price Grid: While the continuous game provides our theoretical economic benchmarks,
+standard algorithmic learning agents operate over finite action spaces. We formalize this by re-
+stricting the agents to choose prices from an arbitrary, finite, and bounded set of discrete prices
+P = {p(1), p(2), . . . , p(M)} where 0  p(1) < p(2) < · · · < p(M). We assume this price grid is
+-dense, meaning p(j) - p(j-1)   for all 1 < j  M . We also assume P contains prices both
+below and above the competitive benchmark, p(1)  p  p(M).
+
+The Repeated Game Framework: To analyze the emergent behavior of algorithmic pricing, we
+evaluate this static stage game within a repeated framework. A repeated game consists of an infinite
+sequence of discrete time steps t  N. At each step t, players simultaneously select a price from their
+finite grid P and receive the corresponding instantaneous payoff based on the realized joint price
+profile. The remainder of our analysis focuses on the asymptotic dynamics that unfold when learning
+agents interact in this repeated Bertrand game.
+
+2.2 Iterated Elimination of Strictly Purely Dominated Strategies
+
+To characterize the asymptotic behavior of learning agents, we rely on the standard solution concept
+of Iterated Elimination of Strictly Purely Dominated Strategies (IESPDS) [10, 11]. Consider a finite
+normal-form game  = (N , {Ai}iN , {ui}iN ). A strategy is strictly dominated if there exists an
+alternative strategy that yields a strictly higher payoff against all valid opponent profiles. The IESPDS
+procedure recursively removes these dominated strategies.
+
+Definition 3 (Iterated Elimination of Strictly Purely Dominated Strategies). Let  be a normal-form
+game. For each player i, let Si0 = Ai be the initial set of available pure strategies. We recursively
+define the surviving set of strategies at round k + 1 as:
+
+Sik+1 = ai  Sik | ai  Sik such that a-i  S-k i, ui(ai , a-i) > ui(ai, a-i)
+
+The Iterated Elimination of Strictly Purely Dominated Strategies (IESPDS) process repeatedly applies
+
+this condition. Because the game is finite, the sequence of sets weakly shrinks and must converge in
+                                             
+finite steps to a stable surviving set Si =  k=0  Sik  .
+
+In subsequent sections, we will apply this iterative elimination process directly to the discrete Bertrand
+pricing grid P to bound the set of prices that can survive long-term interaction between DA learning
+agents.
+
+2.3 Domination-Avoiding ­ Alternative Definition
+
+While the introductory definition of Domination-Avoiding (DA) agents is intuitive, mathematical
+derivations are simplified by an alternative formulation. The following equivalent definition is based
+on the mathematically convenient notion of Upper-Time-Average (UTA):
+
+Definition 4 (Upper-Time-Average). The upper-time-average (UTA) of an infinite sequence of real
+numbers {xt}t=1 is defined as:
+
+UTA({xt}) = lim sup 1 T xt
+                                                          T
+                                                  T 
+                                                              t=1
+
+To formalize Domination-Avoiding agents using this notion, we define dt() as the probabil-
+ity--evaluated over the joint randomization of the agent and the adversary--that the agent selects a
+-empirically dominated action at time t:
+
+                                 dt() = Pr at is -dominated up to time t
+
+                                                  6
+Definition 5 (Domination-Avoiding Agent - Alternative Definition). A learning agent is Domination-
+Avoiding (DA) if for any adversary and any  > 0, there exists  > 0 such that:
+
+                                                UTA({dt()})  
+
+This asymptotic formulation is mathematically equivalent to the finite-time uniform sampling defini-
+tion provided in the Introduction. The formal proof of this equivalence is deferred to Appendix B.
+
+3 Regret-Minimizing Algorithms may be Collusive
+
+Regret minimizing algorithms [14] are a widely studied class of algorithms that are often used as
+foundational mathematical models for how agents learn in unpredictable environments, so they are a
+natural starting point for our exploration of collusion by learning agents in the Bertrand pricing game
+studied by [7, 12]. We ran simulations of classic no-external-regret algorithms -- specifically the
+Multiplicative Weights (MW) and the Follow The Perturbed Leader (FTPL) algorithms. We used
+the baseline parameterization of [7]: product quality a = 2, outside good quality a0 = 0, marginal
+cost c = 1, and price sensitivity µ = 4. The action space is restricted to a discrete grid of 15 prices
+spanning the continuous competitive and monopoly benchmarks. Both no-regret algorithms utilize
+a learning rate of 5 × 10-3, and all simulations are run for 106 time steps to ensure robust limit
+behavior.
+
+As illustrated in Fig. 1, the empirical pricing trajectory reliably converges to the competitive Nash
+equilibrium and exhibits no evidence of the supra-competitive pricing typically observed with
+Q-learning agents. Given this robust empirical behavior, a natural hypothesis is that the no-external-
+regret property itself guarantees competitive outcomes in this environment.
+
+We demonstrate this hypothesis is false. A well-known property of standard learning algorithms is
+that when multiple no-external-regret agents interact, their empirical joint frequency of play converges
+to the set of Coarse Correlated Equilibria (CCE). Conversely, for any CCE in a finite game, there exist
+sequences of play induced by no-external-regret learning dynamics that converge to that equilibrium
+[14].
+
+Definition 6 (Coarse Correlated Equilibrium). Given a game  with N players, with strategy space
+Ai and utility function ui for each player i, a joint probability distribution  over A = i Ai is a
+Coarse Correlated Equilibrium (CCE) if, for every player i  N and every fixed unilateral deviation
+ai  Ai, we have that
+
+                             E(ai,a-i)[ui(ai, a-i)]  Ea-i-i [ui(ai , a-i)]
+
+Because every CCE can be induced by no-external-regret learning dynamics, demonstrating that
+regret minimization permits algorithmic collusion reduces to exhibiting a single CCE supported on
+supra-competitive prices. We will exhibit this for the simplest case of a Bertrand Market with Logit
+demand: no viable outside option ( = 0), marginal cost c = 0 and price sensitivity µ = 1. For
+these parameters the competitive Nash equilibrium is p = 2, while the theoretical monopoly price
+diverges to infinity.
+
+By establishing the existence of a collusive CCE in this normalized setting, the following result
+formally grounds the claim of Theorem 1.
+
+Theorem 1. Consider the normalized Bertrand Logit game ( = 0, c = 0, µ = 1). For any target
+price V > p, where p is the competitive Duopoly equilibrium price (of the continuous Bertrand
+game), there exists a Coarse Correlated Equilibrium (CCE) that is supported on strategies where
+both agents always bid a price pi  V .
+
+To establish this result, we construct a symmetric CCE supported on exactly two discrete prices: a
+
+base price pL = V and an extreme bonus price pH  pL. Specifically, we define the joint strategy
+
+distribution CCE as:
+
+                                CCE =      (pL, pL)    w.p.  q
+                                           (pH , pH )  w.p.  1-q
+
+where the mixing probability q  =     pH   exactly  balances the expected payoff contributions from
+                                   pL +pH
+
+the two states.
+
+                                           7
+The formal proof is deferred to Appendix C, where we precisely define pL and pH and prove that no
+unilateral deviation is profitable. This establishes CCE as a valid Coarse Correlated Equilibrium,
+demonstrating that standard no-external-regret algorithms can sustain arbitrarily high collusive prices.
+
+4 Convergence to Iteratively Undominated Strategies
+
+We analyze the interaction of N Domination-Avoiding (DA) agents through the infinite repetition
+of a finite stage game  = (N , {Ai}, {ui}). At each step t  N, players simultaneously select
+actions ati  Ai. We denote the marginal probability that player i plays action ai at time t as
+pti(ai) = Pr(ati = ai). This probability integrates both the agents' internal randomization and the
+evolving history of play.
+
+To formalize the asymptotic behavior of these agents, we first define the set of actions that a learning
+agent continues to play with a strictly positive frequency over the infinite horizon.
+Definition 7 (Surviving Actions). An action ai  Ai is said to survive if its upper-time-average
+probability of being played is strictly positive: UTA({pti(ai)}) > 0.
+
+Let Si  Ai denote the set of surviving actions for player i, and let S-i = j= i Sj denote the set of
+surviving joint profiles for the opponents of i. To establish convergence, we first show that surviving
+actions must be justifiable. Specifically, the following lemma demonstrates that an action cannot
+survive if it is strictly dominated against the surviving actions of the opponents.
+Lemma 4.1. Suppose all N players use DA agents to repeatedly play the finite normal-form stage
+game . For any player i, any surviving action ai  Si, and every pure action ai  Ai, there exists a
+surviving opponent profile a-i  S-i such that ui(ai, a-i)  ui(ai , a-i).
+
+The formal proof is deferred to Appendix D. The argument proceeds by contradiction: if an alternative
+action ai dominated ai against all surviving opponent profiles, ai could only yield a higher payoff
+when opponents play non-surviving actions. Because non-surviving actions are played with an
+asymptotic time-average of zero, ai becomes -empirically dominated by its dominating strategy ai .
+A DA agent must therefore play ai with vanishing probability, contradicting the assumption that ai
+survives.
+
+Lemma 4.1 establishes a strict local constraint: an action cannot survive unless it is justifiable against
+the surviving profiles of the opponents. By recursively applying this requirement, we arrive at our
+main global convergence result.
+Theorem 2. Consider any finite N -player game and any N Domination-Avoiding agents that
+repeatedly play this game against each other. For every action ai that is removable by Iterated
+Elimination of Strictly Purely Dominated Strategies we have that
+
+                                 lim Pr [player i plays ai at time t] = 0
+
+                                             T  tU (1...T )
+
+where the probability is taken over a uniform random choice of a time t in the first T time steps as
+well as the internal randomization of the agents.
+
+The formal proof is deferred to Appendix D. The argument proceeds by cascading elimination. DA
+agents asymptotically abandon empirically dominated actions. As players cease playing these initial
+actions (the first round of IESPDS), the effective game shrinks. Actions justifiable only against
+abandoned strategies become empirically dominated, causing agents to discard them next. This
+cascade recursively mirrors the IESPDS procedure, ensuring any iteratively eliminated strategy is
+played with asymptotic probability zero.
+
+Application to Bertrand Logit Pricing To apply this general convergence guarantee to our
+economic setting, we must characterize the IESPDS set of our discrete Logit pricing game over the
+-dense grid P. As the following theorem establishes, this iterative elimination process systematically
+removes non-competitive regions of the action space from both the top down and the bottom up.
+Theorem 5. Consider a symmetric Bertrand Logit pricing game over a finite -dense grid P
+of possible price levels. Let p be the Nash equilibrium of the continuous game, and assume
+min(P) < p < max(P). Then only prices p  P satisfying |p - p|  2 can survive Iterated
+Elimination of Strictly Purely Dominated Strategies (IESPDS).
+
+                                                           8
+The full proof appears in Appendix D. Combining this structural characterization with the asymptotic
+behavioral guarantee of Theorem 2 yields our main economic result: Domination-Avoiding agents
+converge to competitive pricing and fail to sustain collusion.
+
+Corollary 3. Consider two Domination-Avoiding agents that repeatedly play a symmetric Bertrand
+duopoly game with Logit demand over any finite grid of possible prices p(1) < p(2) < · · · < p(M),
+that is -dense, p(j) - p(j-1)  , and whose range contains the equilibrium, p(1)  p  p(M)
+where p is the competitive Duopoly equilibrium price (of the continuous Bertrand game). Then
+
+ lim Pr [p      -  2    pit    p  +  2]  =  1
+
+T  tU (1...T )
+
+where pit is the price played by player i at time t and where the probability is taken over a uniformly
+random time t in the first T steps as well as over the internal randomization of the agents.
+
+The formal proof is deferred to Appendix D. The idea is as follows: Recall from Theorem 5 that
+applying IESPDS to the discrete Bertrand Logit game eliminates all prices outside a 2-neighborhood
+of the competitive Nash equilibrium p. By Theorem 2, DA agents asymptotically cease playing any
+
+strategy eliminated by IESPDS. Because the discrete grid is finite, the agents' probability mass must
+
+concentrate entirely on the surviving competitive window.
+
+5 Standard Algorithms are Domination-Avoiding
+
+The Domination-Avoiding (DA) framework encompasses a broad spectrum of standard learning
+dynamics in normal-form games. This class includes all Mean-Based algorithms across both finite
+(using the Doubling Trick) and infinite horizons. It also captures the classic infinite-horizon variant of
+Multiplicative Weights operating under standard decaying learning rates, which is not Mean-Based.
+Furthermore, the DA property establishes a theoretical separation in the collusive potential of regret
+minimizers: while no-external-regret guarantees permit supra-competitive pricing (Theorem 1), any
+algorithm guaranteeing no-internal-regret satisfies the DA condition. Finally, the DA property is
+closed under finite contexts. Consequently, agents that condition their pricing on market histories
+are also DA. The formal definitions of these algorithmic families, together with the complete proofs
+establishing their Domination-Avoiding property, are deferred to Appendix A.
+
+6 Conclusion and Future Work
+
+In this paper, we demonstrated that not all learning algorithms are prone to spontaneous algorithmic
+collusion. By formalizing the class of Domination-Avoiding (DA) agents, we proved that algorithms
+which consistently avoid empirically dominated strategies fundamentally fail to sustain collusive
+outcomes in settings such as a Bertrand duopoly. Driven by the iterative elimination of strictly
+dominated high-price actions, DA agents inevitably converge to the competitive Nash equilibrium.
+
+While our findings characterize the conditions under which independent learning agents fail to collude,
+this naturally raises an important inverse question for future research: what specific algorithmic
+properties and environmental conditions are required to enable and sustain collusion? In the context
+of economic pricing, algorithmic collusion is heavily scrutinized as it harms consumer welfare.
+However, in broader multi-agent settings--such as autonomous navigation, network routing, and
+decentralized resource allocation--the ability for independent agents to spontaneously cooperate is
+highly desirable. Future work will aim to identify the mechanisms necessary for algorithms to learn
+cooperative policies, helping us design agents that can successfully coordinate when beneficial, while
+understanding how to prevent them from doing so when it is harmful.
+
+Acknowledgments and Disclosure of Funding
+
+This research was supported by a grant from the Israeli Science Foundation (ISF number 505/23).
+
+References
+
+ [1] Gagan Aggarwal, Ashwinkumar Badanidiyuru, Santiago R. Balseiro, Kshipra Bhawalkar, Yuan
+      Deng, Zhe Feng, Gagan Goel, Christopher Liaw, Haihao Lu, Mohammad Mahdian, Jieming
+
+                   9
+      Mao, Aranyak Mehta, Vahab Mirrokni, Renato Paes Leme, Andres Perlroth, Georgios Piliouras,
+      Jon Schneider, Ariel Schvartzman, Balasubramanian Sivan, Kelly Spendlove, Yifeng Teng,
+      Di Wang, Hanrui Zhang, Mingfei Zhao, Wennan Zhu, and Song Zuo. Auto-bidding and auctions
+      in online advertising: A survey. SIGecom Exch., 22(1):159­183, October 2024.
+
+ [2] Álvaro Cartea, Sebastian Jaimungal, and José Penalva. Algorithmic and high-frequency trading.
+      Cambridge University Press, 2015.
+
+ [3] Stephanie Assad, Robert Clark, Daniel Ershov, and Lei Xu. Algorithmic pricing and competition:
+      Empirical evidence from the german retail gasoline market. Journal of Political Economy,
+      132(3):723­771, 2024.
+
+ [4] Le Chen, Alan Mislove, and Christo Wilson. An empirical analysis of algorithmic pricing on
+      amazon marketplace. In Proceedings of the 25th international conference on World Wide Web,
+      pages 1339­1349, 2016.
+
+ [5] Ioannis Anagnostides, Ian Gemp, Georgios Piliouras, and Kelly Spendlove. Chaos in auto-
+      bidding auctions. arXiv preprint arXiv:2602.09118, 2026. https://arxiv.org/abs/2602.
+      09118.
+
+ [6] Natalie Shapira, Chris Wendler, Avery Yen, Gabriele Sarti, Koyena Pal, Olivia Floody, Adam
+      Belfki, Alex Loftus, Aditya Ratan Jannali, Nikhil Prakash, Jasmine Cui, Giordano Rogers,
+      Jannik Brinkmann, Can Rager, Amir Zur, Michael Ripa, Aruna Sankaranarayanan, David
+      Atkinson, Rohit Gandikota, Jaden Fiotto-Kaufman, EunJeong Hwang, Hadas Orgad, P Sam
+      Sahil, Negev Taglicht, Tomer Shabtay, Atai Ambus, Nitay Alon, Shiri Oron, Ayelet Gordon-
+      Tapiero, Yotam Kaplan, Vered Shwartz, Tamar Rott Shaham, Christoph Riedl, Reuth Mirsky,
+      Maarten Sap, David Manheim, Tomer Ullman, and David Bau. Agents of chaos. arXiv preprint
+      arXiv:2602.20021, 2026. https://arxiv.org/abs/2602.20021.
+
+ [7] Emilio Calvano, Giacomo Calzolari, Vincenzo Denicolò, and Sergio Pastorello. Artificial
+      intelligence, algorithmic pricing, and collusion. American Economic Review, 110(10):3267­
+      3297, 2020.
+
+ [8] Christopher JCH Watkins and Peter Dayan. Q-learning. Machine learning, 8(3-4):279­292,
+      1992.
+
+ [9] Richard S Sutton and Andrew G Barto. Reinforcement learning: An introduction. MIT press,
+      second edition, 2018.
+
+[10] Drew Fudenberg and Jean Tirole. Game Theory. MIT Press, Cambridge, MA, 1991.
+
+[11] Martin J. Osborne and Ariel Rubinstein. A Course in Game Theory. MIT Press, Cambridge,
+      MA, 1994.
+
+[12] Sara Fish, Yannai A. Gonczarowski, and Shohini Kundu. Algorithmic collusion by large
+      language models. arXiv preprint arXiv:2404.00806, 2024. https://arxiv.org/abs/2404.
+      00806.
+
+[13] Jason D. Hartline, Sheng Long, and Chenhao Zhang. Regulation of algorithmic collusion. In
+      Proceedings of the 4th ACM Symposium on Computer Science and Law (CSLaw). Association
+      for Computing Machinery, 2024.
+
+[14] Nicolò Cesa-Bianchi and Gábor Lugosi. Prediction, learning, and games. Cambridge university
+      press, 2006.
+
+[15] Jason Hartline. The economics of no-regret learning algorithms. arXiv preprint
+      arXiv:2601.22079, 2026. https://arxiv.org/abs/2601.22079.
+
+[16] Uri Nadav and Georgios Piliouras. No regret learning in oligopolies: Cournot vs. Bertrand. In
+      International Symposium on Algorithmic Game Theory, pages 300­311. Springer, 2010.
+
+[17] Yoav Kolumbus and Noam Nisan. Auctions between regret-minimizing agents. In Proceedings
+      of the ACM Web Conference 2022, WWW '22, page 100­111, New York, NY, USA, 2022.
+      Association for Computing Machinery.
+
+                                                          10
+[18] Michal Feldman, Brendan Lucier, and Noam Nisan. Correlated and coarse equilibria of single-
+      item auctions. In Yang Cai and Adrian Vetta, editors, Web and Internet Economics, pages
+      131­144, 2016.
+
+[19] Eshwar Ram Arunachaleswaran, Natalie Collina, Sampath Kannan, Aaron Roth, and Juba
+      Ziani. Algorithmic collusion without threats. arXiv preprint arXiv:2409.03956, 2024. https:
+      //arxiv.org/abs/2409.03956.
+
+[20] Mark Braverman, Jieming Mao, Jon Schneider, and S. Matthew Weinberg. Selling to a no-regret
+      buyer. In Proceedings of the 19th ACM Conference on Economics and Computation (EC), pages
+      523­538. Association for Computing Machinery, 2018.
+
+[21] Xiaotie Deng, Xinyan Hu, Tao Lin, and Weiqiang Zheng. Nash convergence of mean-based
+      learning algorithms in first price auctions. In Proceedings of the ACM Web Conference 2022,
+      WWW '22, page 141­150, New York, NY, USA, 2022. Association for Computing Machinery.
+
+[22] Zhe Feng, Guru Guruganesh, Christopher Liaw, Aranyak Mehta, and Abhishek Sethi. Conver-
+      gence analysis of no-regret bidding algorithms in repeated auctions. Proceedings of the AAAI
+      Conference on Artificial Intelligence, 35(6):5399­5406, May 2021.
+
+[23] Martin Bichler, Julius Durmann, and Matthias Oberlechner. Online optimization algorithms
+      in repeated price competition: Equilibrium learning and algorithmic collusion. arXiv preprint
+      arXiv:2412.15707, 2024. https://arxiv.org/abs/2412.15707.
+
+[24] Jörgen W Weibull. Evolutionary game theory. MIT press, 1997.
+
+[25] Yuan Deng, Jon Schneider, and Balasubramanian Sivan. Strategizing against no-regret learners.
+      Advances in neural information processing systems, 32, 2019.
+
+[26] Sébastien Bubeck and Nicolò Cesa-Bianchi. Regret analysis of stochastic and nonstochastic
+      multi-armed bandit problems. Foundations and Trends in Machine Learning, 5(1):1­122, 2012.
+
+[27] Walter Mischel and Ebbe B Ebbesen. Attention in delay of gratification. Journal of Personality
+      and Social Psychology, 16(2):329­337, 1970.
+
+[28] Simon P Anderson, André De Palma, and Jacques-François Thisse. Discrete choice theory of
+      product differentiation. MIT press, 1992.
+
+A Classes of Domination-Avoiding Algorithms
+
+We establish the DA property for four broad classes of algorithms: Mean-Based dynamics (in-
+cluding finite-horizon variants via the Doubling Trick), the standard infinite-horizon Multiplica-
+tive Weights algorithm (with decaying learning rate), No-Swap-Regret agents, and Contextual
+Domination-Avoiding algorithms. Throughout this section, we analyze these dynamics from the
+perspective of a single agent facing an arbitrary environment. Dropping the player subscript,
+let A denote the agent's finite action space and rt(a) = u(a, a-t i) denote the instantaneous re-
+ward of playing a at time t. For notational convenience, we normalize the reward space to
+rt(a)  [0, 1], noting that all bounds scale proportionally for any bounded utility interval, and
+denote by c = mina,aA,t, such that rt(a)= rt(a) |rt(a) - rt(a)| the minimum gap of non-equal utili-
+ties in the game. Since the game is finite we have that c > 0 is defined. More abstractly, when just
+talking about a single agent playing against an adversary, when such c > 0 exists we say that the
+environment satisfies the minimum reward gap condition.
+Throughout this appendix, we analyze the learning dynamics using the Upper-Time-Average (UTA)
+formulation of Domination-Avoiding agents (Definition 5), as its structure simplifies the technical
+mathematics.
+
+                                                          11
+A.1 Mean-Based Learners
+
+We begin with Mean-Based (MB) learning algorithms. A MB agent is characterized by a strict
+behavioral constraint: it selects an action with vanishing probability if its cumulative utility lags the
+optimal in hindsight action.
+
+This framework is formalized under two standard paradigms. The original formulation [20] assumes
+a known, finite time horizon, while subsequent work [22, 21, 23] extended this to infinite-horizon
+dynamics. We establish that both variants satisfy the Domination-Avoiding property.
+
+This connection resolves the DA status of several canonical learning algorithms. In Fictitious Play,
+an agent best-responds to the historical empirical distribution of its opponents; because the empirical
+utility of a historically dominated action trails the optimal response, it satisfies the infinite-horizon
+MB definition. Conversely, standard no-regret algorithms including Follow the Perturbed Leader
+(FTPL), EXP3, and Multiplicative Weights satisfy the finite-horizon MB definition [20]. As we
+show below, extending these to the infinite horizon via the standard Doubling Trick preserves the
+Domination-Avoiding guarantee.
+
+Infinite-Horizon Mean-Based Algorithms The infinite-horizon formulation evaluates behavior
+as time progresses to infinity, serving as a direct conceptual analogue to our Domination-Avoiding
+framework. The definition penalizes historically suboptimal actions: if an action trails the empirical
+leader by a linearly growing margin, its selection probability must decay to zero.
+
+Definition 8 (Mean-Based Learning ­ Infinite Horizon [22, 21, 23]). Let t(a) =                              t       rs  (a)
+                                                                                                            s=1
+denote the cumulative reward of action a  A up to round t. A learning algorithm is Mean-Based
+
+in the infinite-horizon regime if there exists a monotonically decreasing function  : N  R+ with
+
+(t) = o(1), such that for all t and any pair of actions a, a  A, whenever:
+
+                                        t(a) - t(a) > (t) · t
+
+the probability of playing action a at time t satisfies Pr(at = a)  (t).
+
+Theorem 4.1. Any infinite-horizon Mean-Based learning algorithm is Domination-Avoiding (DA)
+against any environment satisfying the minimum reward gap condition.
+
+Proof. Fix an arbitrary  > 0. We will show there exists  > 0 such that UTA({dt()}) = 0 < .
+
+Suppose an action a  A is -empirically dominated by a  A up to time t. We bound the cumulative
+reward gap
+
+                                                                                           t
+
+                                t = t(a) - t(a) = (rs(a) - rs(a))
+
+                                                                                         s=1
+
+By the definition of -domination, rs(a)  rs(a) in at most t rounds. For the remaining (1 - )t
+rounds, the strict dominance rs(a) > rs(a) holds.
+
+Because rewards are normalized to [0, 1], the instantaneous reward difference rs(a) - rs(a) in the
+exception rounds is bounded below by -1. By the minimum reward gap condition, this difference in
+the remaining rounds is at least c > 0. Bounding the cumulative gap yields:
+
+                              t  c(1 - )t - t = t c - (c + 1)
+
+Setting    =      c   gives:
+              2(c+1)
+                                                             c
+                                                      t       t
+                                                             2
+
+By the definition of an infinite-horizon Mean-based algorithm, the probability of playing a is bounded
+
+by (t) whenever t > (t) · t. Substituting our lower bound, this condition is satisfied whenever
+
+c  >  (t).
+2
+
+Since  (t)  =  o(1),  there  exists  a  finite  time  T  such  that  (t)  <  c  for  all  t  >  T .  Thus,  for  t  >  T ,
+                                                                             2
+the marginal probability of playing any specific -dominated action is at most (t).
+
+Recall that dt() denotes the overall probability that the agent plays any -dominated action at time t.
+Applying a union bound over the finite action space A, we obtain dt()  |A|(t) for all t > T .
+For early rounds (t  T ), we use the trivial bound dt()  1.
+
+                                                         12
+We evaluate the Upper-Time-Average (UTA):
+
+            UTA({dt()}) = lim sup 1 T dt()  lim sup 1                                       T
+
+                                          T                  T  T             T  + |A|            (t)
+
+                                  T           t=1                                       t=T +1
+
+Because T  is finite, the first term vanishes. Since limt (t) = 0, Cauchy's Limit Theorem
+ensures that the sequence of its arithmetic means also converges to 0. As |A| is constant, the limit
+superior evaluates to 0. This satisfies the Domination-Avoiding condition.
+
+Finite-Horizon Mean-Based Algorithms and the Doubling Trick Many standard learning al-
+gorithms are analyzed over a fixed, finite time horizon T . To deploy such algorithms in an infinite-
+horizon setting without knowing T a priori, a standard technique is the "Doubling Trick."
+
+Definition 9 (Mean-Based Learning ­ Finite Horizon [20]). Let A = {AT }T=1 be a family of
+                                                                                            t
+learning algorithms parameterized by a known time horizon T . Let t(a) =                    s=1   rs(a)    denote  the
+
+cumulative reward of action a  A up through round t  T . The family A is Mean-Based if there
+
+exists a function  : N  R+ with (T ) = o(1) as T  , such that for any horizon T , any time
+
+step t  T , and any pair of actions a, a  A, whenever:
+
+                                          t(a) - t(a) > (T ) · T
+
+the probability of algorithm AT playing action a at time t satisfies Pr(at = a)  (T ).
+
+Theorem 4.2. Let A be a finite-horizon Mean-Based learning algorithm. Consider an agent that
+runs A in consecutive epochs n = 0, 1, 2, . . . of length Tn = 2nT0 (for some base constant T0 > 0),
+completely resetting its internal memory at the beginning of each epoch. This agent is Domination-
+Avoiding against any environment satisfying the minimum reward gap condition.
+
+Proof. Fix an arbitrary  > 0. We will show there exists  > 0 such that UTA({dt()})  .
+
+The algorithm runs in epochs of length Tn = 2nT0. The absolute time tn at the start of epoch n is
+
+n-1     2k  T0  =  (2n  -  1)T0.  Notice  that  tn  <  Tn.   Let  t  be  the  current  absolute   time     step,  falling
+k=0
+within epoch n at relative time   [1, Tn]. Thus, t = tn +  < 2Tn.
+
+Suppose that up to time t, an action a  A is globally -empirically dominated by a  A. By
+definition, the total number of exception rounds where rs(a)  rs(a) is at most t. Because t < 2Tn,
+
+the absolute number of exceptions up to t is strictly bounded by 2Tn.
+
+Because the internal memory resets at the beginning of epoch n, the algorithm evaluates the cumulative
+gap accumulated exclusively from the epoch start:
+
+                                                tn +
+
+                                    n =                  rs(a) - rs(a)
+
+                                                s=tn +1
+
+In the worst case, all 2Tn global exceptions occur within this active memory.
+
+We partition these  rounds based on the instantaneous difference rs(a) - rs(a). In the exception
+rounds (rs(a)  rs(a)), the normalized [0, 1] rewards bound this difference below by -1. In the
+remaining dominating rounds (rs(a) > rs(a)), the minimum reward gap condition bounds this
+difference below by c > 0. Thus, the internal cumulative gap at relative time  satisfies:
+
+                           n  c( - 2Tn) - (1)(2Tn) = c - 2(c + 1)Tn
+
+By the definition of a finite-horizon MB algorithm, the probability of playing action a is bounded by
+(Tn) whenever n > (Tn) · Tn. Substituting our lower bound, this condition triggers when:
+
+                                     > Tn           2(c + 1) + (Tn)
+                                                              c
+
+Let  n  =   2 (c+1)+ (Tn )  denote  the   maximum      fraction   of  epoch   n  spent  in  this  initial  unpenalized
+                       c
+phase for a single action. During this phase (  nTn), the marginal probability of playing the
+
+dominated action is bounded by 1. Afterward ( > nTn), it is bounded by (Tn). Applying a
+
+                                                         13
+union bound over all actions in A, the expected marginal error En (the probability of playing any
+dominated action) averaged over epoch n satisfies:
+
+                                              En  |A|n + |A|(Tn)
+
+Since limn (Tn) = 0, taking the limit superior of the epoch error bound yields:
+
+                                  lim sup    En    |A| lim      n  =  2|A|(c + 1)
+
+                                    n                    n                   c
+
+We   choose    =         c    >   0,  which   guarantees  lim supn En                  .
+                   8|A|(c+1)                                                       4
+
+Finally, we evaluate the Upper-Time-Average over absolute time t  . For t inside epoch N ,
+the time-averaged error is bounded by the total accumulated errors over all past epochs plus the
+worst-case accumulation in the current epoch. Since t  tN , we can bound the denominator:
+
+                   1 t ds()              N -1  EnTn    +  EN TN    =      N -1  EnTn      +  EN  TN
+                   t                     n=0                              n=0                    tN
+
+                      s=1                          tN                     N -1  Tn
+                                                                          n=0
+
+We evaluate the limit superior as N  . The first fraction is a weighted average of the sequence
+
+En; because the total elapsed time diverges ( Tn  ), the limit superior of this average is
+                                                                                
+bounded   by  the  limit   superior  of  the  sequence  itself  (lim sup En     4  ).
+
+For  the  second term, the        ratio  = TN      2N     converges   to  1, yielding     an  asymptotic  bound  of
+lim  sup                                                              =   
+                                         tN      2N -1
+                     4                                    +                 <
+          EN  ·1        .  Thus:
+
+                                         UTA({dt()})          44 2
+
+This satisfies the Domination-Avoiding condition.
+
+A.2 Multiplicative Weights with Variable Learning Rate
+
+The Multiplicative Weights (MW) algorithm (Algorithm 1) is a cornerstone of online learning. While
+MW with a constant learning rate is Mean-Based and regret-minimizing in finite-horizon settings, it
+fails to achieve vanishing regret over an infinite horizon. To deploy MW over an unknown, infinite
+horizon, standard implementations employ a decaying learning rate (typically t  1/ t) to secure
+optimal no-regret bounds. Because this decaying-rate variant violates the infinite-horizon Mean-
+Based condition, its status as a Domination-Avoiding agent is not immediate. We establish that it
+remains Domination-Avoiding.
+
+Algorithm 1: Multiplicative Weights
+   Require :Finite action space A, decaying learning rate schedule {t}t1 with 0 < t < 1
+
+1 Initialize: w1(a) = 1 for all actions a  A;
+2 for t = 1, 2, . . . do
+3 Choose action a  A with probability pt(a) = wt(a) aA wt(a);
+4 Observe the reward rt(a)  [0, 1] for all a  A;
+5 Update the weight for all a  A:
+
+                                          wt+1(a) = wt(a) · exp trt(a)
+
+6 end
+
+Theorem 4.3. The Multiplicative Weights algorithm with a decaying learning rate t = t-, for
+any constants  > 0 and   (0, 1), is Domination-Avoiding against any adversary satisfying the
+minimum reward gap condition.
+
+Proof. Fix an arbitrary  > 0. We will show there exists  > 0 such that UTA({dt()}) = 0 < .
+
+Fix an arbitrary time horizon T > 1. Suppose that up to time T , an action a  A is -empirically
+dominated by an alternative action a  A. Unfolding the recursive definition of the algorithm, the
+
+                                                          14
+probability of playing action a at time T is bounded by its weight ratio relative to the dominant
+
+action:                                                             T -1
+
+           pT (a) =        wT (a)          wT (a)               - t rt(a) - rt(a)
+                           bA wT (b)  wT (a) = exp
+                                                                    t=1
+
+Let t = rt(a) - rt(a). We partition the history {1, . . . , T - 1} into exception rounds (rt(a) 
+rt(a)) and dominating rounds (rt(a) > rt(a)). By the definition of -domination, there are at most
+T exception rounds, yielding a worst-case gap of t  -1 under [0, 1] normalized rewards. For the
+remaining dominating rounds, the minimum reward gap condition guarantees t  c.
+
+We lower-bound the cumulative exponent sum by attributing at least c to every round, and subtracting
+the maximum possible penalty (c + 1) for the exception rounds:
+
+                           T -1              T -1
+
+                                 tt  c t - (c + 1)                              t
+
+                           t=1               t=1                   texceptions
+
+Substituting the learning rate t = t-, we establish the worst-case lower bound by maximizing
+this subtracted term. Because the learning rate is strictly decreasing, the subtracted term is maximized
+if all exception rounds occur immediately at the start of learning (t = 1, . . . , T ):
+
+                        T -1                                          T  
+
+                                                 T -1
+
+                                tt   c t- - (c + 1) t-
+
+                           t=1               t=1                      t=1
+
+Because the function x- is strictly decreasing for   (0, 1), we bound the term t- by its integral
+over adjacent unit intervals:
+
+                                      t+1                       t
+
+                                           x- dx < t- <              x- dx
+
+                                   t                            t-1
+
+Evaluating these integrals yields
+
+                     1 (t + 1)1- - t1- < t- < 1 t1- - (t - 1)1-
+               1-                                          1-
+
+Summing these strict bounds telescopes directly:
+
+               T -1        T -1       1                               T 1- - 1
+                                                                   =
+                     t- >        1-        (t + 1)1- - t1-
+                                                                         1-
+               t=1         t=1
+
+              T            T          1                               T 1- (T )1-
+
+                     t- <        1-        t1- - (t - 1)1-         =  1-             1-
+
+               t=1         t=1
+
+Substituting these bounds back into our inequality yields:
+
+                     T -1                    T 1- - 1                  1- T 1-
+                                                           - (c + 1)
+                          tt >  c            1-                            1-
+
+                     t=1
+
+                                   =  T 1- c - (c + 1)1- - c
+                                         1-                                     1-
+
+                     1
+
+We select  <     c   1- , ensuring the term c - (c + 1)1- is strictly positive.
+               c+1
+
+Let K1 =       c - (c + 1)1-             > 0 denote this fixed decay rate. Substituting the bounded sum
+           1-
+
+back into our initial probability ratio, we separate the static leading constant from the time-decaying
+
+exponent:
+
+                           pT (a)  exp         c           exp  - K1T 1-
+                                             1-
+
+                                                       15
+Let K2 = exp   c       . Applying a union bound over the finite action space A, the overall marginal
+              1-
+
+probability dT () of the agent playing any -dominated action at time T is bounded by:
+
+                                dT ()  |A|K2 exp - K1T 1-
+
+Finally, we evaluate the Upper-Time-Average. Because   (0, 1), the exponent 1 -  is positive,
+so T 1-   as T  . Because the decay rate K1 is strictly positive, the exponential term
+decays to 0. Consequently, the sequence dT () vanishes. Because the sequence converges to 0,
+the limit superior of its time-average evaluates to 0. Thus, UTA({dt()}) = 0 < , satisfying the
+
+Domination-Avoiding condition.
+
+A.3 No-Swap Regret Minimizers
+
+Theorem 1 established that no-external-regret agents can sustain arbitrarily high collusive prices in
+the Logit duopoly game. A strictly stronger theoretical benchmark is No-Swap-Regret (NSR), also
+known as internal-regret, which guarantees an agent does not regret playing any specific action over
+another in hindsight. It is well known that swap-regret-minimizers that play a game against each other
+converge to the set of correlated equilibria of the game - a subset of the coarse correlated equilibria
+[14]. We prove that while external regret minimizers may fail the Domination-Avoiding condition,
+any algorithm guaranteeing No-Swap-Regret strictly satisfies it.
+
+Definition 10 (No-Swap-Regret [14]). At each time step t  N, the agent selects an action at  A
+and an adversary (or environment) reveals a reward function rt : A  [0, 1]. For any swap function
+ : A  A, the swap regret at horizon T is:
+
+                                            T
+
+                                R(T ) =            rt((at)) - rt(at)
+
+                                            t=1
+
+The total swap regret is Rswap(T ) = max:AA R(T ). An algorithm guarantees No-Swap-Regret
+if, against any adversary, its expected time-averaged swap regret asymptotically converges to zero
+
+(or is non-positive):
+
+                                   lim sup      1     [Rswap(T  )]    0
+
+                                    T       T      E
+
+Theorem 4.4. Any learning algorithm that guarantees No-Swap-Regret is Domination-Avoiding
+
+against any environment satisfying the minimum reward gap condition.
+
+Proof. We prove the contrapositive: if a learning agent is not Domination-Avoiding (DA), it cannot
+guarantee No-Swap-Regret (NSR).
+
+Assume the agent is not DA. Then there exists an adversary and  > 0 such that for all  > 0,
+
+UTA({dt()})   >  .     Define   =        .  We fix a specific   threshold    =     c    .  Because the DA
+                                   |A|2                                         2(c+1)
+
+violation holds for all  > 0, it holds for this chosen .
+
+Let Dt be the event that action a is -empirically dominated by a up to time t. The limit superior
+
+of a finite sum is bounded by the sum of the limits superior. Applying a union bound over the
+|A| · (|A| - 1) distinct action pairs guarantees the existence of a fixed pair (a, a) and an infinite
+sequence of horizons {Tk}k=1 such that:
+
+                                   1 Tk            at = a  Dt       > 
+
+                                   Tk        P
+
+                                         t=1
+
+Define the swap function:
+
+                                               a          x=a
+                                   (x) =                  otherwise
+
+                                               x
+
+The regret for this swap  at time t is:
+
+                                        t
+
+                           Rt = 1{as = a} (rs(a) - rs(a))
+
+                                      s=1
+
+                                                      16
+Define the random variable k = max{t  Tk | Dt occurs}, with k = 0 if the event never occurs.
+Let the random variable Nk denote the total number of times the agent plays a while Dt holds. By
+definition, Dt does not hold for any t > k, meaning Nk accumulates entirely within the first k
+rounds. Consequently, the agent plays a at least Nk times up to round k.
+
+To lower-bound the realized regret at k, we partition the rounds up to k where the agent plays a
+into exception rounds (rs(a)  rs(a)) and dominating rounds (rs(a) > rs(a)). Since Dk holds,
+by definition of -domination, there are at most k  Tk exception rounds, each contributing at
+worst -1 to the regret. Because the agent plays a at least Nk times, and at most Tk of those can be
+exception rounds, at least Nk - Tk plays must occur during dominating rounds. Each dominating
+round contributes at least c > 0 by the minimum reward gap condition. Thus, the regret at k satisfies:
+
+                              Rk  c Nk - Tk - Tk = cNk - (c + 1)Tk
+
+Notice that the expectation of Nk is exactly the sum of the joint probabilities bounded by our
+deduction:
+
+                                                                      Tk
+
+                                    E[Nk] = Pr(at = a  Dt)  Tk
+
+                                                                     t=1
+
+Taking expectations on Rk , and substituting E[Nk] > Tk, yields:
+
+                                          E[Rk ]  (c - (c + 1)) Tk
+
+By  our  initial  choice  of    =     c    ,  we  can  define    the      constant  C  =   c  -  (c  + 1)  >  0,  yielding
+                                   2(c+1)
+
+E[Rk ]  CTk > 0.
+
+Because the instantaneous reward difference is bounded by 1, the specific regret trajectory Rt is
+1-Lipschitz. Consequently, for any deterministic time t and any realized trajectory of actions and
+
+rewards, the regret satisfies Rt  Rk - |t - k|.
+
+By definition, the overall swap regret dominates any specific swap function, and trivially dominates
+the identity swap (yielding zero regret). Therefore, Rswap(t)  max 0, Rt . Substituting the bound
+yields:
+
+                                      Rswap(t)  max 0, Rk - |t - k|
+
+The maximum expected swap regret over the horizon [1 . . . Tk] is bounded below by its time average:
+
+            max E[Rswap(t)]          1 Tk                                 1 Tk      max    0, Rk - |t - k|
+                                               E[Rswap(t)]
+          t[1...Tk ]                 Tk                                Tk      E
+                                           t=1
+                                                                           t=1
+
+To lower-bound the sum on the right-hand side, we define the non-negative peak regret R+k =
+max(0, Rk ). Consider the local history interval [k - R+k , k]. Because the total regret cannot
+exceed the round count, R+k  k, guaranteeing this interval is fully contained within [1 . . . Tk].
+
+Within this interval, the sequence max 0, Rk - (k - t) forms a decreasing arithmetic progression.
+                                                         1
+The  sum  of  this  sequence  is  bounded     below  by  2   (R+k  )2  .  Applying  this  bound  and  Jensen's  inequality
+
+(E[X2]  (E[X])2) yields:
+
+                            max E[Rswap(t)]               1        1  (R+k  )2      (E[R+k ])2
+                                                                   2                      2Tk
+                          t[1...Tk ]                     Tk E
+
+Since R+k  Rk , its expectation is bounded below by our earlier deduction: E[R+k ]  E[Rk ] 
+CTk. Substituting this yields:
+
+                                     max E[Rswap(t)]               (C Tk )2     =   C2
+                                                                     2Tk             2 Tk
+                                   t[1...Tk ]
+
+Let tk = arg maxt[1...Tk] E[Rswap(t)] denote the deterministic time step achieving this maximum.
+
+This  directly  establishes   E[Rswap (tk )]      C2  Tk  .
+                                                   2
+
+                                                             17
+Because tk  Tk, the expected time-averaged swap regret evaluated strictly at this deterministic
+horizon satisfies:
+
+                                      1   E[Rswap(tk   )]     1    C2              C2
+                                      tk                      tk    2 Tk         >0
+
+                                                                                    2
+
+Furthermore, because maximal expected regret is bounded by time (E[Rswap(tk)]  tk), this inequal-
+                       C2
+ity implies tk          2  Tk  .  As Tk      ,     the extracted sequence of deterministic horizons tk                    .
+
+Evaluating the limit superior over this sequence yields:
+
+                       lim sup    1                         lim sup    1   E  [Rswap(tk   )]     C2  >   0
+                                  T E [Rswap(T )]                      tk                         2
+                        T                                     k
+
+Because No-Swap-Regret requires this limit superior to be bounded by zero against all adversaries,
+this contradiction completes the proof.
+
+A.4 Contextual Learning
+
+Many practical learning algorithms condition their behavior on an observable state or context. For
+example, the Q-learning agents in [7] condition their pricing decisions on the prices played in the
+previous round. A natural question is whether introducing contextual memory breaks the Domination-
+Avoiding guarantee. We establish that the DA class is closed under finite contexts: an agent that
+behaves as a DA learner within each specific context remains globally Domination-Avoiding.
+
+Definition 11 (Contextual Domination-Avoiding). Let C be a finite set of contexts. A Contextual
+Domination-Avoiding (C-DA) agent maintains an independent instance of a Domination-Avoiding
+(DA) learning algorithm for each context c  C. At each time step t, an adversary arbitrarily (and
+potentially adaptively) selects a context ct  C. The C-DA agent queries the DA instance associated
+with ct to select its action at, and exclusively updates this active instance using the realized reward
+rt(at).
+
+Theorem 4.5. Any Contextual Domination-Avoiding (C-DA) agent operating over a finite context
+space C is a global Domination-Avoiding (DA) agent.
+
+Proof. Fix an arbitrary  > 0. We will show there exists  > 0 such that UTA({dt()})  .
+
+Let |C| = K. Each context c  C is governed by an independent DA instance. By definition, for
+
+any  > 0 and each context c, there exists a threshold c > 0 such that the Upper-Time-Average
+
+(UTA) of the instance playing a c-empirically dominated action (evaluated exclusively on its internal
+                       . We       set  =     4K=and4dKef.ine                                         
+history)   is at most  global     threshold                       the  uniform  local     threshold          =  mincC  c  >  0.
+We then    define the
+
+Suppose action a is globally -dominated by a up to time t. The total number of global exception
+rounds where rs(a)  rs(a) is at most t. Let N t(c) denote the number of times context c occurs up
+
+to time t. The exception rounds realized while context c is active are a subset of the global exceptions,
+
+bounded by t.
+
+We partition the contexts at any global time t into two regimes: frequent and rare. Formally, we
+
+define  a  context  c  as  frequent   at  time  t  if  N t(c)  >       t,  and  rare  if  N t(c)         t.
+                                                                  4K                                 4K
+
+For  any   frequent    context    c,  rearranging      its  bounding   inequality     yields  t   <  4K  N   t(c).  Substituting
+                                                                                                      
+this bounds the local exception rounds in terms of the internal clock:
+
+           |{s  t | cs = c and rs(a)  rs(a)}|  t <  4K N t(c) = N t(c)
+                                                                         
+
+Thus, if a is globally -dominated at global time t, it is -dominated within the local history of any
+frequent context c.
+
+Recall that dt() denotes the marginal probability that the C-DA agent plays a globally -dominated
+action at time t. We expand this probability by partitioning over the active context ct and its
+realization frequency N t(c). Dropping the domination condition for rare contexts and substituting
+
+                                                               18
+local domination for frequent contexts yields:
+
+dt() = Pr(at is globally -dominated  ct = c)
+
+               cC
+
+                    Pr  N t(c)          t    ct    =  c   +       Pr(at is locally -dominated  ct = c)
+                                    4K
+
+               cC                                             cC
+
+We evaluate the time average over the global horizon T . For any context c  C and any realized
+
+sample  path,  the  condition  (N t(c)          t     ct  =   c)  can  occur  at  most        T     times.     Therefore,  the
+                                            4K                                            4K
+sum of the marginal probabilities over the horizon is deterministically bounded:
+
+               lim sup  1T          Pr     N t(c)             t   ct   =  c    lim sup           1          T  
+                                                          4K                                     T      4K
+               T        T                                                       T  cC
+
+                            t=1 cC
+
+                                                                             K                =     
+
+                                                                                      4K 4
+
+For any frequent context c, the time-averaged probability of playing a locally -dominated action
+over the global horizon T corresponds to the expected number of errors the local instance makes up
+to its random internal horizon N T (c), scaled by 1/T . Because the local clock satisfies N T (c)  T
+and error probabilities are non-negative, we can upper-bound this random sum by evaluating the local
+instance over a full deterministic horizon T against an extended adversary.
+
+Let dc () denote the expected marginal probability that instance c plays a -dominated action at its
+internal time step  against this extended sequence. Bounding the random horizon yields:
+
+        1  T    Pr(at is locally -dominated  ct = c) = 1                     N T (c)                1   T
+        T                                                           T                               T
+                                                                                      dc ()                  dc ()
+
+           t=1                                                                 =1                        =1
+
+Taking the limit superior, the Domination-Avoiding property of the local instance c guarantees the
+sequence is bounded:
+
+          1          T         is locally -dominated  ct               = c)  lim sup      1    T                   
+lim sup                                                                                   T                       4K
+ T  T                   Pr(at                                                         T           dc () 
+
+                    t=1                                                                        =1
+
+Summing this bound over all K contexts yields:
+
+           lim sup      1 T Pr(at is locally -dominated  ct = c)  K                                            
+                                                                                                            =
+                         T                                                                          4K 4
+           T                t=1
+                    cC
+
+Combining  the  asymptotic     bounds   of  both   regimes       yields   UTA({dt()})               +       =     <  .
+                                                                                                 4      4      2
+
+B Deferred Proofs from Section 2
+
+Lemma B.1. The uniform sampling formulation of a Domination-Avoiding agent (Definition 2) is
+equivalent to the Upper-Time-Average formulation (Definition 5).
+
+Proof. Definition 2 requires that for any adversary and any  > 0, there exists  > 0 such that for all
+sufficiently large T :
+
+                                    Pr at is -dominated up to time t  
+
+                                             tU (1...T )
+
+Let dt() denote the marginal probability that the agent plays a -dominated action at time t. Because
+t is drawn uniformly from {1, . . . , T }, this probability evaluates to the finite-time average:
+
+                                                  1 T dt()  
+                                                  T
+
+                                                                            t=1
+
+                                                          19
+Assume the agent satisfies Definition 2. Fix an arbitrary  > 0. There exists  > 0 such that the
+finite-time average is bounded by  for all sufficiently large T . Taking the limit superior on both sides
+preserves this non-strict inequality directly, yielding:
+
+                          1                       T
+                lim sup
+                                               T        dt()  
+
+                T                                  t=1
+
+Substituting the Upper-Time-Average notation gives UTA({dt()})  , satisfying Definition 5.
+
+Conversely, assume the agent satisfies Definition 5. Fix an arbitrary  > 0. Invoking the definition at
+a tighter threshold of /2 > 0, there exists  > 0 such that:
+
+                          1                    T        dt()  
+                lim sup
+                                               T             2
+                T 
+                                                   t=1
+
+By the definition of the limit superior, if the limit superior of a sequence is bounded by /2, the
+sequence itself can exceed  at most finitely many times. Therefore, for all sufficiently large T , the
+finite-time average must be at most , satisfying Definition 2.
+
+C Deferred Proofs from Section 3
+
+The core intuition of Theorem 1 is to construct a symmetric bimodal distribution over a moderate
+base price and an extreme bonus price. By precisely choosing the mixing probabilities, we guarantee
+that any unilateral deviation yields a strictly lower expected payoff than the equilibrium strategy.
+
+Theorem 1. Consider the normalized Bertrand Logit game ( = 0, c = 0, µ = 1). For any target
+price V > p, where p is the competitive Duopoly equilibrium price (of the continuous Bertrand
+game), there exists a Coarse Correlated Equilibrium (CCE) that is supported on strategies where
+both agents always bid a price pi  V .
+
+Proving the stability of this equilibrium requires bounding the maximum utility a player can extract
+by unilaterally deviating. The following lemma establishes this structural ceiling, demonstrating
+that the maximum achievable profit against any supra-competitive opponent price remains bounded
+strictly below that price.
+
+Lemma C.1 (Profit Gap). In the normalized market ( = 0, c = 0, µ = 1), for any opponent price
+p-i > p = 2, the maximum achievable profit umax(p-i) = maxpi0 ui(pi, p-i) satisfies:
+
+                                              umax(p-i) < p-i - 1
+
+Proof.  Substituting our parameters, the Logit profit function simplifies to ui(pi, p-i) =      . pi
+
+                                                                                            1+epi -p-i
+
+The partial derivative with respect to pi is:
+
+                ui  =                          1 + epi-p-i (1 - pi)
+                pi                                (1 + epi-p-i )2
+
+Evaluating this marginal profit where the agent matches the opponent's price (pi = p-i), the
+denominator is strictly positive and the numerator simplifies to 2 - p-i. Since the opponent's price
+is supra-competitive (p-i > 2), this marginal profit is strictly negative. Consequently, the profit
+function is decreasing at the matching price, implying the optimal response requires undercutting
+
+(pi < p-i).
+
+Fixing the opponent's price p-i, we define the strictly positive undercut amount as x = p-i - pi > 0.
+We can now express the agent's profit as a function of the undercut:
+
+                    ui(x)                      =  p-i   -x
+                                                  1+    e-x
+
+Because the Logit profit function is strictly unimodal, the unique root of the first-order condition
+yields the global maximum:
+
+        dui  =  -(1 +  e-x) - (p-i - x)(-e-x)                        =  0
+        dx                 (1 + e-x)2
+
+                                               20
+Setting the numerator to zero and rearranging provides an identity for the optimal undercut x:
+
+                                      p-i - x =         1 + e-x       = ex + 1                                       (1)
+                                                          e-x
+
+We calculate the maximum achievable profit by substituting Eq. (1) back into the profit equation:
+
+                                  umax(p-i) =      p-i - x         =  ex + 1     = ex
+                                                   1 + e-x            1 + e-x
+
+Using the identity p-i = x + ex + 1 derived from Eq. (1), we substitute umax(p-i):
+
+                    p-i = x + umax(p-i) + 1 = p-i - umax(p-i) = x + 1
+
+Since the optimal strategy requires undercutting (x > 0), it follows that p-i - umax(p-i) > 1.
+Because this continuous bound holds globally, it applies to any restricted discrete action space P.
+
+With this bound on deviation profit established, we proceed to the main construction of the CCE
+distribution.
+
+Proof of Theorem 1. Let V > p be the target price. We construct a symmetric CCE supported on
+
+two prices: a base price pL and a bonus price pH . We define the base price as pL = V . Because
+V > p = 2, this ensures pL is supra-competitive. We then fix a bonus price pH  pL such that:
+
+                                               p2H  e-  pH    p2Le-pL                                                (2)
+                                                        pL
+
+The existence of such a pH is guaranteed since the exponential decay term e-pH/pL asymptotically
+dominates the polynomial growth of p2H as pH  .
+
+We define the symmetric joint strategy distribution CCE as:
+
+                                    CCE =           (pL, pL)          w.p.     q
+                                                    (pH , pH )        w.p.     1-q
+
+To calibrate the equilibrium, we select the mixing probability q such that the expected payoff
+                                                                                                                       . pH
+contributions     from  the  two  states  are  balanced:   qpL     =  (1  -  q)pH .   Solving  for  q  yields  q  =
+                                                                                                                     pL +pH
+
+The expected equilibrium payoff is therefore UCCE = qpL = (1 - q)pH .
+
+By construction, pH > pL = V . Therefore, the distribution CCE is supported exclusively on prices
+pi  V .
+
+To complete the proof, we must verify that CCE is a valid CCE. This requires that the expected
+utility of any unilateral deviation to any price p does not exceed the equilibrium payoff UCCE:
+
+                             Udev(p) = qui(p, pL) + (1 - q)ui(p, pH )  UCCE
+
+By substituting our indifference condition UCCE = qpL = (1 - q)pH into the right side and dividing
+by either (1 - q) or q, we rearrange this stability requirement into two mathematically equivalent
+
+forms:                                         pL
+                                               pH
+                                  Form 1:           ui(p,   pH  )     pL  -    ui(p,  pL)                            (I)
+
+                                  Form 2:      pH   ui(p,   pL)       pH    -  ui(p,  pH )                           (II)
+                                               pL
+
+We verify stability by splitting the deviation price space into two continuous regions at the threshold
+      pH
+p^ =  pL  .
+
+Case  1:     Low  Deviations  (p    pH    )    We evaluate stability using Form 1. By Lemma C.1, the profit
+                                    pL
+
+gap against a static supra-competitive price pL is globally bounded, yielding pL - ui(p, pL) > 1.
+
+Thus, the right-hand side is strictly greater than 1.
+
+For the left-hand side, we use the trivial utility bound ui(p, pH )  p. Because we are evaluating the
+region where p  p^, we can strictly bound the left-hand side:
+
+                                  pL  ui(p, pH )        pL   p        pL     pH      =1
+                                  pH                    pH            pH     pL
+
+Chaining     these  inequalities  yields  pL   ui(p, pH )    1  <     pL  - ui(p, pL),   confirming    that  any  deviation
+                                          pH
+
+in this lower range is strictly unprofitable.
+
+                                                            21
+Case  2:  High  Deviations    (p  >  pH  )  We evaluate stability using Form 2. By applying Lemma C.1
+                                     pL
+
+to the bonus price pH , the right-hand side is globally bounded below: pH - ui(p, pH ) > 1.
+
+For the left-hand side, we bound the utility function: ui(p, pL) < pe-(p-pL). The function f (p) =
+
+pe-(p-pL) has derivative f (p) = e-(p-pL)(1 - p), which is negative for all p > 1. Since we
+                                                       pH
+constructed pH    pL, our threshold p^ =               pL  is strictly greater than 1.   Thus, f (p) is strictly
+
+decreasing across this upper region, and its maximum occurs exactly at the lower boundary p = p^.
+
+Substituting p^ into the left-hand side:
+
+          pH    ui(p, pL)  <  pH     p^e-(p^-pL)     = pH      pH     e-     pH  -pL  =  pH2  e-  pH  +pL
+          pL                  pL                        pL     pL            pL          pL2      pL
+
+To guarantee this left-hand bound is at most 1, we multiply both sides by pL2 e-pL , yielding the
+
+requirement:
+
+                                            pH2    e-  pH   pL2 e-pL
+                                                       pL
+
+This is exactly the bound from Eq. (2) we enforced during our construction step. Therefore:
+
+                                     pH  ui(p,  pL)    1   <   pH  -  ui(p,  pH )
+                                     pL
+
+Since unilateral deviations in both continuous price regions are unprofitable, CCE constitutes a valid
+Coarse Correlated Equilibrium entirely supported on prices pi  V .
+
+Because CCE is robust against any continuous deviation p  0, it naturally remains a valid CCE
+over any finite grid P that contains pL and pH .
+
+D Deferred Proofs from Section 4
+
+D.1 General Convergence to IESPDS
+
+Lemma 4.1. Suppose all N players use DA agents to repeatedly play the finite normal-form stage
+game . For any player i, any surviving action ai  Si, and every pure action ai  Ai, there exists a
+surviving opponent profile a-i  S-i such that ui(ai, a-i)  ui(ai , a-i).
+
+Proof. We evaluate the probability of the opponents playing a non-surviving joint profile, denoted as
+at-i / S-i. This event occurs if and only if at least one opponent j = i plays a non-surviving action
+aj / Sj. By the union bound, the probability that the opponents play a non-surviving profile at time
+
+t is bounded by the sum of the marginal probabilities of the opponents playing non-surviving actions:
+
+                                     Pr(a-t i / S-i)                    pjt (aj )
+
+                                                           j= i aj /Sj
+
+By the definition of a non-surviving action, for every aj / Sj, we have UTA({pjt (aj)}) = 0.
+Because the limit superior is subadditive and our game has a finite number of players and actions, the
+
+limit superior of this finite sum is bounded by the sum of their individual zero limits:
+
+                                     lim sup    1   T              /  S-i)  =  0
+                                                T
+                                      T                Pr(at-i
+
+                                                   t=1
+
+Since probabilities are non-negative, the limit exists and evaluates to 0.
+
+Assume, for contradiction, that there exists a surviving action ai  Si and a pure action ai  Ai
+such that ui(ai, a-i) < ui(ai, a-i) against all surviving opponent profiles a-i  S-i. Let c =
+UTA({pti(ai)}) > 0 denote its survival frequency. Because ai strictly dominates ai against all
+surviving profiles, the event ui(ai, a-t i)  ui(ai , a-t i) can only occur if the opponents play a non-
+
+surviving profile. Let Iit = 1{ui(ai, at-i)  ui(ai, at-i)} be the instantaneous indicator. It follows
+that Iit  1{a-t i / S-i}.
+
+Let Dt be the event that ai is -empirically dominated by ai up to time t. The complement event at
+some time T , denoted ¬DT , requires that ai performed at least as well as ai strictly more than T
+
+                                                           22
+times (i.e.,  T    Iit  >  T  ).  We  bound  the  probability  of  this  complement    using  Markov's  inequality:
+              t=1
+
+                                  T                  E         T    Iit      1    T
+                                                               t=1       
+              Pr(¬DT ) = Pr            Iit > T                                       Pr(at-i / S-i)
+                                                        T                   T
+                                  t=1                                             t=1
+
+From our earlier derivation, the time-average on the right-hand side converges to 0. Thus, for any
+fixed  > 0, the sequence satisfies limT  Pr(¬DT ) = 0.
+
+Recall that dti() represents the overall probability of player i playing an action that is currently
+-dominated at time t. By bounding the joint probability using the complement event ¬Dt, we obtain:
+
+                           dit()  Pr(ati = ai  Dt)  pti(ai) - Pr(¬Dt)
+
+Averaging over time T and taking the limit superior on both sides yields:
+
+                   UTA({dti ( )})        UTA({pit(ai)}) - lim sup              1   T
+                                                                               T
+                                                                           T          Pr(¬Dt)
+
+                                                                                  t=1
+
+Since the sequence Pr(¬Dt) converges to 0, its time-average also converges to 0. Substituting this
+limit and our survival frequency c yields:
+
+                                       UTA({dti()})  c - 0 = c
+
+This lower bound holds for all  > 0. However, because player i is a DA agent, choosing an
+
+error threshold of  = c/2 > 0 implies there exists some  > 0 such that UTA({dti()})  c/2.
+This yields the contradiction c  c/2. Therefore, there must exist some a-i  S-i such that
+ui(ai, a-i)  ui(ai , a-i).
+
+With Lemma 4.1 established, we have a strict local condition: an action can only survive if it remains
+undominated with respect to the surviving profiles of the opponents. We now apply this structural
+constraint recursively to prove Theorem 2.
+
+Theorem 2. Consider any finite N -player game and any N Domination-Avoiding agents that
+repeatedly play this game against each other. For every action ai that is removable by Iterated
+Elimination of Strictly Purely Dominated Strategies we have that
+
+                                 lim Pr [player i plays ai at time t] = 0
+
+                                             T  tU (1...T )
+
+where the probability is taken over a uniform random choice of a time t in the first T time steps as
+well as the internal randomization of the agents.
+
+Proof. Recall that Sik denotes the set of actions for player i that survive after k rounds of Iterated
+Elimination of Strictly Purely Dominated Strategies (IESPDS). We proceed by induction on the
+elimination depth k to show that the set of empirically surviving actions Si is a subset of Sik for all
+k  0 and all players i  N .
+
+Base Case (k = 0): By definition, the initial IESPDS set is the entire action space, Si0 = Ai. Since
+empirically surviving actions are inherently a subset of all available actions, Si  Si0 holds trivially
+for all i  N .
+
+Inductive Step: Assume that for some k  0, Si  Sik holds for all players i  N . This implies
+that the joint empirically surviving profiles of the opponents satisfy S-i  S-k i. We must show
+Si  Sik+1 for an arbitrary player i. Consider any empirically surviving action ai  Si. By the
+inductive hypothesis, ai  Sik. By Lemma 4.1, for every pure action ai  Ai, there exists a surviving
+opponent profile a-i  S-i such that ui(ai, a-i)  ui(ai, a-i). Since S-i  S-k i, this specific
+profile a-i is also in S-k i. Therefore, there does not exist any single action ai that strictly dominates
+ai against all opponent profiles in S-k i. By the recursive definition of IESPDS, ai cannot be eliminated
+at step k, implying ai  Sik+1.
+
+By induction, Si  Sik for all k  0. Because the stage game  has finite action spaces, the
+elimination process must stabilize after a finite number of steps M , yielding the final stable set
+Si = SiM . Since Si  Si, any action ai removed by IESPDS satisfies ai / Si. Consequently, it
+
+                                                  23
+cannot be an empirically surviving action (ai / Si), meaning its Upper-Time-Average evaluates to
+
+zero:
+
+                                UTA({pti(ai)}) =  lim sup      1    T             =  0
+                                                               T
+                                                   T                   pti (ai )
+
+                                                                   t=1
+
+Since probabilities are non-negative, a limit superior of zero implies that the sequence of finite-time
+averages converges to exactly zero. Because the probability of playing ai at a uniformly chosen time
+step t  {1 . . . T } evaluates precisely to this finite-time average (by the law of total probability), we
+obtain:
+
+                                lim Pr [player i plays ai at time t] = 0
+
+                                             T  tU (1...T )
+
+D.2 IESPDS Characterization for Bertrand Logit
+
+Theorem 5. Consider a symmetric Bertrand Logit pricing game over a finite -dense grid P
+of possible price levels. Let p be the Nash equilibrium of the continuous game, and assume
+min(P) < p < max(P). Then only prices p  P satisfying |p - p|  2 can survive Iterated
+Elimination of Strictly Purely Dominated Strategies (IESPDS).
+
+To execute the systematic elimination described, we must define the boundary conditions under which
+non-competitive prices become strictly dominated. We define two continuous threshold functions,
+parameterized by the maximum grid density :
+
+                                +(p)  =  c  +  1                         1                                     (3)
+                                                  - e-µ        1 + 1 + eµp
+
+                                -(p)  =  c  +            1            1                                        (4)
+                                               eµ -         1 + 1 + eµp
+
+Because both +(p) and -(p) are continuous non-increasing and bounded for all p  0, each
+possesses a unique fixed point, which we denote as p+ and p- respectively (i.e., p+ = +(p+) and
+p- = -(p-)).
+
+Lemma D.1 (Bounds on the Nash equilibrium). The values p- and p+ bound the equilibrium p
+from below and from above and are close to each other. Specifically, p- < p < p+  p- + 2.
+
+Proof. For any strictly positive grid gap  > 0, standard exponential inequalities (ex > 1 + x) dictate
+
+that the leading coefficients of our threshold functions strictly bound the continuous inverse price
+
+sensitivity  1  :
+             µ
+
+                                                      1            
+                                      eµ - 1 < µ < 1 - e-µ
+
+Because the bracketed demand terms in Eqs. (3) and (4) are identical and strictly positive, this
+coefficient ordering ensures that the fixed points bound the continuous Nash Equilibrium: p- < p <
+p+.
+
+To evaluate the maximum geometric distance, we bound the absolute width of this continuous interval:
+                                        p+ - p- = +(p+) - -(p-)
+
+Because +(p) is non-increasing and p+ > p-, we can construct a valid upper bound by evaluating
+the first term at p- instead:
+
+                                        p+ - p-  +(p-) - -(p-)
+
+Substituting Eqs. (3) and (4), the marginal cost constants (c) cancel. Factoring out the common
+bracketed demand term yields:
+
+                     p+ - p-                1               1                   1
+                                      1 - e-µ - eµ - 1               1 + 1 + eµp-
+
+Multiplying     the  numerator  and  denominator  of  the   first  internal  fraction   by  eµ  yields   . eµ  Sub-
+
+                                                                                                        eµ -1
+
+tracting the second fraction, the term inside the square brackets simplifies to 1. Furthermore, because
+
+                                                      24
+our model permits any relative outside option strength   0, the remaining bracketed demand term
+evaluates to at most 2. Therefore:
+
+                                      p+ - p-  2 = p+  p- + 2
+
+Our iterative elimination process relies on two symmetric lemmas. The first establishes that if the
+opponent's maximum possible price is bounded, the highest available grid prices become strictly
+dominated by undercutting.
+
+Lemma D.2 (Strict Dominance of Undercutting). Let p(j)  P be a grid price such that p(j) > p+.
+The pure strategy of playing p(j) is strictly dominated by undercutting to the adjacent lower price
+p(j-1), against any opponent pure strategy bounded by p-i  p(j).
+
+Symmetrically, the second lemma establishes that if the opponent's minimum possible price is
+bounded, the lowest available grid prices become strictly dominated by up-pricing.
+
+Lemma D.3 (Strict Dominance of Up-Pricing). Let p(j)  P be a grid price such that p(j) < p-.
+The pure strategy of playing p(j) is strictly dominated by up-pricing to the adjacent higher price
+p(j+1), against any opponent pure strategy bounded by p-i  p(j).
+
+We defer the proofs of these two boundary lemmas to the end of this section. Armed with these
+elimination conditions, we now prove our main convergence result.
+
+Proof of Theorem 5. We proceed by a two-sided induction on the finite, ordered discrete price grid
+P = {p(1), p(2), . . . , p(M)}. Because the IESPDS survival set in finite games is order-independent,
+we can analyze the elimination in two distinct directional phases.
+
+Top-Down Elimination: If the maximum grid price already satisfies p(M)  p+, then the upper
+bound of our survival interval is trivially satisfied and no top-down elimination is required. Otherwise,
+we have p(M) > p+. In the initial game, the opponent's maximum possible price is naturally restricted
+by the grid boundary: p-i  p(M). By Lemma D.2, the pure strategy p(M) is strictly dominated by
+p(M-1) and is eliminated.
+
+Proceeding inductively, let the highest surviving grid price at any step be p(j). As long as p(j) > p+,
+the opponent's surviving strategy space is restricted to p-i  p(j). Lemma D.2 guarantees p(j) is
+strictly dominated by p(j-1). This elimination cascades downward, halting only when the highest
+surviving price satisfies p  p+.
+
+Bottom-Up Elimination: Symmetrically, if the minimum grid price already satisfies p(1)  p-,
+then the lower bound is trivially satisfied. Otherwise, we have p(1) < p-. The opponent's minimum
+surviving price is initially restricted to p-i  p(1). By Lemma D.3, p(1) is strictly dominated by p(2)
+and is eliminated.
+
+Proceeding inductively, let the lowest surviving price be p(j). As long as p(j) < p-, the opponent is
+restricted to p-i  p(j). Lemma D.3 guarantees p(j) is strictly dominated by p(j+1). This cascading
+elimination proceeds upward, halting only when the lowest surviving price satisfies p  p-.
+
+The IESPDS process halts, leaving a surviving set of prices restricted strictly to the interval [p-, p+].
+By Lemma D.1, we have p- < p < p+ and the absolute width of this interval is bounded by
+p+ - p-  2. Because the Nash Equilibrium p is strictly bounded within this interval, the absolute
+distance from p to any surviving discrete price p cannot exceed the interval's maximum width.
+Consequently, any surviving price p  P must satisfy |p - p|  2.
+
+Remark 1 (Asymptotic Tightness of the Bound). The 2 survival bound established in Theorem 5
+
+relies on a conservative geometric worst-case: because the true continuous Nash Equilibrium p
+
+must fall somewhere within the surviving interval [p-, p+] of maximum width 2, its absolute distance
+
+to either boundary is bounded by 2. However, as the discrete grid approaches continuity (  0),
+
+this bound effectively halves. A first-order Taylor expansion of the leading threshold coefficients
+
+reveals  that  they  spread  symmetrically  around  the  continuous  inverse  price  sensitivity  1  .  Specifically,
+                                                                                                  µ
+
+                                                    25
+          1   +       and           1   -        .  Because the threshold boundaries expand symmetrically, p
+1-e-µ     µ        2       eµ -1    µ         2
+
+inherently approaches the exact midpoint of the surviving interval. Consequently, for sufficiently
+
+dense grids, the maximum distance from the equilibrium to any surviving price tightens to a single ,
+
+asymptotically confining the IESPDS set to [p - , p + ].
+
+We now provide the deferred proofs for the boundary dominance lemmas.
+
+Proof of Lemma D.2. Let the actual price gap between the adjacent grid points be  = p(j) - p(j-1).
+By the definition of our -dense grid, we know 0 <   . We must show that ui(p(j) - , p-i) >
+ui(p(j), p-i) for all p-i  p(j). Substituting the Logit profit function ui = (pi - c) · Qi, the required
+strict inequality is:
+
+(p(j) -  - c)                eµ·(a-p(j ) +)                       > (p(j) - c)                eµ·(a-p(j ) )
+
+                   eµ·(a-p(j)+) + eµ·(a-p-i) + eµa0                             eµ·(a-p(j)) + eµ·(a-p-i) + eµa0
+
+Dividing the numerator and denominator of both fractions by eµ·(a-p(j)), and letting Z =
+eµ·(p(j)-p-i) + eµp(j) > 0, the inequality becomes:
+
+                             (p(j)      -  c  -     )    eµ  Z    > (p(j) - c) 1
+                                                       eµ +                      1+Z
+
+Since both denominators are strictly positive, we cross-multiply and isolate Z. Dividing through by
+eµ yields:
+
+                                     Z (p(j) - c)(1 - e-µ) -  > 
+
+Substituting Z back into the inequality, we obtain the fundamental dominance condition:
+
+                      eµ·(p(j)-p-i) + eµp(j) (p(j) - c)(1 - e-µ) -  >                                                 (5)
+
+We require this strict inequality to hold for all opponent prices p-i  p(j). Observe that the left-hand
+side is strictly decreasing with respect to p-i. Therefore, the lower bound of the left-hand side
+
+occurs at the upper boundary of the opponent's strategy space, where they match the price exactly
+
+(p-i = p(j), yielding e0 = 1). If the strict inequality holds for this worst-case opponent strategy, it
+holds globally for all p-i < p(j). Substituting p-i = p(j) into Eq. (5) and rearranging to isolate p(j)
+
+gives the requirement:
+
+                                  p(j)  >  c  +     1                        1
+                                                       - e-µ      1 + 1 + eµp(j)
+
+Notice  that  the  function  g(x)  =         x      is  strictly  increasing  for  all  x  >  0.  Because  our  grid  gap
+                                        1-e-µx
+
+satisfies   , it strictly follows that g()  g(). Therefore, if the inequality holds when evaluated
+
+at the maximum possible gap , it holds for the actual realized gap . Replacing  with  recovers
+
+our upper threshold definition:
+
+                                                    p(j) > +(p(j))
+
+Finally, we apply our initial assumption that p(j) > p+. Because +(p) is non-increasing, this
+assumption ensures p(j) > p+ = +(p+)  +(p(j)). Thus, p(j) > +(p(j)) holds strictly. This
+satisfies the worst-case boundary condition, which establishes that the pure strategy p(j) is strictly
+dominated by p(j-1).
+
+Proof of Lemma D.3. Let the actual gap be  = p(j+1) - p(j). We know 0 <   . We require
+ui(p(j) + , p-i) > ui(p(j), p-i) for all p-i  p(j).
+Applying the exact cross-multiplication and Z substitution steps as in Lemma D.2, the strict domi-
+nance requirement simplifies to:
+
+                         eµ·(p(j)-p-i) + eµp(j) (p(j) - c)(eµ - 1) -  < 
+
+Here, the strict dominance requirement is strictly bounded above by . Because the left-hand side is
+strictly decreasing with respect to p-i, its supremum over the opponent's strategy space occurs at
+
+                                                        26
+the lower boundary, p-i = p(j). Substituting p-i = p(j) and rearranging to isolate p(j) yields the
+
+condition:                         p(j) < c +                                1
+
+                                                 eµ - 1           1+   1 + eµp(j)
+
+Notice  that  the  function  h(x)  =       x     is  strictly  decreasing    for    x  >   0.    Because       ,  it  follows
+                                        eµx -1
+
+that h()  h(). Therefore, if p(j) falls strictly below the boundary evaluated at , it falls below the
+
+boundary evaluated at . Replacing  with  recovers our lower threshold definition:
+
+                                                 p(j) < -(p(j))
+
+By the non-increasing property of -(p), our assumption that p(j) < p- ensures p(j) < p- =
+-(p-)  -(p(j)). Thus, the strict inequality holds, establishing that the pure strategy p(j) is
+strictly dominated by p(j+1).
+
+Having established the bounds on the surviving strategy set for the Bertrand Logit grid, we now
+combine this structural result with our behavioral convergence guarantee (Theorem 2). This yields our
+final corollary: when Domination-Avoiding agents interact in this discrete market, they asymptotically
+concentrate their pricing entirely within the competitive window.
+
+Corollary 3. Consider two Domination-Avoiding agents that repeatedly play a Bertrand duopoly
+game with Logit demand over any finite grid of possible prices p(1) < p(2) < · · · < p(M), that is
+-dense, p(j) - p(j-1)  , and whose range contains the equilibrium, p(1)  p  p(M) where p
+is the competitive Duopoly equilibrium price (of the continuous Bertrand game). Then
+
+                              lim Pr [p              -  2         pit        p  +   2]  =     1
+
+                             T  tU (1...T )
+
+where pti is the price played by player i at time t and where the probability is taken over a uniformly
+random time t in the first T steps as well as over the internal randomization of the agents.
+
+Proof. Let P denote the finite price grid. By Theorem 5, applying Iterated Elimination of
+
+Strictly Purely Dominated Strategies (IESPDS) to this game eliminates all prices strictly out-
+
+side the neighborhood of the continuous equilibrium. Thus, the set of surviving prices satisfies
+S  {p  P : |p - p|  2}.
+
+Let E = P \ S denote the set of eliminated prices. By Theorem 2, because the agents are
+
+Domination-Avoiding, the probability of playing any specific eliminated price p  E asymptotically
+
+converges to zero:                                                    )[pit
+
+                                   p  E,          lim       Pr               =  p]  =   0
+
+                                                 T      tU (1...T
+
+Because the discrete grid P is finite, the eliminated set E is also strictly finite. Because the agents
+play exactly one price at any given time step, these events are mutually exclusive. Therefore, the
+asymptotic probability of playing any eliminated price evaluates exactly to zero
+
+                     lim         Pr     )[pti    E]  =          lim        Pr       )[pti     =  p]  =  0
+
+                    T        tU (1...T                  pE     T       tU (1...T
+
+By the law of total probability, the agent must play a price from the full grid P. Therefore, the
+probability mass must asymptotically concentrate entirely on the surviving set S:
+
+                     lim         Pr     )[pti    S]  =  1      -   lim      Pr         )[pit     E]  =  1
+
+                    T        tU (1...T                            T     tU (1...T
+
+Because every surviving price satisfies |p - p|  2, substitution yields:
+
+                              lim Pr [p              -  2         pit        p  +   2]  =     1
+
+                             T  tU (1...T )
+
+completing the proof.
+
+                                                        27
+

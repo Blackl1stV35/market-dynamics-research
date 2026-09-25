@@ -1,0 +1,114 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/Y75CzyffKTS7rydArHYKZFeRKag</id>
+  <title>arXiv Query: search_query=&amp;id_list=2601.01279,2606.01275,2412.15707,2604.09502,2607.13077&amp;start=0&amp;max_results=10</title>
+  <updated>2026-09-25T13:06:22Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=10&amp;id_list=2601.01279,2606.01275,2412.15707,2604.09502,2607.13077" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>5</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2604.09502v2</id>
+    <title>Strategic Algorithmic Monoculture: Experimental Evidence from Coordination Games</title>
+    <updated>2026-04-13T02:57:17Z</updated>
+    <link href="https://arxiv.org/abs/2604.09502v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2604.09502v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>AI agents increasingly operate in multi-agent environments where outcomes depend on coordination. We distinguish primary algorithmic monoculture -- baseline action similarity -- from strategic algorithmic monoculture, whereby agents adjust similarity in response to incentives. We implement a simple experimental design that cleanly separates these forces, and deploy it on human and large language model (LLM) subjects. LLMs exhibit high levels of baseline similarity (primary monoculture) and, like humans, they regulate it in response to coordination incentives (strategic monoculture). While LLMs coordinate extremely well on similar actions, they lag behind humans in sustaining heterogeneity when divergence is rewarded.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.GT" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="econ.TH" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-04-10T17:14:46Z</published>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Gonzalo Ballestero</name>
+    </author>
+    <author>
+      <name>Hadi Hosseini</name>
+    </author>
+    <author>
+      <name>Samarth Khanna</name>
+    </author>
+    <author>
+      <name>Ran I. Shorrer</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2607.13077v2</id>
+    <title>The Hitchhiker's Guide to Monoculture</title>
+    <updated>2026-07-26T20:46:15Z</updated>
+    <link href="https://arxiv.org/abs/2607.13077v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2607.13077v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large language models (LLMs) often produce homogeneous outputs, raising concerns that AI coding assistants may lead to convergence in the software artifacts that developers create. Whether this occurs in practice is unclear because developers interactively prompt, evaluate, modify, and reject model outputs, and because outputs vary with prompt and repository context. I examine code homogenization using Kaggle contest submissions from 2019 to mid-2026. I first document widespread convergence toward the random seed value 42, consistent with LLMs reinforcing a longstanding convention in programming culture. I then study homogenization more broadly, at two levels of aggregation and abstraction. At the submission level, I measure the average pairwise similarity of submissions within contests. At the contest level, I measure the conceptual span of submitted code, motivating distinct measures for each: TF-IDF representations, which capture surface syntax, and Voyage 3 code embeddings, which capture code intent and semantics. The results demonstrate substantial syntactic homogenization at both the individual and collective levels: individual submissions have become more alike in literal syntax and code structure, while the latent dimensionality of syntactic variation has narrowed. In contrast, I find little evidence of semantic homogenization, individually and collectively. Average semantic distance remains essentially flat, and the contest-level latent dimensional span of semantic approaches remains stable. These findings suggest that AI coding assistants are certainly standardizing implementation details, yet they have not yet produced evidence of homogenization in the approaches and problem-solving strategies coders employ.</summary>
+    <category term="cs.CY" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.SE" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-07-12T21:01:06Z</published>
+    <arxiv:primary_category term="cs.CY"/>
+    <author>
+      <name>Gordon Burtch</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2412.15707v3</id>
+    <title>Online Optimization Algorithms in Repeated Price Competition: Equilibrium Learning and Algorithmic Collusion</title>
+    <updated>2026-06-12T16:36:00Z</updated>
+    <link href="https://arxiv.org/abs/2412.15707v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2412.15707v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This paper investigates whether online learning algorithms in pricing produce competitive outcomes or tacit collusion. This issue has drawn considerable attention from competition regulators as algorithmic pricing becomes more common in digital markets. Understanding when such algorithms lead to equilibrium or supra-competitive prices is critical for buyers, sellers, and policymakers.
+  We study the behavior of multi-armed bandit (MAB) online learning algorithms in repeated price competition. These algorithms require little information to learn, making them realistic models of automated pricing. Our analysis shows that mean-based algorithms, a special variant of online learning algorithms, converge to correlated rationalizable actions. In the Bertrand environments considered, this implies convergence to the Nash equilibrium or adjacent prices. Numerical experiments reveal that most MAB algorithms, including those that are not mean-based, also converge. We observe supra-competitive prices only in specific cases where all sellers implement the same symmetric version of certain algorithms, such as UCB. This effect diminishes as the number of competitors increases.
+  Our results suggest that, even in a stylized repeated Bertrand competition, sustained supra-competitive prices may be less of a concern when independent agents use different online learning algorithms. Our insights are relevant for regulators and managers considering the use of algorithmic pricing algorithms.</summary>
+    <category term="cs.GT" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-12-20T09:29:57Z</published>
+    <arxiv:primary_category term="cs.GT"/>
+    <author>
+      <name>Martin Bichler</name>
+    </author>
+    <author>
+      <name>Julius Durmann</name>
+    </author>
+    <author>
+      <name>Matthias Oberlechner</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2606.01275v1</id>
+    <title>Domination-Avoiding Learning Agents Cannot Collude</title>
+    <updated>2026-05-31T14:57:46Z</updated>
+    <link href="https://arxiv.org/abs/2606.01275v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2606.01275v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>An influential paper of Calvano et al. empirically demonstrated that Q-learning agents spontaneously collude when placed as sellers that compete on prices in a natural market model. More recent results of Fish et al. empirically demonstrated that similar collusion happens with commercial LLMs. We formally prove that such collusion can also happen with external-regret-minimizing agents. We identify a very general class of agents, which we term Domination-Avoiding agents, that provably do not collude in such markets. This class contains all Mean-Based agents and all internal-regret-minimizing agents, as well as others such as Multiplicative-Weight agents with variable learning rate and contextual variants thereof. More generally we show that, in any game, this class of agents is guaranteed to jointly learn to almost never play strategies that are eliminated by repeated elimination of purely dominated strategies.</summary>
+    <category term="cs.GT" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-05-31T14:57:46Z</published>
+    <arxiv:comment>27 pages, 1 figure</arxiv:comment>
+    <arxiv:primary_category term="cs.GT"/>
+    <author>
+      <name>Noam Nisan</name>
+    </author>
+    <author>
+      <name>Emmanuel Zerah</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2601.01279v3</id>
+    <title>Supracompetitive Pricing Under AI Monoculture</title>
+    <updated>2026-06-06T05:43:36Z</updated>
+    <link href="https://arxiv.org/abs/2601.01279v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2601.01279v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>When competing sellers delegate pricing to a shared AI model, such as a large language model, correlated recommendations combined with performance-driven updates aggregating seller feedback raise a key question: can standard AI deployment practices inadvertently produce supracompetitive pricing? We develop a stylized duopoly model in which two sellers receive pricing recommendations from a shared AI characterized by two parameters: a propensity parameter capturing the model's tendency to set high prices and an output-fidelity parameter measuring alignment between this tendency and actual outputs, with propensity updated via periodic retraining on observed outcomes. We find that configuring AI models for robustness and reproducibility can lead to supracompetitive pricing via a phase transition. Below a critical output-fidelity threshold, competitive pricing is the unique stable outcome. Above it, the model exhibits bistability: both competitive and supracompetitive pricing are locally stable, with the realized outcome determined by the model's initial propensity. Supracompetitive pricing raises average prices, but occasional low-price recommendations complicate detection. With perfect output fidelity, full price coordination emerges from any interior initial propensity. For finite training batches of size $b$, when the initial propensity lies in the supracompetitive basin, the probability of supracompetitive pricing approaches 1 as $b$ increases, with the region of indeterminate outcomes shrinking at rate $O(1/\sqrt{b})$. Any factor reducing alignment between the model's propensity and sellers' actual pricing, whether through diversifying AI providers, introducing recommendation noise, or reducing seller adherence, pushes the market toward competitive outcomes.</summary>
+    <category term="econ.TH" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CE" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.GT" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-01-03T20:38:21Z</published>
+    <arxiv:comment>46 pages</arxiv:comment>
+    <arxiv:primary_category term="econ.TH"/>
+    <author>
+      <name>Shengyu Cao</name>
+    </author>
+    <author>
+      <name>Ming Hu</name>
+    </author>
+  </entry>
+</feed>
