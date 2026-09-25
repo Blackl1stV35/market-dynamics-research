@@ -73,7 +73,7 @@ def rho_inf_and_parts(fH, fL):
     def Fi(rho):
         D0 = fH(1 - rho) - fL(1 - rho); a = fH(rho) - fH(1 - rho); b = fL(rho) - fL(1 - rho)
         t = 2 * rho - 1
-        end = max(D0, D0 + rho * a - (1 - rho) * b)
+        end = max(D0, D0 + a - b)
         if a > 0 and b > 0:
             sa, sb = np.sqrt(a), np.sqrt(b)
             if rho * sa >= (1 - rho) * sb and rho * sb >= (1 - rho) * sa:

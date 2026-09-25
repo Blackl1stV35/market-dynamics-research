@@ -21,7 +21,7 @@ def F_curve(piH, piL, rho=RH):
     ap, bp = np.maximum(a, 0), np.maximum(b, 0)
     ok = (a > 0) & (b > 0) & (rho * np.sqrt(ap) >= (1 - rho) * np.sqrt(bp)) & (rho * np.sqrt(bp) >= (1 - rho) * np.sqrt(ap))
     Fint = D0 + (rho * np.sqrt(ap) - (1 - rho) * np.sqrt(bp))**2 / t
-    Fend = np.maximum(D0, D0 + rho * a - (1 - rho) * b)
+    Fend = np.maximum(D0, D0 + a - b)
     return np.where(ok, np.maximum(Fint, Fend), Fend)
 
 def mk(incH, incL, gap0):

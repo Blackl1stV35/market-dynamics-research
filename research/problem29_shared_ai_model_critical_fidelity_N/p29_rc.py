@@ -20,7 +20,7 @@ def abD(piH, piL, rho):
 def F_of(piH, piL, rho, return_parts=False):
     D0, a, b = abD(piH, piL, rho)
     t = 2 * rho - 1
-    end = max(D0, D0 + rho * a - (1 - rho) * b)
+    end = max(D0, D0 + a - b)
     F = end
     zstar = None
     if a > 0 and b > 0:

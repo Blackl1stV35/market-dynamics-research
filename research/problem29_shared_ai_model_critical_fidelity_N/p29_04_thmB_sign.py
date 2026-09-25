@@ -159,7 +159,7 @@ def Finf_fn(phiH, phiL):
         a = phiH(rho) - phiH(1 - rho)
         b = phiL(rho) - phiL(1 - rho)
         t = 2 * rho - 1
-        end = max(D0, D0 + rho * a - (1 - rho) * b)
+        end = max(D0, D0 + a - b)
         if a > 0 and b > 0:
             sa, sb = np.sqrt(a), np.sqrt(b)
             if rho * sa >= (1 - rho) * sb and rho * sb >= (1 - rho) * sa:
