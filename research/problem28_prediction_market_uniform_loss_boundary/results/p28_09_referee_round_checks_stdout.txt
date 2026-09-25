@@ -1,0 +1,13 @@
+A max rel residual vs s(1-s)+s^2 sin^2: 1.9303e-49
+  s=0.10  ratio(p=0.5)=0.100000000000000 (sup=s)   ratio(0.001)=0.090000 (~ s(1-s)=0.0900)
+  s=0.20  ratio(p=0.5)=0.200000000000000 (sup=s)   ratio(0.001)=0.160000 (~ s(1-s)=0.1600)
+  s=0.24  ratio(p=0.5)=0.240000000000000 (sup=s)   ratio(0.001)=0.182401 (~ s(1-s)=0.1824)
+  s=0.30  ratio(p=0.5)=0.300000000000000 (sup=s)   ratio(0.001)=0.210001 (~ s(1-s)=0.2100)
+B max rel residual vs b - b(b+2)z^2/(1+z^2)^2: 3.7864e-50  (sup = b at z = 0)
+C max rel residual of -V''/V - w/4 = 3/(16 q^2): 2.7597e-33
+D int_1^T Mills(t) dt - ln T: [-0.2618, -0.26668, -0.26673, -0.26673] (tends to a constant: log divergence)
+E b=0.2500 first zero at ln p = None ; half-period pi/sqrt(b-1/4) = None
+E b=0.2505 first zero at ln p = -139.73179333228896 ; half-period pi/sqrt(b-1/4) = 140.49629462081447
+E b=0.2600 first zero at ln p = -30.641161142017946 ; half-period pi/sqrt(b-1/4) = 31.415926535897917
+E b=0.3000 first zero at ln p = -13.271313044372306 ; half-period pi/sqrt(b-1/4) = 14.049629462081453
+done
