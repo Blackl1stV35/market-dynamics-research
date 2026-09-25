@@ -295,7 +295,7 @@ Tested and failed (my own attempts): (i) using finite reserves as a repair (impo
 ## 6. Numerics (what was run; all small, sequential, single-threaded)
 
 All runs: one Python process at a time, `OMP_NUM_THREADS=MKL_NUM_THREADS=OPENBLAS_NUM_THREADS=1`, BelowNormal priority, started only with >= 600 MB free RAM, small memory (< 150 MB each). Claims were written down first (`CLAIMS_FROZEN_BEFORE_CODE.md`, committed before any script ran);
-the K=3 uniqueness theorem (Theorem K3') was added after that freeze, and only its symbolic identities were then checked by code.
+the K=3 uniqueness theorem (Theorem K3') was added after that freeze; only its symbolic identities and the discrete Dirichlet spectrum it uses (script 07, H5) were checked by code.
 
 ### 6.1 Premise check in exact arithmetic (script 01, `results/01_premise_exact.json`)
 * Symbolic: for `V = p^a q^(1-a)` and `G = p(1-p)`, `G^2 V''/V = a^2 - a` identically (sympy, `V''/V = f'' + f'^2` for `f = ln V`). For the survey's `V_k` the two monomials `a = 1/2 -+ k` give the same value `k^2 - 1/4`; `cosh(kx)/cosh(x/2)` equals the sum of the two monomials (checked at 50 digits at two points).
@@ -343,11 +343,11 @@ Independent of every closed form: Riccati shooting in the logit coordinate (`y =
 | oscillating Hardy constant, `G = pq(1.5 + 0.5 sin x)` | `[0.448956, 0.448962]` | edge value `~0.447` (FEM `0.4514, 0.4490, 0.4481` at `X = 30, 45, 60`, `~4/X^2` drift) | `0.722 / 0.322 / 0.083` | yes | **no** (edge, like the logistic) |
 
 Reading (this table corrected my first reading of it, see section 7): "width -> 0 as `b -> b*`" means *critical* (a unique positive solution at `b*`, of minimal growth at both ends); it does **not** mean "attained in `H^1_0`". Attainment is read from the `X`-dependence of the Dirichlet eigenvalue: exponentially small when an `H^1_0` ground state exists, `~ c/X^2` at an edge of the essential spectrum.
-All four combinations allowed by theory occur except "subcritical and attained" (attained implies critical): critical and attained (BM, WF, Gaussian, `mixed_attained`); critical and not attained (logistic, oscillating profile); subcritical and not attained (sine, both mixed-edge and non-symmetric profiles).
+All four combinations allowed by theory occur except "subcritical and attained" (attained implies critical): critical and attained (BM, WF, Gaussian, `mixed_attained`); critical and not attained (logistic, oscillating profile); subcritical and not attained (sine, the mixed-edge profile and the non-symmetric profile).
 Every profile has a positive cone of positive width for `b < b*` (Theorem 1: a family, not a ray, when both ends are Hardy-type). The upward `1/X^2` shift of `b*(X)` at edge cases (`0.2544` versus `1/4`) is a finite-`X` effect, not evidence against `b* = 1/4`: the exact values come from Hardy's constant (`c_0 = 1`) and Picone.
 
 Lemma 1 directly (Part B; `V_ss - V_s + b k(s) V = 0`, `s = ln p`, three initial data each, integrated from `s = -2` to `s = -400`):
-* `w = p^-1.5` (`E_0 < inf`): every solution tends to a nonzero constant (`0.424`, `-0.167`, `0.602` at `s = -400`) with `V_s/V -> 0`; the third of them changes sign, as it must (only one solution, the `V ~ p` one, vanishes).
+* `w = p^-1.5` (`E_0 < inf`): every solution tends to a nonzero constant (`0.424`, `-0.167`, `0.602` at `s = -400`) with `V_s/V -> 0`; the second of them (initial slope `+1`) changes sign, as it must (only one solution, the `V ~ p` one, vanishes).
 * `w = 1/(p^2 ln^2(1/p))` (`E_0 < inf` although `p^2 w -> 0`): solutions tend to nonzero constants (slowly: `0.5902`, `-0.1022`, `0.7979`).
 * `w = 1/(2 p^2 ln(1/p))` (`E_0 = inf` although `p^2 w -> 0`; Gaussian-like): every solution tends to 0, slowly: `V = 0.290, 0.163, 0.102, 0.062` at `s = -20, -60, -150, -400`, ratio `V(-400)/V(-150) = 0.61` versus `(150/400)^{1/2} = 0.61` (`b = 1`); for `b = 0.5` the ratio is `0.7815` versus `(150/400)^{1/4} = 0.7826`. (`V ~ |s|^{-b/2}` as predicted.)
 * `w = 0.2/p^2`, `b = 1`: `V_s/V -> 0.2764 = (1 - sqrt(1-0.8))/2` (the nonprincipal exponent), `V` decays like `p^{0.2764}` (values below the solver's absolute tolerance are noise).
