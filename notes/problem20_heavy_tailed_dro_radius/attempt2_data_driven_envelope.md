@@ -36,6 +36,23 @@ third-bug fix raised Experiment 2's sample size and grid size).
 
 ---
 
+> **Independent referee round (2026-09-25) — findings that touch this note.** Verification status, stated exactly: self-verified,
+> then adversarially verified once by a same-thread verifier (the "independent adversarial verification" mentioned in this note),
+> then **independently refereed once** (2026-09-25; verdict MATERIAL_ISSUES on the thread as a whole). The referee re-derived Theorem D's
+> algebra (exact Hill pivot, one-sided `alpha_L`, Clopper-Pearson use, mean-excess identity, the four-way budget) and found it sound apart
+> from the gap below, and reproduced Theorem D's coverage on exact two-sided Pareto(2.5) with independent code (coverage 1.000, margins
+> about 7x). The full finding list, the author's recomputations, the corrections log and the list of what nobody has checked are in the
+> section "Independent referee round (2026-09-25)" of `attempt4_dependent_data_extension.md`. For THIS note:
+>
+> | finding | treatment here |
+> |---|---|
+> | 5 (minor): the guarantee leaves `P(T < T_0)` unbudgeted, and the class needs a common `alpha` | Confirmed. Theorem D is **restated below (section 3) with an extra term and a common-alpha condition; this narrows the stated class.** Only the Hill pivot and the mean-excess identity need `T >= T_0`; Clopper-Pearson and DKW do not. |
+> | 8 (minor): "silent undercoverage" near `nu` = 1.0 to 1.05 is a statement conditional on a finite radius | Confirmed. Unconditional table added after the corrected sweep in 4.4 (vacuous counted as covered: 99.5% / 98.2% / 98.2% at `nu` = 1.05 / 1.02 / 1.01). |
+>
+> **Not independently checked for this note:** re-runs of the Student-t sweep and of the Theorem-B contamination table (Experiment 5) were
+> not repeated by the referee or the author (the author re-read the sweep's JSON to compute the unconditional figures only); the 1.35x
+> sample-splitting cost (Experiment 4); the exactness of the Gamma-pivot simulation beyond attempt 2's own 8000-replication self-check.
+
 ## 0. Verdict, stated first
 
 | question | answer |
@@ -173,6 +190,22 @@ claimed optimal).
 `T_0\le T` w.h.p. (see caveat below), `P^K\big(W_1(\hat{\mathbb P}_{K_2},\mathbb P)\le
 r_K(\beta)\big)\ge 1-\beta`.*
 
+> **Theorem D, restated 2026-09-25 (independent referee, finding 5) — this NARROWS the stated class and WEAKENS the stated guarantee.**
+> Let `𝒫_POT(T_0, α)` be the laws for which `P(X>t) = c_R (T_0/t)^α` and `P(X<-t) = c_L (T_0/t)^α` for all `t ≥ T_0`, with a **common**
+> `α > 1` on both sides (so that `|X|` is exactly Pareto(`α`) beyond `T_0`; with different shapes per side `|X|` is a mixture and the
+> pooled Hill fit is not exact), and put `q_0 := P(|X| ≥ T_0)`. Then
+>
+> `P^K( W_1(P_hat_{K_2}, P) ≤ r_K(β) ) ≥ 1 − β − P(T < T_0) = 1 − β − P(Bin(K_1, q_0) ≤ k)`,
+>
+> where `T` is the `(k+1)`-th largest `|X|` in split 1 (`T ≥ T_0` iff at least `k+1` of the `K_1` draws have `|X| ≥ T_0`). The extra
+> term is **not** covered by the four-way budget. It is 0 when `|X| ≥ T_0` almost surely (laws Pareto from their lower support bound, as
+> in every synthetic law used in this thread), but for `K_1 = 1500`, `k = 80` it is 4e-11 at `q_0 = 10%`, 3.7e-5 at 8%, **0.53 at
+> `q_0 = k/K_1 = 5.3%` and 0.75 at 5%**, where the bound is vacuous. *Proof of the change:* conditional on `T ≥ T_0` the exact pivot
+> holds, so `P(α_L > α) ≤ β_1 + P(T < T_0)`; the Clopper-Pearson bound (conditional on split 1) and the DKW bound hold for every `T`
+> and every law; the mean-excess identity is used only on `T ≥ T_0`; a union bound gives the claim. (The proof above also speaks of
+> "independent" events; the union bound does not need independence, only each event's own marginal probability.) The original
+> statement above is left in place.
+
 *Proof.* Exactly attempt 1's Theorem C proof (bulk-via-DKW, tail-via-exact-integral-identities,
 applied entirely to split 2's own `K_2`-point empirical measure), with the one change: the
 deterministic envelope term is replaced by a **doubly-randomized** bound. Under
@@ -200,7 +233,7 @@ own stated marginal probability). A four-way union bound over the failure events
 proof chain goes through with `\alpha_L,\hat p_\mathrm{right},\hat p_\mathrm{left}` in place of
 the fixed `\alpha_0,c_0`. `∎`
 
-**Caveat, stated explicitly.** `T` is *itself* a random, data-dependent quantity (the `(k+1)`-th
+**Caveat, stated explicitly (quantified 2026-09-25 in the restated theorem above).** `T` is *itself* a random, data-dependent quantity (the `(k+1)`-th
 largest `|X_i|` in split 1) — the exact-Pareto-beyond-`T` hypothesis is therefore implicitly
 assumed to hold *at whatever threshold the data happens to produce*, not at a value fixed in
 advance the way attempt 1's Theorem C required. This is a real, meaningful, additional piece of
@@ -295,6 +328,22 @@ boundary; `ν` grid extended to `1.02,1.01`):
 | **1.05** | 93.8% | 187 | **92.51%** | 6.40× |
 | **1.02** | 96.4% | 107 | **48.60%** | 2.56× |
 | **1.01** | 97.6% | 72 | **23.61%** | 1.03× |
+
+> **CLARIFIED 2026-09-25 (referee finding 8; computed from the same JSON, `results/p20_referee_round_dro_kelly_and_minor.json`).** The
+> "coverage among finite" column is conditional on the construction issuing a finite radius, which happens in only 2% to 4% of replications
+> at the bottom of the table. Theorem D's own statement counts a vacuous (infinite) radius as covering, and Theorem D promises nothing outside
+> its hypothesis (Student-t is outside it). Under that convention:
+>
+> | `ν` | coverage, vacuous counted as covered | false-certificate rate (finite radius and `W_1 > r`, over all 3000 replications) |
+> |---:|---:|---:|
+> | 1.2 | 100.0% | 0.00% |
+> | 1.1 | 99.93% | 0.07% |
+> | 1.05 | 99.53% | 0.47% |
+> | 1.02 | 98.17% | 1.83% |
+> | 1.01 | 98.17% | 1.83% |
+>
+> So the failure is real as a *confident-wrong-answer* statistic (of the certificates issued near `ν` = 1.02, about half are wrong), but
+> "silent undercoverage" below means undercoverage conditional on a finite radius, not a violated unconditional guarantee.
 
 **Experiment 3** (`k`-sensitivity, `ν=2.5` fixed, unaffected by this bug — `ν=2.5`'s residual was
 always negligible — re-run as a regression check, unchanged): coverage among finite stays 100%
@@ -406,7 +455,7 @@ halved relative to using all `K=K_1+K_2` points the way attempt 1's oracle const
 ## 5. What is actually proven vs. what remains open
 
 **Proven, rigorously:**
-- **Theorem D**: a finite-sample-certified `W_1` radius, built entirely from the calibration
+- **Theorem D** [restated 2026-09-25 with an extra `P(T < T_0)` term and a common-alpha condition, see section 3]: a finite-sample-certified `W_1` radius, built entirely from the calibration
   sample via disjoint sample-splitting (no externally-supplied envelope constants), valid for
   the class `\mathcal P_\mathrm{POT}` of laws exactly Pareto beyond an (estimated) threshold —
   a real, strict restriction, consistent with (not contradicting) Theorem B.

@@ -1,0 +1,794 @@
+{
+  "cfg": {
+    "omega": 0.03,
+    "a_arch": 0.12,
+    "b_garch": 0.85,
+    "nu": 2.5
+  },
+  "K1": 1500,
+  "K2": 1500,
+  "k": 80,
+  "beta": 0.1,
+  "n_reps": 600,
+  "n_reference_builds": 4,
+  "reference_size": 3000000,
+  "law_facts": {
+    "iqr_of_t2.5": 1.5700273659845985,
+    "var_t2.5": 5.0,
+    "var_z_as_simulated": 2.028409143950212,
+    "persistence_a_Ez2_plus_b": 1.0934090972740254,
+    "note_persistence_claimed_0.97": 0.97,
+    "E_log_a_z2_plus_b(strict stationarity needs <0)": -0.03662976163452941,
+    "g(s)=E[(a z^2+b)^(s/2)]-1 sign change brackets": [
+      [
+        1.1500000000000001,
+        1.2000000000000002
+      ]
+    ],
+    "kappa_stationary_marginal_tail_index": 1.190553206660358,
+    "g_at_s=1": -0.004356273150564083,
+    "g_at_s=2": 0.09340909727914437,
+    "note": "kappa is the Kesten-Goldie tail index of the stationary law of h_t and, for the return x_t=sqrt(h_t) z_t, of |x_t| (needs kappa<nu=2.5, true here)."
+  },
+  "per_window_hill_alpha_hat_split1": {
+    "orig": {
+      "mean_alpha_hat": 1.7992470331416262,
+      "median_alpha_hat": 1.794096988511987,
+      "mean_alpha_L": 1.4266909974075683,
+      "frac_alpha_L_gt_1": 0.8983333333333333
+    },
+    "shuf": {
+      "mean_alpha_hat": 1.61176585466335,
+      "median_alpha_hat": 1.630243924991524,
+      "mean_alpha_L": 1.2780300828186022,
+      "frac_alpha_L_gt_1": 0.7833333333333333
+    },
+    "indep": {
+      "mean_alpha_hat": 1.1946761430285617,
+      "median_alpha_hat": 1.189319294799803,
+      "mean_alpha_L": 0.947303881391079,
+      "frac_alpha_L_gt_1": 0.31666666666666665
+    }
+  },
+  "control_validity": {
+    "n_windows": 400,
+    "abs_quantiles": {
+      "0.5": {
+        "independent_paths": 0.5695138811285834,
+        "time_ordered_windows_pooled": 0.5621870784643317,
+        "stationary_3M_path": 0.5716120390636497
+      },
+      "0.9": {
+        "independent_paths": 3.06982849415026,
+        "time_ordered_windows_pooled": 2.94486389347626,
+        "stationary_3M_path": 3.084998946995543
+      },
+      "0.99": {
+        "independent_paths": 21.72911823737719,
+        "time_ordered_windows_pooled": 19.260274769764454,
+        "stationary_3M_path": 21.27498473540942
+      },
+      "0.999": {
+        "independent_paths": 149.45887603976715,
+        "time_ordered_windows_pooled": 109.6416403838992,
+        "stationary_3M_path": 149.06086206136652
+      },
+      "0.9995": {
+        "independent_paths": 264.7621144728045,
+        "time_ordered_windows_pooled": 181.27727206938917,
+        "stationary_3M_path": 262.8253016761768
+      }
+    },
+    "hill_pooled": {
+      "independent_paths": {
+        "k=1%": 1.1908702262656892,
+        "k=0.1%": 1.17671766645294
+      },
+      "time_ordered_windows_pooled": {
+        "k=1%": 1.3280825863632333,
+        "k=0.1%": 1.4831510903735203
+      },
+      "stationary_3M_path": {
+        "k=1%": 1.1983846771144915,
+        "k=0.1%": 1.2537529977970983
+      }
+    },
+    "per_window_hill_k80_K1_1500": {
+      "time_ordered": {
+        "mean": 1.8120326677312408,
+        "median": 1.8256374324567988,
+        "frac_gt_1.3": 0.905
+      },
+      "independent": {
+        "mean": 1.1870587655749198,
+        "median": 1.1758693833292604,
+        "frac_gt_1.3": 0.1875
+      },
+      "theoretical_kappa": 1.190553206660358
+    }
+  },
+  "theta_hat_mean_orig": 0.2463736092787831,
+  "theta_hat_mean_shuffled": 0.9711921303417838,
+  "lhat_hist_orig": {
+    "1": 2,
+    "2": 82,
+    "3": 122,
+    "4": 103,
+    "5": 66,
+    "6": 41,
+    "7": 45,
+    "8": 24,
+    "9": 17,
+    "10": 13,
+    "11": 15,
+    "12": 13,
+    "13": 13,
+    "14": 7,
+    "15": 7,
+    "16": 4,
+    "17": 5,
+    "18": 2,
+    "19": 1,
+    "20": 3,
+    "21": 3,
+    "22": 3,
+    "24": 2,
+    "26": 2,
+    "27": 1,
+    "28": 1,
+    "29": 1,
+    "31": 1,
+    "32": 1
+  },
+  "hill_on_stationary_marginal_reference_builds": [
+    {
+      "build": 0,
+      "max_abs": 19014.64673938659,
+      "hill_k300": 1.6369855625073675,
+      "hill_k3000": 1.4036385652176535,
+      "hill_k30000": 1.2397330523499575,
+      "excess_kurtosis": 187514.25937179892
+    },
+    {
+      "build": 1,
+      "max_abs": 41681.328362280634,
+      "hill_k300": 1.5747930883367365,
+      "hill_k3000": 1.2406539543530837,
+      "hill_k30000": 1.1230395998721006,
+      "excess_kurtosis": 272221.8916105007
+    },
+    {
+      "build": 2,
+      "max_abs": 9162.062983611666,
+      "hill_k300": 1.6303528995964305,
+      "hill_k3000": 1.3898791567196622,
+      "hill_k30000": 1.223656780815548,
+      "excess_kurtosis": 40098.365708687495
+    },
+    {
+      "build": 3,
+      "max_abs": 12621.088627152025,
+      "hill_k300": 1.7790296478691465,
+      "hill_k3000": 1.4020258904654177,
+      "hill_k30000": 1.208989377429071,
+      "excess_kurtosis": 61410.520651820814
+    }
+  ],
+  "iid_reference_builds": {
+    "n_builds": 2,
+    "n_draws_each": 1000000,
+    "per_build": [
+      {
+        "orig_naive": {
+          "coverage_among_finite": 0.6530612244897959,
+          "frac_vacuous": 0.10166666666666668,
+          "coverage_vacuous_counted_covered": 0.6883333333333334,
+          "confident_wrong_rate": 0.31166666666666665,
+          "n_finite": 539
+        },
+        "shuf_naive": {
+          "coverage_among_finite": 0.674468085106383,
+          "frac_vacuous": 0.21666666666666667,
+          "coverage_vacuous_counted_covered": 0.745,
+          "confident_wrong_rate": 0.255,
+          "n_finite": 470
+        },
+        "indep_naive": {
+          "coverage_among_finite": 1.0,
+          "frac_vacuous": 0.6833333333333333,
+          "coverage_vacuous_counted_covered": 1.0,
+          "confident_wrong_rate": 0.0,
+          "n_finite": 190
+        },
+        "orig_thin_lhat": {
+          "coverage_among_finite": 0.8249258160237388,
+          "frac_vacuous": 0.43833333333333335,
+          "coverage_vacuous_counted_covered": 0.9016666666666666,
+          "confident_wrong_rate": 0.09833333333333333,
+          "n_finite": 337
+        },
+        "shuf_thin_lhat": {
+          "coverage_among_finite": 0.79182156133829,
+          "frac_vacuous": 0.5516666666666667,
+          "coverage_vacuous_counted_covered": 0.9066666666666666,
+          "confident_wrong_rate": 0.09333333333333334,
+          "n_finite": 269
+        },
+        "indep_thin_lhat": {
+          "coverage_among_finite": 1.0,
+          "frac_vacuous": 0.91,
+          "coverage_vacuous_counted_covered": 1.0,
+          "confident_wrong_rate": 0.0,
+          "n_finite": 54
+        },
+        "orig_thin_2": {
+          "coverage_among_finite": 0.7726315789473684,
+          "frac_vacuous": 0.20833333333333337,
+          "coverage_vacuous_counted_covered": 0.82,
+          "confident_wrong_rate": 0.18,
+          "n_finite": 475
+        },
+        "shuf_thin_2": {
+          "coverage_among_finite": 0.789598108747045,
+          "frac_vacuous": 0.29500000000000004,
+          "coverage_vacuous_counted_covered": 0.8516666666666667,
+          "confident_wrong_rate": 0.14833333333333334,
+          "n_finite": 423
+        },
+        "indep_thin_2": {
+          "coverage_among_finite": 1.0,
+          "frac_vacuous": 0.8516666666666667,
+          "coverage_vacuous_counted_covered": 1.0,
+          "confident_wrong_rate": 0.0,
+          "n_finite": 89
+        }
+      },
+      {
+        "orig_naive": {
+          "coverage_among_finite": 0.6307977736549165,
+          "frac_vacuous": 0.10166666666666668,
+          "coverage_vacuous_counted_covered": 0.6683333333333333,
+          "confident_wrong_rate": 0.33166666666666667,
+          "n_finite": 539
+        },
+        "shuf_naive": {
+          "coverage_among_finite": 0.6319148936170212,
+          "frac_vacuous": 0.21666666666666667,
+          "coverage_vacuous_counted_covered": 0.7116666666666667,
+          "confident_wrong_rate": 0.28833333333333333,
+          "n_finite": 470
+        },
+        "indep_naive": {
+          "coverage_among_finite": 1.0,
+          "frac_vacuous": 0.6833333333333333,
+          "coverage_vacuous_counted_covered": 1.0,
+          "confident_wrong_rate": 0.0,
+          "n_finite": 190
+        },
+        "orig_thin_lhat": {
+          "coverage_among_finite": 0.8100890207715133,
+          "frac_vacuous": 0.43833333333333335,
+          "coverage_vacuous_counted_covered": 0.8933333333333333,
+          "confident_wrong_rate": 0.10666666666666667,
+          "n_finite": 337
+        },
+        "shuf_thin_lhat": {
+          "coverage_among_finite": 0.758364312267658,
+          "frac_vacuous": 0.5516666666666667,
+          "coverage_vacuous_counted_covered": 0.8916666666666667,
+          "confident_wrong_rate": 0.10833333333333334,
+          "n_finite": 269
+        },
+        "indep_thin_lhat": {
+          "coverage_among_finite": 1.0,
+          "frac_vacuous": 0.91,
+          "coverage_vacuous_counted_covered": 1.0,
+          "confident_wrong_rate": 0.0,
+          "n_finite": 54
+        },
+        "orig_thin_2": {
+          "coverage_among_finite": 0.7473684210526316,
+          "frac_vacuous": 0.20833333333333337,
+          "coverage_vacuous_counted_covered": 0.8,
+          "confident_wrong_rate": 0.2,
+          "n_finite": 475
+        },
+        "shuf_thin_2": {
+          "coverage_among_finite": 0.7612293144208038,
+          "frac_vacuous": 0.29500000000000004,
+          "coverage_vacuous_counted_covered": 0.8316666666666667,
+          "confident_wrong_rate": 0.16833333333333333,
+          "n_finite": 423
+        },
+        "indep_thin_2": {
+          "coverage_among_finite": 1.0,
+          "frac_vacuous": 0.8516666666666667,
+          "coverage_vacuous_counted_covered": 1.0,
+          "confident_wrong_rate": 0.0,
+          "n_finite": 89
+        }
+      }
+    ]
+  },
+  "summary_over_reference_builds": {
+    "orig_naive": {
+      "coverage_among_finite": {
+        "mean": 0.6553803339517625,
+        "std_across_builds": 0.051177584399682716,
+        "per_build": [
+          0.712430426716141,
+          0.588126159554731,
+          0.6641929499072357,
+          0.6567717996289425
+        ]
+      },
+      "frac_vacuous": {
+        "mean": 0.10166666666666668,
+        "std_across_builds": 0.0,
+        "per_build": [
+          0.10166666666666668,
+          0.10166666666666668,
+          0.10166666666666668,
+          0.10166666666666668
+        ]
+      },
+      "coverage_vacuous_counted_covered": {
+        "mean": 0.6904166666666667,
+        "std_across_builds": 0.04597452998571501,
+        "per_build": [
+          0.7416666666666667,
+          0.63,
+          0.6983333333333334,
+          0.6916666666666667
+        ]
+      },
+      "confident_wrong_rate": {
+        "mean": 0.3095833333333334,
+        "std_across_builds": 0.04597452998571498,
+        "per_build": [
+          0.25833333333333336,
+          0.37,
+          0.3016666666666667,
+          0.30833333333333335
+        ]
+      }
+    },
+    "shuf_naive": {
+      "coverage_among_finite": {
+        "mean": 0.675531914893617,
+        "std_across_builds": 0.05799580072527238,
+        "per_build": [
+          0.7382978723404255,
+          0.597872340425532,
+          0.6851063829787234,
+          0.6808510638297872
+        ]
+      },
+      "frac_vacuous": {
+        "mean": 0.21666666666666667,
+        "std_across_builds": 0.0,
+        "per_build": [
+          0.21666666666666667,
+          0.21666666666666667,
+          0.21666666666666667,
+          0.21666666666666667
+        ]
+      },
+      "coverage_vacuous_counted_covered": {
+        "mean": 0.7458333333333333,
+        "std_across_builds": 0.04543004390146336,
+        "per_build": [
+          0.795,
+          0.685,
+          0.7533333333333333,
+          0.75
+        ]
+      },
+      "confident_wrong_rate": {
+        "mean": 0.25416666666666665,
+        "std_across_builds": 0.04543004390146337,
+        "per_build": [
+          0.205,
+          0.315,
+          0.24666666666666667,
+          0.25
+        ]
+      }
+    },
+    "indep_naive": {
+      "coverage_among_finite": {
+        "mean": 1.0,
+        "std_across_builds": 0.0,
+        "per_build": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "frac_vacuous": {
+        "mean": 0.6833333333333333,
+        "std_across_builds": 0.0,
+        "per_build": [
+          0.6833333333333333,
+          0.6833333333333333,
+          0.6833333333333333,
+          0.6833333333333333
+        ]
+      },
+      "coverage_vacuous_counted_covered": {
+        "mean": 1.0,
+        "std_across_builds": 0.0,
+        "per_build": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "confident_wrong_rate": {
+        "mean": 0.0,
+        "std_across_builds": 0.0,
+        "per_build": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "orig_thin_lhat": {
+      "coverage_among_finite": {
+        "mean": 0.8234421364985163,
+        "std_across_builds": 0.0409380852355586,
+        "per_build": [
+          0.8516320474777448,
+          0.7626112759643917,
+          0.8397626112759644,
+          0.8397626112759644
+        ]
+      },
+      "frac_vacuous": {
+        "mean": 0.43833333333333335,
+        "std_across_builds": 0.0,
+        "per_build": [
+          0.43833333333333335,
+          0.43833333333333335,
+          0.43833333333333335,
+          0.43833333333333335
+        ]
+      },
+      "coverage_vacuous_counted_covered": {
+        "mean": 0.9008333333333334,
+        "std_across_builds": 0.02299355787397207,
+        "per_build": [
+          0.9166666666666666,
+          0.8666666666666667,
+          0.91,
+          0.91
+        ]
+      },
+      "confident_wrong_rate": {
+        "mean": 0.09916666666666665,
+        "std_across_builds": 0.022993557873972083,
+        "per_build": [
+          0.08333333333333333,
+          0.13333333333333333,
+          0.09,
+          0.09
+        ]
+      }
+    },
+    "shuf_thin_lhat": {
+      "coverage_among_finite": {
+        "mean": 0.788104089219331,
+        "std_across_builds": 0.0565414351749682,
+        "per_build": [
+          0.8513011152416357,
+          0.7137546468401487,
+          0.7955390334572491,
+          0.79182156133829
+        ]
+      },
+      "frac_vacuous": {
+        "mean": 0.5516666666666667,
+        "std_across_builds": 0.0,
+        "per_build": [
+          0.5516666666666667,
+          0.5516666666666667,
+          0.5516666666666667,
+          0.5516666666666667
+        ]
+      },
+      "coverage_vacuous_counted_covered": {
+        "mean": 0.905,
+        "std_across_builds": 0.025349410103444065,
+        "per_build": [
+          0.9333333333333333,
+          0.8716666666666667,
+          0.9083333333333333,
+          0.9066666666666666
+        ]
+      },
+      "confident_wrong_rate": {
+        "mean": 0.095,
+        "std_across_builds": 0.025349410103444076,
+        "per_build": [
+          0.06666666666666667,
+          0.12833333333333333,
+          0.09166666666666666,
+          0.09333333333333334
+        ]
+      }
+    },
+    "indep_thin_lhat": {
+      "coverage_among_finite": {
+        "mean": 1.0,
+        "std_across_builds": 0.0,
+        "per_build": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "frac_vacuous": {
+        "mean": 0.91,
+        "std_across_builds": 0.0,
+        "per_build": [
+          0.91,
+          0.91,
+          0.91,
+          0.91
+        ]
+      },
+      "coverage_vacuous_counted_covered": {
+        "mean": 1.0,
+        "std_across_builds": 0.0,
+        "per_build": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "confident_wrong_rate": {
+        "mean": 0.0,
+        "std_across_builds": 0.0,
+        "per_build": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "orig_thin_2": {
+      "coverage_among_finite": {
+        "mean": 0.771578947368421,
+        "std_across_builds": 0.044443828866158615,
+        "per_build": [
+          0.8189473684210526,
+          0.7115789473684211,
+          0.7789473684210526,
+          0.7768421052631579
+        ]
+      },
+      "frac_vacuous": {
+        "mean": 0.20833333333333337,
+        "std_across_builds": 0.0,
+        "per_build": [
+          0.20833333333333337,
+          0.20833333333333337,
+          0.20833333333333337,
+          0.20833333333333337
+        ]
+      },
+      "coverage_vacuous_counted_covered": {
+        "mean": 0.8191666666666666,
+        "std_across_builds": 0.035184697852375615,
+        "per_build": [
+          0.8566666666666667,
+          0.7716666666666666,
+          0.825,
+          0.8233333333333334
+        ]
+      },
+      "confident_wrong_rate": {
+        "mean": 0.18083333333333332,
+        "std_across_builds": 0.03518469785237558,
+        "per_build": [
+          0.14333333333333334,
+          0.22833333333333333,
+          0.175,
+          0.17666666666666667
+        ]
+      }
+    },
+    "shuf_thin_2": {
+      "coverage_among_finite": {
+        "mean": 0.7860520094562649,
+        "std_across_builds": 0.047340388639481736,
+        "per_build": [
+          0.83451536643026,
+          0.7210401891252955,
+          0.7966903073286052,
+          0.7919621749408984
+        ]
+      },
+      "frac_vacuous": {
+        "mean": 0.29500000000000004,
+        "std_across_builds": 0.0,
+        "per_build": [
+          0.29500000000000004,
+          0.29500000000000004,
+          0.29500000000000004,
+          0.29500000000000004
+        ]
+      },
+      "coverage_vacuous_counted_covered": {
+        "mean": 0.8491666666666666,
+        "std_across_builds": 0.03337497399083463,
+        "per_build": [
+          0.8833333333333333,
+          0.8033333333333333,
+          0.8566666666666667,
+          0.8533333333333334
+        ]
+      },
+      "confident_wrong_rate": {
+        "mean": 0.15083333333333332,
+        "std_across_builds": 0.03337497399083464,
+        "per_build": [
+          0.11666666666666667,
+          0.19666666666666666,
+          0.14333333333333334,
+          0.14666666666666667
+        ]
+      }
+    },
+    "indep_thin_2": {
+      "coverage_among_finite": {
+        "mean": 1.0,
+        "std_across_builds": 0.0,
+        "per_build": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "frac_vacuous": {
+        "mean": 0.8516666666666667,
+        "std_across_builds": 0.0,
+        "per_build": [
+          0.8516666666666667,
+          0.8516666666666667,
+          0.8516666666666667,
+          0.8516666666666667
+        ]
+      },
+      "coverage_vacuous_counted_covered": {
+        "mean": 1.0,
+        "std_across_builds": 0.0,
+        "per_build": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "confident_wrong_rate": {
+        "mean": 0.0,
+        "std_across_builds": 0.0,
+        "per_build": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "random_abstention_baseline": {
+    "orig_thin_lhat": {
+      "vacuity_naive": 0.10166666666666668,
+      "vacuity_arm": 0.43833333333333335,
+      "confident_wrong_naive": 0.3095833333333334,
+      "confident_wrong_if_random_abstention_at_same_vacuity": 0.19356137909709342,
+      "confident_wrong_actual": 0.09916666666666665
+    },
+    "orig_thin_2": {
+      "vacuity_naive": 0.10166666666666668,
+      "vacuity_arm": 0.20833333333333337,
+      "confident_wrong_naive": 0.3095833333333334,
+      "confident_wrong_if_random_abstention_at_same_vacuity": 0.27282390228818804,
+      "confident_wrong_actual": 0.18083333333333332
+    }
+  },
+  "paired_differences_mean_over_builds": {
+    "dependence_effect_naive (orig_naive - shuf_naive), among finite": -0.020151580941854486,
+    "dependence_effect_naive, vacuous counted covered": -0.05541666666666667,
+    "shortfall_of_iid_shuffled_vs_target_0.90 (among finite)": 0.224468085106383,
+    "shortfall_of_orig_vs_target_0.90 (among finite)": 0.24461966604823748,
+    "gain_of_attempt4_correction_on_orig (thin_lhat - naive), among finite": 0.1680618025467538,
+    "gain_of_same_lag_thinning_on_SHUFFLED_iid (thin_lhat - naive), among finite": 0.11257217432571381,
+    "gain_thin_2_on_orig, among finite": 0.11619861341665852,
+    "gain_thin_2_on_shuffled, among finite": 0.11052009456264777,
+    "[shuf] dependence effect = orig_naive - shuf_naive, among finite": -0.020151580941854486,
+    "[shuf] thinning at attempt-4 lag l_hat: gain on orig, among finite": 0.1680618025467538,
+    "[shuf] thinning at the SAME lag on the dependence-free shuf sample: gain, among finite": 0.11257217432571381,
+    "[shuf] dependence effect = orig_naive - shuf_naive, vacuous counted covered": -0.05541666666666667,
+    "[shuf] thinning at attempt-4 lag l_hat: gain on orig, vacuous counted covered": 0.21041666666666667,
+    "[shuf] thinning at the SAME lag on the dependence-free shuf sample: gain, vacuous counted covered": 0.15916666666666665,
+    "[shuf] dependence effect = orig_naive - shuf_naive, confident-wrong rate": 0.055416666666666684,
+    "[shuf] thinning at attempt-4 lag l_hat: gain on orig, confident-wrong rate": -0.2104166666666667,
+    "[shuf] thinning at the SAME lag on the dependence-free shuf sample: gain, confident-wrong rate": -0.15916666666666668,
+    "[indep] dependence effect = orig_naive - indep_naive, among finite": -0.34461966604823746,
+    "[indep] thinning at attempt-4 lag l_hat: gain on orig, among finite": 0.1680618025467538,
+    "[indep] thinning at the SAME lag on the dependence-free indep sample: gain, among finite": 0.0,
+    "[indep] dependence effect = orig_naive - indep_naive, vacuous counted covered": -0.3095833333333333,
+    "[indep] thinning at attempt-4 lag l_hat: gain on orig, vacuous counted covered": 0.21041666666666667,
+    "[indep] thinning at the SAME lag on the dependence-free indep sample: gain, vacuous counted covered": 0.0,
+    "[indep] dependence effect = orig_naive - indep_naive, confident-wrong rate": 0.3095833333333334,
+    "[indep] thinning at attempt-4 lag l_hat: gain on orig, confident-wrong rate": -0.2104166666666667,
+    "[indep] thinning at the SAME lag on the dependence-free indep sample: gain, confident-wrong rate": 0.0
+  },
+  "iid_student_t_controls": {
+    "1.5": {
+      "label": "iid_student_t_nu=1.5_K1=K2=1500_k=80",
+      "K1": 1500,
+      "K2": 1500,
+      "k": 80,
+      "beta": 0.1,
+      "n_reps": 600,
+      "target_coverage": 0.9,
+      "empirical_coverage_including_vacuous": 1.0,
+      "frac_vacuous_alpha_L_leq_1": 0.07333333333333333,
+      "n_finite_replications": 556,
+      "mean_alpha_L": 1.1804444274617465,
+      "mean_T": 5.752551241598559,
+      "coverage_among_finite_radius_reps": 1.0,
+      "mean_radius_finite_only": 4.8246740740314324,
+      "mean_true_W1_finite_only": 0.49117131491390503,
+      "mean_radius_over_mean_true_W1_finite_only": 9.822792837316092
+    },
+    "1.2": {
+      "label": "iid_student_t_nu=1.2_K1=K2=1500_k=80",
+      "K1": 1500,
+      "K2": 1500,
+      "k": 80,
+      "beta": 0.1,
+      "n_reps": 600,
+      "target_coverage": 0.9,
+      "empirical_coverage_including_vacuous": 1.0,
+      "frac_vacuous_alpha_L_leq_1": 0.6616666666666666,
+      "n_finite_replications": 203,
+      "mean_alpha_L": 0.9637950780825436,
+      "mean_T": 8.21396872388843,
+      "coverage_among_finite_radius_reps": 1.0,
+      "mean_radius_finite_only": 31.48998336714315,
+      "mean_true_W1_finite_only": 1.9995218615950199,
+      "mean_radius_over_mean_true_W1_finite_only": 15.748756726282338
+    },
+    "1.1": {
+      "label": "iid_student_t_nu=1.1_K1=K2=1500_k=80",
+      "K1": 1500,
+      "K2": 1500,
+      "k": 80,
+      "beta": 0.1,
+      "n_reps": 600,
+      "target_coverage": 0.9,
+      "empirical_coverage_including_vacuous": 1.0,
+      "frac_vacuous_alpha_L_leq_1": 0.8883333333333333,
+      "n_finite_replications": 67,
+      "mean_alpha_L": 0.8772969529633193,
+      "mean_T": 9.697597963969228,
+      "coverage_among_finite_radius_reps": 1.0,
+      "mean_radius_finite_only": 185.5533871198911,
+      "mean_true_W1_finite_only": 5.731100866902048,
+      "mean_radius_over_mean_true_W1_finite_only": 32.37656977763021
+    }
+  },
+  "runtime_seconds": 364.5145273208618
+}

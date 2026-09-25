@@ -1,6 +1,18 @@
 # Problem 20 — applied bridge, step 1: where do real financial assets actually sit
 # relative to the safe/dangerous tail-index boundary?
 
+> **Independent referee round (2026-09-25) — scope notice.** Verification status, stated exactly: this note was self-verified and
+> adversarially verified twice by same-thread verifiers (the two boxes below), and has **not** been independently refereed. The 2026-09-25
+> referee of the rest of problem 20 read this note **only** for its weekend-filler passage (section 1, "no special filtering is needed")
+> and did not re-check its tail-index confidence intervals, its crisis-window robustness or its BTC perturbation results; those remain
+> **unrefereed**. The author's check of the filler passage: the argument is **correct for this note's own one-sided Hill analysis**. The
+> strictly positive and strictly negative return arrays are bit-identical with and without the 24/7 MT5 filler (XAUUSD 1-minute, hourly,
+> daily and COVID-hourly series; e.g. hourly: 19,485 positive and 18,589 negative returns either way, exact zeros 18,301 with filler and 56
+> without), so nothing in this note's tail-index results changes. It does **not** extend to problem-20 attempts 3 and 4, which feed the
+> full array, zeros included, into DKW, Clopper-Pearson, the empirical CVaR and Ferro-Segers; those numbers were contaminated and have been
+> recomputed (see the referee-round section of `attempt4_dependent_data_extension.md`). Also: the BTCUSDT hourly file is nearly, not
+> exactly, calendar-complete (22 gaps, 70 missing hours of 70,129 expected, longest 11 h; no duplicates).
+
 > **REVISED 2026-09-24 after independent adversarial verification.** The verification
 > reproduced every computation (Hill estimator, the exact Gamma(k,1) two-sided CI extension —
 > confirmed *exact*, not merely a conservative union bound, stronger than originally claimed —

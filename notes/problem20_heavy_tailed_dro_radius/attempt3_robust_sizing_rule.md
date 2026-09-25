@@ -15,13 +15,13 @@ round's job: turn `r_K(beta)` into an explicit bet-size fraction with a genuine,
 but only after this attempt caught and fixed a genuine error in its own first derivation of
 approach 1, exactly the kind of "looks obviously fine, has a real gap" mistake the task
 brief warned to expect. CVaR-DRO sizing (approach 2) is clean, closed-form, and — on real
-XAUUSD/BTC data — produces sane, non-degenerate position sizes (roughly 8%-85% of capital
+XAUUSD/BTC data — produces sane, non-degenerate position sizes (roughly ~~8%-85%~~ 8%-63% [CORRECTED 2026-09-25, filler removed] of capital
 depending on risk budget/asset/period at hourly-or-coarser granularity). DRO-Kelly (approach
 1), once corrected, is also a genuine, LP-verified result, but its own honest, certified
 verdict on every one of 6 real datasets tested is "bet approximately nothing" — a real
-finding, not a bug, that independently cross-validates this project's extensive prior
+finding, not a bug, ~~that independently cross-validates this project's extensive prior
 "no demonstrated directional edge" conclusions via a completely different mathematical
-route, but makes it far less useful than CVaR-sizing as a practical sizing TOOL.**
+route,~~ [CORRECTED 2026-09-25 -- RETRACTED: the certified zero is forced by the size of the radius and does not cross-validate anything; see 5.4] but makes it far less useful than CVaR-sizing as a practical sizing TOOL.**
 
 Code: `research/problem20_heavy_tailed_dro_radius/p20_attempt3_robust_sizing_rule.py`. Every
 number below is read from `results/p20_attempt3_robust_sizing_rule.json`; none is
@@ -29,16 +29,35 @@ hand-transcribed. Total run time: ~2 minutes (self-checks + all 4 experiments).
 
 ---
 
+> **Independent referee round (2026-09-25) — findings that touch this note.** Verification status, stated exactly: self-verified,
+> then adversarially verified once by a same-thread verifier, then **independently refereed once** (2026-09-25; verdict
+> MATERIAL_ISSUES on the thread as a whole; the referee re-derived Theorems A to D by hand and found the theorem layer sound). The
+> full finding list, the author's independent recomputations, the corrections log and the list of what nobody has checked are in the
+> section "Independent referee round (2026-09-25)" of `attempt4_dependent_data_extension.md`. For THIS note:
+>
+> | finding | treatment here |
+> |---|---|
+> | 3 (material): XAUUSD numbers include 32% weekend filler | Confirmed. The four XAUUSD rows of table 5.4 are re-run without filler (table added under the original); "8%-85%" is now 8%-63%; window-used clarified. BTCUSDT unaffected. |
+> | 4 (material): DRO-Kelly "bet about zero" cannot cross-validate "no edge" | Confirmed. The cross-validation claim is **retracted** everywhere below (abstract, section 0, 5.4, 7); the section 5.2 claim that DRO-Kelly "recovers the true answer" is also **retracted** (it contradicts section 3.5). |
+> | 6 (minor): the "naive" Kelly duality is loose, not wrong | Confirmed. Section 0 row 1, section 3.1 and the code docstring downgraded from "WRONG" to "valid but loose lower bound". |
+> | 7 (minor): CVaR guarantee is long-only in log-return loss; the 1-minute row uses 8000 bars | Confirmed. Direction stated after 2.1; window-used column added in 5.4. |
+> | author's own, not the referee's | Sun & Boyd (2018) is **not** a source for the log-return ball: Li (2023) cites it as an earlier simple-return precedent. Corrected in section 0 row 1 and in the code docstring. |
+>
+> **Not independently checked for this note:** the 8-atom LP brute-force checks (re-verified by hand only on the 3-atom example);
+> the theorem statements (as opposed to bylines) of Esfahani & Kuhn, Gao & Kleywegt and Blanchet & Murthy; Li (2023) beyond its
+> motivation passage; the BTCUSDT COVID row of table 5.4 (the BTC full-history row was reproduced). Wording below that says
+> "independently verified" means the same-thread verifier, not the referee.
+
 ## 0. Verdict, stated first
 
 | question | answer |
 |---|---|
-| Does a literature closed form for Wasserstein-DRO Kelly exist, and does it directly apply to Theorem D's specific radius? | **Partially, and the direct/naive port is WRONG — caught by this attempt itself, not by the literature.** The existing Wasserstein-Kelly literature (Sun & Boyd 2018; Li 2023 "Wasserstein-Kelly Portfolios") correctly identifies that the ambiguity ball must live in LOG-RETURN space, not simple-return space (matching exactly what Theorem D already certifies). But the standard "worst-case expectation of an L-Lipschitz objective = empirical expectation minus radius times L" duality result, applied naively to the (genuinely L=1-Lipschitz) Kelly log-growth objective, gives a WRONG closed form for any finite/bounded-range empirical sample — found here via a direct hand-computed counterexample (§3.1) and confirmed against an independent brute-force optimal-transport LP (§3.1/self-check 2) BEFORE being reported. The corrected derivation needs one more step (a 1-D root-find) than the naive formula, but is genuinely closed-form-adjacent and elegant once fixed: censor/winsorize the right tail of the empirical sample at a single threshold `T*(delta)` (found by solving a mean-excess equation of exactly the same shape as Theorem C/D's own tail-integral term), then run plain empirical Kelly optimization on the censored sample. |
+| Does a literature closed form for Wasserstein-DRO Kelly exist, and does it directly apply to Theorem D's specific radius? | **Partially, and the direct/naive port is WRONG — caught by this attempt itself, not by the literature.** The existing Wasserstein-Kelly literature (Li 2023 "Wasserstein-Kelly Portfolios"; CORRECTED 2026-09-25: Sun & Boyd 2018 was listed here too, but Li cites Sun & Boyd as an EARLIER work that used a simple-return ball (Li's characterisation; Sun & Boyd's own text has no statement on log versus simple returns), and the "not globally Lipschitz" argument is this note's own: neither paper's text contains the word Lipschitz) correctly identifies that the ambiguity ball must live in LOG-RETURN space, not simple-return space (matching exactly what Theorem D already certifies). But the standard "worst-case expectation of an L-Lipschitz objective = empirical expectation minus radius times L" duality result, applied naively to the (genuinely L=1-Lipschitz) Kelly log-growth objective, gives a WRONG closed form [CORRECTED 2026-09-25: read "WRONG" as "not tight": E_P_hat[phi]-delta is a VALID but loose lower bound on the worst case, because phi is 1-Lipschitz; what is false is that it equals the infimum] for any finite/bounded-range empirical sample — found here via a direct hand-computed counterexample (§3.1) and confirmed against an independent brute-force optimal-transport LP (§3.1/self-check 2) BEFORE being reported. The corrected derivation needs one more step (a 1-D root-find) than the naive formula, but is genuinely closed-form-adjacent and elegant once fixed: censor/winsorize the right tail of the empirical sample at a single threshold `T*(delta)` (found by solving a mean-excess equation of exactly the same shape as Theorem C/D's own tail-integral term), then run plain empirical Kelly optimization on the censored sample. |
 | Does CVaR-constrained sizing compose more cleanly, as the task predicted? | **Yes, confirmed and explained, not just observed.** The worst-case-CVaR-under-Wasserstein-ambiguity closed form (a known result, e.g. as used in Esfahani & Kuhn 2018-style Wasserstein-DRO risk formulations) applies to this project's specific radius WITHOUT the subtlety that broke the naive Kelly derivation, and this attempt found and proved the exact structural reason why: the Rockafellar-Uryasev CVaR objective is Lipschitz with constant `f/alpha` and is UNBOUNDED in the adversarial direction, while the Kelly log-growth objective is bounded below (a spot price can't go negative, so simple return can't be worse than -100%) — boundedness is exactly the property that breaks the naive "lambda=Lip is always dual-optimal" argument (§3.3 gives the precise mechanism). |
 | Does either composition genuinely inherit Theorem D's exact `1-beta` coverage, or does it need an extra union-bound term? | **Inherits exactly, no extra term needed — proven, not assumed.** Both sizing rules are DETERMINISTIC, closed-form functions of the SAME split-2 empirical measure `P_hat_K2` that Theorem D's radius already certifies a ball around. On the single event `{W_1(P_hat_K2,P) <= r_K(beta)}` (probability >= `1-beta` by Theorem D alone), the sizing rule's claimed worst-case bound is a DETERMINISTIC mathematical consequence (the true `P` is one particular element of the already-certified ball). No second random object is being combined, so no union bound is needed — this is the precise answer to the "does it hold pointwise or only in expectation, does it need a union bound" question the task posed. |
 | Does the sizing rule need Theorem D's own exact-Pareto-beyond-threshold restriction, and inherit its ~1.0-1.1 danger zone? | **Yes to both, by direct inheritance, not a new assumption.** Both rules are built entirely on top of `r_K(beta)`; if the true law is outside Theorem D's own hypothesis class (or has a tail index in its established danger zone), `r_K(beta)` itself may silently fail to certify, and everything downstream inherits exactly that failure — no new or different failure mode is introduced by the sizing layer. The boundary sweep (§5.3) is consistent with this (high vacuity by nu~1.0-1.1, matching attempt 2's own boundary), though this round's own sample sizes at the extreme boundary are too small to independently resolve the exact failure rate there — attempt 2's own much larger, dedicated sweep (n=3000) is the authoritative source for that specific number, not re-litigated here. |
-| Does the sizing rule produce sensible (not near-0-or-1) sizes on real data? | **Yes for CVaR-DRO sizing, no for DRO-Kelly — an honest, informative difference, not a wash.** On real XAUUSD/BTC hourly-or-daily log returns (§5.4), CVaR-DRO sizing gives a genuine spread of position sizes (roughly 8%-85% of capital across risk budgets 1%-5% and across assets/periods) — sane, differentiated, usable numbers. DRO-Kelly's own certified-optimal fraction pins at (numerically indistinguishable from) zero on all 6 real series tested, and its OWN certified worst-case growth at that optimum is slightly negative in every case — i.e., DRO-Kelly's honest verdict is "no fraction is certifiably profitable in the worst case, at this radius, for any of these real series" — a real, meaningful finding (see §5.4's discussion of why this is not a bug and how it cross-validates this project's own much larger prior body of "no demonstrated edge" evidence), but not a differentiated sizing TOOL. |
-| Is this round's result strong enough to warrant a paper-trading build next? | **The SIZING component clears this round's own bar (provably-composed, sane-on-real-data) — but that is a narrower question than "ready to trade," and this project's own extensive prior findings matter here.** A sizing rule answers "how much to risk given a decision to bet," not "whether there is a real edge to bet on" — and this project's own repeated, hard-won conclusion across many independent investigations (FX universe sweep, actor-veto, HFM cost-basis sweeps, etc. — see MEMORY) is that no demonstrated directional edge currently exists in the tested XAUUSD/FX/crypto instruments. DRO-Kelly's own real-data verdict here (bet ~0, certified growth <=0 everywhere tested) is an independent restatement of exactly that conclusion via a totally different mathematical route. So: the sizing MACHINERY is a genuine, usable addition, but combining it into an actual paper-trading build would still need a real, separately-demonstrated edge to size — which, per this project's own most recent standing findings, is not currently in hand. This is flagged explicitly, per the task's own instruction, as a decision point for the orchestrating session, not started here. |
+| Does the sizing rule produce sensible (not near-0-or-1) sizes on real data? | **Yes for CVaR-DRO sizing, no for DRO-Kelly — an honest, informative difference, not a wash.** On real XAUUSD/BTC hourly-or-daily log returns (§5.4), CVaR-DRO sizing gives a genuine spread of position sizes (roughly ~~8%-85%~~ 8%-63% [CORRECTED 2026-09-25, filler removed] of capital across risk budgets 1%-5% and across assets/periods) — sane, differentiated, usable numbers. DRO-Kelly's own certified-optimal fraction pins at (numerically indistinguishable from) zero on all 6 real series tested, and its OWN certified worst-case growth at that optimum is slightly negative in every case — i.e., DRO-Kelly's honest verdict is "no fraction is certifiably profitable in the worst case, at this radius, for any of these real series" — a real, meaningful finding ~~(see §5.4's discussion of why this is not a bug and how it cross-validates this project's own much larger prior body of "no demonstrated edge" evidence)~~ [CORRECTED 2026-09-25 -- RETRACTED: the certified zero is forced by the radius, see 5.4], but not a differentiated sizing TOOL. |
+| Is this round's result strong enough to warrant a paper-trading build next? | **The SIZING component clears this round's own bar (provably-composed, sane-on-real-data) — but that is a narrower question than "ready to trade," and this project's own extensive prior findings matter here.** A sizing rule answers "how much to risk given a decision to bet," not "whether there is a real edge to bet on" — and this project's own repeated, hard-won conclusion across many independent investigations (FX universe sweep, actor-veto, HFM cost-basis sweeps, etc. — see MEMORY) is that no demonstrated directional edge currently exists in the tested XAUUSD/FX/crypto instruments. DRO-Kelly's own real-data verdict here (bet ~0, certified growth <=0 everywhere tested) ~~is an independent restatement of exactly that conclusion via a totally different mathematical route.~~ [CORRECTED 2026-09-25 -- RETRACTED: DRO-Kelly's verdict is forced by the radius (5.4), so it restates nothing.] So: the sizing MACHINERY is a genuine, usable addition, but combining it into an actual paper-trading build would still need a real, separately-demonstrated edge to size — which, per this project's own most recent standing findings, is not currently in hand. This is flagged explicitly, per the task's own instruction, as a decision point for the orchestrating session, not started here. |
 
 ---
 
@@ -98,6 +117,15 @@ sup_{Q:W_1(Q,P_hat)<=delta} CVaR_alpha(-f*X; Q) = CVaR_alpha(-f*X; P_hat) + delt
                                                  =: f * kappa
 ```
 
+> **CLARIFIED 2026-09-25 (referee finding 7; hand-checked).** (i) The composed guarantee in 2.3 needs only the inequality
+> `CVaR_P <= E_P psi_t <= E_P_hat psi_t + delta f/alpha` for the minimiser `t` at `P_hat`; the minimax exchange invoked above is
+> not needed for the guarantee (the equality itself is nonetheless true: shifting the worst alpha-fraction of the sample left by
+> `delta/alpha` attains it). (ii) **Direction and class.** The loss is modelled as `-f X` in LOG-return space for a LONG position. For
+> a long, the true loss `f(1 - e^X)` is at most `-f X` (since `e^x >= 1 + x`), so the bound is conservative. For a SHORT the true
+> loss `f(e^X - 1)` is at least `f X` and unbounded above for Pareto log-returns, so the guarantee does **not** cover shorts (this
+> project's engine history is short-heavy). Section 1 defines wealth `1 + f(e^X - 1)` but bounds `-f X`; the above is the direction
+> of that gap.
+
 ### 2.2 The sizing rule
 
 ```
@@ -145,29 +173,24 @@ naive, textbook-looking move: apply the SAME duality result used for CVaR above,
 ```
 inf_{Q:W_1(Q,P_hat)<=delta} E_Q[phi_f] "=?" E_P_hat[phi_f] - delta*Lip(phi_f) = E_P_hat[phi_f] - delta
 ```
-**This is WRONG for a finite/bounded-range empirical sample — caught here, before being
+**[CLARIFIED 2026-09-25: read "WRONG" throughout this section as "not tight": the naive expression is a VALID but loose lower bound, it does not EQUAL the infimum.] This is WRONG for a finite/bounded-range empirical sample — caught here, before being
 reported, by two independent checks:**
 
-1. **A direct hand-computed counterexample.** Take `P_hat` uniform on `{0,1,2}`,
-   `delta=0.5`, `f=0.5`. The naive formula gives `E_P_hat[phi_f]-delta = 0.68477-0.5 =
-   0.18463`. But an alternative reallocation using the IDENTICAL `W_1<=0.5` transport
-   budget — capping the sample's two largest points at `T*=0.75` (found by solving
-   `mean_excess(X,T*)=0.5`, giving `{0,0.75,0.75}`) — achieves `E[phi_f]=0.29573`, which
-   is SMALLER than the naive formula's claimed infimum `0.18463` is supposed to be the
-   INFIMUM (smallest achievable value) — a direct contradiction, since `0.18463` is
-   claimed to be the smallest reachable value yet a valid, budget-respecting reallocation
-   reaches something even smaller-looking-larger... concretely: the naive formula predicts
-   the infimum is `0.185`, but an explicit, valid competitor distribution within the SAME
-   ball achieves `0.296`, and — checked directly below — the TRUE infimum is `0.296`, i.e.
-   the naive formula UNDER-shoots the true worst case by claiming a value the adversary
-   cannot actually achieve within the stated budget.
+1. ~~**A direct hand-computed counterexample.** Take `P_hat` uniform on `{0,1,2}`,    `delta=0.5`, `f=0.5`. The naive formula gives `E_P_hat[phi_f]-delta = 0.68477-0.5 =    0.18463`. But an alternative reallocation using the IDENTICAL `W_1<=0.5` transport    budget — capping the sample's two largest points at `T*=0.75` (found by solving    `mean_excess(X,T*)=0.5`, giving `{0,0.75,0.75}`) — achieves `E[phi_f]=0.29573`, which    is SMALLER than the naive formula's claimed infimum `0.18463` is supposed to be the    INFIMUM (smallest achievable value) — a direct contradiction, since `0.18463` is    claimed to be the smallest reachable value yet a valid, budget-respecting reallocation    reaches something even smaller-looking-larger... concretely: the naive formula predicts    the infimum is `0.185`, but an explicit, valid competitor distribution within the SAME    ball achieves `0.296`, and — checked directly below — the TRUE infimum is `0.296`, i.e.    the naive formula UNDER-shoots the true worst case by claiming a value the adversary    cannot actually achieve within the stated budget.~~
+   **Rewritten 2026-09-25 (the original wording of this item was garbled, struck through above).** Take `P_hat` uniform on `{0,1,2}`,
+   `delta=0.5`, `f=0.5`. The naive formula gives `E_P_hat[phi_f]-delta = 0.68477-0.5 = 0.18463`. Censoring the sample's two largest
+   points at `T*=0.75` (found by solving `mean_excess(X,T*)=0.5`, giving `{0,0.75,0.75}`) is a feasible move within the same
+   `W_1<=0.5` budget and achieves `E[phi_f]=0.29573`; the true infimum is `0.296` (LP). So the naive value is a **valid but loose lower
+   bound**, `0.111` below the infimum: it claims a worst case the adversary cannot reach within the stated budget. It is not an
+   incorrect certificate: `phi_f` is 1-Lipschitz, hence `E_Q[phi] >= E_P_hat[phi]-delta` for every `Q` in the ball (checked against
+   200,000 random feasible perturbations, all `>= 0.2975`). What is wrong is the claim that it equals the infimum.
 2. **An independent brute-force finite-grid optimal-transport LP**
    (`brute_force_transport_extremum`, `scipy.optimize.linprog`, `self_check()` §2 in the
    code): confirms the TRUE infimum on this exact example is `0.296026`, matching the
    corrected formula (`0.295816`, diff `2.1e-4`) and confirming the naive formula
-   (`0.184632`) is wrong by `0.111` — large, not a rounding issue.
+   (`0.184632`) is loose by `0.111` (CLARIFIED 2026-09-25: too low, i.e. a valid but non-tight lower bound, not an invalid one) — large, not a rounding issue.
 
-**Why it's wrong (the actual mechanism, not just "it failed a test").** The general
+**Why it's not tight (the actual mechanism, not just "it failed a test"; heading changed from "Why it's wrong" on 2026-09-25).** The general
 duality argument used for CVaR required checking that `lambda < Lip(phi)` makes the dual
 candidate `+infinity` (forcing `lambda=Lip` to be optimal). For Kelly's `phi_f`, this
 check FAILS: `phi_f` is bounded BELOW by `log(1-f)` (a spot price can't go negative, so a
@@ -267,7 +290,7 @@ process that actually caught §3.1's bug)
 | check | result |
 |---|---|
 | CVaR closed form vs. brute-force transport LP (3 `(f,alpha,delta)` configs) | matches to `<0.16%` relative error on all 3 (after fixing an under-sized LP search grid that itself first produced a spurious `4.8%` "mismatch" — the grid needed to reach `delta/min(weight)`, not just `3*delta`, past a source atom; documented in the code rather than silently widened) |
-| DRO-Kelly corrected formula vs. naive formula vs. brute-force LP (3-atom example) | corrected matches LP to `2.1e-4` absolute; naive is off by `0.111` (confirmed visibly, discriminatingly wrong) |
+| DRO-Kelly corrected formula vs. naive formula vs. brute-force LP (3-atom example) | corrected matches LP to `2.1e-4` absolute; naive is off by `0.111` (confirmed visibly loose: CLARIFIED 2026-09-25, a valid lower bound that is not tight, still a discriminating check) |
 | DRO-Kelly corrected formula, second 8-atom example, 3 `(f,delta)` configs | matches LP to `<6e-4` absolute in all 3 |
 | `solve_T_star` inverts `mean_excess` | exact to `<1e-6` on 20 random cases |
 
@@ -304,10 +327,17 @@ values, for a law with EXACT population mean `E[X]=0` — this is the naive-Kell
 overfitting-to-sample-noise pathology, not a bug: since the true edge is exactly zero, the
 sign of the finite-sample mean is genuinely 50/50 noise, and plain Kelly's constrained
 optimum saturates at the upper bound (`~0.999`) when that noise happens to look favorable
-and the lower bound (`~0.0001`) when it doesn't — averaging to `~0.50` — while DRO-Kelly
-correctly and consistently recovers something close to the TRUE answer (bet ~nothing) in
-both cases, regardless of which way the sample noise fell. A concrete, synthetic preview of
+and the lower bound (`~0.0001`) when it doesn't — averaging to `~0.50` — while ~~DRO-Kelly correctly and consistently recovers something close to the TRUE answer (bet ~nothing) in
+both cases, regardless of which way the sample noise fell.~~ [RETRACTED 2026-09-25, see the note below] A concrete, synthetic preview of
 exactly the same phenomenon found on real data in §5.4.
+
+> **RETRACTED 2026-09-25 (referee finding 4 and the author's check).** The struck sentence above, that DRO-Kelly "correctly and
+> consistently recovers something close to the TRUE answer (bet ~nothing)", is withdrawn on two grounds. (1) For this synthetic
+> law the true Kelly answer is not "bet nothing": section 3.5 of this same note shows the true growth `E[phi_f(X)]` is positive and
+> increasing in `f` (0.023 at `f = 0.001` up to 0.353 at `f = 0.5`) because `E[e^X] = infinity`. (2) The rule returns the search floor
+> for most small genuine edges: with the same law plus a genuine drift `mu`, the median DRO-Kelly fraction is 0.0001 for `mu` up to
+> 0.05, 0.16 at `mu = 0.2` and 0.50 at `mu = 0.5` (Theorem-D radius about 0.6; `results/p20_referee_round_dro_kelly_and_minor.json`).
+> The coverage of the certified lower bound, which is what this experiment tests, stands.
 
 ### 5.3 Boundary sweep across the true tail index (Student-t, `K1=K2=1500,k=80,beta=0.10,
 n=400` reps per `nu`, `cvar_level=0.05, risk_budget=0.05`)
@@ -355,8 +385,25 @@ whenever the objective is monotonically decreasing over the whole search range, 
 data-independent hardcoded answer; it reproduces the SAME float precisely because the true
 optimum genuinely sits at the search floor in every one of these cases.)
 
+> **CORRECTED 2026-09-25 (referee finding 3, author-recomputed).** The four XAUUSD rows above include the 24/7 flat MT5 filler (32%
+> of hourly and 34% of 1-minute returns are exact zeros; the daily series includes filler weekend days). The `n` column is the
+> series length; the estimation window was the last `min(n, 8000)` observations (`K1 = K2 <= 4000`), so for the 1-minute row that is
+> about 5.5 calendar days and the "(full)" labels overstate the data used. The same code path re-run on filler-free returns
+> (BTCUSDT rows unaffected):
+>
+> | series (window used, old / filler-free) | radius r | alpha_hill (alpha_L) | CVaR-DRO f* @1% / 2% / 5% | DRO-Kelly f* (both) | r / log E[exp X] |
+> |---|---|---|---|---|---|
+> | XAUUSD 1-min (last 8000 bars: 2026-06-18..06-23 / 8000 real bars 06-16..06-23) | 9.45e-5 to 1.01e-4 | 2.71 (2.39) to 2.37 (2.10) | 1.0/1.0/1.0 to 1.0/1.0/1.0 (capped) | floor | log E[exp X] < 0 |
+> | XAUUSD hourly (last 8000 h: 2025-07-25.. / 2025-02-13..2026-06-23) | 1.18e-3 to 1.26e-3 | 2.57 (2.27) to 2.83 (2.50) | 0.302/0.604/1.0 to 0.283/0.565/1.0 | floor | 39x to 26x |
+> | XAUUSD daily (all 2348 days / 2006 real days) | 3.44e-3 to 3.88e-3 | 3.36 (2.66) to 3.36 (2.60) | 0.105/0.211/0.526 to 0.095/0.189/0.474 | floor (plain Kelly 0.999) | 7.4x to 7.1x |
+> | XAUUSD hourly COVID (1656 h / 1126 real h) | 9.21e-4 to 1.29e-3 | 2.64 (1.99) to 2.50 (1.76) | 0.424/0.847/1.0 to 0.314/0.629/1.0 | floor | 22x to 20x |
+>
+> The published range "roughly 8%-85%" becomes **roughly 8%-63%** (uncapped rows). XAUUSD's COVID-window `kappa` at the 2% budget is
+> 0.0318 filler-free versus 0.0354 for the 8000-hour window (was 0.024 versus 0.033), so the "slightly counter-intuitive" observation
+> below weakens but does not reverse. Source: `results/p20_referee_round_real_data_filler.json`.
+
 **Reading the CVaR-DRO column (the practically usable one): sane, differentiated, real
-sizing recommendations.** Position sizes span roughly 8%-85% of capital across the tested
+sizing recommendations.** Position sizes span roughly ~~8%-85%~~ 8%-63% [CORRECTED 2026-09-25, filler removed] of capital across the tested
 risk budgets, assets, and periods (excluding the 1-minute row, discussed below) — not
 collapsed near 0 or 1, directly answering the task's own sanity-check ask. Two genuine,
 data-driven patterns worth noting: (1) at 1-minute granularity, even the tightest tested
@@ -377,23 +424,31 @@ that gold was "safer" during COVID in any general sense — exactly the kind of 
 -dependent behavior the applied bridge's own crisis-window robustness work (§3.3 there)
 already flagged as a live methodological subtlety for short, cherry-picked crisis samples.
 
-**Reading the DRO-Kelly column: a genuine null result, independently cross-validating this
-project's own prior conclusions.** In every one of the 6 tested real series, the certified
+**Reading the DRO-Kelly column: a null result that is FORCED by the radius (CORRECTED
+2026-09-25: this heading said "independently cross-validating this project's own prior conclusions", which is retracted).** In every one of the 6 tested real series, the certified
 worst-case log-growth AT DRO-Kelly's own optimal fraction is negative (though tiny in
 magnitude, `-1e-7` to `-5e-7`) — meaning the mathematically honest verdict is "no long
 fraction is certifiably profitable in the worst case, at this calibration window's Theorem-D
 radius, for any of these 6 real series." This is not a failure of the method; it is the
-correct, provably-derived answer for these specific inputs, and it independently
+correct, provably-derived answer for these specific inputs, ~~and it independently
 reconfirms — via a completely different mathematical route (Wasserstein-DRO Kelly under a
 rigorously certified, finite-sample radius) — this project's own much larger prior body of
 "no demonstrated directional edge" findings (the FX universe sweep, the actor-veto null
-result, the HFM cost-basis sweeps; see project MEMORY). The `dro_kelly_guaranteed_growth
+result, the HFM cost-basis sweeps; see project MEMORY).~~
+**RETRACTED 2026-09-25 (referee finding 4, author-verified):** the certified zero is forced, not informative. Translating every
+sample point down by `r` costs exactly `r` (a feasible move), so the worst-case growth is at most `E_P_hat[phi_f(X - r)]`, which is
+negative for every `f > 0` whenever `r >= log E_P_hat[e^X]`; here `r` is 7x to 39x that quantity on every positive-mean series recomputed (and
+`log E[e^X]` is negative on the rest; the BTC COVID row was not recomputed). A power test with a KNOWN genuine drift (Student-t(4) returns, hourly sigma 2.33e-3, actual
+Theorem-D radius about 5e-4) shows no certified positive bet for any hourly drift up to 3e-4 (annualised Sharpe about 12) and a
+certified bet only once the drift is at least about `r` (1e-3, Sharpe about 40). So this column says nothing about whether an edge
+exists; the project's no-edge conclusions rest on their other evidence only. The `dro_kelly_guaranteed_growth
 _at_plain_kelly_f` column makes the practical stakes of the difference concrete: in the 3
 cases where plain Kelly recommended near-max leverage (`f*~0.999`), DRO-Kelly's own
 worst-case analysis certifies that following it carries a GUARANTEED-at-least-this-bad
 downside within the certified ambiguity ball (`-2.8e-3` to `-4.8e-3` per period) — a
 directly quantified illustration of the exact overfitting-to-a-lucky-sample danger that
-motivated building a robust version in the first place.
+motivated building a robust version in the first place. (CLARIFIED 2026-09-25: the negative worst-case growth at plain Kelly's `f` is
+likewise a consequence of the radius size, so this is a qualitative illustration only.)
 
 **A scope caveat on every row of this table, stated plainly and not new math — a
 previously-scoped-out limitation of Theorem D itself, now made explicit exactly where a
@@ -504,9 +559,9 @@ fact, but a narrower one than "certified coverage on real data," which remains o
 DRO-Kelly: also a genuine, now-correctly-derived
 result (after catching and fixing a real error in this attempt's own first pass), but its
 practical usefulness AS A SIZING TOOL is limited by its own honest verdict on every real
-series tested: bet approximately nothing. That verdict is itself a valuable, independently
+series tested: bet approximately nothing. ~~That verdict is itself a valuable, independently
 -derived cross-check of this project's much larger prior "no demonstrated edge" evidence
-base, but it means DRO-Kelly does not (on this evidence) provide differentiated,
+base, but it means~~ [CORRECTED 2026-09-25 -- RETRACTED as a cross-check; the verdict is forced by the radius, see 5.4] It means DRO-Kelly does not (on this evidence) provide differentiated,
 actionable sizing guidance the way CVaR-DRO sizing does.
 
 **On the paper-trading question, stated explicitly per the task's own instruction (a
@@ -518,8 +573,8 @@ on an underlying trading decision, not a substitute for one — it answers "how 
 not "whether." This project's own standing, repeatedly-confirmed conclusion across many
 independent lines of evidence (FX universe sweep, actor-veto null result, HFM cost-basis
 sweeps — see project MEMORY) is that no demonstrated directional edge currently exists in
-the tested instruments, and DRO-Kelly's own real-data verdict here (§5.4) is an independent
-restatement of exactly that conclusion. So: the sizing machinery built this round is real
+the tested instruments, ~~and DRO-Kelly's own real-data verdict here (§5.4) is an independent
+restatement of exactly that conclusion.~~ [CORRECTED 2026-09-25 -- RETRACTED: DRO-Kelly's verdict is forced by the radius and restates nothing.] So: the sizing machinery built this round is real
 and usable, but a paper-trading build combining it with an actual directional signal would
 still need that signal's own edge to be genuinely demonstrated first — which, per this
 project's current standing findings, it is not. Whether to pursue that separately (a signal
@@ -534,6 +589,9 @@ orchestrating session to make explicitly.
 cd research/problem20_heavy_tailed_dro_radius
 python p20_attempt3_robust_sizing_rule.py    # self-checks (4) + experiments 1-4, ~2 min
 ```
+
+Referee-round scripts (2026-09-25): `p20_referee_round_real_data_filler.py` (filler-free XAUUSD rows above) and
+`p20_referee_round_dro_kelly_and_minor.py` (DRO-Kelly power tests, the naive-Kelly check); see the attempt-4 note for details.
 
 Output: `results/p20_attempt3_robust_sizing_rule.json`. Depends on `numpy`, `scipy`
 (`scipy.optimize`, including `scipy.optimize.linprog` for the brute-force LP self-checks),

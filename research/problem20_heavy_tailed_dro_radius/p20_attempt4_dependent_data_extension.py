@@ -174,11 +174,19 @@ def naive_and_corrected_radius(x1, x2, k, beta, fixed_lag=None):
 # =============================================================================
 
 def simulate_garch11_t(n, omega, a_arch, b_garch, nu, rng, burn_in=1000):
-    """Standard GARCH(1,1) with standardized (unit-variance) Student-t(nu)
-    innovations -- the classical volatility-clustering model for financial
-    returns (distinct in kind from problem 11's Hawkes/jump-process framing:
-    GARCH clusters the SCALE of a continuous-state process, not point-process
-    arrival times)."""
+    """GARCH(1,1) with Student-t(nu) innovations rescaled by their INTER-QUARTILE RANGE --
+    the classical volatility-clustering model for financial returns (distinct in kind from
+    problem 11's Hawkes/jump-process framing: GARCH clusters the SCALE of a continuous-state
+    process, not point-process arrival times).
+
+    CORRECTION 2026-09-25 (independent referee, finding 2; numbers in
+    p20_referee_round_garch_control.py): this docstring originally said "standardized
+    (unit-variance)" innovations.  That was WRONG: z = t_nu / IQR has Var(z) = [nu/(nu-2)]/IQR^2,
+    which is 2.03 (not 1) at nu=2.5 (IQR = 1.570).  The true persistence is therefore
+    a*E[z^2] + b = 0.12*2.03 + 0.85 = 1.09 > 1, NOT a + b = 0.97: the process has INFINITE
+    variance, is strictly stationary (E log(a z^2+b) = -0.037 < 0), and its stationary marginal
+    has tail index kappa = 1.19 (root of E[(a z^2+b)^(kappa/2)] = 1).  Behaviour of the code is
+    unchanged (only this description was wrong); all published numbers stand as computed."""
     n_total = n + burn_in
     h = np.empty(n_total)
     x = np.empty(n_total)
@@ -498,7 +506,13 @@ def garch_repeated_reference_average(omega, a_arch, b_garch, nu, K1, K2, k, beta
     settle into a clean, monotonically-narrowing sequence as ref_n grew (it moved into a noisy
     band roughly 0.60-0.75 from 1M to 10M points, not a single stable value) -- i.e. even a
     single 10,000,000-point reference realization is still a noisy proxy for the true law for
-    this specific, extremely heavy-tailed configuration. This function reports the honest fix:
+    this specific, extremely heavy-tailed configuration.
+    CONVENTION NOTE 2026-09-25 (referee round): in the loop below the NAIVE coverage counts a
+    vacuous (infinite) radius as covered (cov_naive += int(w1 <= inf)) and divides by n_reps, i.e. it
+    is the UNCONDITIONAL convention (the one Theorem D's guarantee is literally about), whereas the
+    CORRECTED coverage is computed AMONG FINITE radii only.  The two published headline numbers
+    (0.628 and 0.783) therefore use different conventions; the same-convention comparison is in
+    p20_referee_round_garch_control.py.  This function reports the honest fix:
     build `n_repeats` INDEPENDENT reference laws at a fixed, large `ref_n`, holding the SAME
     fixed-seed test replications used above, and report the mean +/- std of coverage across
     those independent reference builds -- the reference-noise-aware headline number, not a
@@ -717,6 +731,12 @@ def real_data_case(x_all, label, k=100, beta=BETA, cvar_alpha=0.05, risk_budgets
 
 
 def load_xauusd_hourly():
+    # CORRECTION 2026-09-25 (referee finding 3): resample(...).last().dropna() does NOT remove the MT5
+    # 24/7 flat filler rows -- filler rows are real rows with a flat price, so no hour is empty; 32.4% of
+    # these hourly rows have no real tick and ~32.5% of the hourly log returns are exactly zero.  The
+    # published XAUUSD numbers in the note were computed on this filler-contaminated series; the
+    # filler-free recomputation is in p20_referee_round_real_data_filler.py.  Left as-is so the published
+    # numbers stay reproducible.
     df = load_fx_gold(os.path.join(XAUUSD_SYSTEM_DIR, "bars_2020_2026.csv"))
     s = df.set_index("datetime")["close"].resample("1h").last().dropna()
     return log_returns(s)
@@ -781,6 +801,10 @@ def main():
     # persistence 0.97 (a_arch+b_garch) is the first configuration found where naive coverage
     # genuinely falls below the 90% target -- used here, not cherry-picked further beyond
     # confirming it reproduces on a fresh seed.
+    # CORRECTION 2026-09-25: "persistence 0.97" (a_arch + b_garch) is NOT the persistence of the
+    # simulated process -- the innovations are IQR-normalised, Var(z)=2.03, true persistence 1.09,
+    # infinite variance, marginal tail index 1.19 (see simulate_garch11_t's docstring).  That is
+    # WHY this configuration is discriminating: it sits at the edge of Theorem D's failure zone.
     GARCH_CFG = dict(omega=0.03, a_arch=0.12, b_garch=0.85, nu=2.5)
 
     # CORRECTION (post-hoc, from independent adversarial verification): the original 400,000-

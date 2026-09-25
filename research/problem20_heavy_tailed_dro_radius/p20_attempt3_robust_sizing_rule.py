@@ -141,6 +141,14 @@ def phi_kelly(f, X):
     # warning surfaced while validating true_kelly_growth_two_sided_pareto against a fresh
     # Monte Carlo sample under alpha=1.5, where a single sampled log return around 30-100+ is
     # possible; without this guard, log1p(f*inf)=inf silently corrupts a sample mean).
+    # CORRECTION 2026-09-25 (referee round, citation check against the primary texts): the sentence
+    # above attributing "R=exp(X)-1 is not globally Lipschitz" to Li 2023 and Sun & Boyd 2018 is
+    # NOT supported.  Li (2023, arXiv 2302.13979) argues for a log-return ball because (i) a ball on
+    # simple returns admits distributions with 1+R.w < 0, outside the domain of log, (ii) the inner
+    # minimisation is then generally unbounded, and (iii) simple returns are not the primary source of
+    # uncertainty; he cites Sun & Boyd (2018) as an EARLIER work that used a simple-return ball (Li's
+    # characterisation; Sun & Boyd's own text has no statement on log versus simple returns).  Neither text
+    # contains the word Lipschitz: that argument is this note's own (correct as mathematics), not a quotation.
     Xc = np.clip(X, -50.0, 50.0)
     return np.log1p(f * np.expm1(Xc))
 
@@ -162,6 +170,12 @@ def mean_excess(X, T):
 def solve_T_star(X, delta):
     """THE CORRECTED CENTRAL STEP OF APPROACH 1 -- documented including the wrong first
     attempt, not just the fix.
+
+    CORRECTION 2026-09-25 (referee round): the "naive" formula below is NOT an incorrect
+    certificate.  phi_kelly is 1-Lipschitz, so E_Q[phi] >= E_hat[phi] - delta holds for EVERY Q in the
+    ball: the naive quantity is a VALID BUT LOOSE lower bound on the infimum.  What is false is the
+    claim that it EQUALS the infimum (it is 0.111 too low on the 3-atom example: 0.1846 vs 0.2958).
+    Read "WRONG" below as "not tight".  No downstream number changes.
 
     WRONG FIRST ATTEMPT (caught before being reported, via a direct hand check -- see
     SELF-CHECK 2 below, which is exactly the check that would have caught this had it been
@@ -601,6 +615,12 @@ def apply_sizing_rules_to_real_series(returns, label, K1, K2, k, beta, cvar_leve
 
 
 def load_real_series():
+    # CORRECTION 2026-09-25 (referee finding 3): the four XAUUSD series built below still contain
+    # the MT5 24/7 flat filler (about 32% of hourly and 34% of 1-minute returns are exact zeros; the
+    # daily series includes filler weekend days).  Published numbers are left reproducible; the
+    # filler-free recomputation is p20_referee_round_real_data_filler.py.  Also: the note's "n" column
+    # is the series length, but main() below uses only the LAST min(n, 8000) observations
+    # (K1=K2<=4000) -- for the 1-minute row that is ~5.5 calendar days.
     series = {}
 
     print("  loading XAUUSD...")

@@ -235,7 +235,14 @@ def eps_dkw(K, beta):
 
 def data_driven_radius(x_split1, x_split2, k, beta):
     """The full attempt-2 construction. beta is split 4 ways (Hill, 2x Clopper-Pearson, DKW).
-    Returns (radius, threshold_T, diagnostics dict)."""
+    Returns (radius, threshold_T, diagnostics dict).
+
+    CAVEAT restated 2026-09-25 (independent referee, finding 5): the exact Hill pivot and the
+    mean-excess identity E[(X-T)_+] = P(X>T)*T/(alpha-1) hold only when the RANDOM threshold T lies at
+    or above the Pareto onset T_0.  P(T < T_0) = P(Bin(K1, q0) <= k), q0 = P(|X| >= T_0), is NOT in the
+    beta budget, so the guarantee is 1 - beta - P(T<T_0) (= 1 - beta when |X| is exactly Pareto from its
+    lower support bound, as in every synthetic law used here).  The Clopper-Pearson and DKW pieces are
+    unconditional.  |X| being exactly Pareto also needs a COMMON alpha on both sides."""
     b = beta / 4.0
     alpha_L, T, alpha_hill = hill_alpha_lower_bound(np.abs(x_split1), k, b)
 

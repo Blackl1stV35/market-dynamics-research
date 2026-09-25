@@ -69,6 +69,26 @@ replaced).
 
 ---
 
+> **Independent referee round (2026-09-25) — findings that touch this note.** Verification status, stated exactly: self-verified, then
+> adversarially verified once same-thread (the box above), then **independently refereed once** (2026-09-25; verdict MATERIAL_ISSUES on
+> the thread as a whole). For this note the referee re-derived, by hand, Theorem A (`W_infty = +infinity`), Theorem B (including the
+> total-variation coupling, the step `3 beta/4 < 1 - beta` which needs `beta < 4/7`, and the known-shape / unknown-scale extension) and
+> Theorem C (the DKW bulk term `2 T* eps`, the tail-integral identities, the deterministic envelope bound, the minimum `c_0 = 0.5^(1/alpha)
+> = 0.7579`, and the optimal `T*_K` with `g(T*)`) and found them sound as stated: **the theorem layer of this note is unchanged.** One minor
+> finding touches the numerics (finding 9). The statement in 5.3 and 6 that the fitted exponent `-0.2997` "matches -0.3 to 3 decimal
+> places" is an **algebraic identity**, not a confirmation: for a law exactly Pareto beyond `x_m <= T*_K`, every term of `r_K(T*_K)`
+> scales as `K^-0.3` in expectation (closed-form expected radius at `K = 500 / 2000 / 8000 / 32000`: 0.7886 / 0.5203 / 0.3433 / 0.2265,
+> simulated 0.7882 / 0.5205 / 0.3434 / 0.2267), so it checks the implementation, not the rate or tightness. The true `W_1` decays like
+> `K^-0.457` here and radius / `W_1` grows from 5.3 to 10.1 across that range; the 100% coverage at the deliberately wrong
+> `c_0 = 0.3` (5.2) shows the additive construction is very conservative. Treatment: 5.3 and 6 are reworded below, with labels.
+>
+> **Not independently checked for this note:** numerical re-runs of experiments 1 to 4 (the author re-checked only the exponent claim,
+> algebraically and from the JSON); Villani Remark 2.19. **Checked by the author this round, not by the referee:** the six-author byline of
+> Long et al. (arXiv API: Kehan Long, Yiqi Zhao, Pol Mestres, Lars Lindemann, Nikolay Atanasov, Jorge Cortes), and the source paper's
+> Lemma 4.6 hypotheses and conclusion, Definition 4.9 and the Section-7 open-problem paragraph against the arXiv PDF text (they match; the
+> formula glyphs did not survive text extraction, so the constant in `r_K(beta)` was not re-checked symbolically). Full list and corrections
+> log: the section "Independent referee round (2026-09-25)" of `attempt4_dependent_data_extension.md`.
+
 ## 0. Verdict, stated first
 
 | question | answer |
@@ -402,7 +422,7 @@ At fixed `T`, the radius keeps shrinking across this range but decelerates towar
 irreducible floor (`≈0.19` envelope term `+ ≈0.06` typical empirical-tail term `≈0.25`, matching
 the algebra) — it does not vanish as `K→∞`. Under the closed-form `T^*_K` schedule it continues
 to shrink at the predicted rate: log-log regression gives an empirical exponent of **−0.2997**
-against the theoretical prediction `-(α_0-1)/(2α_0) = -0.3` — a clean, near-exact match.
+against the theoretical prediction `-(α_0-1)/(2α_0) = -0.3` — a clean, near-exact match. **[CLARIFIED 2026-09-25, referee finding 9: this is an algebraic identity for this law, not an independent confirmation of the rate; see the referee-round box above. The true `W_1` decays like `K^-0.457`, so the certified radius vanishes at a strictly slower rate than the distance it bounds (radius / `W_1` = 5.3, 6.5, 8.0, 10.1 at `K` = 500, 2000, 8000, 32000).]**
 
 ### 5.4 Numerical validation, experiments 3-4 — shape (`α_0`) misspecification, corrected
 
@@ -464,8 +484,8 @@ where it is not.
 **Proven, rigorously, in this note:**
 - **Theorem A**: `W_∞(ℙ̂_K,ℙ)=+∞` almost surely (in fact deterministically) for every unbounded-support ℙ and every K — sharper than "Lemma 4.6 doesn't extend," it is a proof that no radius in the *same metric* can ever be finite-and-valid for unbounded ℙ.
 - **Theorem B**: no measurable, a.s.-finite data-driven radius (paired with any point-estimator) can achieve valid coverage of a tail-sensitive functional uniformly over the class of unbounded-support distributions — including under a *known tail shape but unknown scale*. This is a full, rigorous, self-contained proof (two-point contamination via a total-variation coupling), not a citation of the source paper's own informal claim, though it formalizes exactly that claim.
-- **Theorem C**: given a fully-specified deterministic tail envelope (`α_0,c_0,T` fixed in advance), a finite-sample-certified W_1 radius exists, is proven correct (DKW + exact tail-integral identities + the envelope bound), and is numerically confirmed at 100% empirical coverage against a 90% target whenever the envelope genuinely holds — across correct/tight/misspecified-scale tests, four sample sizes, and mild shape misspecification (`α_data≳1.3` against an assumed `α_0=2.5`). **The sweep in §5.4 also establishes, numerically, exactly where this stops being true**: coverage sits at the 90% target at `α_data=1.2` and collapses (2.4%→0%) by `α_data=1.1-1.05` — a real, mapped boundary of the theorem's own hypothesis, not a contradiction of the proof.
-- **A closed-form vanishing rate** `T^*_K=c_0·ε_K(β)^{-1/α_0}` giving `r_K(β)=O(K^{-(α_0-1)/(2α_0)})`, confirmed numerically to match its predicted exponent to 3 decimal places.
+- **Theorem C**: given a fully-specified deterministic tail envelope (`α_0,c_0,T` fixed in advance), a finite-sample-certified W_1 radius exists, is proven correct (DKW + exact tail-integral identities + the envelope bound), and is numerically confirmed at 100% empirical coverage against a 90% target whenever the envelope genuinely holds [CLARIFIED 2026-09-25: 100% coverage even at the deliberately wrong `c_0 = 0.3` shows conservativeness, not tightness] — across correct/tight/misspecified-scale tests, four sample sizes, and mild shape misspecification (`α_data≳1.3` against an assumed `α_0=2.5`). **The sweep in §5.4 also establishes, numerically, exactly where this stops being true**: coverage sits at the 90% target at `α_data=1.2` and collapses (2.4%→0%) by `α_data=1.1-1.05` — a real, mapped boundary of the theorem's own hypothesis, not a contradiction of the proof.
+- **A closed-form vanishing rate** `T^*_K=c_0·ε_K(β)^{-1/α_0}` giving `r_K(β)=O(K^{-(α_0-1)/(2α_0)})`, confirmed numerically to match its predicted exponent to 3 decimal places. **[CORRECTED 2026-09-25: the match is an algebraic identity / implementation check, not confirmation of the rate or of tightness (see the referee-round box).]**
 
 **Explicitly NOT established / left open:**
 - Theorem C's construction genuinely does not satisfy the task's "without unverifiable tail/moment constants that can't be estimated from data" clause — Theorem B proves this is not fixable within the i.i.d.-single-instance setting, so this is reported as a boundary of the problem, not a shortfall of this attempt.

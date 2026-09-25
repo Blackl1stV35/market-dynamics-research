@@ -199,6 +199,11 @@ def main():
     # empirical exponent from a log-log fit of mean_radius vs K across the optimal-T rows
     logK = np.log(np.array(Ks, dtype=float))
     logR = np.log(np.array([r["mean_radius"] for r in exp2_optimalT]))
+    # NOTE 2026-09-25 (referee round): for a law that is exactly Pareto beyond x_m <= T*_K, EVERY term
+    # of r_K(T*_K) scales exactly as K^{-(alpha0-1)/(2 alpha0)} in expectation (bulk 2T*eps, envelope, and the
+    # expectation of the empirical tail term), so this fitted exponent matches -0.3 by algebra.  It checks
+    # the implementation of the closed form; it is not an independent confirmation of the rate or of
+    # tightness (the true W1 decays like K^-0.457 here, so radius/W1 grows from 5.3 to 10.1 across K).
     empirical_exponent = float(np.polyfit(logK, logR, 1)[0])
     out["optimal_T_radius_rate"] = {
         "predicted_exponent_-(alpha0-1)/(2*alpha0)": predicted_exponent,

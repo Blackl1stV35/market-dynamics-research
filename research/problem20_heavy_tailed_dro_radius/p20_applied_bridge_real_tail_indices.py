@@ -44,7 +44,10 @@ Sat/Sun, see the inline sanity check in this file's __main__ guard). Because fil
 flat (price unchanged), every return derived from two consecutive filler rows is EXACTLY
 ZERO and therefore falls into neither the positive (right-tail/gains) nor the negative
 (left-tail/losses) one-sided array this script feeds to the Hill estimator -- so no special
-filtering is needed for the tail estimation itself; the one non-zero return that spans a
+filtering is needed for the tail estimation itself (SCOPE NOTE 2026-09-25, referee round: this holds for
+the one-sided Hill analysis in THIS file only -- verified bit-for-bit, the strictly positive/negative
+arrays are identical with and without filler.  It does NOT extend to problem-20 attempts 3-4, which feed
+the full array, zeros included, into DKW / Clopper-Pearson / CVaR / Ferro-Segers); the one non-zero return that spans a
 weekend gap (last real Friday tick -> first real Sunday-evening/Monday tick) is a genuine,
 economically real weekend-gap return and is correctly kept.
 
