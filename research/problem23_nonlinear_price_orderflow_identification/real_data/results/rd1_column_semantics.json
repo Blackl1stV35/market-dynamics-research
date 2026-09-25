@@ -1,0 +1,264 @@
+{
+  "BTCUSDT": {
+    "perp_1m": {
+      "dtype_and_first_row": {
+        "open_ms": "2023-01-01 00:00:00",
+        "open": 16537.5,
+        "close": 16538.0,
+        "volume": 170.576,
+        "taker_buy": 103.782,
+        "count": 946.0
+      },
+      "T1_volume_quantiles(min,1%,50%,99%,max)_coin_or_usdt": [
+        0.002,
+        6.191150000000001,
+        82.035,
+        1620.418650000001,
+        28759.902
+      ],
+      "T1_share_volume_x1000_within_1e-6_of_integer": 1.0,
+      "T1_share_takerbuy_x1000_within_1e-6_of_integer": 1.0,
+      "T1_share_volume_x1000_within_1e-6_of_integer_control_volume_x_price": 0.004573332033138373,
+      "T3_avg_trade_size_volume_over_count_quantiles(min,1%,50%,99%,max)": [
+        0.002,
+        0.015667907875270132,
+        0.053777386843326565,
+        0.19082466157341285,
+        0.9601598062953995
+      ],
+      "T3_min_volume_over_count_among_volume_gt0": 0.002,
+      "T3_count_eq_0_rows": 244,
+      "T3_volume_eq_0_and_count_eq_0": 244,
+      "T3_count_is_integer_valued_share": 1.0,
+      "T3_count_quantiles(min,1%,50%,99%,max)": [
+        1.0,
+        196.0,
+        1535.0,
+        16419.0,
+        178425.0
+      ],
+      "T3_corr_log_volume_log_count_among_volume_gt0": 0.8837065928672284,
+      "T2_taker_buy_gt_volume_rows": 0,
+      "T2_taker_buy_over_volume_quantiles(min,1%,5%,50%,95%,99%,max)": [
+        0.00234420171447246,
+        0.09364390241779103,
+        0.18268279685323147,
+        0.49605686965477325,
+        0.8115709790901711,
+        0.9026602571421037,
+        1.0
+      ],
+      "T2_taker_buy_over_volume_mean_volume_weighted": 0.49776048290849984,
+      "T2_taker_buy_over_volume_share_exactly_0_or_1_among_volume_gt0": 5.186947979061328e-07,
+      "T4_open_next_equals_close_prev_share": 0.5236917702326416,
+      "T4_open_next_minus_close_prev_abs_quantiles(50%,90%,99%,max)_price_units": [
+        0.0,
+        0.10000000000582077,
+        0.5,
+        347.90000000000873
+      ],
+      "T4_open_ms_is_multiple_of_60000_share": 1.0,
+      "T4_ohlc_inconsistent_rows(high<max(o,c) or low>min(o,c) or high<low)": 0,
+      "T5_n_clean_rows": 1927905,
+      "T5_corr_signed_flow_vs_same_minute_return": 0.6262027831278629,
+      "T5_corr_signed_flow_vs_NEXT_minute_return": -0.010942594431638461,
+      "T5_spearman_like_share_same_sign": 0.7839945191351119
+    },
+    "bookdepth": {
+      "n_subsample_every_3rd_row": 1256168,
+      "T6_share_bid2_ge_bid1": 1.0,
+      "T6_share_ask2_ge_ask1": 1.0,
+      "T6_median_bid2_over_bid1": 2.022004803236139,
+      "T6_median_ask2_over_ask1": 1.98699999641327,
+      "T7_(bid1/bid1_qty)/perp_close_quantiles(1%,5%,50%,95%,99%)": [
+        0.8633894783255316,
+        0.9938018656890067,
+        0.9953555888132493,
+        0.9965807943408385,
+        0.9977217825204441
+      ],
+      "T7_(ask1/ask1_qty)/perp_close_quantiles(1%,5%,50%,95%,99%)": [
+        0.8714673592417272,
+        1.0029930141860128,
+        1.0044792791005421,
+        1.0057546449641228,
+        1.0068535644387107
+      ],
+      "T7_(bid2/bid1_qty)/perp_close_median_control": 2.012511050606996,
+      "T7_share_within_2pct_of_price_bid1_notional_per_qty": 0.9739549168582546,
+      "T7_share_within_2pct_of_price_ask1_notional_per_qty": 0.9775229109482171,
+      "T8_bid1_qty_quantiles(min,1%,50%,99%,max)_coins": [
+        0.006,
+        1092.53109,
+        2268.6445,
+        6213.855900000002,
+        16101.881
+      ],
+      "T8_bid1_notional_quantiles(min,1%,50%,99%,max)_usd": [
+        589.527,
+        56551538.6521058,
+        133887534.3257,
+        422976949.7443039,
+        1029176098.609
+      ],
+      "rows_with_bid1_notional_below_1e5_usd": 8,
+      "median_total_1pct_depth_coins_by_utc_hour": [
+        4347.449,
+        4345.341,
+        4412.505,
+        4498.1990000000005,
+        4498.1990000000005,
+        4516.9735,
+        4543.128000000001,
+        4545.419,
+        4574.498,
+        4597.9085,
+        4602.942,
+        4606.455,
+        4602.9175,
+        4592.32,
+        4514.791,
+        4498.1990000000005,
+        4527.461,
+        4498.1990000000005,
+        4498.1990000000005,
+        4440.389,
+        4369.7155,
+        4210.013499999999,
+        4230.677,
+        4276.959
+      ]
+    }
+  },
+  "ETHUSDT": {
+    "perp_1m": {
+      "dtype_and_first_row": {
+        "open_ms": "2023-01-01 00:00:00",
+        "open": 1196.1,
+        "close": 1196.03,
+        "volume": 1478.893,
+        "taker_buy": 572.907,
+        "count": 941.0
+      },
+      "T1_volume_quantiles(min,1%,50%,99%,max)_coin_or_usdt": [
+        1.462,
+        108.7201,
+        1279.739,
+        22791.87459999999,
+        523152.827
+      ],
+      "T1_share_volume_x1000_within_1e-6_of_integer": 1.0,
+      "T1_share_takerbuy_x1000_within_1e-6_of_integer": 1.0,
+      "T1_share_volume_x1000_within_1e-6_of_integer_control_volume_x_price": 0.0004346448230845156,
+      "T3_avg_trade_size_volume_over_count_quantiles(min,1%,50%,99%,max)": [
+        0.027024,
+        0.22669421372828732,
+        0.6892174005985464,
+        2.186393879117923,
+        12.184165492957746
+      ],
+      "T3_min_volume_over_count_among_volume_gt0": 0.027024,
+      "T3_count_eq_0_rows": 149,
+      "T3_volume_eq_0_and_count_eq_0": 149,
+      "T3_count_is_integer_valued_share": 1.0,
+      "T3_count_quantiles(min,1%,50%,99%,max)": [
+        3.0,
+        228.0,
+        1875.0,
+        21014.899999999907,
+        256896.0
+      ],
+      "T3_corr_log_volume_log_count_among_volume_gt0": 0.8983640807772806,
+      "T2_taker_buy_gt_volume_rows": 0,
+      "T2_taker_buy_over_volume_quantiles(min,1%,5%,50%,95%,99%,max)": [
+        0.0006524221171097701,
+        0.109059338240228,
+        0.20169110415852515,
+        0.4971467481058777,
+        0.7942989679338153,
+        0.88973252151954,
+        0.9991267332518726
+      ],
+      "T2_taker_buy_over_volume_mean_volume_weighted": 0.4953893346519096,
+      "T2_taker_buy_over_volume_share_exactly_0_or_1_among_volume_gt0": 0.0,
+      "T4_open_next_equals_close_prev_share": 0.521050390553891,
+      "T4_open_next_minus_close_prev_abs_quantiles(50%,90%,99%,max)_price_units": [
+        0.0,
+        0.010000000000218279,
+        0.049999999999954525,
+        15.150000000000091
+      ],
+      "T4_open_ms_is_multiple_of_60000_share": 1.0,
+      "T4_ohlc_inconsistent_rows(high<max(o,c) or low>min(o,c) or high<low)": 0,
+      "T5_n_clean_rows": 1928000,
+      "T5_corr_signed_flow_vs_same_minute_return": 0.632431113288493,
+      "T5_corr_signed_flow_vs_NEXT_minute_return": -0.018385772052204454,
+      "T5_spearman_like_share_same_sign": 0.7625258387180951
+    },
+    "bookdepth": {
+      "n_subsample_every_3rd_row": 1257128,
+      "T6_share_bid2_ge_bid1": 1.0,
+      "T6_share_ask2_ge_ask1": 1.0,
+      "T6_median_bid2_over_bid1": 2.0061613181872433,
+      "T6_median_ask2_over_ask1": 1.9320673724951576,
+      "T7_(bid1/bid1_qty)/perp_close_quantiles(1%,5%,50%,95%,99%)": [
+        0.8562533064248604,
+        0.993986790564997,
+        0.9957027716302995,
+        0.9974476967852904,
+        1.2772112733420498
+      ],
+      "T7_(ask1/ask1_qty)/perp_close_quantiles(1%,5%,50%,95%,99%)": [
+        0.8626907878863377,
+        1.0025145817351684,
+        1.004167651215897,
+        1.005998116851314,
+        1.045325580478116
+      ],
+      "T7_(bid2/bid1_qty)/perp_close_median_control": 1.9908385343840733,
+      "T7_share_within_2pct_of_price_bid1_notional_per_qty": 0.9508896468776449,
+      "T7_share_within_2pct_of_price_ask1_notional_per_qty": 0.9571117658663238,
+      "T8_bid1_qty_quantiles(min,1%,50%,99%,max)_coins": [
+        0.329,
+        105.435,
+        25793.1905,
+        58958.24666999998,
+        152667.289
+      ],
+      "T8_bid1_notional_quantiles(min,1%,50%,99%,max)_usd": [
+        526.4,
+        419382.95975,
+        58353019.13527,
+        173123116.8872198,
+        449888207.07038
+      ],
+      "rows_with_bid1_notional_below_1e5_usd": 440,
+      "median_total_1pct_depth_coins_by_utc_hour": [
+        49874.348,
+        50051.075,
+        50596.308,
+        52645.181,
+        53786.6795,
+        53108.372,
+        53604.922000000006,
+        54885.359,
+        53806.858,
+        54193.0625,
+        55626.141,
+        55219.672,
+        55250.801999999996,
+        54873.513999999996,
+        53281.023,
+        52724.771,
+        53861.864,
+        52179.774000000005,
+        51760.474,
+        50399.152,
+        49427.340500000006,
+        47964.3685,
+        47410.1,
+        48795.257
+      ]
+    }
+  }
+}

@@ -1,0 +1,329 @@
+{
+ "true_b_c": [
+  0.45,
+  0.2
+ ],
+ "reps": 400,
+ "rows": [
+  {
+   "sym": "BTCUSDT",
+   "design": "asia_vs_us2",
+   "eigenvalues_lo_hi": [
+    1.9290152199626724,
+    2.189725674273107
+   ],
+   "n": [
+    642680,
+    642528
+   ],
+   "real_bootstrap_width_b": 0.6774357494304328,
+   "price_shock_ratio=lo,flow_shock_ratio=hi": {
+    "b_hat_2.5_50_97.5": [
+     0.42388649657517474,
+     0.44945783341887025,
+     0.47363252923426086
+    ],
+    "width": 0.049746032659086115,
+    "share_no_stable_solution": 0.0
+   },
+   "price_shock_ratio=hi,flow_shock_ratio=lo": {
+    "b_hat_2.5_50_97.5": [
+     0.4230598377817789,
+     0.4506603035318495,
+     0.4783942161027261
+    ],
+    "width": 0.055334378320947175,
+    "share_no_stable_solution": 0.0
+   },
+   "real_width_over_gaussian_width_(labelling 1)": 13.617884949197032
+  },
+  {
+   "sym": "BTCUSDT",
+   "design": "weekend2",
+   "eigenvalues_lo_hi": [
+    0.4313861614923612,
+    0.4467913313996763
+   ],
+   "n": [
+    1376386,
+    551519
+   ],
+   "real_bootstrap_width_b": 1.450005028946852,
+   "price_shock_ratio=lo,flow_shock_ratio=hi": {
+    "b_hat_2.5_50_97.5": [
+     0.3777900249641863,
+     0.4518752139315212,
+     0.5199940113931981
+    ],
+    "width": 0.14220398642901183,
+    "share_no_stable_solution": 0.0
+   },
+   "price_shock_ratio=hi,flow_shock_ratio=lo": {
+    "b_hat_2.5_50_97.5": [
+     0.37621839668691914,
+     0.44757077355257235,
+     0.5234612282236473
+    ],
+    "width": 0.14724283153672812,
+    "share_no_stable_solution": 0.0
+   },
+   "real_width_over_gaussian_width_(labelling 1)": 10.196655279215355
+  },
+  {
+   "sym": "BTCUSDT",
+   "design": "trailvol_extremes2",
+   "eigenvalues_lo_hi": [
+    6.471187013837185,
+    8.294619494432446
+   ],
+   "n": [
+    653729,
+    625760
+   ],
+   "real_bootstrap_width_b": 0.8269819518884285,
+   "price_shock_ratio=lo,flow_shock_ratio=hi": {
+    "b_hat_2.5_50_97.5": [
+     0.4381162626723275,
+     0.4510359118522384,
+     0.4633625701070155
+    ],
+    "width": 0.025246307434687976,
+    "share_no_stable_solution": 0.0
+   },
+   "price_shock_ratio=hi,flow_shock_ratio=lo": {
+    "b_hat_2.5_50_97.5": [
+     0.43554575706820886,
+     0.45018522098244096,
+     0.4623507849056021
+    ],
+    "width": 0.026805027837393247,
+    "share_no_stable_solution": 0.0
+   },
+   "real_width_over_gaussian_width_(labelling 1)": 32.75655079570845
+  },
+  {
+   "sym": "BTCUSDT",
+   "design": "topofhour2",
+   "eigenvalues_lo_hi": [
+    1.0937820002950935,
+    1.154040859545116
+   ],
+   "n": [
+    674734,
+    96398
+   ],
+   "real_bootstrap_width_b": 1.6765275279030512,
+   "price_shock_ratio=lo,flow_shock_ratio=hi": {
+    "b_hat_2.5_50_97.5": [
+     0.3285153622688131,
+     0.44996506511261036,
+     0.5607654420473643
+    ],
+    "width": 0.23225007977855122,
+    "share_no_stable_solution": 0.0
+   },
+   "price_shock_ratio=hi,flow_shock_ratio=lo": {
+    "b_hat_2.5_50_97.5": [
+     0.32564378291693746,
+     0.448944615879712,
+     0.5549829502720769
+    ],
+    "width": 0.22933916735513943,
+    "share_no_stable_solution": 0.0
+   },
+   "real_width_over_gaussian_width_(labelling 1)": 7.2186305791653895
+  },
+  {
+   "sym": "BTCUSDT",
+   "design": "funding2",
+   "eigenvalues_lo_hi": [
+    0.7642284803868775,
+    0.9196241844595754
+   ],
+   "n": [
+    28117,
+    4015
+   ],
+   "real_bootstrap_width_b": 1.8715617513197302,
+   "price_shock_ratio=lo,flow_shock_ratio=hi": {
+    "b_hat_2.5_50_97.5": [
+     0.27892982172287833,
+     0.45289070178837,
+     0.6123910901135995
+    ],
+    "width": 0.33346126839072115,
+    "share_no_stable_solution": 0.0
+   },
+   "price_shock_ratio=hi,flow_shock_ratio=lo": {
+    "b_hat_2.5_50_97.5": [
+     0.2855463110748322,
+     0.4487301153947424,
+     0.5940156150850499
+    ],
+    "width": 0.30846930401021766,
+    "share_no_stable_solution": 0.0
+   },
+   "real_width_over_gaussian_width_(labelling 1)": 5.612531135480465
+  },
+  {
+   "sym": "ETHUSDT",
+   "design": "asia_vs_us2",
+   "eigenvalues_lo_hi": [
+    1.517672489353259,
+    1.8825660548440748
+   ],
+   "n": [
+    642681,
+    642626
+   ],
+   "real_bootstrap_width_b": 1.028185523162939,
+   "price_shock_ratio=lo,flow_shock_ratio=hi": {
+    "b_hat_2.5_50_97.5": [
+     0.4366648905906096,
+     0.4497832073917628,
+     0.4640123609636617
+    ],
+    "width": 0.02734747037305213,
+    "share_no_stable_solution": 0.0
+   },
+   "price_shock_ratio=hi,flow_shock_ratio=lo": {
+    "b_hat_2.5_50_97.5": [
+     0.4330527701581321,
+     0.4509509584927529,
+     0.46555580745510544
+    ],
+    "width": 0.03250303729697335,
+    "share_no_stable_solution": 0.0
+   },
+   "real_width_over_gaussian_width_(labelling 1)": 37.59709798154131
+  },
+  {
+   "sym": "ETHUSDT",
+   "design": "weekend2",
+   "eigenvalues_lo_hi": [
+    0.5208328870926118,
+    0.621587363016157
+   ],
+   "n": [
+    1376481,
+    551519
+   ],
+   "real_bootstrap_width_b": 0.6347928929342093,
+   "price_shock_ratio=lo,flow_shock_ratio=hi": {
+    "b_hat_2.5_50_97.5": [
+     0.43448254707688444,
+     0.4495386441010536,
+     0.4644344633749625
+    ],
+    "width": 0.029951916298078085,
+    "share_no_stable_solution": 0.0
+   },
+   "price_shock_ratio=hi,flow_shock_ratio=lo": {
+    "b_hat_2.5_50_97.5": [
+     0.43265902913701765,
+     0.4492630611362246,
+     0.4659226365527713
+    ],
+    "width": 0.03326360741575363,
+    "share_no_stable_solution": 0.0
+   },
+   "real_width_over_gaussian_width_(labelling 1)": 21.193732201199488
+  },
+  {
+   "sym": "ETHUSDT",
+   "design": "trailvol_extremes2",
+   "eigenvalues_lo_hi": [
+    4.967059477160908,
+    7.57541250205085
+   ],
+   "n": [
+    651525,
+    632212
+   ],
+   "real_bootstrap_width_b": 0.15870898541255124,
+   "price_shock_ratio=lo,flow_shock_ratio=hi": {
+    "b_hat_2.5_50_97.5": [
+     0.44342135672241434,
+     0.44996069996429566,
+     0.45719476863340974
+    ],
+    "width": 0.013773411910995403,
+    "share_no_stable_solution": 0.0
+   },
+   "price_shock_ratio=hi,flow_shock_ratio=lo": {
+    "b_hat_2.5_50_97.5": [
+     0.44234757423524623,
+     0.44994349376985643,
+     0.45744423993011024
+    ],
+    "width": 0.015096665694864009,
+    "share_no_stable_solution": 0.0
+   },
+   "real_width_over_gaussian_width_(labelling 1)": 11.522851885802735
+  },
+  {
+   "sym": "ETHUSDT",
+   "design": "topofhour2",
+   "eigenvalues_lo_hi": [
+    1.1043485646395625,
+    1.1917216654514204
+   ],
+   "n": [
+    674774,
+    96399
+   ],
+   "real_bootstrap_width_b": 1.7567105760210109,
+   "price_shock_ratio=lo,flow_shock_ratio=hi": {
+    "b_hat_2.5_50_97.5": [
+     0.37145865903421943,
+     0.4482594101222401,
+     0.5360772578419585
+    ],
+    "width": 0.16461859880773905,
+    "share_no_stable_solution": 0.0
+   },
+   "price_shock_ratio=hi,flow_shock_ratio=lo": {
+    "b_hat_2.5_50_97.5": [
+     0.367681609959535,
+     0.4488240637993865,
+     0.5347206812970136
+    ],
+    "width": 0.16703907133747853,
+    "share_no_stable_solution": 0.0
+   },
+   "real_width_over_gaussian_width_(labelling 1)": 10.671397938896954
+  },
+  {
+   "sym": "ETHUSDT",
+   "design": "funding2",
+   "eigenvalues_lo_hi": [
+    0.7232170323829885,
+    0.7596746172956115
+   ],
+   "n": [
+    28117,
+    4016
+   ],
+   "real_bootstrap_width_b": 1.5440185639533577,
+   "price_shock_ratio=lo,flow_shock_ratio=hi": {
+    "b_hat_2.5_50_97.5": [
+     -0.6147148246375861,
+     0.42286586064546183,
+     0.9663436980489928
+    ],
+    "width": 1.581058522686579,
+    "share_no_stable_solution": 0.0
+   },
+   "price_shock_ratio=hi,flow_shock_ratio=lo": {
+    "b_hat_2.5_50_97.5": [
+     -0.551212442619653,
+     0.4317118377280541,
+     0.9732314680589441
+    ],
+    "width": 1.5244439106785972,
+    "share_no_stable_solution": 0.0
+   },
+   "real_width_over_gaussian_width_(labelling 1)": 0.976572683299362
+  }
+ ]
+}
