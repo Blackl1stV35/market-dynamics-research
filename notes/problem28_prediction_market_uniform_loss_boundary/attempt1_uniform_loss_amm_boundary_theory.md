@@ -1,0 +1,363 @@
+# Problem 28, attempt 1: the uniform-loss prediction-market AMM (Moallemi-Robinson-Zhu) -- what is true about Theorem 10, and the 1-D classification
+
+Branch `attempts/problem28-prediction-market-uniform-loss-boundary` (from `survey/area12-frontier-financial-paradigms`, survey rank 1).
+Date 2026-09-25. Code and JSON: `research/problem28_prediction_market_uniform_loss_boundary/`.
+Pure math. No data (see section 9). No trading claim of any kind.
+
+STATUS OF THIS NOTE: written by the author of the results; two adversarial rounds by the same author are recorded in section 7. It has NOT been
+refereed. Earlier problems in this programme had material errors found by independent referees after the authors' own multi-round checks
+(ledger `docs/ledger-problems-20-27`), so every weak step is flagged inline with `[WEAK]` and collected in section 8.
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+## 0. Verdict in one page
+
+Source: C. C. Moallemi, D. Robinson, B. Zhu, "Uniform-Loss Automated Market Making for Prediction Markets", arXiv:2607.17428v2 (23 Jul 2026)
+(byline and id checked through the arXiv API, section 1). For a volatility profile `G` the uniformity problem is
+`G^2 V'' + b V = 0`, `V(0)=V(1)=0`, `V>0` (their Definition 9); their Theorem 10 says `sup_p(-G^2 V''/V) >= b` for every admissible `V`, with equality iff `V`
+is a multiple of the eigenfunction; Theorem 11 says a pair `(b,V)` exists.
+
+1. **The survey's premise is right, and it is stronger than the survey said.** Theorem 10 as printed is false for the paper's own logistic example
+   `G = p(1-p)` (and for their Gaussian-score and most-exciting-game examples), by an exact elementary family, `V_a = p^a (1-p)^(1-a)`, `0<a<1`, which
+   satisfies `G^2 V_a'' = -a(1-a) V_a` *exactly* and lies in the printed class of competitors (it is even concave, and is the pool value of the weighted geometric-mean pool `x^a y^(1-a)`, a valid AMM under the paper's own Assumption 5). The survey's `cosh(kx)/cosh(x/2)`
+   is `V_{1/2-k} + V_{1/2+k}`. Verified in exact rational arithmetic (section 6.1). Independently of any counterexample, the printed Theorem 10 already
+   implies that the eigenvalue is unique, which the authors' own remark after Theorem 11 (a "family of admissible eigenpairs") and their own
+   Theorem 13 (applied to `V_a`) contradict.
+2. **The survey's diagnosis of the proof is right, and there is one more error the survey did not list.** The Appendix B.5 exponent slip is real
+   (`(1 +- sqrt(1+4c))/2` should be `(1 +- sqrt(1-4c))/2`); the B.6 integration by parts fails; and Lemma 16's "critical form, unique ground state" fails for
+   the paper's own most-exciting-game profile (subcritical at the top of the spectrum).
+3. **What is true (proved, section 3).** Let `E_0 = int_0 p/G^2`, `E_1 = int^1 (1-p)/G^2`.
+   * If `E_0, E_1 < inf` (absorbed Brownian motion, Wright-Fisher): Theorem 10 is TRUE on the whole printed class, no energy assumption; the eigenpair is unique.
+   * If `E_0 = inf` or `E_1 = inf` ("Hardy-type" end; covers the logistic, Gaussian-score and most-exciting-game examples): the Dirichlet condition `V(0)=0`
+     is void; the admissible eigenvalues fill exactly `(0, b*]`, `b*` the bottom of the Rayleigh quotient; Theorem 10 is false for every eigenpair;
+     `inf` over the printed class is `0`, not attained; every uniform pool has unbounded reserves, so "finite reserves" cannot be the intended class.
+   * Two repairs make a minimax theorem true: (a) finite Dirichlet energy: `rho(V) >= b*`, equality iff `V` is the `H^1_0` ground state, which exists iff
+     `b*` is attained (Gaussian score: yes, `b*=1`, `V = phi(Phi^-1(p))`; logistic and most-exciting game: no); (b) domination by a ground state: if `phi`
+     is principal at both ends then `rho(V) >= b*` on `{V/phi bounded}` with equality iff `V = c phi` (the CPMM is the exact minimiser of the logistic profile in
+     `{V <= C sqrt(p(1-p))}`). The two classes give two different verdicts for the logistic profile (not attained versus attained), and nothing in the paper says which is meant.
+4. **K outcomes: partial.** (i) A K>=3-outcome win-martingale cannot live on a `C^2` curve, so the survey's item (iv) ("ordered buckets reduce to a 1-D
+   Sturm-Liouville problem") is false as stated; (ii) for Gaussian ladders the uniformity equation on the reachable surface is a *heat equation* (Widder cone), with
+   the concrete concave uniform pools `sum_j m_j phi(Phi^-1(p_1+...+p_j))`, `m_j>0`; (iii) for neutral Wright-Fisher `A = diag(p) - pp^T`,
+   `V = sum c_ij p_i p_j` are uniform with `b=2` (concavity cone explicit), so uniqueness up to scale FAILS for K>=3 unless exchangeability is imposed; for K=3 these are ALL the concave `C^2(closed triangle)` uniform pools and `b=2` is forced (Theorem K3', elementary barrier proof);
+   `rho >= 2` holds for concave `C^2(closed simplex)` pools with a nonzero edge trace, by reduction to the edges. K>=4 and everything for Hardy-type K-outcome diffusions: open.
+
+Nothing here touches the paper's Theorems 13, 14, Corollaries 12, 15 or Proposition 8: their proofs use only that `V` is bounded, continuous, `C^2` and solves the ODE.
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+## 1. Sources and citation integrity
+
+| item | how checked | result |
+|---|---|---|
+| arXiv:2607.17428 | arXiv API (`export.arxiv.org/api/query?id_list=...`); `api_2607.17428.xml` | "Uniform-Loss Automated Market Making for Prediction Markets", Ciamac C. Moallemi, Dan Robinson, Brian Zhu; v1 2026-07-19, v2 2026-07-23; no journal ref. `arxiv.org/abs/2607.17428v3` returns 404 (no v3 as of 2026-09-25). |
+| theorem statements | v2 PDF text (`pdftotext`) AND v2 HTML with LaTeX alt-text (`source/p_v2.txt`, `source/p_v2_html.txt`); SHA-256 of the raw downloads in `source/SHA256_raw_downloads.txt` | Definition 9, Theorems 10, 11, 13, 14, Lemma 16 and appendices B.5, B.6 read directly. The PDF text loses the glyphs `>=` and `sqrt`; the HTML alt-text restores them (Theorem 10 reads `\sup ... \geq \beta`; Lemma 16 exponents read `p^{(1\pm\sqrt{1+4c})/2}`; most-exciting-game `V = \sqrt{\sin(\pi p)}[\mathcal P_{-1/2}(\cos\pi p)+\mathcal P_{-1/2}(-\cos\pi p)]`). |
+| Paradigm blog "pm-AMM" (Moallemi, Robinson, 2024-11-05) | fetched (`source/paradigm_pmamm.txt`), read for the Gaussian-score example only | derives `V = phi(Phi^-1(p))` for `b=1`; no classification of other `b`. Not read beyond the introduction and derivation summary. |
+| adjacent papers | arXiv API bylines | 2609.20017 (Zang, Andrade, Nakajima), 2609.14038 (Chen et al.), 2608.12291 and 2607.20373 (Campbell, Engelund), 2607.12365 (Brigo, Vrins), 1110.0032 (Epstein, Mazzeo), 1508.01482 (Epstein, Wilkening), 2412.01995 (Backhoff, Wang, Zhang), 2305.14037 (Backhoff-Veraguas, Beiglboeck), 2404.19672 (Backhoff-Veraguas, Zhang), 2208.06046v6 (Milionis, Moallemi, Roughgarden, Zhang): bylines match the survey. None was read at theorem level except as stated in the survey. |
+| follow-up search | arXiv API keyword queries: `"pm-AMM"`, `"uniform LVR"`, `"uniform AMM"`, `"win-martingale" AND "market maker"`, `"prediction market" AND "loss-versus-rebalancing"`, `"Kimura" AND "prediction market"` | only 2607.17428 itself is returned; no follow-up, erratum or multi-outcome uniform-LVR paper found. Not exhaustive (SSRN, journals not searched). |
+| Widder (1944), Pinchover (1990), Devyver-Fraas-Pinchover (2014), Zettl (2005), Hartman (ODE) | Crossref bibliographic queries | Confirmed as bibliographic items: D. V. Widder, "Positive Temperatures on an Infinite Rod", Trans. AMS, 1944 (DOI 10.2307/1990141); Y. Pinchover, "On criticality and ground states of second order elliptic equations, II", J. Differential Equations, 1990 (DOI 10.1016/0022-0396(90)90007-C); B. Devyver, M. Fraas, Y. Pinchover, "Optimal Hardy weight for second-order elliptic operator: An answer to a problem of Agmon", J. Funct. Anal., 2014 (DOI 10.1016/j.jfa.2014.01.017); A. Zettl, "Sturm-Liouville Theory", Math. Surveys and Monographs 121 (DOI 10.1090/surv/121; Crossref dates the online edition 2010, the paper cites 2005). Hartman's book was found only through two SIAM Review reviews (1965, 1975), not the book record. **Theorem contents were NOT re-read from any of these sources**; they are used as black boxes only where flagged (BB1-BB4, section 2.3) and theorem numbers are deliberately not quoted. |
+
+What I could not check: the Paradigm post beyond its text; anything behind a paywall; whether the authors have circulated a corrected version off arXiv.
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+## 2. Setting, assumptions added, black boxes
+
+### 2.1 Notation
+`w = 1/G^2`, `q = 1-p`. Equation `(E_b)`: `V'' + b w V = 0` on `(0,1)`. `rho(V) = sup_p (-G^2 V''/V) in (0, inf]` (`> 0` for every admissible `V`: `rho <= 0` would make `V` convex,
+positive, zero at both ends). `E_0 = int_0^{1/2} p w dp`, `E_1 = int_{1/2}^1 (1-p) w dp`, each in `(0, inf]`.
+`b* = inf { int phi'^2 / int w phi^2 : phi in C_c^inf(0,1)\{0} }`. Classes:
+`A_all = {V in C[0,1] cap C^2(0,1): V(0)=V(1)=0, V>0}` (printed in Theorem 10); `A_E = A_all cap {int V'^2 < inf}` (`= H^1_0 cap C^2`, positive).
+The paper's `b` is free in Definition 9 (an "eigenpair problem in `(b,V)`"). `b > 0` is forced by the definition itself.
+
+### 2.2 Assumptions I add (all of them)
+* (A1) `G` satisfies the paper's Assumption 3 (i)-(iii). I use it only through: `w` continuous and positive on `(0,1)`, and `p^2 w`, `(1-p)^2 w` bounded near the respective ends
+  (so Hardy's inequality applies). Local Lipschitz continuity is not used.
+* (A2) The admissible classes `A_E` (finite energy) and `A_dom(phi) = {V in A_all : V/phi bounded}` are MY definitions; the paper states neither.
+* (A3) Hypothesis (H), used only in Theorem 3(c): there is a positive solution `psi` of `(E_{b*})` vanishing at both ends with `int psi^{2d} psi'^2 < inf` for some `d > 0`.
+* (A4) K outcomes: the K-token pool value `V(p)`, its LVR `-tr(A Hess V)/(2h^2)` and "uniform" `-tr(A Hess V) = b V` are MY definitions, transported from the binary case by Ito's formula.
+  The paper has no multi-outcome theory (its own conclusion lists it as future work).
+
+### 2.3 Black boxes (not re-proved here)
+* BB1 Hardy's inequality `int_0^1 f^2/p^2 <= 4 int f'^2` for `f(0)=0`; compact embedding `H^1_0 -> L^2(w)` when `E_0, E_1 < inf`; existence of a Rayleigh minimiser by compactness.
+* BB2 Standard nonoscillation / principal-solution facts (Hartman, ODE, ch. XI) appear ONLY in the *remark* that the positive cone of `(E_b)`, `b<b*`, is exactly the cone spanned by the two principal
+  solutions. Nothing else in the theorems depends on it (the 2-dimensionality needed in Theorem 1 is proved directly, section 3.4).
+* BB3 Widder's representation of positive solutions of the heat equation on a strip (section 4.2 only).
+* BB4 Parabolic-cylinder and Ferrers/Legendre special-function facts: used only for explicit formulas, each verified numerically at 60 digits (script 02), not proved.
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+## 3. Premise check of the source paper, then the theory
+
+### 3.1 What the paper states, quoted from the v2 text
+* Definition 9: "the eigenpair problem in `(b,V)` such that `G(p)^2 V''(p) + b V(p) = 0`, for all `p in (0,1)`, with endpoint and interior conditions `V(0) = V(1) = 0`, `V(p) > 0`."
+* Theorem 10 (Minimax optimality of uniform LVR): "Let `G` satisfy Assumption 3 and let `(b, V*)` solve the uniformity BVP. For any `V in C([0,1]) cap C^2((0,1))` with `V(0)=V(1)=0` and `V(p)>0` for `p in (0,1)`,
+  `sup_p (-V''(p) G(p)^2 / V(p)) >= b`, with equality if and only if `V` is a positive multiple of `V*`."
+* Theorem 11: existence of `(b,V)`, `b>0`, `V` continuous, concave, unimodal; "The theorem asserts existence, not uniqueness, of a solution; some volatility profiles can have a family of admissible eigenpairs.
+  Further regularity conditions on `G` or truncated boundary conditions ... can guarantee uniqueness; we leave these characterizations outside the scope of this paper."
+* Examples: absorbed BM `G=1`, `V=sin(pi p)`, `b=pi^2`; Wright-Fisher `G^2=p(1-p)`, `V=p(1-p)`, `b=2`; logistic `G=p(1-p)`, `V=2 sqrt(p(1-p))`, `b=1/4` (CPMM); Gaussian score `G=phi(Phi^-1(p))`, `V=phi(Phi^-1(p))`, `b=1`;
+  most exciting game `G=sin(pi p)/pi`, `V=sqrt(sin pi p)[P_{-1/2}(cos pi p) + P_{-1/2}(-cos pi p)]`, `b=1/4`.
+
+### 3.2 Findings on the source (each verified; numbers in section 6)
+* **P1 (the printed Theorem 10 is false).** For `G=p(1-p)` and any `a in (0,1)`: `V_a = p^a q^(1-a)` is in `A_all` and concave, and `G^2 V_a'' = -a(1-a) V_a` exactly (proof: for `V = p^a q^b`, `a+b=1`,
+  `G^2 V''/V = a(a-1) q^2 - 2ab pq + b(b-1) p^2 = -ab (p+q)^2 = -ab`). So `rho(V_a) = a(1-a) < 1/4 = b` for the paper's own eigenpair `(1/4, 2 sqrt(pq))`, `a != 1/2`; `inf_{A_all} rho = 0` (`a -> 0`), not attained.
+  Exact rational check: with `p = t^n/(1+t^n)`, `V_{m/n} = t^m/(1+t^n)` is a rational function of `t` and the ratio equals `(m/n)(1-m/n)` identically (`m/n = 3/10`: `21/100`; `1/4`: `3/16`; `1/2`: `1/4`).
+  The survey's family `cosh(kx)/cosh(x/2) = V_{1/2-k} + V_{1/2+k}` (each monomial has ratio `k^2 - 1/4` in the sense `G^2V''/V`), constant ratio `1/4 - k^2`; the survey's `0.16` at `k=0.3` reproduced (60 digits, residual `2e-62`).
+  **Does the printed class exclude the competitors?** No. The class in the statement is only `C[0,1] cap C^2(0,1)`, `V(0)=V(1)=0`, `V>0`. `V_a` satisfies all of it and is concave. Normalisation is irrelevant (`rho` is scale invariant).
+  Integrability and reserves are not in the statement, and are not the intended fix either (P5, P6).
+  **Nor does "admissible pool-value function" (the phrase in the sentence before Theorem 10) exclude them.** By the paper's Proposition 7 the demands of `V_a` are `X = a (q/p)^(1-a)`, `Y = (1-a)(p/q)^a`, so the invariant is the weighted geometric-mean pool
+  `x^a y^(1-a) = a^a (1-a)^(1-a) L` (a Balancer-type weighted pool; `a = 1/2` is the CPMM). It satisfies the paper's Assumption 5: the curvature term `F_y^2 F_xx - 2F_xF_yF_xy + F_x^2F_yy = -a(1-a)/(x^2 y^2) < 0` for `F = a ln x + (1-a) ln y`, `F_x/F_y -> inf` as `x -> 0`, `inf y = inf x = 0` (script 01, block H).
+  The survey's `k = 0.3` competitor is the sum of the 80/20 and 20/80 weighted pools (`a = 0.2, 0.8`, `b = 0.16`). So the competitors are legitimate AMM pool-value functions, not artefacts of a loose class.
+* **P2 (internal inconsistencies).** (i) Theorem 10 as printed implies eigenvalue uniqueness (if `(b_1,V_1)`, `(b_2,V_2)` are eigenpairs then `b_2 = rho(V_2) >= b_1` and symmetrically), contradicting the remark after Theorem 11.
+  (ii) Theorem 13 applied to `V_a` with `b = a(1-a)` returns `G^2 = b V/(-V'') = p^2 q^2` for every `a` (symbolic check), i.e. the same logistic process makes every `V_a` uniform, while Theorem 10 with `V* = 2sqrt(pq)` says only the CPMM is.
+* **P3 (Appendix B.5 sign slip, confirmed).** For `-V'' = (c/p^2) V`, `V = p^s` gives `s(1-s) = c`, so `s = (1 +- sqrt(1-4c))/2`. The printed `(1 +- sqrt(1+4c))/2` solves `+V'' = (c/p^2) V`. For `0 < c <= 1/4` **both** exponents are positive:
+  "V(0)=0" does not select the principal solution. The printed exponents make `V(0)=0` look selective (one exponent negative), which is exactly the false uniqueness mechanism.
+* **P4 (Appendix B.6 proof gaps).** (i) `int(-V'')V = int V'^2` needs `V V' -> 0` at both ends. For the CPMM `V = sqrt(pq)`, `V V' = (1-2p)/2 -> +-1/2`, and numerically `int_eps^{1-eps}(-V'')V - int_eps^{1-eps}V'^2 = 1 - 2 eps -> 1` (script 01, both integrals diverge logarithmically).
+  (ii) It needs `V in H^1_0`; `V_a' ~ a p^(a-1)` at 0 and `~ -(1-a)(1-p)^(-a)` at 1, so `int V_a'^2 = inf` for EVERY `a in (0,1)`, including `a=1/2`. No uniform pool of the logistic profile has finite Dirichlet energy.
+  (iii) "The eigenfunction realises the `H^1_0` Rayleigh infimum" is false there: `b*=1/4` is not attained (Theorem 3).
+* **P5 (finite reserves cannot be the intended class).** By Lemma 1(a) below, every uniform pool of a Hardy-type profile has `V'(0+) = +inf`, i.e. `X(p) = V + (1-p)V' -> inf`. CPMM, Gaussian-score and most-exciting-game pools all have unbounded reserves.
+* **P6 (Lemma 16).** Its statement (a positive `C[0,1]` solution vanishing at both ends exists) is true (Theorem 1). Its proof invokes the ground-state alternative for a *critical* form. For the most-exciting-game profile `Q_{b*}` is subcritical
+  (no solution is principal at both ends; positive solutions at `b*=1/4` form the 2-dim cone `sqrt(sin)[A P_{-1/2}(cos) + B P_{-1/2}(-cos)]`, and the paper's `V*` is the `A=B` element, of size `sqrt(p) ln(1/p)` at both ends: nonprincipal).
+  So Lemma 16's mechanism fails on the paper's own example even though its conclusion holds.
+* **What is NOT affected.** Proposition 8, Theorems 13 and 14, Corollaries 12 and 15 (their proofs use only that `V` is bounded, continuous, `C^2` and solves the ODE), and Theorem 11's conclusion.
+
+### 3.3 Lemma 1 (endpoint dichotomy)
+Let `w` be continuous and positive on `(0,1)`, `b > 0`, and `V > 0` a solution of `(E_b)` on some `(0,eps)`. Then `V` is concave, and `V(0+)` exists in `[0,inf)`.
+(a) If `E_0 = inf`: `V(0+) = 0` and `V'(0+) = +inf`, for every such `V`. (b) If `E_0 < inf`: there is a solution `y_0` with `y_0 = p(1+o(1))`, `y_0'(0+)=1`; a solution vanishes at 0 iff it is a multiple of `y_0`; every independent solution tends to a nonzero limit.
+The same at `1` with `E_1`.
+
+*Proof.* `V'' = -bwV < 0`, so `V` is concave; a positive concave function is bounded above near 0 (tangent line), hence monotone near 0, hence has a finite limit `L >= 0`.
+(a) Suppose `L > 0`; then `V >= L/2` on `(0,e_1)`. From `V'(p) = V'(e_1) + b int_p^{e_1} wV`, integrating,
+`V(e_1) - V(q) >= V'(e_1)(e_1 - q) + b(L/2) int_q^{e_1}(s-q) w(s) ds`, and the last integral tends to `int_0^{e_1} s w = inf` as `q -> 0` (Tonelli), forcing `V(q) -> -inf`: contradiction. So `L=0`.
+Concavity and `V(0)=0` give `V(s) >= (V(e)/e) s` on `(0,e)`, so `V'(p) >= V'(e) + b (V(e)/e) int_p^e s w -> inf`. (b) `u = y/p` solves a Volterra equation with kernel bounded by `b s w(s) in L^1`, so `y_0` exists;
+`y_2 = y_0 int_p^{1/2} y_0^-2` satisfies `y_2 -> 1` (l'Hopital: `1/y_0'(0+)`), and `V = a y_0 + b y_2` has `V(0+) = b`. `QED`.
+
+### 3.4 Theorem 1 (classification of admissible pairs)
+Under (A1): `0 < b* < inf`, and every admissible `(b,V)` has `0 < b <= b*` (Picone: for `phi in C_c^inf`, `int phi'^2 - b int w phi^2 = int V^2 ((phi/V)')^2 >= 0`).
+* **(R-R) `E_0, E_1 < inf`.** There is exactly one admissible pair up to scale: `b = b*` (the first Dirichlet eigenvalue), `V = phi_1 in H^1_0`, `V ~ p`, `~ (1-p)`.
+  *Proof.* `H^1_0 -> L^2(w)` is compact (`|f(p)| <= sqrt(p) ||f'||`, so `int_0^d w f^2 <= ||f'||^2 int_0^d p w`), hence a Rayleigh minimiser exists; `|f|` is also a minimiser, so it is a positive `C^2` solution. Conversely an admissible `V` is `O(p)` at 0 by Lemma 1(b),
+  so `V in H^1_0` and `Rayleigh(V) = b`, hence `b >= b*`; with Picone `b = b*`. Uniqueness up to scale: solutions vanishing at 0 form a line (Lemma 1(b)).
+* **(mixed) exactly one of `E_0, E_1` infinite (say `E_0 = inf`, `E_1 < inf`).** The admissible eigenvalues are exactly `(0, b*]`; for each `b` there is a single ray, the solution `y_1^b` vanishing at 1; `V'(0+) = +inf`.
+  *Proof.* Let `y_1^b` be the Lemma 1(b) solution at 1. If it had a first zero `z in (0,1)` (going left), `phi = y_1 1_{[z,1]}` is in `H^1_0` with `Rayleigh(phi) = b`, so `b >= b*`: impossible for `b < b*`, and for `b = b*` `phi` would be a Rayleigh minimiser vanishing on `[0,z]`, which the Euler-Lagrange ODE forbids. Hence `y_1^b > 0` for all `b <= b*`.
+  It vanishes at 0 by Lemma 1(a). Beyond `b*` nothing is positive (Picone).
+* **(H-H) `E_0 = E_1 = inf`.** The admissible eigenvalues are exactly `(0, b*]`, and **every** positive solution of `(E_b)`, `b <= b*`, is admissible (Lemma 1(a)). For `b < b*` there are two independent positive solutions, so the admissible set is not a ray.
+  *Proof.* Existence for `b < b*`: `Q_b >= (1 - b/b*) int phi'^2`. Let `u_a` solve `(E_b)` with `u_a(a) = 0`, `u_a'(a) = 1`; if `u_a` vanished again at `z`, then `phi = u_a 1_{[a,z]}` would give `Rayleigh = b < b*`; so `u_a > 0` on `(a,1)`, and normalised `u_a(1/2) = 1` the concave family is locally bounded above and below, so a subsequence
+  converges in `C^2_loc` to a nonnegative solution with value 1 at `1/2`, hence positive (a nonnegative solution touching zero is zero). Call it `u_L`; mirror to get `u_R`. At `b = b*` take `b -> b*` limits (same compactness).
+  Independence for `b < b*`: pick `b' in (b,b*)` and a positive solution `Psi` of `(E_{b'})`. Then `Wr_a = u_a' Psi - u_a Psi'` has `Wr_a' = (b'-b) w u_a Psi > 0` and `Wr_a(a) = u_a'(a)Psi(a) > 0`, so `(u_a/Psi)' > 0`: `u_L/Psi` is nondecreasing; mirrored, `u_R/Psi` is nonincreasing. If `u_L = u_R` then `u_L/Psi` is constant, so `Psi` solves `(E_b)`: contradiction with `b' != b`.
+  `[WEAK]` That the positive cone is *exactly* the cone spanned by `u_L, u_R` is BB2 (principal solutions), not proved here.
+  At `b = b*` both a single ray and a 2-dim cone occur (section 3.8).
+* Consequences: **no admissible pair for `b > b*`**; in the mixed and H-H cases the eigenvalue is never unique; `V'(end) = +inf` at every Hardy end (Lemma 1(a)), so every pool has unbounded reserves there.
+
+Remark (L^2 versus pointwise eigenproblem). The paper's BVP is pointwise. As an eigenproblem in `L^2(w)`: for the logistic profile the substitution `V = U/cosh(x/2)`, `x = logit p`, turns the Rayleigh quotient into `1/4 + int U'^2 / int U^2` on the line (exact, by integrating by parts)
+(spectrum `[1/4, inf)`, purely continuous, **no eigenvalue at all**); for the Gaussian score it is exactly the harmonic oscillator (`f = e^{z^2/4}V`: `Rayleigh = (int f'^2 + z^2f^2/4 + f^2/2)/int f^2`), eigenvalues `b_n = n+1`, eigenfunctions `He_n(z) phi(z)`, and only `n=0` is positive.
+The classical pointwise BVP has, in addition, the continuum `b in (0,1)` of slowly decaying positive solutions. Numerical check: script 06.
+
+### 3.5 Theorem 2 (where the printed Theorem 10 is true)
+(a) If `E_0, E_1 < inf`, then for **every** `V in A_all`, `rho(V) >= b*`, with equality iff `V` is a multiple of `phi_1` (so the printed theorem is true on the whole printed class; absorbed BM, Wright-Fisher).
+(b) If `E_0 = inf` or `E_1 = inf`, the printed theorem is false for every eigenpair `(b, V*)` (there are eigenpairs with `b' < b`, `rho = b' < b`), and `inf_{A_all} rho = 0`, not attained.
+
+*Proof of (a).* Let `M = rho(V) < inf` (else nothing to prove) and `phi = phi_1` (`phi'' = -b*w phi`, `phi ~ p`, `phi' (0+) in (0,inf)`; mirrored at 1). Put `W = V' phi - V phi'`. Then `W' = phi (V'' + b* w V) >= (b* - M) w V phi`.
+*Claim: `W(0+) = W(1-) = 0`.* Put `g = pV' - V`; `g' = pV'' >= -M ||V||_inf p w in L^1(0,1/2)`, so `g` has a limit at `0+` in `[-inf,inf)`, and `pV' = g + V` has the same limit `l`. If `l < 0` (including `-inf`), `V' <= l/(2p)` near 0, so `V(p) >= V(p_1) + (|l|/2) ln(p_1/p) -> inf`, contradicting `V(0)=0`.
+If `l > 0`, `V' >= l/(2p)` and `V(p) -> -inf`. So `l = 0`, hence `W(0+) = lim (p V')(phi/p) - V phi' = 0`; the same at 1. If `M <= b*`, `W' >= 0` and `int_0^1 W' = W(1-) - W(0+) = 0` force `W' = 0` when `M = b*` (then `V'' = -b* w V`: `V` is a Dirichlet solution, so `V = c phi_1`), and `(b* - M) int wV phi = 0` is impossible when `M < b*`. `QED`.
+*Proof of (b).* Theorem 1: eigenpairs exist for every `b' in (0,b*]`; `V_{b'}` in `A_all` with `rho = b'`. `QED`.
+
+Note what (a) does NOT need: no concavity, no energy, no finiteness of reserves. So for absorbed BM and Wright-Fisher the paper's theorem is correct as printed.
+
+### 3.6 Theorem 3 (repair 1: finite Dirichlet energy)
+(a) For every `V in A_E`: `rho(V) >= b*`. (b) Equality holds iff `V` is a positive `H^1_0` eigenfunction at `b*` (the ground state), unique up to scale; such a `V` exists iff `b*` is attained in `H^1_0`.
+Attained: absorbed BM, Wright-Fisher, Gaussian score (`V = phi(Phi^-1(p))`, `int V'^2 = int z^2 phi = 1`; `rho(V) = 1 >= b*` by (a) and `b* >= 1` by Picone, hence `b* = 1`). Not attained: logistic and most exciting game (every positive solution at `b*=1/4` has size at least `sqrt(p)` at each end, and `int p^-1 = inf`).
+(c) Under (H): `inf_{A_E} rho = b*`. Verified for the logistic profile (`V_s = (pq)^s`, `s > 1/2`: in `A_E`, `rho = s/2`) and for the sine profile (script 07, H3). `[WEAK]` (H) is not proved for general `G`; without it I only have `inf >= b*`.
+
+*Proof of (a).* Let `M = rho(V) < inf`. For `0 < a < b < 1`: `int_a^b V'^2 = [V V']_a^b - int_a^b V V'' <= [V V']_a^b + M int_a^b w V^2`. Since `int V'^2 < inf`, `liminf a V'(a)^2 = 0`, and `|V(a)| <= sqrt(a) ||V'||_{L^2(0,a)}`, so `|V(a_n) V'(a_n)| <= ||V'||_{L^2(0,a_n)} sqrt(a_n)|V'(a_n)| -> 0`
+along a sequence `a_n -> 0`; likewise at 1. Hence `int V'^2 <= M int w V^2` (finite by Hardy), so `M >= Rayleigh(V) >= b*`.
+(b) `M = b*` forces `Rayleigh(V) = b*`, so `V` minimises; the Euler-Lagrange equation and `V in C^2` give `V'' = -b* w V`. Two positive `H^1_0` solutions have a constant Wronskian that tends to 0 along the sequences above, so they are proportional.
+(c) `V = psi^{1+d}` has `-V''/(wV) = (1+d) b* - (1+d) d psi'^2/(w psi^2) <= (1+d) b*`, vanishes at both ends, and lies in `H^1_0` iff `int psi^{2d} psi'^2 < inf`. `QED`
+
+### 3.7 Theorem 4 (repair 2: domination by a ground state)
+Let `phi > 0` solve `(E_c)` with `int^0 phi^-2 = int^1 phi^-2 = inf` (principal at both ends). Then `c = b*`, and for every `V in A_all` with `V/phi` bounded, `rho(V) >= b*` with equality iff `V = const * phi`.
+*Proof.* `W = V'phi - V phi'`, `W' >= (c - M) w V phi`, `(V/phi)' = W/phi^2`. If `M < c`, `W' > 0`. Case `W(p_1) > 0` for some `p_1`: `V/phi >= (V/phi)(p_1) + W(p_1) int_{p_1}^p phi^-2 -> inf` at 1, contradicting boundedness. Case `W <= 0` everywhere: `W` is strictly increasing, so for any `p_2` and all `p < p_2`, `W(p) < W(p_2) <= 0`; hence `(V/phi)' <= W(p_2)/phi^2 < 0` there and `V/phi -> inf` at 0 (principal). So `M >= c`;
+equality forces `W >= 0` and `W <= 0`, so `W = 0` and `V = c' phi`. `c = b*`: the cutoffs `phi chi_n` (`chi_n` slowly varying in the coordinate `tau = int phi^-2`) have `Q_c[phi chi_n] = int phi^2 chi_n'^2 -> 0` while `int w phi^2 chi_n^2` stays bounded below, so `b* <= c`; Picone gives `c <= b*`. `QED`
+**Logistic profile:** `phi = sqrt(pq)` (`-phi'' = phi/(4 p^2 q^2)`), so the CPMM `V = 2 sqrt(pq)` *is* the exact minimiser of `rho` over `{V in A_all : V <= C sqrt(pq)}` (`rho = 1/4`). In logit coordinates this is one line: `rho(V) = 1/4 - inf_x U''/U`, `U = cosh(x/2)V` (identity verified at 50 digits, script 03),
+and a bounded positive `U` has `inf U''/U <= 0` (else `U'' >= eps U` makes `U` convex, positive, bounded on the line, hence constant, hence `U'' = 0`).
+Also `A_E subset {V <= C sqrt(pq)}` for this profile (`V in H^1_0` forces `V = o(sqrt p)`), so the domination class contains the energy class and adds the ground state itself: **the same profile gives "minimum attained" or "not attained" depending on the class.**
+
+### 3.8 Explicit families (each verified at 60 digits in the `p` coordinate, scripts 01-02)
+* **Logistic `G = p(1-p)`**, `b* = 1/4`: `V = A p^a q^(1-a) + B p^(1-a) q^a`, `b = a(1-a)`, `a in (0,1/2]`, `A, B >= 0` (positive cone; a negative coefficient fails positivity at one end). At `b = b*` (`a = 1/2`) a single ray (`U = A + Bx` is positive on the line iff `B = 0`). No `H^1_0` member.
+* **Gaussian score `G = phi(Phi^-1(p))`**, `z = Phi^-1(p)`: the ODE is `V_zz + z V_z + b V = 0`. Solutions `V = e^{-z^2/4}[A D_{b-1}(z) + B D_{b-1}(-z)]` (`D` = parabolic cylinder), `A, B >= 0`, `b in (0,1]`; `b = 1` gives `V = e^{-z^2/2}`.
+  For `b < 1` the principal end decays like `z^{b-1} e^{-z^2/2}` and the other end like `C|z|^-b`, `C = sqrt(2 pi)/Gamma(1-b)`, i.e. `V(p) ~ C (2 ln(1/p))^{-b/2}`: **the pool value vanishes at the end, but only logarithmically** (`b=1/2`: `V = 0.23` at `p = 1e-300`).
+  Second derivation (Widder / heat kernel): `V = (1/Gamma(1-b)) int_0^inf e^{-(z+t)^2/2} t^{-b} dt`; the two constructions agree to `1e-45` (script 02).
+  So the paper's flagship pm-AMM (`b=1`) is the top of a continuum, and the printed Theorem 10 fails for it in `A_all` (competitor `V = (1+z^2)^{-b/2}` has `rho = b` for every `b`, script 03).
+* **Most exciting game `G = sin(pi p)/pi`**, `b* = 1/4`: with `theta = pi p`, `V = sqrt(sin theta) P^{-mu}_{-1/2}(+-cos theta)`, `mu = sqrt(1/4 - b)`; `P_{-1/2}(cos theta) = (2/pi) K(sin(theta/2))`, so the paper's `V* = (2/pi) sqrt(sin pi p)[K(sin(pi p/2)) + K(cos(pi p/2))]` (checked against the Ferrers form to 12 digits).
+  At `b = b* = 1/4` the two solutions `sqrt(sin) P_{-1/2}(+-cos)` are independent, positive, and vanish at both ends: a 2-dim cone at the top of the spectrum, `V*` being the symmetric element; no solution is principal at both ends. Local exponents `1/2 +- mu` confirmed numerically.
+* Regular ends: absorbed BM (`b = pi^2`, `sin(pi p)`), Wright-Fisher (`b = 2`, `p(1-p)`): unique (Theorem 1).
+
+**The paper's five profiles at a glance** (`R` = regular end, `E < inf`; `H` = Hardy-type end, `E = inf`):
+
+| profile `G` | ends | `b*` | `b*` attained in `H^1_0`? | admissible `b` | printed Thm 10 on `A_all` | class `A_E` | domination class (Thm 4) |
+|---|---|---|---|---|---|---|---|
+| absorbed BM, `G = 1` | R, R | `pi^2` | yes (`sin pi p`) | `{pi^2}` | TRUE | min `pi^2` | not needed |
+| Wright-Fisher, `G^2 = p(1-p)` | R, R | `2` | yes (`p(1-p)`) | `{2}` | TRUE | min `2` | not needed |
+| logistic, `G = p(1-p)` | H, H | `1/4` | no | `(0, 1/4]` | FALSE | inf `1/4`, not attained | min `1/4`, attained by the CPMM |
+| Gaussian score, `G = phi(Phi^-1 p)` | H, H | `1` | yes (`phi(Phi^-1 p)`) | `(0, 1]` | FALSE | min `1`, attained | applies (`phi` principal: `int phi^-2 = inf`), same minimiser |
+| most exciting, `G = sin(pi p)/pi` | H, H | `1/4` | no | `(0, 1/4]` | FALSE | inf `1/4` (under (H), verified), not attained | not applicable: no solution of minimal growth at both ends |
+
+### 3.9 Economic reading `[interpretation only, not a theorem]`
+Relative LVR `b/(2h^2)` is the same at every price for each member of a family, so each member is "uniform"; smaller `b` means a slower relative loss rate. Theorem 14's liquidity schedule `L_t = 2 w_0 h^2 exp(int b/(2h^2)) D'(t)/(b V(p_0))` depends on `(b, V(p_0))`, so the
+non-uniqueness is a genuine design freedom (the family is not a nuisance): e.g. for the logistic profile the symmetric members `V_k = cosh(kx)/cosh(x/2)` all equal 1 at `p = 1/2` (as does the CPMM `2 sqrt(pq)`), exceed it elsewhere (ratio `cosh(kx) >= 1`, i.e. more pool value at extreme prices) and have a smaller relative loss rate `b = 1/4 - k^2`.
+A designer who wants uniqueness must add a rule; the two natural ones, both matching the "Friedrichs / principal solution" language of the paper's Appendix B.5, are minimal growth at the ends (equivalently `b = b*`, the tightest pool) and finite energy. Neither is in the paper.
+
+### 3.10 Corrected statements, in the paper's own language (what I would send the authors)
+* **Theorem 10 (regular ends).** If `int_0 p/G^2 < inf` and `int^1 (1-p)/G^2 < inf` (absorbed BM, Wright-Fisher, any profile with `G` bounded below by `c sqrt(p)`, `c sqrt(1-p)` near the ends) the printed statement is true as written and the eigenpair is unique (Theorems 1, 2(a)).
+* **Theorem 10' (general profiles).** Say the uniform pool `psi` has *minimal growth* at an end if `int psi^-2 = inf` there. If a uniform pool `psi` has minimal growth at both ends (then `b = b*`), then `sup_p(-G^2 V''/V) >= b*` for every positive `V in C[0,1] cap C^2(0,1)` with `V(0)=V(1)=0` and `V = O(psi)`, with equality iff `V` is a multiple of `psi`.
+  Alternatively, for `V` of finite Dirichlet energy the same inequality holds with equality iff `V` is the `H^1_0` ground state, and there may be none (logistic, most exciting game).
+* **Theorem 11'.** The set of `b` for which the uniformity BVP has a solution is `{b*}` when both ends are regular and `(0, b*]` otherwise; in the latter case solutions for `b < b*` are never unique up to scale when both ends are Hardy-type. The proof via a "critical form with unique ground state" is valid only when a solution of minimal growth at both ends exists.
+* **Lemma 16.** The exponents at an end where `w ~ c/p^2` are `(1 +- sqrt(1-4c))/2`; for `0 < c <= 1/4` both are positive, so vanishing at the end does not distinguish principal from nonprincipal solutions.
+
+### 3.11 Remark: the same dichotomy in the log coordinate (an independent re-derivation, adversarial round 1)
+Near `p = 0` put `s = ln p`, `k(s) = p^2 w`. `(E_b)` becomes `V_ss - V_s + b k(s) V = 0`, and `V = e^{s/2} u` gives the Schrodinger form `u_ss = (1/4 - b k(s)) u`. Then `E_0 = int_{-inf} k(s) ds`.
+* `int k < inf` (short-range potential): Levinson-type behaviour, `u ~ e^{+-s/2}`, i.e. `V ~ p` or `V ~ 1`: the Dirichlet condition selects one solution (Lemma 1b).
+* `k -> c > 0`: exponents `1/2 +- sqrt(1/4 - b c)`; both positive iff `0 < b c <= 1/4`; oscillation iff `b c > 1/4` (so `b* <= 1/(4c)`, the local Hardy constant).
+* `k(s) ~ 1/(2|s|)` (Gaussian score): not integrable, so `E_0 = inf` even though `p^2 w -> 0`; `V ~ |s|^{-b/2}`, matching `V ~ (2 ln 1/p)^{-b/2}` found from the parabolic-cylinder solution.
+The threshold `b c = 1/4` is the bottom of the essential spectrum, which is why the Hardy-critical ends (logistic, sine) have `b*` not attained. Numerical check of the three regimes: script 04, Part B.
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+## 4. K outcomes (partial; my definitions, section 2.2 (A4))
+
+Setup: `P_t` in the open simplex, `dP = h^-1 S(P) dW`, `A = S S^T` (annihilates `1`), pool value `V` concave on the closed simplex with `V(e_k) = 0`, LVR `= -tr(A Hess V)/(2h^2)`, uniform iff `-tr(A Hess V) = b V`.
+
+### 4.1 Proposition K1 (no K>=3 win-martingale lives on a curve)
+If a continuous martingale `P` in the simplex `Delta^{K-1}`, `K >= 3`, with `P_T in {e_1,...,e_K}` and at least three atoms, satisfies `P_t in gamma(I)` for a `C^2` embedded regular curve `gamma`, we get a contradiction.
+*Proof.* Locally `X = gamma^{-1}(P)` is a `C^2` function of a coordinate of `P`, hence a semimartingale, and `dP = gamma'(X) dX + (1/2) gamma''(X) d<X>`. The finite-variation part must vanish, so `gamma''(X_t) || gamma'(X_t)` for `d<X>`-a.e. `t`. If the path crossed an open set where `gamma'' not|| gamma'`, `X` would move through it, so `<X>` would increase there: impossible.
+So the visited arc has `gamma'' || gamma'` everywhere, i.e. it is a straight segment containing `P_0` and every atom of `P_T` (`P` is continuous, so `P_T` lies in the closure of the visited arc); but three vertices are never collinear. `QED`
+Consequence: the survey's item (iv) (buckets of one underlying reduce to a 1-D Sturm-Liouville problem) is false as stated. The bucket process has **rank-1** diffusion matrix but explores a `>= 2`-dimensional set (below).
+
+### 4.2 Proposition K2 (Gaussian ladders)
+Take `S` Brownian motion (`sigma = 1`), thresholds `c_1 < ... < c_{K-1}`, `pi_j(s,t) = Phi((c_j - s)/sqrt(T-t))`, `p_k = pi_k - pi_{k-1}`. Then `pi_j` is a martingale (`d_t pi + (1/2) d_ss pi = 0`, residual `< 1e-30`), `A = v v^T` with
+`v_k = phi(a_{k-1}) - phi(a_k)`, `a_j = Phi^-1(p_1+...+p_j)`, `h^2 = T - t`; the reachable set `{pi(s,t)}` is 2-dimensional for `K >= 3`.
+1. (Reduction, elementary.) For `V~(s,t) = V(pi(s,t))`, LVR `= -(V~_t + V~_ss/2)`, so uniformity on the reachable set is `V~_t + V~_ss/2 = -b V~/(2(T-t))`, i.e. `V~ = (T-t)^{b/2} U` with `U_t + U_ss/2 = 0` (backward heat equation).
+2. (BB3) Positive solutions `U` are `U(s,t) = int K_{T-t}(s-y) nu(dy)`, `nu >= 0`. So uniform pools on the reachable set are parametrised by positive measures `nu`, `V = tau^{b/2} (K_tau * nu)`, `tau = T - t`.
+   For `K = 2`, `V` must be a function of `p` alone, which forces `nu(dy) = |y-c|^{-b}(A 1_{y>c} + B 1_{y<c}) dy` (`b < 1`) or `nu = delta_c` (`b = 1`); no positive `nu` exists for `b > 1`. This reproduces the Gaussian-score family and `b* = 1` independently of the Hermite ODE.
+3. (Concrete concave uniform pools, `b = 1`.) `V = sum_{j=1}^{K-1} m_j g(c_j)`, `c_j = p_1+...+p_j`, `g(x) = phi(Phi^-1(x))`, `m_j > 0`: concave (composition of the binary pm-AMM with linear maps), positive, vanishing at all vertices, face-consistent (restriction to a face merges thresholds).
+   Hand proof, valid on the WHOLE simplex: `g'' = -1/g`, `Hess g(c_j) = g''(c_j) grad c_j grad c_j^T`, and `v^T grad c_j = sum_{k<=j}(g(c_{k-1}) - g(c_k)) = -g(c_j)` (telescoping, `g(c_0) = 0`), so `-v^T Hess V v = sum_j m_j g(c_j)^2/g(c_j) = V`. Also verified at 40 digits with the dynamic definition (K=4, script 05).
+   Hence **uniqueness fails by a `(K-1)`-parameter cone already at `b=1`**, before any non-atomic `nu`.
+4. `[WEAK/exploratory]` Which non-atomic or interior-atom `nu` give concave `V` on the whole simplex with `V(e_k) = 0`: grid tests only (script 05, section 6.5). An atom of `nu` strictly inside a bucket gives `V` not vanishing at that bucket's vertex when `b = 1`.
+
+### 4.3 Proposition K3 and Theorem K3' (neutral Wright-Fisher, `A = diag(p) - p p^T`)
+1. `A = sum_{i<j} p_i p_j (e_i - e_j)(e_i - e_j)^T`; `-tr(A Hess V) = 2V` for `V = sum_{i<j} c_ij p_i p_j` **identically in ambient coordinates** (sympy, K = 3, 4, 5), for every symmetric `c`.
+2. For `K = 3`: `V` is concave iff `sqrt(c_12), sqrt(c_13), sqrt(c_23)` satisfy the triangle inequalities (20000 random triples, script 05 reports the mismatch count). So the uniform pools form a cone of dimension `>= K(K-1)/2`: **uniqueness up to scale fails for `K >= 3`** unless exchangeability
+   (`c_ij` all equal, `V = 1 - sum p_i^2`, `b = 2`, the survey's test case) is imposed. `K = 2` recovers `V = 2p(1-p)`, `b = 2`.
+3. On an edge `{p_k = 0, k != i,j}`, `A = p_i p_j (e_i-e_j)(e_i-e_j)^T`, so `tr(A Hess V) = t(1-t) V_e''` with `V_e(t)` the trace: the edge problem is the 1-D Wright-Fisher problem (regular ends), for which Theorem 2(a) holds. Hence for every concave `V in C^2(closed simplex)`, `V > 0` inside, with a not-identically-zero edge trace,
+   `sup_{interior} (-tr(A Hess V)/V) >= 2`, equality attained by `1 - sum p_i^2` and by every `sum c_ij p_i p_j`. (`V_e` concave, `>= 0`, zero at both ends, not `0`, hence positive inside.) Random concave `C^2` pools (script 07 H4) all have `rho >= 2`.
+4. **Theorem K3' (K = 3, classification; proved, POST-FREEZE addition).** Let `V in C^2(closed triangle)` be concave, `V > 0` in the interior, `V(e_k) = 0`, and `-tr(A Hess V) = b V` in the interior for some `b > 0`. Then `b = 2` and `V = sum_{i<j} c_ij p_i p_j` with `c_ij >= 0` (not all 0) and `sqrt(c_ij)` obeying the triangle inequalities. Conversely each such `V` is a uniform pool.
+   *Proof.* (a) Not all edge traces vanish. If `V = 0` on all three edges: at an interior edge point `V_tt = 0` (tangential), and the tangent Hessian is negative semidefinite, so the mixed derivative `V_{t n}` vanishes: `d_n V` is constant along the open edge, `c_e >= 0`. At a vertex `V` vanishes along two independent directions, so `grad V(e_k) = 0`, hence `c_e = 0`. A concave function of one variable along the inward normal with `g(0) = 0`, `g'(0) = 0` is `<= 0`; so `V <= 0`, contradiction.
+   (b) An edge trace `V_e` is concave, `>= 0`, zero at both ends, not `0`, hence `> 0` inside; by continuity of second derivatives it solves `p(1-p) V_e'' + b V_e = 0`; Theorem 1 (R-R) for `G^2 = p(1-p)` gives `b = 2`, `V_e = c_e p(1-p)`; the other traces are nonnegative solutions of the same equation vanishing at 0, so also `c_e p(1-p)`, `c_e >= 0`.
+   (c) `V_c = sum c_ij p_i p_j` has the same traces. `U = V - V_c in C^2(closed triangle)` solves the same equation, `U = 0` on the boundary, so `|U| <= C dist(p, boundary)`.
+   (d) Barrier. Put `h = sqrt(p_1 p_2 p_3)`. Exactly (symbolic, script 05): `-tr(A Hess h)/h = (1/4) sum 1/p_i + 3/4 >= 3`, `(A grad ln h)_i = (1/2)(1 - 3p_i)`, and for `psi = -sum ln p_i`, `L psi = 3` where `L = (1/2) tr(A Hess .) + (A grad ln h).grad`.
+   `|U| <= C dist <= C' h` (near an edge `dist ~ p_3 <= sqrt(p_3)`, near a vertex `min(p_2,p_3) <= sqrt(p_2 p_3)`), so `Z = U/h` is bounded, and `L Z = (lambda/2) Z` with `lambda = -tr(A Hess h)/h - b >= 3 - 2 = 1`.
+   For `eps > 0`, `Z - eps psi` attains its maximum at an interior point `p_eps` (`psi -> inf` at the boundary); there `L(Z - eps psi) <= 0`, so `(lambda/2) Z(p_eps) <= 3 eps`, hence `Z(p_eps) <= 6 eps`, and for every `q`: `Z(q) <= eps(psi(q) + 6)`. Let `eps -> 0`: `Z <= 0`; the same for `-Z`. So `U = 0`. `QED`
+   `[WEAK]` I checked the identities symbolically and re-derived each step twice by hand, but this proof was not in the frozen claims and has had only my own two rounds of checking.
+5. **`[OPEN]` for `K >= 4`.** The same scheme needs `h = (prod p_i)^s` with `s <= 1/(K-1)` (so that `|U| <= C dist` implies `|U| <= C h`), which makes the drift coefficient of `L` at a face `s < 1/2`: the `h`-process can reach the boundary and the barrier `psi = -sum ln p_i` has `L psi -> +inf` there.
+   With `s >= 1/2` one needs `U` to vanish to higher order at lower-dimensional faces (more regularity plus an induction over faces), which I did not carry out. Also open: any theory for Hardy-type K-outcome diffusions (e.g. a logistic-type `A = A_WF (.) A_WF`), and whether `b = 2` is the only admissible eigenvalue for non-`C^2` (at the boundary) pools.
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+## 5. Table: proved / conjectured / tested-and-failed / open
+
+| # | statement | status |
+|---|---|---|
+| 1 | Printed Theorem 10 is false on the printed class for logistic (`V_a`), Gaussian score, most exciting game | PROVED (exact rational identity, 60-digit numerics) |
+| 2 | Printed Theorem 10 implies eigenvalue uniqueness; contradicts the paper's remark and Theorem 13 | PROVED (logic + symbolic) |
+| 3 | B.5 exponent sign slip; B.6 boundary term and `H^1_0` gap; Lemma 16 criticality claim fails for the sine profile | PROVED / verified numerically |
+| 4 | Lemma 1 (endpoint dichotomy `E_0 = inf` vs `< inf`) | PROVED |
+| 5 | Theorem 1 classification (R-R unique; mixed and H-H: eigenvalues exactly `(0,b*]`; `b* < inf`; no pair above `b*`) | PROVED, except: positive cone is *exactly* cone(`u_L,u_R`) (BB2, standard) |
+| 6 | Theorem 2: printed Theorem 10 TRUE on `A_all` iff no Hardy end | (a) PROVED; (b) PROVED |
+| 7 | Theorem 3: `rho >= b*` on `A_E`, equality iff `H^1_0` ground state; attained iff `b*` attained | PROVED |
+| 8 | Theorem 3(c): `inf_{A_E} rho = b*` for every `G` | CONDITIONAL on (H); verified for logistic (exact) and sine (numerics); general case OPEN |
+| 9 | Theorem 4: `rho >= b*` on `{V/phi bounded}`, CPMM exact minimiser of the logistic profile | PROVED |
+| 10 | Explicit families: logistic monomials, Gaussian parabolic-cylinder / Widder, sine-profile Legendre | PROVED (logistic); verified at 60 digits (others) |
+| 11 | At `b = b*` the cone may be a ray (logistic) or 2-dim (sine profile) | PROVED for these two (explicit) |
+| 12 | Every uniform pool of a Hardy profile has unbounded reserves | PROVED (Lemma 1a) |
+| 13 | K1: no K>=3 win-martingale on a `C^2` curve | PROVED |
+| 14 | K2(1)-(3): heat-equation reduction; concave cone `sum m_j phi(Phi^-1(cum_j))` | PROVED (reduction, concavity); Widder representation via BB3 |
+| 15 | K2(4): which general `nu` give concave pools | exploratory only (grid) |
+| 16 | K3(1)-(3): WF quadratic uniform pools, concavity cone, edge bound `rho >= 2` | PROVED |
+| 17 | Theorem K3': for K=3, concave `C^2(closed triangle)` uniform pools are exactly `sum c_ij p_i p_j`, `b = 2` (post-freeze addition) | PROVED (own two rounds only) |
+| 18 | K >= 4 analogue of K3'; Hardy-type K-outcome diffusions; non-`C^2`-at-the-boundary pools | OPEN |
+| 19 | The paper's intended class for Theorem 10 | UNKNOWN (two repairs given; no v3/erratum found) |
+
+Tested and failed (my own attempts): (i) using finite reserves as a repair (impossible, P5); (ii) using Lemma 16's "critical" mechanism to get a unique ground state in general (false for the sine profile, P6); (iii) a general proof of `inf_{A_E} rho = b*` (not obtained; needs (H));
+(iv) my first plan for `K = 3` uniqueness (Feynman-Kac, needing exponential moments of the boundary exit time) was abandoned in favour of the elementary barrier argument of Theorem K3'; the same barrier does not extend to `K >= 4` (section 4.3 item 5).
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+## 6. Numerics (what was run; all small, sequential, single-threaded)
+
+All runs: one Python process at a time, `OMP_NUM_THREADS=MKL_NUM_THREADS=OPENBLAS_NUM_THREADS=1`, BelowNormal priority, started only with >= 600 MB free RAM, small memory (< 150 MB each). Claims were written down first (`CLAIMS_FROZEN_BEFORE_CODE.md`, committed before any script ran);
+the K=3 uniqueness theorem (Theorem K3') was added after that freeze, and only its symbolic identities were then checked by code.
+
+### 6.1 Premise check in exact arithmetic (script 01, `results/01_premise_exact.json`)
+* Symbolic: for `V = p^a q^(1-a)` and `G = p(1-p)`, `G^2 V''/V = a^2 - a` identically (sympy, `V''/V = f'' + f'^2` for `f = ln V`). For the survey's `V_k` the two monomials `a = 1/2 -+ k` give the same value `k^2 - 1/4`; `cosh(kx)/cosh(x/2)` equals the sum of the two monomials (checked at 50 digits at two points).
+* Exact rational arithmetic (`p = t^n/(1+t^n)`, `V = t^m/(1+t^n)` rational in `t`; no floating point): `rho = a(1-a)` for `m/n` in `{1/2, 1/4, 3/10, 1/10, 1/20, 2/5, 9/20}`, i.e. `1/4, 3/16, 21/100, 9/100, 19/400, 6/25, 99/400`, at every tested rational `t` (1/3, 7/5, 3) and as a symbolic identity in `t`.
+* 60 digits (mpmath, fresh code): survey's `k = 0.3` gives ratio `0.16` at all seven points `p in {0.001, 0.05, 0.2, 0.5, 0.77, 0.95, 0.999}`, max residual `1.9e-62`; the paper's CPMM `2 sqrt(pq)` gives `0.25` at the same points.
+* Appendix B.5: `sp.solve(-s(s-1) = c)` returns `(1 -+ sqrt(1-4c))/2`; the printed exponents satisfy `s(s-1) = +c`; at `c = 1/5`: correct `0.2764, 0.7236` (both positive), printed `1.1708, -0.1708`.
+* Appendix B.6: for `V = sqrt(pq)`: `int_eps^{1-eps} V'^2 = 1.3176, 3.6053, 5.9078` and `int(-V'')V = 2.2976, 4.6051, 6.9078` at `eps = 1e-2, 1e-4, 1e-6` (both diverge like `ln(1/eps)`); the difference is `0.98, 0.9998, 0.999998 = 1 - 2 eps`, equal to the boundary term `-[V V']`.
+* Theorem 13 applied to `V_a` (`b = a(1-a)`) returns `G^2 = p^4 - 2p^3 + p^2 = p^2 q^2` for symbolic `a`. `X(p) = V + (1-p)V' -> inf` at `p -> 0` for `V_{3/10}` and for the CPMM.
+
+### 6.2 Explicit families (script 02, `results/02_examples_classification.json`)
+* Gaussian score, `V_b(z) = e^{-z^2/4} D_{b-1}(z)`: `-G^2 V_pp/V = b` to 15 digits at six `z in [-6, 3]` for `b in {0.3, 0.5, 0.9, 1}`, max relative residual `<= 1e-54` (differentiation in the `p` coordinate); positive; `b = 1` equals `e^{-z^2/2}` exactly.
+  Widder integral vs parabolic-cylinder function: max relative difference `8.6e-57, 1.4e-56, 3.3e-45` for `b = 0.3, 0.5, 0.9`.
+  Nonprincipal end: `V |z|^b / C -> 1` (`b = 0.5`: `1.0166, 1.0038, 1.0009` at `z = -5, -10, -20`). Value at tiny `p` for `b = 0.5`: `V = 0.66, 0.54, 0.37, 0.23` at `p = 1e-6, 1e-12, 1e-50, 1e-300` (`(2 ln 1/p)^(-1/4) = 0.44, 0.37, 0.26, 0.16`): the pool value vanishes only logarithmically.
+* Most exciting game: the paper's `V*` (Ferrers form) equals the elliptic-integral form to 12 digits at five points and gives ratio `0.25` (15 digits); `V*/(sqrt(p) ln(1/p))` at `p = 1e-3, 1e-6, 1e-12, 1e-24` is `1.538, 1.333, 1.231, 1.180` (limit `2/sqrt(pi) = 1.128`): nonprincipal. The associated-Legendre family `sqrt(sin) P^{-mu}_{-1/2}(+-cos)` has ratio `b = 1/4 - mu^2` (max relative residual `<= 1.5e-60` for `b = 0.10, 0.20, 0.24`, both signs), positive, with local exponents `1/2 +- mu` at the two ends.
+* Logistic positive cone `U = A e^{kx} + B e^{-kx}`: positive at test points for `A, B >= 0`, negative for `(A,B) = (1,-0.2)` (min `-0.025`).
+
+### 6.3 Attempts to beat the bounds (script 03, `results/03_minimax_attack.json`)
+Softmin annealing plus L-BFGS from random starts, fixed seeds. Logistic profile in logit coordinates (identity `rho = 1/4 - inf U''/U` checked against direct differentiation in `p`, max error `6.7e-52`):
+
+| class | best `rho` found | claim |
+|---|---|---|
+| all (`V in A_all`) | `0.00045` (tail slopes at the class boundary `-+ 1/2`, i.e. `V -> const`) | inf `= 0`, not attained |
+| dom (`U` bounded) | `0.2500006` | min `= 1/4` (at `U` const) |
+| energy (`U -> 0` exponentially) | `0.2500058` | `>= 1/4`, not attained |
+
+Power family `V_s = (pq)^s`: grid sup equals `s/2` for `s >= 1/2` and `s(1-s)` for `s <= 1/2` at `s in {0.05, 0.3, 0.45, 0.5, 0.505, 0.55, 0.75}` (e.g. `0.2525` at `s = 0.505`).
+Gaussian score, energy class (tail curvature `c > 1/2`, Gaussian bumps): best `rho = 1.00012` at `c = 1.005` (ground state `phi(z)`: exactly `1`); the printed-class competitor `V = (1+z^2)^(-b/2)` has `rho = b = 0.5, 0.1, 0.01`.
+Wright-Fisher, `V = pq e^h` with Chebyshev `h` (7 coefficients, 12 restarts): best `rho = 2.00008`; wild competitors `(pq)^{1.5}, (pq)^2, pq(1 + 0.2 sin 15p), pq(1+0.05 sin 60p), p(1-p)^2, sin(pi p)` give `3.00, 4.00, 11.36, 44.18, 3.996, 2.467`, all `>= 2`.
+No attack found a violation of any claim.
+
+`[[6.4 and 6.5 FILLED BELOW]]`
+
+## 7. Adversarial rounds
+
+`[[SECTION 7]]`
+
+## 8. Weak steps, corrections, and what a referee should look at first
+
+### 8.1 Weak steps (ranked by how much of the result hangs on them)
+1. **Theorem 2(a)'s claim `W(0+) = 0`** (section 3.5). Elementary (`g = pV' - V`, `g' >= -M||V||_inf p w in L^1`), and the failure of the claim for the Hardy case is exactly what breaks the printed proof, so I would look at this step first. It uses `E_0 < inf` twice (integrability of `p w`; `phi'(0+)` finite).
+2. **Theorem 1 (H-H) independence for `b < b*`.** The argument `u_a/Psi` increasing, mirrored, uses a strict supersolution `Psi` at `b' in (b,b*)` and the limit `a -> 0` of monotone ratios. I re-derived it twice; a referee should recheck the normalisation `u_a(1/2) = Psi(1/2) = 1` and that the limit of nondecreasing functions is nondecreasing (fine) but not automatically strictly monotone (not needed).
+3. **Hypothesis (H)** for `inf_{A_E} rho = b*` (Theorem 3(c)): only verified for the logistic (exact) and sine (numerics) profiles. Without it the inequality `>= b*` and the attainment criterion still hold.
+4. **The exact positive cone in H-H** is stated via BB2 only in a remark; Theorem 1 needs only "at least two independent positive admissible solutions".
+5. **Proposition K1** (no curve confinement): the "crossing" step (`X` moving through an open set forces `<X>` to increase) is sketched at the level of the standard fact that the finite-variation part of `X` is absolutely continuous with respect to `<X>` here; measure-theoretic details not written out.
+6. **Theorem K3'** was found after the claims were frozen; checked symbolically (identities) and by hand twice, not numerically against an independent PDE solve.
+7. **Proposition K2(2)** relies on Widder's theorem (BB3) whose statement I recalled from memory, not from the source.
+8. **Finite-`X` numerics.** Riccati and FEM eigenvalues are Dirichlet problems on `(-X, X)`, upper bounds for `b*` converging like `1/X^2` at Hardy-critical ends: they cannot distinguish `b* = 1/4` exactly from `1/4 + O(1/X^2)`; the exact statements come from the proofs.
+9. **Section 3.9** is interpretation, not a theorem.
+10. **Scope.** `G` is only assumed to satisfy Assumption 3; every statement about a specific example was checked only for that example's closed form.
+
+### 8.2 Corrections (dated 2026-09-25, none silent)
+* **To the survey (rank 1 entry):** (a) the counterexample is right, and can be written far more simply (`p^a q^(1-a)`, exact rational check); (b) "finite reserves `V in C^1[0,1]`" cannot be the intended class: every uniform pool of a Hardy-type profile has `V'(0+) = +inf` (Lemma 1a); (c) the "limit-point / limit-circle" language is not the right dichotomy: what decides whether `V(0)=0` selects a solution is `int p/G^2`
+  (`G ~ p^(3/4)` is limit-point in `L^2(1/G^2)` yet regular for the boundary condition); (d) item (iv) ("buckets of one underlying reduce to a 1-D Sturm-Liouville problem") is false as stated (Proposition K1, K2); (e) "`beta* = sup{lambda : Q_lambda >= 0} = 1/4`" for the logistic profile: right, but the survey's suggestion that `sqrt(p(1-p))` is "the critical (Friedrichs-type) solution of their Theorem 11 construction" is only half right: it is the ground state of minimal growth (principal at both ends) but not in `H^1_0` (no Friedrichs/Dirichlet eigenfunction exists).
+* **To my own frozen claims:** none retracted. Two additions after the freeze: Theorem K3' and the remark that positive cone dimension for `b < b*` is proved without BB2 (the freeze listed BB1 for it).
+* **To the source paper (would-be errata):** Theorem 10 (class), Appendix B.5 (exponents), B.6 (integration by parts, `H^1_0`), Lemma 16 (criticality); Theorem 11's statement is fine.
+* `[[ROUND-FOUND CORRECTIONS: filled after sections 7]]`
+
+
+## 9. Data
+
+No prediction-market data exist in this environment (no local Polymarket/Kalshi ticks, no bucket-contract history). BTC/ETH bars could only test misspecification of a win-martingale model, not adverse selection or the AMM claims here, and every result above is a theorem about
+an ODE or a numerical check of a closed form. I did not fabricate or proxy data; there is no empirical claim.
+
+## 10. Reproduction
+
+`research/problem28_prediction_market_uniform_loss_boundary/`: `CLAIMS_FROZEN_BEFORE_CODE.md` (claims written before any code), `p28_01`..`p28_07` scripts, `results/*.json`, `source/` (paper text extracts, API XML, hashes of raw downloads).
+Each script is single-process; run one at a time (`OMP_NUM_THREADS=1`, BelowNormal priority, >= 600 MB free RAM).

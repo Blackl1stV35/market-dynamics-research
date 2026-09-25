@@ -126,6 +126,27 @@ X = Va3 + (1 - p) * sp.diff(Va3, p)
 OUT["G_X_of_Va_limit_p_to_0_for_a=3/10"] = str(sp.limit(X, p, 0, "+"))
 OUT["G_X_of_CPMM_limit_p_to_0"] = str(sp.limit((2 * sp.sqrt(p * q) + (1 - p) * sp.diff(2 * sp.sqrt(p * q), p)), p, 0, "+"))
 
+# ---------------------------------------------------------------- H. V_a is the pool value of a Balancer weighted (geometric-mean) pool x^a y^(1-a) = const
+# demands X = V + (1-p) V', Y = V - p V' (paper's Proposition 7); a valid invariant in the paper's Assumption 5 sense.
+Xa = Vsym + (1 - p) * sp.diff(Vsym, p)
+Ya = Vsym - p * sp.diff(Vsym, p)
+OUT["H_X_of_Va(unsimplified)"] = str(Xa)
+OUT["H_Y_of_Va(unsimplified)"] = str(Ya)
+# check X = a (q/p)^(1-a), Y = (1-a)(p/q)^a and X^a Y^(1-a) = a^a (1-a)^(1-a) at exact rational (a,p), evaluated to 60 digits
+for (aa, pp) in [(sp.Rational(3, 10), sp.Rational(1, 7)), (sp.Rational(1, 5), sp.Rational(2, 5)), (sp.Rational(1, 2), sp.Rational(9, 10))]:
+    qq = 1 - pp
+    X0 = Xa.subs({a: aa, p: pp}); Y0 = Ya.subs({a: aa, p: pp})
+    e1 = sp.N(X0 - aa * (qq / pp) ** (1 - aa), 60)
+    e2 = sp.N(Y0 - (1 - aa) * (pp / qq) ** aa, 60)
+    e3 = sp.N(X0 ** aa * Y0 ** (1 - aa) - aa ** aa * (1 - aa) ** (1 - aa), 60)
+    assert abs(e1) < 1e-50 and abs(e2) < 1e-50 and abs(e3) < 1e-50, (e1, e2, e3)
+OUT["H_invariant_is_x^a y^(1-a)=a^a(1-a)^(1-a)"] = "verified to 1e-50 at (a,p)=(3/10,1/7),(1/5,2/5),(1/2,9/10)"
+x_, y_ = sp.symbols("x y", positive=True)
+Fa = a * sp.log(x_) + (1 - a) * sp.log(y_)
+Fx, Fy = sp.diff(Fa, x_), sp.diff(Fa, y_)
+curv = sp.simplify(Fy ** 2 * sp.diff(Fa, x_, 2) - 2 * Fx * Fy * sp.diff(Fa, x_, y_) + Fx ** 2 * sp.diff(Fa, y_, 2))
+OUT["H_Assumption5_curvature_term"] = str(curv)     # = -a(1-a)/(x^2 y^2) < 0
+
 with open(os.path.join(here, "results", "01_premise_exact.json"), "w") as f:
     json.dump(OUT, f, indent=1, default=str)
 print(json.dumps(OUT, indent=1, default=str)[:6000])
