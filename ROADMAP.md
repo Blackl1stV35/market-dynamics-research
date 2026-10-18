@@ -1536,3 +1536,27 @@ These are the notes' own "open / not attempted" lists, grouped by problem and in
 **Housekeeping (corrects the lines above).** The first-round and second-round commits of problems 20-24 are all pushed: the remote-tracking refs in the local clone show the tips `3710a95` (20), `eb0045d` (21), `6da9be0` (22), `934551b` (23) and `40b89b4` (24), with 25-27 unchanged at `b46d0c0`, `66728e3` and `c3f28d1`. None of the eight tips is an ancestor of `origin/main` (checked with `git merge-base --is-ancestor` for this update); whether a pull request exists was not checked. `ROADMAP.md` and `SYNTHESIS.md` still have no entry for problems 9-19.
 
 **Scope statement (unchanged in substance).** None of the results of problems 20-27 is a tradeable signal, and this update proposes no deployment, paper-trading or live step. Problem 20's DRO-Kelly outcome remains silent on whether an edge exists: its certified zero is forced by the radius; the second pass only re-bases the Sharpe-equivalents quoted for the power test.
+
+---
+
+# Ledger backfill: problems 9-19, survey area 12, problems 28-29 (added 2026-10-18)
+
+*Append-only. Verdicts for problems 10 and 12-19 and for 28-29 come from the project's memory index (session notes), not from a re-read of each branch's own notes. Problem 9 is taken from its commit subjects on `problem9-quantum-monte-carlo`. Before citing any row as the branch's final word, read that branch's SYNTHESIS.md and ROADMAP.md.*
+
+| # | item | status | problem / branch | outcome in one line | independent review |
+|---|---|---|---|---|---|
+| 9 | Quantum amplitude estimation for this repo's Monte Carlo | NO-GO | 9 / `problem9-quantum-monte-carlo` @ `3e4b724` | Noiseless-first analysis is NO-GO; a NISQ hardware check ran the pre-registered job on `ibm_marrakesh` (34 QPU-seconds), and the run was adversarially confirmed with four corrections (`f87120e`, `f5aa87d`) | Yes: adversarial verification CONFIRMED |
+| 10 | Quantum paradigms (probability, sampling) | NO-GO (all) | 10 / `problem10-quantum_probability` | No quantum paradigm in the shortlist survived | not recorded in memory |
+| 12 | Network cointegration | no free lunch | 12 / `attempts/problem12-network-cointegration-bridge` | No-free-lunch result confirmed | not recorded in memory |
+| 13 | P/Q roughness invariance | math confirmed; data insufficient | 13 / `attempts/problem13-pq-roughness-invariance` | Mathematics confirmed; the available data cannot test it | not recorded in memory |
+| 14 | LVR capture division | confirmed | 14 / `attempts/problem14-lvr-capture-division` | Result confirmed | not recorded in memory |
+| 15 | Discrete hedging error (rough vol) | closed | 15 / `attempts/problem15-discrete-hedging-rough-vol` | Closed | not recorded in memory |
+| 16 | Predatory rigidity | closed | 16 / `attempts/problem16-predatory-rigidity` | Closed | not recorded in memory |
+| 17 | Multi-curve genericity | closed | 17 / `attempts/problem17-multicurve-genericity` | Closed | not recorded in memory |
+| 18 | Noise-robust lead-lag | closed | 18 / `attempts/problem18-noise-robust-leadlag` | Closed | not recorded in memory |
+| 19 | MOT/SMOT (investment and forecasting survey) | existence, duality and uniqueness settled; applied candidates closed | 19 / `attempts/problem19-*` (six attempts) | SPX/VIX: a model-risk limit only, never tradeable; crypto CLOSED 2026-08-24, same verdict; futures-options CLOSED, no build | not recorded in memory |
+| area 12 | Frontier financial paradigms survey | survey complete; shortlist ranked | `survey/area12-frontier-financial-paradigms` | 39 candidates from four sub-surveys; 12-item shortlist; top 7 premises checked: items 1 and 2 hold, items 3 to 7 partly | recorded in the survey file |
+| 28 | Prediction-market uniform-loss AMM | refereed, minor issues only | 28 / `attempts/problem28-prediction-market-uniform-loss-boundary` | The printed Theorem 10 of arXiv 2607.17428 is false on its own class (counterexample); full one-dimensional classification; partial K-outcome results | Yes: MINOR_ISSUES |
+| 29 | N sellers sharing one AI model | refereed, minor issues only | 29 / `attempts/problem29-shared-ai-model-critical-fidelity-N` | Exact class with N-independent critical fidelity; curvature law; several frozen claims shown false | Yes: MINOR_ISSUES |
+
+**Not backfilled:** none of the rows above was re-verified against its branch. Problem 11 already has rows earlier in this file.
