@@ -1539,24 +1539,24 @@ These are the notes' own "open / not attempted" lists, grouped by problem and in
 
 ---
 
-# Ledger backfill: problems 9-19, survey area 12, problems 28-29 (added 2026-10-18)
+# Ledger backfill: problems 9-19, survey area 12, problems 28-29 (added 2026-10-18, corrected same day)
 
-*Append-only. Verdicts for problems 10 and 12-19 and for 28-29 come from the project's memory index (session notes), not from a re-read of each branch's own notes. Problem 9 is taken from its commit subjects on `problem9-quantum-monte-carlo`. Before citing any row as the branch's final word, read that branch's SYNTHESIS.md and ROADMAP.md.*
+*Append-only. Each row cites the latest commit subject on its own branch. Where that subject gives no final verdict, the row says so and uses the project memory index for the verdict, labelled as such. Problem 9's latest commit is the NISQ run; its verdict comes from the earlier commit subject. Read each branch's SYNTHESIS.md and ROADMAP.md before citing any row as final.*
 
-| # | item | status | problem / branch | outcome in one line | independent review |
+| # | item | status | problem / branch | latest branch evidence | independent review |
 |---|---|---|---|---|---|
-| 9 | Quantum amplitude estimation for this repo's Monte Carlo | NO-GO | 9 / `problem9-quantum-monte-carlo` @ `3e4b724` | Noiseless-first analysis is NO-GO; a NISQ hardware check ran the pre-registered job on `ibm_marrakesh` (34 QPU-seconds), and the run was adversarially confirmed with four corrections (`f87120e`, `f5aa87d`) | Yes: adversarial verification CONFIRMED |
-| 10 | Quantum paradigms (probability, sampling) | NO-GO (all) | 10 / `problem10-quantum_probability` | No quantum paradigm in the shortlist survived | not recorded in memory |
-| 12 | Network cointegration | no free lunch | 12 / `attempts/problem12-network-cointegration-bridge` | No-free-lunch result confirmed | not recorded in memory |
-| 13 | P/Q roughness invariance | math confirmed; data insufficient | 13 / `attempts/problem13-pq-roughness-invariance` | Mathematics confirmed; the available data cannot test it | not recorded in memory |
-| 14 | LVR capture division | confirmed | 14 / `attempts/problem14-lvr-capture-division` | Result confirmed | not recorded in memory |
-| 15 | Discrete hedging error (rough vol) | closed | 15 / `attempts/problem15-discrete-hedging-rough-vol` | Closed | not recorded in memory |
-| 16 | Predatory rigidity | closed | 16 / `attempts/problem16-predatory-rigidity` | Closed | not recorded in memory |
-| 17 | Multi-curve genericity | closed | 17 / `attempts/problem17-multicurve-genericity` | Closed | not recorded in memory |
-| 18 | Noise-robust lead-lag | closed | 18 / `attempts/problem18-noise-robust-leadlag` | Closed | not recorded in memory |
-| 19 | MOT/SMOT (investment and forecasting survey) | existence, duality and uniqueness settled; applied candidates closed | 19 / `attempts/problem19-*` (six attempts) | SPX/VIX: a model-risk limit only, never tradeable; crypto CLOSED 2026-08-24, same verdict; futures-options CLOSED, no build | not recorded in memory |
-| area 12 | Frontier financial paradigms survey | survey complete; shortlist ranked | `survey/area12-frontier-financial-paradigms` | 39 candidates from four sub-surveys; 12-item shortlist; top 7 premises checked: items 1 and 2 hold, items 3 to 7 partly | recorded in the survey file |
-| 28 | Prediction-market uniform-loss AMM | refereed, minor issues only | 28 / `attempts/problem28-prediction-market-uniform-loss-boundary` | The printed Theorem 10 of arXiv 2607.17428 is false on its own class (counterexample); full one-dimensional classification; partial K-outcome results | Yes: MINOR_ISSUES |
-| 29 | N sellers sharing one AI model | refereed, minor issues only | 29 / `attempts/problem29-shared-ai-model-critical-fidelity-N` | Exact class with N-independent critical fidelity; curvature law; several frozen claims shown false | Yes: MINOR_ISSUES |
+| 9 | Quantum amplitude estimation for this repo's Monte Carlo | NO-GO (noiseless-first analysis); NISQ hardware run on `ibm_marrakesh`, 34 QPU-seconds, adversarially confirmed | `problem9-quantum-monte-carlo` @ `3e4b724` | "QAE for this repo's Monte Carlo -- noiseless-first analysis, NO-GO"; "Adversarial verification of the NISQ hardware run: CONFIRMED, four corrections" | yes: adversarial verification |
+| 10 | Quantum probability / path-integral formalism | NO-GO | `attempts/problem10-quantum_probability` | "quantum probability / path-integral formalism -- NO-GO"; "adversarial verification -- CONFIRMED, four corrections" (latest) | yes: adversarial verification |
+| 12 | Network cointegration bridge | Theorem 1 confirmed; Theorem 2 refuted | `attempts/problem12-network-cointegration-bridge` @ `5519aa3` | "adversarial verification -- Theorem 2 refuted, Theorem 1 confirmed". Memory index had said "no-free-lunch confirmed"; the branch commit is authoritative | yes: adversarial verification |
+| 13 | P/Q roughness invariance | placeholders completed; verdict not stated on branch | `attempts/problem13-pq-roughness-invariance` @ `ac69f87` | "complete unfilled placeholders, fix Novikov/algebra slips ... adversarially verified". Memory index verdict (math confirmed, data insufficient) not visible on the branch | adversarial verification (per commit) |
+| 14 | LVR capture division | CONFIRMED (2 of 3 passes) | `attempts/problem14-lvr-capture-division` @ `30c62b7` | "second-pass adversarial verification -- CONFIRMED (2/3), two prose fixes" | yes: adversarial verification |
+| 15 | Discrete hedging error under rough volatility | closed (after 3-way re-verification) | `attempts/problem15-discrete-hedging-rough-vol` @ `129d0c1` | "close last loose end from 3-way re-verification" | yes: three-way re-verification |
+| 16 | Predatory rigidity | repaired after adversarial review; memory index says closed | `attempts/problem16-predatory-rigidity` @ `e537ea3` | "Proposition T/I multiplicity found by adversarial review"; "tighten Theorem T'/regime-N wording" | yes: adversarial review |
+| 17 | Multi-curve genericity | repaired after review; memory index says closed | `attempts/problem17-multicurve-genericity` @ `df38b2d` | "correct Definition 5.8 citation overreach" | not stated on branch |
+| 18 | Noise-robust lead-lag | repaired after re-verification; memory index says closed | `attempts/problem18-noise-robust-leadlag` @ `657529e` | "re-derive bandwidth-optimality (n^1/3, not sqrt(n)) and correct the asymptotic rate (~-0.8, not -1.272)" | yes: re-verifiers |
+| 19 | MOT/SMOT (investment and forecasting survey) | existence, duality and uniqueness settled; applied candidates closed | `attempts/problem19-*` (six attempts) | Memory index: SPX/VIX a model-risk limit only; crypto CLOSED 2026-08-24; futures-options CLOSED, no build. Branch commits not re-read | not stated on branch |
+| area 12 | Frontier financial paradigms survey | survey complete; shortlist ranked | `survey/area12-frontier-financial-paradigms` | 39 candidates from four sub-surveys; 12-item shortlist; top seven premises checked (items 1 and 2 hold, items 3 to 7 partly) | recorded in survey file |
+| 28 | Prediction-market uniform-loss AMM | refereed, minor issues only | `attempts/problem28-prediction-market-uniform-loss-boundary` @ `b6c1a98` | "independent referee round (MINOR_ISSUES)" | yes: MINOR_ISSUES |
+| 29 | N sellers sharing one AI model | refereed, minor issues only | `attempts/problem29-shared-ai-model-critical-fidelity-N` @ `2e2ca3b` | "independent referee round 2026-09-25 (MINOR_ISSUES)" | yes: MINOR_ISSUES |
 
-**Not backfilled:** none of the rows above was re-verified against its branch. Problem 11 already has rows earlier in this file.
+**Correction log (2026-10-18, same day):** the first version of this section put "no-free-lunch confirmed" on problem 12 and named problem 10's branch without the `attempts/` prefix. Both are fixed above from the branch commits.
